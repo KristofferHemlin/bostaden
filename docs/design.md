@@ -3103,7 +3103,7 @@ Utan försäljningsdatum visas:
 
 **Underlaget frågar i stället, på sitt eget sätt.** Raderna visas med vad de kostade, och de tal svaret skulle ha ändrat står som ett dämpat **–** utan *Förs till*.
 
-**Bandet syns bara när svaret ändrar något.** Beslutat av Kristoffer 2026-11-27. Agentens test i produktionen 2026-11-26: ett konto med ett enda projekt, en ren grundförbättring, fick bandet *"Vi vet inte om du var första ägaren"*. Svaret nollar bara reparationsdelar, så det kunde inte ändra något tal på sidan, och tröskeln prövar då bara grundförbättringar. **Underlaget väntar därför bara när någon åtgärd har en reparationsdel**, alltså när något byttes ut. Finns bara grundförbättringar görs det som vanligt, utan band. Frågan ställs ändå alltid vid försäljningen.
+**Bandet syns bara när svaret ändrar något.** Beslutat av Kristoffer 2026-11-27. Agentens test i produktionen 2026-11-26: ett konto med ett enda projekt, en ren grundförbättring, fick bandet *"Vi vet inte om du var första ägaren"*. Svaret nollar bara reparationsdelar, så det kunde inte ändra något tal på sidan, och tröskeln prövar då bara grundförbättringar. **Underlaget väntar därför bara när en reparationsdel räknas efter resten av steg 3.** Ett byte vars kvitton alla ligger före tillträdet, eller vars reparation har fallit ur femårsfönstret, väntar inte. Finns ingen sådan reparationsdel görs underlaget som vanligt, utan band. Frågan ställs ändå alltid vid försäljningen.
 
 **Beskedet står i ett band överst, inte under *Återstår*.** Flyttat 2026-11-18. Raden låg bland kvittona i *Återstår* och såg ut som dem — men varje annan rad där är något hon **lagt in**, och den här är något hon **inte svarat på**. En fråga bland kvitton läses som ett kvitto.
 
