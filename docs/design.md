@@ -3250,9 +3250,11 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 | Ruta 4 | *"Ruta 4 · grundförbättringar"* |
 | Ruta 5 | *"Ruta 5 · förbättrande reparationer"* |
 | Andelsraden, bara vid gemensamma belopp | *"Din andel att fylla i"* |
-| Tipset vid gemensamma belopp | *"Skatteverket räknar ut din del av vinsten. Skriv inte in din halverade summa här, för då räknas andelen två gånger."* |
+| Tipset vid gemensamma belopp | *"Skatteverket räknar ut din del av vinsten. Skriv inte in bara din del här, för då räknas andelen två gånger. Väljer du individuella belopp i deklarationen, tryck på Bara min andel."* |
 | Tipset vid bara min andel | *"Försäljningspris, försäljningsutgifter och inköpspris ska då också vara din del, inte hela bostadens."* |
 | När avrundningen ändrat något av talen i kortet | *"Avrundat uppåt till hela kronor – blanketten tar inte ören."* |
+
+**Tipset vid gemensamma belopp varnar åt båda hållen**, ändrat av Kristoffer 2026-12-01. *Bara din del* ersatte en lydelse om en halverad summa, som bara stämde vid 50 %. Sista meningen finns för den som redovisar individuellt och annars för in det förvalda talet, alltså hela bostadens, och yrkar för mycket.
 
 Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halvan av den som står under sidorna: i kortet finns inga rader ovanför att jämföra med.
 

@@ -25,7 +25,7 @@ const SATTEN: { satt: Satt; text: string }[] = [
 
 const TIPS: Record<Satt, string> = {
   gemensamt:
-    "Skatteverket räknar ut din del av vinsten. Skriv inte in din halverade summa här, för då räknas andelen två gånger.",
+    "Skatteverket räknar ut din del av vinsten. Skriv inte in bara din del här, för då räknas andelen två gånger. Väljer du individuella belopp i deklarationen, tryck på Bara min andel.",
   minAndel:
     "Försäljningspris, försäljningsutgifter och inköpspris ska då också vara din del, inte hela bostadens.",
 };
