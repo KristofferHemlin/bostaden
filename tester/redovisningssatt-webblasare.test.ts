@@ -12,8 +12,8 @@ import { CHROME, startaWebblasare, TYPSNITT_LANK, VANTA_PA_TYPSNITT, type Webbla
 // inte ett tryck") och appens CSS byggd av Tailwind. Måtten: knappens höjd är
 // getBoundingClientRect, "ryms" är att inget element i kortet når utanför
 // kortets högerkant och att sidan inte rullar i sidled, och fokus är
-// box-shadow efter en riktig Tab-tryckning jämfört med före. Beloppen är
-// sexsiffriga med Preliminärt – det bredaste kortet kan visa.
+// box-shadow efter en riktig Tab-tryckning jämfört med före. Ruta 4 är
+// 10 000 000 kr med Preliminärt – det belopp Kristoffer angav som långt.
 
 const ROT = process.cwd();
 
@@ -22,7 +22,7 @@ import { createRoot } from "react-dom/client";
 import { Redovisningssatt } from "@/app/export/redovisningssatt";
 createRoot(document.getElementById("rot")!).render(
   <div className="p-4"><Redovisningssatt blankett="K6" andel={33.33} preliminart={${preliminart}}
-    ruta4={{ gemensamt: { belopp: 20597400, avrundat: true }, minAndel: { belopp: 6865200, avrundat: true } }}
+    ruta4={{ gemensamt: { belopp: 1000000000, avrundat: true }, minAndel: { belopp: 333300000, avrundat: true } }}
     ruta5={{ gemensamt: { belopp: 23300000, avrundat: false }, minAndel: { belopp: 7765900, avrundat: false } }} /></div>,
 );
 `;
@@ -92,11 +92,11 @@ const lage = () =>
 
 const GEMENSAMT = {
   knappar: ["Gemensamma belopp: true", "Bara min andel: false"],
-  rader: ["Ruta 4 · grundförbättringar | 205 974 kr", "Ruta 5 · förbättrande reparationer | 233 000 kr", "Din andel att fylla i | 33,33 %"],
+  rader: ["Ruta 4 · grundförbättringar | 10 000 000 kr", "Ruta 5 · förbättrande reparationer | 233 000 kr", "Din andel att fylla i | 33,33 %"],
 };
 const MIN_ANDEL = {
   knappar: ["Gemensamma belopp: false", "Bara min andel: true"],
-  rader: ["Ruta 4 · grundförbättringar | 68 652 kr", "Ruta 5 · förbättrande reparationer | 77 659 kr"],
+  rader: ["Ruta 4 · grundförbättringar | 3 333 000 kr", "Ruta 5 · förbättrande reparationer | 77 659 kr"],
 };
 
 /** Lydelsen ur design.md, läst inne i provet. */
@@ -148,21 +148,27 @@ describe("växeln", () => {
 
 // 600 px är med för knapparnas höjd: på telefon bryts etiketterna till två
 // rader och når 44 px av sig själva, så där kan höjdkravet inte falla.
-describe.each([600, 390, 360, 320])("vid %i px", (bredd) => {
+describe.each([1024, 640, 600, 390, 360, 320])("vid %i px", (bredd) => {
   it.each(["klart", "preliminart"])("%s: knapparna är minst 44 px, lika höga, och allt ryms i kortet", async (sida) => {
     await oppna(sida, bredd);
     for (const knapp of ["Gemensamma belopp", "Bara min andel"]) {
       await tryck(knapp);
-      const m = await w.utvardera<{ fonster: number; hojder: number[]; rullar: boolean; utanfor: string[]; antal: number }>(`(async () => {
+      const m = await w.utvardera<{ fonster: number; hojder: number[]; rullar: boolean; utanfor: string[]; antal: number; rader: { under: boolean; bredvid: boolean; vanster: number }[] }>(`(async () => {
         ${VANTA_PA_TYPSNITT}
         const kort = document.querySelector('[data-redovisningssatt]');
         const ram = kort.getBoundingClientRect();
         const alla = [...kort.querySelectorAll('*')];
+        // Plats: talets topp mot etikettens botten, per rad.
+        const rader = [...kort.querySelector('[role="group"]').nextElementSibling.children].map((rad) => {
+          const [e, t] = [...rad.children].map((c) => c.getBoundingClientRect());
+          return { under: t.top >= e.bottom - 0.5, bredvid: t.left >= e.right - 0.5, vanster: t.left - e.left };
+        });
         return {
           fonster: window.innerWidth,
           hojder: [...kort.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height),
           rullar: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           antal: alla.length,
+          rader,
           utanfor: alla.filter((e) => { const r = e.getBoundingClientRect(); return r.right > ram.right - 15.5 || r.left < ram.left + 15.5; }).map((e) => e.textContent),
         };
       })()`);
@@ -173,6 +179,12 @@ describe.each([600, 390, 360, 320])("vid %i px", (bredd) => {
       expect(Math.min(...m.hojder)).toBeGreaterThanOrEqual(44);
       expect(m.hojder[0]).toBe(m.hojder[1]);
       expect(m.rullar).toBe(false);
+      // Alla rader lika: under etiketten på telefon, bredvid från 640 px.
+      expect(m.rader).toHaveLength(knapp === "Bara min andel" ? 2 : 3);
+      for (const r of m.rader) {
+        if (bredd < 640) expect(r).toEqual({ under: true, bredvid: false, vanster: 0 });
+        else expect([r.under, r.bredvid]).toEqual([false, true]);
+      }
       expect(m.utanfor, "når in i kortets utfyllnad").toEqual([]);
     }
   }, 30_000);

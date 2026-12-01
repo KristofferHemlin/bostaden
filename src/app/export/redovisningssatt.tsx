@@ -33,6 +33,11 @@ const TIPS: Record<Satt, string> = {
 /** Forsta halvan av meningen under sidorna: har ligger inga rader ovanfor. */
 const AVRUNDAT = "Avrundat uppåt till hela kronor – blanketten tar inte ören.";
 
+/** Pa telefon star talet under sin etikett, pa varje rad: ett attasiffrigt
+ *  belopp ryms inte bredvid den, och rader som bryts olika blir ojamna. Fran
+ *  640 px star de bredvid varandra. */
+const RAD = "flex flex-col gap-1 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3";
+
 export function Redovisningssatt({
   blankett,
   andel,
@@ -80,16 +85,14 @@ export function Redovisningssatt({
 
         <div className="mt-3 divide-y divide-linje">
           {rutor.map(({ nummer, namn, ruta }) => (
-            // Ryms etikett och tal inte bredvid varandra star talet pa en egen
-            // rad, hogerstallt.
-            <div key={nummer} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+            <div key={nummer} className={RAD}>
               {/* Rutans nummer bryts aldrig fran ordet (docs/design.md,
                   "Rutans nummer står aldrig ensamt"). */}
               <span data-blankettruta="" className="font-granssnitt text-sm text-text-sekundar">
                 <span className="whitespace-nowrap">{nummer}</span> · {namn}
               </span>
               <span
-                className={`ml-auto whitespace-nowrap font-rubrik text-2xl tabular-nums ${
+                className={`whitespace-nowrap font-rubrik text-2xl tabular-nums ${
                   preliminart || ruta === null ? "text-text-sekundar" : "text-text-primar"
                 }`}
               >
@@ -109,9 +112,9 @@ export function Redovisningssatt({
             </div>
           ))}
           {satt === "gemensamt" ? (
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+            <div className={RAD}>
               <span className="font-granssnitt text-sm text-text-sekundar">Din andel att fylla i</span>
-              <span className="ml-auto whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
+              <span className="whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
                 {formateraAndel(andel)}
               </span>
             </div>

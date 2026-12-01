@@ -233,6 +233,18 @@ describe("talen", () => {
     expect(rutaPaTvaSatt({ ...ruta, avrundat: false }, 4_533_300).gemensamt).toEqual({ belopp: 4_533_300, avrundat: false });
   });
 
+  it("30 %: samma tal vid gemensamma belopp, andelen 30 %, och 30 procent under sidorna", async () => {
+    seeda({ anna: 30, doris: 70 });
+    const s = await sidan();
+    expect(rader(kortet(s)!)).toEqual([
+      [RUTA4, "45 334 kr"],
+      [RUTA5, "44 800 kr"],
+      ["Din andel att fylla i", "30 %"],
+    ]);
+    expect(underSidan(s, SIDA1)).toEqual(["Din andel", "13 600 kr"]);
+    expect(underSidan(s, SIDA2)).toEqual(["Din andel", "13 440 kr"]);
+  });
+
   it("33,33 %: andelen som den angetts", async () => {
     seeda({ anna: 33.33, doris: 66.67 });
     expect(rader(kortet(await sidan())!)[2]).toEqual(["Din andel att fylla i", "33,33 %"]);

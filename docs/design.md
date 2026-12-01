@@ -3264,6 +3264,8 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Båda talen avrundas uppåt till hela kronor**, hela bostadens lika väl som läsarens. 45 333,33 kr blir 45 334 kr, och hälften, 22 666,67 kr, blir 22 667 kr.
 
+**På telefon står talet under sin etikett, på varje rad i kortet**, beslutat av Kristoffer 2026-12-01. Ett belopp som 10 000 000 kr ryms inte bredvid *Ruta 5 · förbättrande reparationer*, och rader som bryts olika blir ojämna. Uppmätt i produktionen samma dag vid 390 och 360 px: ruta 4 stod på en rad och ruta 5 på två. Från 640 px står tal och etikett bredvid varandra.
+
 **Kortet följer talens övriga regler.** *Preliminärt* och dämpningen står i kortet på samma villkor som under sidorna. Före försäljningen saknas ruta 5, eftersom sida 2 då inte har någon summa. Medan underlaget väntar på bostadsfrågorna står strecket där en summa saknas, och finns ingen summa alls visas inget kort.
 
 **Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte.
