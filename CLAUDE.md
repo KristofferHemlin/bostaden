@@ -331,6 +331,23 @@ Förbättringsutgifter fördelas mellan delägarna efter ägarandel. Underlaget 
 
 **Andelen är ett tal större än 0 till och med 100, och valideras som ett** – i gränssnittet och på servern. Fältet multiplicerar hela underlaget: skrivs 1000 i stället för 100 blir avdraget tio gånger för stort utan att något ser konstigt ut. Noll avvisas och decimaler tillåts.
 
+### Två sätt att redovisa
+
+**Äger läsaren en del av bostaden visar underlaget båda sätten att redovisa, med gemensamma belopp förvalt.** Beslutat av Kristoffer 2026-12-01. Villkoret är att andelen är angiven och under 100 %, och att andelarna är trovärdiga enligt ovan. I övriga lägen visas ett enda tal per ruta.
+
+- **Gemensamma belopp:** hela bostadens tal i ruta 4 och 5, och andelen i procent. Skatteverket räknar ut delägarens del av vinsten
+- **Bara min andel:** underlaget multiplicerat med läsarens andel. Försäljningspris, försäljningsutgifter och inköpspris ska då också vara läsarens del, och de talen räknar appen inte ut
+
+**Båda sättens tal avrundas uppåt till hela kronor, sist av allt.** Vid 50 % och 45 333,33 kr för hela bostaden ger gemensamma belopp 45 334 kr och bara min andel 22 667 kr.
+
+**Skälet är att talet måste höra ihop med sättet.** Underlaget visade till 2026-12-01 bara läsarens del märkt *Förs till*. Den som deklarerade med gemensamma belopp och förde in det talet fick andelen avdragen två gånger. Åt andra hållet är felet det farliga: den som redovisar individuellt och för in hela bostadens tal yrkar för mycket.
+
+**Gemensamma belopp är förvalt för att Skatteverket beskriver det som sättet för delägare som sålt tillsammans och ägt lika länge, har ett gemensamt inköpspris och ska ta upp lika stora förbättringsutgifter.** Har de olika inköpspris och olika förbättringsutgifter anvisar samma text individuella belopp. Appen vet inte vilket som gäller, så valet är läsarens, och det ändrar bara vad som visas.
+
+Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/hjalptexter/EfInk1k5k6_utred_vinst_forl.html`, läst 2026-12-01. Villkoren ovan är återgivna ur den; att förvälja gemensamma belopp är vårt beslut.
+
+**När båda sätten visas står *Förs till* bara på ett ställe.** Samma ruta får aldrig vara märkt med två olika tal på samma skärm. Hur det ser ut står i `docs/design.md`, under *Två sätt att redovisa*.
+
 ### Andelen är null tills den besvarats
 
 **Null betyder *inte angiven*, aldrig 100 %.** `agarandel` har inget förval. Beslutat 2026-10-28, efter att samma fråga ställts om `nybyggd_vid_forvarv`: ett förval är ett svar användaren inte gav, och med förvalet 100 går det inte att skilja *hon äger allt* från *hon har inte svarat*. Den som äger halva sin bostad och registrerat sig ensam har aldrig haft anledning att röra fältet, och hennes underlag är dubbelt så stort som det ska vara ända till försäljningen. Felet går åt det höga hållet.

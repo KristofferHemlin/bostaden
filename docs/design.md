@@ -3237,7 +3237,7 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 #### Två sätt att redovisa
 
-**Beslutat av Kristoffer 2026-12-01.** Skatteverket låter delägare fylla i blanketten på två sätt: gemensamma belopp och sin andel i procent, eller bara sin egen del. Underlaget visade bara läsarens del märkt *Förs till*. Den som valde gemensamma belopp och förde in det talet fick sin andel avdragen två gånger.
+**Beslutat av Kristoffer 2026-12-01.** Skatteverket låter delägare fylla i blanketten på två sätt: gemensamma belopp och sin andel i procent, eller bara sin egen del. Underlaget visade bara läsarens del märkt *Förs till*. Den som valde gemensamma belopp och förde in det talet fick sin andel avdragen två gånger. Regeln och källan står i `CLAUDE.md`, under *Två sätt att redovisa*.
 
 **Ett kort överst i exportvyn visar båda.** Över det står bara varningarna och bandet om bostadsfrågorna, som förklarar hur talen ska läsas. Kortet har rubriken, en rad, en växel med två knappar, ruta 4 och ruta 5, andelen och ett tips.
 
