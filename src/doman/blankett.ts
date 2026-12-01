@@ -68,3 +68,40 @@ export function rutorForLasaren(
     ruta5: ruta(texter.ruta5, ex.ruta5_individuellt, ex.ruta5_brutto),
   };
 }
+
+/** Ett tal som skrivs av till blanketten: hela kronor i oren, och om
+ *  avrundningen andrade det. */
+export interface RutaTal {
+  belopp: number;
+  avrundat: boolean;
+}
+
+/** Samma ruta pa Skatteverkets tva satt att redovisa for delagare. */
+export interface RutaPaTvaSatt {
+  /** Gemensamma belopp: hela bostadens tal. Andelen fylls i i procent. */
+  gemensamt: RutaTal;
+  /** Bara min andel: talet som ocksa star under sidan. */
+  minAndel: RutaTal;
+}
+
+/**
+ * Andelen i procent nar exportvyn ska visa bada redovisningssatten, annars
+ * null (docs/design.md, "Två sätt att redovisa"; Skatteverkets hjalptext till
+ * K5 och K6, EfInk1k5k6_utred_vinst_forl, last 2026-12-01). Bara nar andelarna gar ihop och
+ * lasarens ar angiven och under 100 %: ager hon allt finns ett enda tal, ar
+ * andelen obesvarad finns inget procenttal att fylla i, och gar andelarna inte
+ * ihop finns ingen andel att lita pa.
+ */
+export function andelForTvaSatt(agarandelProcent: number | null, andelarnaGarIhop: boolean): number | null {
+  if (!andelarnaGarIhop || agarandelProcent === null || agarandelProcent >= 100) return null;
+  return agarandelProcent;
+}
+
+/** Rutans tva tal. Hela bostadens avrundas med samma regel som lasarens. */
+export function rutaPaTvaSatt(ruta: RutaForLasaren, brutto: number): RutaPaTvaSatt {
+  const hela = avrundaUppatTillKronor(brutto);
+  return {
+    gemensamt: { belopp: hela, avrundat: hela !== brutto },
+    minAndel: { belopp: ruta.belopp, avrundat: ruta.avrundat },
+  };
+}

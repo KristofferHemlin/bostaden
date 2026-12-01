@@ -309,7 +309,12 @@ describe("underlaget sager om andelen inte ar bekraftad, men visar sig anda", ()
     const html = await underlagetsUppgifter();
     expect(html).toContain("Inte bekräftad");
     expect(html).toContain('href="/forsaljning/andel?nasta=export"');
-    expect(html).toContain("Förs till K5, ruta 4");
+    // Doris äger 50 %: underlaget visar sig, och "förs till" står i kortet
+    // överst (docs/design.md, "Två sätt att redovisa"), som är en egen
+    // komponent och därför inte ett Kort i sidans träd.
+    const kort = elementFor(await ExportSida(), "Redovisningssatt");
+    expect(kort, "kortet överst").toHaveLength(1);
+    expect(renderToStaticMarkup(kort[0]).replace(/<!-- -->/g, "")).toContain(">Det här förs till K5</h2>");
   });
 
   it("den som bekraftat ser ingen upplysning", async () => {

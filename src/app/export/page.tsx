@@ -56,8 +56,10 @@ import {
   OgiltigAgarandel,
 } from "@/doman/export-k6a";
 import {
+  andelForTvaSatt,
   AVRUNDAT_TILL_HELA_KRONOR,
   blankettTexter,
+  rutaPaTvaSatt,
   rutorForLasaren,
   type RutaForLasaren,
 } from "@/doman/blankett";
@@ -80,6 +82,7 @@ import {
 } from "@/lib/samagande";
 import { kravBostad } from "@/lib/session";
 import { SAMMA_DEL_ANDRAD, SAMMA_DEL_OBESVARAD } from "@/doman/samma-del";
+import { Redovisningssatt } from "./redovisningssatt";
 import { UnderlagetsVarningar } from "./underlagets-varningar";
 import {
   ATERSTAR_INLEDNING,
@@ -212,6 +215,9 @@ export default async function ExportSida() {
 
     const gemensam = ex.delagarvariant === "gemensam_med_andel";
     const rutor = rutorForLasaren(ex, bostad.upplatelseform, andelarnaGarIhop);
+    // Kortet med bada redovisningssatten (docs/design.md, "Två sätt att
+    // redovisa"). Nar det visas star "förs till" bara dar.
+    const andelIKortet = andelForTvaSatt(ex.agarandel_procent, andelarnaGarIhop);
     const andelInteAngiven = andelslage.slag === "inte_angiven";
     // Summorna dampas nar underlaget ar ofullstandigt (docs/design.md,
     // Exportvyn): tva stora tal pa en skarm som heter Deklarationsunderlag ser
@@ -254,6 +260,16 @@ export default async function ExportSida() {
             varningar) – overst, fore talen. */}
         <UnderlagetsVarningar varningar={ex.varningar} />
 
+        {andelIKortet !== null ? (
+          <Redovisningssatt
+            blankett={texter.blankett}
+            andel={andelIKortet}
+            ruta4={rutaPaTvaSatt(rutor.ruta4, ex.ruta4_brutto)}
+            ruta5={ex.sald ? rutaPaTvaSatt(rutor.ruta5, ex.ruta5_brutto) : undefined}
+            preliminart={preliminart}
+          />
+        ) : null}
+
         {uppgifterKort(ex.genererad_for_datum, ex.sald, gemensam)}
 
         <Kort className="divide-y divide-linje">
@@ -280,6 +296,7 @@ export default async function ExportSida() {
             agarandel={ex.agarandel_procent}
             andelInteAngiven={andelInteAngiven}
             preliminart={preliminart}
+            iKortet={andelIKortet !== null}
           />
         </Kort>
 
@@ -301,6 +318,7 @@ export default async function ExportSida() {
               agarandel={ex.agarandel_procent}
               andelInteAngiven={andelInteAngiven}
               preliminart={preliminart}
+              iKortet={andelIKortet !== null}
             />
           ) : null}
         </Kort>
@@ -527,6 +545,9 @@ export default async function ExportSida() {
       (id) => projektnamn.get(id) ?? "Projekt",
       (id) => domanKostnad.get(id),
     );
+    const andelIKortet = andelForTvaSatt(v.agarandel_procent, andelarnaGarIhop);
+    // Utan nagon summa finns inget att fora till blanketten, och da inget kort.
+    const harSumma = v.ruta4 !== null || v.ruta5 !== null;
     const behoverProjekt = v.aterstaende_kvitton.some((k) => k.orsak === "utan_hog");
     return (
       <>
@@ -546,6 +567,16 @@ export default async function ExportSida() {
             </Link>
           </p>
         </Meddelanderuta>
+
+        {andelIKortet !== null && harSumma ? (
+          <Redovisningssatt
+            blankett={texter.blankett}
+            andel={andelIKortet}
+            ruta4={v.ruta4 ? rutaPaTvaSatt(v.ruta4.ruta, v.ruta4.brutto) : null}
+            ruta5={v.sald ? (v.ruta5 ? rutaPaTvaSatt(v.ruta5.ruta, v.ruta5.brutto) : null) : undefined}
+            preliminart
+          />
+        ) : null}
 
         {uppgifterKort(bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null, v.sald, v.gemensam)}
 
@@ -568,6 +599,7 @@ export default async function ExportSida() {
               // Bostadsfragorna fattas – bandet overst sager det – och svaret
               // kan andra summan, sa den ar preliminar.
               preliminart
+              iKortet={andelIKortet !== null}
             />
           ) : (
             <VantandeSumma underrad="Summa sida 1 – grundförbättringar" />
@@ -592,6 +624,7 @@ export default async function ExportSida() {
                 agarandel={v.agarandel_procent}
                 andelInteAngiven={andelslage.slag === "inte_angiven"}
                 preliminart
+                iKortet={andelIKortet !== null}
               />
             ) : (
               <VantandeSumma underrad="Summa sida 2 – avdragsgill del efter förslitning" />
@@ -886,6 +919,7 @@ function RutaCallout({
   agarandel,
   andelInteAngiven,
   preliminart,
+  iKortet,
 }: {
   /** Etikett och tal ur rutorForLasaren: "Förs till" bara bredvid läsarens eget tal. */
   ruta: RutaForLasaren;
@@ -902,13 +936,22 @@ function RutaCallout({
    *  det. Ett enda varde for bada, sa att fargen och ordet inte kan glida isar
    *  (docs/design.md, "Dämpningen följer samma villkor som ordet"). */
   preliminart: boolean;
+  /** Kortet overst visar vad som fors till blanketten, pa bada satten. Talet
+   *  har ar da lasarens del och heter sa, utan "Förs till" – annars star
+   *  samma ruta markt med tva olika tal (docs/design.md, "Två sätt att
+   *  redovisa"). */
+  iKortet: boolean;
 }) {
   return (
     <section className="p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span data-fors-till="" className="font-granssnitt text-sm text-text-sekundar">
-          {ruta.etikett ? <EtikettMedHelRuta etikett={ruta.etikett} /> : null}
-        </span>
+        {iKortet ? (
+          <span className="font-granssnitt text-sm text-text-sekundar">Din andel</span>
+        ) : (
+          <span data-fors-till="" className="font-granssnitt text-sm text-text-sekundar">
+            {ruta.etikett ? <EtikettMedHelRuta etikett={ruta.etikett} /> : null}
+          </span>
+        )}
         <span
           className={`font-rubrik text-3xl tabular-nums ${
             preliminart ? "text-text-sekundar" : "text-text-primar"

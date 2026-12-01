@@ -273,8 +273,19 @@ describe("exportvyn visar facit", () => {
   it("vid 50 %: andelens tal förs in, och hela bostadens står bredvid", async () => {
     const f = lasVerifieringen();
     const t = await exportvyn(f.summor.halvAndel);
-    expect(efter(t, /^Förs till K6, ruta 4$/)).toBe(kronor(f.summor.halvSida1));
-    expect(efter(t, /^Förs till K6, ruta 5$/)).toBe(kronor(f.summor.halvSida2));
+    // Under sidorna heter talet Din andel; kortet överst visar gemensamma
+    // belopp förvalt (docs/design.md, "Två sätt att redovisa").
+    for (const [underrad, halv] of [
+      ["Summa sida 1 – grundförbättringar", f.summor.halvSida1],
+      ["Summa sida 2 – avdragsgill del efter förslitning", f.summor.halvSida2],
+    ] as const) {
+      const i = t.indexOf(underrad);
+      expect(i, underrad).toBeGreaterThan(1);
+      expect(t.slice(i - 2, i)).toEqual(["Din andel", kronor(halv)]);
+    }
+    expect(efter(t, /^· grundförbättringar$/)).toBe(kronor(f.summor.sida1));
+    expect(efter(t, /^· förbättrande reparationer$/)).toBe(kronor(f.summor.sida2Avdragsgill));
+    expect(efter(t, /^Din andel att fylla i$/)).toBe(formateraAndel(f.summor.halvAndel));
     expect(t).toContain(`Hela bostaden ${kronor(f.summor.sida1)} · din andel ${formateraAndel(f.summor.halvAndel)}`);
     expect(t).toContain(`Hela bostaden ${kronor(f.summor.sida2Avdragsgill)} · din andel ${formateraAndel(f.summor.halvAndel)}`);
   });

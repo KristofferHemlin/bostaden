@@ -1,0 +1,179 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import postcss from "postcss";
+import tailwindcss from "tailwindcss";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import tailwindKonfig from "../tailwind.config";
+import { paketera } from "./_paketera";
+import { CHROME, startaWebblasare, TYPSNITT_LANK, VANTA_PA_TYPSNITT, type Webblasare } from "./_webblasare";
+
+// Växeln i kortet "Det här förs till K6" (docs/design.md, "Två sätt att
+// redovisa"), med riktiga klick i Chrome (CLAUDE.md, "Ett simulerat klick är
+// inte ett tryck") och appens CSS byggd av Tailwind. Måtten: knappens höjd är
+// getBoundingClientRect, "ryms" är att inget element i kortet når utanför
+// kortets högerkant och att sidan inte rullar i sidled, och fokus är
+// box-shadow efter en riktig Tab-tryckning jämfört med före. Beloppen är
+// sexsiffriga med Preliminärt – det bredaste kortet kan visa.
+
+const ROT = process.cwd();
+
+const ingang = (preliminart: boolean) => `
+import { createRoot } from "react-dom/client";
+import { Redovisningssatt } from "@/app/export/redovisningssatt";
+createRoot(document.getElementById("rot")!).render(
+  <div className="p-4"><Redovisningssatt blankett="K6" andel={33.33} preliminart={${preliminart}}
+    ruta4={{ gemensamt: { belopp: 20597400, avrundat: true }, minAndel: { belopp: 6865200, avrundat: true } }}
+    ruta5={{ gemensamt: { belopp: 23300000, avrundat: false }, minAndel: { belopp: 7765900, avrundat: false } }} /></div>,
+);
+`;
+
+let w: Webblasare;
+
+beforeAll(async () => {
+  expect(existsSync(CHROME), `Chrome behövs – sätt CHROME_SOKVAG (${CHROME})`).toBe(true);
+  const css = (
+    await postcss([tailwindcss(tailwindKonfig)]).process(readFileSync(join(ROT, "src/app/globals.css"), "utf-8"), {
+      from: join(ROT, "src/app/globals.css"),
+    })
+  ).css;
+  const sidor: Record<string, string> = {};
+  for (const [namn, preliminart] of [["klart", false], ["preliminart", true]] as const) {
+    const skript = await paketera(ingang(preliminart));
+    sidor[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">${TYPSNITT_LANK}<style>${css}</style></head>
+<body class="font-granssnitt"><div id="rot"></div><script>window.process = { env: {} };</script>
+<script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
+  }
+  w = await startaWebblasare(sidor, "kvittobo-redovisningssatt-");
+}, 120_000);
+
+afterAll(async () => {
+  await w?.stang();
+});
+
+const vanta = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function oppna(sida: string, bredd: number) {
+  await w.cdp("Emulation.setDeviceMetricsOverride", { width: bredd, height: 844, deviceScaleFactor: 1, mobile: false });
+  await w.cdp("Page.navigate", { url: `${w.adress}${sida}` });
+  for (let i = 0; i < 50; i++) {
+    if (await w.utvardera<boolean>("document.querySelector('[data-redovisningssatt]') !== null")) return;
+    await vanta(100);
+  }
+  throw new Error("kortet renderades inte");
+}
+
+async function tryck(text: string) {
+  const punkt = await w.utvardera<{ x: number; y: number } | null>(`(() => {
+    const k = [...document.querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(text)});
+    if (!k) return null;
+    const r = k.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  })()`);
+  if (!punkt) throw new Error(`ingen knapp "${text}"`);
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await w.cdp("Input.dispatchMouseEvent", { type, x: punkt.x, y: punkt.y, button: "left", clickCount: 1 });
+  }
+  await vanta(150);
+}
+
+/** Det som syns i kortet: knapparnas läge, raderna och tipset. */
+const lage = () =>
+  w.utvardera<{ knappar: string[]; rader: string[]; tips: string }>(`(() => {
+    const kort = document.querySelector('[data-redovisningssatt]');
+    const grupp = kort.querySelector('[role="group"]');
+    const n = (t) => t.replace(/\\u00a0/g, ' ');
+    return {
+      knappar: [...grupp.querySelectorAll('button')].map((b) => b.textContent + ': ' + b.getAttribute('aria-pressed')),
+      rader: [...grupp.nextElementSibling.children].map((r) => [...r.children].map((c) => n(c.textContent)).join(' | ')),
+      tips: n(kort.lastElementChild.textContent),
+    };
+  })()`);
+
+const GEMENSAMT = {
+  knappar: ["Gemensamma belopp: true", "Bara min andel: false"],
+  rader: ["Ruta 4 · grundförbättringar | 205 974 kr", "Ruta 5 · förbättrande reparationer | 233 000 kr", "Din andel att fylla i | 33,33 %"],
+};
+const MIN_ANDEL = {
+  knappar: ["Gemensamma belopp: false", "Bara min andel: true"],
+  rader: ["Ruta 4 · grundförbättringar | 68 652 kr", "Ruta 5 · förbättrande reparationer | 77 659 kr"],
+};
+
+/** Lydelsen ur design.md, läst inne i provet. */
+function lydelse(var_: string): string {
+  const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
+  const m = design.split("\n").find((r) => r.startsWith(`| ${var_} |`))?.match(/\| \*"([^"]+)"\* \|$/);
+  if (!m) throw new Error(`design.md saknar lydelsen "${var_}"`);
+  return m[1];
+}
+
+describe("växeln", () => {
+  it("byter talen, andelsraden och tipset, och tillbaka igen", async () => {
+    const forst = { ...GEMENSAMT, tips: lydelse("Tipset vid gemensamma belopp") };
+    const andra = { ...MIN_ANDEL, tips: lydelse("Tipset vid bara min andel") };
+    await oppna("klart", 390);
+    expect(await lage()).toEqual(forst);
+    await tryck("Bara min andel");
+    expect(await lage()).toEqual(andra);
+    await tryck("Gemensamma belopp");
+    expect(await lage()).toEqual(forst);
+  }, 30_000);
+
+  it("valet sparas inte: sidan öppnas med gemensamma belopp igen", async () => {
+    await oppna("klart", 390);
+    await tryck("Bara min andel");
+    expect((await lage()).knappar, "förutsättningen: växlat").toEqual(MIN_ANDEL.knappar);
+    await oppna("klart", 390);
+    expect((await lage()).knappar).toEqual(GEMENSAMT.knappar);
+  }, 30_000);
+
+  it("tangentbordet: fokus syns, och mellanslag väljer", async () => {
+    await oppna("klart", 390);
+    const skugga = () => w.utvardera<string[]>("[...document.querySelectorAll('button')].map((b) => getComputedStyle(b).boxShadow)");
+    const fore = await skugga();
+    for (let i = 0; i < 2; i++) {
+      for (const type of ["keyDown", "keyUp"]) await w.cdp("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    }
+    expect(await w.utvardera<string>("document.activeElement.textContent"), "förutsättningen").toBe("Bara min andel");
+    const efter = await skugga();
+    expect(efter[0], "knappen utan fokus").toBe(fore[0]);
+    expect(efter[1], "ringen i --text-primar").toContain("rgb(12, 36, 48)");
+    expect(fore[1]).not.toContain("rgb(12, 36, 48)");
+    await w.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", text: " ", windowsVirtualKeyCode: 32 });
+    await w.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+    await vanta(150);
+    expect((await lage()).knappar).toEqual(MIN_ANDEL.knappar);
+  }, 30_000);
+});
+
+// 600 px är med för knapparnas höjd: på telefon bryts etiketterna till två
+// rader och når 44 px av sig själva, så där kan höjdkravet inte falla.
+describe.each([600, 390, 360, 320])("vid %i px", (bredd) => {
+  it.each(["klart", "preliminart"])("%s: knapparna är minst 44 px, lika höga, och allt ryms i kortet", async (sida) => {
+    await oppna(sida, bredd);
+    for (const knapp of ["Gemensamma belopp", "Bara min andel"]) {
+      await tryck(knapp);
+      const m = await w.utvardera<{ fonster: number; hojder: number[]; rullar: boolean; utanfor: string[]; antal: number }>(`(async () => {
+        ${VANTA_PA_TYPSNITT}
+        const kort = document.querySelector('[data-redovisningssatt]');
+        const ram = kort.getBoundingClientRect();
+        const alla = [...kort.querySelectorAll('*')];
+        return {
+          fonster: window.innerWidth,
+          hojder: [...kort.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height),
+          rullar: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          antal: alla.length,
+          utanfor: alla.filter((e) => { const r = e.getBoundingClientRect(); return r.right > ram.right - 15.5 || r.left < ram.left + 15.5; }).map((e) => e.textContent),
+        };
+      })()`);
+      console.log(`${sida} ${bredd} px, ${knapp}: knapparna ${m.hojder.join(" och ")} px`);
+      expect(m.fonster, "förutsättningen: bredden").toBe(bredd);
+      expect(m.antal, "förutsättningen: kortet har innehåll").toBeGreaterThan(10);
+      expect(m.hojder).toHaveLength(2);
+      expect(Math.min(...m.hojder)).toBeGreaterThanOrEqual(44);
+      expect(m.hojder[0]).toBe(m.hojder[1]);
+      expect(m.rullar).toBe(false);
+      expect(m.utanfor, "når in i kortets utfyllnad").toEqual([]);
+    }
+  }, 30_000);
+});

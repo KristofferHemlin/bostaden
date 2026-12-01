@@ -2853,6 +2853,8 @@ Vad regeln kostade, uppmätt i produktionen 2026-10-19 med två delägare på 50
 
 **Etiketten *Förs till K5, ruta x* får bara stå bredvid ett tal som är läsarens eget.** Går andelen inte att fastställa visas hela bostadens belopp under sitt eget namn, utan den etiketten. Det är etiketten som är instruktionen, och en instruktion bredvid ett tal som inte är någons är det farligaste underlaget kan göra.
 
+**Ett undantag, beslutat av Kristoffer 2026-12-01: hela bostadens tal i kortet *Det här förs till K6*, tillsammans med andelen i procent.** Där är talet inte läsarens, men sättet att redovisa är det – Skatteverket räknar ut hennes del. Se *Två sätt att redovisa* under Exportvyn. Undantaget gäller bara när andelen är angiven och andelarna går ihop.
+
 **Skickbedömningen vid försäljningen räknas som ett svar.** Den sätter *Besvarat av* på samma sätt som klassificeringen och projektets redigering. "Var badrummet slitet innan?" är en åsikt, och med två delägare är frågan om vem som tyckte det lika befogad som vid klassificeringen.
 
 **Kontoradering sker inte i appen, utan på begäran.** Beslutat 2026-10-02. Inställningssidan har ingen raderingsknapp; den har i stället en rad om hur man begär radering och vad som händer sedan. Begäran uppfylls utan onödigt dröjsmål – det är rätten att bli raderad som ska vara uppfylld, inte en knapp som ska finnas.
@@ -3232,6 +3234,37 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 **Uppmätt i produktionen 2026-11-26, beslutat av Kristoffer 2026-11-27.** Vid 390 och 320 px bröts etiketten bredvid talet som *"Förs till K6, ruta"* / *"4"*. Siffran är det hon ska leta upp på blanketten, och den stod ensam på en egen rad.
 
 **"ruta 4" och "ruta 5" hålls ihop på skärmen**, så att hela "ruta 4" flyttar ner när etiketten inte ryms. Texten själv är densamma i PDF:en; det är bara skärmen som bryter raden.
+
+#### Två sätt att redovisa
+
+**Beslutat av Kristoffer 2026-12-01.** Skatteverket låter delägare fylla i blanketten på två sätt: gemensamma belopp och sin andel i procent, eller bara sin egen del. Underlaget visade bara läsarens del märkt *Förs till*. Den som valde gemensamma belopp och förde in det talet fick sin andel avdragen två gånger.
+
+**Ett kort överst i exportvyn visar båda.** Över det står bara varningarna och bandet om bostadsfrågorna, som förklarar hur talen ska läsas. Kortet har rubriken, en rad, en växel med två knappar, ruta 4 och ruta 5, andelen och ett tips.
+
+| Var | Text |
+|---|---|
+| Rubriken | *"Det här förs till K6"* |
+| Raden under rubriken | *"Välj samma sätt som du väljer i deklarationen."* |
+| Växelns första knapp, förvald | *"Gemensamma belopp"* |
+| Växelns andra knapp | *"Bara min andel"* |
+| Ruta 4 | *"Ruta 4 · grundförbättringar"* |
+| Ruta 5 | *"Ruta 5 · förbättrande reparationer"* |
+| Andelsraden, bara vid gemensamma belopp | *"Din andel att fylla i"* |
+| Tipset vid gemensamma belopp | *"Skatteverket räknar ut din del av vinsten. Skriv inte in din halverade summa här, för då räknas andelen två gånger."* |
+| Tipset vid bara min andel | *"Försäljningspris, försäljningsutgifter och inköpspris ska då också vara din del, inte hela bostadens."* |
+| När avrundningen ändrat något av talen i kortet | *"Avrundat uppåt till hela kronor – blanketten tar inte ören."* |
+
+Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halvan av den som står under sidorna: i kortet finns inga rader ovanför att jämföra med.
+
+**Kortet visas bara när läsarens andel är angiven och under 100 %, och andelarna går ihop.** Äger hon allt finns ett enda tal. Är andelen obesvarad finns inget procenttal att fylla i. Går andelarna inte ihop finns ingen andel att lita på. I de tre lägena är vyn som förut.
+
+**Talet under sidan heter då *Din andel*, och *Förs till* står bara i kortet.** Samma ruta får inte stå märkt med två olika tal på samma skärm. Talet under sidan är oförändrat, och det är samma tal som kortet visar vid *Bara min andel*. Raderna och kolumnerna ändras inte, och PDF:en rörs inte.
+
+**Båda talen avrundas uppåt till hela kronor**, hela bostadens lika väl som läsarens. 45 333,33 kr blir 45 334 kr, och hälften, 22 666,67 kr, blir 22 667 kr.
+
+**Kortet följer talens övriga regler.** *Preliminärt* och dämpningen står i kortet på samma villkor som under sidorna. Före försäljningen saknas ruta 5, eftersom sida 2 då inte har någon summa. Medan underlaget väntar på bostadsfrågorna står strecket där en summa saknas, och finns ingen summa alls visas inget kort.
+
+**Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte.
 
 #### Gränsen vid 1970 är ett produktbeslut
 

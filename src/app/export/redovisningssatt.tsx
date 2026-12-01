@@ -1,0 +1,127 @@
+"use client";
+
+// Kortet "Det här förs till K6" överst i exportvyn for en delagare med en
+// andel under 100 % (docs/design.md, "Två sätt att redovisa"). Skatteverket later delagare fylla i gemensamma
+// belopp och sin andel i procent, eller bara sin egen del. Visades bara den
+// egna delen fick den som valde gemensamma belopp sin andel avdragen tva
+// ganger.
+//
+// Bara visning: talen kommer fardiga ur src/doman/blankett.ts. Valet sparas
+// inte – kortet oppnas med gemensamma belopp varje gang.
+
+import { useState } from "react";
+import { Kort, Meddelanderuta } from "@/components/skarm";
+import type { Blankettnamn, RutaPaTvaSatt } from "@/doman/blankett";
+import { PRELIMINART } from "@/lib/aterstar";
+import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
+import { formateraAndel } from "@/lib/samagande";
+
+type Satt = "gemensamt" | "minAndel";
+
+const SATTEN: { satt: Satt; text: string }[] = [
+  { satt: "gemensamt", text: "Gemensamma belopp" },
+  { satt: "minAndel", text: "Bara min andel" },
+];
+
+const TIPS: Record<Satt, string> = {
+  gemensamt:
+    "Skatteverket räknar ut din del av vinsten. Skriv inte in din halverade summa här, för då räknas andelen två gånger.",
+  minAndel:
+    "Försäljningspris, försäljningsutgifter och inköpspris ska då också vara din del, inte hela bostadens.",
+};
+
+/** Forsta halvan av meningen under sidorna: har ligger inga rader ovanfor. */
+const AVRUNDAT = "Avrundat uppåt till hela kronor – blanketten tar inte ören.";
+
+export function Redovisningssatt({
+  blankett,
+  andel,
+  ruta4,
+  ruta5,
+  preliminart,
+}: {
+  blankett: Blankettnamn;
+  /** Andelen i procent, mer an 0 och under 100. */
+  andel: number;
+  /** Null nar summan beror av ett svar som fattas: strecket, aldrig en gissning. */
+  ruta4: RutaPaTvaSatt | null;
+  /** Som ruta4. Utelamnad fore forsaljningen – sida 2 har da ingen summa. */
+  ruta5?: RutaPaTvaSatt | null;
+  /** Samma villkor som talen under sidorna (src/lib/aterstar.ts). */
+  preliminart: boolean;
+}) {
+  const [satt, setSatt] = useState<Satt>("gemensamt");
+  const rutor = [
+    { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
+    ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
+  ];
+  return (
+    <Kort>
+      <section data-redovisningssatt={satt} className="p-4">
+        <h2 className="font-rubrik text-lg text-text-primar">Det här förs till {blankett}</h2>
+        <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
+          Välj samma sätt som du väljer i deklarationen.
+        </p>
+        <div role="group" aria-label="Sätt att redovisa" className="mt-3 grid grid-cols-2 gap-2">
+          {SATTEN.map((s) => (
+            <button
+              key={s.satt}
+              type="button"
+              aria-pressed={satt === s.satt}
+              onClick={() => setSatt(s.satt)}
+              className={`min-h-[44px] rounded-lg border-2 px-2 py-2 text-center font-granssnitt text-sm text-text-primar outline-none transition-colors focus-visible:ring-2 focus-visible:ring-text-primar focus-visible:ring-offset-2 focus-visible:ring-offset-yta-upphojd ${
+                satt === s.satt ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad"
+              }`}
+            >
+              {s.text}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 divide-y divide-linje">
+          {rutor.map(({ nummer, namn, ruta }) => (
+            // Ryms etikett och tal inte bredvid varandra star talet pa en egen
+            // rad, hogerstallt.
+            <div key={nummer} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+              {/* Rutans nummer bryts aldrig fran ordet (docs/design.md,
+                  "Rutans nummer står aldrig ensamt"). */}
+              <span data-blankettruta="" className="font-granssnitt text-sm text-text-sekundar">
+                <span className="whitespace-nowrap">{nummer}</span> · {namn}
+              </span>
+              <span
+                className={`ml-auto whitespace-nowrap font-rubrik text-2xl tabular-nums ${
+                  preliminart || ruta === null ? "text-text-sekundar" : "text-text-primar"
+                }`}
+              >
+                {ruta === null ? (
+                  formateraKronorEllerStreck(null)
+                ) : (
+                  <>
+                    {preliminart ? (
+                      <>
+                        <span className="font-granssnitt text-sm">{PRELIMINART}</span>{" "}
+                      </>
+                    ) : null}
+                    {formateraKronor(ruta[satt].belopp)}
+                  </>
+                )}
+              </span>
+            </div>
+          ))}
+          {satt === "gemensamt" ? (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+              <span className="font-granssnitt text-sm text-text-sekundar">Din andel att fylla i</span>
+              <span className="ml-auto whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
+                {formateraAndel(andel)}
+              </span>
+            </div>
+          ) : null}
+        </div>
+        {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
+          <p className="mb-3 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
+        ) : null}
+        <Meddelanderuta>{TIPS[satt]}</Meddelanderuta>
+      </section>
+    </Kort>
+  );
+}

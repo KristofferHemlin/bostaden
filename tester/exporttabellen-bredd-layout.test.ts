@@ -248,7 +248,10 @@ describe.each([390, 360, 320])("vid %i px", (bredd) => {
 // från sin fulla bredd (max-content, Math.ceil) ner till 40 px, en pixel i taget. Vid varje
 // bredd delas orden in i rader som i resten av filen – varje ord mellan
 // vanliga mellanslag får sin rad ur topp på getClientRects() för sin Range –
-// och en bredd där någon rad, trimmad, är bara en siffra är en träff.
+// och en bredd där någon rad, trimmad, är bara en siffra – eller börjar med
+// siffran och prickens tecken, skild från ordet ruta – är en träff.
+// Delad står etiketterna i kortet överst i stället ("Ruta 4 ·
+// grundförbättringar", docs/design.md, "Två sätt att redovisa") och mäts lika.
 // Display, bredd och flex-shrink återställs efteråt.
 async function etiketter(sida: string, bredd: number) {
   await w.cdp("Emulation.setDeviceMetricsOverride", { width: bredd, height: 844, deviceScaleFactor: 3, mobile: true });
@@ -256,7 +259,7 @@ async function etiketter(sida: string, bredd: number) {
   await new Promise((r) => setTimeout(r, 300));
   return w.utvardera<{ fonster: number; antal: number; utanfor: number; provade: number; traffar: string[]; startbredder: string[] }>(`(async () => {
     ${VANTA_PA_TYPSNITT}
-    const el = [...document.querySelectorAll('[data-fors-till]')].filter((e) => e.textContent.startsWith('Förs till'));
+    const el = [...document.querySelectorAll('[data-fors-till], [data-blankettruta]')].filter((e) => /^(Förs till|Ruta)/.test(e.textContent));
     let utanfor = 0;
     for (const e of el) if (e.getBoundingClientRect().right > window.innerWidth) utanfor++;
     const rader = (e) => {
@@ -296,7 +299,7 @@ async function etiketter(sida: string, bredd: number) {
         e.style.width = b + 'px';
         provade++;
         const r = rader(e);
-        if (r.some((x) => /^\\d$/.test(x.trim()))) traffar.push(b + ' px: ' + r.map((x) => '"' + x + '"').join(' / '));
+        if (r.some((x) => /^\\d( ·|$)/.test(x.trim()))) traffar.push(b + ' px: ' + r.map((x) => '"' + x + '"').join(' / '));
       }
       e.style.display = display;
       e.style.width = width;
@@ -315,7 +318,7 @@ describe.each([390, 360, 320])("Förs till vid %i px", (bredd) => {
         (m.traffar.length ? `, första: ${m.traffar[0]}` : ""),
     );
     expect(m.fonster, "förutsättningen: emuleringen gav bredden").toBe(bredd);
-    expect(m.antal, "förutsättningen: minst en Förs till-etikett").toBeGreaterThan(0);
+    expect(m.antal, "förutsättningen: en etikett före försäljningen, två i kortet när den är såld").toBe(sida === "delad" ? 2 : 1);
     expect(m.utanfor, "etiketten utanför fönstret").toBe(0);
     expect(m.traffar, "bredder där siffran står ensam på en rad").toEqual([]);
   }, 60_000);

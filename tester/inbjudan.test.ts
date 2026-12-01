@@ -774,8 +774,23 @@ describe("exportvyns rad om samagandet", () => {
         // Renderad, inte bara last: text() gar inte in i RutaCallout, sa det
         // som star i rutan syns forst nar rutan renderas.
         const t = elementFor(vy, "RutaCallout").map((e) => forsTillSomText(renderToStaticMarkup(e))).join("");
-        if (vantat[i].etikett === null) expect(t).not.toContain("Förs till");
-        else expect(t).toContain(vantat[i].etikett!);
+        // Under sidan star "Förs till" aldrig vid en andel under 100 %: talet
+        // heter Din andel, och kortet overst sager vad som fors in
+        // (docs/design.md, "Två sätt att redovisa"). Gar andelarna inte ihop
+        // finns varken etiketten eller kortet.
+        expect(t).not.toContain("Förs till");
+        const kort = propsFor(vy, "Redovisningssatt");
+        if (vantat[i].etikett === null) {
+          expect(kort).toHaveLength(0);
+          expect(t).not.toContain("Din andel");
+        } else {
+          expect(t).toContain(">Din andel</span>");
+          expect(kort).toHaveLength(1);
+          expect((kort[0].ruta4 as { minAndel: unknown }).minAndel).toEqual({
+            belopp: vantat[i].belopp,
+            avrundat: vantat[i].avrundat,
+          });
+        }
         // Meningen om avrundningen star bara dar talet faktiskt avrundats.
         if (vantat[i].avrundat) expect(t).toContain(AVRUNDAT_TILL_HELA_KRONOR);
         else expect(t).not.toContain(AVRUNDAT_TILL_HELA_KRONOR);
