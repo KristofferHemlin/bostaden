@@ -121,9 +121,13 @@ export function Redovisningssatt({
           ) : null}
         </div>
         {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
-          <p className="mb-3 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
         ) : null}
-        <Meddelanderuta>{TIPS[satt]}</Meddelanderuta>
+        {/* Egen luft ovanfor, sa att den inte hanger pa meningen om
+            avrundningen: utan den lag tipset tatt mot sista raden. */}
+        <div className="mt-3">
+          <Meddelanderuta>{TIPS[satt]}</Meddelanderuta>
+        </div>
       </section>
     </Kort>
   );

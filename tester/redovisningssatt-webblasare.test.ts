@@ -17,12 +17,12 @@ import { CHROME, startaWebblasare, TYPSNITT_LANK, VANTA_PA_TYPSNITT, type Webbla
 
 const ROT = process.cwd();
 
-const ingang = (preliminart: boolean) => `
+const ingang = (preliminart: boolean, avrundat = true) => `
 import { createRoot } from "react-dom/client";
 import { Redovisningssatt } from "@/app/export/redovisningssatt";
 createRoot(document.getElementById("rot")!).render(
   <div className="p-4"><Redovisningssatt blankett="K6" andel={33.33} preliminart={${preliminart}}
-    ruta4={{ gemensamt: { belopp: 1000000000, avrundat: true }, minAndel: { belopp: 333300000, avrundat: true } }}
+    ruta4={{ gemensamt: { belopp: 1000000000, avrundat: ${avrundat} }, minAndel: { belopp: 333300000, avrundat: ${avrundat} } }}
     ruta5={{ gemensamt: { belopp: 23300000, avrundat: false }, minAndel: { belopp: 7765900, avrundat: false } }} /></div>,
 );
 `;
@@ -37,8 +37,8 @@ beforeAll(async () => {
     })
   ).css;
   const sidor: Record<string, string> = {};
-  for (const [namn, preliminart] of [["klart", false], ["preliminart", true]] as const) {
-    const skript = await paketera(ingang(preliminart));
+  for (const [namn, preliminart, avrundat] of [["klart", false, true], ["preliminart", true, true], ["oavrundat", false, false]] as const) {
+    const skript = await paketera(ingang(preliminart, avrundat));
     sidor[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">${TYPSNITT_LANK}<style>${css}</style></head>
 <body class="font-granssnitt"><div id="rot"></div><script>window.process = { env: {} };</script>
@@ -149,11 +149,11 @@ describe("växeln", () => {
 // 600 px är med för knapparnas höjd: på telefon bryts etiketterna till två
 // rader och når 44 px av sig själva, så där kan höjdkravet inte falla.
 describe.each([1024, 640, 600, 390, 360, 320])("vid %i px", (bredd) => {
-  it.each(["klart", "preliminart"])("%s: knapparna är minst 44 px, lika höga, och allt ryms i kortet", async (sida) => {
+  it.each(["klart", "preliminart", "oavrundat"])("%s: knapparna är minst 44 px, lika höga, och allt ryms i kortet", async (sida) => {
     await oppna(sida, bredd);
     for (const knapp of ["Gemensamma belopp", "Bara min andel"]) {
       await tryck(knapp);
-      const m = await w.utvardera<{ fonster: number; hojder: number[]; rullar: boolean; utanfor: string[]; antal: number; rader: { under: boolean; bredvid: boolean; vanster: number }[] }>(`(async () => {
+      const m = await w.utvardera<{ fonster: number; hojder: number[]; rullar: boolean; utanfor: string[]; antal: number; luft: number; avrundning: boolean; rader: { under: boolean; bredvid: boolean; vanster: number }[] }>(`(async () => {
         ${VANTA_PA_TYPSNITT}
         const kort = document.querySelector('[data-redovisningssatt]');
         const ram = kort.getBoundingClientRect();
@@ -163,7 +163,14 @@ describe.each([1024, 640, 600, 390, 360, 320])("vid %i px", (bredd) => {
           const [e, t] = [...rad.children].map((c) => c.getBoundingClientRect());
           return { under: t.top >= e.bottom - 0.5, bredvid: t.left >= e.right - 0.5, vanster: t.left - e.left };
         });
+        // Luften ovanför tipsrutan: dess topp mot nederkanten på det som står
+        // närmast ovanför, raderna eller meningen om avrundningen.
+        const tips = kort.lastElementChild;
+        const luft = tips.getBoundingClientRect().top - tips.previousElementSibling.getBoundingClientRect().bottom;
+        const avrundning = [...kort.querySelectorAll('p')].some((p) => p.textContent.startsWith('Avrundat'));
         return {
+          luft,
+          avrundning,
           fonster: window.innerWidth,
           hojder: [...kort.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height),
           rullar: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -185,6 +192,10 @@ describe.each([1024, 640, 600, 390, 360, 320])("vid %i px", (bredd) => {
         if (bredd < 640) expect(r).toEqual({ under: true, bredvid: false, vanster: 0 });
         else expect([r.under, r.bredvid]).toEqual([false, true]);
       }
+      // Förutsättningen: sidan har meningen om avrundningen när den ska, och
+      // luften ovanför tipset är densamma med och utan den – minst 12 px.
+      expect(m.avrundning).toBe(sida !== "oavrundat");
+      expect(m.luft, "luften ovanför tipset").toBeGreaterThanOrEqual(12);
       expect(m.utanfor, "når in i kortets utfyllnad").toEqual([]);
     }
   }, 30_000);
