@@ -398,7 +398,11 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.
 
-**Skicket vid delförsäljningen frågar appen inte efter.** Skicket vid slutförsäljningen är ett annat tal, så en förbättrande reparation från före delförsäljningen räknas inte med där, och avsnittet säger det. Felet går åt det ofarliga hållet – för lågt avdrag – men det är en lucka och står här för att ingen ska tro att fallet är avgjort.
+**En förbättrande reparation räknas med skickfaktorn mellan skicket vid hennes förvärv och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. Skicket vid förvärvet är bostadens tillträde, eller hennes eget om hon köpt in sig. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
+
+**Frågan ställs vid kortet**, per åtgärd med ett underlag kvar efter femårsfönstret och tröskeln: *"Hur var skicket … när du sålde andelen?"*. **Obesvarat ger 0 kr för den reparationen, med en rad som säger det** – aldrig skicket vid slutförsäljningen och aldrig ett antaget nytt skick, eftersom båda kan blåsa upp avdraget. Svaret går att ändra.
+
+**Exempel, som också är testfall:** fasadmålning 20 000 kr 2022, skick 0 när Sara köpte, hälften såld 2024. Skick 5 när hon sålde andelen ger **10 000 kr** i delförsäljningen; 10 000 kr är kvar till slutförsäljningen. Skick 3 ger 6 000 kr.
 
 **Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**.
 

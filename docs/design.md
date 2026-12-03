@@ -3286,7 +3286,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Skicket när hon köpte sin andel frågas i skickflödet vid försäljningen**, en åtgärd i taget som skicket vid försäljningen. Frågan står först, med samma sex kortval och samma hjälpruta i sand; skicket vid försäljningen står under den när det också är obesvarat. Har en annan delägare redan svarat på försäljningen står bara hennes egen fråga. *Spara och nästa* är avstängd tills varje fråga i formuläret har ett svar. Raden under åtgärdens namn säger hennes eget skick när hon svarat, aldrig bostadens.
 
-**Delförsäljningen är ett eget kort**, överst bland korten efter varningarna, före kortet om det som är kvar. Vit yta, rubriken, en ingress, och en lista med fem rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Den sista raden – *Förlust* eller *Vinst* – har etiketten i primär ton och beloppet i rubrikstil. Under listan en mening om försäljningsutgifter, och när det behövs en om reparationerna. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
+**Delförsäljningen är ett eget kort**, överst bland korten efter varningarna, före kortet om det som är kvar. Vit yta, rubriken, en ingress, och en lista med fem rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Den sista raden – *Förlust* eller *Vinst* – har etiketten i primär ton och beloppet i rubrikstil. Under listan en mening om försäljningsutgifter. Har hon en förbättrande reparation från före försäljningen följer en rad per obesvarad åtgärd om att den räknas med 0 kr, och sedan frågan om skicket när hon sålde andelen, en per åtgärd: åtgärdens namn, samma sex kortval och hjälpruta som i skickflödet, och knappen *Spara skicket* som sekundärknapp. Ett svar som redan finns är förvalt och går att ändra; knappen är avstängd tills ett annat svar är valt. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
 
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024, Ali som köpt den.
 
@@ -3323,7 +3323,9 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |
 | Meningen om försäljningsutgifter | *"Resultatet är före försäljningsutgifter, till exempel mäklararvode."* |
-| Meningen om reparationerna | *"Skicket när du sålde andelen har appen inte frågat efter, så förbättrande reparationer från före försäljningen räknas inte med här."* |
+| Frågan om skicket när andelen såldes | *"Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?"* |
+| Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen 2024."* |
+| Raden utan svar om skicket när andelen såldes | *"Fasadmålning räknas med 0 kr tills du svarat på skicket när du sålde andelen."* |
 | Meningen om deklarationen, Sara | *"Deklareras för inkomståret 2024, i deklarationen 2025. Har du redan deklarerat den behöver du inte göra något."* |
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
