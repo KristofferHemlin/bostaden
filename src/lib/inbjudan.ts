@@ -19,6 +19,8 @@ import { epostfel } from "@/lib/epostfalt";
 import { allaAndelar, hamtaAndelar } from "@/lib/andelar";
 import { prisma } from "@/lib/prisma";
 import { andelssummaVidInbjudan, summeraAndelar } from "@/lib/samagande";
+import { skrivPerioderForInbjudan, tolkaKopAvAndel } from "@/lib/agarperioder";
+import { sparadDag } from "@/lib/format";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,6 +64,15 @@ export async function skapaInbjudan(params: {
   egenAndel: string;
   /** Den inbjudnas andel, som text ur faltet. Maste anges. */
   inbjudenAndel: string;
+  /** "Fick delägaren nycklarna samma dag som du?" – "samma" eller "senare".
+   *  Utelamnat ar samma dag, som innan fragan fanns. */
+  nycklar?: string;
+  /** "kop" eller "annat". Bara nar nycklar ar "senare". */
+  hurAndelen?: string;
+  /** "YYYY-MM-DD", nar delagaren kopte sin andel. */
+  kopdatum?: string;
+  /** Vad delagaren betalade, som text ur beloppsfaltet. */
+  kopPris?: string;
 }): Promise<SkapaInbjudanResultat> {
   const epost = normaliseraEpost(params.epost);
   const ogiltig = epostfel(epost);
@@ -82,6 +93,23 @@ export async function skapaInbjudan(params: {
 
   const resultat = await prisma.$transaction(
     async (tx): Promise<{ ok: true; inbjudanId: string } | { ok: false; fel: string }> => {
+      const bostad = await tx.bostad.findUnique({
+        where: { id: params.bostadId },
+        select: { tilltradesdatum: true },
+      });
+      if (!bostad) return { ok: false, fel: "Bostaden finns inte." };
+      const tilltradesdatum = sparadDag(bostad.tilltradesdatum);
+      const kopet = tolkaKopAvAndel(
+        {
+          nycklar: params.nycklar ?? "samma",
+          hur: params.hurAndelen ?? "",
+          datum: params.kopdatum ?? "",
+          pris: params.kopPris ?? "",
+        },
+        tilltradesdatum,
+      );
+      if (!kopet.ok) return kopet;
+
       const redanMedlem = await tx.medlemskap.findFirst({
         where: {
           bostad_id: params.bostadId,
@@ -113,15 +141,34 @@ export async function skapaInbjudan(params: {
         where: { bostad_id: params.bostadId, epost, status: "utestaende" },
         select: { id: true },
       });
+      let inbjudanId: string;
       if (befintlig) {
-        await tx.inbjudan.update({ where: { id: befintlig.id }, data: { agarandel: inbjuden } });
-        return { ok: true, inbjudanId: befintlig.id };
+        await tx.inbjudan.update({
+          where: { id: befintlig.id },
+          data: { agarandel: inbjuden },
+          select: { id: true },
+        });
+        inbjudanId = befintlig.id;
+      } else {
+        const ny = await tx.inbjudan.create({
+          data: { bostad_id: params.bostadId, epost, inbjuden_av: params.anvandareId, agarandel: inbjuden },
+          select: { id: true },
+        });
+        inbjudanId = ny.id;
       }
-      const ny = await tx.inbjudan.create({
-        data: { bostad_id: params.bostadId, epost, inbjuden_av: params.anvandareId, agarandel: inbjuden },
-        select: { id: true },
+      // Agarperioderna (src/lib/agarperioder.ts). Samma dag – och "På annat
+      // sätt", som inte stods an – skriver inga, och raderar dem en tidigare
+      // inbjudan till samma adress hade.
+      await skrivPerioderForInbjudan(tx, {
+        bostadId: params.bostadId,
+        inbjudanId,
+        inbjudareId: params.anvandareId,
+        tilltradesdatum,
+        egen,
+        inbjuden,
+        kop: kopet.kop,
       });
-      return { ok: true, inbjudanId: ny.id };
+      return { ok: true, inbjudanId };
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
@@ -135,11 +182,19 @@ export async function aterkallaInbjudan(params: {
   bostadId: string;
   inbjudanId: string;
 }): Promise<{ ok: boolean }> {
-  const { count } = await prisma.inbjudan.updateMany({
-    where: { id: params.inbjudanId, bostad_id: params.bostadId, status: "utestaende" },
-    data: { status: "aterkallad", besvarad_at: new Date() },
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.inbjudan.updateMany({
+      where: { id: params.inbjudanId, bostad_id: params.bostadId, status: "utestaende" },
+      data: { status: "aterkallad", besvarad_at: new Date() },
+    });
+    // En aterkallad inbjudan har ingen delagare, och den som bjod in salde
+    // ingen andel till henne: periodernas rader for inbjudan forsvinner med
+    // den. Medlemskapets andel ror vi inte – den andrade hon sjalv.
+    if (count === 1) {
+      await tx.agarperiod.deleteMany({ where: { inbjudan_id: params.inbjudanId, bostad_id: params.bostadId } });
+    }
+    return { ok: count === 1 };
   });
-  return { ok: count === 1 };
 }
 
 /**
@@ -313,6 +368,12 @@ export async function losInInbjudan(params: {
             bostad_id: inbjudan.bostad_id,
             ...(inbjudan.agarandel !== null ? { agarandel: inbjudan.agarandel } : {}),
           },
+        });
+        // Den inbjudnas agarperiod (en delagare som kopte sin andel senare)
+        // blir hennes nar inbjudan loses in.
+        await tx.agarperiod.updateMany({
+          where: { inbjudan_id: params.inbjudanId, bostad_id: inbjudan.bostad_id, anvandare_id: null },
+          data: { anvandare_id: params.anvandareId },
         });
         // Den nya bostaden blir aktiv – annars accepterar man en inbjudan och
         // ingenting syns handa. Raden ar den inloggades egen och finns alltid

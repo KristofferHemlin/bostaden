@@ -83,6 +83,12 @@ import {
 import { kravBostad } from "@/lib/session";
 import { SAMMA_DEL_ANDRAD, SAMMA_DEL_OBESVARAD } from "@/doman/samma-del";
 import { Redovisningssatt } from "./redovisningssatt";
+import { KvarFranTidigareKort } from "./kvar-fran-tidigare";
+import {
+  FORE_DIN_TID_RUBRIK,
+  FORE_DIN_TID_TEXT,
+  andelPaRaden,
+} from "@/lib/agarperioder-text";
 import { UnderlagetsVarningar } from "./underlagets-varningar";
 import {
   ATERSTAR_INLEDNING,
@@ -107,8 +113,20 @@ export default async function ExportSida() {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   // Samma indata som beskedet fore ett sparande raknar pa
   // (src/lib/underlagets-indata.ts), sa att de tva visar samma tal.
-  const { bostad, projekt, projektRader, kostnadRader, regelparametrar, andelar, andelslage, andelarnaGarIhop, indata } =
-    await hamtaUnderlagetsIndata(bostadId, agarandel);
+  const {
+    bostad,
+    projekt,
+    projektRader,
+    kostnadRader,
+    regelparametrar,
+    andelar,
+    andelslage,
+    andelarnaGarIhop,
+    indata,
+    agarperioder,
+    olikaTillfallen,
+    inkopspris,
+  } = await hamtaUnderlagetsIndata(bostadId, agarandel, anvandareId);
   const medlemmar = andelar.medlemmar.length;
   const delad = arDeladBostad(medlemmar);
   // Bekraftad vid forsaljningen och oforandrad sedan (src/app/forsaljning/andel).
@@ -260,6 +278,17 @@ export default async function ExportSida() {
             varningar) – overst, fore talen. */}
         <UnderlagetsVarningar varningar={ex.varningar} />
 
+        {/* Den som salt en andel: det som ar kvar fran tiden fore
+            (src/doman/agarperioder.ts). */}
+        {ex.kvar_fran_tidigare.length > 0 ? (
+          <KvarFranTidigareKort
+            kvar={ex.kvar_fran_tidigare}
+            summa={ex.kvar_fran_tidigare_summa}
+            perioder={agarperioder}
+            forsaljningsdatum={ex.genererad_for_datum}
+          />
+        ) : null}
+
         {andelIKortet !== null ? (
           <Redovisningssatt
             blankett={texter.blankett}
@@ -267,6 +296,7 @@ export default async function ExportSida() {
             ruta4={rutaPaTvaSatt(rutor.ruta4, ex.ruta4_brutto)}
             ruta5={ex.sald ? rutaPaTvaSatt(rutor.ruta5, ex.ruta5_brutto) : undefined}
             preliminart={preliminart}
+            olikaTillfallen={olikaTillfallen ? { inkopspris } : undefined}
           />
         ) : null}
 
@@ -575,6 +605,7 @@ export default async function ExportSida() {
             ruta4={v.ruta4 ? rutaPaTvaSatt(v.ruta4.ruta, v.ruta4.brutto) : null}
             ruta5={v.sald ? (v.ruta5 ? rutaPaTvaSatt(v.ruta5.ruta, v.ruta5.brutto) : null) : undefined}
             preliminart
+            olikaTillfallen={olikaTillfallen ? { inkopspris } : undefined}
           />
         ) : null}
 
@@ -830,7 +861,7 @@ function SidaBlock({
       <Avdelningsrubrik className="px-4 pt-4">
         {etikett}
       </Avdelningsrubrik>
-      {rader.length === 0 ? (
+      {rader.every((r) => r.fore_din_tid) ? (
         <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">
           {tomtText}
         </p>
@@ -855,7 +886,7 @@ function SidaBlock({
               </tr>
             </thead>
             <tbody className={TABELL.kropp}>
-              {rader.map((r, i) => {
+              {rader.filter((r) => !r.fore_din_tid).map((r, i) => {
                 // Vilket tal delagarens "Din andel"-kolumn visar: pa sida 2 ar
                 // det den avdragsgilla delen (det som summeras till ruta 5), pa
                 // sida 1 hela beloppet.
@@ -885,6 +916,14 @@ function SidaBlock({
                           {r.forklaring}
                         </span>
                       ) : null}
+                      {/* Agarperioderna: vilken andel raden raknas med
+                          (src/doman/agarperioder.ts). Bara nar den skiljer
+                          sig fran andelen nu – annars sager raden ingenting nytt. */}
+                      {r.andel_pa_kvittot && r.andel_pa_kvittot.agd !== r.andel_pa_kvittot.nu ? (
+                        <span className="mt-0.5 block text-sm text-text-sekundar" data-andel-pa-kvittot="">
+                          {andelPaRaden(r.andel_pa_kvittot)}
+                        </span>
+                      ) : null}
                     </td>
                     <td data-etikett="År" className={`${TABELL.varde} text-text-sekundar`}>{r.ar}</td>
                     <td data-etikett="Belopp" className={`${TABELL.varde} text-text-primar`}>
@@ -907,7 +946,38 @@ function SidaBlock({
           </table>
         </div>
       )}
+      <ForeDinTid rader={rader.filter((r) => r.fore_din_tid)} />
     </section>
+  );
+}
+
+/**
+ * Kvitton fran fore lasarens tilltrade (src/doman/agarperioder.ts): de ingar i
+ * priset hon betalade for sin andel. Dampade, under en egen rubrik, med 0 kr –
+ * de star kvar sa att hela bostadens rader gar att kanna igen.
+ */
+function ForeDinTid({ rader }: { rader: K6aExportrad[] }) {
+  if (rader.length === 0) return null;
+  return (
+    <div className="px-4 pb-3 pt-2" data-fore-din-tid="">
+      <p className="font-granssnitt text-sm text-text-sekundar">{FORE_DIN_TID_RUBRIK}</p>
+      <ul className="mt-1 divide-y divide-linje border-t border-linje">
+        {rader.map((r, i) => (
+          <li
+            key={`${r.atgard}-${r.ar}-${i}`}
+            className="flex items-baseline justify-between gap-3 py-2 font-granssnitt text-sm text-text-sekundar"
+          >
+            <span className="min-w-0">
+              <span className="block break-words">
+                {r.atgard} {r.ar}
+              </span>
+              <span className="block">{FORE_DIN_TID_TEXT}</span>
+            </span>
+            <span className="shrink-0 tabular-nums">{formateraKronor(0)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

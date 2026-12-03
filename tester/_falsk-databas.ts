@@ -21,7 +21,8 @@ type Modell =
   | "bilaga"
   | "inbjudan"
   | "regelparameter"
-  | "projekt_bostadsdel";
+  | "projekt_bostadsdel"
+  | "agarperiod";
 
 interface Relation {
   modell: Modell;
@@ -41,6 +42,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     kostnader_skapade: manga("kostnad", "skapad_av"),
     projekt_klassificerade: manga("projekt", "klassificerad_av"),
     inbjudningar_skickade: manga("inbjudan", "inbjuden_av"),
+    agarperioder: manga("agarperiod", "anvandare_id"),
   },
   bostad: {
     medlemskap: manga("medlemskap", "bostad_id"),
@@ -48,6 +50,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     kostnader: manga("kostnad", "bostad_id"),
     inbjudningar: manga("inbjudan", "bostad_id"),
     aktiv_for: manga("anvandare", "aktiv_bostad_id"),
+    agarperioder: manga("agarperiod", "bostad_id"),
   },
   medlemskap: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   projekt: {
@@ -65,9 +68,18 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
   kostnadsrad: { kostnad: en("kostnad", "kostnad_id"), fordelningar: manga("radfordelning", "kostnadsrad_id") },
   radfordelning: { kostnadsrad: en("kostnadsrad", "kostnadsrad_id"), projekt: en("projekt", "projekt_id") },
   bilaga: { kostnad: en("kostnad", "kostnad_id") },
-  inbjudan: { bostad: en("bostad", "bostad_id"), inbjudare: en("anvandare", "inbjuden_av") },
+  inbjudan: {
+    bostad: en("bostad", "bostad_id"),
+    inbjudare: en("anvandare", "inbjuden_av"),
+    agarperioder: manga("agarperiod", "inbjudan_id"),
+  },
   regelparameter: {},
   projekt_bostadsdel: { projekt: en("projekt", "projekt_id") },
+  agarperiod: {
+    bostad: en("bostad", "bostad_id"),
+    anvandare: en("anvandare", "anvandare_id"),
+    inbjudan: en("inbjudan", "inbjudan_id"),
+  },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -86,6 +98,9 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "kostnad", till: "kostnadsrad", falt: "kostnad_id", satt: "cascade" },
   { fran: "kostnad", till: "bilaga", falt: "kostnad_id", satt: "cascade" },
   { fran: "kostnadsrad", till: "radfordelning", falt: "kostnadsrad_id", satt: "cascade" },
+  { fran: "bostad", till: "agarperiod", falt: "bostad_id", satt: "cascade" },
+  { fran: "anvandare", till: "agarperiod", falt: "anvandare_id", satt: "cascade" },
+  { fran: "inbjudan", till: "agarperiod", falt: "inbjudan_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -121,6 +136,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   inbjudan: () => ({ inbjuden_av: null, status: "utestaende", besvarad_at: null }),
   regelparameter: () => ({ giltig_till: null, kalla: null }),
   projekt_bostadsdel: () => ({ fritext: null }),
+  agarperiod: () => ({ anvandare_id: null, inbjudan_id: null, inkopspris: null }),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -129,7 +145,7 @@ function tommaTabeller(): Tabeller {
   return {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
-    projekt_bostadsdel: [],
+    projekt_bostadsdel: [], agarperiod: [],
   };
 }
 
@@ -405,6 +421,7 @@ export function skapaFalskDatabas() {
     inbjudan: delegat("inbjudan"),
     regelparameter: delegat("regelparameter"),
     projekt_bostadsdel: delegat("projekt_bostadsdel"),
+    agarperiod: delegat("agarperiod"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);

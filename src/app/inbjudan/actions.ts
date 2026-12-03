@@ -65,6 +65,10 @@ export async function skapaInbjudanAction(
       epost: String(formData.get("epost") ?? ""),
       egenAndel: String(formData.get("egen_andel") ?? ""),
       inbjudenAndel: String(formData.get("inbjuden_andel") ?? ""),
+      nycklar: String(formData.get("nycklar") ?? "samma"),
+      hurAndelen: String(formData.get("hur_andelen") ?? ""),
+      kopdatum: String(formData.get("kopdatum") ?? ""),
+      kopPris: String(formData.get("kop_pris") ?? ""),
     });
     if (!resultat.ok) return { fel: resultat.fel };
 

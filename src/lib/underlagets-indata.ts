@@ -9,12 +9,20 @@ import type { K6aIndata } from "@/doman/export-k6a";
 import { hamtaAndelar } from "@/lib/andelar";
 import { hamtaBostadsdata, hamtaUtkastSomInteArTomma, tillDomanBostad } from "@/lib/doman-fran-db";
 import { andelAttMultiplicera, andelForUnderlag } from "@/lib/samagande";
+import { andelarnaFicksVidOlikaTillfallen, hamtaAgarperioder } from "@/lib/agarperioder";
+import { inkopsprisForLasaren } from "@/doman/agarperioder";
 
-export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number | null) {
-  const [data, andelar, utkastSomInteArTomma] = await Promise.all([
+/**
+ * `anvandareId` ger lasarens agarperioder (src/doman/agarperioder.ts). Utan
+ * det raknas underlaget med samma andel hela tiden, som forut.
+ */
+export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number | null, anvandareId?: string) {
+  const [data, andelar, utkastSomInteArTomma, agarperioder, olikaTillfallen] = await Promise.all([
     hamtaBostadsdata(bostadId),
     hamtaAndelar(bostadId),
     hamtaUtkastSomInteArTomma(bostadId),
+    anvandareId ? hamtaAgarperioder(bostadId, anvandareId) : Promise.resolve([]),
+    anvandareId ? andelarnaFicksVidOlikaTillfallen(bostadId) : Promise.resolve(false),
   ]);
   const medlemsandelar = andelar.medlemmar.map((m) => m.andel);
   const andelslage = andelForUnderlag({ egenAndel, medlemsandelar });
@@ -26,6 +34,23 @@ export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number
     kostnader: data.kostnader,
     utkast_som_inte_ar_tomma: utkastSomInteArTomma,
     regelparametrar: data.regelparametrar,
+    ...(agarperioder.length > 0 ? { agarperioder } : {}),
   };
-  return { ...data, andelar, utkastSomInteArTomma, andelslage, andelarnaGarIhop, indata };
+  const agarandelNu = andelAttMultiplicera(andelslage);
+  const inkopspris = inkopsprisForLasaren({
+    perioder: agarperioder,
+    kopeskilling: data.bostad.kopeskilling === null ? null : Number(data.bostad.kopeskilling),
+    andelNu: agarandelNu,
+  });
+  return {
+    ...data,
+    andelar,
+    utkastSomInteArTomma,
+    andelslage,
+    andelarnaGarIhop,
+    indata,
+    agarperioder,
+    olikaTillfallen,
+    inkopspris,
+  };
 }

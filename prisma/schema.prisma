@@ -63,6 +63,13 @@ enum bostadsdel {
   ANNAT
 }
 
+// Hur en agarperiod borjade (model agarperiod).
+enum forvarvssatt {
+  samma_dag
+  kop
+  salde_del
+}
+
 enum regelparameterenhet {
   oren
   ar
@@ -87,6 +94,7 @@ model anvandare {
   kostnader_skapade      kostnad[]  @relation("kostnad_skapad_av")
   projekt_klassificerade projekt[]  @relation("projekt_klassificerad_av")
   inbjudningar_skickade  inbjudan[]
+  agarperioder           agarperiod[]
 }
 
 // Bostaden. Obligatoriskt vid registrering: upplatelseform, tilltradesdatum och
@@ -137,6 +145,7 @@ model bostad {
   kostnader    kostnad[]
   inbjudningar inbjudan[]
   aktiv_for    anvandare[]  @relation("aktiv_bostad")
+  agarperioder agarperiod[]
 }
 
 // Kopplingen anvandare–bostad. Agarandelen tillhor relationen, inte bostaden.
@@ -181,9 +190,42 @@ model inbjudan {
 
   bostad    bostad     @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
   inbjudare anvandare? @relation(fields: [inbjuden_av], references: [id], onDelete: SetNull)
+  agarperioder agarperiod[]
 
   @@index([epost, status])
   @@index([bostad_id, status])
+}
+
+// En period med en viss agarandel, for en delagare som fatt sin andel vid ett
+// annat tillfalle an tilltradet (src/doman/agarperioder.ts). En egen tabell och
+// inga nya kolumner pa befintliga: Prisma laser alla kolumner i en tabell, och
+// en tabell som saknas i databasen bryter bara de anrop som fragar efter den.
+//
+// Saknar en medlem perioder ar andelen densamma hela tiden – exakt som fore
+// tabellen. Andelen vid forsaljningen ar alltid medlemskapets agarandel;
+// periodernas andel ar historiken.
+//
+// Skapas nar en inbjudan anger att delagaren kopte sin andel senare: den
+// inbjudnas period ligger pa inbjudan (anvandare_id null) tills den loses in,
+// den som bjod in far sina direkt. Aterkallas inbjudan raderas alla perioder
+// som hor till den.
+model agarperiod {
+  id           String       @id @default(uuid()) @db.Uuid
+  bostad_id    String       @db.Uuid
+  anvandare_id String?      @db.Uuid
+  inbjudan_id  String?      @db.Uuid
+  fran         DateTime     @db.Date
+  andel        Decimal      @db.Decimal(5, 2)
+  forvarvssatt forvarvssatt
+  inkopspris   BigInt? // oren, bara for kop
+  skapad_at    DateTime     @default(now())
+
+  bostad    bostad     @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+  anvandare anvandare? @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
+  inbjudan  inbjudan?  @relation(fields: [inbjudan_id], references: [id], onDelete: Cascade)
+
+  @@index([bostad_id, anvandare_id])
+  @@index([inbjudan_id])
 }
 
 // Skattereglernas numeriska varden med giltighetsperiod. Aldrig konstanter i koden.

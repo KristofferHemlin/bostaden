@@ -844,3 +844,143 @@ describe("reglerna som star kvar, for den som redan har en bostad", () => {
     expect((await kravBostad()).bostadId).toBe(Y);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Delägaren köpte sin andel senare (src/doman/agarperioder.ts, branchen
+// delagare-olika-kopdatum). Anna tillträdde 2019-06-01 och säljer hälften
+// till Doris 2024-01-01 för 500 000 kr.
+
+const KOP_2020 = "d0000000-0000-4000-8000-000000000002";
+
+function kopformular(over: Record<string, string> = {}): FormData {
+  return formular({
+    epost: EPOST[DORIS],
+    egen_andel: "50",
+    inbjuden_andel: "50",
+    nycklar: "senare",
+    hur_andelen: "kop",
+    kopdatum: "2024-01-01",
+    kop_pris: "500 000",
+    ...over,
+  });
+}
+
+async function bjudInMedKop(over: Record<string, string> = {}): Promise<string> {
+  loggaIn(ANNA);
+  const res = (await skapaInbjudanAction({}, kopformular(over))) as { ok: boolean; lank: string };
+  expect(res.ok).toBe(true);
+  return res.lank.split("/inbjudan/")[1];
+}
+
+const perioder = () =>
+  h.db
+    .tabell("agarperiod")
+    .map((p) => ({
+      vem: p.anvandare_id,
+      fran: (p.fran as Date).toISOString().slice(0, 10),
+      andel: Number(p.andel),
+      satt: p.forvarvssatt,
+      pris: p.inkopspris === null ? null : Number(p.inkopspris),
+    }))
+    .sort((a, b) => `${a.vem ?? ""}${a.fran}`.localeCompare(`${b.vem ?? ""}${b.fran}`));
+
+describe("en delägare som köpte sin andel senare", () => {
+  it("samma dag skriver inga perioder – som innan frågan fanns", async () => {
+    await bjudIn(EPOST[DORIS], "50", "50");
+    expect(h.db.tabell("agarperiod")).toHaveLength(0);
+  });
+
+  it("På annat sätt räknas som samma dag", async () => {
+    await bjudInMedKop({ hur_andelen: "annat" });
+    expect(h.db.tabell("agarperiod")).toHaveLength(0);
+  });
+
+  it("ett köp ger Anna 100 % före och 50 % efter, och Doris 50 % från köpet med sitt pris", async () => {
+    await bjudInMedKop();
+    expect(perioder()).toEqual([
+      { vem: null, fran: "2024-01-01", andel: 50, satt: "kop", pris: 50_000_000 },
+      { vem: ANNA, fran: "2019-06-01", andel: 100, satt: "samma_dag", pris: null },
+      { vem: ANNA, fran: "2024-01-01", andel: 50, satt: "salde_del", pris: null },
+    ]);
+  });
+
+  it("Doris period blir hennes när inbjudan löses in", async () => {
+    const id = await bjudInMedKop();
+    loggaIn(DORIS);
+    await losIn(id);
+    expect(perioder().filter((p) => p.satt === "kop").map((p) => p.vem)).toEqual([DORIS]);
+  });
+
+  it("en återkallad inbjudan tar perioderna med sig", async () => {
+    const id = await bjudInMedKop();
+    loggaIn(ANNA);
+    await aterkallaInbjudanAction({}, formular({ inbjudan_id: id }));
+    expect(h.db.tabell("agarperiod")).toHaveLength(0);
+  });
+
+  it("en ny inbjudan till samma adress ersätter perioderna i stället för att lägga till", async () => {
+    await bjudInMedKop();
+    await bjudInMedKop({ kopdatum: "2023-01-01" });
+    expect(perioder().map((p) => p.fran)).toEqual(["2023-01-01", "2019-06-01", "2023-01-01"]);
+  });
+
+  it("ett köpdatum före tillträdet, eller utan pris, avvisas och ingenting sparas", async () => {
+    loggaIn(ANNA);
+    const fore = await skapaInbjudanAction({}, kopformular({ kopdatum: "2019-06-01" }));
+    expect((fore as { fel: string }).fel).toContain("efter ditt tillträde");
+    const utanPris = await skapaInbjudanAction({}, kopformular({ kop_pris: "" }));
+    expect((utanPris as { fel: string }).fel).toBe("Ange vad delägaren betalade för sin andel.");
+    expect(h.db.tabell("inbjudan")).toHaveLength(0);
+    expect(h.db.tabell("agarperiod")).toHaveLength(0);
+    expect(andelFor(ANNA)).toBe(100);
+  });
+
+  describe("underlaget", () => {
+    beforeEach(async () => {
+      // Ett kvitto från före köpet: altanens första del, 10 000 kr 2020.
+      h.db.lagg("kostnad", {
+        id: KOP_2020, bostad_id: X, leverantor: "Beijer Bygg", totalbelopp: 1_000_000,
+        dokumentdatum: datum("2020-05-02"), betaldatum: datum("2020-05-02"), skapad_av: ANNA,
+      });
+      const rad = h.db.lagg("kostnadsrad", { kostnad_id: KOP_2020, artikel: "Stolpar", belopp: 1_000_000 });
+      h.db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: PX, andel: 1 });
+      const id = await bjudInMedKop();
+      loggaIn(DORIS);
+      await losIn(id);
+    });
+
+    it("Doris: kvittot från 2020 står under Före din tid med 0 kr, och hon får hälften av 2025", async () => {
+      loggaIn(DORIS);
+      const vy = await ExportSida();
+      const [ruta4] = propsFor(vy, "RutaCallout");
+      expect((ruta4.ruta as { belopp: number }).belopp).toBe(624_500);
+      const [sida1] = elementFor(vy, "SidaBlock");
+      const html = renderToStaticMarkup(sida1);
+      expect(html).toContain("Före din tid");
+      expect(html).toContain("ingår i priset du betalade för din andel");
+    });
+
+    it("Doris: kortet döljer växeln och säger hennes inköpspris", async () => {
+      loggaIn(DORIS);
+      const vy = await ExportSida();
+      const [kort] = elementFor(vy, "Redovisningssatt");
+      const html = renderToStaticMarkup(kort);
+      expect(html).not.toContain("Gemensamma belopp");
+      expect(html).toContain("Ni fick era andelar vid olika tillfällen");
+      expect(html).toContain("Ditt inköpspris är 500 000 kr.");
+    });
+
+    it("Anna: hälften av 2020 är kvar att dra av, och kortet säger varför", async () => {
+      loggaIn(ANNA);
+      const vy = await ExportSida();
+      const [kvar] = propsFor(vy, "KvarFranTidigareKort");
+      expect(kvar.summa).toBe(500_000);
+      const html = renderToStaticMarkup(elementFor(vy, "KvarFranTidigareKort")[0]);
+      expect(html).toContain("Kvar att dra av från tiden innan du sålde en andel");
+      expect(html).toContain("När du sålde hälften av huset 2024 hörde den delen till den försäljningen.");
+      const [ruta4] = propsFor(vy, "RutaCallout");
+      // 10 000 × min(100, 50) % + 12 490 × 50 %.
+      expect((ruta4.ruta as { belopp: number }).belopp).toBe(500_000 + 624_500);
+    });
+  });
+});

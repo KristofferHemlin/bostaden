@@ -19,6 +19,21 @@
 
 import { useActionState, useState } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
+import { BeloppFalt } from "@/components/belopp-falt";
+import { DatumFalt } from "@/components/datum-falt";
+import { ValKnappar } from "@/components/val-knappar";
+import {
+  ANNAT_STODS_INTE,
+  FRAGA_HUR,
+  FRAGA_NAR,
+  FRAGA_NYCKLAR,
+  FRAGA_PRIS,
+  SVAR_ANNAT,
+  SVAR_KOP,
+  SVAR_SAMMA_DAG,
+  SVAR_SENARE,
+  kopetsInnebord,
+} from "@/lib/agarperioder-text";
 import {
   FALTFEL_KLASS,
   Falt,
@@ -146,6 +161,12 @@ export function SkapaInbjudan({
   // Tomt nar den egna andelen inte ar angiven – aldrig 100 som gissning.
   const [egenText, setEgenText] = useState(egenAndel === null ? "" : String(egenAndel).replace(".", ","));
   const [inbjudenText, setInbjudenText] = useState("");
+  // Nar delagaren fick sin andel (src/doman/agarperioder.ts). "Ja, samma dag"
+  // ar forvalt och beter sig exakt som innan fragan fanns.
+  const [nycklar, setNycklar] = useState<"samma" | "senare">("samma");
+  const [hur, setHur] = useState<"kop" | "annat" | "">("");
+  const [kopdatum, setKopdatum] = useState("");
+  const [kopPris, setKopPris] = useState("");
 
   if (resultat.ok) return <Inbjudningskod resultat={resultat} onKlar={onKlar} />;
 
@@ -207,6 +228,56 @@ export function SkapaInbjudan({
           {formateraAndel(summa)}
         </span>
       </div>
+      <ValKnappar
+        fraga={FRAGA_NYCKLAR}
+        name="nycklar"
+        varde={nycklar}
+        val={[
+          { varde: "samma", text: SVAR_SAMMA_DAG },
+          { varde: "senare", text: SVAR_SENARE },
+        ]}
+        onVal={setNycklar}
+      />
+      {nycklar === "senare" ? (
+        <ValKnappar
+          fraga={FRAGA_HUR}
+          name="hur_andelen"
+          varde={hur}
+          val={[
+            { varde: "kop", text: SVAR_KOP },
+            { varde: "annat", text: SVAR_ANNAT },
+          ]}
+          onVal={setHur}
+        />
+      ) : null}
+      {/* "På annat sätt" raknas som samma dag – bodelning, gava och arv ar
+          medvetet uppskjutna. */}
+      {nycklar === "senare" && hur === "annat" ? <p className={HJALPTEXT_KLASS}>{ANNAT_STODS_INTE}</p> : null}
+      {nycklar === "senare" && hur === "kop" ? (
+        <>
+          <Falt etikett={FRAGA_NAR}>
+            <DatumFalt
+              name="kopdatum"
+              onChange={setKopdatum}
+              framtidsFelmeddelande="Datumet kan inte ligga i framtiden."
+            />
+          </Falt>
+          <Falt etikett={FRAGA_PRIS}>
+            <BeloppFalt
+              name="kop_pris"
+              value={kopPris}
+              onValueChange={setKopPris}
+              className={INPUT_KLASS}
+              placeholder="t.ex. 500 000"
+            />
+          </Falt>
+          {kopdatum !== "" && egen !== undefined && inbjuden !== undefined ? (
+            <p className={HJALPTEXT_KLASS}>
+              {kopetsInnebord({ salt: inbjuden, kvar: egen, ar: Number(kopdatum.slice(0, 4)) })}
+            </p>
+          ) : null}
+        </>
+      ) : null}
       <p className={HJALPTEXT_KLASS}>
         Andelen avgör vad som står i ditt deklarationsunderlag, och bekräftas när bostaden markeras som såld.
       </p>

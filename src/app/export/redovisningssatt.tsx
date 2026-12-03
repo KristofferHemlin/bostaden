@@ -15,6 +15,7 @@ import type { Blankettnamn, RutaPaTvaSatt } from "@/doman/blankett";
 import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
+import { olikaTillfallenText } from "@/lib/agarperioder-text";
 
 type Satt = "gemensamt" | "minAndel";
 
@@ -44,6 +45,7 @@ export function Redovisningssatt({
   ruta4,
   ruta5,
   preliminart,
+  olikaTillfallen,
 }: {
   blankett: Blankettnamn;
   /** Andelen i procent, mer an 0 och under 100. */
@@ -54,8 +56,13 @@ export function Redovisningssatt({
   ruta5?: RutaPaTvaSatt | null;
   /** Samma villkor som talen under sidorna (src/lib/aterstar.ts). */
   preliminart: boolean;
+  /** Delagarna fick sina andelar vid olika tillfallen
+   *  (src/doman/agarperioder.ts): da finns bara ett satt – egna belopp – och
+   *  vaxeln doljs. `inkopspris` i oren, null nar det inte gar att veta. */
+  olikaTillfallen?: { inkopspris: number | null };
 }) {
-  const [satt, setSatt] = useState<Satt>("gemensamt");
+  const [valt, setSatt] = useState<Satt>("gemensamt");
+  const satt: Satt = olikaTillfallen ? "minAndel" : valt;
   const rutor = [
     { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
     ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
@@ -64,6 +71,8 @@ export function Redovisningssatt({
     <Kort>
       <section data-redovisningssatt={satt} className="p-4">
         <h2 className="font-rubrik text-lg text-text-primar">Det här förs till {blankett}</h2>
+        {olikaTillfallen ? null : (
+          <>
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
           Välj samma sätt som du väljer i deklarationen.
         </p>
@@ -82,6 +91,8 @@ export function Redovisningssatt({
             </button>
           ))}
         </div>
+          </>
+        )}
 
         <div className="mt-3 divide-y divide-linje">
           {rutor.map(({ nummer, namn, ruta }) => (
@@ -126,7 +137,9 @@ export function Redovisningssatt({
         {/* Egen luft ovanfor, sa att den inte hanger pa meningen om
             avrundningen: utan den lag tipset tatt mot sista raden. */}
         <div className="mt-3">
-          <Meddelanderuta>{TIPS[satt]}</Meddelanderuta>
+          <Meddelanderuta>
+            {olikaTillfallen ? olikaTillfallenText(olikaTillfallen.inkopspris) : TIPS[satt]}
+          </Meddelanderuta>
         </div>
       </section>
     </Kort>

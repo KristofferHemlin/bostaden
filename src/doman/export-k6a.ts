@@ -39,6 +39,12 @@ import {
   type NollOrsak,
 } from "./atgardsberakning";
 import { slaUppRegelparameter } from "./regelparameter";
+import {
+  andelPaDatum,
+  harPerioder,
+  salAvAndelEfter,
+  type Agarperiod,
+} from "./agarperioder";
 import { SAMMA_DEL_SKAL, sammaDelStatus, type SammaDelStatus } from "./samma-del";
 import {
   bakreGransForklaring,
@@ -83,6 +89,32 @@ export interface K6aExportrad {
    *  eller null nar raden har ett belopp. Fyra olika regler ger noll och de
    *  betyder helt olika saker – aldrig bara en tom nolla. */
   forklaring: string | null;
+  /** Bara nar lasaren har agarperioder (src/doman/agarperioder.ts): andelen
+   *  hon agde pa kvittots datum, den hon ager nu, och den raden raknas med –
+   *  "du ägde 100 %, äger 50 % nu → 50 %". Null utan perioder, och nar
+   *  radens kvitton har olika andelar. */
+  andel_pa_kvittot: { agd: number; nu: number; raknad: number } | null;
+  /** Alla radens kvitton ar fran fore lasarens tilltrade: de ingar i priset
+   *  hon betalade for sin andel och raknas med 0 kr. Alltid falskt utan
+   *  agarperioder. */
+  fore_din_tid: boolean;
+}
+
+/** En rad dar lasaren agde mer pa kvittots datum an hon ager nu: delen hon
+ *  salt horde till den forsaljningen, resten drar hon av nu. */
+export interface KvarFranTidigare {
+  atgard: string;
+  ar: number;
+  /** Oren: vad atgarden kostade, hela bostaden (kostnad_brutto). */
+  kostnad: number;
+  agd_procent: number;
+  nu_procent: number;
+  /** Procentenheter av bostaden hon salde mellan kvittot och nu. */
+  sald_andel_procent: number;
+  /** Aret hon salde andelen. */
+  sald_ar: number;
+  /** Oren: det hon drar av nu for raden – radens individuella tal. */
+  kvar: number;
 }
 
 /**
@@ -192,6 +224,13 @@ export interface K6aExport {
    *  ar_under_troskeln: ett ar som byter lista mellan tva berakningar har
    *  vant, at ena eller andra hallet. */
   ar_over_troskeln: number[];
+  /** Sant nar lasarens agarperioder styr de individuella talen. */
+  agarperioder_aktiva: boolean;
+  /** Kortet "Kvar att dra av från tiden innan du sålde en andel". Tom utan
+   *  agarperioder och for den som aldrig salt nagot. */
+  kvar_fran_tidigare: KvarFranTidigare[];
+  /** Oren, summan av kvar_fran_tidigare[].kvar. */
+  kvar_fran_tidigare_summa: number;
 }
 
 /** Texten nar sammanstallningen vantar pa bostadsfragorna – samma pa skarmen
@@ -245,6 +284,10 @@ export interface K6aIndata {
    *  och tappa utkasten i tysthet. */
   utkast_som_inte_ar_tomma: readonly string[];
   regelparametrar: Regelparameter[];
+  /** Lasarens agarperioder (src/doman/agarperioder.ts). Utelamnade eller
+   *  tomma: samma andel hela tiden, exakt som forut. Galler bara nar
+   *  agarandelen ar angiven. */
+  agarperioder?: Agarperiod[];
 }
 
 /** En kostnads bidrag till ett projekt – enheten som steg 2 delar upp. */
@@ -258,6 +301,11 @@ interface Bidrag {
   avdragsgrundande: number;
   /** Steg 3: kvittot ar daterat fore tilltradet. */
   foreTilltradet: boolean;
+  /** Andelen lasaren agde pa kvittots datum, i procent. Null utan
+   *  agarperioder. */
+  agd: number | null;
+  /** Kvittots datum: dokumentdatum, annars betaldatum. */
+  datum: string;
 }
 
 /** Ett (projekt, kalenderar) – en rad i exporten. */
@@ -272,6 +320,14 @@ interface Cell {
    *  annu inte klassificerats. */
   uppdelning: KategoriUppdelning;
   kostnadIder: Set<string>;
+  /** Med agarperioder: uppdelningen viktad med den andel varje kvitto raknas
+   *  med for lasaren (0..1). */
+  viktad: { grund: number; rep: number };
+  /** Andelarna lasaren agde pa radens kvittons datum. */
+  agda: Set<number>;
+  /** Det senaste kvittodatumet i cellen, for att hitta forsaljningen av en
+   *  andel som kom efter. */
+  senasteDatum: string;
 }
 
 interface CellSplit {
@@ -313,6 +369,13 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
   }
   const individuellt = (belopp: number): number =>
     agarandel === null ? belopp : individuelltBelopp(belopp, agarandel);
+  // Agarperioderna (src/doman/agarperioder.ts) galler bara med en angiven
+  // andel – utan den multipliceras ingenting, precis som forut.
+  const perioder =
+    agarandel !== null && harPerioder(indata.agarperioder) ? indata.agarperioder : null;
+  /** Den andel ett kvitto raknas med for lasaren, 0..1. */
+  const faktor = (agd: number | null): number =>
+    agd === null || agarandel === null ? 1 : Math.min(agd, agarandel) / 100;
 
   // Berakningsreglerna ar identiska for bostadsratt och fastighet (produktspec
   // 4.9) – enda undantaget ar den bakre gransen for grundforbattringar, som
@@ -379,6 +442,8 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
       kostnad.dokumentdatum,
       bostad.tilltradesdatum,
     );
+    const datum = kostnad.dokumentdatum ?? kostnad.betaldatum!;
+    const agd = perioder ? andelPaDatum(perioder, datum) : null;
     for (const p of projekt) {
       const rabelopp = beloppForKostnad(kostnad, p.id);
       if (rabelopp === 0) continue;
@@ -389,6 +454,8 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         rabelopp,
         avdragsgrundande: bidragForKostnad(kostnad, p.id),
         foreTilltradet,
+        agd,
+        datum,
       });
     }
   }
@@ -441,6 +508,9 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         avdragsgrundande: 0,
         uppdelning: { grundforbattringsdel: 0, reparationsunderlag: 0 },
         kostnadIder: new Set(),
+        viktad: { grund: 0, rep: 0 },
+        agda: new Set(),
+        senasteDatum: b.datum,
       } satisfies Cell);
     cell.totalbelopp += b.rabelopp;
     cell.avdragsgrundande += b.avdragsgrundande;
@@ -452,7 +522,14 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         reparationsunderlag:
           cell.uppdelning.reparationsunderlag + u.reparationsunderlag,
       };
+      const f = faktor(b.agd);
+      cell.viktad = {
+        grund: cell.viktad.grund + u.grundforbattringsdel * f,
+        rep: cell.viktad.rep + u.reparationsunderlag * f,
+      };
     }
+    if (b.agd !== null) cell.agda.add(b.agd);
+    if (b.datum > cell.senasteDatum) cell.senasteDatum = b.datum;
     cell.kostnadIder.add(b.kostnad.id);
     celler.set(nyckel, cell);
   }
@@ -582,9 +659,44 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
   // Projektets rader pa sida 1, for upplysningen om merkostnaden nedan.
   const sida1PerProjekt = new Map<string, K6aExportrad[]>();
 
+  const kvarFranTidigare: KvarFranTidigare[] = [];
+
   for (const { cell, uppdelning, foreBortfall } of splits) {
     const p = cell.projekt;
     const { ar } = cell;
+
+    // Lasarens del av radens tal. Utan agarperioder: andelen rakt av, som
+    // forut. Med: samma tal skalat med den viktade andelen – grindarna i
+    // steg 3 och 4 nollar en hel kategori i cellen eller ingenting, sa
+    // kvoten mellan viktat och oviktat galler aven efter dem.
+    const andelAv = (belopp: number, kategori: "grund" | "rep"): number => {
+      if (perioder === null) return individuellt(belopp);
+      const ra = kategori === "grund" ? foreBortfall.grundforbattringsdel : foreBortfall.reparationsunderlag;
+      if (ra <= 0 || belopp === 0) return 0;
+      return avrunda((belopp * cell.viktad[kategori]) / ra);
+    };
+    const agdEnhetlig = cell.agda.size === 1 ? [...cell.agda][0] : null;
+    const foreDinTid = perioder !== null && cell.agda.size > 0 && [...cell.agda].every((a) => a === 0);
+    const andelPaKvittot =
+      perioder !== null && agdEnhetlig !== null && agarandel !== null
+        ? { agd: agdEnhetlig, nu: agarandel, raknad: Math.min(agdEnhetlig, agarandel) }
+        : null;
+    const kvarRad = (kostnadBrutto: number, kvar: number) => {
+      if (perioder === null || andelPaKvittot === null || kostnadBrutto <= 0 || kvar <= 0) return;
+      if (andelPaKvittot.agd <= andelPaKvittot.nu) return;
+      const sal = salAvAndelEfter(perioder, cell.senasteDatum, andelPaKvittot.agd);
+      if (!sal) return;
+      kvarFranTidigare.push({
+        atgard: p.namn,
+        ar,
+        kostnad: kostnadBrutto,
+        agd_procent: andelPaKvittot.agd,
+        nu_procent: andelPaKvittot.nu,
+        sald_andel_procent: andelPaKvittot.agd - andelPaKvittot.nu,
+        sald_ar: Number(sal.fran.slice(0, 4)),
+        kvar,
+      });
+    };
     const visarSida1 = p.atgardstyp !== "utbytt" || p.battre_kvalitet === true;
     const visarSida2 = p.atgardstyp === "utbytt";
 
@@ -624,13 +736,13 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         ar,
         belopp_brutto: beloppBrutto,
         kostnad_brutto: avrunda(foreBortfall.grundforbattringsdel),
-        belopp_individuellt: individuellt(beloppBrutto),
+        belopp_individuellt: andelAv(beloppBrutto, "grund"),
         // En grundforbattring reduceras aldrig delvis – den raknas helt eller
         // inte alls – sa den avdragsgilla delen ar bidraget. Kolumnen heter
         // anda samma sak som pa sida 2 (docs/design.md, Skarmuppbyggnad:
         // "Båda sidorna har samma två kolumner").
         avdragsgill_del_brutto: beloppBrutto,
-        avdragsgill_del_individuellt: individuellt(beloppBrutto),
+        avdragsgill_del_individuellt: andelAv(beloppBrutto, "grund"),
         kostnad_ider: [...cell.kostnadIder].sort(),
         varningar: [],
         forklaring:
@@ -639,8 +751,11 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
             : beloppBrutto === 0 && forsakringenTackteAllt
               ? FORSAKRING_HELA_KOSTNADEN
               : null,
+        andel_pa_kvittot: andelPaKvittot,
+        fore_din_tid: foreDinTid,
       };
       sida1.push(rad1);
+      kvarRad(rad1.kostnad_brutto, rad1.belopp_individuellt);
       sida1PerProjekt.set(p.id, [...(sida1PerProjekt.get(p.id) ?? []), rad1]);
     }
 
@@ -707,14 +822,21 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         ar,
         belopp_brutto: beloppBrutto,
         kostnad_brutto: avrunda(foreBortfall.reparationsunderlag),
-        belopp_individuellt: individuellt(beloppBrutto),
+        belopp_individuellt: andelAv(beloppBrutto, "rep"),
         avdragsgill_del_brutto: avdragsgillDelBrutto,
         avdragsgill_del_individuellt:
-          avdragsgillDelBrutto === null ? null : individuellt(avdragsgillDelBrutto),
+          avdragsgillDelBrutto === null ? null : andelAv(avdragsgillDelBrutto, "rep"),
         kostnad_ider: [...cell.kostnadIder].sort(),
         varningar: radVarningar,
         forklaring,
+        andel_pa_kvittot: andelPaKvittot,
+        fore_din_tid: foreDinTid,
       });
+      const rad2 = sida2[sida2.length - 1];
+      kvarRad(
+        rad2.kostnad_brutto,
+        rad2.avdragsgill_del_individuellt ?? rad2.belopp_individuellt,
+      );
     }
   }
 
@@ -738,6 +860,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     a.ar - b.ar || a.atgard.localeCompare(b.atgard, "sv");
   sida1.sort(sortera);
   sida2.sort(sortera);
+  kvarFranTidigare.sort((a, b) => a.ar - b.ar || a.atgard.localeCompare(b.atgard, "sv"));
   oklassificerade.sort(
     (a, b) => a.ar - b.ar || a.namn.localeCompare(b.namn, "sv"),
   );
@@ -825,6 +948,9 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     samma_del: sammaDel,
     ar_under_troskeln: arUnderTroskeln.sort((a, b) => a.ar - b.ar),
     ar_over_troskeln: arOverTroskeln.sort((a, b) => a - b),
+    agarperioder_aktiva: perioder !== null,
+    kvar_fran_tidigare: kvarFranTidigare,
+    kvar_fran_tidigare_summa: kvarFranTidigare.reduce((s, k) => s + k.kvar, 0),
   };
 }
 

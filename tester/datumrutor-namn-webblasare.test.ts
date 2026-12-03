@@ -76,11 +76,21 @@ rendera(<ForvarvetKort
 import { ForsaljningForm } from "@/app/forsaljning/form";
 rendera(<ForsaljningForm forvaltDatum="2026-10-01" forvaltPris="" redanSald={false} />);`,
   },
+  // Datumet syns forst nar delagaren kopte sin andel senare: svaren trycks
+  // fram som hon gor, med riktiga klick pa knapparna.
+  inbjudan: {
+    fil: "src/app/installningar/dela-bostaden.tsx",
+    ingang: `
+import { SkapaInbjudan } from "@/app/installningar/dela-bostaden";
+rendera(<SkapaInbjudan egenAndel={100} ovriga={[]} onKlar={() => {}} />);
+const tryck = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent === text)?.click();
+setTimeout(() => { tryck("Nej, senare"); setTimeout(() => tryck("Köpte av mig"), 100); }, 100);`,
+  },
 };
 
 /** Antalet datumfält varje skärm ska visa – förutsättningen för mätningen. */
 const ANTAL_DATUMFALT: Record<string, number> = {
-  inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1,
+  inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1,
 };
 
 let webblasare: Webblasare;

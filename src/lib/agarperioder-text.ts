@@ -1,0 +1,56 @@
+// Lydelserna for agarperioderna – i inbjudan och i underlaget. OBS: de star
+// inte i docs/design.md an. En lydelse som ska vaktas ska sta i regelfilen
+// (CLAUDE.md, "En lydelse som ska vaktas står i regelfilen"); de har kommer ur
+// uppdraget for branchen delagare-olika-kopdatum och flyttar dit innan
+// branchen slas ihop.
+
+import { andelIOrd, andelIOrdVersal } from "@/doman/agarperioder";
+import { formateraAndel } from "@/lib/samagande";
+import { formateraKronor } from "@/lib/format";
+
+export const FRAGA_NYCKLAR = "Fick delägaren nycklarna samma dag som du?";
+export const SVAR_SAMMA_DAG = "Ja, samma dag";
+export const SVAR_SENARE = "Nej, senare";
+export const FRAGA_HUR = "Hur fick delägaren sin andel?";
+export const SVAR_KOP = "Köpte av mig";
+export const SVAR_ANNAT = "På annat sätt";
+export const ANNAT_STODS_INTE = "Bodelning, gåva och arv stöds inte än.";
+export const FRAGA_NAR = "När fick delägaren sin andel?";
+export const FRAGA_PRIS = "Vad betalade delägaren för sin andel?";
+
+/**
+ * Meningen under kopfragorna: vad kopet betyder for den som salde. `salt` ar
+ * den inbjudnas andel – det hon salde – och `kvar` hennes egen efter kopet.
+ */
+export function kopetsInnebord({ salt, kvar, ar }: { salt: number; kvar: number; ar: number }): string {
+  const resten =
+    salt === 50 && kvar === 50
+      ? "Den andra hälften sparar appen till nästa."
+      : `${andelIOrdVersal(kvar)} sparar appen till nästa.`;
+  return (
+    `Då sålde du ${andelIOrd(salt)} av bostaden ${ar}. ` +
+    `Den försäljningen deklareras ${ar + 1}, för inkomståret ${ar}. ` +
+    `${andelIOrdVersal(salt)} av varje kvitto från före ${ar} hör till den försäljningen. ` +
+    resten
+  );
+}
+
+export const KVAR_RUBRIK = "Kvar att dra av från tiden innan du sålde en andel";
+
+export function kvarRad(k: { atgard: string; ar: number; kostnad: number; sald_andel_procent: number; sald_ar: number }): string {
+  return `${k.atgard} ${k.ar} kostade ${formateraKronor(k.kostnad)}. När du sålde ${andelIOrd(k.sald_andel_procent)} av huset ${k.sald_ar} hörde den delen till den försäljningen. Resten drar du av nu.`;
+}
+
+/** "du ägde 100 %, äger 50 % nu → 50 %" */
+export function andelPaRaden(a: { agd: number; nu: number; raknad: number }): string {
+  return `du ägde ${formateraAndel(a.agd)}, äger ${formateraAndel(a.nu)} nu → ${formateraAndel(a.raknad)}`;
+}
+
+export const FORE_DIN_TID_RUBRIK = "Före din tid";
+export const FORE_DIN_TID_TEXT = "ingår i priset du betalade för din andel";
+
+export function olikaTillfallenText(inkopspris: number | null): string {
+  const bas =
+    "Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del.";
+  return inkopspris === null ? bas : `${bas} Ditt inköpspris är ${formateraKronor(inkopspris)}.`;
+}
