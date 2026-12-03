@@ -17,7 +17,6 @@ import { tolkaSkickForvarv } from "@/doman/fragetradet";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { egnaSkickfragor, sparaEgetSkick } from "@/lib/agarperioder";
 
 export interface SkickForsaljningResultat {
   fel?: string;
@@ -45,11 +44,9 @@ export async function sparaSkickForsaljning(
   const skickForsaljning = tolkaSkickForvarv(
     String(formData.get("skick_forsaljning") ?? ""),
   );
-  // Skicket den dag hon kopte sin andel – bara for den som kopt in sig, och
-  // bara nar formularet fragade det (CLAUDE.md, "Delägare som fick sina
-  // andelar vid olika tillfällen").
-  const fragarEget = formData.get("fragar_eget") === "1";
-  const skickEget = tolkaSkickForvarv(String(formData.get("skick_eget_forvarv") ?? ""));
+  if (skickForsaljning === null) {
+    return { fel: "Ange skicket vid försäljningen, 0–5." };
+  }
 
   try {
     const projekt = await prisma.projekt.findFirst({
@@ -60,33 +57,15 @@ export async function sparaSkickForsaljning(
     if (projekt.atgardstyp !== "utbytt") {
       return { fel: "Det här projektet har ingen reparationsdel att bedöma." };
     }
-    const behoverForsaljning = projekt.skick_forsaljning === null;
-    if (fragarEget) {
-      const egna = await egnaSkickfragor(bostadId, anvandareId);
-      if (egna.egetForvarv === null) {
-        return { fel: "Du har ägt din andel sedan tillträdet, så skicket då är redan besvarat." };
-      }
-      if (skickEget === null) return { fel: "Ange skicket när du köpte din andel, 0–5." };
-    }
-    if (behoverForsaljning && skickForsaljning === null) {
-      return { fel: "Ange skicket vid försäljningen, 0–5." };
-    }
-    if (!behoverForsaljning && !fragarEget) {
+    if (projekt.skick_forsaljning !== null) {
       return { fel: "Skicket vid försäljningen är redan bedömt för det här projektet." };
     }
 
-    await prisma.$transaction(async (tx) => {
-      if (behoverForsaljning && skickForsaljning !== null) {
-        await tx.projekt.update({
-          where: { id: projektId },
-          // Skickbedomningen ar ett svar som klassificeringen: den satter
-          // "Besvarat av" (docs/design.md, "Samagande – medlemskapet").
-          data: { skick_forsaljning: skickForsaljning, klassificerad_av: anvandareId },
-        });
-      }
-      if (fragarEget && skickEget !== null) {
-        await sparaEgetSkick(tx, { projektId, anvandareId, skick: skickEget });
-      }
+    await prisma.projekt.update({
+      where: { id: projektId },
+      // Skickbedomningen ar ett svar som klassificeringen: den satter
+      // "Besvarat av" (docs/design.md, "Samagande – medlemskapet").
+      data: { skick_forsaljning: skickForsaljning, klassificerad_av: anvandareId },
     });
   } catch (fel) {
     return {

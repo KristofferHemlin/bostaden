@@ -22,12 +22,6 @@ import {
   SKICK_ORD,
 } from "@/doman/fragetradet";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
-import {
-  HJALP_SKICK_FORSALJNING_EGET,
-  SKICK_EGET_FRAGA,
-  skickEgetHjalp,
-  skickEgetRad,
-} from "@/lib/agarperioder-text";
 
 const START: SkickForsaljningResultat = {};
 
@@ -41,13 +35,6 @@ interface Atgard {
    *  atgard med atgardstyp "utbytt" – fragetradet kraver det innan hogen kan
    *  klassificeras (src/lib/fragetradet-formdata.ts). */
   skickForvarv: number | null;
-  /** For den som kopt in sig efter tilltradet: aret hon kopte, och om
-   *  skicket da fortfarande ska fragas. Null for alla andra. Med det ar
-   *  skickForvarv hennes eget svar, inte bostadens. */
-  egetSkick: { ar: number; fragas: boolean } | null;
-  /** Ar skicket vid forsaljningen obesvarat? Den som kopt in sig kan ha det
-   *  besvarat av en annan delagare och anda ha sitt eget skick kvar. */
-  fragaForsaljning: boolean;
 }
 
 export function SkickForsaljningFlode({
@@ -112,10 +99,7 @@ function AtgardFormular({
 }) {
   const [resultat, action, pagar] = useActionState(sparaSkickForsaljning, START);
   const [skick, setSkick] = useState("");
-  const [eget, setEget] = useState("");
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
-  const fragarEget = atgard.egetSkick?.fragas === true;
-  const klar = (!atgard.fragaForsaljning || skick !== "") && (!fragarEget || eget !== "");
 
   return (
     <div className="flex flex-col">
@@ -130,11 +114,9 @@ function AtgardFormular({
         <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">
           {[
             atgard.arText,
-            atgard.skickForvarv === null
-              ? null
-              : atgard.egetSkick !== null
-                ? skickEgetRad(atgard.skickForvarv)
-                : `Skick vid förvärvet: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`,
+            atgard.skickForvarv !== null
+              ? `Skick vid förvärvet: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
+              : null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -144,41 +126,21 @@ function AtgardFormular({
       <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-6 p-5">
         <input type="hidden" name="projekt_id" value={atgard.id} />
 
-        {fragarEget && atgard.egetSkick ? (
-          <>
-            <Fraga rubrik={SKICK_EGET_FRAGA} hjalp={skickEgetHjalp(atgard.egetSkick.ar)}>
-              {SKICK_ORD.map((ord, siffra) => (
-                <Kortval
-                  key={siffra}
-                  vald={eget === String(siffra)}
-                  text={`${siffra} – ${ord}`}
-                  onClick={() => setEget(String(siffra))}
-                />
-              ))}
-            </Fraga>
-            <input type="hidden" name="fragar_eget" value="1" />
-            <input type="hidden" name="skick_eget_forvarv" value={eget} />
-          </>
-        ) : null}
+        <Fraga
+          rubrik={SKICK_FORSALJNING_FRAGA}
+          hjalp={HJALP_SKICK_FORSALJNING}
+        >
+          {SKICK_ORD.map((ord, siffra) => (
+            <Kortval
+              key={siffra}
+              vald={skick === String(siffra)}
+              text={`${siffra} – ${ord}`}
+              onClick={() => setSkick(String(siffra))}
+            />
+          ))}
+        </Fraga>
 
-        {atgard.fragaForsaljning ? (
-          <>
-            <Fraga
-              rubrik={SKICK_FORSALJNING_FRAGA}
-              hjalp={atgard.egetSkick !== null ? HJALP_SKICK_FORSALJNING_EGET : HJALP_SKICK_FORSALJNING}
-            >
-              {SKICK_ORD.map((ord, siffra) => (
-                <Kortval
-                  key={siffra}
-                  vald={skick === String(siffra)}
-                  text={`${siffra} – ${ord}`}
-                  onClick={() => setSkick(String(siffra))}
-                />
-              ))}
-            </Fraga>
-            <input type="hidden" name="skick_forsaljning" value={skick} />
-          </>
-        ) : null}
+        <input type="hidden" name="skick_forsaljning" value={skick} />
 
         {resultat.fel ? (
           <p role="alert" className="font-granssnitt text-sm text-accent">
@@ -186,7 +148,7 @@ function AtgardFormular({
           </p>
         ) : null}
 
-        <button type="submit" disabled={pagar || !klar} className={PRIMARKNAPP_KLASS}>
+        <button type="submit" disabled={pagar || skick === ""} className={PRIMARKNAPP_KLASS}>
           {pagar ? "Sparar…" : "Spara och nästa"}
         </button>
 

@@ -27,16 +27,11 @@ import {
   delforsaljningDeklareras,
   delforsaljningIngress,
   delforsaljningRubrik,
-  HJALP_SKICK_FORSALJNING_EGET,
-  SKICK_EGET_FRAGA,
-  skickEgetHjalp,
-  skickEgetRad,
   kopetsInnebord,
   kvarRad,
   olikaTillfallenText,
 } from "@/lib/agarperioder-text";
 import { lasDesign } from "./_designtabell";
-import { varningEgetSkickSaknas } from "@/doman/agarperioder";
 
 // Lydelserna för delägare som fick sina andelar vid olika tillfällen
 // (docs/design.md, samma rubrik). Den väntade texten läses ur designfilen,
@@ -76,8 +71,6 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Kortets rubrik", KVAR_RUBRIK],
     ["Rubriken före tillträdet", FORE_DIN_TID_RUBRIK],
     ["Raden före tillträdet", FORE_DIN_TID_TEXT],
-    ["Frågan om eget skick", SKICK_EGET_FRAGA],
-    ["Hjälpen till skicket vid försäljningen, för den som köpt in sig", HJALP_SKICK_FORSALJNING_EGET],
     ["Delförsäljningens rad 1", DELFORS_FORSALJNINGSPRIS],
     ["Delförsäljningens rad 2", DELFORS_INKOPSPRIS],
     ["Delförsäljningens rad 3", DELFORS_GRUND],
@@ -106,20 +99,6 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
 
   it("tipset i kortet Det här förs till, Ali", () => {
     expect(normal(olikaTillfallenText(50_000_000))).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
-  });
-
-  it("hjälpen till eget skick, Ali", () => {
-    expect(skickEgetHjalp(2024)).toBe(lydelse("Hjälpen till eget skick, Ali"));
-  });
-
-  it("raden under åtgärden, Ali", () => {
-    expect(skickEgetRad(2)).toBe(lydelse("Raden under åtgärden, Ali"));
-  });
-
-  it("varningen på raden, efter åtgärdens namn", () => {
-    expect(varningEgetSkickSaknas("Fasadmålning")).toBe(
-      `Projekt "Fasadmålning": ${lydelse("Varningen på raden, efter åtgärdens namn")}`,
-    );
   });
 
   it("delförsäljningens rubrik, ingress och deklaration, Sara", () => {

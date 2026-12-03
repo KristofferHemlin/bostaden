@@ -23,7 +23,6 @@ type Modell =
   | "regelparameter"
   | "projekt_bostadsdel"
   | "agarperiod"
-  | "skick_eget_forvarv"
   | "skick_delforsaljning";
 
 interface Relation {
@@ -45,7 +44,6 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     projekt_klassificerade: manga("projekt", "klassificerad_av"),
     inbjudningar_skickade: manga("inbjudan", "inbjuden_av"),
     agarperioder: manga("agarperiod", "anvandare_id"),
-    eget_skick: manga("skick_eget_forvarv", "anvandare_id"),
     skick_delforsaljning: manga("skick_delforsaljning", "anvandare_id"),
   },
   bostad: {
@@ -62,7 +60,6 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     klassificerare: en("anvandare", "klassificerad_av"),
     fordelningar: manga("radfordelning", "projekt_id"),
     bostadsdelar: manga("projekt_bostadsdel", "projekt_id"),
-    eget_skick: manga("skick_eget_forvarv", "projekt_id"),
     skick_delforsaljning: manga("skick_delforsaljning", "projekt_id"),
   },
   kostnad: {
@@ -86,7 +83,6 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     anvandare: en("anvandare", "anvandare_id"),
     inbjudan: en("inbjudan", "inbjudan_id"),
   },
-  skick_eget_forvarv: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
   skick_delforsaljning: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
 };
 
@@ -109,8 +105,6 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "bostad", till: "agarperiod", falt: "bostad_id", satt: "cascade" },
   { fran: "anvandare", till: "agarperiod", falt: "anvandare_id", satt: "cascade" },
   { fran: "inbjudan", till: "agarperiod", falt: "inbjudan_id", satt: "cascade" },
-  { fran: "projekt", till: "skick_eget_forvarv", falt: "projekt_id", satt: "cascade" },
-  { fran: "anvandare", till: "skick_eget_forvarv", falt: "anvandare_id", satt: "cascade" },
   { fran: "projekt", till: "skick_delforsaljning", falt: "projekt_id", satt: "cascade" },
   { fran: "anvandare", till: "skick_delforsaljning", falt: "anvandare_id", satt: "cascade" },
 ];
@@ -149,7 +143,6 @@ const STANDARD: Record<Modell, () => Rad> = {
   regelparameter: () => ({ giltig_till: null, kalla: null }),
   projekt_bostadsdel: () => ({ fritext: null }),
   agarperiod: () => ({ anvandare_id: null, inbjudan_id: null, inkopspris: null }),
-  skick_eget_forvarv: () => ({}),
   skick_delforsaljning: () => ({}),
 };
 
@@ -159,7 +152,7 @@ function tommaTabeller(): Tabeller {
   return {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
-    projekt_bostadsdel: [], agarperiod: [], skick_eget_forvarv: [], skick_delforsaljning: [],
+    projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
   };
 }
 
@@ -436,7 +429,6 @@ export function skapaFalskDatabas() {
     regelparameter: delegat("regelparameter"),
     projekt_bostadsdel: delegat("projekt_bostadsdel"),
     agarperiod: delegat("agarperiod"),
-    skick_eget_forvarv: delegat("skick_eget_forvarv"),
     skick_delforsaljning: delegat("skick_delforsaljning"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {

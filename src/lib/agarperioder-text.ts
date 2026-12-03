@@ -3,7 +3,6 @@
 // tester/agarperioder-lydelser.test.ts provar att koden sager samma sak.
 
 import { andelIOrd, andelIOrdVersal } from "@/doman/agarperioder";
-import { SKICK_ORD } from "@/doman/fragetradet";
 import { formateraAndel } from "@/lib/samagande";
 import { formateraKronor } from "@/lib/format";
 
@@ -52,21 +51,6 @@ export function olikaTillfallenText(inkopspris: number | null): string {
   const bas =
     "Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del.";
   return inkopspris === null ? bas : `${bas} Ditt inköpspris är ${formateraKronor(inkopspris)}.`;
-}
-
-// Skicket vid eget forvarv – fragan i skickflodet vid forsaljningen
-// (src/app/forsaljning/skick), for den som kopt in sig efter tilltradet.
-export const SKICK_EGET_FRAGA = "Hur var skicket på det du bytt ut eller renoverat när du köpte din andel?";
-
-export function skickEgetHjalp(ar: number): string {
-  return `Du köpte din andel ${ar}. Ditt avdrag räknas från skicket då, inte från när bostaden köptes första gången.`;
-}
-
-export const HJALP_SKICK_FORSALJNING_EGET =
-  "Jämför med hur det såg ut när du köpte din andel, inte med hur det såg ut precis innan du gjorde det här.";
-
-export function skickEgetRad(skick: number): string {
-  return `Skick när du köpte din andel: ${skick} – ${SKICK_ORD[skick]}`;
 }
 
 // Delforsaljningen – kortet i underlaget for den som salt en andel

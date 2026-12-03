@@ -24,10 +24,9 @@ vi.mock("@/lib/prisma", () => ({
     },
     medlemskap: { updateMany: h.medlemskapUpdateMany, findMany: async () => [] },
     inbjudan: { findMany: async () => [] },
-    // Beskedet raknar med lasarens agarperioder och eget skick
+    // Beskedet raknar med lasarens agarperioder och skicket vid delforsaljningen
     // (src/lib/underlagets-indata.ts). Inga har: samma andel hela tiden.
     agarperiod: { findMany: async () => [], count: async () => 0 },
-    skick_eget_forvarv: { findMany: async () => [] },
     skick_delforsaljning: { findMany: async () => [] },
     // Beskedet om underlaget (src/lib/underlagsbesked-server.ts) laser
     // bostadens kvitton och projekt. Den har filen provar vilka falt som

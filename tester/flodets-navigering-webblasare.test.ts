@@ -66,8 +66,8 @@ import { SkickForsaljningFlode } from "@/app/forsaljning/skick/skick-forsaljning
 createRoot(document.getElementById("rot")!).render(
   <SkickForsaljningFlode
     atgarder={[
-      { id: "p1", namn: "Nya fönster", arText: "2023", skickForvarv: 1, egetSkick: null, fragaForsaljning: true },
-      { id: "p2", namn: "Nytt golv i hallen", arText: "2024", skickForvarv: 2, egetSkick: null, fragaForsaljning: true },
+      { id: "p1", namn: "Nya fönster", arText: "2023", skickForvarv: 1 },
+      { id: "p2", namn: "Nytt golv i hallen", arText: "2024", skickForvarv: 2 },
     ]}
     antal={2}
     besvarade={0}

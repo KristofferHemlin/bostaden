@@ -4,7 +4,7 @@
 
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { egetForvarvsdatum, type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
+import { type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
 import { lasAndel } from "@/lib/andelar";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor, sparadDag } from "@/lib/format";
@@ -56,96 +56,6 @@ export async function hamtaAgarperioder(
     ...tillDoman(r),
     ...(r.forvarvssatt === "salde_del" ? { forsaljningspris: prisFor.get(r.inbjudan_id) ?? null } : {}),
   }));
-}
-
-/**
- * Lasarens skick vid hennes eget forvarv, per projekt-id. Bara den som kopt
- * in sig har svar har (skick_eget_forvarv); berakningen laser dem bara for
- * henne (src/doman/agarperioder.ts, egetForvarvsdatum).
- */
-export async function hamtaEgetSkick(
-  bostadId: string,
-  anvandareId: string,
-  db: Klient = prisma,
-): Promise<Record<string, number>> {
-  const rader = await db.skick_eget_forvarv.findMany({
-    where: { anvandare_id: anvandareId, projekt: { bostad_id: bostadId } },
-    select: { projekt_id: true, skick: true },
-  });
-  return Object.fromEntries(rader.map((r) => [r.projekt_id, r.skick]));
-}
-
-export interface EgnaSkickfragor {
-  /** Dagen lasaren kopte in sig, eller null nar hon var med fran tilltradet –
-   *  da har hon inga egna skickfragor. */
-  egetForvarv: string | null;
-  /** Hennes svar hittills, per projekt-id. */
-  svar: Record<string, number>;
-  /** Atgarder med en reparationsdel och ett kvitto fran hennes tid som
-   *  annu saknar hennes svar. */
-  vantar: Set<string>;
-}
-
-/**
- * Vilka atgarder den som kopt in sig behover svara pa skicket for: de med en
- * reparationsdel (atgardstyp "utbytt") och minst ett kvitto daterat samma dag
- * som hon kopte eller senare. Ett kvitto fran fore hennes tid raknas med 0 %
- * for henne, sa skicket da saknar betydelse. Kvittots datum ar dokumentdatum,
- * annars betaldatum – samma datum som andelen provas pa.
- */
-export async function egnaSkickfragor(
-  bostadId: string,
-  anvandareId: string,
-  db: Klient = prisma,
-): Promise<EgnaSkickfragor> {
-  const [perioder, svar] = await Promise.all([
-    hamtaAgarperioder(bostadId, anvandareId, db),
-    hamtaEgetSkick(bostadId, anvandareId, db),
-  ]);
-  const egetForvarv = egetForvarvsdatum(perioder);
-  const vantar = new Set<string>();
-  if (egetForvarv === null) return { egetForvarv, svar, vantar };
-
-  const utbytta = await db.projekt.findMany({
-    where: { bostad_id: bostadId, atgardstyp: "utbytt" },
-    select: { id: true },
-  });
-  const ider = new Set(utbytta.map((p) => p.id).filter((id) => !(id in svar)));
-  if (ider.size === 0) return { egetForvarv, svar, vantar };
-  const kvitton = await db.kostnad.findMany({
-    where: {
-      bostad_id: bostadId,
-      arkiverad: false,
-      rader: { some: { fordelningar: { some: { projekt_id: { in: [...ider] } } } } },
-    },
-    select: {
-      dokumentdatum: true,
-      betaldatum: true,
-      rader: { select: { fordelningar: { select: { projekt_id: true } } } },
-    },
-  });
-  for (const k of kvitton) {
-    const datum = k.dokumentdatum ?? k.betaldatum;
-    if (datum === null || sparadDag(datum) < egetForvarv) continue;
-    for (const r of k.rader) {
-      for (const f of r.fordelningar) {
-        if (f.projekt_id !== null && ider.has(f.projekt_id)) vantar.add(f.projekt_id);
-      }
-    }
-  }
-  return { egetForvarv, svar, vantar };
-}
-
-/** Sparar lasarens skick vid hennes eget forvarv for en atgard. Ett nytt svar
- *  ersatter det gamla. */
-export async function sparaEgetSkick(
-  tx: Prisma.TransactionClient,
-  p: { projektId: string; anvandareId: string; skick: number },
-): Promise<void> {
-  await tx.skick_eget_forvarv.deleteMany({ where: { projekt_id: p.projektId, anvandare_id: p.anvandareId } });
-  await tx.skick_eget_forvarv.create({
-    data: { projekt_id: p.projektId, anvandare_id: p.anvandareId, skick: p.skick },
-  });
 }
 
 /** Lasarens skick den dag hon salde en andel: delforsaljningens datum ->

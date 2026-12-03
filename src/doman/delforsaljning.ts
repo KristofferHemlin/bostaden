@@ -18,8 +18,8 @@
 // ager vid slutforsaljningen, sa att de tva tillsammans aldrig overstiger
 // andelen hon agde da.
 //
-// En forbattrande reparation raknas med skickfaktorn mellan skicket vid
-// hennes forvarv – bostadens tilltrade, eller hennes eget om hon kopt in sig –
+// En forbattrande reparation raknas med skickfaktorn mellan projektets
+// skick_forvarv – ett svar for alla som agde bostaden nar arbetet gjordes –
 // och skicket DEN DAG HON SALDE ANDELEN (skick_vid_delforsaljning). Skicket
 // vid slutforsaljningen ar ett annat tal och anvands aldrig har. Obesvarat
 // ger 0 kr for den reparationen, med fragan vid kortet, tills hon svarat.

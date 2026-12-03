@@ -95,7 +95,6 @@ model anvandare {
   projekt_klassificerade projekt[]  @relation("projekt_klassificerad_av")
   inbjudningar_skickade  inbjudan[]
   agarperioder           agarperiod[]
-  eget_skick             skick_eget_forvarv[]
   skick_delforsaljning   skick_delforsaljning[]
 }
 
@@ -230,23 +229,11 @@ model agarperiod {
   @@index([inbjudan_id])
 }
 
-// Skicket vid en delagares EGET forvarv, per atgard (0-5), for den som kopt
-// in sig efter tilltradet. Projektets skick_forvarv ar skicket vid bostadens
-// forsta tilltrade och galler alla andra. Se CLAUDE.md, "Delägare som fick
-// sina andelar vid olika tillfällen".
-model skick_eget_forvarv {
-  id           String   @id @default(uuid()) @db.Uuid
-  projekt_id   String   @db.Uuid
-  anvandare_id String   @db.Uuid
-  skick        Int      @db.SmallInt
-  skapad_at    DateTime @default(now())
-
-  projekt   projekt   @relation(fields: [projekt_id], references: [id], onDelete: Cascade)
-  anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
-
-  @@unique([projekt_id, anvandare_id])
-  @@index([anvandare_id])
-}
+// Tabellen skick_eget_forvarv finns i databasen (migreringen
+// 20261203140000_skick_eget_forvarv) men anvands inte och har ingen modell
+// har: beslutet 2026-12-03 14:05 ar att projektets skick_forvarv galler alla
+// delagare som agde bostaden nar arbetet gjordes. Den ligger tom tills nagon
+// beslutar att ta bort den.
 
 // Skicket den dag en delagare salde en andel, per atgard (0-5). Avgor
 // skickfaktorn for de forbattrande reparationerna i delforsaljningen
@@ -310,7 +297,6 @@ model projekt {
   klassificerare anvandare?           @relation("projekt_klassificerad_av", fields: [klassificerad_av], references: [id], onDelete: SetNull)
   fordelningar   radfordelning[]
   bostadsdelar   projekt_bostadsdel[]
-  eget_skick     skick_eget_forvarv[]
   skick_delforsaljning skick_delforsaljning[]
 }
 

@@ -9,9 +9,8 @@
 // hon salde den delen; den del hon ager nu men inte agde da ingar i priset hon
 // betalade for sin andel.
 //
-// Troskeln och femarsfonstret provas som forut, for hela bostaden. Det har
-// andrar vilken andel av varje rad som ar lasarens – och, for den som kopt in
-// sig, fran vilket skick hennes reparationer raknas (egetForvarvsdatum nedan).
+// Troskeln, femarsfonstret och skickfaktorn provas som forut, for hela
+// bostaden. Det har andrar bara vilken andel av varje rad som ar lasarens.
 //
 // En lasare utan perioder raknas exakt som forut – samma andel hela tiden.
 
@@ -51,23 +50,6 @@ export function raknadAndel(perioder: readonly Agarperiod[], datum: string, ande
 /** Sant nar lasaren har perioder som skiljer sig fran "samma andel hela tiden". */
 export function harPerioder(perioder: readonly Agarperiod[] | undefined): perioder is Agarperiod[] {
   return perioder !== undefined && perioder.length > 0;
-}
-
-/**
- * Dagen lasaren kopte in sig, eller null nar hon var med fran tilltradet.
- * Den som kopt in sig raknar sin skickfaktor fran skicket den dagen; den som
- * salde en andel behaller bostadens forsta tilltrade (CLAUDE.md, "Delägare
- * som fick sina andelar vid olika tillfällen").
- */
-export function egetForvarvsdatum(perioder: readonly Agarperiod[]): string | null {
-  const forsta = sorterade(perioder)[0];
-  return forsta?.forvarvssatt === "kop" ? forsta.fran : null;
-}
-
-/** Varningen pa en reparationsrad nar den som kopt in sig inte svarat pa
- *  skicket den dagen. Lydelsen star i docs/design.md. */
-export function varningEgetSkickSaknas(atgard: string): string {
-  return `Projekt "${atgard}": frågan om skicket när du köpte din andel är inte besvarad.`;
 }
 
 /**

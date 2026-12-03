@@ -24,7 +24,6 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
-import { egnaSkickfragor } from "@/lib/agarperioder";
 
 export const metadata = { title: "Skick vid försäljningen" };
 
@@ -47,12 +46,6 @@ export default async function SkickForsaljningSida() {
   if (!lage.bostadsfragorBesvarade) redirect(FORSALJNINGSSTEG_SIDA.bostadsfragor);
   const nasta = FORSALJNINGSSTEG_SIDA[nastaForsaljningssteg("skick", lage)];
   if (lage.reparationsgrenenSlackt) redirect(nasta);
-
-  // Den som kopt in sig efter tilltradet svarar ocksa pa skicket den dag hon
-  // kopte, for varje atgard med ett kvitto fran hennes tid (CLAUDE.md,
-  // "Delägare som fick sina andelar vid olika tillfällen").
-  const egna = await egnaSkickfragor(bostadId, anvandareId);
-  const egetAr = egna.egetForvarv === null ? null : Number(egna.egetForvarv.slice(0, 4));
 
   const kandidater = await prisma.projekt.findMany({
     where: { bostad_id: bostadId, atgardstyp: "utbytt" },
@@ -85,15 +78,12 @@ export default async function SkickForsaljningSida() {
   const arText = projektarTextKarta(kandidater, kvitton);
   // I kvittonas ordning, inte etikettens: aret star bredvid varje atgard.
   const atgarder = iKvittonasArsordning(kandidater, kvitton)
-    .filter((p) => behoverSkickForsaljning(p) || egna.vantar.has(p.id))
+    .filter(behoverSkickForsaljning)
     .map((p) => ({
       id: p.id,
       namn: p.namn,
       arText: arText.get(p.id) ?? null,
-      // Den som kopt in sig jamfor med sitt eget skick, inte bostadens.
-      skickForvarv: egetAr === null ? p.skick_forvarv : (egna.svar[p.id] ?? null),
-      egetSkick: egetAr === null ? null : { ar: egetAr, fragas: egna.vantar.has(p.id) },
-      fragaForsaljning: behoverSkickForsaljning(p),
+      skickForvarv: p.skick_forvarv,
     }));
   // Raknaren sager var hon ar, inte hur mycket som ar kvar (docs/design.md,
   // "En räknare säger var hon är"): namnaren ar alla atgarder som fragan
