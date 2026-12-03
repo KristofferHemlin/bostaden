@@ -1529,6 +1529,8 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Friskrivningen står på tre ställen, och listan vaktas av ett prov.** Uppräknat 2026-11-23: exportvyn, komponenten själv, och **bilagepaketets försättssida**. Den tredje är tillåten och hör inte till undantagen — **paketet är inte en skärm utan ett dokument som lämnar appen och sparas i åtta år**, och ett papper som ska kunna läggas fram för Skatteverket bär sitt eget förbehåll. Att exportvyns regel säger *enda skärmen* är sant och träffar inte ett papper.
 
+**Sedan 2026-12-03 är *exportvyn* tre skärmar, och friskrivningen står på dem som visar avdragsbelopp:** slutförsäljningens klara deklaration, delförsäljningens, och kvittona bakom beloppen. Listan *Deklaration* har den inte – där står inga avdragsbelopp, och friskrivningen hör till det ögonblick talen lämnar appen.
+
 **Texten får inte vara avskriven, och är det inte längre sedan 2026-11-23.** Lydelsen ligger i `src/lib/friskrivning.ts`, och både komponenten och PDF:en läser den därifrån — två återgivningar av en text, aldrig två texter. Det är den sortens avskrift som ruttnar i det tysta.
 
 **Lydelsen står här, och det är först nu den går att vakta:**
@@ -2937,6 +2939,8 @@ En anteckning om hur den här raden blev fel i `docs/`: filen sa att texten skul
 
 **Att ensamägaren får frågan är inte en formalitet.** Det är precis där *Två personer, ett hus* fångas: den som äger halva sin bostad men registrerat sig ensam har aldrig haft anledning att röra andelsfältet, och hennes underlag är därför dubbelt så stort som det ska vara. Frågan ställs den enda vecka då hon har köpekontraktet framme. Hjälptexten säger var svaret finns och varför det spelar roll: *"Andelen står i köpekontraktet. Den avgör talen du för in i deklarationen."*
 
+**Sedan 2026-12-03 är bekräftelsen en fråga i slutförsäljningens checklista** (CLAUDE.md, *Deklarationerna*), och läsarens deklaration visar inga belopp förrän hon bekräftat. Det är bara hennes egen bekräftelse som krävs: en annan delägare som inte svarat stoppar inte hennes deklaration, så skälet i stycket nedan står kvar. Raden *"Inte bekräftad"* i underlaget går inte längre att nå och är borttagen; stycket nedan är historik.
+
 **Den som inte bekräftat stoppas inte.** Underlaget räknas med den lagrade andelen och raden *Ägarandel* bär tillägget *"Inte bekräftad"* med en länk till steget, men bara efter försäljningen. Ett underlag som vägrar visa sig för att en annan delägare inte svarat vore en spärr den ena inte kan lyda.
 
 **Bekräftelsen lagras som ett tal, inte som en flagga.** Det som sparas är den andel som bekräftades, och den räknas som bekräftad bara så länge den är lika med den aktuella andelen. Ändras andelen i *Förvärvet* efteråt står *"Inte bekräftad"* där igen, utan att någon kod nollställer något. **Ett tillstånd som följer av en jämförelse kan inte bli inaktuellt; en flagga som någon måste komma ihåg att släcka kan det.** Samma mönster som `merkostnad_bas`.
@@ -3151,7 +3155,7 @@ Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat.
 
 **Ingen *Preliminärt* och ingen dämpning i en klar deklaration.** Ingenting som kan ändra talen är obesvarat; det som ligger under *Återstår* syns på sidan bakom knappen.
 
-**Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. En redan deklarerad delförsäljning öppnas inte; raden i listan är allt.
+**Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. **En redan deklarerad delförsäljning visar inga belopp och inga andra frågor:** raden i listan leder bara till frågan om den redan är deklarerad, så att svaret går att ändra.
 
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024 till Ali, och bostaden, en fastighet, såld 2026.
 
@@ -3191,6 +3195,9 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
 | Frågan om samma del | *"Har du gjort om samma del av bostaden mer än en gång?"* |
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
+| Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
+| Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
+| När försäljningsutgifterna saknas | *"Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0."* |
 | Raden om kvitton, exempel | *"Kvitton och projekt (5 st)"* |
 | Länken på en obesvarad rad | *"Svara"* |
 | Länken på en besvarad rad | *"Ändra"* |
