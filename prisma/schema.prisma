@@ -95,6 +95,7 @@ model anvandare {
   projekt_klassificerade projekt[]  @relation("projekt_klassificerad_av")
   inbjudningar_skickade  inbjudan[]
   agarperioder           agarperiod[]
+  eget_skick             skick_eget_forvarv[]
 }
 
 // Bostaden. Obligatoriskt vid registrering: upplatelseform, tilltradesdatum och
@@ -228,6 +229,24 @@ model agarperiod {
   @@index([inbjudan_id])
 }
 
+// Skicket vid en delagares EGET forvarv, per atgard (0-5), for den som kopt
+// in sig efter tilltradet. Projektets skick_forvarv ar skicket vid bostadens
+// forsta tilltrade och galler alla andra. Se CLAUDE.md, "Delägare som fick
+// sina andelar vid olika tillfällen".
+model skick_eget_forvarv {
+  id           String   @id @default(uuid()) @db.Uuid
+  projekt_id   String   @db.Uuid
+  anvandare_id String   @db.Uuid
+  skick        Int      @db.SmallInt
+  skapad_at    DateTime @default(now())
+
+  projekt   projekt   @relation(fields: [projekt_id], references: [id], onDelete: Cascade)
+  anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
+
+  @@unique([projekt_id, anvandare_id])
+  @@index([anvandare_id])
+}
+
 // Skattereglernas numeriska varden med giltighetsperiod. Aldrig konstanter i koden.
 model regelparameter {
   id          String              @id @default(uuid()) @db.Uuid
@@ -272,6 +291,7 @@ model projekt {
   klassificerare anvandare?           @relation("projekt_klassificerad_av", fields: [klassificerad_av], references: [id], onDelete: SetNull)
   fordelningar   radfordelning[]
   bostadsdelar   projekt_bostadsdel[]
+  eget_skick     skick_eget_forvarv[]
 }
 
 // Svaret pa "Vilken del av bostaden?" i fas 2 (docs/produktspec.md, "Projektets

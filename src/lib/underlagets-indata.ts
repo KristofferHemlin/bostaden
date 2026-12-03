@@ -9,7 +9,7 @@ import type { K6aIndata } from "@/doman/export-k6a";
 import { hamtaAndelar } from "@/lib/andelar";
 import { hamtaBostadsdata, hamtaUtkastSomInteArTomma, tillDomanBostad } from "@/lib/doman-fran-db";
 import { andelAttMultiplicera, andelForUnderlag } from "@/lib/samagande";
-import { andelarnaFicksVidOlikaTillfallen, hamtaAgarperioder } from "@/lib/agarperioder";
+import { andelarnaFicksVidOlikaTillfallen, hamtaAgarperioder, hamtaEgetSkick } from "@/lib/agarperioder";
 import { inkopsprisForLasaren } from "@/doman/agarperioder";
 
 /**
@@ -17,12 +17,13 @@ import { inkopsprisForLasaren } from "@/doman/agarperioder";
  * det raknas underlaget med samma andel hela tiden, som forut.
  */
 export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number | null, anvandareId?: string) {
-  const [data, andelar, utkastSomInteArTomma, agarperioder, olikaTillfallen] = await Promise.all([
+  const [data, andelar, utkastSomInteArTomma, agarperioder, olikaTillfallen, egetSkick] = await Promise.all([
     hamtaBostadsdata(bostadId),
     hamtaAndelar(bostadId),
     hamtaUtkastSomInteArTomma(bostadId),
     anvandareId ? hamtaAgarperioder(bostadId, anvandareId) : Promise.resolve([]),
     anvandareId ? andelarnaFicksVidOlikaTillfallen(bostadId) : Promise.resolve(false),
+    anvandareId ? hamtaEgetSkick(bostadId, anvandareId) : Promise.resolve({}),
   ]);
   const medlemsandelar = andelar.medlemmar.map((m) => m.andel);
   const andelslage = andelForUnderlag({ egenAndel, medlemsandelar });
@@ -34,7 +35,7 @@ export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number
     kostnader: data.kostnader,
     utkast_som_inte_ar_tomma: utkastSomInteArTomma,
     regelparametrar: data.regelparametrar,
-    ...(agarperioder.length > 0 ? { agarperioder } : {}),
+    ...(agarperioder.length > 0 ? { agarperioder, eget_skick_forvarv: egetSkick } : {}),
   };
   const agarandelNu = andelAttMultiplicera(andelslage);
   const inkopspris = inkopsprisForLasaren({

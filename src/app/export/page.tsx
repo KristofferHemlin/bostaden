@@ -84,6 +84,8 @@ import { kravBostad } from "@/lib/session";
 import { SAMMA_DEL_ANDRAD, SAMMA_DEL_OBESVARAD } from "@/doman/samma-del";
 import { Redovisningssatt } from "./redovisningssatt";
 import { KvarFranTidigareKort } from "./kvar-fran-tidigare";
+import { DelforsaljningKort } from "./delforsaljning";
+import { delforsaljningar } from "@/doman/delforsaljning";
 import {
   FORE_DIN_TID_RUBRIK,
   FORE_DIN_TID_TEXT,
@@ -277,6 +279,13 @@ export default async function ExportSida() {
         {/* Hal i underlaget som inte syns nagon annanstans (K6aExport.
             varningar) – overst, fore talen. */}
         <UnderlagetsVarningar varningar={ex.varningar} />
+
+        {/* Den som salt en andel: forsaljningen av andelen, med egna belopp
+            for sitt ar (src/doman/delforsaljning.ts) – ocksa innan hela
+            bostaden ar sald. */}
+        {delforsaljningar(indata, bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)).map((d) => (
+          <DelforsaljningKort key={d.datum} delforsaljning={d} />
+        ))}
 
         {/* Den som salt en andel: det som ar kvar fran tiden fore
             (src/doman/agarperioder.ts). */}

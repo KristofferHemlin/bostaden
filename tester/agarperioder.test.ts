@@ -37,6 +37,7 @@ const ALI: Agarperiod[] = [
 const BADRUM = projekt({ id: "badrum", namn: "Badrum", atgardstyp: "nybyggnad" });
 const ALTAN = projekt({ id: "altan", namn: "Altan", atgardstyp: "nytt_tillagg" });
 const FASAD = projekt({
+  // id "fasad" används som nyckel i eget_skick_forvarv nedan.
   id: "fasad",
   namn: "Fasadmålning",
   atgardstyp: "utbytt",
@@ -140,7 +141,8 @@ describe("Sara – sålde halva bostaden 2024", () => {
 });
 
 describe("Ali – köpte halva bostaden av Sara 2024", () => {
-  const ex = byggK6aExport(indata({ agarperioder: ALI }));
+  // I räkneexemplet var fasaden i skick 0 också när Ali köpte sin andel.
+  const ex = byggK6aExport(indata({ agarperioder: ALI, eget_skick_forvarv: { fasad: 0 } }));
 
   it("grundförbättringar 45 000 kr", () => {
     expect(ex.ruta4_individuellt).toBe(45_000 * KR);
@@ -227,5 +229,60 @@ describe("samma dag – exakt som förut", () => {
       }),
     );
     expect(ex.ruta4_individuellt).toBe(3_000 * KR);
+  });
+});
+
+// Skicket vid eget förvärv (CLAUDE.md, "Delägare som fick sina andelar vid
+// olika tillfällen"). Fasaden var i skick 0 när Sara köpte 2023, men hade
+// hunnit bli 2 – ganska bra – när Ali köpte sin andel 2024. Ali räknar från 2:
+// 60 000 × 50 % × (5 − 2) / 5 = 18 000 kr. Sara behåller bostadens tillträde,
+// 0 → 5, och får 30 000 kr som förut.
+describe("skicket när man köpte sin andel", () => {
+  const ALIS_SKICK = { fasad: 2 };
+
+  it("Ali räknar från skicket när han köpte: 18 000 kr", () => {
+    const ex = byggK6aExport(indata({ agarperioder: ALI, eget_skick_forvarv: ALIS_SKICK }));
+    expect(ex.ruta5_individuellt).toBe(18_000 * KR);
+    expect(ex.sida2.rader[0].varningar).toEqual([]);
+  });
+
+  it("regeln spelar roll: med bostadens skick hade Ali fått 30 000 kr", () => {
+    expect(byggK6aExport(indata({ agarperioder: ALI, eget_skick_forvarv: { fasad: 0 } })).ruta5_individuellt).toBe(
+      30_000 * KR,
+    );
+  });
+
+  it("Sara behåller bostadens tillträde även om ett eget skick skulle finnas", () => {
+    const ex = byggK6aExport(indata({ agarperioder: SARA, eget_skick_forvarv: ALIS_SKICK }));
+    expect(ex.ruta5_individuellt).toBe(30_000 * KR);
+  });
+
+  it("hela bostadens tal är oförändrade", () => {
+    const ex = byggK6aExport(indata({ agarperioder: ALI, eget_skick_forvarv: ALIS_SKICK }));
+    expect(ex.ruta5_brutto).toBe(60_000 * KR);
+  });
+
+  it("obesvarat skick ger 0 kr och en varning på raden, aldrig bostadens skick", () => {
+    const ex = byggK6aExport(indata({ agarperioder: ALI }));
+    expect(ex.ruta5_individuellt).toBe(0);
+    expect(ex.sida2.rader[0].varningar).toEqual([
+      'Projekt "Fasadmålning": frågan om skicket när du köpte din andel är inte besvarad.',
+    ]);
+  });
+
+  it("ett eget skick som inte är sämre än vid försäljningen ger 0 kr med skälet", () => {
+    const ex = byggK6aExport(indata({ agarperioder: ALI, eget_skick_forvarv: { fasad: 5 } }));
+    expect(ex.ruta5_individuellt).toBe(0);
+    expect(ex.sida2.rader[0].forklaring).toBe(
+      "Det du bytte ut var i samma eller sämre skick vid försäljningen än vid förvärvet.",
+    );
+  });
+
+  it("samma dag: ett eget skick ändrar ingenting", () => {
+    const sammaDag: Agarperiod[] = [{ fran: "2023-01-01", andel: 50, forvarvssatt: "samma_dag", inkopspris: null }];
+    const med = byggK6aExport(indata({ agarperioder: sammaDag, eget_skick_forvarv: ALIS_SKICK }));
+    const utan = byggK6aExport(indata());
+    expect(talen(med)).toEqual(talen(utan));
+    expect(talen(utan).r5i).toBe(30_000 * KR);
   });
 });

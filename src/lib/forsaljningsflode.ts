@@ -8,6 +8,7 @@ import {
 } from "@/doman/forsaljningsflode";
 import { behoverSkickForsaljning } from "@/doman/fragetradet";
 import { lasAndel } from "@/lib/andelar";
+import { egnaSkickfragor } from "@/lib/agarperioder";
 import { prisma } from "@/lib/prisma";
 import { arAndelenBekraftad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
@@ -17,7 +18,7 @@ export async function hamtaForsaljningslage(
   bostadId: string,
   anvandareId: string,
 ): Promise<Forsaljningslage> {
-  const [bostad, utbytta, medlemskap, sammaDel] = await Promise.all([
+  const [bostad, utbytta, medlemskap, sammaDel, egna] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({
       where: { id: bostadId },
       select: { upplatelseform: true, nybyggd_vid_forvarv: true, ombildning_fran_hyresratt: true },
@@ -31,11 +32,13 @@ export async function hamtaForsaljningslage(
       select: { agarandel: true, bekraftad_andel: true },
     }),
     hamtaSammaDelVy(bostadId),
+    egnaSkickfragor(bostadId, anvandareId),
   ]);
   return {
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
-    skickAttBedoma: utbytta.some(behoverSkickForsaljning),
+    // Den som kopt in sig har ocksa skicket den dag hon kopte att svara pa.
+    skickAttBedoma: utbytta.some(behoverSkickForsaljning) || egna.vantar.size > 0,
     sammaDelVisas: sammaDel !== null && sammaDel.status !== "visas_inte",
     andelBekraftad:
       medlemskap !== null &&

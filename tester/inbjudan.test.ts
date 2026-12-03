@@ -87,6 +87,8 @@ import { kravBostad } from "@/lib/session";
 import { delagarlydelse } from "./_delagarlydelser";
 import { underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import { hamtaBilagepaketdata } from "@/lib/bilagepaket/hamta";
+import SkickForsaljningSida from "@/app/forsaljning/skick/page";
+import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001"; // ager bostaden X
 const DORIS = "a0000000-0000-4000-8000-000000000002"; // inbjuden, har ingen bostad
@@ -853,6 +855,7 @@ describe("reglerna som star kvar, for den som redan har en bostad", () => {
 // till Doris 2024-01-01 för 500 000 kr.
 
 const KOP_2020 = "d0000000-0000-4000-8000-000000000002";
+const mellanslagNormala = (t: string) => t.replace(/\u00a0|\u202f/g, " ");
 
 function kopformular(over: Record<string, string> = {}): FormData {
   return formular({
@@ -1003,6 +1006,124 @@ describe("en delägare som köpte sin andel senare", () => {
       // Ett tillträde efter altanen tar båda kvittona ur underlaget.
       const besked = await underlagsbeskedVidAndring(X, vem, 50, { tilltradesdatum: datum("2025-06-01") });
       expect(besked?.summor).toEqual([{ sida: 1, fore: tal, efter: 0 }]);
+    });
+
+    it("Anna ser sin delförsäljning 2024 innan bostaden är såld, Doris inte", async () => {
+      await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
+      loggaIn(ANNA);
+      const vy = await ExportSida();
+      const [d] = propsFor(vy, "DelforsaljningKort");
+      // Kvittot från 2020 är det enda före försäljningen: 10 000 × 50 %.
+      expect(d.delforsaljning).toMatchObject({
+        ar: 2024,
+        sald_andel: 50,
+        forsaljningspris: 50_000_000,
+        inkopspris: 100_000_000,
+        grundforbattringar: 500_000,
+        reparationer: 0,
+        resultat: 50_000_000 - 100_000_000 - 500_000,
+      });
+      const html = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0]));
+      expect(html).toContain("Delförsäljningen 2024");
+      expect(html).toContain("Förlust");
+      expect(html).toContain("505 000 kr");
+      expect(html).toContain(
+        "Deklareras för inkomståret 2024, i deklarationen 2025. Har du redan deklarerat den behöver du inte göra något.",
+      );
+      loggaIn(DORIS);
+      expect(propsFor(await ExportSida(), "DelforsaljningKort")).toEqual([]);
+    });
+
+    describe("skicket när Doris köpte sin andel", () => {
+      // Fasadmålningen 2025, 20 000 kr, en förbättrande reparation. Fasaden
+      // var i skick 0 när Anna tillträdde 2019 och i skick 2 när Doris köpte
+      // sin andel 2024; vid försäljningen skick 5.
+      const FASAD = "c0000000-0000-4000-8000-0000000000f1";
+      const KF = "d0000000-0000-4000-8000-0000000000f1";
+      beforeEach(async () => {
+        h.db.lagg("projekt", {
+          id: FASAD, bostad_id: X, namn: "Fasadmålning", ar: 2025, atgardstyp: "utbytt",
+          battre_kvalitet: false, skick_forvarv: 0, klassificerad_av: ANNA,
+        });
+        h.db.lagg("kostnad", {
+          id: KF, bostad_id: X, leverantor: "Målarna AB", totalbelopp: 2_000_000,
+          dokumentdatum: datum("2025-06-02"), betaldatum: datum("2025-06-02"), skapad_av: ANNA,
+        });
+        const r = h.db.lagg("kostnadsrad", { kostnad_id: KF, artikel: "Målning", belopp: 2_000_000 });
+        h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD, andel: 1 });
+        await h.db.klient.bostad.update({ where: { id: X }, data: { forsaljningsdatum: datum("2026-01-01") } });
+      });
+
+      const skickflodet = async (vem: string) => {
+        loggaIn(vem);
+        const [flode] = propsFor(await SkickForsaljningSida(), "SkickForsaljningFlode");
+        return (flode?.atgarder ?? []) as { id: string; egetSkick: { ar: number; fragas: boolean } | null; fragaForsaljning: boolean }[];
+      };
+
+      const svara = async (vem: string, falt: Record<string, string>) => {
+        loggaIn(vem);
+        await expect(sparaSkickForsaljning({}, formular({ projekt_id: FASAD, ...falt }))).rejects.toThrow(
+          "NEXT_REDIRECT /forsaljning/skick",
+        );
+      };
+
+      const ruta5 = async (vem: string) => {
+        loggaIn(vem);
+        const [, r5] = propsFor(await ExportSida(), "RutaCallout");
+        return (r5.ruta as { belopp: number }).belopp;
+      };
+
+      it("Doris får frågan om sitt eget skick, Anna inte", async () => {
+        const doris = await skickflodet(DORIS);
+        expect(doris.find((a) => a.id === FASAD)).toMatchObject({
+          egetSkick: { ar: 2024, fragas: true },
+          fragaForsaljning: true,
+        });
+        const anna = await skickflodet(ANNA);
+        expect(anna.find((a) => a.id === FASAD)?.egetSkick).toBeNull();
+      });
+
+      it("Doris svar sparas för henne, och hon räknar från det: 6 000 kr", async () => {
+        await svara(DORIS, { fragar_eget: "1", skick_eget_forvarv: "2", skick_forsaljning: "5" });
+        expect(h.db.tabell("skick_eget_forvarv").map((r) => [r.anvandare_id, r.projekt_id, r.skick])).toEqual([
+          [DORIS, FASAD, 2],
+        ]);
+        // 20 000 × 50 % × (5 − 2) / 5.
+        expect(await ruta5(DORIS)).toBe(600_000);
+        // Anna behåller tillträdet 2019: 20 000 × 50 % × (5 − 0) / 5.
+        expect(await ruta5(ANNA)).toBe(1_000_000);
+      });
+
+      it("har Anna redan svarat på försäljningen får Doris ändå sin egen fråga", async () => {
+        await svara(ANNA, { skick_forsaljning: "5" });
+        const doris = await skickflodet(DORIS);
+        expect(doris.find((a) => a.id === FASAD)).toMatchObject({
+          egetSkick: { ar: 2024, fragas: true },
+          fragaForsaljning: false,
+        });
+        await svara(DORIS, { fragar_eget: "1", skick_eget_forvarv: "2" });
+        expect(await ruta5(DORIS)).toBe(600_000);
+      });
+
+      it("utan Doris svar ger raden 0 kr och säger vad som fattas", async () => {
+        await svara(ANNA, { skick_forsaljning: "5" });
+        expect(await ruta5(DORIS)).toBe(0);
+        loggaIn(DORIS);
+        const [, sida2] = elementFor(await ExportSida(), "SidaBlock");
+        expect(renderToStaticMarkup(sida2)).toContain(
+          "Projekt &quot;Fasadmålning&quot;: frågan om skicket när du köpte din andel är inte besvarad.",
+        );
+      });
+
+      it("Anna kan inte svara på ett eget skick – hon har ägt sedan tillträdet", async () => {
+        loggaIn(ANNA);
+        const svar = await sparaSkickForsaljning(
+          {},
+          formular({ projekt_id: FASAD, fragar_eget: "1", skick_eget_forvarv: "2", skick_forsaljning: "5" }),
+        );
+        expect(svar.fel).toContain("sedan tillträdet");
+        expect(h.db.tabell("skick_eget_forvarv")).toHaveLength(0);
+      });
     });
 
     it.each([

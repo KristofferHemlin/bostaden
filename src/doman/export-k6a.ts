@@ -41,8 +41,10 @@ import {
 import { slaUppRegelparameter } from "./regelparameter";
 import {
   andelPaDatum,
+  egetForvarvsdatum,
   harPerioder,
   salAvAndelEfter,
+  varningEgetSkickSaknas,
   type Agarperiod,
 } from "./agarperioder";
 import { SAMMA_DEL_SKAL, sammaDelStatus, type SammaDelStatus } from "./samma-del";
@@ -288,6 +290,10 @@ export interface K6aIndata {
    *  tomma: samma andel hela tiden, exakt som forut. Galler bara nar
    *  agarandelen ar angiven. */
   agarperioder?: Agarperiod[];
+  /** Skicket vid lasarens EGET forvarv, per projekt-id (0-5). Bara for den
+   *  som kopt in sig efter tilltradet (egetForvarvsdatum); for alla andra
+   *  ignoreras det och projektets skick_forvarv galler, som forut. */
+  eget_skick_forvarv?: Readonly<Record<string, number>>;
 }
 
 /** En kostnads bidrag till ett projekt – enheten som steg 2 delar upp. */
@@ -376,6 +382,12 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
   /** Den andel ett kvitto raknas med for lasaren, 0..1. */
   const faktor = (agd: number | null): number =>
     agd === null || agarandel === null ? 1 : Math.min(agd, agarandel) / 100;
+  // Den som kopt in sig efter tilltradet raknar sin skickfaktor fran skicket
+  // den dag hon kopte, inte fran bostadens forsta tilltrade (CLAUDE.md,
+  // "Delägare som fick sina andelar vid olika tillfällen"). Null for alla
+  // andra – ocksa for den som salde en andel – och da galler projektets
+  // skick_forvarv, exakt som forut.
+  const egetForvarv = perioder === null ? null : egetForvarvsdatum(perioder);
 
   // Berakningsreglerna ar identiska for bostadsratt och fastighet (produktspec
   // 4.9) – enda undantaget ar den bakre gransen for grundforbattringar, som
@@ -786,9 +798,13 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         // varning (nagot fattas), inte en forklaring (en regel har slagit
         // till) – de tva ar olika saker.
         if (p.skick_forvarv === null) {
-          radVarningar.push(
-            `Projekt "${p.namn}": frågan om skick vid förvärvet är inte besvarad.`,
-          );
+          // Den som kopt in sig raknar fran sitt eget skick (nedan), sa
+          // bostadens skick vid forvarvet ar inte hennes fraga att besvara.
+          if (egetForvarv === null) {
+            radVarningar.push(
+              `Projekt "${p.namn}": frågan om skick vid förvärvet är inte besvarad.`,
+            );
+          }
           avdragsgillDelBrutto = 0;
         } else if (p.skick_forsaljning === null) {
           radVarningar.push(
@@ -808,6 +824,41 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         }
       }
 
+      // Lasarens del. Som forut: radens avdragsgilla del skalad med den
+      // viktade andelen. For den som kopt in sig raknas skickfaktorn i
+      // stallet om, pa hennes del av reparationsunderlaget, med hennes eget
+      // skick vid forvarvet – steg 5 i CLAUDE.md, efter troskeln, som for
+      // hela bostaden.
+      let avdragsgillIndividuellt =
+        avdragsgillDelBrutto === null ? null : andelAv(avdragsgillDelBrutto, "rep");
+      if (egetForvarv !== null && avdragsgillDelBrutto !== null) {
+        const underlag =
+          foreBortfall.reparationsunderlag > 0
+            ? (uppdelning.reparationsunderlag * cell.viktad.rep) / foreBortfall.reparationsunderlag
+            : 0;
+        const eget = indata.eget_skick_forvarv?.[p.id];
+        // Ett skal som hor till bostadens skick, inte hennes, ska inte sta
+        // vid hennes tal.
+        if (forklaring === FASTA_NOLLFORKLARINGAR.skicket_forbattrades_inte) forklaring = null;
+        if (underlag <= 0) {
+          avdragsgillIndividuellt = 0;
+        } else if (eget === undefined) {
+          radVarningar.push(varningEgetSkickSaknas(p.namn));
+          avdragsgillIndividuellt = 0;
+        } else if (p.skick_forsaljning === null) {
+          // Varningen om skicket vid forsaljningen star redan pa raden.
+          avdragsgillIndividuellt = 0;
+        } else {
+          const avdrag = tillampaSkickfaktor(
+            { grundforbattringsdel: 0, reparationsunderlag: underlag },
+            eget,
+            p.skick_forsaljning,
+          );
+          avdragsgillIndividuellt = avrundaReparationUppat(avdrag.reparation);
+          if (avdrag.reparation_orsak) forklaring = nollforklaring(avdrag.reparation_orsak, ar);
+        }
+      }
+
       if (forklaring === null && beloppBrutto === 0) {
         if (forsakringenTackteAllt) forklaring = FORSAKRING_HELA_KOSTNADEN;
         else if (taketSlogTill) forklaring = MERKOSTNAD_TAK_SIDA2;
@@ -824,8 +875,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         kostnad_brutto: avrunda(foreBortfall.reparationsunderlag),
         belopp_individuellt: andelAv(beloppBrutto, "rep"),
         avdragsgill_del_brutto: avdragsgillDelBrutto,
-        avdragsgill_del_individuellt:
-          avdragsgillDelBrutto === null ? null : andelAv(avdragsgillDelBrutto, "rep"),
+        avdragsgill_del_individuellt: avdragsgillIndividuellt,
         kostnad_ider: [...cell.kostnadIder].sort(),
         varningar: radVarningar,
         forklaring,

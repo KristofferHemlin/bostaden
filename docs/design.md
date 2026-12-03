@@ -3284,6 +3284,10 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Kortet *Det här förs till* har ingen växel** när andelarna fåtts vid olika tillfällen. Det visar läsarens egna belopp och ett tips som säger hennes inköpspris, i stället för tipsen i *Två sätt att redovisa*.
 
+**Skicket när hon köpte sin andel frågas i skickflödet vid försäljningen**, en åtgärd i taget som skicket vid försäljningen. Frågan står först, med samma sex kortval och samma hjälpruta i sand; skicket vid försäljningen står under den när det också är obesvarat. Har en annan delägare redan svarat på försäljningen står bara hennes egen fråga. *Spara och nästa* är avstängd tills varje fråga i formuläret har ett svar. Raden under åtgärdens namn säger hennes eget skick när hon svarat, aldrig bostadens.
+
+**Delförsäljningen är ett eget kort**, överst bland korten efter varningarna, före kortet om det som är kvar. Vit yta, rubriken, en ingress, och en lista med fem rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Den sista raden – *Förlust* eller *Vinst* – har etiketten i primär ton och beloppet i rubrikstil. Under listan en mening om försäljningsutgifter, och när det behövs en om reparationerna. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
+
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024, Ali som köpt den.
 
 | Var | Text |
@@ -3304,6 +3308,23 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Rubriken före tillträdet | *"Före din tid"* |
 | Raden före tillträdet | *"ingår i priset du betalade för din andel"* |
 | Tipset i kortet Det här förs till, Ali | *"Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del. Ditt inköpspris är 500 000 kr."* |
+| Frågan om eget skick | *"Hur var skicket på det du bytt ut eller renoverat när du köpte din andel?"* |
+| Hjälpen till eget skick, Ali | *"Du köpte din andel 2024. Ditt avdrag räknas från skicket då, inte från när bostaden köptes första gången."* |
+| Hjälpen till skicket vid försäljningen, för den som köpt in sig | *"Jämför med hur det såg ut när du köpte din andel, inte med hur det såg ut precis innan du gjorde det här."* |
+| Raden under åtgärden, Ali | *"Skick när du köpte din andel: 2 – Ganska bra skick"* |
+| Varningen på raden, efter åtgärdens namn | *"frågan om skicket när du köpte din andel är inte besvarad."* |
+| Delförsäljningens rubrik, Sara | *"Delförsäljningen 2024"* |
+| Delförsäljningens ingress, Sara | *"Du sålde hälften av bostaden 2024. Den försäljningen har egna belopp, räknade på kvittona från före den."* |
+| Delförsäljningens rad 1 | *"Försäljningspris"* |
+| Delförsäljningens rad 2 | *"Inköpspris"* |
+| Delförsäljningens rad 3 | *"Grundförbättringar"* |
+| Delförsäljningens rad 4 | *"Förbättrande reparationer"* |
+| Delförsäljningens resultat, vinst | *"Vinst"* |
+| Delförsäljningens resultat, förlust | *"Förlust"* |
+| Ett belopp som saknas | *"saknas"* |
+| Meningen om försäljningsutgifter | *"Resultatet är före försäljningsutgifter, till exempel mäklararvode."* |
+| Meningen om reparationerna | *"Skicket när du sålde andelen har appen inte frågat efter, så förbättrande reparationer från före försäljningen räknas inte med här."* |
+| Meningen om deklarationen, Sara | *"Deklareras för inkomståret 2024, i deklarationen 2025. Har du redan deklarerat den behöver du inte göra något."* |
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 

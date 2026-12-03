@@ -41,6 +41,10 @@ vi.mock("@/lib/prisma", () => {
     regelparameter: { findMany: async () => [] },
     medlemskap: { updateMany: h.medlemskapUpdateMany, findMany: h.medlemskapFindMany },
     inbjudan: { findMany: h.inbjudanFindMany },
+    // Beskedet raknar med lasarens agarperioder och eget skick
+    // (src/lib/underlagets-indata.ts). Inga har: samma andel hela tiden.
+    agarperiod: { findMany: async () => [], count: async () => 0 },
+    skick_eget_forvarv: { findMany: async () => [] },
   };
   return { prisma: { ...klient, $transaction: (fn: (k: typeof klient) => unknown) => fn(klient) } };
 });
