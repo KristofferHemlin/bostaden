@@ -161,7 +161,9 @@ export function Fraga({
             type="button"
             aria-label="Stäng hjälptexten"
             onClick={() => setVisaHjalp(false)}
-            className="shrink-0 font-granssnitt text-sm leading-none text-text-primar transition-opacity hover:opacity-70"
+            // En ikonkontroll har 44 × 44 px (docs/design.md, "Vad 44 px-regeln
+            // gäller"); -m-[15px] later tecknet ta samma plats som forut.
+            className="-m-[15px] flex h-11 w-11 shrink-0 items-center justify-center font-granssnitt text-sm leading-none text-text-primar transition-opacity hover:opacity-70"
           >
             ✕
           </button>

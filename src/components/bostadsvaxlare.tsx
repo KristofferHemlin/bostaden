@@ -78,7 +78,8 @@ export function ToppradAdress({ bostadsnamn }: { bostadsnamn: string }) {
       <Link
         href="/"
         aria-label="Till översikten"
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-text-primar"
+        // 44 px hog utan att toppraden vaxer: -my-2.5 tar tillbaka py-2.5.
+        className="-my-2.5 flex min-w-0 flex-1 items-center gap-2.5 rounded-sm py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-text-primar"
       >
         <Logotyp />
         <Adresstext>{bostadsnamn}</Adresstext>

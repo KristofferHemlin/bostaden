@@ -124,7 +124,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
           </Link>
           <Link
             href="/export/forsaljning?fragor=1"
-            className="block font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
+            className="flex min-h-[44px] items-center font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
           >
             {ANDRA_SVAREN}
           </Link>

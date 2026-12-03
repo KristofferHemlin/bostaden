@@ -614,7 +614,7 @@ describe("Frågorna från Återstår: Avbryt och bakåt till underlaget, sparand
   it("från Återstår: Avbryt och bakåt leder till underlaget", async () => {
     const s = await fragorna(GAMMALT, "aterstar");
     expect(lankar(s.div, "Avbryt")).toEqual(["/export"]);
-    expect(bakat(s.div)).toEqual([["Deklarationsunderlag", "/export"]]);
+    expect(bakat(s.div)).toEqual([["Deklaration", "/export"]]);
     s.stang();
   });
 

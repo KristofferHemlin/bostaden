@@ -87,7 +87,7 @@ export default async function RedigeraProjektSida({
   // stod"; "Och Frågorna nådd från underlagets Återstår ska återvända dit").
   const tillbaka =
     fran === FRAN_ATERSTAR
-      ? { href: "/export", text: "Deklarationsunderlag" }
+      ? { href: "/export", text: "Deklaration" }
       : { href: `/projekt/${id}`, text: projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn };
   const kostnader = kostnadRader.map(tillDomanKostnad);
 

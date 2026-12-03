@@ -147,7 +147,9 @@ function FragaRad({
         {vag.slag === "sida" ? (
           <Link
             href={vag.href}
-            className="whitespace-nowrap font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
+            // 44 px hojd inom radens egen padding (docs/design.md, "Vad 44
+            // px-regeln gäller"): -my-3 tar tillbaka det py-3 lagger till.
+            className="-my-3 whitespace-nowrap py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
           >
             {lank}
           </Link>
@@ -158,7 +160,7 @@ function FragaRad({
       {svarPaRaden === null ? null : f.besvarad ? (
         // Ett besvarat svar pa raden gar att andra, men star inte uppslaget.
         <details className="ml-8 mt-1">
-          <summary className="cursor-pointer font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2">
+          <summary className="-my-3 cursor-pointer py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2">
             {ANDRA}
           </summary>
           {svarPaRaden}

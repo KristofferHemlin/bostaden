@@ -41,7 +41,7 @@ export default async function SammaDelSida() {
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Samma del av bostaden"
-      bakLank={{ href: "/export", text: "Deklarationsunderlag" }}
+      bakLank={{ href: "/export", text: "Deklaration" }}
     >
       <SammaDelFormular
         kandidater={vy.kandidater}

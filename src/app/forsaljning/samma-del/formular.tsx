@@ -88,7 +88,7 @@ export function SammaDelFormular({
           over (src/app/export/page.tsx). */}
       <Link
         href="/export"
-        className="text-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+        className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
       >
         Hoppa över
       </Link>

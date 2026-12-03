@@ -72,8 +72,9 @@ export interface TillgangData {
 export const INBJUDAN_SER_ALLT =
   "Den du bjuder in ser allt: varje kvitto, varje belopp, hela historiken och underlaget. Ni ser samma bostad, och båda kan lägga in nya kvitton.";
 
+// 44 px hog (docs/design.md, "Vad 44 px-regeln gäller").
 const TEXTLANK_KLASS =
-  "font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar";
+  "inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar";
 
 export function TillgangKort({ data }: { data: TillgangData }) {
   const [steg, setSteg] = useState<"vila" | "formular">("vila");

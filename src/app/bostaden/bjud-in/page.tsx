@@ -33,7 +33,7 @@ export default async function BjudInSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={BJUD_IN_KNAPPEN}
-      bakLank={franExport ? { href: "/export", text: "Deklarationsunderlag" } : TILL_OVERSIKTEN}
+      bakLank={franExport ? { href: "/export", text: "Deklaration" } : TILL_OVERSIKTEN}
     >
       <Inbjudningserbjudande egenAndel={egenAndel} dit={dit} />
     </Skarm>

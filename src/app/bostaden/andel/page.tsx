@@ -22,7 +22,7 @@ export default async function AndelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={UPPGIFTENS_TEXT.agarandel.fraga}
-      bakLank={franExport ? { href: "/export", text: "Deklarationsunderlag" } : TILL_OVERSIKTEN}
+      bakLank={franExport ? { href: "/export", text: "Deklaration" } : TILL_OVERSIKTEN}
     >
       <AndelFormular
         forval={egenAndel === null ? "" : String(egenAndel).replace(".", ",")}

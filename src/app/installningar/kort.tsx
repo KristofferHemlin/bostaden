@@ -262,7 +262,8 @@ function KortHuvud({
         <button
           type="button"
           onClick={onAndra}
-          className="font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+          // 44 px hog utan att kortets huvud vaxer: -my-3 tar tillbaka py-3.
+          className="-my-3 py-3 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
         >
           Ändra
         </button>
@@ -871,7 +872,7 @@ function DittKontoKort({ bostadsnamn }: { bostadsnamn: string }) {
         <div className="flex flex-col items-start gap-3 border-t border-linje pt-3">
           <Link
             href="/integritetspolicy"
-            className="font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+            className="-my-3 py-3 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
           >
             Integritetspolicyn
           </Link>

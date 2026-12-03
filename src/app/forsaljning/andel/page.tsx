@@ -41,7 +41,7 @@ export default async function AndelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Ägarandelen"
-      bakLank={nasta === "export" ? { href: "/export", text: "Deklarationsunderlag" } : undefined}
+      bakLank={nasta === "export" ? { href: "/export", text: "Deklaration" } : undefined}
     >
       <BekraftaAndel
         egenAndel={egen?.andel ?? null}

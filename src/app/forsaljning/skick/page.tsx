@@ -110,7 +110,7 @@ export default async function SkickForsaljningSida() {
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Skick vid försäljningen"
-      bakLank={{ href: "/export", text: "Deklarationsunderlag" }}
+      bakLank={{ href: "/export", text: "Deklaration" }}
     >
       {atgarder.length === 0 ? (
         <div className="p-5">

@@ -93,7 +93,7 @@ export default async function DelforsaljningSida({
             <div className="space-y-4 p-4">
               <Link
                 href={`/export/delforsaljning/${id}?fragor=1`}
-                className="block font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
+                className="flex min-h-[44px] items-center font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
               >
                 {ANDRA_SVAREN}
               </Link>

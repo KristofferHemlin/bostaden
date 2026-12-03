@@ -697,7 +697,11 @@ function bakLink(bak?: { href: string; text: string }) {
   return (
     <Link
       href={bak.href}
-      className="mb-2 inline-block px-1 font-granssnitt text-sm text-text-sekundar hover:text-text-primar"
+      // 44 px hog tryckyta (docs/design.md, "Vad 44 px-regeln gäller": en
+      // tillbakalank namns uttryckligen). Padding med negativ marginal, sa att
+      // texten och rubriken under star dar de stod: 20 px text + py-3 = 44,
+      // -mt-3 tar tillbaka det ovanfor och -mb-1 lamnar de 8 px mb-2 gav.
+      className="-mb-1 -mt-3 inline-block px-1 py-3 font-granssnitt text-sm text-text-sekundar hover:text-text-primar"
     >
       ← {bak.text}
     </Link>
