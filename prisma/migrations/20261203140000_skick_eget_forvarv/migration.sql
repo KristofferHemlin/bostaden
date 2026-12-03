@@ -5,8 +5,8 @@
 -- Additiv: en ny tabell. Inga befintliga kolumner andras och inga rader
 -- skrivs. Gammal kod laser inte tabellen.
 --
--- Driftsattningen kor inga migreringar: tabellen maste in FORE koden som
--- laser den, annars faller exportvyn och skickflodet vid forsaljningen.
+-- Driftsattningen kor inga migreringar: tabellerna maste in FORE koden som
+-- laser dem, annars faller exportvyn och projektsidorna.
 --
 -- RLS slas pa direkt – Postgres standard ar avslaget, och utan policyer
 -- nekas allt via PostgREST. Appen gar forbi med sin egen anslutning.
