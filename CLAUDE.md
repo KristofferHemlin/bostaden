@@ -361,7 +361,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Kvittots datum är samma datum som tillträdesgränsen prövar** – dokumentdatumet, och betaldatumet när det saknas. Andelen vid försäljningen är medlemskapets `agarandel`.
 
-**Allt annat räknas för hela bostaden som förut, utom skicket vid förvärvet för den som köpt in sig** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
+**Allt annat räknas för hela bostaden som förut, också skicket** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
 
 **Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. Fasaden var i skick 0 också när Ali köpte sin andel. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
 
@@ -369,23 +369,17 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Bara köp stöds.** Bodelning, gåva och arv räknas som samma dag som tillträdet tills de är genomtänkta.
 
-#### Skicket vid förvärvet för den som köpt in sig
+#### Skicket gäller alla som ägde bostaden när arbetet gjordes
 
-**Beslutat av Kristoffer 2026-12-03.** Den som köpt in sig räknar sin skickfaktor från skicket **den dag hon köpte sin andel**, inte från bostadens tillträde. En förbättrande reparation räknas för henne bara för det den höjde skicket jämfört med när hon själv köpte. **Den som sålde en andel behåller bostadens första tillträde.** Det gäller också för delförsäljningen nedan.
+**Beslutat av Kristoffer 2026-12-03 14:05**, och ersätter beslutet samma dag om ett eget skick för den som köpt in sig. Varje projekt har **ett** svar på skicket före arbetet, som den som skapar projektet anger i fråga 6, och det gäller varje delägare som ägde bostaden när arbetet gjordes. Skicket vid försäljningen anges per projekt vid försäljningen och gäller alla som har en andel av projektet. **Ingen delägare har en egen skickfråga, och ingen egen skickfaktor.**
 
-**Vad som ändras, och bara det:**
+**Den som köpt in sig får aldrig frågor om projekt från före sitt tillträde**, eftersom de räknas med 0 % för henne – regeln ovan om andelen per kvitto, som redan gällde.
 
-- Steg 5 för läsaren: `skickfaktor = max(0, skick_forsaljning - eget_skick_forvarv) / 5`, tillämpad på **hennes del** av reparationsunderlaget efter steg 3 och 4. Andelen per kvitto är densamma som för grundförbättringarna, och avrundningen uppåt sker på hennes tal
-- Hela bostadens tal, raden i gemensamma belopp, tröskeln och femårsfönstret räknas som förut, med projektets `skick_forvarv` – skicket vid bostadens första tillträde
-- `skick_forsaljning` är ett tal för hela bostaden, som förut
+**Varför ett svar räcker:** skicket före arbetet är det appen redan använder som skick vid förvärvet för en ensam ägare, och för ett arbete som gjordes efter att någon köpt in sig är det också skicket den delen hade när hon ägde den. Att låta varje delägare svara på samma fråga om samma fasad skulle ge två tal för en sak.
 
-**Den som köpt in sig** är den vars första ägarperiod är ett köp. Den som var med från tillträdet, också den som senare sålt en del, räknar som förut.
+**Tabellen `skick_eget_forvarv` finns i databasen men används inte.** Den skapades av migreringen för det ersatta beslutet, som hann köras, och ligger tom. Koden läser och skriver den inte, och Prisma-schemat har ingen modell för den. Att ta bort den är en egen ändring mot produktionen och görs bara på uttrycklig begäran.
 
-**Skicket den dagen frågas per åtgärd**, bara för åtgärder med en reparationsdel som har ett kvitto daterat samma dag som hon köpte eller senare – ett kvitto från före hennes tid räknas med 0 % och skicket då saknar betydelse. Frågan ställs i skickflödet vid försäljningen, före skicket vid försäljningen. Har en annan delägare redan svarat på försäljningen ställs bara hennes egen fråga.
-
-**Obesvarat ger 0 kr för hennes reparation, med en varning på raden — aldrig bostadens skick.** Bostadens skick är ingen säker ersättning: har den som sålde reparerat samma del innan, var skicket högre när köparen kom in, och bostadens tal skulle blåsa upp hennes avdrag.
-
-**Räkneexemplet, som också är testfall:** som ovan, men fasaden hade hunnit bli skick 2 när Ali köpte 2024. **Ali:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr**. **Sara:** 30 000 kr, som förut.
+**Räkneexemplet, som också är testfall:** som ovan, men fasaden var i skick 2 före arbetet 2025. **Sara och Ali:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr** var.
 
 #### Delförsäljningen
 
@@ -398,7 +392,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.
 
-**En förbättrande reparation räknas med skickfaktorn mellan skicket vid hennes förvärv och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. Skicket vid förvärvet är bostadens tillträde, eller hennes eget om hon köpt in sig. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
+**En förbättrande reparation räknas med skickfaktorn mellan projektets skick före arbetet och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
 
 **Frågan ställs vid kortet**, per åtgärd med ett underlag kvar efter femårsfönstret och tröskeln: *"Hur var skicket … när du sålde andelen?"*. **Obesvarat ger 0 kr för den reparationen, med en rad som säger det** – aldrig skicket vid slutförsäljningen och aldrig ett antaget nytt skick, eftersom båda kan blåsa upp avdraget. Svaret går att ändra.
 
