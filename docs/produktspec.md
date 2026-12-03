@@ -305,6 +305,9 @@ Det är inte brådskande för en lansering till vänner och familj, men det ska 
 | samma_del_besvarad_for | date? | när frågan om tidigare åtgärder på samma byggnadsdel senast besvarades |
 | forsaljningsdatum | date? | sätts när bostaden markeras som såld |
 | forsaljningspris | int? | |
+| forsaljningsutgifter | int? | slutförsäljningens utgifter, till exempel mäklararvode, för hela bostaden. Null är obesvarat, 0 är ett svar. Se *Deklarationerna* i `CLAUDE.md` |
+
+En delförsäljnings försäljningsutgifter och svaret på om den redan är deklarerad ligger på säljarens ägarperiod för försäljningen (`agarperiod.forsaljningsutgifter`, `agarperiod.redan_deklarerad`), eftersom den raden är försäljningen: datum, andel och pris står redan där och på köparens rad.
 
 Obligatoriskt vid registrering: `upplatelseform`, `tilltradesdatum` och `adress`. Allt annat ska gå att fylla i senare. Onboardingen måste vara avbrytbar.
 
@@ -551,6 +554,8 @@ Bygg inte tips, inspiration eller veckosammanfattningar. Femton öppningar om å
 ---
 
 ## 8. Export
+
+**Sedan 2026-12-03 är exportvyn en lista med en deklaration per försäljning.** Varje deklaration har obligatoriska frågor och visar inga belopp förrän de är besvarade, och före all försäljning visas bara det hon samlat. Regeln står i `CLAUDE.md` under *Deklarationerna* och utseendet i `docs/design.md` under *Deklarationsresan*. Sida 1 och sida 2 nedan är underlaget bakom en klar deklaration.
 
 Målformatet är hjälpblankett SKV 2197 (K6A). Den lämnas inte in till Skatteverket, men ska sparas eftersom Skatteverket kan begära in en redogörelse. Appen ska alltså inte bygga någon inlämningsintegration – den ska producera två tal att skriva av, plus ett arkiv som ligger redo.
 

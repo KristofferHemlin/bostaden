@@ -295,7 +295,9 @@ Bytet gjordes före lansering med flit. Lagrade svar är heltal, så byter etike
 
 `skick_forsaljning` är null fram till försäljningen. Null blockerar aldrig inmatning eller översikt.
 
-**Och det blockerar inte exporten heller, sedan exportvyn öppnades före försäljningen.** Till 2026-10-26 stod här att exporten *"ändå inte kan tas fram innan försäljningen är registrerad"*. Vyn går att öppna hela tiden: sida 1 visas med sina rader, sida 2 med sina rader men utan avdragsgill kolumn, och det är `docs/design.md` som styr vad som står där. För en såld bostad med saknat skick ger exporten en varning, inte en spärr. **Testet som enligt testlistan nedan skulle vakta spärren har därför aldrig funnits**, och ska inte skrivas – regeln den vaktade är borta.
+**Sedan 2026-12-03 visas inga belopp före försäljningen** (se *Deklarationerna*), och en såld bostad med saknat skick har en obesvarad fråga i sin deklaration. Stycket nedan beskriver läget dessförinnan.
+
+**Och det blockerade inte exporten heller, sedan exportvyn öppnades före försäljningen.** Till 2026-10-26 stod här att exporten *"ändå inte kan tas fram innan försäljningen är registrerad"*. Vyn går att öppna hela tiden: sida 1 visas med sina rader, sida 2 med sina rader men utan avdragsgill kolumn, och det är `docs/design.md` som styr vad som står där. För en såld bostad med saknat skick ger exporten en varning, inte en spärr. **Testet som enligt testlistan nedan skulle vakta spärren har därför aldrig funnits**, och ska inte skrivas – regeln den vaktade är borta.
 
 ### Bakre tidsgräns för grundförbättringar
 
@@ -387,22 +389,58 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 #### Delförsäljningen
 
-**Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Underlaget visar den som ett eget avsnitt, *Delförsäljningen [år]*, också innan hela bostaden är såld.
+**Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Den är en egen deklaration, *Delförsäljningen [år]*, också innan hela bostaden är såld (se *Deklarationerna*).
 
 - **Försäljningspris:** det köparen betalade för andelen
 - **Inköpspris:** köpeskillingen gånger den sålda andelen, eller, om hon själv köpt in sig, hennes eget pris gånger den sålda delen av hennes andel
 - **Förbättringsutgifter:** kvittona daterade före delförsäljningen, var och en med `min(andelen hon ägde på kvittots datum, andelen före försäljningen) − andelen efter`, aldrig under noll. Beräkningen är densamma som underlagets, med delförsäljningen som försäljning: femårsfönstret utgår från dess år, och tröskeln prövas per kalenderår för hela bostaden på kvittona före den
-- **Resultat:** försäljningspris − inköpspris − förbättringsutgifter, **före försäljningsutgifter**. Negativt är en förlust
+- **Försäljningsutgifter:** det hon själv betalade för att sälja andelen, till exempel mäklararvode. Obesvarat är en fråga i delförsäljningens deklaration
+- **Resultat:** försäljningspris − försäljningsutgifter − inköpspris − förbättringsutgifter, som Skatteverket räknar. Negativt är en förlust
+
+**Resultatet räknades till 2026-12-03 före försäljningsutgifterna**, med en mening under kortet som sa det. Beslutat av Kristoffer samma dag: talet ska vara det Skatteverket räknar fram, så att hon kan jämföra.
 
 **Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.
 
 **En förbättrande reparation räknas med skickfaktorn mellan projektets skick före arbetet och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
 
-**Frågan ställs vid kortet**, per åtgärd med ett underlag kvar efter femårsfönstret och tröskeln: *"Hur var skicket … när du sålde andelen?"*. **Obesvarat ger 0 kr för den reparationen, med en rad som säger det** – aldrig skicket vid slutförsäljningen och aldrig ett antaget nytt skick, eftersom båda kan blåsa upp avdraget. Svaret går att ändra.
+**Frågan ställs i delförsäljningens checklista**, per åtgärd med ett underlag kvar efter femårsfönstret och tröskeln: *"Hur var skicket … när du sålde andelen?"*. Delförsäljningens belopp visas inte förrän den är besvarad (se *Deklarationerna*). Beräkningen ger fortfarande 0 kr för en obesvarad reparation – aldrig skicket vid slutförsäljningen och aldrig ett antaget nytt skick, eftersom båda kan blåsa upp avdraget. Svaret går att ändra.
 
 **Exempel, som också är testfall:** fasadmålning 20 000 kr 2022, skick 0 när Sara köpte, hälften såld 2024. Skick 5 när hon sålde andelen ger **10 000 kr** i delförsäljningen; 10 000 kr är kvar till slutförsäljningen. Skick 3 ger 6 000 kr.
 
-**Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**.
+**Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, försäljningsutgifter 0 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**. Med 10 000 kr i försäljningsutgifter blir förlusten **60 000 kr**.
+
+### Deklarationerna
+
+**Beslutat av Kristoffer 2026-12-03.** Underlaget är inte ett dokument utan en eller flera deklarationer – **en per försäljning**. Ensam ägare och delägare som köpte samma dag har en: slutförsäljningen. Fick delägarna sina andelar vid olika tillfällen har den som sålt en andel två – delförsäljningen och slutförsäljningen – och den som köpte en. Hur listan ser ut står i `docs/design.md` under *Deklarationsresan*.
+
+**En bostad säljs i sin helhet en gång, men delar av den kan säljas hur många gånger som helst.** Varje delförsäljning är en egen deklaration med eget år, eget pris och egna försäljningsutgifter. Köper man tillbaka bostaden, eller köper en ny, är det en ny bostad i appen med eget tillträde och egna kvitton: ett nytt köp har ett nytt inköpspris, och kvitton från det förra ägandet hör till den försäljning som avslutade det.
+
+**Varje deklaration har obligatoriska frågor, och inga avdragsbelopp visas förrän alla är besvarade.** Det ersätter, för deklarationsvyn, regeln *Ett okänt svar döljer bara det det ändrar*: en deklaration räknas inte en gång per möjligt svar och visar det som blir lika, den väntar tills svaren finns. Beräkningen i sig är oförändrad.
+
+Frågorna som alltid gäller:
+
+- tillträdesdatum och köpeskilling
+- upplåtelseform – den sätts vid registreringen och är därför alltid besvarad, men den avgör blanketten och den bakre tidsgränsen och hör till listan
+- första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade`
+- ägarandelarna och när var och en fick sin: läsarens andel är angiven och andelarna går ihop, och efter slutförsäljningen är andelen bekräftad när bostaden delas
+
+Frågorna per försäljning:
+
+- datum och försäljningspris
+- försäljningsutgifter, till exempel mäklararvode
+- skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen de projekt läsaren ägde något av, vid en delförsäljning de åtgärder dess beräkning frågar om
+- frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
+- för en delförsäljning: om den redan är deklarerad
+
+**Försäljningsutgifterna är null tills de besvarats, och 0 kr är ett svar.** Samma skäl som för ägarandelen: ett förval är ett svar ingen gav. Slutförsäljningens utgifter gäller hela bostaden, och läsaren ser sin andel av dem. En delförsäljnings utgifter är säljarens egna.
+
+**Kvitton och projekt är aldrig ett krav.** Noll kronor i förbättringar är ett giltigt svar, och en deklaration utan ett enda kvitto kan vara klar.
+
+**En redan deklarerad delförsäljning har inga frågor och inga belopp**, bara en rad som säger vad som såldes och när. Svaret går att ändra.
+
+**Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
+
+**När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen gånger andelen, och för den som köpt in sig det hon betalade – köpkostnaderna ingår inte, eftersom appen inte vet hur de ska delas.
 
 ### Andelen är null tills den besvarats
 
@@ -563,7 +601,9 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 
 **Export**
 
-- En osåld bostad ger ett underlag: sida 1 med sina rader, sida 2 med sina rader men utan avdragsgill kolumn
+- En osåld bostad ger ingen deklaration och inga avdragsbelopp, bara det hon samlat (ändrat 2026-12-03, se *Deklarationerna*)
+- En deklaration visar inga belopp förrän varje obligatorisk fråga är besvarad, och en utan kvitton kan vara klar
+- En redan deklarerad delförsäljning har inga frågor och inga belopp
 - En såld bostad med `skick_forsaljning` = null ger en varning i exporten, inte en spärr
 
 **Raden löd till 2026-10-26 "`skick_forsaljning` = null blockerar exporten".** Testet för den har aldrig funnits, eftersom spärren inte finns. Det är det enda fallet i hela den här listan som saknade sitt test, och det saknades av rätt skäl.
@@ -778,6 +818,8 @@ Mätningen läser nu nod för nod, med ett eget prov för att läsningen bevarar
 ### Ett okänt svar döljer bara det det ändrar
 
 **Skriven 2026-11-13, efter agentens lösning på underlaget utan bostadsfrågor.** Ett obesvarat ja/nej som går in i beräkningen frestar till två fel: gissa det vanligaste svaret, eller hålla tillbaka hela resultatet. Det första ger ett osant tal, det andra döljer tal som är sanna oavsett svaret.
+
+**Deklarationsvyn följer inte längre den här regeln**, sedan 2026-12-03: en deklaration visar inga belopp förrän dess obligatoriska frågor är besvarade (se *Deklarationerna*). Regeln gäller fortfarande beräkningar som körs utan en deklaration att vänta på, till exempel beskedet när ett värde ändrar vilka kvitton som räknas.
 
 **Räkna i stället en gång per möjligt svar, och visa det som blir lika.** Ett år som passerar tröskeln med båda svaren passerar den. Ett tal som skiljer sig hålls tillbaka och märks som väntande. Det kräver att beräkningen går att köra flera gånger utan sidoeffekter, vilket den ska kunna ändå.
 

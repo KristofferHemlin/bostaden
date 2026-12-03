@@ -3103,7 +3103,113 @@ Tre följder, och de gäller funktioner som inte finns än:
 
 Vinsten är att appen alltid har något att handla om. Det finns inget tomt tillstånd där produkten saknar ett ämne, och omdirigeringen till registreringen är ett skyddsnät som aldrig ska behöva fånga någon.
 
+### Deklarationsresan
+
+**Beslutat av Kristoffer 2026-12-03.** Regeln – en deklaration per försäljning, obligatoriska frågor, inga belopp före svaren och inga före försäljningen – står i `CLAUDE.md` under *Deklarationerna*. Här står hur det ser ut. Det ersätter det som står under *Exportvyn* om vad sidan visar innan bostaden är såld och medan bostadsfrågorna väntar. *Exportvyn* gäller sedan dess underlaget bakom en klar deklaration, alltså sidan bakom *Visa kvittona bakom beloppen*.
+
+**Navigeringens flik heter fortfarande *Deklaration*.** Sidan har tre lägen: listan, checklistan och den klara deklarationen. Före all försäljning är listan i stället det hon samlat.
+
+#### Listan
+
+Rubriken är *Deklaration* och bostadens adress står i sidhuvudet, som på varje annan skärm. Under rubriken en ruta med streckad kant i `--linje` och ingen yta, och under den en rad per försäljning, nyast först.
+
+Raden är en länk till deklarationen och följer *Listrader*: rubriken till vänster, läget till höger, undertexten under rubriken i sekundär ton.
+
+- **Frågor kvar** står i `--accent`, beslutat av Kristoffer – ett undantag från *Orange är aldrig en statusfärg*, eftersom läget säger vad hon ska göra härnäst
+- **Klar** står i `--text-klart`
+- **Redan deklarerad** står i `--text-sekundar`, och hela raden är dämpad: rubriken i sekundär ton i stället för primär. Ingen opacitet, eftersom texten ska gå att läsa
+
+**Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de tre lägena tabellen nämner. Ägare som köpte vid olika tillfällen och den som köpt in sig får ingen.
+
+#### Före försäljningen
+
+**Finns ingen försäljning alls visar sidan det hon samlat, och inga avdragsbelopp.** Ett kort med antalet projekt och kvitton, och vad hon betalat per år – betaldatumets år, nyast först, och en sista rad för kvitton utan betaldatum. Under det en rad om vad som behövs vid försäljningen, och knappen *Markera som såld* som primärknapp.
+
+**Summan per år är vad hon betalat, inte vad hon får dra av.** Raden heter därför *Betalt*, aldrig *Underlag* eller *Avdrag*. Privata delar och arkiverade kvitton räknas inte med, eftersom de inte hör till bostaden. Utkast räknas inte heller.
+
+Har hon sålt en andel men inte hela bostaden visas listan med delförsäljningen överst och det hon samlat under den.
+
+Finns inga kvitton alls visas tomma tillståndet från *Exportvyn* i stället för kortet.
+
+#### Checklistan
+
+**En deklaration med obesvarade frågor visar bara frågorna.** Överst deklarationens rubrik och *N av M kvar* med en mätare under: spåret i `--yta-nedsankt`, fyllningen i `--sand-mork` för det som är besvarat. Under det ingressen.
+
+Frågorna står i grupper med `Avdelningsrubrik`. En rad per fråga: en markering till vänster, frågan, och till höger *Svara* när den är obesvarad. Den besvarade har en bock i `--text-klart` och kan ändras med *Ändra*; den obesvarade har en tom ring med kant i `--sand-mork`. **Markeringen bär aldrig beskedet ensam** – *Svara* säger det i ord.
+
+Frågor som redan har en egen sida leder dit. Försäljningsutgifterna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
+
+**Sista raden är alltid bockad**, också vid 0 st: kvitton och projekt är aldrig ett krav, och raden står där för att säga det.
+
+Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat. Då visas den klara deklarationen i stället för checklistan.
+
+**Den klara deklarationen har en länk *Ändra svaren***, som visar checklistan med alla rader bockade. Ett svar ska alltid gå att ändra.
+
+#### Den klara deklarationen
+
+**Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
+
+**Ingen *Preliminärt* och ingen dämpning i en klar deklaration.** Ingenting som kan ändra talen är obesvarat; det som ligger under *Återstår* syns på sidan bakom knappen.
+
+**Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. En redan deklarerad delförsäljning öppnas inte; raden i listan är allt.
+
+Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024 till Ali, och bostaden, en fastighet, såld 2026.
+
+| Var | Text |
+|---|---|
+| Listans rubrik | *"Deklaration"* |
+| Slutförsäljningens rubrik | *"Försäljningen 2026"* |
+| Läget med en fråga kvar | *"1 fråga kvar"* |
+| Läget med flera frågor kvar | *"3 frågor kvar"* |
+| Läget klar | *"Klar"* |
+| Läget redan deklarerad | *"Redan deklarerad"* |
+| Undertexten, ensam ägare | *"Hela bostaden · K5 · deklareras våren 2027"* |
+| Undertexten, köpte samma dag | *"Din andel 50 % · K5 · gemensamma eller egna belopp · deklareras våren 2027"* |
+| Undertexten, olika tillfällen | *"Din andel 50 % · K5 · egna belopp · deklareras våren 2027"* |
+| Delförsäljningens undertext, Sara | *"50 % till ali@exempel.se för 500 000 kr · K5 · deklareras våren 2025"* |
+| Delförsäljningens undertext redan deklarerad, Sara | *"50 % till ali@exempel.se för 500 000 kr · deklarerad våren 2025"* |
+| Köparen när e-posten saknas | *"delägaren"* |
+| Rutan, ensam ägare utan försäljning | *"Äger du bostaden utan att ha sålt finns ingen deklaration här. Då visas det du samlat och vad som behövs när det blir dags."* |
+| Rutan, köpte samma dag | *"Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda."* |
+| Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni säljer nu. ali@exempel.se har bara den senare."* |
+| Det samlade kortets rubrik | *"Det du har samlat"* |
+| Antalet, exempel | *"2 projekt · 5 kvitton"* |
+| Kolumnen per år | *"Betalt"* |
+| Raden utan betaldatum | *"Utan betaldatum"* |
+| Raden om försäljningen | *"När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram."* |
+| Checklistans räknare, exempel | *"3 av 7 kvar"* |
+| Checklistans ingress | *"Svara på frågorna, så räknar appen fram det du ska föra in på K5."* |
+| Gruppen om bostaden | *"Bostaden"* |
+| Gruppen om försäljningen | *"Försäljningen"* |
+| Gruppen om skicket vid slutförsäljningen | *"Skicket idag"* |
+| Gruppen om skicket vid en delförsäljning | *"Skicket när du sålde andelen"* |
+| Frågan om tillträdet | *"Tillträde och köpeskilling"* |
+| Frågan om första ägaren | *"Var du första ägaren?"* |
+| Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
+| Frågan om andelen, ensam ägare | *"Din ägarandel"* |
+| Frågan om datum och pris | *"Datum och försäljningspris"* |
+| Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
+| Frågan om samma del | *"Har du gjort om samma del av bostaden mer än en gång?"* |
+| Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
+| Raden om kvitton, exempel | *"Kvitton och projekt (5 st)"* |
+| Länken på en obesvarad rad | *"Svara"* |
+| Länken på en besvarad rad | *"Ändra"* |
+| Knappen till beloppen, avstängd | *"Beloppen visas när allt är besvarat"* |
+| Märket på en klar deklaration | *"Klar"* |
+| Raden om försäljningspriset | *"Försäljningspris"* |
+| Raden om försäljningsutgifterna | *"Försäljningsutgifter"* |
+| Raden om inköpspriset | *"Inköpspris"* |
+| När den deklareras, exempel | *"Deklareras våren 2027, för inkomståret 2026."* |
+| Knappen till kvittona | *"Visa kvittona bakom beloppen"* |
+| Länken till checklistan | *"Ändra svaren"* |
+
+**Våren efter försäljningsåret** är det år deklarationen lämnas, och inkomståret är försäljningsåret. Båda räknas ur försäljningens datum.
+
+**Antalet frågor sägs bara i läget och i räknaren**, aldrig i förväg i en mening – samma regel som för bandet om bostadsfrågorna.
+
 ### Exportvyn
+
+**Sedan 2026-12-03 beskriver det här avsnittet underlaget bakom en klar deklaration.** Vad sidan visar före försäljningen och medan frågor saknas står under *Deklarationsresan* ovan, och det som står nedan om de lägena är historik.
 
 **Sidan går alltid att öppna, också innan bostaden är såld.** Att kräva ett försäljningsdatum för att ens få titta lär användaren att sidan inte är för honom eller henne, och nyfikenheten på vad man samlat ihop är både legitim och nyttig – den är hela skälet att fortsätta lägga in kvitton.
 
@@ -3308,7 +3414,11 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Den som köpt in sig får inga egna skickfrågor.** Skicket före arbetet är projektets, besvarat av den som skapade projektet, och skicket vid försäljningen är bostadens; båda gäller varje delägare som ägde bostaden när arbetet gjordes. Skickflödet vid försäljningen ser likadant ut för henne som för alla andra, men visar bara projekt med ett kvitto från hennes tid – projekt från före hennes tillträde svarar den andra delägaren på. Beslutat av Kristoffer 2026-12-03 14:05.
 
-**Delförsäljningen är ett eget kort**, överst bland korten efter varningarna, före kortet om det som är kvar. Vit yta, rubriken, en ingress, och en lista med fem rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Den sista raden – *Förlust* eller *Vinst* – har etiketten i primär ton och beloppet i rubrikstil. Under listan en mening om försäljningsutgifter. Har hon en förbättrande reparation från före försäljningen följer en rad per obesvarad åtgärd om att den räknas med 0 kr, och sedan frågan om skicket när hon sålde andelen, en per åtgärd: åtgärdens namn, samma sex kortval och hjälpruta som i skickflödet, och knappen *Spara skicket* som sekundärknapp. Ett svar som redan finns är förvalt och går att ändra; knappen är avstängd tills ett annat svar är valt. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
+**Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
+
+**Frågan om skicket när hon sålde andelen står i delförsäljningens checklista**, en per åtgärd: åtgärdens namn, samma sex kortval och hjälpruta som i skickflödet, och knappen *Spara skicket* som sekundärknapp. Ett svar som redan finns är förvalt och går att ändra; knappen är avstängd tills ett annat svar är valt.
+
+**Till 2026-12-03 stod kortet i underlaget ovanför sidorna, med fem rader, en mening om att resultatet var före försäljningsutgifterna och en rad per obesvarad reparation om att den räknades med 0 kr.** Sedan resultatet räknas som Skatteverket gör och inga belopp visas före svaren behövs ingen av meningarna.
 
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024, Ali som köpt den.
 
@@ -3333,17 +3443,15 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens rubrik, Sara | *"Delförsäljningen 2024"* |
 | Delförsäljningens ingress, Sara | *"Du sålde hälften av bostaden 2024. Den försäljningen har egna belopp, räknade på kvittona från före den."* |
 | Delförsäljningens rad 1 | *"Försäljningspris"* |
+| Delförsäljningens rad om försäljningsutgifter | *"Försäljningsutgifter"* |
 | Delförsäljningens rad 2 | *"Inköpspris"* |
 | Delförsäljningens rad 3 | *"Grundförbättringar"* |
 | Delförsäljningens rad 4 | *"Förbättrande reparationer"* |
 | Delförsäljningens resultat, vinst | *"Vinst"* |
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |
-| Meningen om försäljningsutgifter | *"Resultatet är före försäljningsutgifter, till exempel mäklararvode."* |
 | Frågan om skicket när andelen såldes | *"Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?"* |
 | Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen 2024."* |
-| Raden utan svar om skicket när andelen såldes | *"Fasadmålning räknas med 0 kr tills du svarat på skicket när du sålde andelen."* |
-| Meningen om deklarationen, Sara | *"Deklareras för inkomståret 2024, i deklarationen 2025. Har du redan deklarerat den behöver du inte göra något."* |
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 
