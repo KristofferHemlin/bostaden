@@ -361,15 +361,46 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Kvittots datum är samma datum som tillträdesgränsen prövar** – dokumentdatumet, och betaldatumet när det saknas. Andelen vid försäljningen är medlemskapets `agarandel`.
 
-**Allt annat räknas för hela bostaden som förut.** Tröskeln prövas per bostad och kalenderår, femårsfönstret utgår från försäljningen och skickfaktorn från åtgärdens skick. Regeln ändrar bara vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
+**Allt annat räknas för hela bostaden som förut, utom skicket vid förvärvet för den som köpt in sig** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
 
-**Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
+**Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. Fasaden var i skick 0 också när Ali köpte sin andel. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
 
 **Inköpspriset** är det delägaren betalade för sin andel. För den som varit med från tillträdet är det köpeskillingen gånger andelen vid försäljningen – den del hon sålt har lämnat inköpspriset med andelen.
 
 **Bara köp stöds.** Bodelning, gåva och arv räknas som samma dag som tillträdet tills de är genomtänkta.
 
-**Känd lucka, medvetet olöst:** skicket vid förvärvet är ett tal per åtgärd, mätt från bostadens tillträde. Den som köpt in sig senare har ett eget förvärv, och skicket då kan ha varit ett annat. Det står här för att ingen ska tro att fallet är avgjort.
+#### Skicket vid förvärvet för den som köpt in sig
+
+**Beslutat av Kristoffer 2026-12-03.** Den som köpt in sig räknar sin skickfaktor från skicket **den dag hon köpte sin andel**, inte från bostadens tillträde. En förbättrande reparation räknas för henne bara för det den höjde skicket jämfört med när hon själv köpte. **Den som sålde en andel behåller bostadens första tillträde.** Det gäller också för delförsäljningen nedan.
+
+**Vad som ändras, och bara det:**
+
+- Steg 5 för läsaren: `skickfaktor = max(0, skick_forsaljning - eget_skick_forvarv) / 5`, tillämpad på **hennes del** av reparationsunderlaget efter steg 3 och 4. Andelen per kvitto är densamma som för grundförbättringarna, och avrundningen uppåt sker på hennes tal
+- Hela bostadens tal, raden i gemensamma belopp, tröskeln och femårsfönstret räknas som förut, med projektets `skick_forvarv` – skicket vid bostadens första tillträde
+- `skick_forsaljning` är ett tal för hela bostaden, som förut
+
+**Den som köpt in sig** är den vars första ägarperiod är ett köp. Den som var med från tillträdet, också den som senare sålt en del, räknar som förut.
+
+**Skicket den dagen frågas per åtgärd**, bara för åtgärder med en reparationsdel som har ett kvitto daterat samma dag som hon köpte eller senare – ett kvitto från före hennes tid räknas med 0 % och skicket då saknar betydelse. Frågan ställs i skickflödet vid försäljningen, före skicket vid försäljningen. Har en annan delägare redan svarat på försäljningen ställs bara hennes egen fråga.
+
+**Obesvarat ger 0 kr för hennes reparation, med en varning på raden — aldrig bostadens skick.** Bostadens skick är ingen säker ersättning: har den som sålde reparerat samma del innan, var skicket högre när köparen kom in, och bostadens tal skulle blåsa upp hennes avdrag.
+
+**Räkneexemplet, som också är testfall:** som ovan, men fasaden hade hunnit bli skick 2 när Ali köpte 2024. **Ali:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr**. **Sara:** 30 000 kr, som förut.
+
+#### Delförsäljningen
+
+**Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Underlaget visar den som ett eget avsnitt, *Delförsäljningen [år]*, också innan hela bostaden är såld.
+
+- **Försäljningspris:** det köparen betalade för andelen
+- **Inköpspris:** köpeskillingen gånger den sålda andelen, eller, om hon själv köpt in sig, hennes eget pris gånger den sålda delen av hennes andel
+- **Förbättringsutgifter:** kvittona daterade före delförsäljningen, var och en med `min(andelen hon ägde på kvittots datum, andelen före försäljningen) − andelen efter`, aldrig under noll. Beräkningen är densamma som underlagets, med delförsäljningen som försäljning: femårsfönstret utgår från dess år, och tröskeln prövas per kalenderår för hela bostaden på kvittona före den
+- **Resultat:** försäljningspris − inköpspris − förbättringsutgifter, **före försäljningsutgifter**. Negativt är en förlust
+
+**Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.
+
+**Skicket vid delförsäljningen frågar appen inte efter.** Skicket vid slutförsäljningen är ett annat tal, så en förbättrande reparation från före delförsäljningen räknas inte med där, och avsnittet säger det. Felet går åt det ofarliga hållet – för lågt avdrag – men det är en lucka och står här för att ingen ska tro att fallet är avgjort.
+
+**Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**.
 
 ### Andelen är null tills den besvarats
 
