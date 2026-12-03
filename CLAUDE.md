@@ -287,7 +287,7 @@ Faktorn är skillnaden delat med fem. Är skicket lika eller sämre vid försäl
 
 **Frågan om första ägaren följer direkt på det första bytet.** Beslutat av Kristoffer 2026-12-03, och ersätter den del av beslutet 2026-11-13 som lade frågan vid försäljningen. När ett projekt sparas med svaret att något byttes ut – när det skapas, eller när det ändras till ett byte – och bostadens frågor inte är besvarade, leder sparandet till *Frågor om bostaden* i stället för tillbaka. Frågan ställs alltså en gång per bostad, första gången svaret kan ändra ett tal: det nollar bara reparationsdelar, och en bostad utan byten har inga. **Är frågorna besvarade ställs de inte igen.**
 
-**Den ställs efter sparandet, aldrig i flödet.** Projektet är sparat när frågan kommer, och sidan går att lämna utan svar. Den som gör det möter frågorna igen i underlagets band och vid försäljningen, som står kvar som reserv för den som aldrig fått dem. Skickfrågan i projektet kommer fortfarande före, så den kan visa sig sakna verkan för den som köpt nyproduktion – men bara i det första projektet med ett byte.
+**Den ställs efter sparandet, aldrig i flödet.** Projektet är sparat när frågan kommer, och sidan går att lämna utan svar. Den som gör det möter frågorna igen i deklarationens checklista och vid försäljningen, som står kvar som reserv för den som aldrig fått dem. Skickfrågan i projektet kommer fortfarande före, så den kan visa sig sakna verkan för den som köpt nyproduktion – men bara i det första projektet med ett byte.
 
 **Tabellen ovan är också appens etiketter, sedan 2026-10-19.** Dessförinnan visade appen *2 Slitet, 3 Normalt, 4 Gott* – ändpunkterna stämde, de tre i mitten inte. Den som kallar sitt badrum slitet landade på 2 hos oss och närmare 1 hos Skatteverket, och eftersom talet går rakt in i faktorn skilde sig avdraget. Det spelade roll just för att vi tänker uppmuntra kontroll mot deras verktyg: samma siffra måste betyda samma sak i båda, annars ger kontrollen falskt larm eller döljer ett verkligt fel.
 
@@ -335,6 +335,8 @@ Förbättringsutgifter fördelas mellan delägarna efter ägarandel. Underlaget 
 
 **Andelen tillämpas oavsett hur många som delar bostaden.** Skriven 2026-10-19, efter att verifieringen visade att exporten hoppade över multiplikationen så fort bostaden hade fler än en medlem och i stället gav varje delägare hela bostadens tal märkt *Förs till K5*. Villkoret är inte antalet medlemmar utan om andelarna är trovärdiga: **summan av medlemmarnas andelar är högst 100 %.** Då multipliceras underlaget med läsarens andel. Är summan större går ingen andel att lita på, och då visas hela bostadens belopp utan etiketten som säger vilken ruta talet förs till. En summa under 100 % är inget hinder – delägare som inte använder appen är ett normalt fall.
 
+**I deklarationen är båda lägena en obesvarad fråga**, sedan 2026-12-03: en andel som inte är angiven och andelar som inte går ihop gör att frågan om ägarandelen står kvar i checklistan, och inga belopp visas (se *Deklarationerna*). Det som står ovan om hela bostadens belopp utan etiketten gäller beräkningen, där den körs utan en deklaration att vänta på – beskedet före ett sparande.
+
 **Andelen är ett tal större än 0 till och med 100, och valideras som ett** – i gränssnittet och på servern. Fältet multiplicerar hela underlaget: skrivs 1000 i stället för 100 blir avdraget tio gånger för stort utan att något ser konstigt ut. Noll avvisas och decimaler tillåts.
 
 ### Två sätt att redovisa
@@ -375,6 +377,8 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Bara köp stöds.** Bodelning, gåva och arv räknas som samma dag som tillträdet tills de är genomtänkta.
 
+**Skatteverkets regel för de tre är att mottagaren övertar den tidigare ägarens inköpspris och förbättringsutgifter** (hjälptexten till K5 och K6, läst 2026-12-03). Att räkna dem som samma dag som tillträdet ger samma tal så länge den som lämnade andelen ägde den från tillträdet. Fick hon själv andelen senare är det en lucka: då ska hennes inköpspris och hennes datum gälla, inte tillträdets. Det är härlett, inte avläst, och ska byggas när arv, gåva och bodelning byggs.
+
 #### Skicket gäller alla som ägde bostaden när arbetet gjordes
 
 **Beslutat av Kristoffer 2026-12-03 14:05**, och ersätter beslutet samma dag om ett eget skick för den som köpt in sig. Varje projekt har **ett** svar på skicket före arbetet, som den som skapar projektet anger i fråga 6, och det gäller varje delägare som ägde bostaden när arbetet gjordes. Skicket vid försäljningen anges per projekt vid försäljningen och gäller alla som har en andel av projektet. **Ingen delägare har en egen skickfråga, och ingen egen skickfaktor.**
@@ -396,6 +400,8 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 - **Förbättringsutgifter:** kvittona daterade före delförsäljningen, var och en med `min(andelen hon ägde på kvittots datum, andelen före försäljningen) − andelen efter`, aldrig under noll. Beräkningen är densamma som underlagets, med delförsäljningen som försäljning: femårsfönstret utgår från dess år, och tröskeln prövas per kalenderår för hela bostaden på kvittona före den
 - **Försäljningsutgifter:** det hon själv betalade för att sälja andelen, till exempel mäklararvode. Obesvarat är en fråga i delförsäljningens deklaration
 - **Resultat:** försäljningspris − försäljningsutgifter − inköpspris − förbättringsutgifter, som Skatteverket räknar. Negativt är en förlust
+- **För en bostadsrätt** räknar Skatteverket också med kapitaltillskott och den inre reparationsfonden. Appen frågar inte efter dem för en delförsäljning, så resultatet är där räknat utan dem – en känd lucka, noterad 2026-12-03
+- **En förlust minskar Skatteverket själv**, med hälften för en privatbostad. Resultatet appen visar är före den minskningen, som talet deras e-tjänst räknar fram
 
 **Resultatet räknades till 2026-12-03 före försäljningsutgifterna**, med en mening under kortet som sa det. Beslutat av Kristoffer samma dag: talet ska vara det Skatteverket räknar fram, så att hon kan jämföra.
 
@@ -442,6 +448,8 @@ Frågorna per försäljning:
 
 **När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen gånger andelen, och för den som köpt in sig det hon betalade – köpkostnaderna ingår inte, eftersom appen inte vet hur de ska delas.
 
+**Det är en känd lucka mot Skatteverket.** Deras inköpspris omfattar också köpkostnaderna: för ett småhus inköpsprovision, lagfartskostnad (stämpelskatt) och utgift för pantbrev, för en bostadsrätt inköpsprovision, pantbrev, särskild ersättning för utrustning och upplåtelse- och inträdesavgifter (hjälptexten till K5 och K6, rubriken *Inköpspris, lagfartskostnad m.m.*, läst 2026-12-03). Appens inköpspris är alltså för lågt med köpkostnaderna, och därmed resultatet för högt. Felet går åt det ofarliga hållet för ett yrkande – det gör vinsten större, inte avdraget – men talet stämmer inte med Skatteverkets. Om kortet ska säga att köpkostnaderna inte är med, eller om appen ska fråga efter dem, är obeslutat 2026-12-03.
+
 ### Andelen är null tills den besvarats
 
 **Null betyder *inte angiven*, aldrig 100 %.** `agarandel` har inget förval. Beslutat 2026-10-28, efter att samma fråga ställts om `nybyggd_vid_forvarv`: ett förval är ett svar användaren inte gav, och med förvalet 100 går det inte att skilja *hon äger allt* från *hon har inte svarat*. Den som äger halva sin bostad och registrerat sig ensam har aldrig haft anledning att röra fältet, och hennes underlag är dubbelt så stort som det ska vara ända till försäljningen. Felet går åt det höga hållet.
@@ -452,15 +460,15 @@ Frågorna per försäljning:
 
 **Undantaget är ett formulär vars enda ärende är svaret** – steget på startsidan och andelsfrågan vid försäljningen. Där är ett tomt fält ett fel, eftersom det inte finns något annat att spara.
 
-**En obesvarad andel ger samma tal som 100 %, med etiketten kvar.** Underlaget multipliceras inte, så talet är hela bostadens – avrundat uppåt till hela kronor som vanligt, och raden säger fortfarande vilken ruta det förs till. Skälet är att hon som öppnar vyn vill ha sina två tal, ofta med deklarationen framför sig, och att hon mycket väl kan äga hela bostaden. **Det är ett annat läge än att andelarna inte går ihop**, där appen inte vet vems talet är och etiketten därför faller bort.
+**I beräkningen ger en obesvarad andel samma tal som 100 %.** Underlaget multipliceras inte, så talet är hela bostadens. Det gäller där beräkningen körs utan en deklaration att vänta på – beskedet före ett sparande. **I deklarationen är andelen en obligatorisk fråga** (se *Deklarationerna*), och inga belopp visas förrän den är besvarad. Det är ett annat läge än att andelarna inte går ihop, men i deklarationen ger de samma sak: frågan står kvar.
 
-Men **raden som bär talet säger att andelen inte är angiven**, intill talet och inte i en ruta ovanför. Utan det är det här läget oskiljaktigt från ett bekräftat helägande, och två delägare som båda för in hela bostadens tal yrkar dubbelt.
+**Till 2026-12-03 visade vyn talet med etiketten *Förs till* kvar och en rad om att andelen inte var angiven.** Skälet var att hon som öppnar vyn vill ha sina två tal, och raden fanns för att två delägare som båda förde in hela bostadens tal inte skulle yrka dubbelt. Sedan deklarationen väntar på svaret kan det läget inte nå vyn, och raden är borttagen.
 
 **Noll är ogiltigt, och det är en spärr mot just den här ändringen.** `Number(null)` är 0 i JavaScript, och varje läsning ur databasen går den vägen. Blir 0 ett giltigt värde är en felläst null oskiljaktig från ett riktigt svar, och den enda plats felet syns är i ett deklarationsunderlag. **Ett 0 som når beräkningen betyder därför att en null läckt igenom, och beräkningen ska avbryta** – inte producera ett underlag på 0 kr.
 
 Att tillåta 0 för en medlem som lagts in för att hjälpa till utan att äga något är beslutat i sak, men ligger i en egen omgång efter att null är byggd och prövad. Till dess är 0 kanariefågeln.
 
-**Samma sak gäller bostadsfrågorna.** `nybyggd_vid_forvarv` och `ombildning_fran_hyresratt` blir nullbara utan förval, och flaggan `bostadsfragor_besvarade` försvinner med dem. Båda kolumnerna måste med: vaktar flaggan båda och bara den ena blir nullbar, läses ett obesvarat ombildningssvar som nej, reparationsdelen blir noll och beräkningen släpper igenom. **Domänen är redan nullbar** – beräkningen kastar `VantarPaBostadsfragor` vid null – så ändringen lägger inte till ett begrepp, den tar bort en översättning. Frågorna ställs på en egen sida, nådd från försäljningsflödet, från underlaget när ett tal kräver dem, direkt efter ägarandelen och efter det första projektet med ett byte (beslutat 2026-12-03, se *Skickskalan*); de flyttade ut ur genomgången 2026-11-13. Se `docs/produktspec.md` 4.1.
+**Samma sak gäller bostadsfrågorna.** `nybyggd_vid_forvarv` och `ombildning_fran_hyresratt` blir nullbara utan förval, och flaggan `bostadsfragor_besvarade` försvinner med dem. Båda kolumnerna måste med: vaktar flaggan båda och bara den ena blir nullbar, läses ett obesvarat ombildningssvar som nej, reparationsdelen blir noll och beräkningen släpper igenom. **Domänen är redan nullbar** – beräkningen kastar `VantarPaBostadsfragor` vid null – så ändringen lägger inte till ett begrepp, den tar bort en översättning. Frågorna ställs på en egen sida, nådd från försäljningsflödet, från deklarationens checklista, direkt efter ägarandelen och efter det första projektet med ett byte (beslutat 2026-12-03, se *Skickskalan*); de flyttade ut ur genomgången 2026-11-13. Se `docs/produktspec.md` 4.1.
 
 ---
 
@@ -583,7 +591,7 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - Felet åt fel håll: den proportionella fördelningen gav 6 300 kr och **överskattade avdraget**. Rättat 2026-10-02
 - **Samma fall genom en uppdelning:** 10 000 kr med 3 000 kr ROT och 1 000 kr privat, resten delad på två projekt med 6 000 och 3 000 kr, ger **4 000 och 2 000 kr** – inte 4 200 och 2 100. Basen är bostadens del, 9 000 kr, och faktorn blir 6 000/9 000. Fallet ska prövas via uppdelningen och inte med ett kvitto byggt för hand, eftersom det är den vägen som öppnades 2026-10-26 när ROT-spärren togs bort. Mätt 2026-10-26: det enda test som var skrivet för 6 000-fallet bygger kvittot för hand och går varken genom `tolkaUppdelning` eller `delaUppKostnad`
 - Vid ägarandel 50 % halveras beloppen i det individuella underlaget, men inte tröskelprövningen
-- **Obesvarad andel ger samma tal som 100 %**, med etiketten *Förs till* kvar och avrundningen uppåt – och raden säger att andelen inte är angiven
+- **Obesvarad andel ger i beräkningen samma tal som 100 %**, och i deklarationen en obesvarad fråga och inga belopp (ändrat 2026-12-03, se *Andelen är null tills den besvarats*)
 - **Ett lagrat 0 i `agarandel` avbryter beräkningen**, i stället för att ge ett underlag på 0 kr. Noll är ogiltigt, så ett nollvärde som nått fram betyder att en null lästs som ett tal
 - Ett tomt andelsfält i inställningarna ändrar ingenting, och stoppar inte resten av kortet (ändrat 2026-11-23, se *Kortet Förvärvet*)
 - **Obesvarad `nybyggd_vid_forvarv` blockerar beräkningen; ett besvarat nej gör det inte.** Testet ska skilja de två, inte bara pröva att något blockerar
@@ -604,9 +612,9 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - En osåld bostad ger ingen deklaration och inga avdragsbelopp, bara det hon samlat (ändrat 2026-12-03, se *Deklarationerna*)
 - En deklaration visar inga belopp förrän varje obligatorisk fråga är besvarad, och en utan kvitton kan vara klar
 - En redan deklarerad delförsäljning har inga frågor och inga belopp
-- En såld bostad med `skick_forsaljning` = null ger en varning i exporten, inte en spärr
+- En såld bostad med `skick_forsaljning` = null för ett projekt läsaren ägde något av har en obesvarad fråga i deklarationen och visar inga belopp (ändrat 2026-12-03, se *Deklarationerna*)
 
-**Raden löd till 2026-10-26 "`skick_forsaljning` = null blockerar exporten".** Testet för den har aldrig funnits, eftersom spärren inte finns. Det är det enda fallet i hela den här listan som saknade sitt test, och det saknades av rätt skäl.
+**Raden löd till 2026-12-03 "… ger en varning i exporten, inte en spärr", och till 2026-10-26 "… blockerar exporten".** Sedan deklarationen väntar på sina svar är skicket en fråga, varken en varning eller en spärr av exporten.
 
 Kör testerna innan du säger att ett steg är klart.
 
@@ -900,6 +908,10 @@ Mätningen läser nu nod för nod, med ett eget prov för att läsningen bevarar
 **Det är regelns kärna: följden går inte att läsa ur ändringen.** Hon flyttar ett datum två månader och tror sig rätta en uppgift. **En summa som ingen nämner har ändrats med en sjättedel.**
 
 **Fyra värden gör det, och inget av dem säger något:** tillträdesdatum, försäljningsdatum, upplåtelseform (som dessutom nollställer bostadsfrågorna) och *första ägaren*. **Tre är mätta, det fjärde läst.**
+
+**Beskedet är byggt** (`src/lib/underlagsbesked.ts`, commit b4279f2), och de fyra värdena säger nu vad de kostar. Stycket ovan beskriver läget när regeln skrevs.
+
+**Öppen fråga 2026-12-03, ställd till Kristoffer:** före försäljningen visar beskedet *"Sida 1 blir … kr"*, alltså ett avdragsbelopp, vilket *Deklarationerna* säger att appen inte visar då. Förslaget är att beskedet före försäljningen bara säger orsaksraden – kvitton in och ut, år över och under gränsen – och visar beloppen först efter försäljningen. Tills han svarat står beskedet som det är byggt.
 
 **Regeln:** ett värde som ändrar **vilka** kvitton som räknas — inte bara hur de räknas — säger vad ändringen gör med underlaget **innan den sparas**.
 

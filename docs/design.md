@@ -2093,7 +2093,9 @@ Meddelandet säger vad som gäller och visar vad hon ska skriva i stället. Ett 
 
 Så länge fältet har förvalet 100 finns inget sätt att skilja *hon äger allt* från *hon har inte svarat*, och allt som byggs ovanpå blir en flagga som håller reda på vad en annan flagga betyder. Den som äger halva sin bostad och registrerat sig ensam har aldrig haft anledning att röra fältet, och hennes underlag är därför dubbelt så stort som det ska vara – ända till försäljningen. Felet går åt det höga hållet och syns inte förrän det räknas.
 
-**Samma sak gäller `nybyggd_vid_forvarv`.** Den styr hela reparationsgrenen och har förvalet nej, skyddat av en extra flagga för vem som faktiskt svarat. Den ska också bli nullbar. Frågan ställs vid försäljningen tillsammans med den om ombildning – se `docs/produktspec.md` 4.1. Det är bara förvalet som ska bort, och flaggan med det.
+**Samma sak gäller `nybyggd_vid_forvarv`.** Den styr hela reparationsgrenen och har förvalet nej, skyddat av en extra flagga för vem som faktiskt svarat. Den ska också bli nullbar. Det är bara förvalet som ska bort, och flaggan med det. **Byggt:** båda bostadsfrågorna är nullbara utan förval, och flaggan är borta. Frågan ställs sedan 2026-12-03 direkt efter det första projektet med ett byte, med deklarationens checklista och försäljningen som reserv – se *Skickskalan* i CLAUDE.md.
+
+**Sedan 2026-12-03 når det här läget aldrig deklarationen.** Ägarandelen är en obligatorisk fråga där, och inga belopp visas förrän den är besvarad (CLAUDE.md, *Deklarationerna*). De fem styckena nedan, till och med *Men deklarationssidan spärras aldrig*, beskriver vyn före det beslutet och är historik.
 
 **Ett tal som hänger på en obesvarad andel säger det, intill talet.** Raden *Ägarandel* bär tillägget *Inte angiven* med en länk till steget, och **raden som bär *Förs till*-talet säger att det gäller hela bostaden** – inte i en ruta ovanför, utan där ögat landar när det läser av siffran.
 
@@ -2139,7 +2141,7 @@ Tjänsten får inte heller blockera. Svarar den inte, eller saknas nyckel, funge
 
 Regeln är bredare än fältet: **ett förval är ett svar användaren inte gav.** Det är acceptabelt när valet är lätt att ändra och syns igen – men upplåtelseformen sätts en gång, i registreringen, och visas sedan bara i inställningarna. Felet är osynligt tills den dag underlaget är fel, vilket kan vara tjugo år senare. Då ska fältet inte ha något förval, och steget ska inte gå att passera utan ett val.
 
-**Två fält bryter fortfarande mot regeln, och det ska stå här tills de är rättade.** Ägarandelen har förvalet 100 % i schemat, och *nybyggd vid förvärvet* har förvalet nej. Båda styr beräkningen och sätts en gång. Det andra skyddas av en flagga som håller reda på vem som faktiskt svarat – precis den lapp på lappen regeln finns till för att slippa – och det första skyddas inte alls: den som äger halva bostaden och registrerat sig ensam får tal för hela bostaden ända till försäljningen. Ligger på åtgärdslistan efter lanseringen.
+**Två fält bröt mot regeln till beslutet 2026-10-28.** Ägarandelen hade förvalet 100 % i schemat, och *nybyggd vid förvärvet* förvalet nej, det andra skyddat av en flagga för vem som faktiskt svarat. Båda är nullbara utan förval sedan dess, och flaggan är borta (se *Ägarandelen har inget förval* ovan, och CLAUDE.md, *Andelen är null tills den besvarats*).
 
 Följden är att upplåtelseformen bär samma markering för obligatoriskt som de andra obligatoriska fälten. Att den saknade markeringen var en följd av förvalet, inte ett eget beslut.
 
@@ -2681,7 +2683,7 @@ Tomläget är alltså det vanliga: en rubrik som är en uppmaning, en till två 
 
 **Nås en skärm från flera ställen måste den veta varifrån**, och ursprunget skickas då med i adressen. **Bara de värden skärmen känner igen godtas** – allt annat faller tillbaka på den vanliga destinationen, så att en parameter aldrig kan peka någon annanstans. Agentens lösning 2026-11-19, och den ska se likadan ut nästa gång.
 
-**Inuti ett flöde heter utgången inte *Avbryt* alls.** Den ligger i huvudet och bär sin destination — *← Deklarationsunderlag* ur försäljningens skickfråga, *← Projekt* ur projektflödet — och leder dit flödet startades, aldrig till föregående steg. Det är *Tillbaka* som flyttar ett steg.
+**Inuti ett flöde heter utgången inte *Avbryt* alls.** Den ligger i huvudet och bär sin destination — *← Deklaration* ur försäljningens skickfråga, *← Projekt* ur projektflödet — och leder dit flödet startades, aldrig till föregående steg. Det är *Tillbaka* som flyttar ett steg.
 
 Här stod till 2026-11-20 att *Avbryt* i ett flöde betyder att lämna det, med skickfrågan som exempel. **Den kontrollen finns inte längre där**: agenten tog bort den som en andra väg till samma ställe och sa till om att raden blivit inaktuell. Regeln är densamma, men ordet behövdes aldrig — huvudets länk gjorde redan det *Avbryt* skulle göra.
 
@@ -2735,9 +2737,9 @@ Här ligger allt som beskriver bostaden. Sidan ska aldrig kännas som ett formul
 
 | Rad | Tomt värde säger | Varför |
 |---|---|---|
-| Ägarandel | *Inte angiven* | Kortet frågar efter den, och obesvarad gör att underlaget visar hela bostadens tal |
+| Ägarandel | *Inte angiven* | Kortet frågar efter den, och obesvarad är en fråga kvar i deklarationen |
 | Köpeskilling | *Inte angiven* | Kortet frågar efter den |
-| Första ägaren | *Inte angiven* | Försäljningen frågar efter den, och obesvarad blockerar hela reparationsgrenen |
+| Första ägaren | *Inte angiven* | Frågas efter det första bytet och i deklarationen, och obesvarad blockerar hela reparationsgrenen |
 | Ombildning från hyresrätt | *Inte angiven* | Försäljningen frågar efter den – men bara när raden alls visas, alltså för en bostadsrätt där första ägaren är ja |
 | Allt annat | *Inte ifyllt* | Köpkostnader, storlek, kapitaltillskott och identifiering efterfrågas ingenstans |
 
@@ -2796,6 +2798,8 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 **I princip, inte i praktiken – ännu.** Fyra av fälten under *Förvärvet* ligger på bostaden och delas av båda: tillträdesdatum, köpeskilling, köpkostnader och första ägaren. Bara ägarandelen ligger på medlemskapet och är personlig. Kortet heter därför *Förvärvet* och inte *Ditt förvärv*, och det säger i klartext att uppgifterna gäller bostaden och att var och en bekräftar sina egna när bostaden säljs.
 
+**Delägare som fick sina andelar vid olika tillfällen har sitt datum och pris i ägarperioden** (CLAUDE.md, *Delägare som fick sina andelar vid olika tillfällen*, 2026-12-03). Fälten på bostaden gäller den som tillträdde först.
+
 Att flytta de fyra till medlemskapet är rätt på sikt men ändrar vad beräkningen läser – tillträdesdatum är baslinjen för hela skickbedömningen – och det hänger på den öppna rättsfrågan om delägare som tillträtt vid olika tidpunkter i `docs/regelkallor.md`. Det görs med försäljningssteget, inte före.
 
 **Ombildning från hyresrätt står bredvid första ägaren**, trots att den strikt sett är en uppgift om huset. Fältet har en enda uppgift i appen: att upphäva första ägaren, och det visas bara när den är ja. Ett villkorat fält som bor i ett annat kort än sitt villkor är obegripligt både för den som läser skärmen och för den som läser koden. Närheten väger tyngre än renheten här.
@@ -2838,7 +2842,7 @@ Med två delägare är "vem la in de här 40 000?" en fråga som kommer att stä
 
 **Fördelningen efter ägarandel är inget val.** Avdragen hör till bostaden, inte till personen, och fördelas efter ägarandel oavsett vem som betalade fakturan. Appen erbjuder därför ingen möjlighet för en delägare att ta hela beloppet – ett sådant val vore en inbjudan till en position Skatteverkets huvudregel inte accepterar. Källan står i `docs/regelkallor.md`.
 
-**Exportvyn säger vems underlag det är.** Har bostaden fler än en medlem står det att sammanställningen gäller **hela bostaden**, och att var och en för in sin andel.
+**Exportvyn sa till 2026-10-20 vems underlag det var:** att sammanställningen gällde **hela bostaden**, och att var och en för in sin andel. Meningen är borttagen av skälet nedan, och vems talet är står i dag i kortet *Det här förs till* (se *Två sätt att redovisa*).
 
 Skillnaden mot en ren upplysning är liten men avgörande: den som får veta vad hen ska göra gör det, medan den som påminns om att någon ska göra något ofta inte gör det.
 
@@ -2905,9 +2909,9 @@ Fritext hon själv skrivit – anteckningen på ett kvitto, ett originalfilnamn 
 
 Det är en omläggning gjord 2026-09-29, efter att den första modellen visat sig kräva svar på frågor som inte spelar roll förrän långt senare. Appen är ett arkiv i tjugo år och en deklaration i en vecka. Andelar, anskaffningsdatum och inköpspris hör till den veckan, och att fråga efter dem vid inbjudan är att kräva besked om något som ännu inte hänt – precis det *fakta tidigt, domen sent* finns för att undvika.
 
-**Frågan ställs när bostaden markeras som såld.** Då frågar appen varje medlem om sin ägarandel.
+**Andelen frågas på startsidan, vid inbjudan och i deklarationens checklista, och bekräftas när bostaden markeras som såld.** Stycket sa till 2026-12-03 att den ställs när bostaden markeras som såld.
 
-**Anskaffningsdatum och inköpspris per delägare är inte byggda och behövs inte än.** De hör till vinstberäkningen, som appen inte gör – den räknar förbättringsutgifter. Stycket här sa till 2026-10-27 att alla tre frågas; bara andelen gör det. Den dag vinsten ska räknas blir de tre en grupp igen.
+**Anskaffningsdatum och inköpspris per delägare är byggda sedan 2026-12-03**, i ägarperioden: inbjudan frågar när och hur delägaren fick sin andel och vad den kostade (CLAUDE.md, *Delägare som fick sina andelar vid olika tillfällen*). Vinsten räknar appen bara för en delförsäljning. Stycket sa till dess att de inte var byggda, eftersom de hörde till en vinstberäkning appen inte gjorde.
 
 **Andelen sätts dessutom redan vid inbjudan**, av den som bjuder in, och bekräftas vid försäljningen. *"Först då"* stämde när det skrevs och inte efter att inbjudningssteget byggdes. Det är också då de öppna rättsfrågorna i `docs/regelkallor.md` måste vara besvarade – inte innan någon bjuder in.
 
@@ -2939,17 +2943,17 @@ En anteckning om hur den här raden blev fel i `docs/`: filen sa att texten skul
 
 **Att ensamägaren får frågan är inte en formalitet.** Det är precis där *Två personer, ett hus* fångas: den som äger halva sin bostad men registrerat sig ensam har aldrig haft anledning att röra andelsfältet, och hennes underlag är därför dubbelt så stort som det ska vara. Frågan ställs den enda vecka då hon har köpekontraktet framme. Hjälptexten säger var svaret finns och varför det spelar roll: *"Andelen står i köpekontraktet. Den avgör talen du för in i deklarationen."*
 
-**Sedan 2026-12-03 är bekräftelsen en fråga i slutförsäljningens checklista** (CLAUDE.md, *Deklarationerna*), och läsarens deklaration visar inga belopp förrän hon bekräftat. Det är bara hennes egen bekräftelse som krävs: en annan delägare som inte svarat stoppar inte hennes deklaration, så skälet i stycket nedan står kvar. Raden *"Inte bekräftad"* i underlaget går inte längre att nå och är borttagen; stycket nedan är historik.
+**Sedan 2026-12-03 är bekräftelsen en fråga i slutförsäljningens checklista** (CLAUDE.md, *Deklarationerna*), och läsarens deklaration visar inga belopp förrän hon bekräftat, när bostaden delas. En ensam ägare får frågan i försäljningsflödet, men den stoppar inte hennes deklaration. Det är bara hennes egen bekräftelse som krävs: en annan delägare som inte svarat stoppar inte hennes deklaration, så skälet i stycket nedan står kvar. Raden *"Inte bekräftad"* i underlaget går inte längre att nå och är borttagen; stycket nedan är historik.
 
 **Den som inte bekräftat stoppas inte.** Underlaget räknas med den lagrade andelen och raden *Ägarandel* bär tillägget *"Inte bekräftad"* med en länk till steget, men bara efter försäljningen. Ett underlag som vägrar visa sig för att en annan delägare inte svarat vore en spärr den ena inte kan lyda.
 
-**Bekräftelsen lagras som ett tal, inte som en flagga.** Det som sparas är den andel som bekräftades, och den räknas som bekräftad bara så länge den är lika med den aktuella andelen. Ändras andelen i *Förvärvet* efteråt står *"Inte bekräftad"* där igen, utan att någon kod nollställer något. **Ett tillstånd som följer av en jämförelse kan inte bli inaktuellt; en flagga som någon måste komma ihåg att släcka kan det.** Samma mönster som `merkostnad_bas`.
+**Bekräftelsen lagras som ett tal, inte som en flagga.** Det som sparas är den andel som bekräftades, och den räknas som bekräftad bara så länge den är lika med den aktuella andelen. Ändras andelen i *Förvärvet* efteråt räknas bekräftelsen som obesvarad i checklistan igen, utan att någon kod nollställer något. **Ett tillstånd som följer av en jämförelse kan inte bli inaktuellt; en flagga som någon måste komma ihåg att släcka kan det.** Samma mönster som `merkostnad_bas`.
 
 **Summan prövas på ett ställe, med ett undantag som inte gäller här.** *Förvärvet* släpper igenom en ändring som sänker en redan för hög summa, eftersom vägen ut ur ett trasigt läge annars vore spärrad. Bekräftelsen gör det inte — annars kunde två medlemmar på 100 % var bekräfta 100 % och ge en *bekräftad* summa på 200 %, vilket är värre än en obekräftad.
 
 **Men steget bär inte längre riktigheten, bara kontrollen.** Sedan underlaget multiplicerar med andelen är talet rätt så snart andelarna är rimliga; bekräftelsen finns för att användaren ska *titta* på andelen den dag den betyder något. Det gör steget viktigt men inte brådskande, och det ska byggas för sig — inte klämmas in i rättningen av multiplikationen.
 
-**Steget sätter båda andelarna, inte bara den inbjudnas.** `medlemskap.agarandel` har default 100, så den som registrerat sin bostad äger hela den i databasen. Ett steg som bara frågar efter den inbjudnas andel kan därför inte ge henne något alls utan att summan spränger 100 %. Steget visar vad den som bjuder in själv äger, låter hen ändra det, och sätter den inbjudnas – med summan synlig medan man skriver.
+**Steget sätter båda andelarna, inte bara den inbjudnas.** `medlemskap.agarandel` hade förvalet 100 när steget byggdes, så den som registrerat sin bostad ägde hela den i databasen; i dag är den null tills den besvarats, och skälet står kvar för den som angett 100 %. Ett steg som bara frågar efter den inbjudnas andel kan därför inte ge henne något alls utan att summan spränger 100 %. Steget visar vad den som bjuder in själv äger, låter hen ändra det, och sätter den inbjudnas – med summan synlig medan man skriver.
 
 **Summan får aldrig överstiga 100 %**, prövat på servern och inte bara i formuläret. Den får däremot gärna vara under: det finns delägare som inte använder appen, och syskon som ärvt en fjärdedel var. Kortet Tillgång visar summan och säger det när den inte går ihop, utan att kalla det ett fel.
 
@@ -3123,7 +3127,7 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 - **Klar** står i `--text-klart`
 - **Redan deklarerad** står i `--text-sekundar`, och hela raden är dämpad: rubriken i sekundär ton i stället för primär. Ingen opacitet, eftersom texten ska gå att läsa
 
-**Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de tre lägena tabellen nämner. Ägare som köpte vid olika tillfällen och den som köpt in sig får ingen.
+**Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de tre lägena tabellen nämner. Den som köpt in sig får ingen, och inte heller den som sålt en andel innan hela bostaden är såld.
 
 #### Före försäljningen
 
@@ -3133,7 +3137,7 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 
 Har hon sålt en andel men inte hela bostaden visas listan med delförsäljningen överst och det hon samlat under den.
 
-Finns inga kvitton alls visas tomma tillståndet från *Exportvyn* i stället för kortet.
+Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportvyn* i stället för listan. Har hon sålt en andel men inte lagt in något kvitto visas listan, och kortet säger 0 projekt och 0 kvitton.
 
 #### Checklistan
 
@@ -3153,7 +3157,7 @@ Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat.
 
 **Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
 
-**Ingen *Preliminärt* och ingen dämpning i en klar deklaration.** Ingenting som kan ändra talen är obesvarat; det som ligger under *Återstår* syns på sidan bakom knappen.
+**En klar deklaration bär *Preliminärt* när något under *Återstår* kan ändra talen**, på samma villkor som underlaget (se *Exportvyn*). Frågorna är besvarade, men kvitton är aldrig ett krav, och ett kvitto utan projekt eller betaldatum kan ändra ett tal. Stycket sa till 2026-12-03 *"Ingen Preliminärt och ingen dämpning i en klar deklaration"*; koden byggdes som nu, och skälet är att ett tal som kan ändras inte ska se färdigt ut.
 
 **Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. **En redan deklarerad delförsäljning visar inga belopp och inga andra frågor:** raden i listan leder bara till frågan om den redan är deklarerad, så att svaret går att ändra.
 
@@ -3265,6 +3269,8 @@ Utfallet är bakvänt: **den som har minst sammanhang får minst sammanhang.** R
 
 **Och ett underlag utan en enda post skriver ingen nolla.** Samma mätning: ett tomt konto fick *"Förs till K6, ruta 4 — 0 kr"*. Noll kronor är ett räknat svar på en fråga ingen ställt, och det får ett dokument att se färdigt och tomt ut i stället för outnyttjat.
 
+**Det tomma tillståndet gäller fortfarande**, på listan *Deklaration* när det varken finns kvitton eller en deklaration.
+
 Finns ingen post alls visar sidan sitt tomma tillstånd, och lydelsen är:
 
 > **Här blir ditt deklarationsunderlag**
@@ -3285,7 +3291,7 @@ Byggt 2026-11-13 i `522fd8b`: avdragsgill del, *Din andel*, förklaringen under 
 
 **Och lydelsen *"Sammanställningen går inte att göra"* används inte.** Den säger att appen misslyckades. Appen väntar på ett svar, och ett väntande tillstånd namnger det som fattas — regeln står under *Ett tillstånd är inte en kategori*.
 
-**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från fyra ställen: först av allt när bostaden markeras som såld, från underlagets band när ett tal kräver dem, **direkt efter ägarandelen**, och **direkt efter det första projektet där något byttes ut** (2026-12-03). Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
+**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från fyra ställen: först av allt när bostaden markeras som såld, från deklarationens checklista, **direkt efter ägarandelen**, och **direkt efter det första projektet där något byttes ut** (2026-12-03). Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
 
 **Att de följer på ägarandelen är det som gör dem besvarade.** Beslutat 2026-11-18. Alla tre är frågor om bostaden och ingen av dem om ett kvitto; ställda var för sig blir de tre avbrott, ställda i följd blir de ett ärende. Hon har dessutom just svarat på något av exakt samma slag, så sammanhanget bär.
 
@@ -3296,6 +3302,8 @@ Byggt 2026-11-13 i `522fd8b`: avdragsgill del, *Din andel*, förklaringen under 
 "Markera som såld" ligger som en knapp längst ned på sidan, aldrig som en spärr framför den.
 
 Poängen är att sidan ska vara meningsfull under hela ägandet i stället för en tom skärm i tio år som plötsligt blir viktig.
+
+**Här slutar det som är historik om sidan före försäljningen och medan frågorna väntade.** Det som följer gäller underlaget bakom en klar deklaration.
 
 **Knappen under *Återstår* heter *Skapa projekt*.** Den hette *Berätta vad du gjort* till 2026-11-16, vilket är rubriken på skärmen den leder till och inte namnet på handlingen. *Ett ord, inga synonymer* gäller också knappar: handlingen heter *Skapa projekt* på kvittosidan och på projektsidan, och då heter den det här också.
 
@@ -3401,7 +3409,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **På telefon står talet under sin etikett, på varje rad i kortet**, beslutat av Kristoffer 2026-12-01. Ett belopp som 10 000 000 kr ryms inte bredvid *Ruta 5 · förbättrande reparationer*, och rader som bryts olika blir ojämna. Uppmätt i produktionen samma dag vid 390 och 360 px: ruta 4 stod på en rad och ruta 5 på två. Från 640 px står tal och etikett bredvid varandra.
 
-**Kortet följer talens övriga regler.** *Preliminärt* och dämpningen står i kortet på samma villkor som under sidorna. Före försäljningen saknas ruta 5, eftersom sida 2 då inte har någon summa. Medan underlaget väntar på bostadsfrågorna står strecket där en summa saknas, och finns ingen summa alls visas inget kort.
+**Kortet följer talens övriga regler.** *Preliminärt* och dämpningen står i kortet på samma villkor som under sidorna. Kortet visas bara i en klar deklaration. Stycket beskrev till 2026-12-03 också kortet före försäljningen och medan underlaget väntade på bostadsfrågorna.
 
 **Fick delägarna sina andelar vid olika tillfällen har kortet ingen växel**, beslutat av Kristoffer 2026-12-03. Det visar bara läsarens egna belopp. Se *Delägare som fick sina andelar vid olika tillfällen* nedan.
 
