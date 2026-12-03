@@ -4,7 +4,7 @@
 
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
+import { andelPaDatum, type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
 import { lasAndel } from "@/lib/andelar";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor, sparadDag } from "@/lib/format";
@@ -89,6 +89,56 @@ export async function sparaSkickVidDelforsaljning(
   await tx.skick_delforsaljning.create({
     data: { projekt_id: p.projektId, anvandare_id: p.anvandareId, datum, skick: p.skick },
   });
+}
+
+/**
+ * Projekten bland `projektIder` som lasaren agde nagot av: minst ett kvitto
+ * daterat nar hon agde en andel. Null nar hon inte har nagra agarperioder –
+ * da agde hon allt hela tiden, och alla projekt ar hennes.
+ *
+ * Skickfragan vid forsaljningen ar ett svar for alla som har en andel av
+ * projektet (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
+ * gjordes"). Ett projekt fran fore hennes tilltrade raknas med 0 % for henne,
+ * sa hon ska inte svara pa det – hennes svar skulle avgora nagon annans
+ * avdrag. Ett kvitto utan datum, och ett projekt utan kvitton, raknas som
+ * hennes: det gar inte att visa att det ar fran fore hennes tid. Kvittots
+ * datum ar dokumentdatum, annars betaldatum – samma datum som andelen provas pa.
+ */
+export async function projektLasarenAgde(
+  bostadId: string,
+  anvandareId: string,
+  projektIder: readonly string[],
+  db: Klient = prisma,
+): Promise<Set<string> | null> {
+  const perioder = await hamtaAgarperioder(bostadId, anvandareId, db);
+  if (perioder.length === 0) return null;
+  const ider = new Set(projektIder);
+  const kvitton = await db.kostnad.findMany({
+    where: {
+      bostad_id: bostadId,
+      rader: { some: { fordelningar: { some: { projekt_id: { in: [...ider] } } } } },
+    },
+    select: {
+      dokumentdatum: true,
+      betaldatum: true,
+      rader: { select: { fordelningar: { select: { projekt_id: true } } } },
+    },
+  });
+  const medKvitto = new Set<string>();
+  const agda = new Set<string>();
+  for (const k of kvitton) {
+    const datum = k.dokumentdatum ?? k.betaldatum;
+    const hennes = datum === null || andelPaDatum(perioder, sparadDag(datum)) > 0;
+    for (const r of k.rader) {
+      for (const f of r.fordelningar) {
+        if (f.projekt_id === null || !ider.has(f.projekt_id)) continue;
+        medKvitto.add(f.projekt_id);
+        if (hennes) agda.add(f.projekt_id);
+      }
+    }
+  }
+  for (const id of ider) if (!medKvitto.has(id)) agda.add(id);
+  return agda;
 }
 
 /**

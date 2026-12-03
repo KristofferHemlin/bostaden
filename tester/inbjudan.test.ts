@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { forsTillSomText } from "./_fors-till";
 import { ANDEL_SAKNAS } from "@/lib/agarandel";
@@ -1122,6 +1123,48 @@ describe("en delägare som köpte sin andel senare", () => {
         // 20 000 × 50 % × (5 − 2) / 5.
         expect(await ruta5(DORIS)).toBe(600_000);
         expect(await ruta5(ANNA)).toBe(600_000);
+      });
+
+      describe("köket 2022, från före Doris tid", () => {
+        const KOK = "c0000000-0000-4000-8000-0000000000f2";
+        const KK = "d0000000-0000-4000-8000-0000000000f2";
+
+        beforeEach(() => {
+          h.db.lagg("projekt", {
+            id: KOK, bostad_id: X, namn: "Köket", ar: 2022, atgardstyp: "utbytt",
+            battre_kvalitet: false, skick_forvarv: 1, klassificerad_av: ANNA,
+          });
+          h.db.lagg("kostnad", {
+            id: KK, bostad_id: X, leverantor: "Köksfirman AB", totalbelopp: 3_000_000,
+            dokumentdatum: datum("2022-05-02"), betaldatum: datum("2022-05-02"), skapad_av: ANNA,
+          });
+          const r = h.db.lagg("kostnadsrad", { kostnad_id: KK, artikel: "Kök", belopp: 3_000_000 });
+          h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: KOK, andel: 1 });
+        });
+
+        const iFlodet = async (vem: string) => {
+          loggaIn(vem);
+          const [flode] = propsFor(await SkickForsaljningSida(), "SkickForsaljningFlode");
+          return ((flode?.atgarder ?? []) as { id: string }[]).map((a) => a.id).sort();
+        };
+
+        it("Doris får bara frågan om fasaden, Anna om båda", async () => {
+          expect(await iFlodet(DORIS)).toEqual([FASAD]);
+          expect(await iFlodet(ANNA)).toEqual([FASAD, KOK].sort());
+        });
+
+        it("när fasaden är besvarad har Doris inget skick kvar, Anna köket", async () => {
+          await h.db.klient.projekt.update({ where: { id: FASAD }, data: { skick_forsaljning: 5 } });
+          expect((await hamtaForsaljningslage(X, DORIS)).skickAttBedoma).toBe(false);
+          expect((await hamtaForsaljningslage(X, ANNA)).skickAttBedoma).toBe(true);
+        });
+
+        it("Doris kan inte svara på köket, och svaret sparas inte", async () => {
+          loggaIn(DORIS);
+          const svar = await sparaSkickForsaljning({}, formular({ projekt_id: KOK, skick_forsaljning: "5" }));
+          expect(svar.fel).toBe("Det här projektet är från före din tid, så skicket svarar en annan delägare på.");
+          expect(h.db.tabell("projekt").find((p) => p.id === KOK)?.skick_forsaljning ?? null).toBeNull();
+        });
       });
 
       it("Doris får ingen egen skickfråga i försäljningsflödet", async () => {

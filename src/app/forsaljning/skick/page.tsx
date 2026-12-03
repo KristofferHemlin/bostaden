@@ -24,6 +24,7 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
+import { projektLasarenAgde } from "@/lib/agarperioder";
 
 export const metadata = { title: "Skick vid försäljningen" };
 
@@ -47,7 +48,7 @@ export default async function SkickForsaljningSida() {
   const nasta = FORSALJNINGSSTEG_SIDA[nastaForsaljningssteg("skick", lage)];
   if (lage.reparationsgrenenSlackt) redirect(nasta);
 
-  const kandidater = await prisma.projekt.findMany({
+  const allaKandidater = await prisma.projekt.findMany({
     where: { bostad_id: bostadId, atgardstyp: "utbytt" },
     // Skapad_at bara som andra nyckel: ordningen ar kvittonas ar, nedan.
     orderBy: { skapad_at: "asc" },
@@ -60,6 +61,12 @@ export default async function SkickForsaljningSida() {
       skick_forsaljning: true,
     },
   });
+  // Bara projekt hon agde nagot av: ett projekt fran fore hennes tilltrade
+  // raknas med 0 % for henne, och hennes svar skulle avgora nagon annans
+  // avdrag (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
+  // gjordes").
+  const agda = await projektLasarenAgde(bostadId, anvandareId, allaKandidater.map((p) => p.id));
+  const kandidater = agda === null ? allaKandidater : allaKandidater.filter((p) => agda.has(p.id));
   // Aret bredvid atgarden ur dess kvitton, inte etiketten projekt.ar
   // (docs/design.md, "Årtalet bredvid en åtgärd räknas ur dess kvitton"):
   // etiketten sattes nar projektet skapades och foljer inte med nar kvitton
