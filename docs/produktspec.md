@@ -125,6 +125,8 @@ Fältet har därför ingen synlig efterfrågan just nu – paketet är dolt, och
 
 **Frågorna om bostaden ställs en gång, vid försäljningen.** `nybyggd_vid_forvarv` och `ombildning_fran_hyresratt` hör till bostaden, inte till åtgärden. Flyttade hit 2026-11-13; de ställdes tidigare i genomgången och blockerade den.
 
+**Sedan 2026-12-03 ställs de också direkt efter det första projektet där något byttes ut**, beslutat av Kristoffer. Det är första gången svaret kan ändra ett tal, eftersom det bara nollar reparationsdelar. De ställs efter sparandet och inte i projektflödet, så stycket nedan om projektskapandet står kvar. Försäljningen är reserven för den som aldrig fått dem. Regeln står i `CLAUDE.md` under *Skickskalan*.
+
 De hör inte hemma i registreringen. Den är avsiktligt kort, frågorna är svåra att svara på innan man vet varför de ställs, och de påverkar ingenting förrän något ska räknas. **Och de hör inte heller hemma i projektskapandet** — de gäller bostaden, inte åtgärden, och en fråga om bostaden mitt i en beskrivning av ett badrum är på fel ställe.
 
 **Vid försäljningen är de obligatoriska.** Utan svaret går reparationsdelen inte att räkna, och där är sammanhanget uppenbart: hon har just sagt att hon sålt. Det är rätt plats för ett krav; inmatningen och projektskapandet är det inte.
@@ -137,7 +139,7 @@ Frågorna ska gå att ändra i inställningarna efteråt, som allt annat om bost
 
 **De ställs när ett tal kräver dem, och det är alltid vid försäljningen — men inte bara då.** Rättat 2026-11-13, samma dag som flytten, efter att agenten såg konsekvensen: beräkningen kräver `nybyggd_vid_forvarv` oavsett om bostaden är såld, eftersom tröskeln prövas på båda slagen tillsammans och nybyggd-regeln nollar reparationsdelen innan tröskeln. Den som aldrig svarat får alltså inget underlag under ägandet heller.
 
-Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"**, nådd från två ställen: först av allt i försäljningsflödet, och från underlaget när ett tal kräver dem. De hör fortfarande inte hemma i registreringen eller i projektskapandet, av skälen ovan.
+Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"**, nådd från försäljningsflödet, där de ställs först av allt, från underlaget när ett tal kräver dem, efter ägarandelen och efter det första projektet med ett byte. De hör fortfarande inte hemma i registreringen, och inte inne i projektflödet, av skälen ovan.
 
 **Vid försäljningen är ordningen härledd.** Är svaret att bostaden var nybyggd släcks hela reparationsgrenen, och då ska skickfrågan vid försäljningen inte ställas alls. Att fråga om skicket först och sedan upptäcka att svaret saknar verkan är att be om arbete i onödan. Sekvensen är därför:
 

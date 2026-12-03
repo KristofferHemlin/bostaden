@@ -2287,6 +2287,8 @@ Det är inte en prydnad: årtalet står bredvid frågan *"hur var skicket när d
 
 **Och den ställs nu utan att först veta om bostaden var nybyggd.** Till 2026-11-13 släcktes hela reparationsgrenen av ett nej på bostadsfrågan, som ställdes före. Nu ställs bostadsfrågorna vid försäljningen, så frågan om skicket kommer först. **Det är avsiktligt och ändrar inget tal:** var bostaden nybyggd vid förvärvet nollas reparationsunderlaget ändå i steg 3 av beräkningen, oavsett vad skicket säger. Priset är en fråga som visar sig ha varit onödig för de få som köpt nyproduktion. Alternativet vore att dra tillbaka en bostadsfråga in i projektflödet, vilket är precis det omläggningen gjorde sig av med.
 
+**Sedan 2026-12-03 kommer frågan om första ägaren direkt efter det första bytet**, beslutat av Kristoffer. Den ställs inte i flödet utan efter sparandet: är bostadens frågor obesvarade leder *Spara* för ett projekt där något byttes ut till *Frågor om bostaden* i stället för till projektlistan, och samma sak gäller när ett projekt ändras till ett byte. Skickfrågan kan därför bara visa sig onödig i det första projektet med ett byte. Regeln står i `CLAUDE.md` under *Skickskalan*.
+
 **Merkostnaden är den enda fråga i trädet som behöver ett belopp**, och den ställs därför bara när det finns ett. Spärren `0 < merkostnad < belopp` är Skatteverkets gräns och lättas inte – men på ett projekt utan kvitton finns inget belopp att väga mot, och en avvisning som säger *mindre än 0 kr* är en uppmaning ingen kan följa.
 
 Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas med sitt slag — *bättre kvalitet* betyder grundförbättring och reparation oavsett hur de två delarna fördelas — och **en upplysning på projektets sida bär sanningen tills frågan besvarats**, på samma sätt som när ett projekt krymper efter att svaret getts (`CLAUDE.md`, *Spärren och taket*).
@@ -3170,9 +3172,11 @@ Byggt 2026-11-13 i `522fd8b`: avdragsgill del, *Din andel*, förklaringen under 
 
 **Och lydelsen *"Sammanställningen går inte att göra"* används inte.** Den säger att appen misslyckades. Appen väntar på ett svar, och ett väntande tillstånd namnger det som fattas — regeln står under *Ett tillstånd är inte en kategori*.
 
-**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från tre ställen: först av allt när bostaden markeras som såld, från underlagets band när ett tal kräver dem, och **direkt efter ägarandelen**. Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
+**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från fyra ställen: först av allt när bostaden markeras som såld, från underlagets band när ett tal kräver dem, **direkt efter ägarandelen**, och **direkt efter det första projektet där något byttes ut** (2026-12-03). Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
 
 **Att de följer på ägarandelen är det som gör dem besvarade.** Beslutat 2026-11-18. Alla tre är frågor om bostaden och ingen av dem om ett kvitto; ställda var för sig blir de tre avbrott, ställda i följd blir de ett ärende. Hon har dessutom just svarat på något av exakt samma slag, så sammanhanget bär.
+
+**Efter ett projekt leder sidan tillbaka dit hon kom ifrån.** Bakåtlänken heter *Projekt* och leder till projektlistan, och efter svaret hamnar hon där sparandet annars hade lett: projektlistan när projektet skapades, projektets sida när det ändrades. Projektet är sparat redan, så att gå därifrån utan svar tappar ingenting.
 
 **Kedjan avbryts när som helst, och ägarandelen är sparad redan.** Svaret på den första frågan får aldrig hänga på att hon orkar svara på de två följande — det vore att göra en sparad uppgift beroende av en annan.
 
