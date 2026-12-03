@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import {
+  ANNAT_STODS_INTE,
+  FORE_DIN_TID_RUBRIK,
+  FORE_DIN_TID_TEXT,
+  FRAGA_HUR,
+  FRAGA_NAR,
+  FRAGA_NYCKLAR,
+  FRAGA_PRIS,
+  KVAR_RUBRIK,
+  SVAR_ANNAT,
+  SVAR_KOP,
+  SVAR_SAMMA_DAG,
+  SVAR_SENARE,
+  andelPaRaden,
+  kopetsInnebord,
+  kvarRad,
+  olikaTillfallenText,
+} from "@/lib/agarperioder-text";
+import { lasDesign } from "./_designtabell";
+
+// Lydelserna för delägare som fick sina andelar vid olika tillfällen
+// (docs/design.md, samma rubrik). Den väntade texten läses ur designfilen,
+// inne i provet, aldrig ur koden. Texter med tal står där med räkneexemplets
+// tal ur CLAUDE.md – Sara som sålde hälften 2024, Ali som köpte den – och
+// provet bygger dem med samma tal.
+
+const AVSNITT = "#### Delägare som fick sina andelar vid olika tillfällen";
+
+function lydelse(var_: string): string {
+  const design = lasDesign();
+  const start = design.indexOf(AVSNITT);
+  if (start < 0) throw new Error(`design.md saknar avsnittet ${AVSNITT}`);
+  const slut = design.indexOf("\n#", start + AVSNITT.length);
+  const avsnitt = design.slice(start, slut < 0 ? undefined : slut);
+  const rad = avsnitt.split("\n").find((r) => r.startsWith(`| ${var_} |`));
+  if (!rad) throw new Error(`design.md saknar raden "${var_}" i ${AVSNITT}`);
+  const m = rad.match(/\| \*"([^"]+)"\* \|$/);
+  if (!m) throw new Error(`raden "${var_}" i design.md har ingen citerad text`);
+  return m[1];
+}
+
+/** Hårda mellanslag i beloppen som vanliga – designfilen skriver vanliga. */
+const normal = (s: string) => s.replace(/ /g, " ");
+
+describe("lydelserna står i design.md och koden säger samma sak", () => {
+  it.each([
+    ["Frågan om nycklarna", FRAGA_NYCKLAR],
+    ["Svaret samma dag, förvalt", SVAR_SAMMA_DAG],
+    ["Svaret senare", SVAR_SENARE],
+    ["Frågan om hur", FRAGA_HUR],
+    ["Svaret köp", SVAR_KOP],
+    ["Svaret annat", SVAR_ANNAT],
+    ["Meningen vid annat", ANNAT_STODS_INTE],
+    ["Frågan om datum", FRAGA_NAR],
+    ["Frågan om pris", FRAGA_PRIS],
+    ["Kortets rubrik", KVAR_RUBRIK],
+    ["Rubriken före tillträdet", FORE_DIN_TID_RUBRIK],
+    ["Raden före tillträdet", FORE_DIN_TID_TEXT],
+  ])("%s", (var_, kod) => {
+    expect(kod).toBe(lydelse(var_));
+  });
+
+  it("meningen under köpet, Sara", () => {
+    expect(kopetsInnebord({ salt: 50, kvar: 50, ar: 2024 })).toBe(lydelse("Meningen under köpet, Sara"));
+  });
+
+  it("kortets mening per åtgärd, Sara", () => {
+    const text = kvarRad({ atgard: "Badrum", ar: 2023, kostnad: 10_000_000, sald_andel_procent: 50, sald_ar: 2024 });
+    expect(normal(text)).toBe(lydelse("Kortets mening per åtgärd, Sara"));
+  });
+
+  it("andelen på raden, Sara", () => {
+    expect(normal(andelPaRaden({ agd: 100, nu: 50, raknad: 50 }))).toBe(lydelse("Andelen på raden, Sara"));
+  });
+
+  it("tipset i kortet Det här förs till, Ali", () => {
+    expect(normal(olikaTillfallenText(50_000_000))).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
+  });
+});

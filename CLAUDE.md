@@ -348,6 +348,29 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **När båda sätten visas står *Förs till* bara på ett ställe.** Samma ruta får aldrig vara märkt med två olika tal på samma skärm. Hur det ser ut står i `docs/design.md`, under *Två sätt att redovisa*.
 
+**Fick delägarna sina andelar vid olika tillfällen visas bara ett sätt: egna belopp.** Beslutat av Kristoffer 2026-12-03. Villkoret är att någon medlem i bostaden har en ägarperiod som inte började vid tillträdet (se *Delägare som fick sina andelar vid olika tillfällen* nedan). Växeln döljs, och kortet säger läsarens inköpspris. Skälet är samma hjälptext från Skatteverket som ovan: olika inköpspris och olika förbättringsutgifter anvisar individuella belopp, och gemensamma belopp går inte att räkna fram när varje kvitto har en egen andel per delägare.
+
+### Delägare som fick sina andelar vid olika tillfällen
+
+**Beslutat av Kristoffer 2026-12-03.** En delägare kan ha köpt sin andel av den som redan ägde bostaden, efter tillträdet. Då är andelen inte ett tal för hela underlaget, utan ett tal per kvitto.
+
+**Varje kvitto räknas för läsaren med `min(andelen hon ägde på kvittots datum, andelen hon äger vid försäljningen)`, och med 0 % om kvittot är från före hennes tillträde.**
+
+- Den del hon ägde då men inte äger nu hör till den försäljning där hon sålde den. Den delen deklareras med den försäljningen, inte med nästa
+- Den del hon äger nu men inte ägde då ingår i priset hon betalade för sin andel
+
+**Kvittots datum är samma datum som tillträdesgränsen prövar** – dokumentdatumet, och betaldatumet när det saknas. Andelen vid försäljningen är medlemskapets `agarandel`.
+
+**Allt annat räknas för hela bostaden som förut.** Tröskeln prövas per bostad och kalenderår, femårsfönstret utgår från försäljningen och skickfaktorn från åtgärdens skick. Regeln ändrar bara vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
+
+**Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
+
+**Inköpspriset** är det delägaren betalade för sin andel. För den som varit med från tillträdet är det köpeskillingen gånger andelen vid försäljningen – den del hon sålt har lämnat inköpspriset med andelen.
+
+**Bara köp stöds.** Bodelning, gåva och arv räknas som samma dag som tillträdet tills de är genomtänkta.
+
+**Känd lucka, medvetet olöst:** skicket vid förvärvet är ett tal per åtgärd, mätt från bostadens tillträde. Den som köpt in sig senare har ett eget förvärv, och skicket då kan ha varit ett annat. Det står här för att ingen ska tro att fallet är avgjort.
+
 ### Andelen är null tills den besvarats
 
 **Null betyder *inte angiven*, aldrig 100 %.** `agarandel` har inget förval. Beslutat 2026-10-28, efter att samma fråga ställts om `nybyggd_vid_forvarv`: ett förval är ett svar användaren inte gav, och med förvalet 100 går det inte att skilja *hon äger allt* från *hon har inte svarat*. Den som äger halva sin bostad och registrerat sig ensam har aldrig haft anledning att röra fältet, och hennes underlag är dubbelt så stort som det ska vara ända till försäljningen. Felet går åt det höga hållet.

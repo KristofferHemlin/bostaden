@@ -1,10 +1,6 @@
 // Agarperioder: en delagare som fatt sin andel vid ett annat tillfalle an
-// tilltradet (branchen delagare-olika-kopdatum, 2026-12-03).
-//
-// OBS: regeln nedan star INTE i CLAUDE.md an. Den kommer ur uppdraget for
-// branchen och maste skrivas in i CLAUDE.md, med skal och datum, innan
-// branchen slas ihop – CLAUDE.md ar ensam kalla for varje regel som avgor
-// ett tal.
+// tilltradet. Regeln star i CLAUDE.md, "Delägare som fick sina andelar vid
+// olika tillfällen" (beslutad 2026-12-03); har aterges den bara.
 //
 // Regeln: varje kvitto raknas for lasaren med
 //   min(andelen hon agde pa kvittots datum, andelen hon ager vid forsaljningen)

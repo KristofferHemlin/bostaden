@@ -1,8 +1,6 @@
-// Lydelserna for agarperioderna – i inbjudan och i underlaget. OBS: de star
-// inte i docs/design.md an. En lydelse som ska vaktas ska sta i regelfilen
-// (CLAUDE.md, "En lydelse som ska vaktas står i regelfilen"); de har kommer ur
-// uppdraget for branchen delagare-olika-kopdatum och flyttar dit innan
-// branchen slas ihop.
+// Lydelserna for agarperioderna – i inbjudan och i underlaget. De star i
+// docs/design.md, "Delägare som fick sina andelar vid olika tillfällen", och
+// tester/agarperioder-lydelser.test.ts provar att koden sager samma sak.
 
 import { andelIOrd, andelIOrdVersal } from "@/doman/agarperioder";
 import { formateraAndel } from "@/lib/samagande";

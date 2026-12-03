@@ -3268,7 +3268,44 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Kortet följer talens övriga regler.** *Preliminärt* och dämpningen står i kortet på samma villkor som under sidorna. Före försäljningen saknas ruta 5, eftersom sida 2 då inte har någon summa. Medan underlaget väntar på bostadsfrågorna står strecket där en summa saknas, och finns ingen summa alls visas inget kort.
 
+**Fick delägarna sina andelar vid olika tillfällen har kortet ingen växel**, beslutat av Kristoffer 2026-12-03. Det visar bara läsarens egna belopp. Se *Delägare som fick sina andelar vid olika tillfällen* nedan.
+
 **Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte.
+
+#### Delägare som fick sina andelar vid olika tillfällen
+
+**Beslutat av Kristoffer 2026-12-03.** Regeln för hur talen räknas står i `CLAUDE.md`, under samma rubrik. Här står hur det ser ut.
+
+**Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. *Ja, samma dag* är förvalt och beter sig exakt som innan frågan fanns. *På annat sätt* visar en mening och räknas som samma dag. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
+
+**Underlaget för den som sålt en andel** har överst ett kort med sand som yta: rubriken, beloppet som är kvar, en mening per åtgärd och en liten tidslinje med vilken andel hon ägde vilka år. Raderna på sidorna säger vilken andel de räknas med, under åtgärdens namn, när andelen på kvittots datum skiljer sig från andelen nu.
+
+**Underlaget för den som köpt in sig** visar kvitton från före hennes tillträde dämpade, under en egen rubrik på sidan de hör till, med 0 kr.
+
+**Kortet *Det här förs till* har ingen växel** när andelarna fåtts vid olika tillfällen. Det visar läsarens egna belopp och ett tips som säger hennes inköpspris, i stället för tipsen i *Två sätt att redovisa*.
+
+Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024, Ali som köpt den.
+
+| Var | Text |
+|---|---|
+| Frågan om nycklarna | *"Fick delägaren nycklarna samma dag som du?"* |
+| Svaret samma dag, förvalt | *"Ja, samma dag"* |
+| Svaret senare | *"Nej, senare"* |
+| Frågan om hur | *"Hur fick delägaren sin andel?"* |
+| Svaret köp | *"Köpte av mig"* |
+| Svaret annat | *"På annat sätt"* |
+| Meningen vid annat | *"Bodelning, gåva och arv stöds inte än."* |
+| Frågan om datum | *"När fick delägaren sin andel?"* |
+| Frågan om pris | *"Vad betalade delägaren för sin andel?"* |
+| Meningen under köpet, Sara | *"Då sålde du hälften av bostaden 2024. Den försäljningen deklareras 2025, för inkomståret 2024. Hälften av varje kvitto från före 2024 hör till den försäljningen. Den andra hälften sparar appen till nästa."* |
+| Kortets rubrik | *"Kvar att dra av från tiden innan du sålde en andel"* |
+| Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av huset 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
+| Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
+| Rubriken före tillträdet | *"Före din tid"* |
+| Raden före tillträdet | *"ingår i priset du betalade för din andel"* |
+| Tipset i kortet Det här förs till, Ali | *"Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del. Ditt inköpspris är 500 000 kr."* |
+
+**Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 
 #### Gränsen vid 1970 är ett produktbeslut
 
