@@ -19,7 +19,9 @@ import {
   DELFORS_GRUND,
   DELFORS_INKOPSPRIS,
   DELFORS_REP,
-  DELFORS_REP_UTAN_SKICK,
+  DELFORS_SKICK_FRAGA,
+  delforsSkickHjalp,
+  delforsSkickSaknas,
   DELFORS_SAKNAS,
   DELFORS_VINST,
   delforsaljningDeklareras,
@@ -84,7 +86,7 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Delförsäljningens resultat, förlust", DELFORS_FORLUST],
     ["Ett belopp som saknas", DELFORS_SAKNAS],
     ["Meningen om försäljningsutgifter", DELFORS_FORE_UTGIFTER],
-    ["Meningen om reparationerna", DELFORS_REP_UTAN_SKICK],
+    ["Frågan om skicket när andelen såldes", DELFORS_SKICK_FRAGA],
   ])("%s", (var_, kod) => {
     expect(kod).toBe(lydelse(var_));
   });
@@ -124,5 +126,10 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     expect(delforsaljningRubrik(2024)).toBe(lydelse("Delförsäljningens rubrik, Sara"));
     expect(delforsaljningIngress(50, 2024)).toBe(lydelse("Delförsäljningens ingress, Sara"));
     expect(delforsaljningDeklareras(2024)).toBe(lydelse("Meningen om deklarationen, Sara"));
+  });
+
+  it("delförsäljningens skickfråga: hjälpen och raden utan svar, Sara", () => {
+    expect(delforsSkickHjalp(2024)).toBe(lydelse("Hjälpen till skicket när andelen såldes, Sara"));
+    expect(delforsSkickSaknas("Fasadmålning")).toBe(lydelse("Raden utan svar om skicket när andelen såldes"));
   });
 });

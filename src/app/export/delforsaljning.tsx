@@ -14,13 +14,14 @@ import {
   DELFORS_GRUND,
   DELFORS_INKOPSPRIS,
   DELFORS_REP,
-  DELFORS_REP_UTAN_SKICK,
   DELFORS_SAKNAS,
   DELFORS_VINST,
   delforsaljningDeklareras,
   delforsaljningIngress,
   delforsaljningRubrik,
+  delforsSkickSaknas,
 } from "@/lib/agarperioder-text";
+import { SkickVidDelforsaljning } from "./delforsaljning-skick";
 import { formateraKronor } from "@/lib/format";
 
 function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: number | null; stark?: boolean }) {
@@ -52,9 +53,26 @@ export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delf
           />
         </dl>
         <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{DELFORS_FORE_UTGIFTER}</p>
-        {d.reparationer_utan_skick ? (
-          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{DELFORS_REP_UTAN_SKICK}</p>
-        ) : null}
+        {d.skickfragor
+          .filter((f) => f.skick === null)
+          .map((f) => (
+            <p key={f.projekt_id} className="mt-2 font-granssnitt text-sm text-text-primar" data-skick-saknas="">
+              {delforsSkickSaknas(f.atgard)}
+            </p>
+          ))}
+        {/* Skicket den dag hon salde andelen avgor de forbattrande
+            reparationerna (src/doman/delforsaljning.ts). Fragan star har,
+            vid talet den andrar; ett svar ar forvalt och gar att andra. */}
+        {d.skickfragor.map((f) => (
+          <SkickVidDelforsaljning
+            key={f.projekt_id}
+            projektId={f.projekt_id}
+            atgard={f.atgard}
+            datum={d.datum}
+            ar={d.ar}
+            skick={f.skick}
+          />
+        ))}
         <p className="mt-3 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
           {delforsaljningDeklareras(d.ar)}
         </p>

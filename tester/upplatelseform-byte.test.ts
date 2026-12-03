@@ -28,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
     // (src/lib/underlagets-indata.ts). Inga har: samma andel hela tiden.
     agarperiod: { findMany: async () => [], count: async () => 0 },
     skick_eget_forvarv: { findMany: async () => [] },
+    skick_delforsaljning: { findMany: async () => [] },
     // Beskedet om underlaget (src/lib/underlagsbesked-server.ts) laser
     // bostadens kvitton och projekt. Den har filen provar vilka falt som
     // skrivs, inte beskedet: utan kvitton finns inget underlag att flytta,

@@ -67,6 +67,9 @@ import type {
 export interface K6aExportrad {
   sida: 1 | 2;
   atgard: string;
+  /** Atgardens projekt-id – namnet ar inte unikt. Valfritt sa att rader
+   *  byggda for hand (prov, PDF) inte behover det. */
+  projekt_id?: string;
   ar: number;
   /** Oren, efter ROT/forsakring, tidsgranser och troskel – fore agarandel,
    *  fore skickfaktor pa sida 2. 0 om nagon grind faller. Radens BIDRAG: det
@@ -294,6 +297,11 @@ export interface K6aIndata {
    *  som kopt in sig efter tilltradet (egetForvarvsdatum); for alla andra
    *  ignoreras det och projektets skick_forvarv galler, som forut. */
   eget_skick_forvarv?: Readonly<Record<string, number>>;
+  /** Skicket den dag lasaren salde en andel, per delforsaljningens datum och
+   *  projekt-id (0-5). Bara delforsaljningen laser det
+   *  (src/doman/delforsaljning.ts); underlaget for slutforsaljningen anvander
+   *  projektets skick_forsaljning. */
+  skick_vid_delforsaljning?: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }
 
 /** En kostnads bidrag till ett projekt – enheten som steg 2 delar upp. */
@@ -745,6 +753,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
       const rad1: K6aExportrad = {
         sida: 1,
         atgard: p.namn,
+        projekt_id: p.id,
         ar,
         belopp_brutto: beloppBrutto,
         kostnad_brutto: avrunda(foreBortfall.grundforbattringsdel),
@@ -870,6 +879,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
       sida2.push({
         sida: 2,
         atgard: p.namn,
+        projekt_id: p.id,
         ar,
         belopp_brutto: beloppBrutto,
         kostnad_brutto: avrunda(foreBortfall.reparationsunderlag),

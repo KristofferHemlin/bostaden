@@ -96,6 +96,7 @@ model anvandare {
   inbjudningar_skickade  inbjudan[]
   agarperioder           agarperiod[]
   eget_skick             skick_eget_forvarv[]
+  skick_delforsaljning   skick_delforsaljning[]
 }
 
 // Bostaden. Obligatoriskt vid registrering: upplatelseform, tilltradesdatum och
@@ -247,6 +248,24 @@ model skick_eget_forvarv {
   @@index([anvandare_id])
 }
 
+// Skicket den dag en delagare salde en andel, per atgard (0-5). Avgor
+// skickfaktorn for de forbattrande reparationerna i delforsaljningen
+// (src/doman/delforsaljning.ts). `datum` ar delforsaljningens datum.
+model skick_delforsaljning {
+  id           String   @id @default(uuid()) @db.Uuid
+  projekt_id   String   @db.Uuid
+  anvandare_id String   @db.Uuid
+  datum        DateTime @db.Date
+  skick        Int      @db.SmallInt
+  skapad_at    DateTime @default(now())
+
+  projekt   projekt   @relation(fields: [projekt_id], references: [id], onDelete: Cascade)
+  anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
+
+  @@unique([projekt_id, anvandare_id, datum])
+  @@index([anvandare_id])
+}
+
 // Skattereglernas numeriska varden med giltighetsperiod. Aldrig konstanter i koden.
 model regelparameter {
   id          String              @id @default(uuid()) @db.Uuid
@@ -292,6 +311,7 @@ model projekt {
   fordelningar   radfordelning[]
   bostadsdelar   projekt_bostadsdel[]
   eget_skick     skick_eget_forvarv[]
+  skick_delforsaljning skick_delforsaljning[]
 }
 
 // Svaret pa "Vilken del av bostaden?" i fas 2 (docs/produktspec.md, "Projektets

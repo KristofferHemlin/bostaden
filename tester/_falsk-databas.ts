@@ -23,7 +23,8 @@ type Modell =
   | "regelparameter"
   | "projekt_bostadsdel"
   | "agarperiod"
-  | "skick_eget_forvarv";
+  | "skick_eget_forvarv"
+  | "skick_delforsaljning";
 
 interface Relation {
   modell: Modell;
@@ -45,6 +46,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudningar_skickade: manga("inbjudan", "inbjuden_av"),
     agarperioder: manga("agarperiod", "anvandare_id"),
     eget_skick: manga("skick_eget_forvarv", "anvandare_id"),
+    skick_delforsaljning: manga("skick_delforsaljning", "anvandare_id"),
   },
   bostad: {
     medlemskap: manga("medlemskap", "bostad_id"),
@@ -61,6 +63,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     fordelningar: manga("radfordelning", "projekt_id"),
     bostadsdelar: manga("projekt_bostadsdel", "projekt_id"),
     eget_skick: manga("skick_eget_forvarv", "projekt_id"),
+    skick_delforsaljning: manga("skick_delforsaljning", "projekt_id"),
   },
   kostnad: {
     bostad: en("bostad", "bostad_id"),
@@ -84,6 +87,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudan: en("inbjudan", "inbjudan_id"),
   },
   skick_eget_forvarv: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
+  skick_delforsaljning: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -107,6 +111,8 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "inbjudan", till: "agarperiod", falt: "inbjudan_id", satt: "cascade" },
   { fran: "projekt", till: "skick_eget_forvarv", falt: "projekt_id", satt: "cascade" },
   { fran: "anvandare", till: "skick_eget_forvarv", falt: "anvandare_id", satt: "cascade" },
+  { fran: "projekt", till: "skick_delforsaljning", falt: "projekt_id", satt: "cascade" },
+  { fran: "anvandare", till: "skick_delforsaljning", falt: "anvandare_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -144,6 +150,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   projekt_bostadsdel: () => ({ fritext: null }),
   agarperiod: () => ({ anvandare_id: null, inbjudan_id: null, inkopspris: null }),
   skick_eget_forvarv: () => ({}),
+  skick_delforsaljning: () => ({}),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -152,7 +159,7 @@ function tommaTabeller(): Tabeller {
   return {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
-    projekt_bostadsdel: [], agarperiod: [], skick_eget_forvarv: [],
+    projekt_bostadsdel: [], agarperiod: [], skick_eget_forvarv: [], skick_delforsaljning: [],
   };
 }
 
@@ -430,6 +437,7 @@ export function skapaFalskDatabas() {
     projekt_bostadsdel: delegat("projekt_bostadsdel"),
     agarperiod: delegat("agarperiod"),
     skick_eget_forvarv: delegat("skick_eget_forvarv"),
+    skick_delforsaljning: delegat("skick_delforsaljning"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);

@@ -134,6 +134,7 @@ import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { bekraftaAndel } from "@/app/forsaljning/andel/actions";
 import { sparaSammaDel } from "@/app/forsaljning/samma-del/actions";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
+import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
 import { angraForsaljningen, markeraSald } from "@/app/forsaljning/actions";
 import { sparaBostaden, sparaForvarvet } from "@/app/installningar/actions";
 import { hamtaArkivexportlista } from "@/app/installningar/arkivexport-actions";
@@ -210,6 +211,9 @@ function seeda() {
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X });
   db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: Y });
+  // Bertil salde en andel av Y 2024 – forutsattningen for att provet av
+  // sparaSkickVidDelforsaljning avvisas pa projektets bostad, inte pa perioden.
+  db.lagg("agarperiod", { bostad_id: Y, anvandare_id: BERTIL, fran: datum("2024-01-01"), andel: 50, forvarvssatt: "salde_del" });
 
   db.lagg("projekt", {
     id: PX,
@@ -475,6 +479,13 @@ const VAGAR_MED_ID: Vag[] = [
   {
     vag: "sparaSkickForsaljning",
     anrop: () => sparaSkickForsaljning(START, formular({ projekt_id: PX, skick_forsaljning: "4" })),
+    avslag: "fel",
+  },
+  {
+    vag: "sparaSkickVidDelforsaljning",
+    // Bertil har en egen delforsaljning den dagen i Y (seeda), sa att det
+    // ar projektets bostad och inte perioden som avvisar honom.
+    anrop: () => sparaSkickVidDelforsaljning(START, formular({ projekt_id: PX, datum: "2024-01-01", skick: "4" })),
     avslag: "fel",
   },
 

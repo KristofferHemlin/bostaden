@@ -18,9 +18,11 @@
 // ager vid slutforsaljningen, sa att de tva tillsammans aldrig overstiger
 // andelen hon agde da.
 //
-// Skicket vid delforsaljningen fragar appen inte efter. Skicket vid
-// slutforsaljningen ar ett annat tal, sa en forbattrande reparation fore
-// delforsaljningen raknas inte med har, och sags (reparationer_utan_skick).
+// En forbattrande reparation raknas med skickfaktorn mellan skicket vid
+// hennes forvarv – bostadens tilltrade, eller hennes eget om hon kopt in sig –
+// och skicket DEN DAG HON SALDE ANDELEN (skick_vid_delforsaljning). Skicket
+// vid slutforsaljningen ar ett annat tal och anvands aldrig har. Obesvarat
+// ger 0 kr for den reparationen, med fragan vid kortet, tills hon svarat.
 //
 // Ren: ingen databas.
 
@@ -43,9 +45,10 @@ export interface Delforsaljning {
   grundforbattringar: number | null;
   /** Oren, avrundat uppat till hela kronor. */
   reparationer: number | null;
-  /** Minst en forbattrande reparation fore delforsaljningen raknas inte med,
-   *  eftersom skicket vid delforsaljningen inte ar kant. */
-  reparationer_utan_skick: boolean;
+  /** Atgarderna med en forbattrande reparation fore delforsaljningen som
+   *  ger henne ett underlag, med skicket den dag hon salde andelen. null =
+   *  obesvarat: reparationen raknas med 0 kr tills dess. */
+  skickfragor: { projekt_id: string; atgard: string; skick: number | null }[];
   /** forsaljningspris - inkopspris - forbattringar, i oren. Negativt ar en
    *  forlust. Null nar nagot av talen saknas. */
   resultat: number | null;
@@ -70,12 +73,13 @@ export function indataForDelforsaljning(
 ): K6aIndata {
   const perioder = indata.agarperioder ?? [];
   const sald = forsaljning.fore - forsaljning.efter;
+  const skick = indata.skick_vid_delforsaljning?.[forsaljning.datum] ?? {};
   return {
     ...indata,
     bostad: { ...indata.bostad, forsaljningsdatum: forsaljning.datum },
     medlemskap: { agarandel: sald },
-    // Skicket vid slutforsaljningen ar inte skicket vid delforsaljningen.
-    projekt: indata.projekt.map((p) => ({ ...p, skick_forsaljning: null })),
+    // Skicket den dag andelen salde – aldrig skicket vid slutforsaljningen.
+    projekt: indata.projekt.map((p) => ({ ...p, skick_forsaljning: skick[p.id] ?? null })),
     kostnader: indata.kostnader.filter((k) => {
       const d = kvittodatum(k);
       return d !== null && d < forsaljning.datum;
@@ -114,12 +118,19 @@ export function delforsaljningar(
 
     let grund: number | null = null;
     let rep: number | null = null;
-    let utanSkick = false;
+    const skickfragor: Delforsaljning["skickfragor"] = [];
     try {
       const ex = byggK6aExport(indataForDelforsaljning(indata, { datum: p.fran, fore, efter: p.andel }));
       grund = avrundaUppatTillKronor(ex.ruta4_individuellt);
       rep = avrundaUppatTillKronor(ex.ruta5_individuellt);
-      utanSkick = ex.sida2.rader.some((r) => r.belopp_individuellt > 0);
+      // En fraga per atgard med ett underlag kvar efter tidsgranserna och
+      // troskeln – bara dar kan svaret andra ett tal.
+      const svar = indata.skick_vid_delforsaljning?.[p.fran] ?? {};
+      for (const r of ex.sida2.rader) {
+        if (r.belopp_individuellt <= 0 || r.projekt_id === undefined) continue;
+        if (skickfragor.some((f) => f.projekt_id === r.projekt_id)) continue;
+        skickfragor.push({ projekt_id: r.projekt_id, atgard: r.atgard, skick: svar[r.projekt_id] ?? null });
+      }
     } catch {
       // Underlaget vantar (bostadsfragorna) – talen visas inte, och resultatet
       // med dem.
@@ -138,7 +149,7 @@ export function delforsaljningar(
       inkopspris,
       grundforbattringar: grund,
       reparationer: rep,
-      reparationer_utan_skick: utanSkick,
+      skickfragor,
       resultat,
     });
   }

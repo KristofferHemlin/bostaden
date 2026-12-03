@@ -148,6 +148,39 @@ export async function sparaEgetSkick(
   });
 }
 
+/** Lasarens skick den dag hon salde en andel: delforsaljningens datum ->
+ *  projekt-id -> skick. */
+export async function hamtaSkickVidDelforsaljning(
+  bostadId: string,
+  anvandareId: string,
+  db: Klient = prisma,
+): Promise<Record<string, Record<string, number>>> {
+  const rader = await db.skick_delforsaljning.findMany({
+    where: { anvandare_id: anvandareId, projekt: { bostad_id: bostadId } },
+    select: { projekt_id: true, datum: true, skick: true },
+  });
+  const ut: Record<string, Record<string, number>> = {};
+  for (const r of rader) {
+    const d = sparadDag(r.datum);
+    (ut[d] ??= {})[r.projekt_id] = r.skick;
+  }
+  return ut;
+}
+
+/** Sparar skicket den dag hon salde andelen. Ett nytt svar ersatter det gamla. */
+export async function sparaSkickVidDelforsaljning(
+  tx: Prisma.TransactionClient,
+  p: { projektId: string; anvandareId: string; datum: string; skick: number },
+): Promise<void> {
+  const datum = dag(p.datum);
+  await tx.skick_delforsaljning.deleteMany({
+    where: { projekt_id: p.projektId, anvandare_id: p.anvandareId, datum },
+  });
+  await tx.skick_delforsaljning.create({
+    data: { projekt_id: p.projektId, anvandare_id: p.anvandareId, datum, skick: p.skick },
+  });
+}
+
 /**
  * Fick bostadens delagare sina andelar vid olika tillfallen? Da fyller var
  * och en i egna belopp, och vaxeln for gemensamma belopp doljs. Bara

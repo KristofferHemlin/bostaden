@@ -89,6 +89,7 @@ import { underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import { hamtaBilagepaketdata } from "@/lib/bilagepaket/hamta";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
+import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001"; // ager bostaden X
 const DORIS = "a0000000-0000-4000-8000-000000000002"; // inbjuden, har ingen bostad
@@ -1032,6 +1033,57 @@ describe("en delägare som köpte sin andel senare", () => {
       );
       loggaIn(DORIS);
       expect(propsFor(await ExportSida(), "DelforsaljningKort")).toEqual([]);
+    });
+
+    it("Annas fasadmålning 2022 räknas i delförsäljningen när hon svarat på skicket när hon sålde andelen", async () => {
+      // 20 000 kr, skick 0 när Anna tillträdde. Hälften såld 2024.
+      const FASAD_DEL = "c0000000-0000-4000-8000-0000000000f2";
+      const KD = "d0000000-0000-4000-8000-0000000000f2";
+      h.db.lagg("projekt", {
+        id: FASAD_DEL, bostad_id: X, namn: "Fasadmålning", ar: 2022, atgardstyp: "utbytt",
+        battre_kvalitet: false, skick_forvarv: 0, skick_forsaljning: 5, klassificerad_av: ANNA,
+      });
+      h.db.lagg("kostnad", {
+        id: KD, bostad_id: X, leverantor: "Målarna AB", totalbelopp: 2_000_000,
+        dokumentdatum: datum("2022-06-02"), betaldatum: datum("2022-06-02"), skapad_av: ANNA,
+      });
+      const r = h.db.lagg("kostnadsrad", { kostnad_id: KD, artikel: "Målning", belopp: 2_000_000 });
+      h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD_DEL, andel: 1 });
+
+      const kortet = async () => {
+        loggaIn(ANNA);
+        const vy = await ExportSida();
+        const [d] = propsFor(vy, "DelforsaljningKort");
+        return {
+          d: d.delforsaljning as { reparationer: number; skickfragor: { projekt_id: string; skick: number | null }[] },
+          html: mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0])),
+        };
+      };
+
+      // Obesvarat: 0 kr och frågan vid kortet – skicket vid slutförsäljningen
+      // (5 på projektet) används inte.
+      const fore = await kortet();
+      expect(fore.d.reparationer).toBe(0);
+      expect(fore.d.skickfragor).toEqual([{ projekt_id: FASAD_DEL, atgard: "Fasadmålning", skick: null }]);
+      expect(fore.html).toContain("Fasadmålning räknas med 0 kr tills du svarat på skicket när du sålde andelen.");
+      expect(fore.html).toContain("Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?");
+
+      // Doris sålde ingen andel och kan inte svara.
+      loggaIn(DORIS);
+      const doris = await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_DEL, datum: "2024-01-01", skick: "5" }));
+      expect(doris.fel).toBe("Du sålde ingen andel den dagen.");
+
+      loggaIn(ANNA);
+      expect(await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_DEL, datum: "2024-01-01", skick: "5" }))).toEqual({});
+      // 20 000 × 50 % × (5 − 0) / 5.
+      const efter = await kortet();
+      expect(efter.d.reparationer).toBe(1_000_000);
+      expect(efter.html).not.toContain("räknas med 0 kr tills");
+
+      // Ett ändrat svar ersätter det gamla: 0 → 3 ger 6 000 kr.
+      await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_DEL, datum: "2024-01-01", skick: "3" }));
+      expect((await kortet()).d.reparationer).toBe(600_000);
+      expect(h.db.tabell("skick_delforsaljning")).toHaveLength(1);
     });
 
     describe("skicket när Doris köpte sin andel", () => {

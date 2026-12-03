@@ -104,15 +104,42 @@ describe("tröskeln och femårsfönstret utgår från delförsäljningen", () =>
     expect(d.grundforbattringar).toBe(0);
   });
 
-  it("en reparation före delförsäljningen räknas inte med, och det sägs", () => {
-    const [d] = delforsaljningar(
+});
+
+// En förbättrande reparation före delförsäljningen: fasaden 20 000 kr 2023,
+// skick 0 när Sara köpte. Hon sålde hälften 2024. Skicket den dag hon sålde
+// andelen avgör – aldrig skicket vid slutförsäljningen, som här är 5.
+describe("förbättrande reparationer i delförsäljningen", () => {
+  const FASAD_2023 = [kostnad({ id: "k", totalbelopp: 20_000 * KR, betaldatum: "2023-06-01", projekt_id: "fasad" })];
+  const med = (skick?: number) =>
+    delforsaljningar(
       indata({
-        kostnader: [kostnad({ id: "k", totalbelopp: 20_000 * KR, betaldatum: "2023-06-01", projekt_id: "fasad" })],
+        kostnader: FASAD_2023,
+        ...(skick === undefined ? {} : { skick_vid_delforsaljning: { "2024-01-01": { fasad: skick } } }),
       }),
       1_000_000 * KR,
+    )[0];
+
+  it("skick 0 → 5 när hon sålde andelen: 20 000 × 50 % = 10 000 kr", () => {
+    expect(med(5).reparationer).toBe(10_000 * KR);
+    expect(med(5).skickfragor).toEqual([{ projekt_id: "fasad", atgard: "Fasadmålning", skick: 5 }]);
+  });
+
+  it("skick 0 → 3: 20 000 × 50 % × 3/5 = 6 000 kr", () => {
+    expect(med(3).reparationer).toBe(6_000 * KR);
+  });
+
+  it("obesvarat ger 0 kr och en fråga – skicket vid slutförsäljningen används inte", () => {
+    expect(FASAD.skick_forsaljning).toBe(5);
+    expect(med().reparationer).toBe(0);
+    expect(med().skickfragor).toEqual([{ projekt_id: "fasad", atgard: "Fasadmålning", skick: null }]);
+  });
+
+  it("resten, 10 000 kr, är kvar till slutförsäljningen", () => {
+    const slut = byggK6aExport(
+      indata({ kostnader: FASAD_2023, bostad: { ...indata().bostad, forsaljningsdatum: "2026-01-01" } }),
     );
-    expect(d.reparationer).toBe(0);
-    expect(d.reparationer_utan_skick).toBe(true);
+    expect(slut.ruta5_individuellt).toBe(10_000 * KR);
   });
 });
 
