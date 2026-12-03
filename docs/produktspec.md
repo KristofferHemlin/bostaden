@@ -896,17 +896,19 @@ Texten ligger i `src/innehall/integritetspolicy.md` och visas på en egen sida, 
 
 **Appen ändrar aldrig i policytexten.** Den renderas som den står. Ändringar görs i filen av den som ansvarar för policyn, och datumet i slutet uppdateras samtidigt.
 
-**Registreringens steg 1 har en undertext** under knappen:
+**Registreringens steg 1 har en undertext** under knappen, som länkar till både användarvillkoren och integritetspolicyn. Lydelsen står i `docs/design.md` under *Användarvillkoren godkänns med en mening, inte med en ruta*.
 
-> Läs hur vi hanterar dina uppgifter i integritetspolicyn.
-
-Meningen om villkor ströks 2026-10-17: det finns inga villkor i tjänsten, bara integritetspolicyn, och en text som hänvisar till ett dokument som inte existerar är ett löfte appen inte kan hålla.
-
-"Integritetspolicyn" är en länk som öppnar sidan i en ny flik, så att det påbörjade formuläret inte försvinner.
-
-**Ingen kryssruta.** Behandlingen bygger på avtal, inte samtycke – kravet är att informera, inte att be om lov. En kryssruta signalerar ett samtycke som inte är den rättsliga grunden, och den gör registreringen ett steg längre utan att ge något.
+**Ingen kryssruta.** Behandlingen bygger på avtal, inte samtycke – kravet är att informera, inte att be om lov. En kryssruta signalerar ett samtycke som inte är den rättsliga grunden, och den gör registreringen ett steg längre utan att ge något. Villkoren godkänns genom att kontot skapas.
 
 Länken finns också i inställningarna, med raden om hur man begär radering under den.
+
+### Användarvillkoren
+
+**Infört 2026-12-03, beslutat av Kristoffer.** Till dess stod här att tjänsten inte har några villkor, bara integritetspolicyn. Det ändrades för att produkten räknar fram tal som förs in i en deklaration: villkoren säger att appen inte ger skatte- eller juridisk rådgivning, att användaren själv ansvarar för sin deklaration och för att kontrollera talen, och begränsar ansvaret för fel i beräkningen.
+
+Texten ligger i `src/innehall/anvandarvillkor.md` och visas på `/villkor`, som går att nå utan inloggning. Den renderas som den står, på samma sätt som integritetspolicyn, och datumet i slutet uppdateras när texten ändras. Integritetspolicyns avsnitt 3 säger att avtalet den bygger på är användarvillkoren.
+
+**Villkoren ska läsas av en jurist före lansering**, särskilt ansvarsbegränsningen: mot konsumenter kan en för bred friskrivning jämkas enligt 36 § avtalslagen.
 
 ### Kontoradering
 

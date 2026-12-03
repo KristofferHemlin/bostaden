@@ -1533,7 +1533,9 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Lydelsen står här, och det är först nu den går att vakta:**
 
-> Appen ger ingen skatterådgivning. Vid gränsfall svarar Skatteverkets upplysningstjänst.
+> Talen bygger på dina uppgifter och är ett underlag, inte ett besked. Kontrollera dem innan du för in dem i deklarationen – det är du som ansvarar för den. Appen ger ingen skatterådgivning. Vid gränsfall svarar Skatteverkets upplysningstjänst.
+
+**De två första meningarna kom till 2026-12-03**, när användarvillkoren infördes. Villkoren säger att underlaget är ett hjälpmedel och att hon själv ansvarar för deklarationen; raden här är samma besked i det ögonblick talen lämnar appen. **Ordet *preliminära* står inte i den, med flit:** *Preliminärt* är reserverat för tal som fortfarande kan ändras (se *Preliminärt följer bara de skäl som kan ändra talen*), och står det vid varje tal slutar det läsas. Friskrivningen säger något annat – att även ett färdigt tal ska kontrolleras – och behöver därför andra ord. Kristoffers beslut.
 
 **Fram till dess vaktade proven att skärmen och PDF:en sa *samma* sak, aldrig att de sa *rätt* sak.** Agenten visade det med flit: en ändrad konstant gick igenom alla fem proven, eftersom ingen av dem hade något att jämföra mot. **Två kopior som följs åt är fortfarande en enda osanning om de båda är fel.** Det är samma regel som att en lydelse som ska vaktas står i regelfilen.
 
@@ -1549,6 +1551,8 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 **Skärmen och PDF:en delar fler texter än den här.** Uppräknat 2026-11-23: *Sida 1 · Grundförbättringar*, *Sida 2 · Förbättrande reparationer* och de två raderna om att ingenting är registrerat står skrivna i både exportvyn och `pdf.ts`, och inget prov läser dem. **De ska ha samma källa av samma skäl som friskrivningen**, och här är skälet dessutom hennes: paketets hela poäng är att gå från ett tal i sammanställningen till rätt kvitto, och två rubriker som glidit isär bryter just den vägen.
 
 **Landningssidans mening hör inte hit och ska inte slås ihop med den.** *"Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information"* står i `landningssida.ts`, i stycket om vilka vi är, och är skriven för en besökare som ännu inte har ett konto. Den förklarar vad produkten **är**; friskrivningen förklarar vad ett **tal** är. **Den som senare vill harmonisera dem ska läsa det här stycket först** — skillnaden är inte slarv.
+
+**Användarvillkoren nämner också upplysningstjänsten, och det är inte heller en avskrift.** Punkt 3 i `src/innehall/anvandarvillkor.md` hänvisar dit och till skattejurister och redovisningskonsulter. Villkoren är avtalet och förklarar vem som ansvarar för vad; friskrivningen förklarar vad ett **tal** är. Provet för friskrivningens ställen räknar därför villkoren som ett känt undantag, tillagt 2026-12-03.
 
 **Och där en friskrivning ändå behövs står den avskild nederst**, aldrig direkt under ett fälts hjälptext – två dämpade rader under varandra läses som om båda gällde fältet.
 
@@ -1907,6 +1911,20 @@ Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt styc
 > **Ägarandelen stannar däremot på startsidan**, och den fungerade. Skillnaden är att andelen är en fråga man kan behöva tänka på, medan adressen är något man skriver utan att stanna upp. Det som vann på att flyttas ut var alltså den fråga som har en följd, inte de som bara är fält.
 >
 > **Lärdomen är att det här inte gick att avgöra från filen.** Resonemanget höll hela vägen och utfallet blev ändå fel. Den sortens beslut ska prövas på skärmen innan det skrivs som en regel.
+
+#### Användarvillkoren godkänns med en mening, inte med en ruta
+
+**Beslutat av Kristoffer 2026-12-03.** Tjänsten har användarvillkor, i `src/innehall/anvandarvillkor.md`, på sidan `/villkor`. De nås utan inloggning, av samma skäl som integritetspolicyn: de ska kunna läsas innan kontot skapas.
+
+**Undertexten under knappen i steg 1, ordagrant:**
+
+> Genom att skapa ett konto godkänner du användarvillkoren och bekräftar att du har läst integritetspolicyn.
+
+*Användarvillkoren* och *integritetspolicyn* är länkar till sina sidor och öppnas i en ny flik, så att det påbörjade formuläret inte försvinner.
+
+**Ingen kryssruta.** Villkoren är avtalet, och det godkänns genom att kontot skapas. Integritetspolicyn **godkänns inte, den läses** – behandlingen bygger på avtal och inte på samtycke, och en mening som sa *godkänner du integritetspolicyn* skulle påstå ett samtycke som inte är den rättsliga grunden. Därför har de två dokumenten olika verb i samma mening.
+
+**Ingen ny kolumn.** När villkoren godkändes framgår av när kontot skapades, och vilken version som gällde av datumet längst ned i villkoren.
 
 #### Bandet och frågan ska heta samma sak
 
@@ -3480,7 +3498,7 @@ Formuleringen följer Skatteverkets egen: *"Kostnaden för det året som åtgär
 
 Det här var ett verkligt hål, men ett annat än det jag trodde: av listans fyra varningar syntes tre redan, och den fjärde kunde knappt inträffa. **Det som faktiskt försvann tyst var det som stod under *Återstår* — och bara i PDF:en**, som saknar den rubriken helt. Se den kända luckan i `produktspec.md`.
 
-**Friskrivningen står på den här sidan.** En dämpad rad om att appen inte ger skatterådgivning och att Skatteverkets upplysningstjänst svarar på gränsfall. Exportvyn är den enda skärm där användaren tar med sig siffror ut ur appen, och därmed den enda där påståendet behöver stå. **Frågeträdet har den inte, struket 2026-11-22** – där står i stället en rad om att frågorna följer Skatteverkets regler, vilket är det hon undrar i det läget. Skälet står under *Projektfrågorna*.
+**Friskrivningen står på den här sidan.** En dämpad rad om att talen är ett underlag som hon själv kontrollerar och ansvarar för, att appen inte ger skatterådgivning och att Skatteverkets upplysningstjänst svarar på gränsfall. Lydelsen står under *Projektfrågorna*. Exportvyn är den enda skärm där användaren tar med sig siffror ut ur appen, och därmed den enda där påståendet behöver stå. **Frågeträdet har den inte, struket 2026-11-22** – där står i stället en rad om att frågorna följer Skatteverkets regler, vilket är det hon undrar i det läget. Skälet står under *Projektfrågorna*.
 
 ### Sidan finns inte, och när något gick fel
 
