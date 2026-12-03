@@ -373,7 +373,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Beslutat av Kristoffer 2026-12-03 14:05**, och ersätter beslutet samma dag om ett eget skick för den som köpt in sig. Varje projekt har **ett** svar på skicket före arbetet, som den som skapar projektet anger i fråga 6, och det gäller varje delägare som ägde bostaden när arbetet gjordes. Skicket vid försäljningen anges per projekt vid försäljningen och gäller alla som har en andel av projektet. **Ingen delägare har en egen skickfråga, och ingen egen skickfaktor.**
 
-**Den som köpt in sig får aldrig frågor om projekt från före sitt tillträde**, eftersom de räknas med 0 % för henne – regeln ovan om andelen per kvitto, som redan gällde.
+**Den som köpt in sig får aldrig frågor om projekt från före sitt tillträde**, eftersom de räknas med 0 % för henne – regeln ovan om andelen per kvitto. Det gäller också skickfrågan vid försäljningen: hennes svar skulle annars avgöra en annan delägares avdrag på ett arbete hon inte ägde något av. Skickflödet visar därför bara projekt med minst ett kvitto daterat när hon ägde en andel, och servern avvisar ett svar om något annat. Ett kvitto utan datum och ett projekt utan kvitton räknas som hennes, eftersom det inte går att visa att de är från före hennes tid. Tillagt 2026-12-03 efter Kristoffers exempel med Saras kök och det gemensamma badrummet.
 
 **Varför ett svar räcker:** skicket före arbetet är det appen redan använder som skick vid förvärvet för en ensam ägare, och för ett arbete som gjordes efter att någon köpt in sig är det också skicket den delen hade när hon ägde den. Att låta varje delägare svara på samma fråga om samma fasad skulle ge två tal för en sak.
 
