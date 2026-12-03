@@ -30,7 +30,7 @@ const h = await vi.hoisted(async () => {
   return {
     db: skapaFalskDatabas(),
     inloggad: null as { id: string; email: string } | null,
-    skapaProjekt: vi.fn(async (_f: unknown, _d: FormData): Promise<{ skapat?: string; fel?: string; falt?: string }> => ({})),
+    skapaProjekt: vi.fn(async (_f: unknown, _d: FormData): Promise<{ skapat?: string; nasta?: string; fel?: string; falt?: string }> => ({})),
     ersatt: vi.fn(),
   };
 });
@@ -354,6 +354,25 @@ describe("tillståndet mellan stegen", () => {
     expect(window.localStorage.getItem(utkastNyckel(X))).toBeNull();
     expect(h.ersatt).toHaveBeenCalledTimes(1);
     expect(h.ersatt).toHaveBeenCalledWith("/projekt");
+  });
+
+  // CLAUDE.md, Skickskalan (2026-12-03): ett byte med obesvarade
+  // bostadsfrågor leder till dem efter sparandet. Vart avgör servern; flödet
+  // går dit den säger.
+  it("leder servern till Frågor om bostaden går flödet dit, och utkastet är borta", async () => {
+    h.skapaProjekt.mockResolvedValue({
+      skapat: "c0000000-0000-4000-8000-0000000000d9",
+      nasta: "/bostaden/fragor?fran=projekt",
+    });
+    await rendera();
+    await skrivNamn("Ny altan");
+    await tryck("Nästa");
+    await tryck("Ja, det är helt nytt");
+    await tryck("Nästa");
+    await act(async () => knapp("Spara projektet").closest("form")!.requestSubmit(knapp("Spara projektet")));
+    expect(window.localStorage.getItem(utkastNyckel(X))).toBeNull();
+    expect(h.ersatt).toHaveBeenCalledTimes(1);
+    expect(h.ersatt).toHaveBeenCalledWith("/bostaden/fragor?fran=projekt");
   });
 });
 

@@ -8,6 +8,9 @@
 //   * från underlaget (fran=export): tillbaka dit
 //   * direkt efter ägarandelen (fran=andel): till översikten, dit
 //     andelsfrågan annars hade lett
+//   * efter ett projekt med ett byte (fran=projekt): dit sparandet annars
+//     hade lett – projektlistan, eller projektets sida när det ändrades
+//     (CLAUDE.md, Skickskalan, beslutat 2026-12-03)
 //   * i försäljningsflödet: nästa steg som gäller bostaden
 //     (src/doman/forsaljningsflode.ts)
 //   * annars, för en osåld bostad: underlaget, som är det enda som väntar
@@ -22,6 +25,7 @@ import { skrivBostadsfragor } from "@/lib/bostadsfragor-lagring";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { tolkaNastaEfterProjekt } from "@/lib/fragor-efter-projekt";
 
 export async function sparaFragorOmBostaden(
   _foreg: BostadsfragorResultat,
@@ -48,6 +52,22 @@ export async function sparaFragorOmBostaden(
   if (nasta === "oversikt") {
     revalidatePath("/");
     redirect("/");
+  }
+  const efterProjekt = tolkaNastaEfterProjekt(nasta);
+  if (efterProjekt) {
+    revalidatePath("/projekt");
+    const projekt =
+      efterProjekt.projektId === null
+        ? null
+        : await prisma.projekt.findFirst({
+            where: { id: efterProjekt.projektId, bostad_id: bostadId },
+            select: { id: true },
+          });
+    if (projekt) {
+      revalidatePath(`/projekt/${projekt.id}`);
+      redirect(`/projekt/${projekt.id}`);
+    }
+    redirect("/projekt");
   }
   const { forsaljningsdatum } = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },

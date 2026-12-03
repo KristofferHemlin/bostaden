@@ -240,8 +240,10 @@ export function NyttProjektFlode({
   useEffect(() => {
     if (!resultat.skapat) return;
     glomUtkast(nyckel);
-    router.replace("/projekt");
-  }, [resultat.skapat, nyckel, router]);
+    // Ett byte med obesvarade bostadsfragor leder till dem (CLAUDE.md,
+    // Skickskalan, beslutat 2026-12-03); annars listan.
+    router.replace(resultat.nasta ?? "/projekt");
+  }, [resultat.skapat, resultat.nasta, nyckel, router]);
 
   // Ett fel fran servern i ett tidigare steg visas dar fragan star.
   useEffect(() => {

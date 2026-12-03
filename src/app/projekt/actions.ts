@@ -31,6 +31,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { aretISverige } from "@/lib/datum";
+import { bostadsfragornaBesvarade, lasBostadsfragor } from "@/doman/bostadsfragor";
+import { fragorOmBostadenEfterProjekt } from "@/lib/fragor-efter-projekt";
 
 export interface ProjektResultat {
   fel?: string;
@@ -52,6 +54,31 @@ export interface SkapaProjektResultat extends ProjektResultat {
   /** Projektets id nar det sparats. Formularet tar da bort sitt utkast och
    *  gar till projektet – en redirect harifran hade inte latit det stada. */
   skapat?: string;
+  /** Vart formularet gar efter sparandet: Frågor om bostaden nar projektet
+   *  ar ett byte och bostadens fragor ar obesvarade (CLAUDE.md, Skickskalan,
+   *  beslutat 2026-12-03), annars projektlistan. */
+  nasta?: string;
+}
+
+/**
+ * Bostadens fragor stalls efter det forsta projektet med ett byte – forsta
+ * gangen svaret kan andra ett tal (CLAUDE.md, Skickskalan, 2026-12-03). Null
+ * nar de inte ska stallas: projektet ar inget byte, eller fragorna ar redan
+ * besvarade. Villkoret ar bostadsfragornaBesvarade, sa att ombildningen
+ * raknas med for en bostadsratt.
+ */
+async function fragorOmBostadenOmBytet(
+  bostadId: string,
+  atgardstyp: string | null,
+  projektId?: string,
+): Promise<string | null> {
+  if (atgardstyp !== "utbytt") return null;
+  const bostad = await prisma.bostad.findUniqueOrThrow({
+    where: { id: bostadId },
+    select: { upplatelseform: true, nybyggd_vid_forvarv: true, ombildning_fran_hyresratt: true },
+  });
+  if (bostadsfragornaBesvarade(lasBostadsfragor(bostad))) return null;
+  return fragorOmBostadenEfterProjekt(projektId);
 }
 
 /** Ett valt kvitto hann kopplas nagon annanstans medan fragorna besvarades. */
@@ -65,8 +92,9 @@ class KvittonaHannAndras extends Error {}
  * gang uppstod (genomgangens hog mellan fas 1 och fas 2) visades det fel pa
  * fyra stallen (CLAUDE.md, "Tillståndet mellan två steg").
  *
- * Bostadsfragorna krävs inte: de stalls vid forsaljningen (produktspec 4.1)
- * och ror inget av det som sparas har.
+ * Bostadsfragorna krävs inte och stalls aldrig i flodet. Men ar projektet ett
+ * byte och fragorna obesvarade leder sparandet till dem (CLAUDE.md,
+ * Skickskalan, beslutat 2026-12-03) – projektet ar sparat redan.
  *
  * Kvittovalet ar frivilligt. Merkostnaden provas mot det de valda kvittona
  * bidrar med (beloppOmKopplade). Ett projekt utan kvitton har beloppet 0, och
@@ -152,7 +180,8 @@ export async function skapaProjekt(
   }
 
   revalideraProjektvyer(projektId);
-  return { skapat: projektId };
+  const fragor = await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp);
+  return { skapat: projektId, nasta: fragor ?? "/projekt" };
 }
 
 // Omklassificering andrar atgardstyp/battre_kvalitet/merkostnad/skick_forvarv,
@@ -169,10 +198,10 @@ export async function redigeraProjekt(
   _foreg: ProjektResultat,
   formData: FormData,
 ): Promise<ProjektResultat> {
-  // Bostadsfragorna kravs inte: att ratta ett projekt under agandet har
-  // ingenting med bostadens egenskaper att gora, och fragorna stalls vid
-  // forsaljningen (produktspec 4.1). Till 2026-11-13 skickade en spärr har
-  // till /genomgang/fragor.
+  // Bostadsfragorna kravs inte. Men andras projektet till ett byte medan de
+  // ar obesvarade leder sparandet till dem efterat (CLAUDE.md, Skickskalan,
+  // beslutat 2026-12-03). Till 2026-11-13 skickade en spärr har till
+  // /genomgang/fragor – det har ar ingen sparr, sparandet ar redan gjort.
   const { bostadId, anvandareId } = await kravBostad();
   const id = String(formData.get("projekt_id") ?? "");
 
@@ -276,7 +305,7 @@ export async function redigeraProjekt(
   });
 
   revalideraProjektvyer(id);
-  redirect(`/projekt/${id}`);
+  redirect((await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp, id)) ?? `/projekt/${id}`);
 }
 
 /**

@@ -14,6 +14,8 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { TILL_OVERSIKTEN } from "../sida";
+import { nastaEfterProjekt } from "@/lib/fragor-efter-projekt";
+import { arGiltigtId } from "@/lib/giltigt-id";
 import { sparaFragorOmBostaden } from "./actions";
 
 export const metadata = { title: "Frågor om bostaden" };
@@ -23,28 +25,57 @@ export const dynamic = "force-dynamic";
 export default async function FragorOmBostadenSida({
   searchParams,
 }: {
-  searchParams: Promise<{ fran?: string }>;
+  searchParams: Promise<{ fran?: string; projekt?: string }>;
 }) {
   const { bostadId } = await kravBostad();
+  const sok = await searchParams;
   const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } });
   const { bostadsnamn } = bostadHeader(bostad);
-  const fran = (await searchParams)?.fran;
+  const fran = sok?.fran;
   const franExport = fran === "export";
   // Direkt efter agarandelen pa startsidan (docs/design.md, "Att de följer på
   // ägarandelen"): vagen tillbaka – och vidare efter svaret – ar oversikten,
   // dit andelsfragan annars hade lett. Andelen ar redan sparad, sa att ga
   // darifran ar att kliva ur kedjan, inte att tappa nagot.
   const franAndel = fran === "andel";
+  // Efter ett projekt med ett byte (CLAUDE.md, Skickskalan, 2026-12-03):
+  // tillbaka till projektlistan, och efter svaret dit sparandet annars hade
+  // lett – projektets sida nar det andrades. Ett id som inte ar ett av
+  // bostadens projekt ger listan.
+  const franProjekt = fran === "projekt";
+  const projektId =
+    franProjekt && sok?.projekt && arGiltigtId(sok.projekt)
+      ? ((
+          await prisma.projekt.findFirst({
+            where: { id: sok.projekt, bostad_id: bostadId },
+            select: { id: true },
+          })
+        )?.id ?? null)
+      : null;
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Frågor om bostaden"
-      bakLank={franAndel ? TILL_OVERSIKTEN : { href: "/export", text: "Deklarationsunderlag" }}
+      bakLank={
+        franAndel
+          ? TILL_OVERSIKTEN
+          : franProjekt
+            ? { href: "/projekt", text: "Projekt" }
+            : { href: "/export", text: "Deklarationsunderlag" }
+      }
     >
       <BostadsfragorFormular
         action={sparaFragorOmBostaden}
-        nasta={franExport ? "export" : franAndel ? "oversikt" : undefined}
+        nasta={
+          franExport
+            ? "export"
+            : franAndel
+              ? "oversikt"
+              : franProjekt
+                ? nastaEfterProjekt(projektId)
+                : undefined
+        }
         givna={lasBostadsfragor(bostad)}
       />
     </Skarm>

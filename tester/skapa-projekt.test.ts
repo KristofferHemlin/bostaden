@@ -15,7 +15,8 @@ import { REGELPARAMETRAR } from "./_hjalp";
 //   3. Merkostnaden prövas mot det de valda kvittona bidrar med, före ROT,
 //      och sparas med det beloppet som bas (CLAUDE.md, steg 2).
 //   4. Kvittovalet är frivilligt.
-//   5. Bostadsfrågorna krävs inte här – de ställs vid försäljningen.
+//   5. Bostadsfrågorna krävs inte här. Ett byte leder till dem efteråt när de
+//      är obesvarade (CLAUDE.md, Skickskalan, 2026-12-03).
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -154,7 +155,7 @@ describe("skapaProjekt sparar allt på en gång", () => {
     const svar = await skapaProjekt({}, formular(MALA, [bauhausId], ["YTSKIKT"]));
 
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
     expect(p).toMatchObject({
       bostad_id: BOSTAD,
       namn: "Måla sovrummet",
@@ -228,7 +229,7 @@ describe("kvittovalet är frivilligt", () => {
   it("ett projekt utan kvitton sparas, med året i dag som etikett", async () => {
     const svar = await skapaProjekt({}, formular({ namn: "Ny altan", byggde_nytt: "ja" }));
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
     expect(p).toMatchObject({ namn: "Ny altan", atgardstyp: "nybyggnad", ar: new Date().getUTCFullYear() });
     expect(fordelningarTill(p.id)).toEqual([]);
   });
@@ -286,7 +287,7 @@ describe("merkostnaden prövas mot de valda kvittonas belopp", () => {
   ])("utan kvitton skjuts merkostnaden upp, %s", async (_fall, merkostnad) => {
     const svar = await skapaProjekt({}, formular(battre(merkostnad)));
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
     expect(p).toMatchObject({
       atgardstyp: "utbytt",
       battre_kvalitet: true,
@@ -308,10 +309,13 @@ describe("merkostnaden prövas mot de valda kvittonas belopp", () => {
 });
 
 describe("bostadsfrågorna krävs inte när projektet skapas", () => {
-  it("obesvarad nybyggd_vid_forvarv stoppar inte sparandet", async () => {
+  // Sedan 2026-12-03 leder sparandet av ett byte till frågorna efteråt
+  // (CLAUDE.md, Skickskalan) – men projektet sparas först, och ingenting
+  // stoppas. Resten prövas i fragor-efter-bytet.test.ts.
+  it("obesvarad nybyggd_vid_forvarv stoppar inte sparandet – frågorna kommer efteråt", async () => {
     seeda(null);
     const svar = await skapaProjekt({}, formular(MALA, [bauhausId]));
-    expect(svar).toEqual({ skapat: nyaProjekt()[0].id });
+    expect(svar).toEqual({ skapat: nyaProjekt()[0].id, nasta: "/bostaden/fragor?fran=projekt" });
   });
 });
 
