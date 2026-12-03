@@ -53,7 +53,11 @@ function lydelsen(): string {
 describe("friskrivningen: en text, två återgivningar", () => {
   it("texten står bara i källan – ingen fil i src/ bär en avskrift", () => {
     expect(BAR_TEXTEN.test(FRISKRIVNINGEN), "förutsättningen: mönstret träffar lydelsen").toBe(true);
-    expect(filer((t) => BAR_TEXTEN.test(t))).toEqual([KALLAN]);
+    // Anvandarvillkoren hanvisar ocksa till upplysningstjansten, i punkt 3.
+    // Det ar en annan text med ett annat arende – avtalet, inte ett tal – och
+    // inte en avskrift (docs/design.md, "Användarvillkoren nämner också
+    // upplysningstjänsten").
+    expect(filer((t) => BAR_TEXTEN.test(t))).toEqual([KALLAN, "src/innehall/anvandarvillkor.md"].sort());
   });
 
   it("konstanten läses av komponenten och av PDF:en, och av inget annat", () => {

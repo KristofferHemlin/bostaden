@@ -32,6 +32,8 @@ Inga uppgifter hämtas om dig från andra källor. Tjänsten begär inte tillgå
 | Drift, felsökning och säkerhet | Berättigat intresse, art. 6.1 f |
 | Förbättra och utveckla tjänsten | Berättigat intresse, art. 6.1 f |
 
+Avtalet är användarvillkoren, som du godkänner när du skapar ett konto.
+
 Vårt berättigade intresse för de två sista består i att kunna driva en tjänst som fungerar och göra den bättre.
 
 Ingen behandling innebär automatiserat beslutsfattande som har rättsliga följder för dig. Avläsningen av kvittot föreslår värden som du själv granskar och kan ändra.
@@ -108,4 +110,4 @@ Skulle tjänsten överlåtas till ett bolag eller till någon annan kan uppgifte
 
 Policyn kan uppdateras. Har en ändring betydelse för dig meddelas du innan den börjar gälla.
 
-Senast uppdaterad: 20 november 2026
+Senast uppdaterad: 3 december 2026

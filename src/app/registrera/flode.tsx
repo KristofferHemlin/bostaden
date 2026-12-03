@@ -348,13 +348,18 @@ export function RegistreraFlode({
           </EpostLank>
         ) : null}
 
-        {/* Undertexten fran produktspec 14, "Integritetspolicyn" – under
-            knappen i steg 1. Ingen kryssruta: behandlingen bygger pa avtal,
-            inte samtycke. Lanken oppnas i en ny flik sa att det pabörjade
-            formularet inte forsvinner. */}
+        {/* Undertexten fran produktspec 14, "Användarvillkoren" – under
+            knappen i steg 1. Ingen kryssruta: villkoren godkanns genom att
+            kontot skapas, och integritetspolicyn lases men godkanns inte –
+            behandlingen bygger pa avtal, inte samtycke. Lankarna oppnas i en
+            ny flik sa att det paborjade formularet inte forsvinner. */}
         {steg === 1 ? (
           <p className="text-center font-granssnitt text-sm text-text-sekundar">
-            Läs hur vi hanterar dina uppgifter i{" "}
+            Genom att skapa ett konto godkänner du{" "}
+            <Link href="/villkor" target="_blank" className="underline">
+              användarvillkoren
+            </Link>{" "}
+            och bekräftar att du har läst{" "}
             <Link
               href="/integritetspolicy"
               target="_blank"

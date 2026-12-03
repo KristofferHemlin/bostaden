@@ -12,16 +12,18 @@
 //   /losenord/glomt  ett verktyg for den som redan har konto, inget att soka fram
 //   /losenord/nytt   nas bara via aterstallningsmejlets lank
 
-export const SOKBARA_SIDOR = ["/", "/registrera", "/login", "/integritetspolicy"] as const;
+export const SOKBARA_SIDOR = ["/", "/registrera", "/login", "/integritetspolicy", "/villkor"] as const;
 
 /**
  * Det robots.txt slapper fram utover de sokbara sidorna: sitemappen den sjalv
- * pekar ut, och det som kravs for att rendera de fyra sidorna. Google
+ * pekar ut, och det som kravs for att rendera de sokbara sidorna. Google
  * renderar en sida innan den bedoms, och CSS och JS bakom "Disallow: /" ger en
  * sida utan formgivning.
  *
- * Listan ar uppmatt, inte gissad: det som de fyra sidorna begar pa egen
- * domän, avlast i produktionen 2026-11-04. Allt utom /_next/static/ ar exakt
+ * Listan ar uppmatt, inte gissad: det som de dåvarande fyra sidorna begar pa egen
+ * domän, avlast i produktionen 2026-11-04. /villkor (2026-12-03) ritas av samma
+ * komponent som /integritetspolicy och bor begara samma resurser – last i
+ * koden, inte uppmatt; tester/publika-sidor.test.ts provar bilderna. Allt utom /_next/static/ ar exakt
  * forankrat med `$`. /_next/static/ ar ett prefix – filnamnen ar hashade och
  * byts vid varje driftsattning – men bara static/: sidorna begar inget under
  * /_next/image eller nagot annat i /_next/.
@@ -43,6 +45,6 @@ export const ROBOTS_RESURSER = [
   "/delningsbild.jpg$",
   // Landningssidans hjaltebild (src/app/landningssida.tsx, HJALTEBILD).
   "/hero-920x780.jpg$",
-  // Logotypen pa integritetspolicyn (src/lib/kontakt.ts, LOGOTYP_SOKVAG).
+  // Logotypen pa integritetspolicyn och villkoren (src/lib/kontakt.ts, LOGOTYP_SOKVAG).
   "/kvittobo-logo-toppraden.png$",
 ] as const;

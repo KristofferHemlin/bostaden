@@ -1312,6 +1312,7 @@ const UNDANTAG: Record<string, string> = {
   "sida /losenord/glomt": "publik – innan inloggning",
   "sida /losenord/nytt": "lösenordsåterställningen – rör inga bostadsrader",
   "sida /integritetspolicy": "publik text",
+  "sida /villkor": "publik text",
   "GET /auth/callback": "inloggningens återkomst från Supabase – rör inga bostadsrader",
 };
 

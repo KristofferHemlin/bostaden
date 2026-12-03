@@ -35,13 +35,12 @@ describe("integritetspolicyn", () => {
   });
 });
 
-describe("registreringens hanvisning", () => {
-  // Det finns inga villkor i appen, bara integritetspolicyn. En mening som
-  // hanvisar till ett dokument som inte finns far inte sta pa skarmen alla passerar.
-  it("hanvisar till integritetspolicyn och inte till villkor", async () => {
-    const flode = await readFile(path.join(__dirname, "../src/app/registrera/flode.tsx"), "utf8");
-    expect(flode).not.toMatch(/villkoren/);
-    expect(flode).toMatch(/href="\/integritetspolicy"/);
+describe("avtalet", () => {
+  // Avsnitt 3 har "Fullgorande av avtal" som rattslig grund, och sedan
+  // 2026-12-03 finns avtalet: anvandarvillkoren (produktspec 14).
+  it("säger att avtalet är användarvillkoren", async () => {
+    const text = await lasPolicy();
+    expect(text).toContain("Avtalet är användarvillkoren, som du godkänner när du skapar ett konto.");
   });
 });
 

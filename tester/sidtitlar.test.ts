@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { metadata as rotMetadata } from "@/app/layout";
 import SidanFinnsInte, { metadata as fyraNollFyra } from "@/app/not-found";
 import { metadata as policy } from "@/app/integritetspolicy/page";
+import { metadata as villkor } from "@/app/villkor/page";
 
 // En sida utan rubrik har ingen titel att meddela nar en skarmlasare byter
 // sida, och flikar med samma titel gar inte att skilja at. Varje sida har
@@ -18,6 +19,7 @@ describe("sidtitlar", () => {
 
   it("sidorna anger bara sitt namn – mallen lägger till resten", () => {
     expect(policy.title).toBe("Integritetspolicy");
+    expect(villkor.title).toBe("Användarvillkor");
     expect(fyraNollFyra.title).toBe("Sidan finns inte");
   });
 });

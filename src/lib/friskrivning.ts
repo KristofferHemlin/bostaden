@@ -4,4 +4,4 @@
 // atergivningar av en text, aldrig tva texter. Ingen annan fil far bara
 // texten – tester/friskrivningens-stallen.test.ts raknar upp stallena.
 export const FRISKRIVNINGEN =
-  "Appen ger ingen skatterådgivning. Vid gränsfall svarar Skatteverkets upplysningstjänst.";
+  "Talen bygger på dina uppgifter och är ett underlag, inte ett besked. Kontrollera dem innan du för in dem i deklarationen – det är du som ansvarar för den. Appen ger ingen skatterådgivning. Vid gränsfall svarar Skatteverkets upplysningstjänst.";

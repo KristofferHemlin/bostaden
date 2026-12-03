@@ -194,6 +194,7 @@ describe("vilka sidor som går att nå utan inloggning", () => {
       "/losenord/glomt",
       "/losenord/nytt",
       "/registrera",
+      "/villkor",
     ]);
   });
 
