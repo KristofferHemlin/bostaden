@@ -1087,6 +1087,118 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(h.db.tabell("skick_delforsaljning")).toHaveLength(1);
     });
 
+    // Medan bostadsfrågorna är obesvarade väntar underlaget (renderaVantande),
+    // och delförsäljningen ska ändå synas – den deklareras för sitt eget år,
+    // ofta långt innan frågorna ställs vid slutförsäljningen. Fasaden 2022 är
+    // en förbättrande reparation, och det är den som får underlaget att vänta.
+    describe("medan bostadsfrågorna väntar", () => {
+      const FASAD_V = "c0000000-0000-4000-8000-0000000000f3";
+      const KV = "d0000000-0000-4000-8000-0000000000f3";
+
+      beforeEach(async () => {
+        await h.db.klient.bostad.update({
+          where: { id: X },
+          data: { kopeskilling: BigInt(200_000_000), nybyggd_vid_forvarv: null },
+        });
+        h.db.lagg("projekt", {
+          id: FASAD_V, bostad_id: X, namn: "Fasadmålning", ar: 2022, atgardstyp: "utbytt",
+          battre_kvalitet: false, skick_forvarv: 0, klassificerad_av: ANNA,
+        });
+        h.db.lagg("kostnad", {
+          id: KV, bostad_id: X, leverantor: "Målarna AB", totalbelopp: 2_000_000,
+          dokumentdatum: datum("2022-06-02"), betaldatum: datum("2022-06-02"), skapad_av: ANNA,
+        });
+        const r = h.db.lagg("kostnadsrad", { kostnad_id: KV, artikel: "Målning", belopp: 2_000_000 });
+        h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD_V, andel: 1 });
+      });
+
+      const vyFor = async (vem: string) => {
+        loggaIn(vem);
+        return ExportSida();
+      };
+      const svaraNej = () =>
+        h.db.klient.bostad.update({ where: { id: X }, data: { nybyggd_vid_forvarv: false } });
+      const kortet = (vy: unknown) =>
+        propsFor(vy, "DelforsaljningKort")[0]?.delforsaljning as
+          | { grundforbattringar: number | null; reparationer: number | null; resultat: number | null; skickfragor: unknown[] }
+          | undefined;
+
+      it("förutsättningen: underlaget väntar, och svaret ändrar fasadens tal", async () => {
+        const vy = await vyFor(ANNA);
+        expect(elementFor(vy, "VantandeSidaBlock")).toHaveLength(2);
+        expect(elementFor(vy, "SidaBlock")).toHaveLength(0);
+      });
+
+      it("Anna ser delförsäljningen 2024 med samma tal som när svaret är nej", async () => {
+        const d = kortet(await vyFor(ANNA));
+        expect(d).toMatchObject({
+          ar: 2024,
+          forsaljningspris: 50_000_000,
+          inkopspris: 100_000_000,
+          // Altanen 2020: 10 000 × 50 %. Skicket när hon sålde är obesvarat,
+          // så fasaden räknas med 0 kr – med båda svaren.
+          grundforbattringar: 500_000,
+          reparationer: 0,
+          resultat: 50_000_000 - 100_000_000 - 500_000,
+          skickfragor: [{ projekt_id: FASAD_V, atgard: "Fasadmålning", skick: null }],
+        });
+        await svaraNej();
+        expect(kortet(await vyFor(ANNA))).toEqual(d);
+      });
+
+      it("en reparation som svaret avgör står som saknas, och resultatet med den", async () => {
+        loggaIn(ANNA);
+        expect(
+          await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_V, datum: "2024-01-01", skick: "5" })),
+        ).toEqual({});
+        const vy = await vyFor(ANNA);
+        expect(kortet(vy)).toMatchObject({ grundforbattringar: 500_000, reparationer: null, resultat: null });
+        const html = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0]));
+        expect(html).toContain("Delförsäljningen 2024");
+        expect(html).toContain("saknas");
+        // Svaret nej ger talet: 20 000 × 50 % × (5 − 0) / 5.
+        await svaraNej();
+        expect(kortet(await vyFor(ANNA))).toMatchObject({
+          reparationer: 1_000_000,
+          resultat: 50_000_000 - 100_000_000 - 500_000 - 1_000_000,
+        });
+      });
+
+      it("Anna ser vad som är kvar från tiden före, och raden säger vilken andel som räknas", async () => {
+        const kvarI = (vy: unknown) => {
+          const [k] = propsFor(vy, "KvarFranTidigareKort");
+          return {
+            rader: (k.kvar as { atgard: string; ar: number; kvar: number }[]).map((r) => [r.atgard, r.ar, r.kvar]),
+            summa: k.summa,
+          };
+        };
+        // Fasaden är en reparation: nybyggd-regeln nollar den, så den och
+        // summan beror av svaret. Altanen gör det inte.
+        const vy = await vyFor(ANNA);
+        expect(kvarI(vy)).toEqual({ rader: [["Altanen", 2020, 500_000]], summa: null });
+        const kortHtml = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "KvarFranTidigareKort")[0]));
+        expect(kortHtml).toContain("Kvar att dra av från tiden innan du sålde en andel");
+        const sida1 = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "VantandeSidaBlock")[0]));
+        expect(sida1).toContain("du ägde 100 %, äger 50 % nu → 50 %");
+        // Med svaret nej är båda med, och summan finns: 5 000 + 20 000 × 50 %.
+        await svaraNej();
+        expect(kvarI(await vyFor(ANNA))).toEqual({
+          rader: [["Altanen", 2020, 500_000], ["Fasadmålning", 2022, 1_000_000]],
+          summa: 1_500_000,
+        });
+      });
+
+      it("Doris: kvittona från före hennes tillträde står under Före din tid, inga kort", async () => {
+        const vy = await vyFor(DORIS);
+        const sida1 = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "VantandeSidaBlock")[0]));
+        expect(sida1).toContain("Före din tid");
+        expect(sida1).toContain("Altanen 2020");
+        expect(sida1).toContain("ingår i priset du betalade för din andel");
+        expect(propsFor(vy, "DelforsaljningKort")).toEqual([]);
+        expect(propsFor(vy, "KvarFranTidigareKort")).toEqual([]);
+      });
+    });
+
     describe("skicket före arbetet gäller både Anna och Doris", () => {
       // Fasadmålningen 2025, 20 000 kr, en förbättrande reparation, gjord när
       // Anna och Doris ägde hälften var. Ett svar på skicket före arbetet, 2,

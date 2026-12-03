@@ -10,7 +10,7 @@ import { Kort } from "@/components/skarm";
 import { tidslinje, type Agarperiod } from "@/doman/agarperioder";
 import type { KvarFranTidigare } from "@/doman/export-k6a";
 import { KVAR_RUBRIK, kvarRad } from "@/lib/agarperioder-text";
-import { formateraKronor } from "@/lib/format";
+import { formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 
 export function KvarFranTidigareKort({
@@ -20,8 +20,9 @@ export function KvarFranTidigareKort({
   forsaljningsdatum,
 }: {
   kvar: KvarFranTidigare[];
-  /** Oren */
-  summa: number;
+  /** Oren. Null medan summan beror av obesvarade bostadsfragor – da star
+   *  strecket, som for varje annan vantande summa (src/doman/vantande-underlag.ts). */
+  summa: number | null;
   perioder: Agarperiod[];
   forsaljningsdatum: string | null;
 }) {
@@ -31,7 +32,7 @@ export function KvarFranTidigareKort({
       <section className="bg-sand p-4" data-kvar-fran-tidigare="">
         <h2 className="font-rubrik text-lg text-text-primar">{KVAR_RUBRIK}</h2>
         <p className="mt-1 whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
-          {formateraKronor(summa)}
+          {formateraKronorEllerStreck(summa)}
         </p>
         <ul className="mt-2 space-y-1 font-granssnitt text-sm text-text-primar">
           {kvar.map((k, i) => (

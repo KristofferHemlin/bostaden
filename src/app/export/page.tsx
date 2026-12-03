@@ -592,6 +592,23 @@ export default async function ExportSida() {
       <>
         <UnderlagetsVarningar varningar={v.varningar} />
 
+        {/* Delforsaljningen och det som ar kvar visas ocksa medan
+            bostadsfragorna vantar, med de tal som ar lika for bada svaren
+            (src/doman/delforsaljning.ts, src/doman/vantande-underlag.ts).
+            Delforsaljningen deklareras for sitt eget ar, ofta lange innan
+            fragorna stalls vid slutforsaljningen. */}
+        {delforsaljningar(indata, bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)).map((d) => (
+          <DelforsaljningKort key={d.datum} delforsaljning={d} />
+        ))}
+        {v.kvar_fran_tidigare.length > 0 ? (
+          <KvarFranTidigareKort
+            kvar={v.kvar_fran_tidigare}
+            summa={v.kvar_fran_tidigare_summa}
+            perioder={agarperioder}
+            forsaljningsdatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}
+          />
+        ) : null}
+
         <Meddelanderuta>
           <p className="font-medium" data-bostadsfragor-band="">
             {BOSTADSFRAGOR_BESKED.rubrik}
@@ -763,7 +780,7 @@ function VantandeSidaBlock({
   return (
     <section>
       <Avdelningsrubrik className="px-4 pt-4">{etikett}</Avdelningsrubrik>
-      {rader.length === 0 ? (
+      {rader.every((r) => r.fore_din_tid) ? (
         <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">{tomtText}</p>
       ) : (
         <div className="overflow-x-auto">
@@ -780,7 +797,7 @@ function VantandeSidaBlock({
               </tr>
             </thead>
             <tbody className={TABELL.kropp}>
-              {rader.map((r, i) => (
+              {rader.filter((r) => !r.fore_din_tid).map((r, i) => (
                 <tr key={`${r.atgard}-${r.ar}-${i}`} className={TABELL.rad}>
                   <td className={TABELL.atgard}>
                     <span className="flex items-center gap-1.5 text-text-primar">{r.atgard}</span>
@@ -791,6 +808,13 @@ function VantandeSidaBlock({
                     ))}
                     {r.forklaring ? (
                       <span className="mt-0.5 block text-sm text-text-sekundar">{r.forklaring}</span>
+                    ) : null}
+                    {/* Samma rad om andelen som i det vanliga underlaget
+                        (SidaBlock): bara nar den skiljer sig fran andelen nu. */}
+                    {r.andel_pa_kvittot && r.andel_pa_kvittot.agd !== r.andel_pa_kvittot.nu ? (
+                      <span className="mt-0.5 block text-sm text-text-sekundar" data-andel-pa-kvittot="">
+                        {andelPaRaden(r.andel_pa_kvittot)}
+                      </span>
                     ) : null}
                   </td>
                   <td data-etikett="År" className={`${TABELL.varde} text-text-sekundar`}>{r.ar}</td>
@@ -816,6 +840,7 @@ function VantandeSidaBlock({
           </table>
         </div>
       )}
+      <ForeDinTid rader={rader.filter((r) => r.fore_din_tid)} />
     </section>
   );
 }
@@ -965,7 +990,7 @@ function SidaBlock({
  * priset hon betalade for sin andel. Dampade, under en egen rubrik, med 0 kr –
  * de star kvar sa att hela bostadens rader gar att kanna igen.
  */
-function ForeDinTid({ rader }: { rader: K6aExportrad[] }) {
+function ForeDinTid({ rader }: { rader: { atgard: string; ar: number }[] }) {
   if (rader.length === 0) return null;
   return (
     <div className="px-4 pb-3 pt-2" data-fore-din-tid="">

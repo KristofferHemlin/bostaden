@@ -24,11 +24,19 @@
 // vid slutforsaljningen ar ett annat tal och anvands aldrig har. Obesvarat
 // ger 0 kr for den reparationen, med fragan vid kortet, tills hon svarat.
 //
+// Medan bostadsfragorna ar obesvarade raknas delforsaljningen en gang per
+// mojligt svar, som resten av underlaget (src/doman/vantande-underlag.ts), och
+// visar de tal som blir lika i bada. Ett tal som skiljer sig star som saknat,
+// och resultatet med det. Svaret nollar bara reparationsdelar, sa
+// grundforbattringarna ar i regel kanda redan nu (CLAUDE.md, "Ett okänt svar
+// döljer bara det det ändrar").
+//
 // Ren: ingen databas.
 
 import { avrundaUppatTillKronor } from "./berakningar";
 import { andelPaDatum, type Agarperiod } from "./agarperioder";
-import { byggK6aExport, type K6aIndata } from "./export-k6a";
+import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "./export-k6a";
+import { medSvar } from "./vantande-underlag";
 
 export interface Delforsaljning {
   /** "YYYY-MM-DD" */
@@ -116,24 +124,48 @@ export function delforsaljningar(
           ? null
           : Math.round((kopeskilling * sald) / 100);
 
-    let grund: number | null = null;
-    let rep: number | null = null;
-    const skickfragor: Delforsaljning["skickfragor"] = [];
-    try {
-      const ex = byggK6aExport(indataForDelforsaljning(indata, { datum: p.fran, fore, efter: p.andel }));
-      grund = avrundaUppatTillKronor(ex.ruta4_individuellt);
-      rep = avrundaUppatTillKronor(ex.ruta5_individuellt);
-      // En fraga per atgard med ett underlag kvar efter tidsgranserna och
-      // troskeln – bara dar kan svaret andra ett tal.
-      const svar = indata.skick_vid_delforsaljning?.[p.fran] ?? {};
+    const del = indataForDelforsaljning(indata, { datum: p.fran, fore, efter: p.andel });
+    const svar = indata.skick_vid_delforsaljning?.[p.fran] ?? {};
+    // En fraga per atgard med ett underlag kvar efter tidsgranserna och
+    // troskeln – bara dar kan svaret andra ett tal.
+    const fragorUr = (ex: K6aExport): Delforsaljning["skickfragor"] => {
+      const ut: Delforsaljning["skickfragor"] = [];
       for (const r of ex.sida2.rader) {
         if (r.belopp_individuellt <= 0 || r.projekt_id === undefined) continue;
-        if (skickfragor.some((f) => f.projekt_id === r.projekt_id)) continue;
-        skickfragor.push({ projekt_id: r.projekt_id, atgard: r.atgard, skick: svar[r.projekt_id] ?? null });
+        if (ut.some((f) => f.projekt_id === r.projekt_id)) continue;
+        ut.push({ projekt_id: r.projekt_id, atgard: r.atgard, skick: svar[r.projekt_id] ?? null });
+      }
+      return ut;
+    };
+    const tal = (ex: K6aExport) => ({
+      grund: avrundaUppatTillKronor(ex.ruta4_individuellt),
+      rep: avrundaUppatTillKronor(ex.ruta5_individuellt),
+    });
+
+    let grund: number | null = null;
+    let rep: number | null = null;
+    let skickfragor: Delforsaljning["skickfragor"] = [];
+    try {
+      try {
+        const ex = byggK6aExport(del);
+        ({ grund, rep } = tal(ex));
+        skickfragor = fragorUr(ex);
+      } catch (fel) {
+        if (!(fel instanceof VantarPaBostadsfragor)) throw fel;
+        // Bostadsfragorna ar obesvarade: bada svaren, och det som ar lika.
+        const nej = medSvar(del, false);
+        const ja = medSvar(del, true);
+        const a = tal(nej);
+        const b = tal(ja);
+        grund = a.grund === b.grund ? a.grund : null;
+        rep = a.rep === b.rep ? a.rep : null;
+        // Fragan om skicket ar meningsfull om nagot av svaren ger en
+        // reparation – "inte nybyggd" ger alltid minst lika manga.
+        skickfragor = fragorUr(nej);
       }
     } catch {
-      // Underlaget vantar (bostadsfragorna) – talen visas inte, och resultatet
-      // med dem.
+      // Nagot annat hindrar berakningen (t.ex. en ogiltig andel) – talen
+      // visas inte, och resultatet med dem. Exportvyn visar sjalv felet.
     }
 
     const forsaljningspris = p.forsaljningspris ?? null;

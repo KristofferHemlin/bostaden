@@ -19,6 +19,7 @@ import {
   type K6aExport,
   type K6aExportrad,
   type K6aIndata,
+  type KvarFranTidigare,
   type OklassificeradHog,
 } from "./export-k6a";
 import type { Upplatelseform } from "./typer";
@@ -37,6 +38,13 @@ export interface VantandeRad {
   forklaring: string | null;
   /** Varningarna under raden som galler for bada svaren. */
   varningar: string[];
+  /** Agarperiodernas andel pa raden (src/doman/agarperioder.ts), nar den ar
+   *  densamma for bada svaren. Svaret andrar inte vem som agde vad, men den
+   *  tas med som alla andra tal: bara det som ar lika. */
+  andel_pa_kvittot: K6aExportrad["andel_pa_kvittot"];
+  /** Raden ar fran fore lasarens tilltrade. Beror bara av datumen, aldrig av
+   *  svaret – men en rad som inte gar att para raknas som hennes. */
+  fore_din_tid: boolean;
 }
 
 /** En summa som den visas: det lasaren ser (etikett, tal, avrundning) och
@@ -62,9 +70,19 @@ export interface VantandeUnderlag {
   aterstaende_kvitton: AterstaendeKvitto[];
   /** Varningar som galler oavsett svaret. */
   varningar: string[];
+  /** Det som ar kvar fran tiden fore en delforsaljning, de rader som ar lika
+   *  for bada svaren. */
+  kvar_fran_tidigare: KvarFranTidigare[];
+  /** Summan av det som ar kvar. Null nar den beror av svaret. */
+  kvar_fran_tidigare_summa: number | null;
 }
 
-function med(indata: K6aIndata, nybyggd: boolean): K6aExport {
+/**
+ * Berakningen med ett givet svar pa bostadsfragorna – den ena av de tva
+ * korningarna. Ocksa delforsaljningen (src/doman/delforsaljning.ts) raknar
+ * sa medan svaret saknas.
+ */
+export function medSvar(indata: K6aIndata, nybyggd: boolean): K6aExport {
   return byggK6aExport({
     ...indata,
     // Ombildningen ar inte heller besvarad; utan den ar nybyggd-regeln som
@@ -104,6 +122,8 @@ export function sammaRader(
       individuellt: s ? lika(individuellt(r), individuellt(s)) : null,
       forklaring: s ? lika(r.forklaring, s.forklaring) : null,
       varningar: s ? r.varningar.filter((v) => s.varningar.includes(v)) : [],
+      andel_pa_kvittot: s ? lika(r.andel_pa_kvittot, s.andel_pa_kvittot) : null,
+      fore_din_tid: s ? r.fore_din_tid && s.fore_din_tid : false,
     };
   });
 }
@@ -113,12 +133,13 @@ export function vantandeUnderlag(
   upplatelseform: Upplatelseform,
   andelarnaGarIhop: boolean,
 ): VantandeUnderlag {
-  const nej = med(indata, false);
-  const ja = med(indata, true);
+  const nej = medSvar(indata, false);
+  const ja = medSvar(indata, true);
   const rutorNej = rutorForLasaren(nej, upplatelseform, andelarnaGarIhop);
   const rutorJa = rutorForLasaren(ja, upplatelseform, andelarnaGarIhop);
   const hogar = new Set(ja.oklassificerade_hogar.map((h) => JSON.stringify(h)));
   const kvitton = new Set(ja.aterstaende_kvitton.map((k) => JSON.stringify(k)));
+  const kvar = new Set(ja.kvar_fran_tidigare.map((k) => JSON.stringify(k)));
   return {
     sald: nej.sald,
     gemensam: nej.delagarvariant === "gemensam_med_andel",
@@ -138,5 +159,7 @@ export function vantandeUnderlag(
     oklassificerade_hogar: nej.oklassificerade_hogar.filter((h) => hogar.has(JSON.stringify(h))),
     aterstaende_kvitton: nej.aterstaende_kvitton.filter((k) => kvitton.has(JSON.stringify(k))),
     varningar: nej.varningar.filter((v) => ja.varningar.includes(v)),
+    kvar_fran_tidigare: nej.kvar_fran_tidigare.filter((k) => kvar.has(JSON.stringify(k))),
+    kvar_fran_tidigare_summa: lika(nej.kvar_fran_tidigare_summa, ja.kvar_fran_tidigare_summa),
   };
 }
