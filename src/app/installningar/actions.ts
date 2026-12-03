@@ -129,7 +129,7 @@ export async function sparaBostaden(
   _foreg: InstallningarResultat,
   formData: FormData,
 ): Promise<InstallningarResultat> {
-  const { bostadId, agarandel: egenAndel } = await kravBostad();
+  const { anvandareId, bostadId, agarandel: egenAndel } = await kravBostad();
 
   const upplatelseform = las(formData, "upplatelseform");
   if (upplatelseform !== "bostadsratt" && upplatelseform !== "fastighet") {
@@ -203,6 +203,7 @@ export async function sparaBostaden(
     const nyForm = upplatelseform as "bostadsratt" | "fastighet";
     const besked = await underlagsbeskedVidAndring(
       bostadId,
+      anvandareId,
       egenAndel,
       { upplatelseform: nyForm, ...nollstallning },
       { forTalen: { upplatelseform: nyForm }, bostadsfragorNollstalls: Object.keys(nollstallning).length > 0 },
@@ -330,7 +331,7 @@ export async function sparaForvarvet(
   // räknas"). Ett oforandrat varde ger samma tal och inget besked – kortet
   // skickar alltid med datumet. Andelen ar inte med: den andrar hur, inte
   // vilka, och raknas med den sparade andelen pa bada sidor.
-  const besked = await underlagsbeskedVidAndring(bostadId, egenAndel, {
+  const besked = await underlagsbeskedVidAndring(bostadId, anvandareId, egenAndel, {
     ...(tilltradetTomt ? {} : { tilltradesdatum: new Date(`${tilltradesdatum}T00:00:00.000Z`) }),
     ...lagringAvBostadsfragor(bostadsfragor.svar),
   });

@@ -40,14 +40,23 @@ function bekraftelseFor(andring: Bostadsandring): string {
  * raknades talen med de nollstallda svaren skulle beskedet visa vantelagets
  * streck i stallet for vad sjalva bytet kostar. Bytets pris raknas darfor med
  * svaren kvar, och nollstallningen sags for sig.
+ *
+ * `anvandareId` ger lasarens agarperioder, sa att talen i beskedet ar de tal
+ * underlaget visar henne – raknade med andelen pa varje kvittos datum
+ * (CLAUDE.md, "Delägare som fick sina andelar vid olika tillfällen").
  */
 export async function underlagsbeskedVidAndring(
   bostadId: string,
+  anvandareId: string,
   egenAndel: number | null,
   andring: Bostadsandring,
   { forTalen = andring, bostadsfragorNollstalls = false }: { forTalen?: Bostadsandring; bostadsfragorNollstalls?: boolean } = {},
 ): Promise<Underlagsbesked | null> {
-  const { bostad, kostnadRader, indata, andelarnaGarIhop } = await hamtaUnderlagetsIndata(bostadId, egenAndel);
+  const { bostad, kostnadRader, indata, andelarnaGarIhop } = await hamtaUnderlagetsIndata(
+    bostadId,
+    egenAndel,
+    anvandareId,
+  );
   // Utan ett enda kvitto visar underlaget inga tal (exportvyns tomma lage).
   const jamforelse =
     kostnadRader.length === 0

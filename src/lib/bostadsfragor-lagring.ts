@@ -42,7 +42,11 @@ export async function skrivBostadsfragor(
   if ("fel" in tolkat) return { fel: tolkat.fel };
   if (!bostadsfragornaBesvarade(tolkat.svar)) return { fel: FEL_FORSTA_AGARE };
 
-  const besked = await underlagsbeskedVidAndring(bostadId, sammanhang.egenAndel, lagringAvBostadsfragor(tolkat.svar));
+  const besked = await underlagsbeskedVidAndring(
+    bostadId,
+    sammanhang.anvandareId,
+    sammanhang.egenAndel,
+    lagringAvBostadsfragor(tolkat.svar));
   if (besked && !arBekraftat(formData, besked)) return { underlag: besked };
 
   try {

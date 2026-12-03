@@ -21,6 +21,10 @@ vi.mock("@/lib/prisma", () => ({
     kostnad: { findMany: h.kostnadFindMany },
     regelparameter: { findMany: h.regelparameterFindMany },
     bilaga: { findMany: async () => [] },
+    // Paketet hamtar sin indata som exportvyn (src/lib/underlagets-indata.ts):
+    // andelarna och, med en lasare, hennes agarperioder.
+    medlemskap: { findMany: async () => [] },
+    inbjudan: { findMany: async () => [] },
   },
 }));
 

@@ -14,26 +14,15 @@
 
 import "server-only";
 import { byggBilageforteckning, type BilagepaketKostnad } from "@/doman/bilagepaket";
-import {
-  byggK6aExport,
-  type K6aExport,
-  type K6aIndata,
-  VantarPaBostadsfragor,
-} from "@/doman/export-k6a";
+import { byggK6aExport, type K6aExport, VantarPaBostadsfragor } from "@/doman/export-k6a";
 import { bostadHeader } from "@/lib/bostad-header";
-import {
-  hamtaUtkastSomInteArTomma,
-  tillDomanBostad,
-  tillDomanKostnad,
-  tillDomanProjekt,
-  tillDomanRegelparameter,
-} from "@/lib/doman-fran-db";
 import { idagISverige } from "@/lib/datum";
 import { sparadDag } from "@/lib/format";
 import { bilagelager } from "@/lib/lagring/klient";
 import { aterstarRader, kvittonamn, type Aterstarrad } from "@/lib/aterstar";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { prisma } from "@/lib/prisma";
+import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
 import { radnyckel } from "./radnyckel";
 import { bilagepaketFilnamn, bilagepaketSidhuvud } from "./text";
 
@@ -98,37 +87,25 @@ export type BilagepaketResultat =
 export async function hamtaBilagepaketdata(
   bostadId: string,
   agarandel: number,
+  anvandareId?: string,
 ): Promise<BilagepaketResultat> {
-  const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } });
+  // Samma indata som exportvyn och beskedet fore ett sparande
+  // (src/lib/underlagets-indata.ts), med lasarens agarperioder – annars
+  // raknade paketet varje kvitto med dagens andel medan underlaget raknar
+  // med andelen pa kvittots datum (CLAUDE.md, "Delägare som fick sina
+  // andelar vid olika tillfällen").
+  const {
+    bostad,
+    projektRader,
+    kostnadRader,
+    indata,
+  } = await hamtaUnderlagetsIndata(bostadId, agarandel, anvandareId);
 
   // Sidan/knappen ar redan otillganglig fore forsaljning (docs/design.md,
   // Exportvyn) – detta ar bara ett andra skydd mot en direkt begaran.
   if (!bostad.forsaljningsdatum) {
     return { ok: false, fel: "Bostaden är inte markerad som såld." };
   }
-
-  const [projektRader, kostnadRader, regelparameterRader, utkastSomInteArTomma] = await Promise.all([
-    prisma.projekt.findMany({
-      where: { bostad_id: bostadId },
-      orderBy: [{ ar: "desc" }, { skapad_at: "asc" }],
-    }),
-    prisma.kostnad.findMany({
-      where: { bostad_id: bostadId },
-      include: { rader: { include: { fordelningar: true } } },
-      orderBy: { skapad_at: "asc" },
-    }),
-    prisma.regelparameter.findMany(),
-    hamtaUtkastSomInteArTomma(bostadId),
-  ]);
-
-  const indata: K6aIndata = {
-    bostad: tillDomanBostad(bostad),
-    medlemskap: { agarandel },
-    projekt: projektRader.map(tillDomanProjekt),
-    kostnader: kostnadRader.map(tillDomanKostnad),
-    utkast_som_inte_ar_tomma: utkastSomInteArTomma,
-    regelparametrar: regelparameterRader.map(tillDomanRegelparameter),
-  };
 
   let ex: K6aExport;
   try {

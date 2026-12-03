@@ -85,6 +85,8 @@ import { summeraAndelar } from "@/lib/samagande";
 import { AVRUNDAT_TILL_HELA_KRONOR } from "@/doman/blankett";
 import { kravBostad } from "@/lib/session";
 import { delagarlydelse } from "./_delagarlydelser";
+import { underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
+import { hamtaBilagepaketdata } from "@/lib/bilagepaket/hamta";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001"; // ager bostaden X
 const DORIS = "a0000000-0000-4000-8000-000000000002"; // inbjuden, har ingen bostad
@@ -981,6 +983,37 @@ describe("en delägare som köpte sin andel senare", () => {
       const [ruta4] = propsFor(vy, "RutaCallout");
       // 10 000 × min(100, 50) % + 12 490 × 50 %.
       expect((ruta4.ruta as { belopp: number }).belopp).toBe(500_000 + 624_500);
+    });
+
+    // Beskedet före ett sparande och bilagepaketet räknar på samma indata som
+    // exportvyn (src/lib/underlagets-indata.ts). Doris är fallet som skiljer:
+    // utan perioder hade hon fått hälften också av kvittot från 2020,
+    // 1 124 500 kr i stället för 624 500.
+    const exportvynsTal = async (vem: string) => {
+      loggaIn(vem);
+      const [ruta4] = propsFor(await ExportSida(), "RutaCallout");
+      return (ruta4.ruta as { belopp: number }).belopp;
+    };
+
+    it.each([
+      ["Doris", DORIS, 624_500],
+      ["Anna", ANNA, 1_124_500],
+    ])("%s: beskedet före ett sparande utgår från talet underlaget visar", async (_namn, vem, tal) => {
+      expect(await exportvynsTal(vem)).toBe(tal);
+      // Ett tillträde efter altanen tar båda kvittona ur underlaget.
+      const besked = await underlagsbeskedVidAndring(X, vem, 50, { tilltradesdatum: datum("2025-06-01") });
+      expect(besked?.summor).toEqual([{ sida: 1, fore: tal, efter: 0 }]);
+    });
+
+    it.each([
+      ["Doris", DORIS, 624_500],
+      ["Anna", ANNA, 1_124_500],
+    ])("%s: bilagepaketet ger samma tal som underlaget", async (_namn, vem, tal) => {
+      await h.db.klient.bostad.update({ where: { id: X }, data: { forsaljningsdatum: datum("2026-01-01") } });
+      expect(await exportvynsTal(vem)).toBe(tal);
+      const paket = await hamtaBilagepaketdata(X, 50, vem);
+      if (!paket.ok) throw new Error(`bilagepaketet byggdes inte: ${paket.fel}`);
+      expect(paket.data.ex.ruta4_individuellt).toBe(tal);
     });
   });
 });

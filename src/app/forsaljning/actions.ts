@@ -77,7 +77,7 @@ export async function markeraSald(
   // sags innan det sparas. Den forsta registreringen ar forsaljningen sjalv –
   // dar ar det underlaget hon ska se, inte ett besked om det.
   if (bostad.forsaljningsdatum !== null) {
-    const besked = await underlagsbeskedVidAndring(bostadId, egenAndel, {
+    const besked = await underlagsbeskedVidAndring(bostadId, anvandareId, egenAndel, {
       forsaljningsdatum: new Date(`${forsaljningsdatum}T00:00:00.000Z`),
     });
     if (besked && !arBekraftat(formData, besked)) return { underlag: besked };

@@ -62,7 +62,7 @@ export async function skapaBilagepaket(
       }),
     ]);
 
-    return await hamtaBilagepaketdata(bostadId, agarandel);
+    return await hamtaBilagepaketdata(bostadId, agarandel, anvandareId);
   } catch (fel) {
     return {
       ok: false,
