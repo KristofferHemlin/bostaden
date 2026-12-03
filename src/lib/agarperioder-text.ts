@@ -63,24 +63,17 @@ export function delforsaljningIngress(salt: number, ar: number): string {
   return `Du sålde ${andelIOrd(salt)} av bostaden ${ar}. Den försäljningen har egna belopp, räknade på kvittona från före den.`;
 }
 
-export function delforsaljningDeklareras(ar: number): string {
-  return `Deklareras för inkomståret ${ar}, i deklarationen ${ar + 1}. Har du redan deklarerat den behöver du inte göra något.`;
-}
-
 export const DELFORS_FORSALJNINGSPRIS = "Försäljningspris";
 export const DELFORS_INKOPSPRIS = "Inköpspris";
 export const DELFORS_GRUND = "Grundförbättringar";
 export const DELFORS_REP = "Förbättrande reparationer";
 export const DELFORS_VINST = "Vinst";
 export const DELFORS_FORLUST = "Förlust";
-export const DELFORS_FORE_UTGIFTER = "Resultatet är före försäljningsutgifter, till exempel mäklararvode.";
+export const DELFORS_UTGIFTER = "Försäljningsutgifter";
 export const DELFORS_SKICK_FRAGA = "Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?";
 
 export function delforsSkickHjalp(ar: number): string {
   return `Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen ${ar}.`;
 }
 
-export function delforsSkickSaknas(atgard: string): string {
-  return `${atgard} räknas med 0 kr tills du svarat på skicket när du sålde andelen.`;
-}
 export const DELFORS_SAKNAS = "saknas";

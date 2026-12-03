@@ -41,6 +41,6 @@ export async function sparaSkickVidDelforsaljning(
       fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaSkickVidDelforsaljning", anvandareId }),
     };
   }
-  revalidatePath("/export");
+  revalidatePath("/export", "layout");
   return {};
 }

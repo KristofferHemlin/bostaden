@@ -47,7 +47,15 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 const { renderToStaticMarkup } = await import("react-dom/server");
-const { default: ExportSida } = await import("@/app/export/page");
+const { default: KvittoSida } = await import("@/app/export/forsaljning/kvitton/page");
+const { gorDeklarationenKlar } = await import("./_klar-deklaration");
+
+/** Kvittona bakom en klar deklaration: sidan visas bara då (CLAUDE.md,
+ *  "Deklarationerna"). */
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
 
 const ROT = process.cwd();
 const ANNA = "a0000000-0000-4000-8000-0000000000e5";

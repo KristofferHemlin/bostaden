@@ -1,0 +1,138 @@
+// Lydelserna i deklarationsresan (docs/design.md, "Deklarationsresan"). En
+// kalla i koden; provet tester/deklarationer-lydelser.test.ts haller dem lika
+// med designfilen.
+
+import type { Blankettnamn } from "@/doman/blankett";
+import type { Agarsatt, Deklaration, Fragegrupp, Fragenyckel } from "@/doman/deklarationer";
+import { formateraKronor } from "@/lib/format";
+import { formateraAndel } from "@/lib/samagande";
+
+export const DEKLARATION_RUBRIK = "Deklaration";
+export const LAGE_KLAR = "Klar";
+export const LAGE_REDAN_DEKLARERAD = "Redan deklarerad";
+export const KOPAREN_UTAN_EPOST = "delägaren";
+
+export function slutforsaljningRubrik(ar: number): string {
+  return `Försäljningen ${ar}`;
+}
+
+export function delforsaljningensRubrik(ar: number): string {
+  return `Delförsäljningen ${ar}`;
+}
+
+export function deklarationensRubrik(d: Pick<Deklaration, "slag" | "ar">): string {
+  return d.slag === "slut" ? slutforsaljningRubrik(d.ar) : delforsaljningensRubrik(d.ar);
+}
+
+export function fragorKvar(kvar: number): string {
+  return kvar === 1 ? "1 fråga kvar" : `${kvar} frågor kvar`;
+}
+
+export function lageText(d: Pick<Deklaration, "lage" | "kvar">): string {
+  if (d.lage === "redan_deklarerad") return LAGE_REDAN_DEKLARERAD;
+  return d.lage === "klar" ? LAGE_KLAR : fragorKvar(d.kvar);
+}
+
+export function slutforsaljningUndertext(p: {
+  satt: Agarsatt;
+  andel: number | null;
+  blankett: Blankettnamn;
+  ar: number;
+}): string {
+  const deklareras = `deklareras våren ${p.ar + 1}`;
+  if (p.satt === "ensam" || p.andel === null) return `Hela bostaden · ${p.blankett} · ${deklareras}`;
+  const satt = p.satt === "samma_dag" ? "gemensamma eller egna belopp" : "egna belopp";
+  return `Din andel ${formateraAndel(p.andel)} · ${p.blankett} · ${satt} · ${deklareras}`;
+}
+
+export function delforsaljningUndertext(p: {
+  sald_andel: number;
+  kopare: string | null;
+  pris: number | null;
+  blankett: Blankettnamn;
+  ar: number;
+  redan: boolean;
+}): string {
+  const vad = `${formateraAndel(p.sald_andel)} till ${p.kopare ?? KOPAREN_UTAN_EPOST}${
+    p.pris === null ? "" : ` för ${formateraKronor(p.pris)}`
+  }`;
+  return p.redan
+    ? `${vad} · deklarerad våren ${p.ar + 1}`
+    : `${vad} · ${p.blankett} · deklareras våren ${p.ar + 1}`;
+}
+
+export const RUTA_ENSAM_UTAN_FORSALJNING =
+  "Äger du bostaden utan att ha sålt finns ingen deklaration här. Då visas det du samlat och vad som behövs när det blir dags.";
+export const RUTA_SAMMA_DAG =
+  "Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda.";
+
+export function rutaSaljaren(delAr: number, kopare: string | null): string {
+  // En e-postadress skrivs som den ar, ocksa forst i en mening.
+  const vem = kopare ?? "Delägaren";
+  return `Du har två deklarationer för bostaden: andelen du sålde ${delAr} och andelen ni säljer nu. ${vem} har bara den senare.`;
+}
+
+export const SAMLAT_RUBRIK = "Det du har samlat";
+export const SAMLAT_BETALT = "Betalt";
+export const SAMLAT_UTAN_BETALDATUM = "Utan betaldatum";
+export const SAMLAT_VID_FORSALJNINGEN =
+  "När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram.";
+
+export function samlatAntal(projekt: number, kvitton: number): string {
+  return `${projekt} projekt · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
+}
+
+export function checklistansRaknare(kvar: number, totalt: number): string {
+  return `${kvar} av ${totalt} kvar`;
+}
+
+export function checklistansIngress(blankett: Blankettnamn): string {
+  return `Svara på frågorna, så räknar appen fram det du ska föra in på ${blankett}.`;
+}
+
+export function gruppRubrik(grupp: Fragegrupp, slag: Deklaration["slag"]): string {
+  if (grupp === "bostaden") return "Bostaden";
+  if (grupp === "forsaljningen") return "Försäljningen";
+  return slag === "slut" ? "Skicket idag" : "Skicket när du sålde andelen";
+}
+
+export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolean): string {
+  switch (nyckel) {
+    case "tilltrade":
+      return "Tillträde och köpeskilling";
+    case "forsta_agaren":
+      return "Var du första ägaren?";
+    case "andelar":
+      return delad ? "Ägarandelar och när ni fick dem" : "Din ägarandel";
+    case "datum_pris":
+      return "Datum och försäljningspris";
+    case "utgifter":
+      return "Mäklararvode och andra försäljningsutgifter";
+    case "samma_del":
+      return "Har du gjort om samma del av bostaden mer än en gång?";
+    case "redan_deklarerad":
+      return "Har du redan deklarerat den försäljningen?";
+  }
+}
+
+export const UTGIFTER_FALT = "Belopp i kronor";
+export const UTGIFTER_HJALP = "Till exempel mäklararvode och styling. Hade du inga, skriv 0.";
+export const UTGIFTER_SAKNAS = "Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0.";
+
+export function kvittoraden(antal: number): string {
+  return `Kvitton och projekt (${antal} st)`;
+}
+
+export const SVARA = "Svara";
+export const ANDRA = "Ändra";
+export const BELOPPEN_VISAS_NAR = "Beloppen visas när allt är besvarat";
+export const MARKET_KLAR = "Klar";
+export const RAD_FORSALJNINGSPRIS = "Försäljningspris";
+export const RAD_FORSALJNINGSUTGIFTER = "Försäljningsutgifter";
+export const RAD_INKOPSPRIS = "Inköpspris";
+export const VISA_KVITTONA = "Visa kvittona bakom beloppen";
+export const ANDRA_SVAREN = "Ändra svaren";
+
+export function deklarerasNar(ar: number): string {
+  return `Deklareras våren ${ar + 1}, för inkomståret ${ar}.`;
+}

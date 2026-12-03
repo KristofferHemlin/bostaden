@@ -8,6 +8,11 @@
 //
 // Bara visning: talen kommer fardiga ur src/doman/blankett.ts. Valet sparas
 // inte – kortet oppnas med gemensamma belopp varje gang.
+//
+// I en klar deklaration (docs/design.md, "Deklarationsresan") star kortet
+// overst for alla, med forsaljningspris, forsaljningsutgifter och inkopspris
+// fore rutorna. De foljer vaxeln. Utan andel att vaxla med – en ensam agare –
+// finns ingen vaxel och ett tal per rad.
 
 import { useState } from "react";
 import { Kort, Meddelanderuta } from "@/components/skarm";
@@ -16,6 +21,13 @@ import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 import { olikaTillfallenText } from "@/lib/agarperioder-text";
+import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
+
+/** Ett tal pa bada satten, i oren. Null nar det saknas. */
+export interface TvaTal {
+  gemensamt: number | null;
+  minAndel: number | null;
+}
 
 type Satt = "gemensamt" | "minAndel";
 
@@ -46,10 +58,12 @@ export function Redovisningssatt({
   ruta5,
   preliminart,
   olikaTillfallen,
+  forsaljning,
 }: {
   blankett: Blankettnamn;
-  /** Andelen i procent, mer an 0 och under 100. */
-  andel: number;
+  /** Andelen i procent, mer an 0 och under 100. Null: ingen vaxel – ett tal
+   *  per rad, for den som ager hela bostaden. */
+  andel: number | null;
   /** Null nar summan beror av ett svar som fattas: strecket, aldrig en gissning. */
   ruta4: RutaPaTvaSatt | null;
   /** Som ruta4. Utelamnad fore forsaljningen – sida 2 har da ingen summa. */
@@ -60,9 +74,19 @@ export function Redovisningssatt({
    *  (src/doman/agarperioder.ts): da finns bara ett satt – egna belopp – och
    *  vaxeln doljs. `inkopspris` i oren, null nar det inte gar att veta. */
   olikaTillfallen?: { inkopspris: number | null };
+  /** Forsaljningens tre tal, i en klar deklaration. */
+  forsaljning?: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal };
 }) {
   const [valt, setSatt] = useState<Satt>("gemensamt");
-  const satt: Satt = olikaTillfallen ? "minAndel" : valt;
+  const utanVaxel = olikaTillfallen !== undefined || andel === null;
+  const satt: Satt = utanVaxel ? "minAndel" : valt;
+  const forsaljningsrader = forsaljning
+    ? [
+        { namn: RAD_FORSALJNINGSPRIS, tal: forsaljning.pris },
+        { namn: RAD_FORSALJNINGSUTGIFTER, tal: forsaljning.utgifter },
+        { namn: RAD_INKOPSPRIS, tal: forsaljning.inkopspris },
+      ]
+    : [];
   const rutor = [
     { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
     ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
@@ -71,7 +95,7 @@ export function Redovisningssatt({
     <Kort>
       <section data-redovisningssatt={satt} className="p-4">
         <h2 className="font-rubrik text-lg text-text-primar">Det här förs till {blankett}</h2>
-        {olikaTillfallen ? null : (
+        {utanVaxel ? null : (
           <>
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
           Välj samma sätt som du väljer i deklarationen.
@@ -95,6 +119,14 @@ export function Redovisningssatt({
         )}
 
         <div className="mt-3 divide-y divide-linje">
+          {forsaljningsrader.map(({ namn, tal }) => (
+            <div key={namn} className={RAD} data-forsaljningsrad="">
+              <span className="font-granssnitt text-sm text-text-sekundar">{namn}</span>
+              <span className="whitespace-nowrap font-rubrik text-lg tabular-nums text-text-primar">
+                {formateraKronorEllerStreck(tal[satt])}
+              </span>
+            </div>
+          ))}
           {rutor.map(({ nummer, namn, ruta }) => (
             <div key={nummer} className={RAD}>
               {/* Rutans nummer bryts aldrig fran ordet (docs/design.md,
@@ -122,7 +154,7 @@ export function Redovisningssatt({
               </span>
             </div>
           ))}
-          {satt === "gemensamt" ? (
+          {satt === "gemensamt" && andel !== null ? (
             <div className={RAD}>
               <span className="font-granssnitt text-sm text-text-sekundar">Din andel att fylla i</span>
               <span className="whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
@@ -136,11 +168,13 @@ export function Redovisningssatt({
         ) : null}
         {/* Egen luft ovanfor, sa att den inte hanger pa meningen om
             avrundningen: utan den lag tipset tatt mot sista raden. */}
-        <div className="mt-3">
-          <Meddelanderuta>
-            {olikaTillfallen ? olikaTillfallenText(olikaTillfallen.inkopspris) : TIPS[satt]}
-          </Meddelanderuta>
-        </div>
+        {olikaTillfallen || andel !== null ? (
+          <div className="mt-3">
+            <Meddelanderuta>
+              {olikaTillfallen ? olikaTillfallenText(olikaTillfallen.inkopspris) : TIPS[satt]}
+            </Meddelanderuta>
+          </div>
+        ) : null}
       </section>
     </Kort>
   );

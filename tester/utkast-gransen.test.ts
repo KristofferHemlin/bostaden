@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Ett kvittoutkast minns det hon skrev (docs/design.md), och gransen till ett
 // sparat kvitto flyttar inte av det. totalbelopp IS NULL ar definitionen av
@@ -61,10 +62,18 @@ vi.mock("@/lib/lagring/klient", () => ({
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sparaUtkastfalten } from "@/app/kostnad/nytt/actions";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import { arUtkast, arssummaForBostad, troskelUppnadd } from "@/doman/berakningar";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-000000000091";
 const X = "b0000000-0000-4000-8000-000000000091";

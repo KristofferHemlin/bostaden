@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { forsTillSomText } from "./_fors-till";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 // Bekraftelsen av agarandelen vid forsaljningen (docs/design.md, "Att bjuda in
@@ -43,6 +44,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   },
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
+  usePathname: () => "/export",
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
@@ -65,7 +68,9 @@ import AndelSida from "@/app/forsaljning/andel/page";
 import { bekraftaAndel } from "@/app/forsaljning/andel/actions";
 import { markeraSald } from "@/app/forsaljning/actions";
 import { sparaForvarvet } from "@/app/installningar/actions";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import DeklarationSida from "@/app/export/page";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
 const DORIS = "a0000000-0000-4000-8000-000000000002";
@@ -301,43 +306,68 @@ describe("fragan stalls med det som star lagrat", () => {
   });
 });
 
-describe("underlaget sager om andelen inte ar bekraftad, men visar sig anda", () => {
-  it("den som inte bekraftat ser sin andel, att den inte ar bekraftad, och vagen dit", async () => {
+// Sedan 2026-12-03 ar bekraftelsen en fraga i slutforsaljningens checklista
+// (CLAUDE.md, "Deklarationerna"): den som inte bekraftat far fragan, inte ett
+// underlag med raden "Inte bekräftad". Bara hennes egen bekraftelse kravs –
+// en annan delagare som inte svarat stoppar henne inte.
+
+/** Checklistans rad om andelarna, som den renderas pa slutforsaljningens sida. */
+async function andelsraden(): Promise<string> {
+  const html = renderToStaticMarkup(
+    (await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) })) as ReactElement,
+  );
+  const rad = html.match(/<li[^>]*data-fraga="andelar"[^>]*>[\s\S]*?<\/li>/)?.[0];
+  if (!rad) throw new Error("checklistan saknar raden om andelarna");
+  return rad;
+}
+const besvarad = (rad: string) => /^<li[^>]*data-besvarad/.test(rad);
+
+describe("bekraftelsen ar en fraga i deklarationen", () => {
+  it("den som inte bekraftat har fragan kvar, med vagen till steget, och inga belopp", async () => {
     seeda({ sald: true });
+    await gorDeklarationenKlar(h.db, X, { andelar: false });
     medlemskap(ANNA).bekraftad_andel = 50;
+    medlemskap(DORIS).bekraftad_andel = null;
     loggaIn(DORIS);
-    const html = await underlagetsUppgifter();
-    expect(html).toContain("Inte bekräftad");
-    expect(html).toContain('href="/forsaljning/andel?nasta=export"');
-    // Doris äger 50 %: underlaget visar sig, och "förs till" står i kortet
-    // överst (docs/design.md, "Två sätt att redovisa"), som är en egen
-    // komponent och därför inte ett Kort i sidans träd.
+    const rad = await andelsraden();
+    expect(besvarad(rad)).toBe(false);
+    expect(rad).toContain('href="/forsaljning/andel?nasta=export"');
+    expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
+  });
+
+  it("den som bekraftat ar klar, fast den andra delagaren inte svarat", async () => {
+    seeda({ sald: true });
+    await gorDeklarationenKlar(h.db, X, { andelar: false });
+    medlemskap(ANNA).bekraftad_andel = 50;
+    medlemskap(DORIS).bekraftad_andel = null;
+    loggaIn(ANNA);
+    expect(besvarad(await andelsraden())).toBe(true);
+    // Anna ager 50 %: underlaget visar sig, och "förs till" star i kortet
+    // overst (docs/design.md, "Två sätt att redovisa").
     const kort = elementFor(await ExportSida(), "Redovisningssatt");
     expect(kort, "kortet överst").toHaveLength(1);
     expect(renderToStaticMarkup(kort[0]).replace(/<!-- -->/g, "")).toContain(">Det här förs till K5</h2>");
   });
 
-  it("den som bekraftat ser ingen upplysning", async () => {
+  it("andras andelen efterat ar fragan obesvarad igen", async () => {
     seeda({ sald: true });
+    await gorDeklarationenKlar(h.db, X, { andelar: false });
     medlemskap(ANNA).bekraftad_andel = 50;
     loggaIn(ANNA);
-    expect(await underlagetsUppgifter()).not.toContain("Inte bekräftad");
-  });
-
-  it("andras andelen efterat ar den obekraftad igen", async () => {
-    seeda({ sald: true });
-    medlemskap(ANNA).bekraftad_andel = 50;
-    loggaIn(ANNA);
+    expect(besvarad(await andelsraden())).toBe(true);
     const svar = await sparaForvarvet(
       {},
       fd({ tilltradesdatum: "2019-06-01", kopeskilling: "", kopkostnader: "", agarandel: "40", forsta_agare: "nej" }),
     );
     expect(svar.fel).toBeUndefined();
-    expect(await underlagetsUppgifter()).toContain("Inte bekräftad");
+    expect(besvarad(await andelsraden())).toBe(false);
   });
 
-  it("fore forsaljningen fragas ingenting", async () => {
+  it("fore forsaljningen fragas ingenting – det finns ingen deklaration", async () => {
     loggaIn(ANNA);
-    expect(await underlagetsUppgifter()).not.toContain("Inte bekräftad");
+    const html = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
+    expect(html).not.toContain("data-deklaration=");
+    expect(html).not.toContain("data-fraga=");
+    expect(html).toContain("data-samlat");
   });
 });

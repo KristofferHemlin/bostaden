@@ -37,7 +37,16 @@ export async function hamtaAgarperioder(
   const rader = await db.agarperiod.findMany({
     where: { bostad_id: bostadId, anvandare_id: anvandareId },
     orderBy: { fran: "asc" },
-    select: { fran: true, andel: true, forvarvssatt: true, inkopspris: true, inbjudan_id: true },
+    select: {
+      id: true,
+      fran: true,
+      andel: true,
+      forvarvssatt: true,
+      inkopspris: true,
+      inbjudan_id: true,
+      forsaljningsutgifter: true,
+      redan_deklarerad: true,
+    },
   });
   // Priset for en sald andel ar kopets inkopspris hos den som kopte – samma
   // inbjudan, samma tal. Det lagras en gang, pa kopet.
@@ -54,8 +63,31 @@ export async function hamtaAgarperioder(
   const prisFor = new Map(kop.map((k) => [k.inbjudan_id, k.inkopspris === null ? null : Number(k.inkopspris)]));
   return rader.map((r) => ({
     ...tillDoman(r),
-    ...(r.forvarvssatt === "salde_del" ? { forsaljningspris: prisFor.get(r.inbjudan_id) ?? null } : {}),
+    id: r.id,
+    ...(r.forvarvssatt === "salde_del"
+      ? {
+          forsaljningspris: prisFor.get(r.inbjudan_id) ?? null,
+          forsaljningsutgifter: r.forsaljningsutgifter === null ? null : Number(r.forsaljningsutgifter),
+          redan_deklarerad: r.redan_deklarerad,
+        }
+      : {}),
   }));
+}
+
+/** Kopmarket for varje salde_del-period: e-posten i inbjudan, perioden-id ->
+ *  e-post. Saknas inbjudan finns ingen post. */
+export async function hamtaKopare(
+  bostadId: string,
+  anvandareId: string,
+  db: Klient = prisma,
+): Promise<Map<string, string>> {
+  const rader = await db.agarperiod.findMany({
+    where: { bostad_id: bostadId, anvandare_id: anvandareId, forvarvssatt: "salde_del", inbjudan_id: { not: null } },
+    select: { id: true, inbjudan: { select: { epost: true } } },
+  });
+  const ut = new Map<string, string>();
+  for (const r of rader) if (r.inbjudan) ut.set(r.id, r.inbjudan.epost);
+  return ut;
 }
 
 /** Lasarens skick den dag hon salde en andel: delforsaljningens datum ->

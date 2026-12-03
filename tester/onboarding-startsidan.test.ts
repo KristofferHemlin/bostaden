@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { delagarlydelse } from "./_delagarlydelser";
 
 // Registreringen samlar in allt som beskriver bostaden; kortet pa startsidan
@@ -64,7 +65,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
-import ExportSida from "@/app/export/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
 import FragorOmBostadenSida from "@/app/bostaden/fragor/page";
@@ -75,6 +76,7 @@ import { slutforRegistrering } from "@/app/registrera/actions";
 import { RegistreraFlode } from "@/app/registrera/flode";
 import { BostadenKort, ForvarvetKort, type BostadenData, type ForvarvetData } from "@/app/installningar/kort";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
+
 
 // design.md lases inne i testet, aldrig nar filen laddas: ett uppslag som
 // kastar pa modulniva tar hela filen med sig, och 30 tester forsvann sa
@@ -428,11 +430,21 @@ describe("kortet försvinner när inget är obesvarat", () => {
 // ---------------------------------------------------------------------------
 
 describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
-  it("länken pekar på frågan, frågan renderas, och svaret leder tillbaka till underlaget", async () => {
+  // Sedan 2026-12-03 ar andelen en fraga i deklarationens checklista
+  // (CLAUDE.md, "Deklarationerna"), och raden leder till samma fraga som
+  // lanken i underlaget gjorde.
+  it("checklistans rad pekar på frågan, frågan renderas, och svaret leder tillbaka till deklarationen", async () => {
     seeda({ kopeskilling: 325000000n });
     ettKvitto();
-    const exp = renderToStaticMarkup((await ExportSida()) as ReactElement);
-    const href = exp.match(/<a[^>]*href="([^"]*)"[^>]*>Ange ägarandelen<\/a>/)?.[1];
+    await gorDeklarationenKlar(h.db);
+    for (const m of h.db.tabell("medlemskap")) m.agarandel = null;
+    const exp = renderToStaticMarkup(
+      (await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement,
+    );
+    const radHtml = exp.match(/<li[^>]*data-fraga="andelar"[^>]*>[\s\S]*?<\/li>/)?.[0];
+    expect(radHtml, "checklistans rad om andelen").toBeDefined();
+    expect(radHtml).not.toContain("data-besvarad");
+    const href = radHtml!.match(/<a[^>]*href="([^"]*)"/)?.[1];
     expect(href).toBe(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`);
 
     const fraga = renderToStaticMarkup(
@@ -581,18 +593,9 @@ describe("texterna läses ur design.md", () => {
     expect(sida).toMatch(helText(hjalp));
   });
 
-  it("raden under Förs till-talet när andelen inte är angiven", async () => {
-    const lydelse = ur(/Lydelsen är: \*"([^"]+)"\* Ett led och inte två/);
-    seeda({ kopeskilling: 325000000n });
-    const P = "c0000000-0000-4000-8000-0000000000c1";
-    const K = "d0000000-0000-4000-8000-0000000000c1";
-    h.db.lagg("projekt", { id: P, bostad_id: BOSTAD, namn: "Altanen", ar: 2025, atgardstyp: "nybyggnad" });
-    h.db.lagg("kostnad", { id: K, bostad_id: BOSTAD, leverantor: "Beijer Bygg", totalbelopp: 1200000, dokumentdatum: datum("2025-05-02"), betaldatum: datum("2025-05-02") });
-    const rad = h.db.lagg("kostnadsrad", { kostnad_id: K, artikel: "Altan", belopp: 1200000 });
-    h.db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
-    const t = text(renderToStaticMarkup((await ExportSida()) as ReactElement));
-    expect(t).toContain(`|${lydelse}|`);
-  });
+  // "raden under Förs till-talet när andelen inte är angiven" togs bort
+  // 2026-12-03: en deklaration visar inga belopp forran andelen ar besvarad
+  // (CLAUDE.md, "Deklarationerna"), sa raden gar inte langre att na.
 });
 
 // ---------------------------------------------------------------------------

@@ -27,6 +27,14 @@ export interface Agarperiod {
   /** Oren. Vad den salda andelen betalades med, bara for "salde_del" – samma
    *  tal som kopets inkopspris hos den som kopte. */
   forsaljningspris?: number | null;
+  /** Agarperiodens id i databasen. Saknas i prov som bygger perioder for hand. */
+  id?: string;
+  /** Oren. Delforsaljningens utgifter, bara for "salde_del". Null ar
+   *  obesvarat, 0 ett svar (CLAUDE.md, "Deklarationerna"). */
+  forsaljningsutgifter?: number | null;
+  /** Bara for "salde_del": har hon redan deklarerat delforsaljningen? Null ar
+   *  obesvarat. */
+  redan_deklarerad?: boolean | null;
 }
 
 function sorterade(perioder: readonly Agarperiod[]): Agarperiod[] {

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Exportvyn renderas pa riktigt, mot en falsk databas – samma uppstallning
 // som tester/hog-utan-namn.test.ts.
@@ -43,11 +44,18 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: vi.fn() }));
 
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import { Landningssida } from "@/app/landningssida";
 import { KategoriInfo } from "@/app/projekt/kategori-info";
-import { foreForsaljningForklaring, reparationsfonsterForklaring, reparationsfonstret } from "@/doman/regeltext";
-import { slaUppRegelparameter } from "@/doman/regelparameter";
+import { reparationsfonsterForklaring } from "@/doman/regeltext";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 // Femarsfonstret ar forsaljningsaret plus de fem narmast foregaende
 // kalenderaren (CLAUDE.md, Bortfall) – inte "inom fem ar fore forsaljningen",
@@ -101,14 +109,6 @@ function exportskaletEnligtDesign(): string {
 }
 
 /** Rutans hela lydelse pa exportvyn fore forsaljningen, ur punkten om sida 2. */
-function foreForsaljningEnligtDesign(): string {
-  const rad = designRader().find((r) => r.startsWith("- **Sida 2 med sina rader men utan avdragsgill kolumn**"));
-  expect(rad, "punkten om sida 2 fore forsaljningen i design.md").toBeTruthy();
-  const traff = rad!.match(/Rutans lydelse är: \*"([^"]+)"\*/);
-  expect(traff, "rutans lydelse i punkten om sida 2").toBeTruthy();
-  return traff![1];
-}
-
 const ANNA = "a0000000-0000-4000-8000-0000000000c1";
 const OSALD = "b0000000-0000-4000-8000-0000000000c1";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -181,31 +181,9 @@ describe("exportens skäl när en reparation fallit ur fönstret", () => {
   });
 });
 
-describe("exportvyn före försäljningen", () => {
-  // Troskeln i rutan kommer ur regelparametern, som i koden. Beloppet skrivs
-  // med harda mellanslag (docs/design.md, Typografi) och design.md med vanliga;
-  // jamforelsen slar ihop allt blanktecken, inget annat.
-  const TROSKEL = slaUppRegelparameter(REGELPARAMETRAR, "troskelbelopp", "2026-10-25");
-
-  it("rutan säger design.md:s hela lydelse – vad som inte går att beräkna, och när", async () => {
-    const forvantat = foreForsaljningEnligtDesign();
-    expect(normalisera(foreForsaljningForklaring(FONSTER_AR, TROSKEL))).toBe(forvantat);
-    expect(await exportvynsRutor()).toContain(forvantat);
-  });
-
-  // Rattad 2026-10-25: rutan lovade att sida 1 ligger fast. Troskeln provas
-  // pa bada slagen tillsammans, och fore forsaljningen hoppas femarsfonstret
-  // over – sa ett ar kan passera i dag och falla nar reparationen raknas bort.
-  it("rutan säger att också sida 1 kan ändras, och lovar inte att den ligger fast", async () => {
-    const helaLydelsen = foreForsaljningEnligtDesign();
-    const sida1 = helaLydelsen.slice(helaLydelsen.indexOf("Också sida 1"));
-    expect(sida1.startsWith("Också sida 1 kan ändras då:")).toBe(true);
-    const ruta = (await exportvynsRutor()).find((t) => t.startsWith(reparationsfonstret(FONSTER_AR).replace(/^./, (c) => c.toUpperCase())));
-    expect(ruta).toBeDefined();
-    expect(ruta!.endsWith(sida1)).toBe(true);
-    expect(ruta).not.toMatch(/Sida 1 påverkas inte/);
-  });
-});
+// "exportvyn före försäljningen" togs bort 2026-12-03: underlaget visas bara
+// bakom en klar deklaration, alltså efter försäljningen, och rutan som
+// förklarade sida 2 före den finns inte längre (CLAUDE.md, "Deklarationerna").
 
 describe("ingenstans beskrivs fönstret som en period bakåt från försäljningen", () => {
   it("inte i det som renderas", async () => {

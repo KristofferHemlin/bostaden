@@ -1,3 +1,10 @@
+// Underlaget bakom slutforsaljningens klara deklaration – sidan bakom "Visa
+// kvittona bakom beloppen" (docs/design.md, "Deklarationsresan"). Sedan
+// 2026-12-03 visas den bara nar deklarationen ar klar: fore forsaljningen och
+// medan fragor saknas leder den till deklarationen (CLAUDE.md,
+// "Deklarationerna"). Beskrivningen nedan av lagena fore forsaljningen ar
+// historik.
+//
 // Steg 7: exportvyn. K6A-sammanstallningen (hjalpblankett SKV 2197) pa skarm –
 // sida 1 med grundforbattringar, sida 2 med forbattrande reparationer inklusive
 // kolumnen for avdragsgill del efter forslitning, och de tva summorna utpekade
@@ -51,7 +58,6 @@ import {
   beloppIKolumnen,
   byggK6aExport,
   type K6aExport,
-  VantarPaBostadsfragor,
   type K6aExportrad,
   OgiltigAgarandel,
 } from "@/doman/export-k6a";
@@ -65,11 +71,12 @@ import {
 } from "@/doman/blankett";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { slaUppRegelparameter } from "@/doman/regelparameter";
-import { foreForsaljningForklaring } from "@/doman/regeltext";
 import { behoverSkickForsaljning } from "@/doman/fragetradet";
 import { bostadHeader } from "@/lib/bostad-header";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
-import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
+import { redirect } from "next/navigation";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { slutforsaljningRubrik } from "@/lib/deklaration-text";
 import { idagISverige } from "@/lib/datum";
 import { formateraKronor, formateraKronorEllerStreck, sparadDag } from "@/lib/format";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
@@ -82,27 +89,23 @@ import {
 } from "@/lib/samagande";
 import { kravBostad } from "@/lib/session";
 import { SAMMA_DEL_ANDRAD, SAMMA_DEL_OBESVARAD } from "@/doman/samma-del";
-import { Redovisningssatt } from "./redovisningssatt";
-import { KvarFranTidigareKort } from "./kvar-fran-tidigare";
-import { DelforsaljningKort } from "./delforsaljning";
-import { delforsaljningar } from "@/doman/delforsaljning";
+import { Redovisningssatt } from "@/app/export/redovisningssatt";
+import { KvarFranTidigareKort } from "@/app/export/kvar-fran-tidigare";
 import {
   FORE_DIN_TID_RUBRIK,
   FORE_DIN_TID_TEXT,
   andelPaRaden,
 } from "@/lib/agarperioder-text";
-import { UnderlagetsVarningar } from "./underlagets-varningar";
+import { UnderlagetsVarningar } from "@/app/export/underlagets-varningar";
 import {
   ATERSTAR_INLEDNING,
   ATERSTAR_RUBRIK,
-  BOSTADSFRAGOR_BESKED,
   PRELIMINART,
   arPreliminart,
   aterstarRader,
   kvittonamn,
   type Aterstarrad,
 } from "@/lib/aterstar";
-import { vantandeUnderlag, type VantandeRad, type VantandeUnderlag } from "@/doman/vantande-underlag";
 import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 
 const ANDELSFRAGAN_FRAN_EXPORT = `${UPPGIFTENS_SOKVAG.agarandel}?fran=export`;
@@ -113,8 +116,14 @@ export const dynamic = "force-dynamic";
 
 export default async function ExportSida() {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
-  // Samma indata som beskedet fore ett sparande raknar pa
-  // (src/lib/underlagets-indata.ts), sa att de tva visar samma tal.
+  // Samma indata som deklarationen och beskedet fore ett sparande raknar pa
+  // (src/lib/deklarationer.ts, src/lib/underlagets-indata.ts).
+  const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
+  const slut = vy.deklarationer.find((d) => d.slag === "slut");
+  // Inga belopp fore forsaljningen och inga fore svaren (CLAUDE.md,
+  // "Deklarationerna"): sidan leder till listan, eller till checklistan.
+  if (!slut) redirect("/export");
+  if (slut.lage !== "klar") redirect("/export/forsaljning");
   const {
     bostad,
     projekt,
@@ -128,7 +137,7 @@ export default async function ExportSida() {
     agarperioder,
     olikaTillfallen,
     inkopspris,
-  } = await hamtaUnderlagetsIndata(bostadId, agarandel, anvandareId);
+  } = vy.underlag;
   const medlemmar = andelar.medlemmar.length;
   const delad = arDeladBostad(medlemmar);
   // Bekraftad vid forsaljningen och oforandrad sedan (src/app/forsaljning/andel).
@@ -156,53 +165,26 @@ export default async function ExportSida() {
     // Egna kort: uppgifterna, sida 1, sida 2 och det som aterstar ar innehall
     // av olika slag (docs/design.md, "Innehall av olika slag hor hemma i olika
     // kort"). Alla i samma kolumn.
-    <Skarm bostadsnamn={bostadsnamn} rubrik="Deklarationsunderlag" egnaKort>
+    <Skarm
+      bostadsnamn={bostadsnamn}
+      rubrik="Deklarationsunderlag"
+      bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar) }}
+      egnaKort
+    >
       {renderaInnehall()}
     </Skarm>
   );
 
   function renderaInnehall() {
-    // Ett underlag utan en enda post skriver ingen nolla (docs/design.md,
-    // Exportvyn): "0 kr" ar ett raknat svar pa en fraga ingen stallt. Sidan
-    // visar i stallet sitt tomma tillstand – vad underlaget ar till for och
-    // vad hon gor forst (docs/design.md, Tomma tillstånd). Tomma utkast ar
-    // redan bortsorterade (hamtaBostadsdata).
-    if (kostnadRader.length === 0) {
-      return (
-        <Kort>
-          <div className="p-5">
-            <p className="font-rubrik text-lg text-text-primar">
-              Här blir ditt deklarationsunderlag
-            </p>
-            <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-              Sidan följer Skatteverkets hjälpblankett SKV 2197. Lägg in kvitton
-              och berätta vad de gällde, så står talen här den dag du säljer.
-            </p>
-            <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-              Lägg till kvitto
-            </Link>
-          </div>
-        </Kort>
-      );
-    }
-
+    // Det tomma tillstandet bor sedan 2026-12-03 i listan pa /export, for en
+    // osald bostad. Hit kommer bara en klar deklaration, och en sadan kan
+    // sakna kvitton: noll kronor i forbattringar ar ett giltigt svar
+    // (CLAUDE.md, "Deklarationerna").
     let ex: K6aExport;
     try {
       ex = byggK6aExport(indata);
     } catch (forstaFel) {
       let fel = forstaFel;
-      // Obesvarade bostadsfragor med nagot klassificerat att rakna pa:
-      // underlaget vantar (docs/design.md, Exportvyn). Raderna visas,
-      // summorna halls tillbaka, och Återstår namnger det som fattas – ingen
-      // gissning om svaret (src/doman/vantande-underlag.ts).
-      if (fel instanceof VantarPaBostadsfragor) {
-        try {
-          return renderaVantande(vantandeUnderlag(indata, bostad.upplatelseform, andelarnaGarIhop));
-        } catch (fel2) {
-          if (!(fel2 instanceof OgiltigAgarandel)) throw fel2;
-          fel = fel2;
-        }
-      }
       // En ogiltig andel (i praktiken 0: en null som lasts som ett tal) –
       // ingen siffra alls hellre an ett underlag pa 0 kr.
       if (fel instanceof OgiltigAgarandel) {
@@ -280,13 +262,6 @@ export default async function ExportSida() {
             varningar) – overst, fore talen. */}
         <UnderlagetsVarningar varningar={ex.varningar} />
 
-        {/* Den som salt en andel: forsaljningen av andelen, med egna belopp
-            for sitt ar (src/doman/delforsaljning.ts) – ocksa innan hela
-            bostaden ar sald. */}
-        {delforsaljningar(indata, bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)).map((d) => (
-          <DelforsaljningKort key={d.datum} delforsaljning={d} />
-        ))}
-
         {/* Den som salt en andel: det som ar kvar fran tiden fore
             (src/doman/agarperioder.ts). */}
         {ex.kvar_fran_tidigare.length > 0 ? (
@@ -321,8 +296,7 @@ export default async function ExportSida() {
             // en grundforbattring har ingen skickfaktor att vanta pa. Men den
             // ligger inte fast: troskeln provas pa bada slagen tillsammans,
             // och en reparation som faller ur femarsfonstret vid forsaljningen
-            // kan ta ett ar under troskeln (src/doman/regeltext.ts,
-            // foreForsaljningForklaring).
+            // kan ta ett ar under troskeln.
             visaAvdragsgill
             tomtText={SIDA1_TOMT}
           />
@@ -363,8 +337,6 @@ export default async function ExportSida() {
         </Kort>
 
         <Kort className="divide-y divide-linje">
-          {ex.sald ? null : foreForsaljningRuta()}
-
           {/* Det som aterstar (docs/design.md, Exportvyn: "redovisar varje
               krona som lagts in"). En enda lista – hogar och kvitton – och
               konsekvensen sagd en gang ovanfor. Sida 1, sida 2 och den har
@@ -530,21 +502,6 @@ export default async function ExportSida() {
                 </span>
               </div>
             ) : null}
-            {/* Bekraftelsen hor till forsaljningen. Den som inte bekraftat
-                stoppas inte – talen raknas med den lagrade andelen – men far
-                veta det, och vagen dit (docs/design.md, "Att bjuda in en
-                delägare"). */}
-            {sald && andelslage.slag === "andel" && !egenBekraftad ? (
-              <div className="flex justify-between gap-3">
-                <span>Inte bekräftad</span>
-                <Link
-                  href="/forsaljning/andel?nasta=export"
-                  className="text-text-primar underline underline-offset-2 hover:text-accent-mork"
-                >
-                  Bekräfta ägarandelen
-                </Link>
-              </div>
-            ) : null}
           </section>
 
           <div className="p-4">
@@ -555,185 +512,6 @@ export default async function ExportSida() {
             </Meddelanderuta>
           </div>
         </Kort>
-    );
-  }
-
-  /** Rutan om varfor sida 2 saknar avdragsgill kolumn fore forsaljningen –
-   *  det enda stallet som sager det, sa den star ocksa i vantlaget. */
-  function foreForsaljningRuta() {
-    return (
-      <div className="p-4">
-        <Meddelanderuta>{foreForsaljningForklaring(fonsterAr, troskelbelopp)}</Meddelanderuta>
-      </div>
-    );
-  }
-
-  /** Underlaget medan bostadsfragorna ar obesvarade (docs/design.md,
-   *  Exportvyn; CLAUDE.md, "Ett okänt svar döljer bara det det ändrar"):
-   *  samma rader, kolumner och summor som annars, men varje tal ar ett som
-   *  blir lika vilket svaret an blir – dar talen skiljer sig star strecket.
-   *  Det som fattas, och vagen dit, star i ett band overst – inte i
-   *  Återstår, dar varje annan rad ar nagot hon lagt in (docs/design.md,
-   *  "Beskedet står i ett band överst"). Ett band, aldrig en spärr. */
-  function renderaVantande(v: VantandeUnderlag) {
-    const kvittoNamn = new Map(kostnadRader.map((k) => [k.id, kvittonamn(k)]));
-    const projektnamn = projektnamnKarta(projektRader, kostnadRader);
-    const aterstar = aterstarRader(
-      v,
-      (id) => kvittoNamn.get(id) ?? "Kvitto",
-      (id) => projektnamn.get(id) ?? "Projekt",
-      (id) => domanKostnad.get(id),
-    );
-    const andelIKortet = andelForTvaSatt(v.agarandel_procent, andelarnaGarIhop);
-    // Utan nagon summa finns inget att fora till blanketten, och da inget kort.
-    const harSumma = v.ruta4 !== null || v.ruta5 !== null;
-    const behoverProjekt = v.aterstaende_kvitton.some((k) => k.orsak === "utan_hog");
-    return (
-      <>
-        <UnderlagetsVarningar varningar={v.varningar} />
-
-        {/* Delforsaljningen och det som ar kvar visas ocksa medan
-            bostadsfragorna vantar, med de tal som ar lika for bada svaren
-            (src/doman/delforsaljning.ts, src/doman/vantande-underlag.ts).
-            Delforsaljningen deklareras for sitt eget ar, ofta lange innan
-            fragorna stalls vid slutforsaljningen. */}
-        {delforsaljningar(indata, bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)).map((d) => (
-          <DelforsaljningKort key={d.datum} delforsaljning={d} />
-        ))}
-        {v.kvar_fran_tidigare.length > 0 ? (
-          <KvarFranTidigareKort
-            kvar={v.kvar_fran_tidigare}
-            summa={v.kvar_fran_tidigare_summa}
-            perioder={agarperioder}
-            forsaljningsdatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}
-          />
-        ) : null}
-
-        <Meddelanderuta>
-          <p className="font-medium" data-bostadsfragor-band="">
-            {BOSTADSFRAGOR_BESKED.rubrik}
-          </p>
-          <p className="mt-0.5">
-            {BOSTADSFRAGOR_BESKED.rad}{" "}
-            <Link
-              href="/bostaden/fragor?fran=export"
-              className="font-medium underline underline-offset-2 hover:text-accent-mork"
-            >
-              {BOSTADSFRAGOR_BESKED.lank}
-            </Link>
-          </p>
-        </Meddelanderuta>
-
-        {andelIKortet !== null && harSumma ? (
-          <Redovisningssatt
-            blankett={texter.blankett}
-            andel={andelIKortet}
-            ruta4={v.ruta4 ? rutaPaTvaSatt(v.ruta4.ruta, v.ruta4.brutto) : null}
-            ruta5={v.sald ? (v.ruta5 ? rutaPaTvaSatt(v.ruta5.ruta, v.ruta5.brutto) : null) : undefined}
-            preliminart
-            olikaTillfallen={olikaTillfallen ? { inkopspris } : undefined}
-          />
-        ) : null}
-
-        {uppgifterKort(bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null, v.sald, v.gemensam)}
-
-        <Kort className="divide-y divide-linje">
-          <VantandeSidaBlock
-            etikett={SIDA1_RUBRIK}
-            rader={v.sida1}
-            gemensam={v.gemensam}
-            visaAvdragsgill
-            tomtText={SIDA1_TOMT}
-          />
-          {v.ruta4 ? (
-            <RutaCallout
-              ruta={v.ruta4.ruta}
-              underrad="Summa sida 1 – grundförbättringar"
-              brutto={v.ruta4.brutto}
-              gemensam={v.gemensam}
-              agarandel={v.agarandel_procent}
-              andelInteAngiven={andelslage.slag === "inte_angiven"}
-              // Bostadsfragorna fattas – bandet overst sager det – och svaret
-              // kan andra summan, sa den ar preliminar.
-              preliminart
-              iKortet={andelIKortet !== null}
-            />
-          ) : (
-            <VantandeSumma underrad="Summa sida 1 – grundförbättringar" />
-          )}
-        </Kort>
-
-        <Kort className="divide-y divide-linje">
-          <VantandeSidaBlock
-            etikett={SIDA2_RUBRIK}
-            rader={v.sida2}
-            gemensam={v.gemensam}
-            visaAvdragsgill={v.sald}
-            tomtText={SIDA2_TOMT}
-          />
-          {v.sald ? (
-            v.ruta5 ? (
-              <RutaCallout
-                ruta={v.ruta5.ruta}
-                underrad="Summa sida 2 – avdragsgill del efter förslitning"
-                brutto={v.ruta5.brutto}
-                gemensam={v.gemensam}
-                agarandel={v.agarandel_procent}
-                andelInteAngiven={andelslage.slag === "inte_angiven"}
-                preliminart
-                iKortet={andelIKortet !== null}
-              />
-            ) : (
-              <VantandeSumma underrad="Summa sida 2 – avdragsgill del efter förslitning" />
-            )
-          ) : null}
-        </Kort>
-
-        <Kort className="divide-y divide-linje">
-          {v.sald ? null : foreForsaljningRuta()}
-          {aterstar.length > 0 ? (
-          <section className="p-4">
-            <p className="font-granssnitt text-sm font-medium text-text-primar">
-              {ATERSTAR_RUBRIK}
-            </p>
-            <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-              {ATERSTAR_INLEDNING}
-            </p>
-            <ul className="mt-2 divide-y divide-linje border-t border-linje">
-              {aterstar.map((r) => (
-                <AterstarRad
-                  key={r.nyckel}
-                  namn={r.namn}
-                  orsak={r.orsak}
-                  ar={r.ar}
-                  belopp={r.belopp}
-                  avgar={r.avgar}
-                  href={aterstarHref(r)}
-                />
-              ))}
-            </ul>
-            {behoverProjekt ? (
-              <Link href="/projekt/nytt" className={`${SEKUNDARKNAPP_KLASS} mt-3`}>
-                Skapa projekt
-              </Link>
-            ) : null}
-          </section>
-          ) : null}
-
-          <div className="space-y-4 p-4">
-            {v.sald ? (
-              <Link href="/forsaljning" className={SEKUNDARKNAPP_KLASS}>
-                Ändra försäljningsuppgifter
-              </Link>
-            ) : (
-              <Link href="/forsaljning" className={PRIMARKNAPP_KLASS}>
-                Markera som såld
-              </Link>
-            )}
-            <Friskrivning />
-          </div>
-        </Kort>
-      </>
     );
   }
 }
@@ -761,105 +539,6 @@ const TABELL = {
   varde:
     "flex items-baseline justify-between gap-3 px-4 pt-1 before:font-normal before:text-text-sekundar before:content-[attr(data-etikett)] sm:table-cell sm:py-3 sm:text-right sm:before:content-none",
 } as const;
-
-/** Raderna medan bostadsfragorna ar obesvarade: samma kolumner som
- *  SidaBlock, men ett tal som beror av svaret star som streck. */
-function VantandeSidaBlock({
-  etikett,
-  rader,
-  gemensam,
-  visaAvdragsgill,
-  tomtText,
-}: {
-  etikett: string;
-  rader: VantandeRad[];
-  gemensam: boolean;
-  visaAvdragsgill: boolean;
-  tomtText: string;
-}) {
-  return (
-    <section>
-      <Avdelningsrubrik className="px-4 pt-4">{etikett}</Avdelningsrubrik>
-      {rader.every((r) => r.fore_din_tid) ? (
-        <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">{tomtText}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className={TABELL.tabell}>
-            <thead className={TABELL.huvud}>
-              <tr className="text-left text-text-sekundar">
-                <th className="px-4 py-2 font-normal">Åtgärd</th>
-                <th className="px-4 py-2 font-normal">År</th>
-                <th className="px-4 py-2 text-right font-normal">Belopp</th>
-                {visaAvdragsgill ? (
-                  <th className="px-4 py-2 text-right font-normal">Avdragsgill del</th>
-                ) : null}
-                {gemensam ? <th className="px-4 py-2 text-right font-normal">Din andel</th> : null}
-              </tr>
-            </thead>
-            <tbody className={TABELL.kropp}>
-              {rader.filter((r) => !r.fore_din_tid).map((r, i) => (
-                <tr key={`${r.atgard}-${r.ar}-${i}`} className={TABELL.rad}>
-                  <td className={TABELL.atgard}>
-                    <span className="flex items-center gap-1.5 text-text-primar">{r.atgard}</span>
-                    {r.varningar.map((v) => (
-                      <span key={v} className="mt-0.5 block text-sm text-text-sekundar">
-                        {v}
-                      </span>
-                    ))}
-                    {r.forklaring ? (
-                      <span className="mt-0.5 block text-sm text-text-sekundar">{r.forklaring}</span>
-                    ) : null}
-                    {/* Samma rad om andelen som i det vanliga underlaget
-                        (SidaBlock): bara nar den skiljer sig fran andelen nu. */}
-                    {r.andel_pa_kvittot && r.andel_pa_kvittot.agd !== r.andel_pa_kvittot.nu ? (
-                      <span className="mt-0.5 block text-sm text-text-sekundar" data-andel-pa-kvittot="">
-                        {andelPaRaden(r.andel_pa_kvittot)}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td data-etikett="År" className={`${TABELL.varde} text-text-sekundar`}>{r.ar}</td>
-                  <td data-etikett="Belopp" className={`${TABELL.varde} text-text-primar`}>
-                    {formateraKronorEllerStreck(r.belopp)}
-                  </td>
-                  {visaAvdragsgill ? (
-                    <td
-                      data-etikett="Avdragsgill del"
-                      className={`${TABELL.varde} ${r.avdragsgill === null ? "text-text-sekundar" : "text-text-primar"}`}
-                    >
-                      {formateraKronorEllerStreck(r.avdragsgill)}
-                    </td>
-                  ) : null}
-                  {gemensam ? (
-                    <td data-etikett="Din andel" className={`${TABELL.varde} text-text-sekundar`}>
-                      {formateraKronorEllerStreck(r.individuellt)}
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <ForeDinTid rader={rader.filter((r) => r.fore_din_tid)} />
-    </section>
-  );
-}
-
-/** Summans plats medan svaret saknas: ingen siffra, dampad som varje
- *  ofullstandig summa (docs/design.md, Exportvyn). Ingen "Förs till" – den
- *  etiketten star bara bredvid ett tal. */
-function VantandeSumma({ underrad }: { underrad: string }) {
-  return (
-    <section className="p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="font-granssnitt text-sm text-text-sekundar">{underrad}</span>
-        <span className="font-rubrik text-3xl tabular-nums text-text-sekundar">
-          {formateraKronorEllerStreck(null)}
-        </span>
-      </div>
-    </section>
-  );
-}
 
 /**
  * Vart en rad i Återstår leder. En hog som vantar pa fragor leder till

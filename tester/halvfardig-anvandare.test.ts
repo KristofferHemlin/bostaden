@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Stanna mitt i (CLAUDE.md, "Tillståndet mellan två steg"): den som kör hela
 // vägen ser aldrig vad som syns halvvägs. Efter rivningen av genomgången
@@ -66,8 +67,16 @@ import KostnadSida from "@/app/kostnad/[id]/page";
 import ProjektlistaSida from "@/app/projekt/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import { MERKOSTNAD_SAKNAS_UTAN_BELOPP } from "@/doman/regeltext";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-000000000051";
 const X = "b0000000-0000-4000-8000-000000000051";

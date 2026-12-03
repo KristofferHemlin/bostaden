@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 // Fragan om samma del av bostaden, provad pa det som renderas och pa serverns
@@ -61,12 +62,12 @@ import { SammaDelFormular } from "@/app/forsaljning/samma-del/formular";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import SkickSida from "@/app/forsaljning/skick/page";
 import ForsaljningSida from "@/app/forsaljning/page";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_MARKERA,
-  SAMMA_DEL_OBESVARAD,
   SAMMA_DEL_SKAL,
 } from "@/doman/samma-del";
 
@@ -237,21 +238,38 @@ describe("att svara", () => {
 });
 
 describe("i underlaget", () => {
+  // Sedan 2026-12-03 ar fragan en rad i slutforsaljningens checklista, och
+  // underlaget visas forst nar den ar besvarad (CLAUDE.md, "Deklarationerna").
+  // Ovriga fragor besvaras av provet; den om samma del lamnas.
+  beforeEach(async () => {
+    await gorDeklarationenKlar(h.db, undefined, { sammaDel: false });
+  });
+
   async function sida2(): Promise<HTMLElement> {
     const vy = await ExportSida();
     return dom(elementFor(vy, "Kort").map((k) => renderToStaticMarkup(k)).join("\n"));
   }
 
+  async function checklistansRad(): Promise<Element> {
+    const vy = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
+    const rad = dom(renderToStaticMarkup(vy as never)).querySelector('[data-fraga="samma_del"]');
+    if (!rad) throw new Error("checklistan saknar fragan om samma del");
+    return rad;
+  }
+
   it("ett sparat ja ger den markerade nollan sitt skäl", async () => {
-    expect(medText(await sida2(), "*", SAMMA_DEL_SKAL)).toHaveLength(0);
+    expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] })));
     expect(medText(await sida2(), "*", SAMMA_DEL_SKAL).length).toBeGreaterThan(0);
   });
 
-  it("en överhoppad fråga står under Att se över", async () => {
-    expect(medText(await sida2(), "p", SAMMA_DEL_OBESVARAD)).toHaveLength(1);
+  it("en obesvarad fråga står obesvarad i checklistan, och ett svar bockar av den", async () => {
+    const fore = await checklistansRad();
+    expect(fore.hasAttribute("data-besvarad")).toBe(false);
+    expect(fore.querySelector("a")?.getAttribute("href")).toBe("/forsaljning/samma-del");
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
-    expect(medText(await sida2(), "p", SAMMA_DEL_OBESVARAD)).toHaveLength(0);
+    expect((await checklistansRad()).hasAttribute("data-besvarad")).toBe(true);
+    expect(medText(await sida2(), "*", SAMMA_DEL_SKAL)).toHaveLength(0);
   });
 });
 

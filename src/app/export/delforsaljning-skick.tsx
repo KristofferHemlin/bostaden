@@ -1,7 +1,7 @@
 "use client";
 
 // Fragan om skicket den dag hon salde andelen, en per forbattrande reparation
-// i kortet Delförsäljningen (src/app/export/delforsaljning.tsx). Samma sex
+// i delforsaljningens checklista (src/app/export/checklista.tsx). Samma sex
 // kortval som skickflodet vid forsaljningen. Ett svar som redan finns ar
 // forvalt och gar att andra – varje svar ska ha en vag tillbaka.
 

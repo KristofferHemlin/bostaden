@@ -46,7 +46,15 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { createElement } = await import("react");
-const { default: ExportSida } = await import("@/app/export/page");
+const { default: KvittoSida } = await import("@/app/export/forsaljning/kvitton/page");
+const { gorDeklarationenKlar } = await import("./_klar-deklaration");
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet besvarar bostadens ovriga fragor innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db, X, { andelar: false });
+  return KvittoSida();
+}
 const { Redovisningssatt } = await import("@/app/export/redovisningssatt");
 const { andelForTvaSatt, rutaPaTvaSatt } = await import("@/doman/blankett");
 
@@ -181,14 +189,9 @@ describe("kortet visas bara för en delägare med en andel att lita på", () => 
       ["Förs till K6, ruta 4", "45 334 kr"],
       ["Förs till K6, ruta 5", "44 800 kr"],
     ]],
-    ["obesvarad andel", { anna: null, medDoris: false }, [
-      ["Förs till K6, ruta 4", "45 334 kr"],
-      ["Förs till K6, ruta 5", "44 800 kr"],
-    ]],
-    ["andelarna går inte ihop", { anna: 60, doris: 50 }, [
-      ["", "45 333,33 kr"],
-      ["", "44 800 kr"],
-    ]],
+    // "obesvarad andel" och "andelarna går inte ihop" stod här till
+    // 2026-12-03. Sedan dess är båda en obesvarad fråga i deklarationen, och
+    // underlaget visas inte (CLAUDE.md, "Deklarationerna").
   ])("%s: inget kort, och talen under sidorna som förut", async (_, fall, vantat) => {
     seeda(fall);
     const s = await sidan();
@@ -257,11 +260,9 @@ describe("talen", () => {
 });
 
 describe("kortet följer talens övriga regler", () => {
-  it("före försäljningen: bara ruta 4 och andelen", async () => {
-    seeda({ sald: false });
-    expect(rader(kortet(await sidan())!).map((r) => r[0])).toEqual([RUTA4, "Din andel att fylla i"]);
-  });
-
+  // "före försäljningen" och "bostadsfrågorna obesvarade" stod här till
+  // 2026-12-03: underlaget visas bara efter försäljningen, med frågorna
+  // besvarade (CLAUDE.md, "Deklarationerna").
   it("ett kvitto utan projekt: Preliminärt vid båda talen, och dämpade", async () => {
     seeda({ lost: true });
     const kort = kortet(await sidan())!;
@@ -272,14 +273,6 @@ describe("kortet följer talens övriga regler", () => {
     // Dämpningen läses på klassen, alltså i koden och inte mätt.
     const tal = [...kort.querySelectorAll("[data-blankettruta]")].map((e) => e.nextElementSibling!.className);
     expect(tal.map((k) => /\btext-text-sekundar\b/.test(k))).toEqual([true, true]);
-  });
-
-  it("bostadsfrågorna obesvarade: talet som är lika för båda svaren, och streck för det andra", async () => {
-    seeda({ nybyggd: null });
-    expect(rader(kortet(await sidan())!).slice(0, 2)).toEqual([
-      [RUTA4, "Preliminärt 45 334 kr"],
-      [RUTA5, "–"],
-    ]);
   });
 });
 

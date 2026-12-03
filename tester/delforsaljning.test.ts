@@ -7,15 +7,23 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 // Delförsäljningen (CLAUDE.md, "Delägare som fick sina andelar vid olika
 // tillfällen"). Räkneexemplet: Sara köper 2023-01-01 för 1 000 000 kr, badrum
 // 100 000 kr 2023. Ali köper hälften av Sara för 500 000 kr 2024-01-01.
-// Saras delförsäljning 2024: försäljningspris 500 000, inköpspris 500 000,
-// grundförbättringar 50 000, förlust 50 000. Talen är uppdragets facit, inte
+// Saras delförsäljning 2024: försäljningspris 500 000, försäljningsutgifter 0,
+// inköpspris 500 000, grundförbättringar 50 000, förlust 50 000 – och med
+// 10 000 kr i försäljningsutgifter förlust 60 000 (CLAUDE.md, "Delförsäljningen"). Talen är uppdragets facit, inte
 // resultat av vår kod – därför står de som konstanter.
 
 const KR = 100;
 
 const SARA: Agarperiod[] = [
   { fran: "2023-01-01", andel: 100, forvarvssatt: "samma_dag", inkopspris: null },
-  { fran: "2024-01-01", andel: 50, forvarvssatt: "salde_del", inkopspris: null, forsaljningspris: 500_000 * KR },
+  {
+    fran: "2024-01-01",
+    andel: 50,
+    forvarvssatt: "salde_del",
+    inkopspris: null,
+    forsaljningspris: 500_000 * KR,
+    forsaljningsutgifter: 0,
+  },
 ];
 
 const BADRUM = projekt({ id: "badrum", namn: "Badrum", atgardstyp: "nybyggnad" });
@@ -72,6 +80,25 @@ describe("Saras delförsäljning 2024", () => {
 
   it("resultat: förlust 50 000", () => {
     expect(d.resultat).toBe(-50_000 * KR);
+  });
+
+  it("försäljningsutgifterna dras av, som Skatteverket: 10 000 kr ger förlust 60 000", () => {
+    const [m] = delforsaljningar(
+      indata({ agarperioder: [SARA[0], { ...SARA[1], forsaljningsutgifter: 10_000 * KR }] }),
+      1_000_000 * KR,
+    );
+    expect(m.forsaljningsutgifter).toBe(10_000 * KR);
+    expect(m.resultat).toBe(-60_000 * KR);
+  });
+
+  it("obesvarade försäljningsutgifter ger inget resultat – aldrig 0 kr antaget", () => {
+    const [m] = delforsaljningar(
+      indata({ agarperioder: [SARA[0], { ...SARA[1], forsaljningsutgifter: null }] }),
+      1_000_000 * KR,
+    );
+    expect(m.forsaljningsutgifter).toBeNull();
+    expect(m.resultat).toBeNull();
+    expect(m.grundforbattringar).toBe(50_000 * KR);
   });
 
   it("samma tal när hela bostaden är såld", () => {

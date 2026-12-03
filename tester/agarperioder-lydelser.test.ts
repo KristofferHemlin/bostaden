@@ -13,7 +13,7 @@ import {
   SVAR_SAMMA_DAG,
   SVAR_SENARE,
   andelPaRaden,
-  DELFORS_FORE_UTGIFTER,
+  DELFORS_UTGIFTER,
   DELFORS_FORLUST,
   DELFORS_FORSALJNINGSPRIS,
   DELFORS_GRUND,
@@ -21,10 +21,8 @@ import {
   DELFORS_REP,
   DELFORS_SKICK_FRAGA,
   delforsSkickHjalp,
-  delforsSkickSaknas,
   DELFORS_SAKNAS,
   DELFORS_VINST,
-  delforsaljningDeklareras,
   delforsaljningIngress,
   delforsaljningRubrik,
   kopetsInnebord,
@@ -78,7 +76,7 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Delförsäljningens resultat, vinst", DELFORS_VINST],
     ["Delförsäljningens resultat, förlust", DELFORS_FORLUST],
     ["Ett belopp som saknas", DELFORS_SAKNAS],
-    ["Meningen om försäljningsutgifter", DELFORS_FORE_UTGIFTER],
+    ["Delförsäljningens rad om försäljningsutgifter", DELFORS_UTGIFTER],
     ["Frågan om skicket när andelen såldes", DELFORS_SKICK_FRAGA],
   ])("%s", (var_, kod) => {
     expect(kod).toBe(lydelse(var_));
@@ -101,14 +99,12 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     expect(normal(olikaTillfallenText(50_000_000))).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
   });
 
-  it("delförsäljningens rubrik, ingress och deklaration, Sara", () => {
+  it("delförsäljningens rubrik och ingress, Sara", () => {
     expect(delforsaljningRubrik(2024)).toBe(lydelse("Delförsäljningens rubrik, Sara"));
     expect(delforsaljningIngress(50, 2024)).toBe(lydelse("Delförsäljningens ingress, Sara"));
-    expect(delforsaljningDeklareras(2024)).toBe(lydelse("Meningen om deklarationen, Sara"));
   });
 
-  it("delförsäljningens skickfråga: hjälpen och raden utan svar, Sara", () => {
+  it("delförsäljningens skickfråga: hjälpen, Sara", () => {
     expect(delforsSkickHjalp(2024)).toBe(lydelse("Hjälpen till skicket när andelen såldes, Sara"));
-    expect(delforsSkickSaknas("Fasadmålning")).toBe(lydelse("Raden utan svar om skicket när andelen såldes"));
   });
 });

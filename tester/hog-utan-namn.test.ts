@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // En hog far sitt namn forst nar fragetradets forsta fraga besvaras. Mellan
 // att den lades ihop i fas 1 och att fragan besvaras ar namnet tomt – och det
@@ -65,9 +66,17 @@ import ProjektlistaSida from "@/app/projekt/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import DelaUppSida from "@/app/kostnad/[id]/dela/page";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import Oversikt from "@/app/page";
 import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
 const X = "b0000000-0000-4000-8000-00000000000a";

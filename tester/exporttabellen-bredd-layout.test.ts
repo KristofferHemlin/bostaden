@@ -15,9 +15,11 @@ import { REGELPARAMETRAR } from "./_hjalp";
 //
 // Mätt i Chrome med appens CSS byggd av Tailwind och appens typsnitt
 // (CLAUDE.md, "En klass är inte en layout"), med emulerad telefon. Två
-// varianter: en ensam ägare före försäljningen (Åtgärd, År, Belopp och sida
-// 1:s Avdragsgill del) och två delägare efter försäljningen, med Din andel –
-// den bredaste. Beloppen har ören, så att de är de längsta ett underlag kan ha.
+// varianter: en ensam ägare och två delägare med Din andel – den bredaste –
+// båda efter försäljningen. Sedan 2026-12-03 visas sidan bara bakom en klar
+// deklaration (CLAUDE.md, "Deklarationerna"), så läget före försäljningen,
+// med Avdragsgill del bara på sida 1, finns inte längre att mäta.
+// Beloppen har ören, så att de är de längsta ett underlag kan ha.
 //
 // Två oberoende mått ska vara överens om att ingenting rullar: tabellens
 // bredd mot ramens (scrollWidth mot clientWidth på ramen som har
@@ -60,7 +62,14 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 const { renderToStaticMarkup } = await import("react-dom/server");
-const { default: ExportSida } = await import("@/app/export/page");
+const { default: KvittoSida } = await import("@/app/export/forsaljning/kvitton/page");
+const { gorDeklarationenKlar } = await import("./_klar-deklaration");
+
+/** Kvittona bakom en klar deklaration: sidan visas bara då. */
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
 
 const ROT = process.cwd();
 const ANNA = "a0000000-0000-4000-8000-0000000000e1";
@@ -71,8 +80,8 @@ const FONSTER = "c0000000-0000-4000-8000-0000000000e2";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 /** En grundförbättring och en reparation med bättre kvalitet, båda med
- *  ören. Delad: Anna och Doris med hälften var, och bostaden såld – då har
- *  båda sidorna alla kolumner. */
+ *  ören, och bostaden såld. Delad: Anna och Doris med hälften var – då har
+ *  båda sidorna också Din andel. */
 function seeda(delad: boolean) {
   const { db } = h;
   db.nollstall();
@@ -80,7 +89,7 @@ function seeda(delad: boolean) {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2018-06-01"),
-    forsaljningsdatum: delad ? datum("2026-06-01") : null,
+    forsaljningsdatum: datum("2026-06-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: delad ? 50 : 100 });
@@ -91,7 +100,7 @@ function seeda(delad: boolean) {
   db.lagg("projekt", { id: UTERUM, bostad_id: X, namn: "Byggde ett uterum mot trädgården", ar: 2024, atgardstyp: "nybyggnad" });
   db.lagg("projekt", {
     id: FONSTER, bostad_id: X, namn: "Bytte fönster", ar: 2025, atgardstyp: "utbytt", battre_kvalitet: true,
-    merkostnad: 1_234_567, merkostnad_bas: 20_597_342, skick_forvarv: 1, skick_forsaljning: delad ? 4 : null,
+    merkostnad: 1_234_567, merkostnad_bas: 20_597_342, skick_forvarv: 1, skick_forsaljning: 4,
   });
   for (const [projekt, belopp, dag] of [
     [UTERUM, 20_597_342, "2024-05-01"],
@@ -123,7 +132,7 @@ beforeAll(async () => {
     // Kolumnrubrikerna räknas, inte etiketterna i cellerna.
     const rubrik = (t: string) => kropp.match(new RegExp(`<th[^>]*>${t}</th>`, "g"))?.length ?? 0;
     expect(rubrik("Din andel"), `${namn}: Din andel på båda sidorna när delad`).toBe(delad ? 2 : 0);
-    expect(rubrik("Avdragsgill del"), `${namn}: Avdragsgill del på sida 1, och på sida 2 när såld`).toBe(delad ? 2 : 1);
+    expect(rubrik("Avdragsgill del"), `${namn}: Avdragsgill del på båda sidorna, eftersom bostaden är såld`).toBe(2);
     sidor[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${TYPSNITT_LANK}<style>${css}</style></head><body class="font-granssnitt">${kropp}</body></html>`;
@@ -318,7 +327,7 @@ describe.each([390, 360, 320])("Förs till vid %i px", (bredd) => {
         (m.traffar.length ? `, första: ${m.traffar[0]}` : ""),
     );
     expect(m.fonster, "förutsättningen: emuleringen gav bredden").toBe(bredd);
-    expect(m.antal, "förutsättningen: en etikett före försäljningen, två i kortet när den är såld").toBe(sida === "delad" ? 2 : 1);
+    expect(m.antal, "förutsättningen: två etiketter i kortet, eftersom bostaden är såld").toBe(2);
     expect(m.utanfor, "etiketten utanför fönstret").toBe(0);
     expect(m.traffar, "bredder där siffran står ensam på en rad").toEqual([]);
   }, 60_000);

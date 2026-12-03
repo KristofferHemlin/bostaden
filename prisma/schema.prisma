@@ -91,8 +91,8 @@ model anvandare {
 
   // Vem som lade in ett kvitto respektive besvarade en atgards fragor
   // (docs/design.md, "Samagande – medlemskapet"). Bara for visning.
-  kostnader_skapade      kostnad[]  @relation("kostnad_skapad_av")
-  projekt_klassificerade projekt[]  @relation("projekt_klassificerad_av")
+  kostnader_skapade      kostnad[]              @relation("kostnad_skapad_av")
+  projekt_klassificerade projekt[]              @relation("projekt_klassificerad_av")
   inbjudningar_skickade  inbjudan[]
   agarperioder           agarperiod[]
   skick_delforsaljning   skick_delforsaljning[]
@@ -134,6 +134,9 @@ model bostad {
   uppskov_tidigare          BigInt? // oren, paverkar vinstberakning, inte avdrag
   forsaljningsdatum         DateTime?      @db.Date
   forsaljningspris          BigInt? // oren
+  // Mäklararvode o.d. for hela bostaden. Null tills besvarad, 0 kr ar ett svar
+  // (CLAUDE.md, "Deklarationerna").
+  forsaljningsutgifter      BigInt? // oren
   // Projekten fragan om samma del av bostaden besvarades for (CLAUDE.md,
   // "Samma byggnadsdel reparerad två gånger"). Tom nar den aldrig besvarats.
   // Skiljer sig dagens kandidater ar svaret ofullstandigt – markeringarna
@@ -151,17 +154,17 @@ model bostad {
 
 // Kopplingen anvandare–bostad. Agarandelen tillhor relationen, inte bostaden.
 model medlemskap {
-  id           String   @id @default(uuid()) @db.Uuid
-  anvandare_id String   @db.Uuid
-  bostad_id    String   @db.Uuid
+  id              String   @id @default(uuid()) @db.Uuid
+  anvandare_id    String   @db.Uuid
+  bostad_id       String   @db.Uuid
   // Procent. Null betyder inte angiven, aldrig 100 – inget forval (CLAUDE.md,
   // "Andelen ar null tills den besvarats"). Las via lasAndel
   // (src/lib/andelar.ts), aldrig med Number(): Number(null) ar 0.
-  agarandel    Decimal? @db.Decimal(5, 2)
+  agarandel       Decimal? @db.Decimal(5, 2)
   // Andelen som bekraftades vid forsaljningen. Bekraftad sa lange den ar lika
   // med agarandel; null eller annat varde betyder obekraftad.
   bekraftad_andel Decimal? @db.Decimal(5, 2)
-  skapad_at    DateTime @default(now())
+  skapad_at       DateTime @default(now())
 
   anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
   bostad    bostad    @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
@@ -189,8 +192,8 @@ model inbjudan {
   besvarad_at DateTime? // nar den accepterades eller aterkallades
   skapad_at   DateTime          @default(now())
 
-  bostad    bostad     @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
-  inbjudare anvandare? @relation(fields: [inbjuden_av], references: [id], onDelete: SetNull)
+  bostad       bostad       @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+  inbjudare    anvandare?   @relation(fields: [inbjuden_av], references: [id], onDelete: SetNull)
   agarperioder agarperiod[]
 
   @@index([epost, status])
@@ -211,15 +214,19 @@ model inbjudan {
 // den som bjod in far sina direkt. Aterkallas inbjudan raderas alla perioder
 // som hor till den.
 model agarperiod {
-  id           String       @id @default(uuid()) @db.Uuid
-  bostad_id    String       @db.Uuid
-  anvandare_id String?      @db.Uuid
-  inbjudan_id  String?      @db.Uuid
-  fran         DateTime     @db.Date
-  andel        Decimal      @db.Decimal(5, 2)
-  forvarvssatt forvarvssatt
-  inkopspris   BigInt? // oren, bara for kop
-  skapad_at    DateTime     @default(now())
+  id                   String       @id @default(uuid()) @db.Uuid
+  bostad_id            String       @db.Uuid
+  anvandare_id         String?      @db.Uuid
+  inbjudan_id          String?      @db.Uuid
+  fran                 DateTime     @db.Date
+  andel                Decimal      @db.Decimal(5, 2)
+  forvarvssatt         forvarvssatt
+  inkopspris           BigInt? // oren, bara for kop
+  // Delforsaljningens egna utgifter och om den redan ar deklarerad, satta av
+  // saljaren (CLAUDE.md, "Deklarationerna"). Null tills besvarade.
+  forsaljningsutgifter BigInt? // oren
+  redan_deklarerad     Boolean?
+  skapad_at            DateTime     @default(now())
 
   bostad    bostad     @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
   anvandare anvandare? @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
@@ -270,33 +277,33 @@ model regelparameter {
 // CLAUDE.md): atgardstyp/battre_kvalitet/merkostnad ar svaren pa fraga 2-5,
 // skick_forvarv/skick_forsaljning pa fraga 6-7, motivering pa fraga 8.
 model projekt {
-  id                String      @id @default(uuid()) @db.Uuid
-  bostad_id         String      @db.Uuid
-  namn              String // fraga 1, fritext
-  ar                Int // etikett for gruppering; auktoritativt ar kommer fran betaldatum
-  atgardstyp        atgardstyp? // fraga 2-4; null tills klassificeringsgenomgangens fas 2 svarat
-  battre_kvalitet   Boolean? // fraga 5, endast relevant nar atgardstyp = utbytt
-  merkostnad        Int? // oren, obligatorisk, 0 < merkostnad < projektets belopp, nar battre_kvalitet = true
+  id                      String      @id @default(uuid()) @db.Uuid
+  bostad_id               String      @db.Uuid
+  namn                    String // fraga 1, fritext
+  ar                      Int // etikett for gruppering; auktoritativt ar kommer fran betaldatum
+  atgardstyp              atgardstyp? // fraga 2-4; null tills klassificeringsgenomgangens fas 2 svarat
+  battre_kvalitet         Boolean? // fraga 5, endast relevant nar atgardstyp = utbytt
+  merkostnad              Int? // oren, obligatorisk, 0 < merkostnad < projektets belopp, nar battre_kvalitet = true
   // Projektets belopp (oren, fore ROT) nar merkostnaden besvarades. Ar det
   // annorlunda i dag har projektet andrats sedan dess, och fragan stalls igen
   // (CLAUDE.md, steg 2). Null utan merkostnad, och for svar fran fore kolumnen.
-  merkostnad_bas    Int?
-  skick_forvarv     Int? // fraga 6, 0-5, stalls bara nar atgarden har en reparationsdel
-  skick_forsaljning Int? // fraga 7, 0-5, null fram till forsaljningen
-  motivering        String? // fraga 8, "hur vet du det?" – fritext, valfri, bar bevisningen
+  merkostnad_bas          Int?
+  skick_forvarv           Int? // fraga 6, 0-5, stalls bara nar atgarden har en reparationsdel
+  skick_forsaljning       Int? // fraga 7, 0-5, null fram till forsaljningen
+  motivering              String? // fraga 8, "hur vet du det?" – fritext, valfri, bar bevisningen
   // Markerad vid forsaljningen som en tidigare gang av samma del av bostaden:
   // reparationsunderlaget nollas i steg 3 (CLAUDE.md). Null = inte markerad.
   tidigare_gang_samma_del Boolean?
   // Vem som senast besvarade fragetradet (fas 2 eller redigeringen). Bara for
   // raden "Besvarat av" nar bostaden har fler an en medlem. Null for aldre
   // svar och nar personen raderat sitt konto – raden uteblir da, den gissar inte.
-  klassificerad_av  String?     @db.Uuid
-  skapad_at         DateTime    @default(now())
+  klassificerad_av        String?     @db.Uuid
+  skapad_at               DateTime    @default(now())
 
-  bostad         bostad               @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
-  klassificerare anvandare?           @relation("projekt_klassificerad_av", fields: [klassificerad_av], references: [id], onDelete: SetNull)
-  fordelningar   radfordelning[]
-  bostadsdelar   projekt_bostadsdel[]
+  bostad               bostad                 @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+  klassificerare       anvandare?             @relation("projekt_klassificerad_av", fields: [klassificerad_av], references: [id], onDelete: SetNull)
+  fordelningar         radfordelning[]
+  bostadsdelar         projekt_bostadsdel[]
   skick_delforsaljning skick_delforsaljning[]
 }
 

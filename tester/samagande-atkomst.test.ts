@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 // Samagande, del 1 (docs/design.md, "Samagande – medlemskapet"). Varje vag
@@ -59,6 +60,10 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new h.SidanFinnsInte();
   },
+  // For checklistan, som renderas pa riktigt i ett av proven.
+  usePathname: () => "/export/forsaljning",
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
@@ -100,7 +105,12 @@ import BjudInSida from "@/app/bostaden/bjud-in/page";
 import KopeskillingSida from "@/app/bostaden/kopeskilling/page";
 import ForsaljningAndelSida from "@/app/forsaljning/andel/page";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import { renderToStaticMarkup } from "react-dom/server";
+import DeklarationSida from "@/app/export/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
+import { sparaForsaljningsutgifter, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
 import BilagepaketSida from "@/app/export/paket/page";
 import ForsaljningSida from "@/app/forsaljning/page";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
@@ -179,6 +189,7 @@ const KY = "d0000000-0000-4000-8000-000000000006"; // Bertils kvitto
 
 const BX = "e0000000-0000-4000-8000-000000000001";
 const IX = "f0000000-0000-4000-8000-000000000001"; // utestaende inbjudan i X
+const DX = "f0000000-0000-4000-8000-0000000000d1"; // Annas delforsaljning av X
 const BX_NYCKEL = `${X}/${KX}/5f2c9a.jpg`;
 
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -214,6 +225,10 @@ function seeda() {
   // Bertil salde en andel av Y 2024 – forutsattningen for att provet av
   // sparaSkickVidDelforsaljning avvisas pa projektets bostad, inte pa perioden.
   db.lagg("agarperiod", { bostad_id: Y, anvandare_id: BERTIL, fran: datum("2024-01-01"), andel: 50, forvarvssatt: "salde_del" });
+  // Anna salde en andel av X – en delforsaljning att deklarera, vars id
+  // provas fran Y och av en annan delagare i X.
+  db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+  db.lagg("agarperiod", { id: DX, bostad_id: X, anvandare_id: ANNA, fran: datum("2023-01-01"), andel: 50, forvarvssatt: "salde_del" });
 
   db.lagg("projekt", {
     id: PX,
@@ -482,6 +497,16 @@ const VAGAR_MED_ID: Vag[] = [
     avslag: "fel",
   },
   {
+    vag: "sparaForsaljningsutgifter",
+    anrop: () => sparaForsaljningsutgifter({}, formular({ deklaration: DX, forsaljningsutgifter: "1 000" })),
+    avslag: "fel",
+  },
+  {
+    vag: "sparaRedanDeklarerad",
+    anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
+    avslag: "fel",
+  },
+  {
     vag: "sparaSkickVidDelforsaljning",
     // Bertil har en egen delforsaljning den dagen i Y (seeda), sa att det
     // ar projektets bostad och inte perioden som avvisar honom.
@@ -576,7 +601,9 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sparaAndelen", anrop: () => sparaAndelen(START, formular({ agarandel: "50" })), avslag: "fel" },
   { vag: "bekraftaAndel", anrop: () => bekraftaAndel(START, formular({ agarandel: "50" })), avslag: "fel" },
   { vag: "sparaSammaDel", anrop: () => sparaSammaDel(START, formular({ svar: "nej" })), avslag: "fel" },
-  { vag: "sida /export", anrop: () => ExportSida(), avslag: "fel" },
+  { vag: "sida /export", anrop: () => DeklarationSida(), avslag: "fel" },
+  { vag: "sida /export/forsaljning", anrop: () => SlutforsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
+  { vag: "sida /export/forsaljning/kvitton", anrop: () => ExportSida(), avslag: "fel" },
   { vag: "sida /export/paket", anrop: () => BilagepaketSida(), avslag: "fel" },
   { vag: "sida /forsaljning", anrop: () => ForsaljningSida(), avslag: "fel" },
   { vag: "sida /forsaljning/skick", anrop: () => SkickForsaljningSida(), avslag: "fel" },
@@ -766,21 +793,31 @@ describe("vem som lade in och vem som besvarade", () => {
 // ---------------------------------------------------------------------------
 
 describe("exportvyn", () => {
+  // Underlaget visas bara bakom en klar deklaration (CLAUDE.md,
+  // "Deklarationerna", 2026-12-03).
   it("en ensam agare ser ingen rad om hela bostaden", async () => {
     loggaIn(ANNA);
+    await gorDeklarationenKlar(h.db, X);
     expect(text(await ExportSida())).not.toContain("hela bostaden");
   });
 
-  it("nar andelarna inte gar ihop star det att sammanstallningen galler hela bostaden", async () => {
+  // Till 2026-12-03 visade underlaget hela bostadens tal med en rad om att
+  // det galler hela bostaden. Sedan dess ar andelar som inte gar ihop en
+  // obesvarad fraga, och inga belopp visas.
+  it("nar andelarna inte gar ihop ar andelsfragan obesvarad, och underlaget visas inte", async () => {
     // Bada har angett 100 %. Till 2026-10-28 var det kolumnens standardvarde,
     // och testet behovde inte satta nagot – det provade forvalet.
     medlemskap(ANNA, X).agarandel = 100;
     h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 100 });
+    await gorDeklarationenKlar(h.db, X);
     for (const vem of [ANNA, DORIS]) {
       loggaIn(vem);
-      expect(text(await ExportSida())).toContain(
-        "Sammanställningen gäller hela bostaden – var och en deklarerar sin andel av den.",
+      const utfall = await kor(() => ExportSida());
+      expect("kastat" in utfall && (utfall.kastat as { url?: string }).url).toBe("/export/forsaljning");
+      const html = renderToStaticMarkup(
+        (await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0],
       );
+      expect(html).toMatch(/<li[^>]*data-fraga="andelar"(?![^>]*data-besvarad)[^>]*>/);
     }
   });
 });
@@ -1171,6 +1208,39 @@ describe("utkastet bar sin bostad", () => {
 // ---------------------------------------------------------------------------
 // Vaxlaren (docs/design.md, "Att äga flera bostäder").
 // ---------------------------------------------------------------------------
+// En delforsaljning ar bara saljarens. Sidan foljer lasaren, inte bara
+// bostaden: Doris ar medlem i X men salde ingenting, sa Annas id ger henne
+// 404 lika val som Bertil i Y. Darfor star den har och inte i VAGAR_MED_ID,
+// dar varje medlem i bostaden ska kunna oppna sidan.
+// ---------------------------------------------------------------------------
+
+describe("en delförsäljning är bara säljarens", () => {
+  const oppna = () => DelforsaljningSida({ params: Promise.resolve({ id: DX }), searchParams: Promise.resolve({}) });
+
+  it("Bertil i Y får 404 på Annas id, och ingenting läses ur X", async () => {
+    loggaIn(BERTIL);
+    const sett: string[] = [];
+    h.db.lyssna((_modell, svar) => strangar(svar, sett));
+    const utfall = await kor(oppna);
+    expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.SidanFinnsInte);
+    expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+  });
+
+  it("Doris, medlem i X men inte säljaren, får 404", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    loggaIn(DORIS);
+    const utfall = await kor(oppna);
+    expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.SidanFinnsInte);
+  });
+
+  it("förutsättningen: Anna, som sålde, öppnar den", async () => {
+    loggaIn(ANNA);
+    const utfall = await kor(oppna);
+    expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
 
 /** Forsta forekomsten av en prop i ett returnerat JSX-trad. */
 function hittaProp(nod: unknown, namn: string): unknown {
@@ -1265,8 +1335,9 @@ describe("vaxlaren", () => {
   it.each(
     // Försäljningsstegen skickar en osåld bostad till /forsaljning, och
     // inbjudan skickar till köpeskillingen när den saknas – de har ingen
-    // topprad att visa i det läget.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // topprad att visa i det läget. Detsamma gäller deklarationens sidor,
+    // som skickar en osåld bostad till listan på /export.
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1292,6 +1363,7 @@ describe("vaxlaren", () => {
 /** Vägar som prövas i egna fall i den här filen, inte genom listorna. */
 const EGNA_PROV: Record<string, string> = {
   "action hamtaBostadsval": "växlarens lista – 'listan visar bara bostäder hon är medlem i'",
+  "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
 };
 
 /**

@@ -66,8 +66,16 @@ describe("friskrivningen: en text, två återgivningar", () => {
     );
   });
 
-  it("komponenten står på exportvyn och ingen annanstans", () => {
-    expect(filer((t) => /<Friskrivning\b/.test(t))).toEqual(["src/app/export/page.tsx"]);
+  // Sedan 2026-12-03 de tre skärmarna som visar avdragsbelopp, inte listan
+  // (docs/design.md, "Friskrivningen står på tre ställen").
+  it("komponenten står på deklarationernas skärmar med belopp och ingen annanstans", () => {
+    expect(filer((t) => /<Friskrivning\b/.test(t))).toEqual(
+      [
+        "src/app/export/delforsaljning/[id]/page.tsx",
+        "src/app/export/forsaljning/kvitton/page.tsx",
+        "src/app/export/forsaljning/page.tsx",
+      ].sort(),
+    );
   });
 
   it("konstanten är designfilens lydelse", () => {

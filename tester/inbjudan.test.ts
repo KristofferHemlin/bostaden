@@ -43,6 +43,10 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new h.SidanFinnsInte("NEXT_NOT_FOUND");
   },
+  // For listan och checklistan, som renderas pa riktigt.
+  usePathname: () => "/export",
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
@@ -73,7 +77,9 @@ import {
   losInInbjudanAction,
   skapaInbjudanAction,
 } from "@/app/inbjudan/actions";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
+import DeklarationSida from "@/app/export/page";
+import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import OversiktSida from "@/app/page";
 import RegistreraSida from "@/app/registrera/page";
@@ -86,11 +92,21 @@ import { summeraAndelar } from "@/lib/samagande";
 import { AVRUNDAT_TILL_HELA_KRONOR } from "@/doman/blankett";
 import { kravBostad } from "@/lib/session";
 import { delagarlydelse } from "./_delagarlydelser";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet besvarar bostadens ovriga fragor innan sidan renderas.
+// Andelarna satter proven sjalva.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db, X, { andelar: false });
+  return KvittoSida();
+}
 import { underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import { hamtaBilagepaketdata } from "@/lib/bilagepaket/hamta";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
 import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
+import { sparaForsaljningsutgifter, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001"; // ager bostaden X
 const DORIS = "a0000000-0000-4000-8000-000000000002"; // inbjuden, har ingen bostad
@@ -726,15 +742,16 @@ describe("exportvyns rad om samagandet", () => {
     }
   });
 
-  it("sager som forut nar andelarna inte gar ihop", async () => {
+  // Till 2026-12-03 sa raden att sammanstallningen galler hela bostaden.
+  // Sedan dess ar andelar som inte gar ihop en obesvarad fraga i
+  // deklarationen, och underlaget visas inte (CLAUDE.md, "Deklarationerna").
+  it("nar andelarna inte gar ihop visas inget underlag", async () => {
     // Tva medlemmar som bada angett 100 %. Till 2026-10-28 uppstod det har av
     // sig sjalvt – bada stod pa kolumnens standardvarde – och testet provade
     // da forvalet, inte regeln. Nu maste talen vara angivna for att ga over.
     h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 100 });
     loggaIn(ANNA);
-    const t = text(await ExportSida());
-    expect(t).toContain(RAD_OKAND);
-    expect(t).not.toContain("Du äger");
+    await expect(ExportSida()).rejects.toThrow("NEXT_REDIRECT /export/forsaljning");
   });
 
   it("en delagare som inte svarat ar inte 100 % – andelarna gar fortfarande ihop", async () => {
@@ -758,15 +775,15 @@ describe("exportvyns rad om samagandet", () => {
     await losIn(id);
 
     const ETIKETT = "Förs till K5, ruta 4";
-    type Ruta = { etikett: string | null; belopp: number; avrundat: boolean };
+    type Ruta = { etikett: string; belopp: number; avrundat: boolean };
     const fors = (belopp: number, avrundat = false): Ruta => ({ etikett: ETIKETT, belopp, avrundat });
-    const hela: Ruta = { etikett: null, belopp: 1_249_000, avrundat: false };
     const fall: [number, number, Ruta[]][] = [
       [50, 50, [fors(624_500), fors(624_500)]],
       [70, 30, [fors(874_300), fors(374_700)]],
       // 3 122,50 kr – blanketten tar hela kronor, uppat (CLAUDE.md).
       [25, 25, [fors(312_300, true), fors(312_300, true)]],
-      [100, 100, [hela, hela]],
+      // [100, 100] gav hela bostadens tal utan etiketten till 2026-12-03.
+      // Sedan dess visas inget underlag nar andelarna inte gar ihop.
     ];
     for (const [anna, doris, vantat] of fall) {
       h.db.tabell("medlemskap").find((m) => m.anvandare_id === ANNA)!.agarandel = anna;
@@ -782,21 +799,15 @@ describe("exportvyns rad om samagandet", () => {
         const t = elementFor(vy, "RutaCallout").map((e) => forsTillSomText(renderToStaticMarkup(e))).join("");
         // Under sidan star "Förs till" aldrig vid en andel under 100 %: talet
         // heter Din andel, och kortet overst sager vad som fors in
-        // (docs/design.md, "Två sätt att redovisa"). Gar andelarna inte ihop
-        // finns varken etiketten eller kortet.
+        // (docs/design.md, "Två sätt att redovisa").
         expect(t).not.toContain("Förs till");
         const kort = propsFor(vy, "Redovisningssatt");
-        if (vantat[i].etikett === null) {
-          expect(kort).toHaveLength(0);
-          expect(t).not.toContain("Din andel");
-        } else {
-          expect(t).toContain(">Din andel</span>");
-          expect(kort).toHaveLength(1);
-          expect((kort[0].ruta4 as { minAndel: unknown }).minAndel).toEqual({
-            belopp: vantat[i].belopp,
-            avrundat: vantat[i].avrundat,
-          });
-        }
+        expect(t).toContain(">Din andel</span>");
+        expect(kort).toHaveLength(1);
+        expect((kort[0].ruta4 as { minAndel: unknown }).minAndel).toEqual({
+          belopp: vantat[i].belopp,
+          avrundat: vantat[i].avrundat,
+        });
         // Meningen om avrundningen star bara dar talet faktiskt avrundats.
         if (vantat[i].avrundat) expect(t).toContain(AVRUNDAT_TILL_HELA_KRONOR);
         else expect(t).not.toContain(AVRUNDAT_TILL_HELA_KRONOR);
@@ -1010,36 +1021,108 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(besked?.summor).toEqual([{ sida: 1, fore: tal, efter: 0 }]);
     });
 
-    it("Anna ser sin delförsäljning 2024 innan bostaden är såld, Doris inte", async () => {
+    // Delforsaljningen ar sedan 2026-12-03 en egen deklaration, med egen
+    // checklista och egen sida (CLAUDE.md, "Deklarationerna", "Delförsäljningen").
+    const annasPeriod = () =>
+      h.db.tabell("agarperiod").find((p) => p.anvandare_id === ANNA && p.forvarvssatt === "salde_del")!;
+    const delforsaljningssidan = async () => {
+      loggaIn(ANNA);
+      return DelforsaljningSida({
+        params: Promise.resolve({ id: annasPeriod().id as string }),
+        searchParams: Promise.resolve({}),
+      });
+    };
+    /** Svarar pa fragorna som bara checklistan staller, genom deras egna atgarder. */
+    const svaraPaChecklistan = async (utgifter = "0") => {
+      loggaIn(ANNA);
+      const deklaration = annasPeriod().id as string;
+      expect(await sparaForsaljningsutgifter({}, formular({ deklaration, forsaljningsutgifter: utgifter }))).toEqual({ sparat: true });
+      expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "nej" }))).toEqual({ sparat: true });
+    };
+    const kortetPa = async () => {
+      const vy = await delforsaljningssidan();
+      const [d] = propsFor(vy, "DelforsaljningKort");
+      return {
+        d: d?.delforsaljning as Record<string, unknown> | undefined,
+        html: d ? mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0])) : "",
+        checklista: propsFor(vy, "Checklista").length,
+      };
+    };
+
+    it("Anna har en deklaration för delförsäljningen 2024 innan bostaden är såld, Doris inte", async () => {
       await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       loggaIn(ANNA);
-      const vy = await ExportSida();
-      const [d] = propsFor(vy, "DelforsaljningKort");
+      const listan = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
+      expect(listan).toContain('data-deklaration="del"');
+      expect(listan).not.toContain('data-deklaration="slut"');
+      expect(mellanslagNormala(listan)).toContain("Delförsäljningen 2024");
+
+      // Försäljningsutgifterna och om den redan är deklarerad är obesvarade:
+      // checklistan, inga belopp.
+      const fore = await kortetPa();
+      expect(fore.checklista).toBe(1);
+      expect(fore.d).toBeUndefined();
+
+      await svaraPaChecklistan();
+      const { d, html } = await kortetPa();
       // Kvittot från 2020 är det enda före försäljningen: 10 000 × 50 %.
-      expect(d.delforsaljning).toMatchObject({
+      expect(d).toMatchObject({
         ar: 2024,
         sald_andel: 50,
         forsaljningspris: 50_000_000,
+        forsaljningsutgifter: 0,
         inkopspris: 100_000_000,
         grundforbattringar: 500_000,
         reparationer: 0,
-        resultat: 50_000_000 - 100_000_000 - 500_000,
+        resultat: 50_000_000 - 0 - 100_000_000 - 500_000,
       });
-      const html = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0]));
-      expect(html).toContain("Delförsäljningen 2024");
       expect(html).toContain("Förlust");
       expect(html).toContain("505 000 kr");
-      expect(html).toContain(
-        "Deklareras för inkomståret 2024, i deklarationen 2025. Har du redan deklarerat den behöver du inte göra något.",
-      );
+      expect(html).toContain("Deklareras våren 2025, för inkomståret 2024.");
+
       loggaIn(DORIS);
-      expect(propsFor(await ExportSida(), "DelforsaljningKort")).toEqual([]);
+      expect(renderToStaticMarkup((await DeklarationSida()) as ReactElement)).not.toContain('data-deklaration="del"');
+    });
+
+    it("försäljningsutgifterna dras av i resultatet, som Skatteverket räknar", async () => {
+      await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
+      await svaraPaChecklistan("10 000");
+      expect((await kortetPa()).d).toMatchObject({
+        forsaljningsutgifter: 1_000_000,
+        resultat: 50_000_000 - 1_000_000 - 100_000_000 - 500_000,
+      });
+    });
+
+    it("redan deklarerad: inga belopp och inga andra frågor, bara svaret som går att ändra", async () => {
+      await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
+      loggaIn(ANNA);
+      const deklaration = annasPeriod().id as string;
+      expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "ja" }))).toEqual({ sparat: true });
+
+      const sidan = await kortetPa();
+      expect(sidan.d, "inga belopp").toBeUndefined();
+      expect(sidan.checklista, "ingen checklista").toBe(0);
+      const html = renderToStaticMarkup((await delforsaljningssidan()) as ReactElement);
+      expect(html).toContain("data-redan-deklarerad");
+      // Försäljningspriset står i undertexten (docs/design.md, "Delförsäljningens
+      // undertext redan deklarerad") och är inget avdragsbelopp – det ska vara
+      // det enda beloppet på sidan.
+      const belopp = mellanslagNormala(html).match(/\d[\d ]*\d kr|\d kr/g);
+      expect(belopp, "bara försäljningspriset").toEqual(["500 000 kr"]);
+
+      const listan = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
+      expect(listan).toMatch(/<li[^>]*data-deklaration="del"[^>]*data-lage="redan_deklarerad"/);
+
+      // Svaret går att ändra: ett nej ger checklistan tillbaka.
+      expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "nej" }))).toEqual({ sparat: true });
+      expect((await kortetPa()).checklista).toBe(1);
     });
 
     it("Annas fasadmålning 2022 räknas i delförsäljningen när hon svarat på skicket när hon sålde andelen", async () => {
       // 20 000 kr, skick 0 när Anna tillträdde. Hälften såld 2024.
       const FASAD_DEL = "c0000000-0000-4000-8000-0000000000f2";
       const KD = "d0000000-0000-4000-8000-0000000000f2";
+      await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       h.db.lagg("projekt", {
         id: FASAD_DEL, bostad_id: X, namn: "Fasadmålning", ar: 2022, atgardstyp: "utbytt",
         battre_kvalitet: false, skick_forvarv: 0, skick_forsaljning: 5, klassificerad_av: ANNA,
@@ -1050,24 +1133,15 @@ describe("en delägare som köpte sin andel senare", () => {
       });
       const r = h.db.lagg("kostnadsrad", { kostnad_id: KD, artikel: "Målning", belopp: 2_000_000 });
       h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD_DEL, andel: 1 });
+      await svaraPaChecklistan();
 
-      const kortet = async () => {
-        loggaIn(ANNA);
-        const vy = await ExportSida();
-        const [d] = propsFor(vy, "DelforsaljningKort");
-        return {
-          d: d.delforsaljning as { reparationer: number; skickfragor: { projekt_id: string; skick: number | null }[] },
-          html: mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0])),
-        };
-      };
-
-      // Obesvarat: 0 kr och frågan vid kortet – skicket vid slutförsäljningen
-      // (5 på projektet) används inte.
-      const fore = await kortet();
-      expect(fore.d.reparationer).toBe(0);
-      expect(fore.d.skickfragor).toEqual([{ projekt_id: FASAD_DEL, atgard: "Fasadmålning", skick: null }]);
-      expect(fore.html).toContain("Fasadmålning räknas med 0 kr tills du svarat på skicket när du sålde andelen.");
-      expect(fore.html).toContain("Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?");
+      // Obesvarat: frågan står i checklistan, och inga belopp visas – skicket
+      // vid slutförsäljningen (5 på projektet) används inte.
+      const fore = await kortetPa();
+      expect(fore.d).toBeUndefined();
+      const html = renderToStaticMarkup((await delforsaljningssidan()) as ReactElement);
+      expect(html).toMatch(/<li[^>]*data-fraga="skick"(?![^>]*data-besvarad)[^>]*>/);
+      expect(mellanslagNormala(html)).toContain("Fasadmålning");
 
       // Doris sålde ingen andel och kan inte svara.
       loggaIn(DORIS);
@@ -1077,126 +1151,30 @@ describe("en delägare som köpte sin andel senare", () => {
       loggaIn(ANNA);
       expect(await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_DEL, datum: "2024-01-01", skick: "5" }))).toEqual({});
       // 20 000 × 50 % × (5 − 0) / 5.
-      const efter = await kortet();
-      expect(efter.d.reparationer).toBe(1_000_000);
-      expect(efter.html).not.toContain("räknas med 0 kr tills");
+      expect((await kortetPa()).d).toMatchObject({ reparationer: 1_000_000 });
 
       // Ett ändrat svar ersätter det gamla: 0 → 3 ger 6 000 kr.
       await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_DEL, datum: "2024-01-01", skick: "3" }));
-      expect((await kortet()).d.reparationer).toBe(600_000);
+      expect((await kortetPa()).d).toMatchObject({ reparationer: 600_000 });
       expect(h.db.tabell("skick_delforsaljning")).toHaveLength(1);
     });
 
-    // Medan bostadsfrågorna är obesvarade väntar underlaget (renderaVantande),
-    // och delförsäljningen ska ändå synas – den deklareras för sitt eget år,
-    // ofta långt innan frågorna ställs vid slutförsäljningen. Fasaden 2022 är
-    // en förbättrande reparation, och det är den som får underlaget att vänta.
-    describe("medan bostadsfrågorna väntar", () => {
-      const FASAD_V = "c0000000-0000-4000-8000-0000000000f3";
-      const KV = "d0000000-0000-4000-8000-0000000000f3";
-
-      beforeEach(async () => {
-        await h.db.klient.bostad.update({
-          where: { id: X },
-          data: { kopeskilling: BigInt(200_000_000), nybyggd_vid_forvarv: null },
-        });
-        h.db.lagg("projekt", {
-          id: FASAD_V, bostad_id: X, namn: "Fasadmålning", ar: 2022, atgardstyp: "utbytt",
-          battre_kvalitet: false, skick_forvarv: 0, klassificerad_av: ANNA,
-        });
-        h.db.lagg("kostnad", {
-          id: KV, bostad_id: X, leverantor: "Målarna AB", totalbelopp: 2_000_000,
-          dokumentdatum: datum("2022-06-02"), betaldatum: datum("2022-06-02"), skapad_av: ANNA,
-        });
-        const r = h.db.lagg("kostnadsrad", { kostnad_id: KV, artikel: "Målning", belopp: 2_000_000 });
-        h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD_V, andel: 1 });
+    // Till 2026-12-03 stod har ett block om underlaget medan bostadsfragorna
+    // vantar. Det laget finns inte langre: en obesvarad fraga om forsta
+    // agaren ar en rad i varje deklarations checklista, och beloppen visas
+    // forst nar den ar besvarad (CLAUDE.md, "Deklarationerna").
+    it("med obesvarade bostadsfrågor väntar delförsäljningen på frågan, och svaret ger beloppen", async () => {
+      await h.db.klient.bostad.update({
+        where: { id: X },
+        data: { kopeskilling: BigInt(200_000_000), nybyggd_vid_forvarv: null },
       });
-
-      const vyFor = async (vem: string) => {
-        loggaIn(vem);
-        return ExportSida();
-      };
-      const svaraNej = () =>
-        h.db.klient.bostad.update({ where: { id: X }, data: { nybyggd_vid_forvarv: false } });
-      const kortet = (vy: unknown) =>
-        propsFor(vy, "DelforsaljningKort")[0]?.delforsaljning as
-          | { grundforbattringar: number | null; reparationer: number | null; resultat: number | null; skickfragor: unknown[] }
-          | undefined;
-
-      it("förutsättningen: underlaget väntar, och svaret ändrar fasadens tal", async () => {
-        const vy = await vyFor(ANNA);
-        expect(elementFor(vy, "VantandeSidaBlock")).toHaveLength(2);
-        expect(elementFor(vy, "SidaBlock")).toHaveLength(0);
-      });
-
-      it("Anna ser delförsäljningen 2024 med samma tal som när svaret är nej", async () => {
-        const d = kortet(await vyFor(ANNA));
-        expect(d).toMatchObject({
-          ar: 2024,
-          forsaljningspris: 50_000_000,
-          inkopspris: 100_000_000,
-          // Altanen 2020: 10 000 × 50 %. Skicket när hon sålde är obesvarat,
-          // så fasaden räknas med 0 kr – med båda svaren.
-          grundforbattringar: 500_000,
-          reparationer: 0,
-          resultat: 50_000_000 - 100_000_000 - 500_000,
-          skickfragor: [{ projekt_id: FASAD_V, atgard: "Fasadmålning", skick: null }],
-        });
-        await svaraNej();
-        expect(kortet(await vyFor(ANNA))).toEqual(d);
-      });
-
-      it("en reparation som svaret avgör står som saknas, och resultatet med den", async () => {
-        loggaIn(ANNA);
-        expect(
-          await sparaSkickVidDelforsaljning({}, formular({ projekt_id: FASAD_V, datum: "2024-01-01", skick: "5" })),
-        ).toEqual({});
-        const vy = await vyFor(ANNA);
-        expect(kortet(vy)).toMatchObject({ grundforbattringar: 500_000, reparationer: null, resultat: null });
-        const html = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "DelforsaljningKort")[0]));
-        expect(html).toContain("Delförsäljningen 2024");
-        expect(html).toContain("saknas");
-        // Svaret nej ger talet: 20 000 × 50 % × (5 − 0) / 5.
-        await svaraNej();
-        expect(kortet(await vyFor(ANNA))).toMatchObject({
-          reparationer: 1_000_000,
-          resultat: 50_000_000 - 100_000_000 - 500_000 - 1_000_000,
-        });
-      });
-
-      it("Anna ser vad som är kvar från tiden före, och raden säger vilken andel som räknas", async () => {
-        const kvarI = (vy: unknown) => {
-          const [k] = propsFor(vy, "KvarFranTidigareKort");
-          return {
-            rader: (k.kvar as { atgard: string; ar: number; kvar: number }[]).map((r) => [r.atgard, r.ar, r.kvar]),
-            summa: k.summa,
-          };
-        };
-        // Fasaden är en reparation: nybyggd-regeln nollar den, så den och
-        // summan beror av svaret. Altanen gör det inte.
-        const vy = await vyFor(ANNA);
-        expect(kvarI(vy)).toEqual({ rader: [["Altanen", 2020, 500_000]], summa: null });
-        const kortHtml = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "KvarFranTidigareKort")[0]));
-        expect(kortHtml).toContain("Kvar att dra av från tiden innan du sålde en andel");
-        const sida1 = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "VantandeSidaBlock")[0]));
-        expect(sida1).toContain("du ägde 100 %, äger 50 % nu → 50 %");
-        // Med svaret nej är båda med, och summan finns: 5 000 + 20 000 × 50 %.
-        await svaraNej();
-        expect(kvarI(await vyFor(ANNA))).toEqual({
-          rader: [["Altanen", 2020, 500_000], ["Fasadmålning", 2022, 1_000_000]],
-          summa: 1_500_000,
-        });
-      });
-
-      it("Doris: kvittona från före hennes tillträde står under Före din tid, inga kort", async () => {
-        const vy = await vyFor(DORIS);
-        const sida1 = mellanslagNormala(renderToStaticMarkup(elementFor(vy, "VantandeSidaBlock")[0]));
-        expect(sida1).toContain("Före din tid");
-        expect(sida1).toContain("Altanen 2020");
-        expect(sida1).toContain("ingår i priset du betalade för din andel");
-        expect(propsFor(vy, "DelforsaljningKort")).toEqual([]);
-        expect(propsFor(vy, "KvarFranTidigareKort")).toEqual([]);
-      });
+      await svaraPaChecklistan();
+      const fore = await kortetPa();
+      expect(fore.d).toBeUndefined();
+      const html = renderToStaticMarkup((await delforsaljningssidan()) as ReactElement);
+      expect(html).toMatch(/<li[^>]*data-fraga="forsta_agaren"(?![^>]*data-besvarad)[^>]*>/);
+      await h.db.klient.bostad.update({ where: { id: X }, data: { nybyggd_vid_forvarv: false } });
+      expect((await kortetPa()).d).toMatchObject({ grundforbattringar: 500_000 });
     });
 
     describe("skicket före arbetet gäller både Anna och Doris", () => {

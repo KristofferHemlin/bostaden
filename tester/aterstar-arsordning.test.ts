@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Raderna under Återstår står i årsordning (docs/design.md, "Kvittoraderna
 // under Återstår står i årsordning, inte i inläggningsordning"). Till
@@ -43,8 +44,16 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 import { renderToStaticMarkup } from "react-dom/server";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import { ATERSTAR_RUBRIK } from "@/lib/aterstar";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f7";
 const X = "b0000000-0000-4000-8000-0000000000f7";

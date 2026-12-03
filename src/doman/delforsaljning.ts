@@ -6,8 +6,8 @@
 //   forsaljningspris  = vad kopet kostade delagaren
 //   inkopspris        = hennes inkopspris for den salda andelen
 //   forbattringar     = kvittona fore delforsaljningen, med den salda andelen
-//   resultat          = forsaljningspris - inkopspris - forbattringar,
-//                       fore forsaljningsutgifter
+//   resultat          = forsaljningspris - forsaljningsutgifter
+//                       - inkopspris - forbattringar, som Skatteverket
 //
 // Forbattringarna raknas med samma berakning som underlaget (byggK6aExport),
 // pa en kopia dar forsaljningen ar delforsaljningen: femarsfonstret utgar fran
@@ -22,7 +22,8 @@
 // skick_forvarv – ett svar for alla som agde bostaden nar arbetet gjordes –
 // och skicket DEN DAG HON SALDE ANDELEN (skick_vid_delforsaljning). Skicket
 // vid slutforsaljningen ar ett annat tal och anvands aldrig har. Obesvarat
-// ger 0 kr for den reparationen, med fragan vid kortet, tills hon svarat.
+// ger 0 kr for den reparationen; fragan star i delforsaljningens checklista,
+// och beloppen visas inte forran den ar besvarad (src/doman/deklarationer.ts).
 //
 // Medan bostadsfragorna ar obesvarade raknas delforsaljningen en gang per
 // mojligt svar, som resten av underlaget (src/doman/vantande-underlag.ts), och
@@ -39,6 +40,8 @@ import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } 
 import { medSvar } from "./vantande-underlag";
 
 export interface Delforsaljning {
+  /** Agarperiodens id, nar perioden har ett. */
+  id: string | null;
   /** "YYYY-MM-DD" */
   datum: string;
   ar: number;
@@ -48,6 +51,10 @@ export interface Delforsaljning {
   forsaljningspris: number | null;
   /** Oren. Null nar inkopspriset inte gar att rakna ut. */
   inkopspris: number | null;
+  /** Oren. Null ar obesvarat, 0 ett svar. */
+  forsaljningsutgifter: number | null;
+  /** Null ar obesvarat. */
+  redan_deklarerad: boolean | null;
   /** Oren, avrundat uppat till hela kronor. Null nar underlaget vantar (t.ex.
    *  pa bostadsfragorna). */
   grundforbattringar: number | null;
@@ -57,8 +64,8 @@ export interface Delforsaljning {
    *  ger henne ett underlag, med skicket den dag hon salde andelen. null =
    *  obesvarat: reparationen raknas med 0 kr tills dess. */
   skickfragor: { projekt_id: string; atgard: string; skick: number | null }[];
-  /** forsaljningspris - inkopspris - forbattringar, i oren. Negativt ar en
-   *  forlust. Null nar nagot av talen saknas. */
+  /** forsaljningspris - forsaljningsutgifter - inkopspris - forbattringar,
+   *  i oren. Negativt ar en forlust. Null nar nagot av talen saknas. */
   resultat: number | null;
 }
 
@@ -169,16 +176,24 @@ export function delforsaljningar(
     }
 
     const forsaljningspris = p.forsaljningspris ?? null;
+    const forsaljningsutgifter = p.forsaljningsutgifter ?? null;
     const resultat =
-      forsaljningspris === null || inkopspris === null || grund === null || rep === null
+      forsaljningspris === null ||
+      forsaljningsutgifter === null ||
+      inkopspris === null ||
+      grund === null ||
+      rep === null
         ? null
-        : forsaljningspris - inkopspris - grund - rep;
+        : forsaljningspris - forsaljningsutgifter - inkopspris - grund - rep;
     ut.push({
+      id: p.id ?? null,
       datum: p.fran,
       ar,
       sald_andel: sald,
       forsaljningspris,
       inkopspris,
+      forsaljningsutgifter,
+      redan_deklarerad: p.redan_deklarerad ?? null,
       grundforbattringar: grund,
       reparationer: rep,
       skickfragor,

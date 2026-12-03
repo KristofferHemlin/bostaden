@@ -63,7 +63,7 @@ import BostadsfragorSidaMedParam from "@/app/bostaden/fragor/page";
 const BostadsfragorSida = () => BostadsfragorSidaMedParam({ searchParams: Promise.resolve({}) });
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import SkickSida from "@/app/forsaljning/skick/page";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import {
   FORSALJNINGSSTEG,
   nastaForsaljningssteg,

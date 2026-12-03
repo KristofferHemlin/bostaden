@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Projekt som skapades före omläggningen (docs/design.md, under
 // Projektlistan): atgardstyp null, ofta utan namn, med kvitton. Ett sådant
@@ -59,7 +60,15 @@ import { redigeraProjekt } from "@/app/projekt/actions";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import ProjektlistaSida from "@/app/projekt/page";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-000000000081";
 const X = "b0000000-0000-4000-8000-000000000081";

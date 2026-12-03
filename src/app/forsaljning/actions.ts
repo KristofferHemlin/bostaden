@@ -107,7 +107,8 @@ export interface AngraResultat {
  * att ta tillbaka, och ett felklick, ett test eller en affar som sprack lamnade
  * bostaden sald for gott.
  *
- * Allt som sparades for forsaljningen tas bort, och bara det: datum och pris,
+ * Allt som sparades for forsaljningen tas bort, och bara det: datum, pris och
+ * forsaljningsutgifter,
  * skicket vid forsaljningen och svaret om samma del pa varje projekt, vilka
  * projekt samma del-fragan besvarades for, och varje delagares bekraftade
  * andel – sa att alla bekraftar pa nytt om bostaden markeras som sald igen.
@@ -124,7 +125,7 @@ export async function angraForsaljningen(
     await prisma.$transaction(async (tx) => {
       await tx.bostad.update({
         where: { id: bostadId },
-        data: { forsaljningsdatum: null, forsaljningspris: null, samma_del_besvarad_for: [] },
+        data: { forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null, samma_del_besvarad_for: [] },
       });
       await tx.projekt.updateMany({
         where: { bostad_id: bostadId },

@@ -1,0 +1,128 @@
+// Fakta till deklarationerna (src/doman/deklarationer.ts), hamtade pa ett
+// stalle sa att listan, checklistan och den klara deklarationen inte kan
+// glida isar. Beloppen raknas som forut, ur samma indata som underlaget
+// (src/lib/underlagets-indata.ts).
+
+import "server-only";
+import { arUtkast, bostadensBelopp, kostnadensAr } from "@/doman/berakningar";
+import { blankettnamn } from "@/doman/blankett";
+import { bostadsfragornaBesvarade, lasBostadsfragor, reparationsgrenenSlackt } from "@/doman/bostadsfragor";
+import {
+  deklarationer,
+  type Agarsatt,
+  type Deklaration,
+  type Deklarationsfakta,
+  type Skickfraga,
+} from "@/doman/deklarationer";
+import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
+import { projektnamnKarta } from "@/doman/genomgang";
+import type { Kostnad } from "@/doman/typer";
+import { hamtaKopare, projektLasarenAgde } from "@/lib/agarperioder";
+import { sparadDag } from "@/lib/format";
+import { arDeladBostad } from "@/lib/samagande";
+import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
+import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
+
+export type Underlaget = Awaited<ReturnType<typeof hamtaUnderlagetsIndata>>;
+
+export interface Deklarationsvy {
+  underlag: Underlaget;
+  fakta: Deklarationsfakta;
+  deklarationer: Deklaration[];
+  satt: Agarsatt;
+  /** Lasarens andel i procent, null nar den inte ar angiven. */
+  andel: number | null;
+  /** Delforsaljningarnas belopp, per agarperiod-id. */
+  delforsaljningar: Map<string, Delforsaljning>;
+  /** Kopmarket – e-post – per agarperiod-id. */
+  kopare: Map<string, string>;
+}
+
+/** Vad hon betalat per ar: bostadens del av varje kvitto, efter betaldatum.
+ *  Inget avdragsbelopp (CLAUDE.md, "Deklarationerna"). Nyast forst; ar null
+ *  ar kvitton utan betaldatum, sist. */
+export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null; belopp: number }[] {
+  const per = new Map<number | null, number>();
+  for (const k of kostnader) {
+    if (k.arkiverad || arUtkast(k)) continue;
+    const ar = kostnadensAr(k);
+    per.set(ar, (per.get(ar) ?? 0) + bostadensBelopp(k));
+  }
+  return [...per.entries()]
+    .map(([ar, belopp]) => ({ ar, belopp }))
+    .sort((a, b) => (a.ar === null ? 1 : b.ar === null ? -1 : b.ar - a.ar));
+}
+
+export async function hamtaDeklarationerna(
+  bostadId: string,
+  anvandareId: string,
+  agarandel: number | null,
+): Promise<Deklarationsvy> {
+  const underlag = await hamtaUnderlagetsIndata(bostadId, agarandel, anvandareId);
+  const { bostad, projekt, projektRader, kostnadRader, andelar, andelslage, andelarnaGarIhop, indata, olikaTillfallen } =
+    underlag;
+  const sald = bostad.forsaljningsdatum !== null;
+
+  const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
+  const [agda, sammaDelVy, kopare] = await Promise.all([
+    sald ? projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id)) : Promise.resolve(null),
+    sald ? hamtaSammaDelVy(bostadId) : Promise.resolve(null),
+    hamtaKopare(bostadId, anvandareId),
+  ]);
+
+  const namn = projektnamnKarta(projektRader, kostnadRader);
+  const skickSlut: Skickfraga[] = sald
+    ? utbytta
+        .filter((p) => agda === null || agda.has(p.id))
+        .map((p) => ({ projekt_id: p.id, namn: namn.get(p.id) ?? "Projekt", skick: p.skick_forsaljning }))
+    : [];
+
+  const kopeskilling = bostad.kopeskilling === null ? null : Number(bostad.kopeskilling);
+  const delar = delforsaljningar(indata, kopeskilling);
+  const medlem = andelar.medlemmar.find((m) => m.anvandareId === anvandareId);
+  const egenAndel = medlem?.andel ?? agarandel;
+  const sammaDel =
+    sammaDelVy === null || sammaDelVy.status === "visas_inte"
+      ? null
+      : sammaDelVy.status === "aktuell"
+        ? ("besvarad" as const)
+        : ("obesvarad" as const);
+
+  const fakta: Deklarationsfakta = {
+    blankett: blankettnamn(bostad.upplatelseform),
+    forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
+    forsaljningspris: bostad.forsaljningspris === null ? null : Number(bostad.forsaljningspris),
+    forsaljningsutgifter: bostad.forsaljningsutgifter === null ? null : Number(bostad.forsaljningsutgifter),
+    kopeskilling,
+    bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
+    reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
+    delad: arDeladBostad(andelar.medlemmar.length),
+    andelAngiven: egenAndel !== null,
+    andelarnaGarIhop,
+    andelBekraftad: medlem?.bekraftad ?? false,
+    sammaDel,
+    skickSlut,
+    antalKvitton: kostnadRader.length,
+    delforsaljningar: delar
+      .filter((d) => d.id !== null)
+      .map((d) => ({
+        id: d.id as string,
+        datum: d.datum,
+        forsaljningspris: d.forsaljningspris,
+        forsaljningsutgifter: d.forsaljningsutgifter,
+        redan_deklarerad: d.redan_deklarerad,
+        skick: d.skickfragor.map((f) => ({ projekt_id: f.projekt_id, namn: f.atgard, skick: f.skick })),
+      })),
+  };
+
+  const satt: Agarsatt = !fakta.delad ? "ensam" : olikaTillfallen ? "olika" : "samma_dag";
+  return {
+    underlag,
+    fakta,
+    deklarationer: deklarationer(fakta),
+    satt,
+    andel: andelslage.slag === "andel" ? andelslage.andel : egenAndel,
+    delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
+    kopare,
+  };
+}

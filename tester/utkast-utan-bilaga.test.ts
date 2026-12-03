@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // "Ett utkast utan bilaga är fortfarande ett utkast" (docs/design.md). Raden
 // gar att skapa i dag: hon valjer en fil, utkastet fods, och hon tar bort
@@ -74,10 +75,18 @@ vi.mock("@/lib/lagring/klient", () => ({
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import { sparaUtkastfalten } from "@/app/kostnad/nytt/actions";
 import NyKostnadSida from "@/app/kostnad/nytt/page";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

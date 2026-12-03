@@ -2,9 +2,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
 
-// Underlaget medan bostadsfrågorna är obesvarade (docs/design.md, Exportvyn,
+// Sedan 2026-12-03 visas underlaget bara bakom en klar deklaration (CLAUDE.md,
+// "Deklarationerna"), och sidans väntläge finns inte längre: en obesvarad
+// bostadsfråga är en rad i checklistan. Kvar här är beräkningens del – att
+// ingenting gissas – och underlagets egna regler för Preliminärt och Återstår.
+//
+// Ursprungligen: underlaget medan bostadsfrågorna är obesvarade (docs/design.md, Exportvyn,
 // "Och sidan väntar på bostadsfrågorna också före försäljningen"; produktspec
 // 4.1). Beräkningen kräver svaret och kastar utan det – det står kvar. Sidan
 // väntar i stället för att misslyckas: raderna visas, summorna hålls tillbaka,
@@ -51,7 +57,8 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 import { renderToStaticMarkup } from "react-dom/server";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import DeklarationSida from "@/app/export/page";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
 import FragorSida from "@/app/bostaden/fragor/page";
 import { byggK6aExport, VantarPaBostadsfragor, type K6aIndata } from "@/doman/export-k6a";
@@ -73,18 +80,6 @@ const FORRAD = "c0000000-0000-4000-8000-000000000093";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-
-/** Bandet överst: det element vars första barn är rubriken – och som inte
- *  ligger i en lista. Stannar när det inte hittas (CLAUDE.md, "Ett test som
- *  letar efter något ska stanna när det inte hittas"). */
-function bandet(s: HTMLElement): HTMLElement {
-  const { rubrik } = aterstarRaden();
-  const rubriker = [...s.querySelectorAll("p")].filter((p) => p.textContent === rubrik);
-  expect(rubriker, "bandets rubrik ska stå en gång").toHaveLength(1);
-  const band = rubriker[0].parentElement!;
-  expect(band.closest("ul"), "bandet ligger inte i en lista").toBeNull();
-  return band;
-}
 
 /** Beskedet om bostadsfrågorna, ur design.md under Exportvyn. */
 // Rubriken läses där regeln om den bor sedan 2026-11-24 (docs/design.md,
@@ -213,7 +208,10 @@ async function indata(): Promise<K6aIndata> {
   };
 }
 
+/** Underlaget bakom den klara deklarationen. Provet besvarar de frågor som
+ *  saknas med svar som inte ändrar något tal. */
 async function sidan(): Promise<HTMLDivElement> {
+  await gorDeklarationenKlar(h.db, X);
   const div = document.createElement("div");
   div.innerHTML = renderToStaticMarkup(await ExportSida());
   return div;
@@ -296,189 +294,13 @@ describe("ingenting gissas, och ingenting döljs i onödan", () => {
   });
 });
 
-describe("underlaget väntar i stället för att misslyckas", () => {
+describe("väntetexten i beräkningen", () => {
   // Felets egen text (PDF:en, felrapporter) säger samma sak som raden i
   // Återstår – aldrig att något misslyckades.
   it("väntetexten är designens rad, inte ett misslyckande", () => {
     const { rubrik, rad } = aterstarRaden();
     expect(VANTAR_PA_BOSTADSFRAGOR_TEXT).toBe(`${rubrik}. ${rad}`);
   });
-
-  it("säger aldrig att sammanställningen inte går att göra", async () => {
-    const s = await sidan();
-    expect(s.textContent).not.toMatch(/går inte att göra/);
-    expect(s.textContent).not.toMatch(/kunde inte beräknas/);
-  });
-
-  const tabeller = (s: HTMLElement) =>
-    [...s.querySelectorAll("table")].map((t) => [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent)));
-  const STRECK = formateraKronorEllerStreck(null);
-
-  it("visar varje tal som är lika för båda svaren, och streck där de skiljer sig", async () => {
-    const s = await sidan();
-    expect(tabeller(s)).toEqual([
-      [
-        ["Nytt förråd", "2024", formateraKronor(600_000), formateraKronor(600_000)],
-        ["Ny altan", "2025", formateraKronor(300_000), STRECK],
-      ],
-      [["Nya fönster", "2025", formateraKronor(900_000), STRECK]],
-    ]);
-  });
-
-  // Kolumnen Din andel, när hon äger halva bostaden: samma regel som de
-  // andra talen. Förutsättningen först – att svaret ändrar andelen för altanen.
-  it("Din andel visas där den är lika för båda svaren, och streck där den skiljer sig", async () => {
-    seeda({ agarandel: 50 });
-    const i = await indata();
-    const andel = async (nybyggd: boolean, atgard: string) =>
-      byggK6aExport({ ...i, medlemskap: { agarandel: 50 }, bostad: { ...i.bostad, nybyggd_vid_forvarv: nybyggd, ombildning_fran_hyresratt: false } })
-        .sida1.rader.find((r) => r.atgard === atgard)!.avdragsgill_del_individuellt;
-    expect([await andel(false, "Ny altan"), await andel(true, "Ny altan")]).toEqual([150_000, 0]);
-    expect([await andel(false, "Nytt förråd"), await andel(true, "Nytt förråd")]).toEqual([300_000, 300_000]);
-
-    const s = await sidan();
-    expect([...s.querySelectorAll("th")].map((t) => t.textContent)).toContain("Din andel");
-    expect(tabeller(s)[0]).toEqual([
-      ["Nytt förråd", "2024", formateraKronor(600_000), formateraKronor(600_000), formateraKronor(300_000)],
-      ["Ny altan", "2025", formateraKronor(300_000), STRECK, STRECK],
-    ]);
-  });
-
-  it("en summa som beror av svaret står som streck, utan Förs till och dämpad", async () => {
-    const s = await sidan();
-    expect(s.textContent).not.toMatch(/Förs till/);
-    const summor = [...s.querySelectorAll("section")].filter((e) => e.textContent?.startsWith("Summa sida"));
-    expect(summor.map((e) => e.textContent)).toEqual([
-      `Summa sida 1 – grundförbättringar${STRECK}`,
-      `Summa sida 2 – avdragsgill del efter förslitning${STRECK}`,
-    ]);
-    for (const e of summor) expect(e.querySelector(".font-rubrik")!.className).toContain("text-text-sekundar");
-  });
-
-  it("en summa som är lika för båda svaren visas med Förs till, dämpad", async () => {
-    seeda({ medAltan: false });
-    const s = await sidan();
-    const forsTill = [...s.querySelectorAll("section")].filter((e) => e.textContent?.startsWith("Förs till"));
-    expect(forsTill).toHaveLength(1);
-    // Bara de yttersta spannen: "ruta 4" har ett eget spann inne i etiketten
-    // (docs/design.md, "Rutans nummer står aldrig ensamt"), och det är inte en
-    // egen text bredvid talet.
-    const [etikett, tal] = [...forsTill[0].querySelectorAll("span")]
-      .filter((e) => !e.parentElement?.closest("span"))
-      .map((e) => e.textContent);
-    // Sedan 2026-11-24 bär det dämpade talet ordet i samma element (se
-    // "ett tal som inte är färdigt säger det vid talet" nedan).
-    const ord = design().match(/följs av \*\*([^*]+)\*\* i samma element/)?.[1];
-    expect(ord, "ordet under Exportvyn i design.md").toBeTruthy();
-    expect([etikett, tal]).toEqual(["Förs till K5, ruta 4", `${ord} ${formateraKronor(600_000)}`]);
-    expect(forsTill[0].querySelector(".font-rubrik")!.className).toContain("text-text-sekundar");
-    const streck = [...s.querySelectorAll("section")].filter((e) => e.textContent?.startsWith("Summa sida"));
-    expect(streck.map((e) => e.textContent)).toEqual([`Summa sida 2 – avdragsgill del efter förslitning${STRECK}`]);
-  });
-
-  // docs/design.md, "Beskedet står i ett band överst, inte under Återstår"
-  // (flyttat 2026-11-18): varje annan rad i Återstår är något hon lagt in,
-  // och en fråga bland kvitton läses som ett kvitto.
-  it("beskedet står i ett band överst, ovanför tabellerna, och leder till Frågor om bostaden", async () => {
-    const { rubrik, rad, lank } = aterstarRaden();
-    const s = await sidan();
-    const band = bandet(s);
-    expect([...band.children].map((e) => e.textContent)).toEqual([rubrik, `${rad} ${lank}`]);
-    const a = [...band.querySelectorAll("a")];
-    expect(a.map((x) => [x.textContent, x.getAttribute("href")])).toEqual([[lank, "/bostaden/fragor?fran=export"]]);
-    // Ovanför tabellerna: före sida 1:s rubrik i dokumentet.
-    const sida1 = [...s.querySelectorAll("*")].find((e) => e.textContent === "Sida 1 · Grundförbättringar");
-    expect(sida1, "sida 1:s rubrik").toBeTruthy();
-    expect(band.compareDocumentPosition(sida1!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  // docs/design.md, "Bandet och frågan ska heta samma sak" (2026-11-24):
-  // bandet, frågan det leder till och raden i Förvärvet – tre ställen, ett namn.
-  it("bandet heter som frågan det leder till, och inte som lydelsen vi valde bort", async () => {
-    const s = await sidan();
-    const rubrik = bandet(s).children[0]?.textContent ?? "";
-    expect(rubrik).toMatch(/första ägaren/);
-    expect(rubrik).not.toMatch(/nybyggd/);
-    expect(VANTAR_PA_BOSTADSFRAGOR_TEXT).not.toMatch(/nybyggd/);
-  });
-
-  it("och inte längre i Återstår, där bara det hon lagt in står", async () => {
-    const { rubrik } = aterstarRaden();
-    const s = await sidan();
-    const rader = [...s.querySelectorAll("ul li")].map((li) => li.textContent ?? "");
-    // Förutsättningen: Återstår finns och har sin rad om kvittot.
-    expect(rader.some((t) => t.startsWith("Färg till hallen"))).toBe(true);
-    expect(rader.filter((t) => t.includes(rubrik))).toEqual([]);
-  });
-
-  it("och raderna visas ändå – ett band, inte en spärr", async () => {
-    const s = await sidan();
-    expect(s.textContent).toContain("Sida 1 · Grundförbättringar");
-    expect(s.textContent).toContain("Sida 2 · Förbättrande reparationer");
-  });
-
-  it("och kvittot utan projekt står kvar, med vägen till Skapa projekt", async () => {
-    const s = await sidan();
-    const texter = [...s.querySelectorAll("ul li")].map((li) => li.textContent);
-    expect(texter.some((t) => t?.startsWith("Färg till hallen"))).toBe(true);
-    const knapp = [...s.querySelectorAll("a")].find((a) => a.textContent === "Skapa projekt");
-    expect(knapp?.getAttribute("href")).toBe("/projekt/nytt");
-  });
-
-  it("före försäljningen likadant, utan sida 2:s summa", async () => {
-    seeda({ sald: false });
-    const s = await sidan();
-    const summor = [...s.querySelectorAll("section")].filter((e) => e.textContent?.startsWith("Summa sida"));
-    expect(summor.map((e) => e.textContent)).toEqual([`Summa sida 1 – grundförbättringar${formateraKronorEllerStreck(null)}`]);
-    expect([...bandet(s).children][0].textContent).toBe(aterstarRaden().rubrik);
-  });
-
-  it("med besvarade frågor ser underlaget ut som vanligt", async () => {
-    seeda({ nybyggd: false });
-    const s = await sidan();
-    expect(s.textContent).not.toContain(aterstarRaden().rubrik);
-    expect(s.textContent).toMatch(/Förs till/);
-  });
-});
-
-// Sidans ram – försäljningsdatum, ägarandel, inledningen och rutan om sida 2
-// före försäljningen – beror inte av svaret och står kvar medan underlaget
-// väntar (docs/design.md, Exportvyn). Uppmätt 2026-11-16: väntläget visade
-// ingen av dem, och raden med ägarandelen är den enda vägen att ange den.
-describe("väntläget tar bort det som är ovisst, aldrig sidans ram", () => {
-  /** Ramens rader som hon läser dem: varje rad med en av ramens etiketter,
-   *  och varje förklaring med ramens lydelser – hela texten. */
-  function ram(s: HTMLElement): string[] {
-    const rader = [...s.querySelectorAll("span")]
-      .filter((e) => e.textContent === "Försäljningsdatum" || e.textContent === "Ägarandel")
-      .map((e) => e.parentElement!.textContent!);
-    const rutor = [...s.querySelectorAll("div")]
-      .filter((e) => [...e.children].length === 0 && /SKV 2197|går inte att beräkna förrän bostaden är markerad som såld/.test(e.textContent ?? ""))
-      .map((e) => e.textContent!);
-    return [...rader, ...rutor];
-  }
-
-  for (const [namn, fall] of [
-    ["såld, andelen angiven", { sald: true, agarandel: 100 }],
-    ["före försäljningen, andelen inte angiven", { sald: false, agarandel: null }],
-  ] as const) {
-    it(namn, async () => {
-      seeda({ ...fall, nybyggd: false });
-      const besvarad = ram(await sidan());
-      // Förutsättningen: ramen finns i det besvarade underlaget, med det som
-      // hör till fallet.
-      expect(besvarad.some((t) => t.startsWith("Försäljningsdatum"))).toBe(true);
-      expect(besvarad.some((t) => t.startsWith("Ägarandel"))).toBe(true);
-      expect(besvarad.some((t) => t.includes("SKV 2197"))).toBe(true);
-      expect(besvarad.some((t) => t.includes("markerad som såld"))).toBe(!fall.sald);
-      if (fall.agarandel === null) expect(besvarad.find((t) => t.startsWith("Ägarandel"))).toContain("Ange ägarandelen");
-
-      seeda({ ...fall, nybyggd: null });
-      const s = await sidan();
-      expect(s.textContent, "förutsättningen: underlaget väntar").toContain(aterstarRaden().rubrik);
-      expect(ram(s)).toEqual(besvarad);
-    });
-  }
 });
 
 // Ett underlag utan en enda post skriver ingen nolla (docs/design.md,
@@ -491,10 +313,14 @@ describe("ett tomt underlag", () => {
     return { rubrik: m[1], rad: m[2], knapp: m[3] };
   }
 
+  // Sedan 2026-12-03 är det listan på /export som har det tomma
+  // tillståndet, och bara för en osåld bostad: en såld bostad utan kvitton
+  // har en deklaration (CLAUDE.md, "Deklarationerna").
   for (const nybyggd of [false, null]) {
     it(`visar sitt tomma tillstånd, inget tal (nybyggd: ${nybyggd})`, async () => {
-      seeda({ kvitton: false, nybyggd });
-      const s = await sidan();
+      seeda({ kvitton: false, nybyggd, sald: false });
+      const s = document.createElement("div");
+      s.innerHTML = renderToStaticMarkup(await DeklarationSida());
       const { rubrik, rad, knapp } = tomtLaget();
       const texter = [...s.querySelectorAll("p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
       expect(texter).toContain(rubrik);
@@ -542,7 +368,8 @@ describe("Frågor om bostaden", () => {
 
 // docs/design.md, Exportvyn: "Men dämpningen är ett ord som fattas" (2026-11-24).
 // Ett dämpat Förs till-tal bär ordet i samma element som beloppet. Två
-// orsaker, prövade var för sig, och ordet ska försvinna när båda är borta –
+// orsaker till 2026-12-03 – den ena, obesvarade bostadsfrågor, ger sedan dess
+// inget underlag – och ordet ska försvinna när de är borta –
 // en varning som alltid står där slutar betyda något. Ordet läses ur
 // design.md, inne i provet.
 describe("ett tal som inte är färdigt säger det vid talet", () => {
@@ -570,15 +397,6 @@ describe("ett tal som inte är färdigt säger det vid talet", () => {
     const s = await sidan();
     expect(s.textContent, "förutsättningen: Återstår finns").toContain("Färg till hallen");
     for (const u of [SIDA1, SIDA2]) expect(summan(s, u)).toMatch(new RegExp(`^${ordet()} \\d`));
-  });
-
-  it("obesvarade bostadsfrågor: ordet står framför beloppet", async () => {
-    // Utan altanen beror sida 1 inte av svaret, så summan visas – dämpad.
-    seeda({ nybyggd: null, fri: false, medAltan: false });
-    const s = await sidan();
-    expect(bandet(s), "förutsättningen: bandet står där").toBeTruthy();
-    expect(s.textContent, "förutsättningen: inget under Återstår").not.toContain("Färg till hallen");
-    expect(summan(s, SIDA1)).toMatch(new RegExp(`^${ordet()} \\d`));
   });
 
   it("båda borta: beloppet står ensamt, och ordet finns inte på sidan", async () => {
@@ -640,8 +458,8 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
       expect(t.dampad).toBe(true);
     });
   }
-  // Kvitto utan projekt och obesvarade bostadsfrågor prövas ensamma i blocket
-  // ovan ("något under Återstår", "obesvarade bostadsfrågor").
+  // Kvitto utan projekt prövas ensamt i blocket ovan ("något under
+  // Återstår"). Obesvarade bostadsfrågor ger sedan 2026-12-03 inget underlag.
 
   it("kvitto före tillträdet: talet är färdigt och ser färdigt ut – odämpat, ordlöst, och raden står kvar under Återstår", async () => {
     seeda({ nybyggd: false, fri: false, till: ["fore_tilltradet"] });
@@ -681,12 +499,6 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
       expect(t.dampad).toBe(true);
     });
   }
-
-  it("före tillträdet med obesvarade bostadsfrågor: ordet står där, för frågornas skull", async () => {
-    seeda({ nybyggd: null, fri: false, medAltan: false, till: ["fore_tilltradet"] });
-    const s = await sidan();
-    expect(summan(s).text).toMatch(new RegExp(`^${ordet()} \\d`));
-  });
 
   it("inledningen över Återstår är designens mening, utan ett än", async () => {
     const m = design().match(/\*\*Meningen lyder därför \*"([^"]+)"\*\*\*/);

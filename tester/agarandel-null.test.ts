@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 import { forsTillSomText } from "./_fors-till";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // CLAUDE.md, "Andelen ar null tills den besvarats". Tre saker provas har:
 //
@@ -46,7 +47,8 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import BilagepaketSida from "@/app/export/paket/page";
 import { skapaBilagepaket } from "@/app/export/paket/actions";
 import { ANDEL_SAKNAS } from "@/lib/agarandel";
@@ -169,8 +171,19 @@ function seeda(andelar: { anna: number | null; doris?: number | null }) {
   db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
 }
 
-async function vy(vem: string): Promise<string> {
+/** Text utan taggar, med | dar element gransar mot varandra. */
+const somText = (html: string) => html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/\|+/g, "|");
+
+function logga(vem: string) {
   h.inloggad = { id: vem, email: vem === ANNA ? "anna@exempel.se" : "doris@exempel.se" };
+}
+
+/** Underlaget bakom slutforsaljningens deklaration. Sedan 2026-12-03 visas
+ *  det bara nar deklarationen ar klar (CLAUDE.md, "Deklarationerna"), sa
+ *  bostaden gors sald och besvarad – utom andelarna, som provet satter. */
+async function vy(vem: string): Promise<string> {
+  logga(vem);
+  await gorDeklarationenKlar(h.db, X, { andelar: false });
   // Förs till-etiketten läses som elementets text (tester/_fors-till.ts).
   const html = forsTillSomText(renderToStaticMarkup((await ExportSida()) as ReactElement));
   // Text utan taggar, med | dar element gransar mot varandra.
@@ -186,13 +199,19 @@ const HELA_AVRUNDAT = formateraKronor(avrundaUppatTillKronor(BELOPP));
 const FORS_TILL_HELA = `|Förs till K5, ruta 4|${HELA_AVRUNDAT}|Summa sida 1 – grundförbättringar|`;
 
 describe("exportvyn med en obesvarad andel", () => {
-  it("visar samma tal som 100 %, med etiketten, och raden intill talet sager att andelen inte ar angiven", async () => {
+  // Till 2026-12-03 visade underlaget hela bostadens tal med en rad om att
+  // andelen inte var angiven. Sedan dess ar andelen en obligatorisk fraga, och
+  // deklarationen visar inga belopp forran den ar besvarad (CLAUDE.md,
+  // "Deklarationerna"). Att talet ar detsamma som vid 100 % provas i
+  // berakningen ovan ("null avbryter inte").
+  it("en obesvarad andel ger checklistan med frågan obesvarad, och inga belopp", async () => {
     seeda({ anna: null });
-    const t = await vy(ANNA);
-    expect(t).toContain(FORS_TILL_HELA);
-    // Raden kommer direkt efter talets egen rad – intill talet, inte i en ruta ovanfor.
-    expect(t).toMatch(new RegExp(`${esc(FORS_TILL_HELA)}(${esc("Avrundat")}[^|]*\\|)?${esc(GALLER_HELA_BOSTADEN)}\\|`));
-    expect(t).toContain(`|Ägarandel|${ANDEL_INTE_ANGIVEN} · |Ange ägarandelen|`);
+    await expect(vy(ANNA)).rejects.toThrow("NEXT_REDIRECT /export/forsaljning");
+    const html = renderToStaticMarkup((await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+    const t = somText(html);
+    expect(html).toMatch(/<li[^>]*data-fraga="andelar"(?![^>]*data-besvarad)[^>]*>/);
+    expect(t).not.toContain("Förs till");
+    expect(t).not.toContain(HELA_AVRUNDAT);
   });
 
   it("100 % ger samma tal, utan raden om att andelen saknas", async () => {
@@ -204,15 +223,16 @@ describe("exportvyn med en obesvarad andel", () => {
     expect(t).toContain("|Ägarandel|100 %|");
   });
 
-  it("en delagare som inte svarat: Anna med 100 % har sin etikett utan raden, Doris har raden", async () => {
+  it("en delagare som inte svarat: Anna med 100 % har sin etikett utan raden, Doris har frågan kvar", async () => {
     seeda({ anna: 100, doris: null });
     const anna = await vy(ANNA);
     expect(anna).toContain(FORS_TILL_HELA);
     expect(anna).not.toContain(GALLER_HELA_BOSTADEN);
 
-    const doris = await vy(DORIS);
-    expect(doris).toContain(FORS_TILL_HELA);
-    expect(doris).toContain(GALLER_HELA_BOSTADEN);
+    await expect(vy(DORIS)).rejects.toThrow("NEXT_REDIRECT /export/forsaljning");
+    const doris = renderToStaticMarkup((await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+    expect(doris).toMatch(/<li[^>]*data-fraga="andelar"(?![^>]*data-besvarad)[^>]*>/);
+    expect(somText(doris)).not.toContain(HELA_AVRUNDAT);
   });
 
   it("ett lagrat 0: ingen Förs till-rad och inget 0 kr – beräkningen avbryts", async () => {

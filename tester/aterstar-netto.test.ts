@@ -2,6 +2,7 @@
 import { Blob as NodeBlob } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { pdfText } from "./_pdf-text";
 
 // Nettot under Återstår (docs/design.md, Exportvyn, "Nettot under Återstår",
@@ -10,8 +11,8 @@ import { pdfText } from "./_pdf-text";
 // men under Återstår bara som 43 807,50 kr – ett avräknat belopp utan något
 // som sa varför det skiljer sig från kvittot.
 //
-// Provet läser det som renderas: exportvyns rad i vanliga underlaget och i
-// väntläget, och PDF:ens text byggd genom hamtaBilagepaketdata – samma väg som
+// Provet läser det som renderas: underlagets rad bakom den klara
+// deklarationen (väntläget finns inte sedan 2026-12-03), och PDF:ens text byggd genom hamtaBilagepaketdata – samma väg som
 // knappen. De väntade raderna räknas fram ur samma funktioner som
 // kvittolistan (avgarRader), och står dessutom utskrivna, så att ett prov som
 // bara jämför koden med sig själv inte kan gå igenom.
@@ -48,7 +49,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 const { renderToStaticMarkup } = await import("react-dom/server");
-const { default: ExportSida } = await import("@/app/export/page");
+const { default: ExportSida } = await import("@/app/export/forsaljning/kvitton/page");
 const { ATERSTAR_RUBRIK } = await import("@/lib/aterstar");
 const { avgarForKvitto, avgarRader } = await import("@/lib/kvittolista");
 const { tillDomanKostnad } = await import("@/lib/doman-fran-db");
@@ -67,7 +68,7 @@ const mellanslag = (t: string) => t.replace(/ /g, " ");
  * hör till badrummet och 4 000 kr inte till något projekt. Ett projekt med ett
  * kvitto efter tillträdet, så att underlaget har något att räkna.
  */
-function seeda({ nybyggd = false as boolean | null, sald = false } = {}) {
+function seeda({ sald = false } = {}) {
   const { db } = h;
   db.nollstall();
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
@@ -75,7 +76,7 @@ function seeda({ nybyggd = false as boolean | null, sald = false } = {}) {
   db.lagg("bostad", {
     id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2026-06-01"),
     forsaljningsdatum: sald ? datum("2026-11-01") : null,
-    nybyggd_vid_forvarv: nybyggd, ombildning_fran_hyresratt: nybyggd === null ? null : false,
+    nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: BADRUM, bostad_id: X, namn: "Nytt badrum", ar: 2026, atgardstyp: "nybyggnad" });
@@ -94,20 +95,6 @@ function seeda({ nybyggd = false as boolean | null, sald = false } = {}) {
   db.lagg("radfordelning", { kostnadsrad_id: iBadrum.id, projekt_id: BADRUM, andel: 1 });
   db.lagg("kostnadsrad", { kostnad_id: delvis.id, artikel: "Tvättstuga", belopp: 400_000 });
 
-  // Vantlaget kraver sedan 2026-11-27 en atgard med reparationsdel
-  // (docs/design.md, "Bandet syns bara när svaret ändrar något").
-  if (nybyggd === null) {
-    const golv = db.lagg("projekt", {
-      bostad_id: X, namn: "Golv", ar: 2026, atgardstyp: "utbytt", battre_kvalitet: false, skick_forvarv: 1,
-    });
-    const golvkvitto = db.lagg("kostnad", {
-      bostad_id: X, leverantor: "Golvhuset", totalbelopp: 300_000,
-      dokumentdatum: datum("2026-09-01"), betaldatum: datum("2026-09-01"), skapad_at: datum("2026-09-01"),
-    });
-    const golvrad = db.lagg("kostnadsrad", { kostnad_id: golvkvitto.id, artikel: "Golv", belopp: 300_000 });
-    db.lagg("radfordelning", { kostnadsrad_id: golvrad.id, projekt_id: golv.id, andel: 1 });
-  }
-
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
   return { snickeri: snickeri.id as string, delvis: delvis.id as string };
 }
@@ -120,6 +107,8 @@ interface Rad {
 
 /** Återstårs rader som de renderas. Stannar om listan inte hittas. */
 async function aterstar(): Promise<Rad[]> {
+  // Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna").
+  await gorDeklarationenKlar(h.db, X);
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(await ExportSida());
   const rubrik = [...d.querySelectorAll("p")].find((p) => p.textContent === ATERSTAR_RUBRIK);
@@ -161,17 +150,6 @@ describe("Återstår visar kvittots belopp före avräkning, med samma avgår-ra
     // Till 2026-11-27 stod "43 807,50 kr räknas med" här, under skälet
     // "Daterat före tillträdet" – två rader som sa emot varandra.
     expect(r.avgar).toEqual(["varav ROT 6 480 kr, avgår"]);
-    expect(r.avgar).toEqual(kvittolistansRader(snickeri));
-  });
-
-  it("samma rad i väntläget, när bostadsfrågorna är obesvarade", async () => {
-    const { snickeri } = seeda({ nybyggd: null });
-    const d = document.createElement("div");
-    d.innerHTML = renderToStaticMarkup(await ExportSida());
-    // Förutsättningen: det är väntläget som renderas, inte det vanliga.
-    expect(d.querySelector("[data-bostadsfragor-band]"), "väntlägets band").not.toBeNull();
-    const r = rad(await aterstar(), "SNICKERI NORD AB");
-    expect(mellanslag(r.belopp ?? "")).toBe("50 287,50 kr");
     expect(r.avgar).toEqual(kvittolistansRader(snickeri));
   });
 

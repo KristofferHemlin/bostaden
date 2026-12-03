@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // docs/design.md, "Ett tomt tillstånd får bara säga 'klart' om helheten är
 // klar". En skärm som bara ser en del av arbetet ska formulera sig om sin del,
@@ -58,9 +59,17 @@ vi.mock("@/lib/lagring/klient", () => ({
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittolistaSida from "@/app/kostnad/page";
 import ProjektlistaSida from "@/app/projekt/page";
-import ExportSida from "@/app/export/page";
+import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import { behoverSkickForsaljning } from "@/doman/fragetradet";
 import { formateraKronor } from "@/lib/format";
+
+// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
+// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
+async function ExportSida() {
+  await gorDeklarationenKlar(h.db);
+  return KvittoSida();
+}
+
 
 const ANNA = "a0000000-0000-4000-8000-000000000041";
 const X = "b0000000-0000-4000-8000-000000000041";

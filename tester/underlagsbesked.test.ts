@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 // Beskedet när ett värde ändrar vilka kvitton som räknas (docs/design.md,
 // samma rubrik; CLAUDE.md, "Ett fält som ändrar vilka kvitton som räknas ska
@@ -54,7 +55,7 @@ vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: 
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ExportSida from "@/app/export/page";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import { sparaBostaden, sparaForvarvet } from "@/app/installningar/actions";
 import { markeraSald } from "@/app/forsaljning/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
@@ -92,8 +93,12 @@ function seeda(bostad: Record<string, unknown>, kvitton: Kvitto[]) {
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
 
-/** De två summorna exportvyn visar, i ören, eller null när summan saknas. */
+/** De två summorna exportvyn visar, i ören, eller null när summan saknas.
+ *  Underlaget visas bara bakom en klar deklaration (CLAUDE.md,
+ *  "Deklarationerna", 2026-12-03), så en såld bostads övriga frågor besvaras
+ *  först – med svar som inte ändrar något tal. */
 async function exportvyn(): Promise<{ sida1: number | null; sida2: number | null }> {
+  await gorDeklarationenKlar(h.db, X);
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(await ExportSida());
   const summa = (underrad: string) => {
@@ -243,10 +248,12 @@ describe("upplåtelseformen byts före försäljningen", () => {
 
   it("fastighet → bostadsrätt: tillbyggnaden från 1972 faller bort, och frågorna om bostaden nollställs", async () => {
     seeda({ tilltradesdatum: datum("1971-01-01"), forsaljningsdatum: null }, FALLET);
-    const fore = await exportvyn();
+    // Före försäljningen visas inget underlag att läsa talet ur (CLAUDE.md,
+    // "Deklarationerna", 2026-12-03). Sida 1 är båda nybyggnaderna, var för
+    // sig över tröskeln sitt år: 20 000 + 10 000 kr.
     const svar = await sparaBostaden({}, bostaden("bostadsratt"));
     expect(svar.underlag).toMatchObject({
-      summor: [{ sida: 1, fore: fore.sida1, efter: 1_000_000 }],
+      summor: [{ sida: 1, fore: 3_000_000, efter: 1_000_000 }],
       bostadsfragorNollstalls: true,
     });
     const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });

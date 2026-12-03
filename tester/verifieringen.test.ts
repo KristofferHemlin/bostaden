@@ -61,7 +61,8 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { forsTillSomText } from "./_fors-till";
-import ExportSida from "@/app/export/page";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import { byggK6aExport, type K6aExport } from "@/doman/export-k6a";
 import { reparationsfonsterForklaring, troskelForklaring } from "@/doman/regeltext";
 import { formateraKronor } from "@/lib/format";
@@ -240,6 +241,10 @@ const X = "b0000000-0000-4000-8000-0000000000fa";
 
 async function exportvyn(agarandel: number): Promise<string[]> {
   seedaVerifieringen(h.db as never, lasVerifieringen(), { anvandareId: ANNA, bostadId: X, agarandel });
+  // Underlaget visas bara bakom en klar deklaration (CLAUDE.md,
+  // "Deklarationerna", 2026-12-03): facit har sitt forsaljningsdatum och sina
+  // skick, och provet besvarar resten utan att andra nagot tal.
+  await gorDeklarationenKlar(h.db, X);
   h.inloggad = { id: ANNA, email: "verifiering@exempel.se" };
   const html = forsTillSomText(renderToStaticMarkup((await ExportSida()) as Parameters<typeof renderToStaticMarkup>[0]));
   // Reacts kommentarer mellan intilliggande textdelar tas bort, så att en rad som
