@@ -373,7 +373,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. Fasaden var i skick 0 också när Ali köpte sin andel. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
 
-**Inköpspriset** är det delägaren betalade för sin andel. För den som varit med från tillträdet är det köpeskillingen gånger andelen vid försäljningen – den del hon sålt har lämnat inköpspriset med andelen.
+**Inköpspriset** är det delägaren betalade för sin andel, **köpkostnaderna inräknade** (se *Köpkostnaderna* nedan). För den som varit med från tillträdet är det köpeskillingen plus bostadens köpkostnader, gånger andelen vid försäljningen – den del hon sålt har lämnat inköpspriset med andelen. För den som köpt in sig är det hennes pris plus hennes egna köpkostnader.
 
 **Bara köp stöds.** Bodelning, gåva och arv räknas som samma dag som tillträdet tills de är genomtänkta.
 
@@ -396,7 +396,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 **Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Den är en egen deklaration, *Delförsäljningen [år]*, också innan hela bostaden är såld (se *Deklarationerna*).
 
 - **Försäljningspris:** det köparen betalade för andelen
-- **Inköpspris:** köpeskillingen gånger den sålda andelen, eller, om hon själv köpt in sig, hennes eget pris gånger den sålda delen av hennes andel
+- **Inköpspris:** köpeskillingen plus köpkostnaderna, gånger den sålda andelen, eller, om hon själv köpt in sig, hennes eget pris plus hennes köpkostnader, gånger den sålda delen av hennes andel. Resten av köpkostnaderna följer med andelen hon behåller till slutförsäljningen
 - **Förbättringsutgifter:** kvittona daterade före delförsäljningen, var och en med `min(andelen hon ägde på kvittots datum, andelen före försäljningen) − andelen efter`, aldrig under noll. Beräkningen är densamma som underlagets, med delförsäljningen som försäljning: femårsfönstret utgår från dess år, och tröskeln prövas per kalenderår för hela bostaden på kvittona före den
 - **Försäljningsutgifter:** det hon själv betalade för att sälja andelen, till exempel mäklararvode. Obesvarat är en fråga i delförsäljningens deklaration
 - **Resultat:** försäljningspris − försäljningsutgifter − inköpspris − förbättringsutgifter, som Skatteverket räknar. Negativt är en förlust
@@ -415,6 +415,8 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, försäljningsutgifter 0 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**. Med 10 000 kr i försäljningsutgifter blir förlusten **60 000 kr**.
 
+**Samma exempel med köpkostnader, också testfall:** Saras köpkostnader 2023 är 20 000 kr, Alis för hans andel 2024 är 7 500 kr. **Delförsäljningen:** inköpspris (1 000 000 + 20 000) × 50 % = **510 000 kr**, och med 0 kr i försäljningsutgifter **förlust 60 000 kr**. **Sara vid slutförsäljningen:** inköpspris **510 000 kr** – den andra halvan av hennes köpkostnader. **Ali:** inköpspris 500 000 + 7 500 = **507 500 kr**. Förbättringsutgifterna är desamma som utan köpkostnader.
+
 ### Deklarationerna
 
 **Beslutat av Kristoffer 2026-12-03.** Underlaget är inte ett dokument utan en eller flera deklarationer – **en per försäljning**. Ensam ägare och delägare som köpte samma dag har en: slutförsäljningen. Fick delägarna sina andelar vid olika tillfällen har den som sålt en andel två – delförsäljningen och slutförsäljningen – och den som köpte en. Hur listan ser ut står i `docs/design.md` under *Deklarationsresan*.
@@ -426,6 +428,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 Frågorna som alltid gäller:
 
 - tillträdesdatum och köpeskilling
+- köpkostnaderna för läsarens förvärv (se *Köpkostnaderna*)
 - upplåtelseform – den sätts vid registreringen och är därför alltid besvarad, men den avgör blanketten och den bakre tidsgränsen och hör till listan
 - första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade`
 - ägarandelarna och när var och en fick sin: läsarens andel är angiven och andelarna går ihop, och efter slutförsäljningen är andelen bekräftad när bostaden delas
@@ -446,9 +449,24 @@ Frågorna per försäljning:
 
 **Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
 
-**När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen gånger andelen, och för den som köpt in sig det hon betalade – köpkostnaderna ingår inte, eftersom appen inte vet hur de ska delas.
+**När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen plus köpkostnaderna, gånger andelen, och för den som köpt in sig det hon betalade plus hennes egna köpkostnader.
 
-**Det är en känd lucka mot Skatteverket.** Deras inköpspris omfattar också köpkostnaderna: för ett småhus inköpsprovision, lagfartskostnad (stämpelskatt) och utgift för pantbrev, för en bostadsrätt inköpsprovision, pantbrev, särskild ersättning för utrustning och upplåtelse- och inträdesavgifter (hjälptexten till K5 och K6, rubriken *Inköpspris, lagfartskostnad m.m.*, läst 2026-12-03). Appens inköpspris är alltså för lågt med köpkostnaderna, och därmed resultatet för högt. Felet går åt det ofarliga hållet för ett yrkande – det gör vinsten större, inte avdraget – men talet stämmer inte med Skatteverkets. Om kortet ska säga att köpkostnaderna inte är med, eller om appen ska fråga efter dem, är obeslutat 2026-12-03.
+### Köpkostnaderna
+
+**Beslutat av Kristoffer 2026-12-04.** Inköpspriset omfattar köpkostnaderna, som hos Skatteverket, och appen frågar efter dem i deklarationens checklista. Till 2026-12-04 var de utanför, och appens inköpspris var för lågt med just dem.
+
+**Vad som räknas, ordagrant ur Skatteverkets hjälptext till K5 och K6** (`https://www8.skatteverket.se/hjalptexter/EfInk1k5k6_utred_vinst_forl.html`, läst 2026-12-04):
+
+- **Småhus och ägarlägenhet**, under *Inköpspris, lagfartskostnad m.m.*: *"I inköpspris och lagfartskostnad ingår även: inköpsprovision och liknande, lagfartskostnad (stämpelskatt), utgift för inteckning (pantbrev) i fastigheten."*
+- **Bostadsrätt**, under *Inköpspris m.m.*: *"I inköpspriset ingår även: inköpsprovision och liknande, utgift för inteckning (pantbrev) i bostadsrätten, särskild ersättning för utrustning i bostadsrätten, avgift till privatbostadsföretag i samband med köpet (upplåtelse- och inträdesavgifter)."*
+
+**Överlåtelseavgift står inte i någon av listorna.** Appens hjälptext för en bostadsrätt bad till 2026-12-04 om just den. Den hjälptext som gäller står i `docs/design.md`.
+
+**Köpkostnaderna sparas per förvärv.** Den som varit med från tillträdet har bostadens köpkostnader, `bostad.kopkostnader`, ett tal för hela bostaden som delas av alla som köpte samma dag – som köpeskillingen. Den som köpt in sig har sina egna, på sin ägarperiod, `agarperiod.kopkostnader` – lagfarten och pantbreven för den andel hon köpte. Sara har alltså sina för 2023 och Ali sina för 2024, och ingen av dem räknar med den andras.
+
+**Null är obesvarat och 0 kr är ett svar**, samma skäl som för försäljningsutgifterna. Frågan står i varje deklaration läsaren har: i delförsäljningen eftersom dess inköpspris bär sin del av köpkostnaderna, och i slutförsäljningen eftersom resten följer med dit.
+
+**Inköpspriset för en bostadsrätt omfattar inte den inre reparationsfonden**, och inte heller schablonen för köp före 1952 respektive 1974 som Skatteverket anvisar för mycket gamla förvärv. Ingen av dem frågas efter – kända luckor, noterade 2026-12-04.
 
 ### Andelen är null tills den besvarats
 
@@ -911,14 +929,14 @@ Mätningen läser nu nod för nod, med ett eget prov för att läsningen bevarar
 
 **Beskedet är byggt** (`src/lib/underlagsbesked.ts`, commit b4279f2), och de fyra värdena säger nu vad de kostar. Stycket ovan beskriver läget när regeln skrevs.
 
-**Öppen fråga 2026-12-03, ställd till Kristoffer:** före försäljningen visar beskedet *"Sida 1 blir … kr"*, alltså ett avdragsbelopp, vilket *Deklarationerna* säger att appen inte visar då. Förslaget är att beskedet före försäljningen bara säger orsaksraden – kvitton in och ut, år över och under gränsen – och visar beloppen först efter försäljningen. Tills han svarat står beskedet som det är byggt.
+**Beskedet säger vad kvittona är värda, inte vad avdraget blir.** Beslutat av Kristoffer 2026-12-04, efter frågan om att beskedet visade *"Sida 1 blir … kr"* också före försäljningen – ett avdragsbelopp, som *Deklarationerna* säger att appen inte visar då. Hans ord: ändringen *"påverkar kvitton som motsvarar 2500 kr"*, med en förklaring till varför, och inte mer än så. Raden *Sida 1 blir …* är borttagen, före och efter försäljningen.
 
 **Regeln:** ett värde som ändrar **vilka** kvitton som räknas — inte bara hur de räknas — säger vad ändringen gör med underlaget **innan den sparas**.
 
 **Tre krav på det beskedet:**
 
-1. **Talet är skillnaden i underlaget**, aldrig summan av de kvitton som berörs. Tröskeln kan vända ett helt år, och då är de två talen olika
-2. **Det sägs åt båda hållen.** Ett underlag som **växer** av en ändring är den farliga riktningen i en deklaration — samma riktning som ROT-felet och momsfelet
+1. **Talet är det som slutar eller börjar räknas med**, i kronor ur kvittona: radernas belopp efter avräkningarna, tidsgränserna och tröskeln – steg 1–4 i *Beräkningen* – men före skickfaktorn och ägarandelen. Det är inget avdragsbelopp, och det är samma tal före och efter försäljningen. **Det är aldrig bara de flyttade kvittonas summa:** vänder tröskeln ett år räknas hela årets belopp med, eftersom det är det som faller. I fallet ovan är talet 6 000 kr, inte 2 000. Sjunker något och växer något annat i samma ändring sägs båda, var för sig – en nettosumma kan dölja båda riktningarna
+2. **Det sägs åt båda hållen, och med sitt skäl.** Ett underlag som **växer** av en ändring är den farliga riktningen i en deklaration — samma riktning som ROT-felet och momsfelet. Skälet är en kort mening om varför: kvitton utanför innehavet, ett år under gränsen, femårsfönstret, den bakre gränsen eller svaret om nybyggd bostad. Lydelserna står i `docs/design.md`
 3. **Ändringen stoppas aldrig.** Hon får rätta sitt tillträdesdatum. Beskedet finns för att hon ska se priset, inte för att vi ska tvivla på henne
 
 **Och det här är vad vår egen förbättring kostade.** Sedan *Preliminärt* smalnade ser det nya, lägre talet **färdigt** ut. Regeln var rätt och följden är verklig: **när en skärm slutar varna måste ögonblicket före den göra det.**

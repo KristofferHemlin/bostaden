@@ -296,7 +296,7 @@ Det är inte brådskande för en lansering till vänner och familj, men det ska 
 | identifiering | string? | föreningens namn för bostadsrätt, fastighetsbeteckning för fastighet – etikett och hjälptext följer `upplatelseform` |
 | tilltradesdatum | date | obligatoriskt, alla tidsberäkningar utgår härifrån |
 | kopeskilling | int? | kompletteras senare |
-| kopkostnader | int? | stämpelskatt/lagfart eller överlåtelseavgift |
+| kopkostnader | int? | ören, köpkostnaderna vid tillträdet för hela bostaden; null är obesvarat. Vad som räknas står i `CLAUDE.md`, *Köpkostnaderna* |
 | kapitaltillskott | int? | endast bostadsrätt, hämtas från föreningen |
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
 | nybyggd_vid_forvarv | bool? | var du första ägaren av en nyproduktion? Se 4.6. Null är obesvarad, inget förval |
@@ -334,6 +334,7 @@ När och hur en delägare fick eller lämnade en andel (`CLAUDE.md`, *Delägare 
 | andel | decimal | procent |
 | forvarvssatt | enum | `samma_dag` \| `kop` \| `salde_del` |
 | inkopspris | int? | ören, bara för köp |
+| kopkostnader | int? | ören, bara för köp: köparens egna köpkostnader för andelen; null är obesvarat |
 | forsaljningsutgifter | int? | ören, delförsäljningens egna utgifter; null är obesvarat |
 | redan_deklarerad | bool? | delförsäljningen är redan deklarerad; null är obesvarat |
 

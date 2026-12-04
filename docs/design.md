@@ -2741,7 +2741,8 @@ Här ligger allt som beskriver bostaden. Sidan ska aldrig kännas som ett formul
 | Köpeskilling | *Inte angiven* | Kortet frågar efter den |
 | Första ägaren | *Inte angiven* | Frågas efter det första bytet och i deklarationen, och obesvarad blockerar hela reparationsgrenen |
 | Ombildning från hyresrätt | *Inte angiven* | Försäljningen frågar efter den – men bara när raden alls visas, alltså för en bostadsrätt där första ägaren är ja |
-| Allt annat | *Inte ifyllt* | Köpkostnader, storlek, kapitaltillskott och identifiering efterfrågas ingenstans |
+| Köpkostnader | *Inte angiven* | Deklarationen frågar efter dem, sedan 2026-12-04 |
+| Allt annat | *Inte ifyllt* | Storlek, kapitaltillskott och identifiering efterfrågas ingenstans |
 
 **Kriteriet är om någon väntar, inte om ett tal ändras.** Det stod *om tomheten gör något* till 2026-11-04, vilket lästes som *om en beräkning läser fältet* — rimligt, och det placerade köpeskillingen bland de frivilliga. Men startsidan frågar aktivt efter den medan inställningarna sa *Inte ifyllt*: två motsatta besked om samma fält på samma konto.
 
@@ -2820,7 +2821,7 @@ Mönstret är detsamma som för kvitton: först visas det, sedan ändras det. Si
 
 **Upplåtelseform och tillträdesdatum måste gå att se och ändra här.** De sätts vid registreringen och visas medvetet inte i toppraden, men de får inte bli oåtkomliga. Tillträdesdatumet är baslinjen för hela skickbedömningen och gränsen för vilka utgifter som är dina – skrivs det fel vid registreringen och inte går att rätta blir underlaget fel utan att något ser trasigt ut.
 
-Hjälptexten för köpkostnader skiljer sig: lagfart, pantbrev och inköpsprovision för fastighet, överlåtelseavgift för bostadsrätt.
+**Hjälptexten för köpkostnader skiljer sig mellan upplåtelseformerna**, och är samma mening som i deklarationens checklista: *"Lagfart (stämpelskatt), pantbrev och provision."* för ett småhus, *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* för en bostadsrätt. Vad som räknas står i CLAUDE.md, under *Köpkostnaderna*. Till 2026-12-04 bad den om överlåtelseavgiften för en bostadsrätt, som inte är en köpkostnad hos Skatteverket.
 
 **Kapitaltillskott är värt en egen förklaring.** Föreningens amorteringar under innehavstiden är avdragsgilla och framgår av uppgiften föreningen lämnar vid försäljning. Det är ofta tiotusentals kronor som missas helt – större belopp än de flesta renoveringar. Hjälptexten säger var uppgiften hämtas.
 
@@ -3145,7 +3146,7 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 
 Frågorna står i grupper med `Avdelningsrubrik`. En rad per fråga: en markering till vänster, frågan, och till höger *Svara* när den är obesvarad. Den besvarade har en bock i `--text-klart` och kan ändras med *Ändra*; den obesvarade har en tom ring med kant i `--sand-mork`. **Markeringen bär aldrig beskedet ensam** – *Svara* säger det i ord.
 
-Frågor som redan har en egen sida leder dit. Försäljningsutgifterna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
+Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkostnaderna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – men bara bostadens; den som köpt in sig har sina egna, och de besvaras bara här. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
 
 **Sista raden är alltid bockad**, också vid 0 st: kvitton och projekt är aldrig ett krav, och raden står där för att säga det.
 
@@ -3192,6 +3193,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Gruppen om skicket vid slutförsäljningen | *"Skicket idag"* |
 | Gruppen om skicket vid en delförsäljning | *"Skicket när du sålde andelen"* |
 | Frågan om tillträdet | *"Tillträde och köpeskilling"* |
+| Frågan om köpkostnaderna | *"Köpkostnader när du köpte"* |
 | Frågan om första ägaren | *"Var du första ägaren?"* |
 | Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
 | Frågan om andelen, ensam ägare | *"Din ägarandel"* |
@@ -3202,6 +3204,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
 | Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
 | När försäljningsutgifterna saknas | *"Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0."* |
+| Köpkostnaderna, vad, småhus | *"Lagfart (stämpelskatt), pantbrev och provision."* |
+| Köpkostnaderna, vad, bostadsrätt | *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* |
+| Köpkostnaderna, vems, ensam ägare | *"Det du betalade när du köpte. Hade du inga, skriv 0."* |
+| Köpkostnaderna, vems, köpte samma dag | *"Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0."* |
+| Köpkostnaderna, vems, köpte in sig | *"Det du betalade när du köpte din andel. Hade du inga, skriv 0."* |
+| När köpkostnaderna saknas | *"Ange köpkostnaderna i kronor. Hade du inga, skriv 0."* |
 | Raden om kvitton, exempel | *"Kvitton och projekt (5 st)"* |
 | Länken på en obesvarad rad | *"Svara"* |
 | Länken på en besvarad rad | *"Ändra"* |
@@ -3498,7 +3506,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 #### Beskedet när ett värde ändrar vilka kvitton som räknas
 
-**Fyra värden gör det**, och inget av dem säger något i dag:
+**Fyra värden gör det.** Tabellen nedan är mätningen från när inget av dem sa något; beskedet är byggt sedan dess:
 
 | Värde | Vad det gör | Mätt? |
 |---|---|---|
@@ -3511,13 +3519,15 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 > **Ändringen påverkar ditt underlag**
 >
-> Sida 1 blir **10 000 kr** i stället för 16 000 kr.
+> Kvitton för **6 000 kr** slutar räknas med.
 >
 > Ett kvitto hamnar utanför ditt innehav, och ett år faller under 5 000-gränsen.
 >
 > [ **Spara ändå** ]  ·  Avbryt
 
-**Talet är skillnaden i underlaget, aldrig summan av de berörda kvittona.** Det var hela fyndet: 2 000 kr i kvitton gav 6 000 kr i skillnad. **Ett tal som räknas på kvittona i stället för på underlaget är fel i precis det fall beskedet finns för.**
+**Talet är det som slutar räknas med, inte bara det flyttade kvittot.** Ändrat 2026-12-04, beslutat av Kristoffer: beskedet säger vilka kvitton ändringen påverkar, i kronor, och varför – aldrig ett avdragsbelopp. Till dess stod här *"Sida 1 blir 10 000 kr i stället för 16 000 kr"*, ett avdragsbelopp, också före försäljningen. Hur talet räknas står i CLAUDE.md, under *Ett fält som ändrar vilka kvitton som räknas ska säga vad det kostar*. **Det var hela fyndet att 2 000 kr i kvitton gav 6 000 kr i skillnad**, och därför är talet i citatet 6 000 kr: året föll under gränsen, och då slutade hela årets kvitton räknas med.
+
+**Samma besked före och efter försäljningen**, eftersom talet inte är ett avdragsbelopp utan vad kvittona är värda i underlaget innan skicket och andelen räknas in. Sjunker något och växer något annat i samma ändring står båda raderna, sjunkande först.
 
 **Lydelserna i sin helhet, skrivna 2026-11-25 efter att agenten byggt tre av dem och sagt att de inte stod här:**
 
@@ -3529,6 +3539,13 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Bara tröskeln vänder | *Ett år faller under 5 000-gränsen.* |
 | Underlaget **växer** | *Ett kvitto kommer innanför ditt innehav, och ett år når över 5 000-gränsen.* |
 | Upplåtelseformen byts | raden ovan, plus *Frågorna om bostaden behöver besvaras igen.* |
+| Talet, när något slutar räknas | *Kvitton för 6 000 kr slutar räknas med.* |
+| Talet, när något börjar räknas | *Kvitton för 6 000 kr börjar räknas med.* |
+| Försäljningsdatumet flyttas | *Reparationer räknas bara försäljningsåret och de fem åren före.* |
+| Upplåtelseformen byts, gränsen | *Grundförbättringar räknas från olika år för ett småhus och en bostadsrätt.* |
+| Första ägaren eller ombildningen ändras | *Svaret avgör om reparationer räknas med.* |
+
+**Meningen om värdet står först på orsaksraden**, före kvittona och åren, och bara när det värdet faktiskt ändrats. Tillträdesdatumet har ingen egen mening – *hamnar utanför ditt innehav* säger redan varför. Ändras två värden i samma sparande står båda meningarna, i tabellens ordning.
 
 **Antalet skrivs med bokstäver till och med tolv.** *Två kvitton*, inte *2 kvitton* — raden är en mening och inte en tabell, och siffror i löpande text läses som tal man ska räkna med. Talet i raden ovanför är det enda som ska läsas som ett belopp.
 
