@@ -106,7 +106,8 @@ import { hamtaBilagepaketdata } from "@/lib/bilagepaket/hamta";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
 import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
-import { sparaForsaljningsutgifter, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
+import { sparaForsaljningsutgifter, sparaKopkostnader, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
+import { KOPKOSTNADER_SAKNAS } from "@/lib/deklaration-text";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001"; // ager bostaden X
 const DORIS = "a0000000-0000-4000-8000-000000000002"; // inbjuden, har ingen bostad
@@ -1014,11 +1015,16 @@ describe("en delägare som köpte sin andel senare", () => {
     it.each([
       ["Doris", DORIS, 624_500],
       ["Anna", ANNA, 1_124_500],
-    ])("%s: beskedet före ett sparande utgår från talet underlaget visar", async (_namn, vem, tal) => {
+    ])("%s: beskedet före ett sparande säger kvittonas belopp, inte någons andel", async (_namn, vem, tal) => {
+      // Underlaget skiljer sig mellan dem – förutsättningen för att likheten
+      // nedan säger något.
       expect(await exportvynsTal(vem)).toBe(tal);
-      // Ett tillträde efter altanen tar båda kvittona ur underlaget.
+      // Ett tillträde efter altanen tar båda kvittona ur underlaget. Beskedet
+      // är det som slutar räknas med för hela bostaden, före andelen
+      // (CLAUDE.md, "Ett fält som ändrar vilka kvitton som räknas", beslutat
+      // 2026-12-04) – samma tal för båda: Annas 1 124 500 kr är halva det.
       const besked = await underlagsbeskedVidAndring(X, vem, 50, { tilltradesdatum: datum("2025-06-01") });
-      expect(besked?.summor).toEqual([{ sida: 1, fore: tal, efter: 0 }]);
+      expect(besked).toMatchObject({ slutarRaknas: 2_249_000, borjarRaknas: 0 });
     });
 
     // Delforsaljningen ar sedan 2026-12-03 en egen deklaration, med egen
@@ -1033,9 +1039,10 @@ describe("en delägare som köpte sin andel senare", () => {
       });
     };
     /** Svarar pa fragorna som bara checklistan staller, genom deras egna atgarder. */
-    const svaraPaChecklistan = async (utgifter = "0") => {
+    const svaraPaChecklistan = async (utgifter = "0", kopkostnader = "0") => {
       loggaIn(ANNA);
       const deklaration = annasPeriod().id as string;
+      expect(await sparaKopkostnader({}, formular({ deklaration, kopkostnader }))).toEqual({ sparat: true });
       expect(await sparaForsaljningsutgifter({}, formular({ deklaration, forsaljningsutgifter: utgifter }))).toEqual({ sparat: true });
       expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "nej" }))).toEqual({ sparat: true });
     };
@@ -1082,6 +1089,35 @@ describe("en delägare som köpte sin andel senare", () => {
 
       loggaIn(DORIS);
       expect(renderToStaticMarkup((await DeklarationSida()) as ReactElement)).not.toContain('data-deklaration="del"');
+    });
+
+    // CLAUDE.md, "Köpkostnaderna": Annas köpkostnader vid tillträdet är
+    // bostadens, och den sålda hälften bär hälften av dem.
+    it("köpkostnaderna ingår i delförsäljningens inköpspris: (2 000 000 + 20 000) × 50 %", async () => {
+      await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
+      // Förutsättningen: obesvarade är en fråga i checklistan.
+      expect((await kortetPa()).checklista).toBe(1);
+      await svaraPaChecklistan("0", "20 000");
+      expect((await kortetPa()).d).toMatchObject({ inkopspris: 101_000_000, resultat: 50_000_000 - 101_000_000 - 500_000 });
+      const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
+      expect(b.kopkostnader, "Annas svar är bostadens").toBe(2_000_000n);
+    });
+
+    it("Doris köpkostnader är hennes egna, på hennes köp – aldrig bostadens", async () => {
+      loggaIn(DORIS);
+      expect(await sparaKopkostnader({}, formular({ deklaration: "slut", kopkostnader: "7 500" }))).toEqual({ sparat: true });
+      const doris = h.db.tabell("agarperiod").find((p) => p.anvandare_id === DORIS && p.forvarvssatt === "kop")!;
+      expect(doris.kopkostnader).toBe(750_000n);
+      const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
+      expect(b.kopkostnader ?? null, "bostadens rörs inte").toBeNull();
+    });
+
+    it("ett tomt svar är inget svar", async () => {
+      loggaIn(ANNA);
+      // Lydelsen prövas mot design.md i deklarationer-lydelser.test.ts.
+      const svar = await sparaKopkostnader({}, formular({ deklaration: "slut", kopkostnader: "" }));
+      expect(svar.fel).toBe(KOPKOSTNADER_SAKNAS);
+      expect(h.db.tabell("bostad")[0].kopkostnader ?? null).toBeNull();
     });
 
     it("försäljningsutgifterna dras av i resultatet, som Skatteverket räknar", async () => {

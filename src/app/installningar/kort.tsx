@@ -42,6 +42,7 @@ import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
 import { HJALP_FORSTA_AGARE } from "@/lib/forsta-agaren";
+import { KOPKOSTNADER_VAD } from "@/lib/deklaration-text";
 import { SparfragaRuta, SPARFRAGA_TEXT } from "@/components/sparfraga";
 import {
   Falt,
@@ -228,9 +229,9 @@ function Rad({
   etikett: string;
   varde: string | null;
   /** "Inte angiven" dar appen vantar pa ett svar – det kortet eller
-   *  genomgangen fragar efter: agarandelen, kopeskillingen, forsta agaren och
-   *  ombildningen (docs/design.md, "Inställningssidan"). Samma dampade ord som
-   *  storlek och kopkostnader placerar dem i fel klass. */
+   *  deklarationen fragar efter: agarandelen, kopeskillingen, kopkostnaderna,
+   *  forsta agaren och ombildningen (docs/design.md, "Inställningssidan").
+   *  Samma dampade ord som storlek placerar dem i fel klass. */
   tomtText?: string;
 }) {
   const tomt = varde == null || varde.trim() === "";
@@ -639,7 +640,9 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
             varde={orenTillKronsträng(data.kopeskillingOren)}
             tomtText={ANDEL_INTE_ANGIVEN}
           />
-          <Rad etikett="Köpkostnader" varde={orenTillKronsträng(data.kopkostnaderOren)} />
+          {/* Deklarationen fragar efter kopkostnaderna sedan 2026-12-04
+              (CLAUDE.md, "Köpkostnaderna"), sa tomt ar "Inte angiven". */}
+          <Rad etikett="Köpkostnader" varde={orenTillKronsträng(data.kopkostnaderOren)} tomtText={ANDEL_INTE_ANGIVEN} />
           <Rad
             etikett="Ägarandel"
             varde={data.agarandelProcent === null ? null : formateraAndel(data.agarandelProcent)}
@@ -745,11 +748,7 @@ function ForvarvetEditForm({
 
       <Falt
         etikett="Köpkostnader"
-        hjalp={
-          data.arBostadsratt
-            ? "Överlåtelseavgiften du betalade när du köpte bostadsrätten."
-            : "Lagfart, pantbrev och inköpsprovision vid köpet."
-        }
+        hjalp={KOPKOSTNADER_VAD[data.arBostadsratt ? "bostadsratt" : "fastighet"]}
         fel={felFor("kopkostnader")}
       >
         <BeloppFalt

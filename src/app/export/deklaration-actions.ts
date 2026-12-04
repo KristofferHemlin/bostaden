@@ -1,8 +1,8 @@
 "use server";
 
-// Svaren som bara deklarationens checklista fragar efter (docs/design.md,
-// "Deklarationsresan"): forsaljningsutgifterna och om en delforsaljning redan
-// ar deklarerad. Ovriga fragor har egna sidor.
+// Svaren som deklarationens checklista fragar efter pa raden (docs/design.md,
+// "Deklarationsresan"): forsaljningsutgifterna, kopkostnaderna och om en
+// delforsaljning redan ar deklarerad. Ovriga fragor har egna sidor.
 //
 // `deklaration` ar "slut" eller delforsaljningens agarperiod-id. En
 // delforsaljning ar lasarens egen: perioden provas mot bostaden, lasaren och
@@ -15,7 +15,7 @@ import { serverfelMeddelande } from "@/lib/databas-fel";
 import { oreFranKronor } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { UTGIFTER_SAKNAS } from "@/lib/deklaration-text";
+import { KOPKOSTNADER_SAKNAS, UTGIFTER_SAKNAS } from "@/lib/deklaration-text";
 
 export interface DeklarationssvarResultat {
   fel?: string;
@@ -64,6 +64,41 @@ export async function sparaForsaljningsutgifter(
     return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaForsaljningsutgifter", anvandareId }) };
   }
   omladda(deklaration);
+  return { sparat: true };
+}
+
+/**
+ * Kopkostnaderna for lasarens forvarv (CLAUDE.md, "Köpkostnaderna"). Har hon
+ * kopt in sig ar de hennes egna, pa kopets agarperiod; annars bostadens. Inget
+ * id fran formularet avgor vart svaret gar – bara lasaren och hennes bostad.
+ * `deklaration` styr bara vilken sida som laddas om.
+ */
+export async function sparaKopkostnader(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId } = await kravBostad();
+  const deklaration = String(formData.get("deklaration") ?? "");
+  const kopkostnader = oreFranKronor(String(formData.get("kopkostnader") ?? ""));
+  if (kopkostnader === null) return { fel: KOPKOSTNADER_SAKNAS };
+  try {
+    // Den forsta perioden avgor, som kopteInSig (src/doman/agarperioder.ts).
+    // En inbjudan ger en kopare en enda kopperiod.
+    const forsta = await prisma.agarperiod.findFirst({
+      where: { bostad_id: bostadId, anvandare_id: anvandareId },
+      orderBy: { fran: "asc" },
+      select: { id: true, forvarvssatt: true },
+    });
+    if (forsta?.forvarvssatt === "kop") {
+      await prisma.agarperiod.update({ where: { id: forsta.id }, data: { kopkostnader: BigInt(kopkostnader) } });
+    } else {
+      await prisma.bostad.update({ where: { id: bostadId }, data: { kopkostnader: BigInt(kopkostnader) } });
+    }
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaKopkostnader", anvandareId }) };
+  }
+  omladda(deklaration === "slut" || arGiltigtId(deklaration) ? deklaration : "slut");
+  revalidatePath("/installningar");
   return { sparat: true };
 }
 

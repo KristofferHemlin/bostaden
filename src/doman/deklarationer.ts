@@ -20,6 +20,7 @@ export type Fragegrupp = "bostaden" | "forsaljningen" | "skicket";
 
 export type Fragenyckel =
   | "tilltrade"
+  | "kopkostnader"
   | "forsta_agaren"
   | "andelar"
   | "datum_pris"
@@ -86,6 +87,13 @@ export interface Deklarationsfakta {
   forsaljningsutgifter: number | null;
   /** Oren. */
   kopeskilling: number | null;
+  /** Oren. Kopkostnaderna for lasarens forvarv (CLAUDE.md, "Köpkostnaderna"):
+   *  hennes egna om hon kopt in sig, annars bostadens. Null ar obesvarat, 0
+   *  ett svar. */
+  kopkostnader: number | null;
+  /** Vems kopkostnaderna ar: hela bostadens fran tilltradet, eller hennes
+   *  egna for den andel hon kopte. */
+  kopkostnaderGaller: "bostaden" | "kopet";
   /** bostadsfragornaBesvarade (src/doman/bostadsfragor.ts). */
   bostadsfragorBesvarade: boolean;
   /** Var bostaden nybyggd vid forvarvet utan ombildning: inga skickfragor. */
@@ -113,6 +121,7 @@ const ar = (datum: string) => Number(datum.slice(0, 4));
 function bostadensFragor(f: Deklarationsfakta, slut: boolean): Deklarationsfraga[] {
   return [
     { nyckel: "tilltrade", grupp: "bostaden", besvarad: f.kopeskilling !== null },
+    { nyckel: "kopkostnader", grupp: "bostaden", besvarad: f.kopkostnader !== null },
     { nyckel: "forsta_agaren", grupp: "bostaden", besvarad: f.bostadsfragorBesvarade },
     {
       nyckel: "andelar",

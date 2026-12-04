@@ -1,0 +1,135 @@
+import { describe, expect, it, vi } from "vitest";
+import { REGELPARAMETRAR } from "./_hjalp";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+
+// Köpkostnaderna i slutförsäljningens deklaration, renderade (CLAUDE.md,
+// "Köpkostnaderna", beslutat av Kristoffer 2026-12-04):
+//
+// 1. Obesvarade är en fråga i checklistan, besvarad på raden, med en
+//    hjälptext som säger vad som räknas för upplåtelseformen och vems de är.
+// 2. När deklarationen är klar ingår de i inköpspriset på kortet Det här
+//    förs till.
+//
+// Domänens tal – Sara och Ali, delförsäljningen – prövas i
+// agarperioder.test.ts, delforsaljning.test.ts och inbjudan.test.ts.
+
+const h = await vi.hoisted(async () => {
+  const { skapaFalskDatabas } = await import("./_falsk-databas");
+  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  usePathname: () => "/export/forsaljning",
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
+vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({
+  supabaseKonfigurerad: () => true,
+  skapaServerklient: async () => ({ auth: { getUser: async () => ({ data: { user: h.inloggad } }) } }),
+}));
+
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
+
+const ANNA = "a0000000-0000-4000-8000-0000000000c1";
+const DORIS = "a0000000-0000-4000-8000-0000000000c2";
+const X = "b0000000-0000-4000-8000-0000000000c1";
+const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+function seeda({ form = "fastighet", delad = false, kopkostnader = null as bigint | null } = {}) {
+  const { db } = h;
+  db.nollstall();
+  for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
+  db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
+  db.lagg("bostad", {
+    id: X,
+    adress: "Storgatan 1",
+    upplatelseform: form,
+    tilltradesdatum: datum("2019-06-01"),
+    forsaljningsdatum: datum("2026-06-01"),
+    forsaljningspris: 300_000_000n,
+    kopeskilling: 200_000_000n,
+    kopkostnader,
+  });
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: delad ? 50 : 100 });
+  if (delad) {
+    db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
+    db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+  }
+  h.inloggad = { id: ANNA, email: "anna@exempel.se" };
+}
+
+/** Slutförsäljningens sida som text, med | där element gränsar mot varandra. */
+async function sidan(): Promise<{ html: string; text: string }> {
+  const html = renderToStaticMarkup((await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+  const text = html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
+  return { html, text };
+}
+
+/** Lydelsen i design.md:s tabellrad, utan citattecknen kring den. */
+function lydelse(rad: string): string {
+  const cell = lydelseITabellrad(lasDesign(), rad);
+  const m = cell.match(/^\*"(.+)"\*$/);
+  if (!m) throw new Error(`tabellraden "${rad}" är inget citat: ${cell}`);
+  return m[1].replace(/[\u00a0\u202f]/g, " ");
+}
+
+describe("obesvarade köpkostnader är en fråga i checklistan", () => {
+  it.each([
+    ["fastighet", false, "Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, ensam ägare"],
+    ["bostadsratt", false, "Köpkostnaderna, vad, bostadsrätt", "Köpkostnaderna, vems, ensam ägare"],
+    ["fastighet", true, "Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, köpte samma dag"],
+  ] as const)("%s, delad %s: frågan på raden med design.md:s hjälptext", async (form, delad, vad, vems) => {
+    seeda({ form, delad });
+    await gorDeklarationenKlar(h.db, X);
+    // gorDeklarationenKlar svarar 0 kr; frågan ska vara obesvarad här.
+    h.db.tabell("bostad")[0].kopkostnader = null;
+    const { html, text } = await sidan();
+    expect(html).toMatch(/<li[^>]*data-fraga="kopkostnader"(?![^>]*data-besvarad)[^>]*>/);
+    expect(text).toContain(`|${lydelse("Frågan om köpkostnaderna")}|`);
+    expect(text).toContain(`|${lydelse(vad)} ${lydelse(vems)}|`);
+    expect(html).toContain('data-svar="kopkostnader"');
+    expect(text, "inga belopp").not.toContain("Inköpspris");
+  });
+});
+
+describe("besvarade köpkostnader ingår i inköpspriset", () => {
+  /** Talet på raden Inköpspris, i hela kronor. */
+  const inkopspriset = (text: string) => {
+    const m = text.match(/\|Inköpspris\|([\d ]+) kr\|/);
+    if (!m) throw new Error("sidan saknar raden Inköpspris");
+    return Number(m[1].replace(/ /g, ""));
+  };
+
+  it("ensam ägare: 2 000 000 + 45 000 = 2 045 000 kr", async () => {
+    seeda({ kopkostnader: 4_500_000n });
+    await gorDeklarationenKlar(h.db, X);
+    expect(inkopspriset((await sidan()).text)).toBe(2_045_000);
+  });
+
+  it("utan köpkostnader står köpeskillingen ensam – förutsättningen för att talet ovan säger något", async () => {
+    seeda({ kopkostnader: 0n });
+    await gorDeklarationenKlar(h.db, X);
+    expect(inkopspriset((await sidan()).text)).toBe(2_000_000);
+  });
+
+  it("köpte samma dag, gemensamma belopp förvalt: hela bostadens, köpkostnaderna med", async () => {
+    seeda({ delad: true, kopkostnader: 4_000_000n });
+    await gorDeklarationenKlar(h.db, X);
+    const { html, text } = await sidan();
+    expect(html).toContain('data-redovisningssatt="gemensamt"');
+    expect(inkopspriset(text)).toBe(2_040_000);
+  });
+});

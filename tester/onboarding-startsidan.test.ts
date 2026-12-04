@@ -712,6 +712,7 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
       "Köpeskilling",
       "Första ägaren",
       "Ombildning från hyresrätt",
+      "Köpkostnader",
       "Allt annat",
     ]);
   });
@@ -746,22 +747,30 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
     expect(t).toContain(`|Ombildning från hyresrätt|${tomtOrd("Ombildning från hyresrätt")}|`);
   });
 
+  it("Köpkostnader obesvarade – deklarationen frågar efter dem", () => {
+    const t = forvarvet({
+      kopkostnaderOren: null,
+      bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
+    });
+    expect(t).toContain(`|Köpkostnader|${tomtOrd("Köpkostnader")}|`);
+  });
+
   it("där ombildningen inte är aktuell står raden inte alls – och ordet ingenstans", () => {
     const inteAngiven = tomtOrd("Ombildning från hyresrätt");
     for (const bostadsfragor of [
       { upplatelseform: "fastighet", forstaAgare: true, ombildning: null },
       { upplatelseform: "bostadsratt", forstaAgare: false, ombildning: null },
     ] as const) {
-      const t = forvarvet({ bostadsfragor });
+      // Köpkostnaderna besvarade, så att ordet bara kan komma från ombildningen.
+      const t = forvarvet({ bostadsfragor, kopkostnaderOren: 0n });
       expect(t).not.toContain("|Ombildning från hyresrätt|");
       expect(t).not.toContain(inteAngiven);
     }
   });
 
-  it("allt annat behåller Inte ifyllt: köpkostnader, storlek, kapitaltillskott, identifiering – inget efterfrågar dem", () => {
+  it("allt annat behåller Inte ifyllt: storlek, kapitaltillskott, identifiering – inget efterfrågar dem", () => {
     const ord = tomtOrd("Allt annat");
     const etiketter: Record<string, string[]> = {
-      Köpkostnader: ["Köpkostnader"],
       Storlek: ["Storlek"],
       Kapitaltillskott: ["Kapitaltillskott"],
       Identifiering: ["Föreningens namn", "Fastighetsbeteckning"],

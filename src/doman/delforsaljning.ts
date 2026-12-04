@@ -35,7 +35,7 @@
 // Ren: ingen databas.
 
 import { avrundaUppatTillKronor } from "./berakningar";
-import { andelPaDatum, type Agarperiod } from "./agarperioder";
+import { andelPaDatum, bostadensAnskaffning, kopetsAnskaffning, type Agarperiod } from "./agarperioder";
 import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "./export-k6a";
 import { medSvar } from "./vantande-underlag";
 
@@ -109,6 +109,8 @@ export function indataForDelforsaljning(
 export function delforsaljningar(
   indata: K6aIndata,
   kopeskilling: number | null,
+  /** Bostadens kopkostnader vid tilltradet (CLAUDE.md, "Köpkostnaderna"). */
+  kopkostnader: number | null,
 ): Delforsaljning[] {
   const perioder = sorterade(indata.agarperioder ?? []);
   const forsta = perioder[0];
@@ -120,16 +122,17 @@ export function delforsaljningar(
     const sald = fore - p.andel;
     const ar = Number(p.fran.slice(0, 4));
 
-    // Inkopspriset for den salda delen: hennes eget kop om hon kopt in sig,
-    // annars bostadens kopeskilling.
+    // Inkopspriset for den salda delen, kopkostnaderna inraknade: hennes
+    // eget kop om hon kopt in sig, annars bostadens kopeskilling. Resten av
+    // kopkostnaderna foljer med andelen hon behaller (CLAUDE.md,
+    // "Delförsäljningen").
+    const anskaffning = forsta.forvarvssatt === "kop" ? kopetsAnskaffning(forsta) : bostadensAnskaffning(kopeskilling, kopkostnader);
     const inkopspris =
-      forsta.forvarvssatt === "kop"
-        ? forsta.inkopspris === null
-          ? null
-          : Math.round((forsta.inkopspris * sald) / forsta.andel)
-        : kopeskilling === null
-          ? null
-          : Math.round((kopeskilling * sald) / 100);
+      anskaffning === null
+        ? null
+        : forsta.forvarvssatt === "kop"
+          ? Math.round((anskaffning * sald) / forsta.andel)
+          : Math.round((anskaffning * sald) / 100);
 
     const del = indataForDelforsaljning(indata, { datum: p.fran, fore, efter: p.andel });
     const svar = indata.skick_vid_delforsaljning?.[p.fran] ?? {};

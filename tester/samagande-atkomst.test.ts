@@ -110,7 +110,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
-import { sparaForsaljningsutgifter, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
+import { sparaForsaljningsutgifter, sparaKopkostnader, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
 import BilagepaketSida from "@/app/export/paket/page";
 import ForsaljningSida from "@/app/forsaljning/page";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
@@ -601,6 +601,13 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sparaAndelen", anrop: () => sparaAndelen(START, formular({ agarandel: "50" })), avslag: "fel" },
   { vag: "bekraftaAndel", anrop: () => bekraftaAndel(START, formular({ agarandel: "50" })), avslag: "fel" },
   { vag: "sparaSammaDel", anrop: () => sparaSammaDel(START, formular({ svar: "nej" })), avslag: "fel" },
+  // Kopkostnaderna tar inget id: bostaden och lasarens egen kopperiod
+  // kommer ur sessionen (CLAUDE.md, "Köpkostnaderna", 2026-12-04).
+  {
+    vag: "sparaKopkostnader",
+    anrop: () => sparaKopkostnader({}, formular({ deklaration: "slut", kopkostnader: "45 000" })),
+    avslag: "fel",
+  },
   { vag: "sida /export", anrop: () => DeklarationSida(), avslag: "fel" },
   { vag: "sida /export/forsaljning", anrop: () => SlutforsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /export/forsaljning/kvitton", anrop: () => ExportSida(), avslag: "fel" },

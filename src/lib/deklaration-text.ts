@@ -100,6 +100,8 @@ export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolea
   switch (nyckel) {
     case "tilltrade":
       return "Tillträde och köpeskilling";
+    case "kopkostnader":
+      return "Köpkostnader när du köpte";
     case "forsta_agaren":
       return "Var du första ägaren?";
     case "andelar":
@@ -113,6 +115,27 @@ export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolea
     case "redan_deklarerad":
       return "Har du redan deklarerat den försäljningen?";
   }
+}
+
+// Kopkostnaderna (docs/design.md, tabellen under "Deklarationsresan"; vad som
+// raknas star i CLAUDE.md, "Köpkostnaderna"). Hjalptexten ar tva meningar:
+// vad som raknas for upplatelseformen, sedan vems de ar.
+export const KOPKOSTNADER_VAD = {
+  fastighet: "Lagfart (stämpelskatt), pantbrev och provision.",
+  bostadsratt: "Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning.",
+} as const;
+export const KOPKOSTNADER_VEMS = {
+  ensam: "Det du betalade när du köpte. Hade du inga, skriv 0.",
+  samma_dag: "Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0.",
+  kopet: "Det du betalade när du köpte din andel. Hade du inga, skriv 0.",
+} as const;
+export const KOPKOSTNADER_SAKNAS = "Ange köpkostnaderna i kronor. Hade du inga, skriv 0.";
+
+export function kopkostnadernasHjalp(
+  form: "fastighet" | "bostadsratt",
+  vems: keyof typeof KOPKOSTNADER_VEMS,
+): string {
+  return `${KOPKOSTNADER_VAD[form]} ${KOPKOSTNADER_VEMS[vems]}`;
 }
 
 export const UTGIFTER_FALT = "Belopp i kronor";

@@ -206,6 +206,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
     bygg: async () => {
       seeda({ olika: true, sald: false });
       Object.assign(period(), { forsaljningsutgifter: 4_567_850n, redan_deklarerad: false });
+      h.db.tabell("bostad")[0].kopkostnader = 4_512_300n;
       // Skicket den dag andelen såldes, för fasaden – delförsäljningens egen fråga.
       h.db.lagg("skick_delforsaljning", { projekt_id: FASAD, anvandare_id: ANNA, datum: datum("2024-03-01"), skick: 4 });
       return html(await delSida());

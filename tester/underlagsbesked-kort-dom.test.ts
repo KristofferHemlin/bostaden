@@ -40,7 +40,9 @@ import { BEKRAFTAD_ANDRING, UNDERLAGSBESKED_AVBRYT, UNDERLAGSBESKED_RUBRIK, UNDE
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const BESKED: Underlagsbesked = {
-  summor: [{ sida: 1, fore: 1_600_000, efter: 1_000_000 }],
+  slutarRaknas: 600_000,
+  borjarRaknas: 0,
+  andradeVarden: [],
   kvittonUtanforInnehavet: 1,
   kvittonInnanforInnehavet: 0,
   arUnderTroskeln: { antal: 1, troskelbelopp: 500_000 },

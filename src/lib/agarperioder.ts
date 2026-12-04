@@ -17,6 +17,7 @@ function tillDoman(r: {
   andel: Prisma.Decimal;
   forvarvssatt: Forvarvssatt;
   inkopspris: bigint | null;
+  kopkostnader?: bigint | null;
 }): Agarperiod {
   // andel ar NOT NULL i tabellen, sa lasAndel ger alltid ett tal har.
   return {
@@ -24,6 +25,9 @@ function tillDoman(r: {
     andel: lasAndel(r.andel) ?? 0,
     forvarvssatt: r.forvarvssatt,
     inkopspris: r.inkopspris === null ? null : Number(r.inkopspris),
+    ...(r.forvarvssatt === "kop"
+      ? { kopkostnader: r.kopkostnader === null || r.kopkostnader === undefined ? null : Number(r.kopkostnader) }
+      : {}),
   };
 }
 
@@ -43,6 +47,7 @@ export async function hamtaAgarperioder(
       andel: true,
       forvarvssatt: true,
       inkopspris: true,
+      kopkostnader: true,
       inbjudan_id: true,
       forsaljningsutgifter: true,
       redan_deklarerad: true,

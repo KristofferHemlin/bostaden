@@ -5,7 +5,7 @@
 //
 // Svaren valjs sa att inga tal andras av dem: skicket vid forsaljningen satts
 // lika med skicket fore arbetet, sa att skickfaktorn ar noll som nar fragan
-// var obesvarad, och forsaljningsutgifterna ar 0 kr. Bara de falt som ar null
+// var obesvarad, och forsaljningsutgifterna och kopkostnaderna ar 0 kr. Bara de falt som ar null
 // fylls i; det ett prov redan satt star kvar – utom bekraftelsen av andelen,
 // som foljer andelen.
 
@@ -41,8 +41,14 @@ export async function gorDeklarationenKlar(
   bostad.forsaljningspris ??= 300_000_000n;
   bostad.forsaljningsutgifter ??= 0n;
   bostad.kopeskilling ??= 200_000_000n;
+  bostad.kopkostnader ??= 0n;
   bostad.nybyggd_vid_forvarv ??= false;
   bostad.ombildning_fran_hyresratt ??= false;
+
+  // Kopkostnaderna for den som kopt in sig (CLAUDE.md, "Köpkostnaderna").
+  for (const p of db.tabell("agarperiod").filter((p) => p.bostad_id === id && p.forvarvssatt === "kop")) {
+    p.kopkostnader ??= 0n;
+  }
 
   const medlemmar = db.tabell("medlemskap").filter((m) => m.bostad_id === id);
   for (const m of medlemmar) {

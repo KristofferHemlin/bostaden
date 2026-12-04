@@ -14,9 +14,10 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 // Provet går genom appens egna serverfunktioner mot den falska databasen och
 // jämför beskedets tal med det exportvyn visar FÖRE och EFTER sparandet. Det
 // är den jämförelsen som avgör: beskedet lovar ett tal, och underlaget ska
-// sedan visa det. Talet är skillnaden i underlaget, aldrig summan av de
-// kvitton ändringen rör – tröskelfallet nedan är byggt för att de ska skilja
-// sig, och prövar först att de gör det.
+// sedan visa det. Talet är det som slutar eller börjar räknas med – före
+// skickfaktorn och andelen, aldrig ett avdragsbelopp (Kristoffer 2026-12-04)
+// – och aldrig bara de flyttade kvittonas summa: tröskelfallet nedan är byggt
+// för att de ska skilja sig, och prövar först att de gör det.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -60,7 +61,8 @@ import { sparaBostaden, sparaForvarvet } from "@/app/installningar/actions";
 import { markeraSald } from "@/app/forsaljning/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
 import { UnderlagsfragaRuta } from "@/components/underlagsfraga";
-import { BEKRAFTAD_ANDRING, orsaksraden, type Underlagsbesked } from "@/lib/underlagsbesked";
+import { BEKRAFTAD_ANDRING, kronradensDelar, orsaksraden, type Underlagsbesked } from "@/lib/underlagsbesked";
+import { underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f3";
 const X = "b0000000-0000-4000-8000-0000000000f3";
@@ -146,18 +148,19 @@ describe("tillträdet flyttas", () => {
     expect(await sparatTilltrade()).toBe("2019-06-01");
   });
 
-  it("talet är underlagets skillnad, inte kvittots: 2 000 kr i kvitton, 6 000 kr i skillnad", async () => {
+  it("talet är det som slutar räknas med, inte kvittots: 2 000 kr i kvitton, 6 000 kr som faller", async () => {
     seeda({}, TRÖSKELFALLET);
     const fore = await exportvyn();
     const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
-    const [sida1] = svar.underlag!.summor;
-    expect(sida1).toEqual({ sida: 1, fore: fore.sida1, efter: expect.any(Number) });
+    const { slutarRaknas, borjarRaknas } = svar.underlag!;
     // Förutsättningen: i det här fallet skiljer sig de två talen.
-    expect(sida1.fore - sida1.efter, "underlaget sjunker mer än kvittot").not.toBe(FÖRRÅDET);
-    // Och beskedets tal är det exportvyn visar när ändringen är sparad.
+    expect(slutarRaknas, "mer faller än kvittot").not.toBe(FÖRRÅDET);
+    expect(slutarRaknas).toBe(600_000);
+    expect(borjarRaknas).toBe(0);
+    // Och underlaget sjunker med just det när ändringen är sparad – sida 1 är
+    // grundförbättringar till 100 %, så där är talen samma storhet.
     await sparaForvarvet({}, bekraftad(forvarvet({ tilltradesdatum: "2019-08-01" }), svar.underlag!));
-    expect((await exportvyn()).sida1).toBe(sida1.efter);
-    expect(sida1.fore - sida1.efter).toBe(600_000);
+    expect(fore.sida1! - (await exportvyn()).sida1!).toBe(slutarRaknas);
   });
 
   it("orsakerna: ett kvitto utanför innehavet och ett år under tröskeln", async () => {
@@ -184,13 +187,10 @@ describe("tillträdet flyttas", () => {
 
   it("bakåt: underlaget växer, och beskedet kommer ändå – det är den farliga riktningen", async () => {
     seeda({ tilltradesdatum: datum("2019-08-01") }, TRÖSKELFALLET);
-    const fore = await exportvyn();
     const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01" }));
-    const [sida1] = svar.underlag!.summor;
-    expect(sida1.fore).toBe(fore.sida1);
-    expect(sida1.efter).toBeGreaterThan(sida1.fore);
-    expect(sida1.efter - sida1.fore).toBe(600_000);
     expect(svar.underlag).toMatchObject({
+      borjarRaknas: 600_000,
+      slutarRaknas: 0,
       kvittonInnanforInnehavet: 1,
       kvittonUtanforInnehavet: 0,
       arOverTroskeln: { antal: 1, troskelbelopp: 500_000 },
@@ -226,8 +226,10 @@ describe("försäljningsdatumet ändras efter försäljningen", () => {
   it("2026 → 2025: målningen från 2020 kommer in i fönstret, sida 2 växer, och beskedet säger det", async () => {
     seeda({ tilltradesdatum: datum("2015-06-01") }, FALLET);
     const fore = await exportvyn();
+    expect(fore.sida2, "förutsättningen: målningen räknas inte före ändringen").toBe(0);
     const svar = await markeraSald({}, fd({ forsaljningsdatum: "2025-03-01", forsaljningspris: "" }));
-    expect(svar.underlag!.summor).toEqual([{ sida: 2, fore: fore.sida2, efter: 600_000 }]);
+    // Hela reparationsunderlaget, före skickfaktorn: 10 000 kr, inte 6 000.
+    expect(svar.underlag).toMatchObject({ borjarRaknas: 1_000_000, slutarRaknas: 0, andradeVarden: ["forsaljningsdatum"] });
     await expect(markeraSald({}, bekraftad(fd({ forsaljningsdatum: "2025-03-01", forsaljningspris: "" }), svar.underlag!))).rejects.toThrow(
       "NEXT_REDIRECT",
     );
@@ -253,7 +255,9 @@ describe("upplåtelseformen byts före försäljningen", () => {
     // sig över tröskeln sitt år: 20 000 + 10 000 kr.
     const svar = await sparaBostaden({}, bostaden("bostadsratt"));
     expect(svar.underlag).toMatchObject({
-      summor: [{ sida: 1, fore: 3_000_000, efter: 1_000_000 }],
+      slutarRaknas: 2_000_000,
+      borjarRaknas: 0,
+      andradeVarden: ["upplatelseform"],
       bostadsfragorNollstalls: true,
     });
     const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
@@ -263,7 +267,7 @@ describe("upplåtelseformen byts före försäljningen", () => {
   it("och nollställningen sägs också när inget tal ändras", async () => {
     seeda({ forsaljningsdatum: null }, [["Plank", "nybyggnad", 1_000_000, "2024-05-01"]]);
     const svar = await sparaBostaden({}, bostaden("bostadsratt"));
-    expect(svar.underlag).toMatchObject({ summor: [], bostadsfragorNollstalls: true });
+    expect(svar.underlag).toMatchObject({ slutarRaknas: null, borjarRaknas: null, andradeVarden: [], bostadsfragorNollstalls: true });
   });
 
   it("ett lagrat ja nollställs inte – då sägs ingenting om frågorna", async () => {
@@ -283,13 +287,12 @@ describe("första ägaren ändras", () => {
 
   it("i inställningarna, nej → ja: båda sidorna ändras, och året faller under tröskeln", async () => {
     seeda({}, FALLET);
-    const fore = await exportvyn();
     const svar = await sparaForvarvet({}, forvarvet({ forsta_agare: "ja" }));
+    // Målningen 10 000 kr och altanen 3 000 kr, som faller med året.
     expect(svar.underlag).toMatchObject({
-      summor: [
-        { sida: 1, fore: fore.sida1, efter: 0 },
-        { sida: 2, fore: fore.sida2, efter: 0 },
-      ],
+      slutarRaknas: 1_300_000,
+      borjarRaknas: 0,
+      andradeVarden: ["forsta_agaren"],
       kvittonUtanforInnehavet: 0,
       arUnderTroskeln: { antal: 1 },
     });
@@ -298,7 +301,7 @@ describe("första ägaren ändras", () => {
   it("på Frågor om bostaden: samma besked, och ingenting sparas före bekräftelsen", async () => {
     seeda({}, FALLET);
     const svar = await sparaFragorOmBostaden({}, fd({ forsta_agare: "ja", nasta: "export" }));
-    expect(svar.underlag?.summor).toHaveLength(2);
+    expect(svar.underlag?.slutarRaknas).toBe(1_300_000);
     const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
     expect(b.nybyggd_vid_forvarv).toBe(false);
     await expect(sparaFragorOmBostaden({}, bekraftad(fd({ forsta_agare: "ja", nasta: "export" }), svar.underlag!))).rejects.toThrow(
@@ -342,12 +345,12 @@ describe("rutan säger det design.md säger", () => {
     expect(knapparna, "Spara ändå är den tunga knappen, först").toEqual([tung, dampad]);
   });
 
-  it("talet efter står i fetstil, som i citatet", async () => {
+  it("beloppet står i fetstil, som i citatet", async () => {
     seeda({}, TRÖSKELFALLET);
     const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: svar.underlag!, onSpara: () => {}, onAvbryt: () => {} }));
-    expect(kr(d.querySelector('[data-underlagsbesked="summa"] strong')?.textContent ?? "")).toBe("10 000 kr");
+    expect(kr(d.querySelector('[data-underlagsbesked="summa"] strong')?.textContent ?? "")).toBe("6 000 kr");
   });
 });
 
@@ -414,5 +417,139 @@ describe("orsaksraden är tabellens, rad för rad", () => {
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: svar.underlag!, onSpara: () => {}, onAvbryt: () => {} }));
     expect(d.querySelector('[data-underlagsbesked="bostadsfragor"]')?.textContent).toBe(rad("Upplåtelseformen byts"));
+  });
+});
+
+// Beslutat av Kristoffer 2026-12-04: beskedet säger vad kvittona är värda,
+// aldrig ett avdragsbelopp – och därför samma sak före och efter försäljningen.
+describe("beskedet visar inget avdragsbelopp", () => {
+  const rutan = (b: Underlagsbesked) => {
+    const d = document.createElement("div");
+    d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: b, onSpara: () => {}, onAvbryt: () => {} }));
+    return d;
+  };
+  function tabellrad(lage: string): string {
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const m = design.match(new RegExp(`^\\| ${lage} \\| \\*([^*]+)\\* \\|$`, "m"));
+    if (!m) throw new Error(`tabellen i design.md saknar raden "${lage}"`);
+    return m[1];
+  }
+
+  it("före försäljningen: samma tal som efter, och ingen rad om sida 1 eller 2", async () => {
+    seeda({ forsaljningsdatum: null }, TRÖSKELFALLET);
+    const fore = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    seeda({}, TRÖSKELFALLET);
+    const efter = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    expect(fore.underlag?.slutarRaknas).toBe(600_000);
+    expect(efter.underlag?.slutarRaknas).toBe(600_000);
+    for (const b of [fore.underlag!, efter.underlag!]) {
+      const d = rutan(b);
+      const summor = [...d.querySelectorAll('[data-underlagsbesked="summa"]')].map((e) => kr(e.textContent ?? ""));
+      expect(summor).toEqual([tabellrad("Talet, när något slutar räknas")]);
+      expect(d.textContent, "inget avdragsbelopp").not.toMatch(/Sida \d/);
+    }
+  });
+
+  it("bakåt: tabellens rad om det som börjar räknas", async () => {
+    seeda({ tilltradesdatum: datum("2019-08-01") }, TRÖSKELFALLET);
+    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01" }));
+    const summor = [...rutan(svar.underlag!).querySelectorAll('[data-underlagsbesked="summa"]')].map((e) => kr(e.textContent ?? ""));
+    expect(summor).toEqual([tabellrad("Talet, när något börjar räknas")]);
+  });
+
+  it("båda riktningarna i samma ändring: två rader, sjunkande först", () => {
+    const b: Underlagsbesked = {
+      slutarRaknas: 250_000,
+      borjarRaknas: 120_050,
+      kvittonUtanforInnehavet: 0,
+      kvittonInnanforInnehavet: 0,
+      arUnderTroskeln: null,
+      arOverTroskeln: null,
+      andradeVarden: [],
+      bostadsfragorNollstalls: false,
+      bekraftelse: "[]",
+    };
+    const summor = [...rutan(b).querySelectorAll('[data-underlagsbesked="summa"]')].map((e) => kr(e.textContent ?? ""));
+    expect(summor).toEqual(["Kvitton för 2 500 kr slutar räknas med.", "Kvitton för 1 200,50 kr börjar räknas med."]);
+  });
+
+  it("noll och okänt ger ingen rad", () => {
+    expect(kronradensDelar(0, "slutar")).toBeNull();
+    expect(kronradensDelar(null, "borjar")).toBeNull();
+  });
+
+  it.each([
+    ["forsaljningsdatum", "Försäljningsdatumet flyttas"],
+    ["upplatelseform", "Upplåtelseformen byts, gränsen"],
+    ["forsta_agaren", "Första ägaren eller ombildningen ändras"],
+  ] as const)("meningen om %s är tabellens, först på orsaksraden", (varde, lage) => {
+    const inga = { kvittonUtanforInnehavet: 0, kvittonInnanforInnehavet: 0, arUnderTroskeln: null, arOverTroskeln: null };
+    expect(orsaksraden({ ...inga, andradeVarden: [varde] })).toBe(tabellrad(lage));
+    expect(kr(orsaksraden({ ...inga, andradeVarden: [varde], arUnderTroskeln: { antal: 1, troskelbelopp: 500_000 } }) ?? "")).toBe(
+      `${tabellrad(lage)} Ett år faller under 5 000-gränsen.`,
+    );
+  });
+
+  it("försäljningsdatumet, renderat: meningen om femårsfönstret står i rutan", async () => {
+    seeda({ tilltradesdatum: datum("2015-06-01") }, [
+      ["Målning", "utbytt", 1_000_000, "2020-05-01"],
+      ["Altan", "nybyggnad", 600_000, "2021-06-01"],
+    ]);
+    const svar = await markeraSald({}, fd({ forsaljningsdatum: "2025-03-01", forsaljningspris: "" }));
+    expect(kr(rutan(svar.underlag!).querySelector('[data-underlagsbesked="orsaker"]')?.textContent ?? "")).toBe(
+      tabellrad("Försäljningsdatumet flyttas"),
+    );
+  });
+
+  it("första ägaren, renderad: meningen om reparationerna och året som vänder", async () => {
+    seeda({}, [
+      ["Målning", "utbytt", 1_000_000, "2025-05-01"],
+      ["Altan", "nybyggnad", 300_000, "2025-06-01"],
+    ]);
+    const svar = await sparaForvarvet({}, forvarvet({ forsta_agare: "ja" }));
+    expect(kr(rutan(svar.underlag!).querySelector('[data-underlagsbesked="orsaker"]')?.textContent ?? "")).toBe(
+      `${tabellrad("Första ägaren eller ombildningen ändras")} Ett år faller under 5 000-gränsen.`,
+    );
+  });
+
+  it("ett oförändrat svar om första ägaren får ingen mening, fast kortet skickar det", async () => {
+    seeda({}, TRÖSKELFALLET);
+    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    expect(svar.underlag?.andradeVarden).toEqual([]);
+  });
+});
+
+// Bostadsfrågorna obesvarade: talet räknas för båda svaren och visas bara när
+// det blir lika (CLAUDE.md, "Ett okänt svar döljer bara det det ändrar").
+describe("beskedet medan bostadsfrågorna väntar", () => {
+  it("lika för båda svaren: talet står", async () => {
+    seeda({ nybyggd_vid_forvarv: null }, TRÖSKELFALLET);
+    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2019-08-01") });
+    expect(b).toMatchObject({ slutarRaknas: 600_000, kvittonUtanforInnehavet: 1, arUnderTroskeln: { antal: 1 } });
+  });
+
+  it("olika för svaren: inget tal, men beskedet och kvittot utanför innehavet står", async () => {
+    // Målningen är en reparation inom femårsfönstret: med svaret nybyggd
+    // räknas den aldrig, och 2022 når inte gränsen före ändringen heller. Förutsättningen prövas
+    // först – svaret ska spela roll.
+    const fallet: Kvitto[] = [
+      ["Målning", "utbytt", 200_000, "2022-07-01"],
+      ["Altan", "nybyggnad", 400_000, "2022-09-01"],
+      ["Plank", "nybyggnad", 1_000_000, "2024-05-01"],
+    ];
+    seeda({ nybyggd_vid_forvarv: false }, fallet);
+    const nej = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    seeda({ nybyggd_vid_forvarv: true }, fallet);
+    const ja = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    expect(nej?.slutarRaknas).toBe(600_000);
+    expect(ja?.slutarRaknas ?? 0).toBe(0);
+
+    seeda({ nybyggd_vid_forvarv: null }, fallet);
+    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    expect(b).toMatchObject({ slutarRaknas: null, kvittonUtanforInnehavet: 1 });
+    const d = document.createElement("div");
+    d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: b!, onSpara: () => {}, onAvbryt: () => {} }));
+    expect(d.querySelector('[data-underlagsbesked="summa"]')).toBeNull();
+    expect(d.querySelector('[data-underlagsbesked="orsaker"]')?.textContent).toMatch(/^Ett kvitto hamnar utanför ditt innehav/);
   });
 });

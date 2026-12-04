@@ -129,7 +129,9 @@ model bostad {
   // Vinstberakningens belopp. BigInt, inte Int: Postgres int4 tar slut vid
   // 2147483647 oren (~21,5 miljoner kr) och en villaforsaljning kan ligga hogre.
   kopeskilling              BigInt? // oren
-  kopkostnader              BigInt? // oren, stampelskatt/lagfart eller overlatelseavgift
+  // Kopkostnaderna vid tilltradet, for hela bostaden (CLAUDE.md, "Köpkostnaderna").
+  // Null tills besvarade, 0 kr ar ett svar.
+  kopkostnader              BigInt? // oren
   kapitaltillskott          BigInt? // oren, endast bostadsratt
   uppskov_tidigare          BigInt? // oren, paverkar vinstberakning, inte avdrag
   forsaljningsdatum         DateTime?      @db.Date
@@ -222,6 +224,9 @@ model agarperiod {
   andel                Decimal      @db.Decimal(5, 2)
   forvarvssatt         forvarvssatt
   inkopspris           BigInt? // oren, bara for kop
+  // Kopets egna kopkostnader for andelen, bara for kop (CLAUDE.md,
+  // "Köpkostnaderna"). Null tills besvarade, 0 kr ar ett svar.
+  kopkostnader         BigInt? // oren
   // Delforsaljningens egna utgifter och om den redan ar deklarerad, satta av
   // saljaren (CLAUDE.md, "Deklarationerna"). Null tills besvarade.
   forsaljningsutgifter BigInt? // oren

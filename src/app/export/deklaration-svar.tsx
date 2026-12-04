@@ -1,8 +1,8 @@
 "use client";
 
 // Svaren som besvaras pa checklistans rad (docs/design.md,
-// "Deklarationsresan"): forsaljningsutgifterna och om delforsaljningen redan
-// ar deklarerad. Ett svar som finns ar ifyllt och gar att andra.
+// "Deklarationsresan"): forsaljningsutgifterna, kopkostnaderna och om
+// delforsaljningen redan ar deklarerad. Ett svar som finns ar ifyllt och gar att andra.
 
 import { useActionState, useState } from "react";
 import { Kortval } from "@/app/projekt/fragetradet";
@@ -10,6 +10,7 @@ import { Falt, INPUT_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { UTGIFTER_FALT, UTGIFTER_HJALP } from "@/lib/deklaration-text";
 import {
+  sparaKopkostnader,
   sparaForsaljningsutgifter,
   sparaRedanDeklarerad,
   type DeklarationssvarResultat,
@@ -41,6 +42,37 @@ export function UtgifterSvar({ deklaration, utgifter }: { deklaration: string; u
           inputMode="decimal"
           autoComplete="off"
           defaultValue={somText(utgifter)}
+          className={INPUT_KLASS}
+        />
+      </Falt>
+      <button type="submit" disabled={pagar} className={SEKUNDARKNAPP_KLASS}>
+        {pagar ? "Sparar…" : "Spara"}
+      </button>
+    </form>
+  );
+}
+
+/** Kopkostnaderna for lasarens forvarv (CLAUDE.md, "Köpkostnaderna"). */
+export function KopkostnaderSvar({
+  deklaration,
+  kopkostnader,
+  hjalp,
+}: {
+  deklaration: string;
+  kopkostnader: number | null;
+  hjalp: string;
+}) {
+  const [resultat, action, pagar] = useActionState(sparaKopkostnader, START);
+  const hanteraSubmit = useForhindraDubbelinskick(pagar);
+  return (
+    <form action={action} onSubmit={hanteraSubmit} className="mt-2 flex flex-col gap-2" data-svar="kopkostnader">
+      <input type="hidden" name="deklaration" value={deklaration} />
+      <Falt etikett={UTGIFTER_FALT} hjalp={hjalp} fel={resultat.fel}>
+        <input
+          name="kopkostnader"
+          inputMode="decimal"
+          autoComplete="off"
+          defaultValue={somText(kopkostnader)}
           className={INPUT_KLASS}
         />
       </Falt>

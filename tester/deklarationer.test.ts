@@ -20,6 +20,8 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     forsaljningspris: 3_000_000 * KR,
     forsaljningsutgifter: 60_000 * KR,
     kopeskilling: 1_000_000 * KR,
+    kopkostnader: 20_000 * KR,
+    kopkostnaderGaller: "bostaden",
     bostadsfragorBesvarade: true,
     reparationsgrenenSlackt: false,
     delad: false,
@@ -82,6 +84,7 @@ describe("vilka deklarationer läsaren har", () => {
 describe("frågorna som alltid gäller", () => {
   it.each([
     ["köpeskillingen saknas", { kopeskilling: null }, "tilltrade"],
+    ["köpkostnaderna obesvarade", { kopkostnader: null }, "kopkostnader"],
     ["första ägaren obesvarad", { bostadsfragorBesvarade: false }, "forsta_agaren"],
     ["andelen inte angiven", { andelAngiven: false }, "andelar"],
     ["andelarna går inte ihop", { andelarnaGarIhop: false }, "andelar"],
@@ -106,6 +109,7 @@ describe("frågorna som alltid gäller", () => {
     );
     expect(d.fragor.filter((f) => f.grupp === "bostaden").map((f) => f.nyckel)).toEqual([
       "tilltrade",
+      "kopkostnader",
       "forsta_agaren",
       "andelar",
     ]);
@@ -114,6 +118,13 @@ describe("frågorna som alltid gäller", () => {
 });
 
 describe("frågorna per försäljning", () => {
+  it("köpkostnaderna: null är obesvarat, 0 kr är ett svar – i båda deklarationerna", () => {
+    const med = (kopkostnader: number | null) =>
+      deklarationer(fakta({ kopkostnader, delforsaljningar: [{ ...SARAS_DEL, forsaljningsutgifter: 0, redan_deklarerad: false }] }));
+    expect(med(null).map(obesvarade)).toEqual([["kopkostnader"], ["kopkostnader"]]);
+    expect(med(0).map((d) => d.lage)).toEqual(["klar", "klar"]);
+  });
+
   it("försäljningsutgifterna: null är obesvarat, 0 kr är ett svar", () => {
     expect(obesvarade(deklarationer(fakta({ forsaljningsutgifter: null }))[0])).toEqual(["utgifter"]);
     expect(deklarationer(fakta({ forsaljningsutgifter: 0 }))[0].lage).toBe("klar");

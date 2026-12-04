@@ -1,8 +1,8 @@
 // Checklistan: en deklaration med obesvarade fragor visar bara fragorna
 // (docs/design.md, "Deklarationsresan", "Checklistan"; CLAUDE.md,
 // "Deklarationerna"). Fragor med en egen sida leder dit; forsaljnings-
-// utgifterna, om delforsaljningen redan ar deklarerad och skicket nar andelen
-// salde besvaras pa raden.
+// utgifterna, kopkostnaderna, om delforsaljningen redan ar deklarerad och
+// skicket nar andelen salde besvaras pa raden.
 //
 // Markeringen bar aldrig beskedet ensam: "Svara" sager det i ord.
 
@@ -20,13 +20,14 @@ import {
   gruppRubrik,
   kvittoraden,
 } from "@/lib/deklaration-text";
-import { RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
+import { KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
 import { SkickVidDelforsaljning } from "./delforsaljning-skick";
 
 /** Vad en fraga leder till: en sida, eller ett svar pa raden. */
 export type Svarsvag =
   | { slag: "sida"; href: string }
   | { slag: "utgifter"; utgifter: number | null }
+  | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }
   | { slag: "inget" };
@@ -128,6 +129,8 @@ function FragaRad({
   const svarPaRaden =
     vag.slag === "utgifter" ? (
       <UtgifterSvar deklaration={d.id} utgifter={vag.utgifter} />
+    ) : vag.slag === "kopkostnader" ? (
+      <KopkostnaderSvar deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} />
     ) : vag.slag === "redan_deklarerad" ? (
       <RedanDeklareradSvar deklaration={d.id} svar={vag.svar} />
     ) : vag.slag === "skick_del" && f.projekt ? (

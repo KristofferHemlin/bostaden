@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Friskrivning, Kort, Meddelanderuta, SEKUNDARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { bostadensAnskaffning } from "@/doman/agarperioder";
 import { andelForTvaSatt, rutaPaTvaSatt, rutorForLasaren } from "@/doman/blankett";
 import type { Deklaration } from "@/doman/deklarationer";
 import { byggK6aExport } from "@/doman/export-k6a";
@@ -86,6 +87,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
   const rutor = rutorForLasaren(ex, underlag.bostad.upplatelseform, underlag.andelarnaGarIhop);
   const andel = ex.agarandel_procent ?? 100;
   const olika = satt === "olika";
+  const anskaffning = bostadensAnskaffning(fakta.kopeskilling, fakta.kopkostnaderGaller === "bostaden" ? fakta.kopkostnader : null);
   const tal = (hela: number | null, egen: number | null = delAv(hela, andel)): TvaTal => ({
     gemensamt: hela,
     minAndel: egen,
@@ -113,7 +115,10 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
         forsaljning={{
           pris: tal(fakta.forsaljningspris),
           utgifter: tal(fakta.forsaljningsutgifter),
-          inkopspris: tal(fakta.kopeskilling, olika ? underlag.inkopspris : delAv(fakta.kopeskilling, andel)),
+          // Kopkostnaderna inraknade (CLAUDE.md, "Köpkostnaderna"). Hela
+          // bostadens visas bara nar alla kopte samma dag, och da ar
+          // kopkostnaderna bostadens.
+          inkopspris: tal(anskaffning, olika ? underlag.inkopspris : delAv(anskaffning, andel)),
         }}
       />
       <Kort>

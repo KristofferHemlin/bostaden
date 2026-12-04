@@ -45,6 +45,7 @@ export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number
   const inkopspris = inkopsprisForLasaren({
     perioder: agarperioder,
     kopeskilling: data.bostad.kopeskilling === null ? null : Number(data.bostad.kopeskilling),
+    kopkostnader: data.bostad.kopkostnader === null ? null : Number(data.bostad.kopkostnader),
     andelNu: agarandelNu,
   });
   return {

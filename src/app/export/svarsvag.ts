@@ -4,6 +4,7 @@
 
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
+import { kopkostnadernasHjalp } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import type { Svarsvag } from "./checklista";
 
@@ -16,6 +17,15 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
     switch (f.nyckel) {
       case "tilltrade":
         return { slag: "sida", href: INSTALLNINGARNA };
+      case "kopkostnader":
+        return {
+          slag: "kopkostnader",
+          kopkostnader: fakta.kopkostnader,
+          hjalp: kopkostnadernasHjalp(
+            vy.underlag.bostad.upplatelseform,
+            fakta.kopkostnaderGaller === "kopet" ? "kopet" : fakta.delad ? "samma_dag" : "ensam",
+          ),
+        };
       case "forsta_agaren":
         return { slag: "sida", href: "/bostaden/fragor?fran=export" };
       case "andelar":

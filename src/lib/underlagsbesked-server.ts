@@ -7,7 +7,7 @@
 import type { Prisma } from "@prisma/client";
 import { jamforUnderlag } from "@/doman/underlagsandring";
 import { tillDomanBostad } from "@/lib/doman-fran-db";
-import { BEKRAFTAD_ANDRING, type Underlagsbesked } from "@/lib/underlagsbesked";
+import { BEKRAFTAD_ANDRING, type AndratVarde, type Underlagsbesked } from "@/lib/underlagsbesked";
 import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
 
 type PrismaBostad = Prisma.bostadGetPayload<Record<string, never>>;
@@ -31,9 +31,25 @@ function bekraftelseFor(andring: Bostadsandring): string {
   );
 }
 
+/** Ett varde som ett jamforbart tal eller en strang: datum som dag. */
+function somVarde(v: unknown): unknown {
+  return v instanceof Date ? v.toISOString().slice(0, 10) : v;
+}
+
+/** De varden i `andring` som skiljer sig fran det sparade och har en egen
+ *  mening pa orsaksraden (docs/design.md, tabellen under beskedet). */
+function andradeVarden(bostad: PrismaBostad, andring: Bostadsandring): AndratVarde[] {
+  const andrat = (k: keyof Bostadsandring) => k in andring && somVarde(andring[k]) !== somVarde(bostad[k]);
+  const ut: AndratVarde[] = [];
+  if (andrat("forsaljningsdatum")) ut.push("forsaljningsdatum");
+  if (andrat("upplatelseform")) ut.push("upplatelseform");
+  if (andrat("nybyggd_vid_forvarv") || andrat("ombildning_fran_hyresratt")) ut.push("forsta_agaren");
+  return ut;
+}
+
 /**
- * Beskedet for `andring`, eller null nar inget behover sagas: ingen summa hon
- * kan se andras, och inga svar nollstalls.
+ * Beskedet for `andring`, eller null nar inget behover sagas: ingenting
+ * slutar eller borjar raknas med, och inga svar nollstalls.
  *
  * `forTalen` ar det som laggs pa kopian nar talen raknas, om det skiljer sig
  * fran det som sparas. Ett byte av upplatelseform nollstaller bostadsfragorna;
@@ -52,7 +68,7 @@ export async function underlagsbeskedVidAndring(
   andring: Bostadsandring,
   { forTalen = andring, bostadsfragorNollstalls = false }: { forTalen?: Bostadsandring; bostadsfragorNollstalls?: boolean } = {},
 ): Promise<Underlagsbesked | null> {
-  const { bostad, kostnadRader, indata, andelarnaGarIhop } = await hamtaUnderlagetsIndata(
+  const { bostad, kostnadRader, indata } = await hamtaUnderlagetsIndata(
     bostadId,
     egenAndel,
     anvandareId,
@@ -61,15 +77,19 @@ export async function underlagsbeskedVidAndring(
   const jamforelse =
     kostnadRader.length === 0
       ? null
-      : jamforUnderlag(indata, { ...indata, bostad: tillDomanBostad({ ...bostad, ...forTalen }) }, andelarnaGarIhop);
+      : jamforUnderlag(indata, { ...indata, bostad: tillDomanBostad({ ...bostad, ...forTalen }) });
   if (!jamforelse && !bostadsfragorNollstalls) return null;
   return {
-    summor: jamforelse?.summor ?? [],
+    slutarRaknas: jamforelse?.slutarRaknas ?? null,
+    borjarRaknas: jamforelse?.borjarRaknas ?? null,
     kvittonUtanforInnehavet: jamforelse?.kvittonUtanforInnehavet ?? 0,
     kvittonInnanforInnehavet: jamforelse?.kvittonInnanforInnehavet ?? 0,
     arUnderTroskeln: jamforelse?.arUnderTroskeln ?? null,
     arOverTroskeln: jamforelse?.arOverTroskeln ?? null,
     bostadsfragorNollstalls,
+    // Fran det som raknades, inte det som sparas: en nollstallning av
+    // bostadsfragorna ar ingen orsak till talet, och sags for sig.
+    andradeVarden: jamforelse ? andradeVarden(bostad, forTalen) : [],
     bekraftelse: bekraftelseFor(andring),
   };
 }

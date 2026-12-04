@@ -18,8 +18,8 @@ import { Sparfraga, SparfragaRuta, SPARFRAGA_TEXT, type SparfragaProps } from "@
 import {
   BEKRAFTAD_ANDRING,
   BOSTADSFRAGOR_NOLLSTALLS,
+  kronradensDelar,
   orsaksraden,
-  summaradensDelar,
   UNDERLAGSBESKED_AVBRYT,
   UNDERLAGSBESKED_RUBRIK,
   UNDERLAGSBESKED_SPARA,
@@ -35,16 +35,15 @@ function props(besked: Underlagsbesked, onSpara: () => void, onAvbryt: () => voi
     dampade: [{ text: UNDERLAGSBESKED_AVBRYT, onClick: onAvbryt }],
     children: (
       <>
-        {besked.summor.map((s) => {
-          const d = summaradensDelar(s);
-          return (
-            <p key={s.sida} className={SPARFRAGA_TEXT} data-underlagsbesked="summa">
+        {(["slutar", "borjar"] as const).map((riktning) => {
+          const d = kronradensDelar(riktning === "slutar" ? besked.slutarRaknas : besked.borjarRaknas, riktning);
+          return d ? (
+            <p key={riktning} className={SPARFRAGA_TEXT} data-underlagsbesked="summa" data-riktning={riktning}>
               {d.fore}
-              <strong className="font-medium text-text-primar">{d.efter}</strong>
-              {d.mellan}
-              {d.sist}
+              <strong className="font-medium text-text-primar">{d.belopp}</strong>
+              {d.efter}
             </p>
-          );
+          ) : null;
         })}
         {orsaker ? (
           <p className={SPARFRAGA_TEXT} data-underlagsbesked="orsaker">

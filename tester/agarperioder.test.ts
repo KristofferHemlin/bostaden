@@ -132,10 +132,25 @@ describe("Sara – sålde halva bostaden 2024", () => {
     expect(rad?.belopp_individuellt).toBe(50_000 * KR);
   });
 
-  it("inköpspriset är hennes andel av köpeskillingen: 500 000 kr", () => {
+  it("inköpspriset är hennes andel av köpeskillingen: 500 000 kr utan köpkostnader", () => {
     expect(
-      inkopsprisForLasaren({ perioder: SARA, kopeskilling: 1_000_000 * KR, andelNu: 50 }),
+      inkopsprisForLasaren({ perioder: SARA, kopeskilling: 1_000_000 * KR, kopkostnader: 0, andelNu: 50 }),
     ).toBe(500_000 * KR);
+  });
+
+  // CLAUDE.md, "Köpkostnaderna" och räkneexemplet under "Delförsäljningen":
+  // Saras köpkostnader 2023 är 20 000 kr, och hälften följer med till
+  // slutförsäljningen.
+  it("med köpkostnaderna: (1 000 000 + 20 000) × 50 % = 510 000 kr", () => {
+    expect(
+      inkopsprisForLasaren({ perioder: SARA, kopeskilling: 1_000_000 * KR, kopkostnader: 20_000 * KR, andelNu: 50 }),
+    ).toBe(510_000 * KR);
+  });
+
+  it("obesvarade köpkostnader ger inget inköpspris – aldrig 0 kr antaget", () => {
+    expect(
+      inkopsprisForLasaren({ perioder: SARA, kopeskilling: 1_000_000 * KR, kopkostnader: null, andelNu: 50 }),
+    ).toBeNull();
   });
 });
 
@@ -162,10 +177,26 @@ describe("Ali – köpte halva bostaden av Sara 2024", () => {
     expect(ex.kvar_fran_tidigare_summa).toBe(0);
   });
 
-  it("inköpspriset är vad han betalade: 500 000 kr", () => {
+  const aliMed = (kopkostnader: number | null) =>
+    ALI.map((p) => (p.forvarvssatt === "kop" ? { ...p, kopkostnader } : p));
+
+  it("inköpspriset är vad han betalade: 500 000 kr utan köpkostnader", () => {
     expect(
-      inkopsprisForLasaren({ perioder: ALI, kopeskilling: 1_000_000 * KR, andelNu: 50 }),
+      inkopsprisForLasaren({ perioder: aliMed(0), kopeskilling: 1_000_000 * KR, kopkostnader: 20_000 * KR, andelNu: 50 }),
     ).toBe(500_000 * KR);
+  });
+
+  // Hans egna köpkostnader för andelen, aldrig Saras: 500 000 + 7 500.
+  it("med hans köpkostnader: 507 500 kr, och Saras räknas inte med", () => {
+    expect(
+      inkopsprisForLasaren({ perioder: aliMed(7_500 * KR), kopeskilling: 1_000_000 * KR, kopkostnader: 20_000 * KR, andelNu: 50 }),
+    ).toBe(507_500 * KR);
+  });
+
+  it("hans obesvarade köpkostnader ger inget inköpspris, fast bostadens är besvarade", () => {
+    expect(
+      inkopsprisForLasaren({ perioder: aliMed(null), kopeskilling: 1_000_000 * KR, kopkostnader: 20_000 * KR, andelNu: 50 }),
+    ).toBeNull();
   });
 
   it("regeln spelar roll: utan perioder hade han fått 95 000 kr", () => {

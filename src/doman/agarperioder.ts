@@ -24,6 +24,10 @@ export interface Agarperiod {
   forvarvssatt: Forvarvssatt;
   /** Oren. Vad andelen kostade, bara for "kop". */
   inkopspris: number | null;
+  /** Oren. Kopets egna kopkostnader for andelen, bara for "kop" (CLAUDE.md,
+   *  "Köpkostnaderna"). Null ar obesvarat, 0 ett svar. Saknas i prov som
+   *  bygger perioder for hand utan dem. */
+  kopkostnader?: number | null;
   /** Oren. Vad den salda andelen betalades med, bara for "salde_del" – samma
    *  tal som kopets inkopspris hos den som kopte. */
   forsaljningspris?: number | null;
@@ -124,29 +128,56 @@ export function tidslinje(perioder: readonly Agarperiod[], forsaljningsdatum: st
 }
 
 /**
- * Lasarens inkopspris, i oren, eller null nar det inte gar att veta. Den som
- * kopt in sig betalade det som star pa kopet. Den som var med fran borjan har
- * sin andel av bostadens kopeskilling – den del hon salt har lamnat
- * inkopspriset med andelen.
+ * Bostadens anskaffningsutgift: kopeskillingen plus kopkostnaderna vid
+ * tilltradet (CLAUDE.md, "Köpkostnaderna"), i oren. Null nar nagot av dem
+ * ar obesvarat.
+ */
+export function bostadensAnskaffning(kopeskilling: number | null, kopkostnader: number | null): number | null {
+  return kopeskilling === null || kopkostnader === null ? null : kopeskilling + kopkostnader;
+}
+
+/** Ett kops anskaffningsutgift: priset plus kopets egna kopkostnader. Null
+ *  nar nagot av dem ar obesvarat. */
+export function kopetsAnskaffning(p: Agarperiod): number | null {
+  const kostnader = p.kopkostnader ?? null;
+  return p.inkopspris === null || kostnader === null ? null : p.inkopspris + kostnader;
+}
+
+/** Sant nar lasaren kopt in sig: hennes forsta period ar ett kop. */
+export function kopteInSig(perioder: readonly Agarperiod[]): boolean {
+  return sorterade(perioder)[0]?.forvarvssatt === "kop";
+}
+
+/**
+ * Lasarens inkopspris, i oren, eller null nar det inte gar att veta.
+ * Kopkostnaderna ar inraknade (CLAUDE.md, "Köpkostnaderna"). Den som kopt in
+ * sig betalade det som star pa kopet, plus sina egna kopkostnader. Den som
+ * var med fran borjan har sin andel av bostadens kopeskilling och
+ * kopkostnader – den del hon salt har lamnat inkopspriset med andelen.
  */
 export function inkopsprisForLasaren({
   perioder,
   kopeskilling,
+  kopkostnader,
   andelNu,
 }: {
   perioder: readonly Agarperiod[];
   kopeskilling: number | null;
+  /** Bostadens kopkostnader vid tilltradet. */
+  kopkostnader: number | null;
   andelNu: number | null;
 }): number | null {
   const kop = sorterade(perioder).filter((p) => p.forvarvssatt === "kop");
   if (kop.length > 0) {
     let summa = 0;
     for (const p of kop) {
-      if (p.inkopspris === null) return null;
-      summa += p.inkopspris;
+      const a = kopetsAnskaffning(p);
+      if (a === null) return null;
+      summa += a;
     }
     return summa;
   }
-  if (kopeskilling === null || andelNu === null) return null;
-  return Math.round((kopeskilling * andelNu) / 100);
+  const anskaffning = bostadensAnskaffning(kopeskilling, kopkostnader);
+  if (anskaffning === null || andelNu === null) return null;
+  return Math.round((anskaffning * andelNu) / 100);
 }

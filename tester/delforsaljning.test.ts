@@ -60,10 +60,10 @@ function indata(over: Partial<K6aIndata> = {}): K6aIndata {
 }
 
 describe("Saras delförsäljning 2024", () => {
-  const [d] = delforsaljningar(indata(), 1_000_000 * KR);
+  const [d] = delforsaljningar(indata(), 1_000_000 * KR, 0);
 
   it("finns innan hela bostaden är såld, en gång", () => {
-    expect(delforsaljningar(indata(), 1_000_000 * KR)).toHaveLength(1);
+    expect(delforsaljningar(indata(), 1_000_000 * KR, 0)).toHaveLength(1);
     expect(d.ar).toBe(2024);
     expect(d.sald_andel).toBe(50);
   });
@@ -86,6 +86,7 @@ describe("Saras delförsäljning 2024", () => {
     const [m] = delforsaljningar(
       indata({ agarperioder: [SARA[0], { ...SARA[1], forsaljningsutgifter: 10_000 * KR }] }),
       1_000_000 * KR,
+      0,
     );
     expect(m.forsaljningsutgifter).toBe(10_000 * KR);
     expect(m.resultat).toBe(-60_000 * KR);
@@ -95,6 +96,7 @@ describe("Saras delförsäljning 2024", () => {
     const [m] = delforsaljningar(
       indata({ agarperioder: [SARA[0], { ...SARA[1], forsaljningsutgifter: null }] }),
       1_000_000 * KR,
+      0,
     );
     expect(m.forsaljningsutgifter).toBeNull();
     expect(m.resultat).toBeNull();
@@ -105,18 +107,51 @@ describe("Saras delförsäljning 2024", () => {
     const [efter] = delforsaljningar(
       indata({ bostad: { ...indata().bostad, forsaljningsdatum: "2026-01-01" } }),
       1_000_000 * KR,
+      0,
     );
     expect(efter).toEqual(d);
   });
 
   it("den som aldrig sålt en andel har ingen delförsäljning", () => {
-    expect(delforsaljningar(indata({ agarperioder: undefined }), 1_000_000 * KR)).toEqual([]);
+    expect(delforsaljningar(indata({ agarperioder: undefined }), 1_000_000 * KR, 0)).toEqual([]);
     expect(
       delforsaljningar(
         indata({ agarperioder: [{ fran: "2024-01-01", andel: 50, forvarvssatt: "kop", inkopspris: 500_000 * KR }] }),
         1_000_000 * KR,
+      0,
       ),
     ).toEqual([]);
+  });
+});
+
+// CLAUDE.md, "Delförsäljningen", räkneexemplet med köpkostnader: Saras
+// köpkostnader 2023 är 20 000 kr, och den sålda hälften bär hälften av dem.
+describe("Saras delförsäljning med köpkostnader", () => {
+  it("inköpspris (1 000 000 + 20 000) × 50 % = 510 000 kr, och förlust 60 000 kr", () => {
+    const [d] = delforsaljningar(indata(), 1_000_000 * KR, 20_000 * KR);
+    expect(d.inkopspris).toBe(510_000 * KR);
+    expect(d.resultat).toBe(-60_000 * KR);
+    // Förbättringsutgifterna rörs inte av köpkostnaderna.
+    expect(d.grundforbattringar).toBe(50_000 * KR);
+  });
+
+  it("obesvarade köpkostnader ger inget inköpspris och inget resultat", () => {
+    const [d] = delforsaljningar(indata(), 1_000_000 * KR, null);
+    expect(d.inkopspris).toBeNull();
+    expect(d.resultat).toBeNull();
+  });
+
+  it("har hon själv köpt in sig är det hennes egna köpkostnader, aldrig bostadens", () => {
+    // Hon köpte 50 % för 500 000 kr med 10 000 kr i köpkostnader, och sålde
+    // hälften av sin andel: 25 %. Inköpspriset för den är (500 000 +
+    // 10 000) × 25 / 50 = 255 000 kr – bostadens 20 000 kr ingår inte.
+    const perioder = [
+      { fran: "2023-01-01", andel: 50, forvarvssatt: "kop" as const, inkopspris: 500_000 * KR, kopkostnader: 10_000 * KR },
+      { ...SARA[1], andel: 25 },
+    ];
+    const [d] = delforsaljningar(indata({ agarperioder: perioder }), 1_000_000 * KR, 20_000 * KR);
+    expect(d.sald_andel).toBe(25);
+    expect(d.inkopspris).toBe(255_000 * KR);
   });
 });
 
@@ -127,6 +162,7 @@ describe("tröskeln och femårsfönstret utgår från delförsäljningen", () =>
         kostnader: [kostnad({ id: "k", totalbelopp: 4_000 * KR, betaldatum: "2023-06-01", projekt_id: "badrum" })],
       }),
       1_000_000 * KR,
+      0,
     );
     expect(d.grundforbattringar).toBe(0);
   });
@@ -145,6 +181,7 @@ describe("förbättrande reparationer i delförsäljningen", () => {
         ...(skick === undefined ? {} : { skick_vid_delforsaljning: { "2024-01-01": { fasad: skick } } }),
       }),
       1_000_000 * KR,
+      0,
     )[0];
 
   it("skick 0 → 5 när hon sålde andelen: 20 000 × 50 % = 10 000 kr", () => {
