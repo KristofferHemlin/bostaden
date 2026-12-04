@@ -48,7 +48,13 @@ const DORIS = "a0000000-0000-4000-8000-0000000000c2";
 const X = "b0000000-0000-4000-8000-0000000000c1";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
-function seeda({ form = "fastighet", delad = false, kopkostnader = null as bigint | null } = {}) {
+const INBJUDAN = "c0000000-0000-4000-8000-0000000000c1";
+
+/**
+ * `delad`: Anna och Doris köpte samma dag. `koptIn`: Anna köpte ensam, och
+ * Doris köpte hälften av henne 2024 – samma läge som Sara och Ali.
+ */
+function seeda({ form = "fastighet", delad = false, koptIn = false, kopkostnader = null as bigint | null } = {}) {
   const { db } = h;
   db.nollstall();
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
@@ -63,10 +69,23 @@ function seeda({ form = "fastighet", delad = false, kopkostnader = null as bigin
     kopeskilling: 200_000_000n,
     kopkostnader,
   });
-  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: delad ? 50 : 100 });
-  if (delad) {
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: delad || koptIn ? 50 : 100 });
+  if (delad || koptIn) {
     db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
     db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+  }
+  if (koptIn) {
+    db.lagg("inbjudan", {
+      id: INBJUDAN, bostad_id: X, epost: "doris@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
+    });
+    db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: ANNA, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "salde_del",
+    });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "kop",
+      inkopspris: 150_000_000n,
+    });
   }
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
@@ -96,13 +115,36 @@ describe("obesvarade köpkostnader är en fråga i checklistan", () => {
     await gorDeklarationenKlar(h.db, X);
     // gorDeklarationenKlar svarar 0 kr; frågan ska vara obesvarad här.
     h.db.tabell("bostad")[0].kopkostnader = null;
+    await provaChecklistan(vad, vems);
+  });
+
+  // Uppmätt i produktionen 2026-12-04: Sara, som köpte ensam och sålde
+  // hälften till Ali, fick "Hela bostadens, som ni betalade när ni köpte" –
+  // fast hon var ensam om köpet. Att bostaden har två medlemmar säger inte
+  // att de köpte tillsammans.
+  it("köpte ensam, och den andra köpte in sig senare: hennes köp, inte ert", async () => {
+    seeda({ koptIn: true });
+    await gorDeklarationenKlar(h.db, X);
+    h.db.tabell("bostad")[0].kopkostnader = null;
+    await provaChecklistan("Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, ensam ägare");
+  });
+
+  it("den som köpte in sig: sitt eget köp", async () => {
+    seeda({ koptIn: true });
+    await gorDeklarationenKlar(h.db, X);
+    for (const p of h.db.tabell("agarperiod")) if (p.forvarvssatt === "kop") p.kopkostnader = null;
+    h.inloggad = { id: DORIS, email: "doris@exempel.se" };
+    await provaChecklistan("Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, köpte in sig");
+  });
+
+  async function provaChecklistan(vad: string, vems: string) {
     const { html, text } = await sidan();
     expect(html).toMatch(/<li[^>]*data-fraga="kopkostnader"(?![^>]*data-besvarad)[^>]*>/);
     expect(text).toContain(`|${lydelse("Frågan om köpkostnaderna")}|`);
     expect(text).toContain(`|${lydelse(vad)} ${lydelse(vems)}|`);
     expect(html).toContain('data-svar="kopkostnader"');
     expect(text, "inga belopp").not.toContain("Inköpspris");
-  });
+  }
 });
 
 describe("besvarade köpkostnader ingår i inköpspriset", () => {

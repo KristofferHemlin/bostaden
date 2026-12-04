@@ -94,6 +94,10 @@ export interface Deklarationsfakta {
   /** Vems kopkostnaderna ar: hela bostadens fran tilltradet, eller hennes
    *  egna for den andel hon kopte. */
   kopkostnaderGaller: "bostaden" | "kopet";
+  /** Fler an en av medlemmarna fick sin andel vid tilltradet. Att bostaden
+   *  har flera medlemmar racker inte: den som kopt in sig var inte med pa
+   *  kopet, och da var den som salde ensam om det. */
+  kopteTillsammans: boolean;
   /** bostadsfragornaBesvarade (src/doman/bostadsfragor.ts). */
   bostadsfragorBesvarade: boolean;
   /** Var bostaden nybyggd vid forvarvet utan ombildning: inga skickfragor. */

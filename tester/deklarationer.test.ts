@@ -22,6 +22,7 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     kopeskilling: 1_000_000 * KR,
     kopkostnader: 20_000 * KR,
     kopkostnaderGaller: "bostaden",
+    kopteTillsammans: false,
     bostadsfragorBesvarade: true,
     reparationsgrenenSlackt: false,
     delad: false,

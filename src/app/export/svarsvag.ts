@@ -23,7 +23,7 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
           kopkostnader: fakta.kopkostnader,
           hjalp: kopkostnadernasHjalp(
             vy.underlag.bostad.upplatelseform,
-            fakta.kopkostnaderGaller === "kopet" ? "kopet" : fakta.delad ? "samma_dag" : "ensam",
+            fakta.kopkostnaderGaller === "kopet" ? "kopet" : fakta.kopteTillsammans ? "samma_dag" : "ensam",
           ),
         };
       case "forsta_agaren":

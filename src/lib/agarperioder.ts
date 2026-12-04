@@ -184,6 +184,15 @@ export async function projektLasarenAgde(
  * perioder som hor till en medlem raknas – en inbjudan som inte losts in an
  * har ingen delagare.
  */
+/** Hur manga medlemmar som kopt in sig: har en period som ar ett kop. */
+export async function antalSomKoptIn(bostadId: string, db: Klient = prisma): Promise<number> {
+  const rader = await db.agarperiod.findMany({
+    where: { bostad_id: bostadId, anvandare_id: { not: null }, forvarvssatt: "kop" },
+    select: { anvandare_id: true },
+  });
+  return new Set(rader.map((r) => r.anvandare_id)).size;
+}
+
 export async function andelarnaFicksVidOlikaTillfallen(bostadId: string, db: Klient = prisma): Promise<boolean> {
   const antal = await db.agarperiod.count({
     where: { bostad_id: bostadId, anvandare_id: { not: null }, forvarvssatt: { not: "samma_dag" } },

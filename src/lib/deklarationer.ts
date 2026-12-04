@@ -18,7 +18,7 @@ import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
 import { projektnamnKarta } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { kopteInSig } from "@/doman/agarperioder";
-import { hamtaKopare, projektLasarenAgde } from "@/lib/agarperioder";
+import { antalSomKoptIn, hamtaKopare, projektLasarenAgde } from "@/lib/agarperioder";
 import { sparadDag } from "@/lib/format";
 import { arDeladBostad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
@@ -65,10 +65,11 @@ export async function hamtaDeklarationerna(
   const sald = bostad.forsaljningsdatum !== null;
 
   const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
-  const [agda, sammaDelVy, kopare] = await Promise.all([
+  const [agda, sammaDelVy, kopare, koptIn] = await Promise.all([
     sald ? projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id)) : Promise.resolve(null),
     sald ? hamtaSammaDelVy(bostadId) : Promise.resolve(null),
     hamtaKopare(bostadId, anvandareId),
+    antalSomKoptIn(bostadId),
   ]);
 
   const namn = projektnamnKarta(projektRader, kostnadRader);
@@ -102,6 +103,7 @@ export async function hamtaDeklarationerna(
     kopeskilling,
     kopkostnader: kopte ? (kop.some((p) => (p.kopkostnader ?? null) === null) ? null : kop.reduce((s, p) => s + (p.kopkostnader ?? 0), 0)) : bostadensKopkostnader,
     kopkostnaderGaller: kopte ? "kopet" : "bostaden",
+    kopteTillsammans: andelar.medlemmar.length - koptIn > 1,
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
     delad: arDeladBostad(andelar.medlemmar.length),
