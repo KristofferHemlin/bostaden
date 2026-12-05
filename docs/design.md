@@ -1509,6 +1509,13 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Skickfrågorna är en skala med ord vid varje steg** – skalans ändpunkter står under *Skickskalan* i `CLAUDE.md`, inte bara siffror: 0 – mycket dåligt skick, 5 – nytt skick. De två frågorna ställs på olika skärmar vid olika tillfällen; skicket vid förvärvet när projektet skapas, skicket vid försäljningen när bostaden markeras som såld.
 
+**Har bostaden fler än en medlem säger hjälptexten att svaret gäller alla.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: Ali fick *"den dag du tillträdde"* om ett arbete där hans tillträde var ett annat än Saras, och svaret gäller båda (`CLAUDE.md`, *Skicket gäller alla som ägde bostaden när arbetet gjordes*). Frågans rubrik är densamma. En ensam ägare behåller sin hjälptext.
+
+| Var | Text |
+|---|---|
+| Hjälptexten till skicket vid förvärvet, ensam ägare | *"Jämför med hur det såg ut den dag du tillträdde bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
+| Hjälptexten till skicket vid förvärvet, flera ägare | *"Hur såg det ut innan arbetet? Svaret gäller alla som ägde bostaden då."* |
+
 **Skalan har inget förval.** Värdet har större hävstång på slutsiffran än något annat i appen, och ett förval mitt på skalan blir det svar de flesta lämnar orört.
 
 **Friskrivningen står inte i frågeträdet, struket 2026-11-22.** Raden om att appen inte ger skatterådgivning och att Skatteverkets upplysningstjänst svarar på gränsfall stod längst ned på frågeskärmen. **Den svarade på en fråga ingen ställde sig där.** Hon beskriver vad hon gjorde i sitt kök; hon funderar inte på rådgivningsansvar, och en friskrivning i det läget läser som att något är osäkert med frågan hon just fick.
@@ -2803,6 +2810,19 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 **Delägare som fick sina andelar vid olika tillfällen har sitt datum och pris i ägarperioden** (CLAUDE.md, *Delägare som fick sina andelar vid olika tillfällen*, 2026-12-03). Fälten på bostaden gäller den som tillträdde först.
 
+**Den som köpt in sig ser sitt eget köp först.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: Ali såg Saras tillträde, köpeskilling och köpkostnader i kortet som om de vore hans. För den som köpt in sig börjar kortet med hennes köp – datumet, priset för andelen och hennes köpkostnader – och därefter bostadens tillträdesdatum och köpeskilling, märkta som bostadens. **Bostadens köpkostnader visas inte för henne**: de är den andras, och hennes egna står ovanför. Hennes köpkostnader ändras i kortet och sparas på hennes köp, aldrig på bostaden.
+
+**Datumet och priset för hennes köp visas men ändras inte här än.** De är samma uppgift som den andras delförsäljning, och en ändring flyttar den andras deklaration och vilka kvitton som räknas för båda. Hur det ska gå till är en öppen fråga, noterad 2026-12-05.
+
+| Var | Text |
+|---|---|
+| Kortets ingress, den som köpt in sig | *"Ditt köp gäller bara dig. Bostadens tillträde och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden."* |
+| Raden om hennes köp | *"Ditt köp"* |
+| Raden om hennes pris | *"Ditt pris för andelen"* |
+| Raden om hennes köpkostnader | *"Dina köpkostnader"* |
+| Raden om bostadens tillträde, den som köpt in sig | *"Tillträde när bostaden köptes"* |
+| Raden om bostadens köpeskilling, den som köpt in sig | *"Köpeskilling när bostaden köptes"* |
+
 Att flytta de fyra till medlemskapet är rätt på sikt men ändrar vad beräkningen läser – tillträdesdatum är baslinjen för hela skickbedömningen – och det hänger på den öppna rättsfrågan om delägare som tillträtt vid olika tidpunkter i `docs/regelkallor.md`. Det görs med försäljningssteget, inte före.
 
 **Ombildning från hyresrätt står bredvid första ägaren**, trots att den strikt sett är en uppgift om huset. Fältet har en enda uppgift i appen: att upphäva första ägaren, och det visas bara när den är ja. Ett villkorat fält som bor i ett annat kort än sitt villkor är obegripligt både för den som läser skärmen och för den som läser koden. Närheten väger tyngre än renheten här.
@@ -3162,6 +3182,8 @@ Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat.
 
 **Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
 
+**Kortet har resultatet sist, efter rutorna och andelen**, beslutat av Kristoffer 2026-12-05: *Vinst* eller *Förlust* med etiketten i primär ton och beloppet i rubrikstil, som delförsäljningens sista rad. Det följer växeln som raderna ovanför, och saknas ett av talen står strecket. Hur det räknas står i `CLAUDE.md` under *Deklarationerna*.
+
 **En klar deklaration bär *Preliminärt* när något under *Återstår* kan ändra talen**, på samma villkor som underlaget (se *Exportvyn*). Frågorna är besvarade, men kvitton är aldrig ett krav, och ett kvitto utan projekt eller betaldatum kan ändra ett tal. Stycket sa till 2026-12-03 *"Ingen Preliminärt och ingen dämpning i en klar deklaration"*; koden byggdes som nu, och skälet är att ett tal som kan ändras inte ska se färdigt ut.
 
 **Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. **En redan deklarerad delförsäljning visar inga belopp och inga andra frågor:** raden i listan leder bara till frågan om den redan är deklarerad, så att svaret går att ändra.
@@ -3223,6 +3245,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Raden om försäljningspriset | *"Försäljningspris"* |
 | Raden om försäljningsutgifterna | *"Försäljningsutgifter"* |
 | Raden om inköpspriset | *"Inköpspris"* |
+| Resultatet, vinst | *"Vinst"* |
+| Resultatet, förlust | *"Förlust"* |
 | När den deklareras, exempel | *"Deklareras våren 2027, för inkomståret 2026."* |
 | Knappen till kvittona | *"Visa kvittona bakom beloppen"* |
 | Länken till checklistan | *"Ändra svaren"* |
