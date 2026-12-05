@@ -20,7 +20,7 @@ import type { Blankettnamn, RutaPaTvaSatt } from "@/doman/blankett";
 import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
-import { olikaTillfallenText } from "@/lib/agarperioder-text";
+import { DELFORS_FORLUST, DELFORS_VINST, olikaTillfallenText } from "@/lib/agarperioder-text";
 import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
 /** Ett tal pa bada satten, i oren. Null nar det saknas. */
@@ -162,6 +162,7 @@ export function Redovisningssatt({
               </span>
             </div>
           ) : null}
+          {forsaljning ? <Resultatrad belopp={resultat(forsaljning, rutor.map((r) => r.ruta), satt)} /> : null}
         </div>
         {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
           <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
@@ -177,5 +178,36 @@ export function Redovisningssatt({
         ) : null}
       </section>
     </Kort>
+  );
+}
+
+/**
+ * Resultatet som Skatteverket raknar (CLAUDE.md, "Slutförsäljningens kort har
+ * resultatet sist", 2026-12-05): forsaljningspris − forsaljningsutgifter −
+ * inkopspris − ruta 4 − ruta 5, med de tal kortet visar pa det valda sattet.
+ * Null nar nagot av dem saknas.
+ */
+function resultat(
+  f: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal },
+  rutor: (RutaPaTvaSatt | null | undefined)[],
+  satt: Satt,
+): number | null {
+  const delar = [f.pris[satt], f.utgifter[satt], f.inkopspris[satt], ...rutor.map((r) => (r ? r[satt].belopp : null))];
+  if (delar.some((d) => d === null)) return null;
+  const [pris, ...avdrag] = delar as number[];
+  return avdrag.reduce((s, d) => s - d, pris);
+}
+
+/** Sista raden: Vinst eller Forlust, som delforsaljningens. */
+function Resultatrad({ belopp }: { belopp: number | null }) {
+  return (
+    <div className={RAD} data-resultat="">
+      <span className="font-granssnitt text-sm text-text-primar">
+        {belopp !== null && belopp < 0 ? DELFORS_FORLUST : DELFORS_VINST}
+      </span>
+      <span className="whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
+        {formateraKronorEllerStreck(belopp === null ? null : Math.abs(belopp))}
+      </span>
+    </div>
   );
 }

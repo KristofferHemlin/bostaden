@@ -43,7 +43,7 @@ import { NyttProjektFlode } from "@/app/projekt/nytt/flode";
 const w = window as unknown as { __inskickat: Record<string, string[]>[] };
 w.__inskickat = [];
 createRoot(document.getElementById("rot")!).render(
-  <NyttProjektFlode bostadId="b0000000-0000-4000-8000-000000000001" upplatelseform="bostadsratt" kvitton={${JSON.stringify([KVITTO])}} />,
+  <NyttProjektFlode bostadId="b0000000-0000-4000-8000-000000000001" upplatelseform="bostadsratt" kvitton={${JSON.stringify([KVITTO])}} flerAgare={false} />,
 );
 `;
 

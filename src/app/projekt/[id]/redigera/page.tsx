@@ -126,6 +126,9 @@ export default async function RedigeraProjektSida({
         projektetHarRot={projektetsBeloppHarRot(kostnader, id)}
         projektetsSumma={projektSumma(kostnader, id)}
         merkostnadAndrad={merkostnadAndrad}
+        // Fraga 6:s hjalptext med fler an en medlem (docs/design.md,
+        // 2026-12-05).
+        flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
         // Fraga 7 gar att andra har, men forst nar bostaden ar sald – fore
         // forsaljningen finns inget "nar du salde" att svara om.
         skickForsaljning={

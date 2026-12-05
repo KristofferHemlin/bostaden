@@ -226,6 +226,11 @@ const HJALP_BATTRE_ELLER_LIKNANDE = (
 
 const HJALP_SKICK_FORVARV =
   "Jämför med hur det såg ut den dag du tillträdde bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.";
+/** Med fler an en medlem: svaret galler alla som agde bostaden nar arbetet
+ *  gjordes (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
+ *  gjordes"; docs/design.md, beslutat av Kristoffer 2026-12-05). */
+const HJALP_SKICK_FORVARV_FLERA =
+  "Hur såg det ut innan arbetet? Svaret gäller alla som ägde bostaden då.";
 
 export const MOTIVERING_ETIKETT = "Hur vet du det?";
 const MOTIVERING_HJALP = "Valfritt, men bär bevisningen om kvitto saknas.";
@@ -304,7 +309,11 @@ export function Fragetradet({
   helaBeloppet,
   merkostnadsfragan,
   motiveringsfragan,
+  flerAgare = false,
 }: {
+  /** Bostaden har fler an en medlem: fraga 6:s hjalptext sager att svaret
+   *  galler alla som agde bostaden da. */
+  flerAgare?: boolean;
   /** Fraga 8, "Hur vet du det?" – bara i projektets redigering. Utelamnad
    *  (flodet): fragan stalls inte. */
   motiveringsfragan?: { harSparatSvar: boolean };
@@ -468,7 +477,7 @@ export function Fragetradet({
       {harReparationsdel(varden) ? (
         <Fraga
           rubrik="Hur var skicket vid förvärvet?"
-          hjalp={HJALP_SKICK_FORVARV}
+          hjalp={flerAgare ? HJALP_SKICK_FORVARV_FLERA : HJALP_SKICK_FORVARV}
           fel={felFor("skick_forvarv")}
         >
           {SKICK_ORD.map((ord, siffra) => (
@@ -560,7 +569,10 @@ export function FragetradetFalt({
   merkostnadsfragan,
   motiveringsfragan,
   utanNamn,
+  flerAgare,
 }: {
+  /** Se <Fragetradet>. */
+  flerAgare?: boolean;
   /** Namnet hor till projektsidans del *Vad och var* och andras dar
    *  (docs/design.md, "Projektsidan ändras i delar"). Satt: fragan visas inte
    *  och faltet skickas inte, sa att servern lamnar namnet orort. */
@@ -618,6 +630,7 @@ export function FragetradetFalt({
         helaBeloppet={helaBeloppet}
         merkostnadsfragan={merkostnadsfragan}
         motiveringsfragan={motiveringsfragan}
+        flerAgare={flerAgare}
         onChange={(delvis) => {
           setSvar((s) => ({ ...s, ...delvis }));
           onAndring?.();

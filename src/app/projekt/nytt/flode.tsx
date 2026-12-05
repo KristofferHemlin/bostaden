@@ -170,7 +170,10 @@ export function NyttProjektFlode({
   bostadId,
   upplatelseform,
   kvitton,
+  flerAgare,
 }: {
+  /** Fler an en medlem – se <Fragetradet>. */
+  flerAgare: boolean;
   bostadId: string;
   /** Avgor vilka knappar bostadsdelsfragan visar – inget annat. */
   upplatelseform: Upplatelseform;
@@ -374,6 +377,7 @@ export function NyttProjektFlode({
             fel={faltfel}
             // Merkostnaden behover ett belopp, och kvittona valjs i sista steget.
             merkostnadsfragan={undefined}
+            flerAgare={flerAgare}
             onChange={(delvis) => {
               setSvar((s) => ({ ...s, ...delvis }));
               rensa();

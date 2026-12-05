@@ -70,6 +70,8 @@ import ForsaljningSida from "@/app/forsaljning/page";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import ProjektSida from "@/app/projekt/[id]/page";
+import NyttProjektSida from "@/app/projekt/nytt/page";
+import RedigeraProjektSida from "@/app/projekt/[id]/redigera/page";
 import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_MARKERA,
@@ -355,6 +357,21 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
     somAnna();
     const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
     expect(formular.props.andrad, "Annas svar ska inte se ändrat ut").toBe(false);
+  });
+
+  // Fråga 6:s hjälptext följer antalet medlemmar (docs/design.md, beslutat
+  // av Kristoffer 2026-12-05); komponenten prövas i skick-forvarv-hjalp.test.ts.
+  it("sidorna där fråga 6 ställs säger till frågeträdet att bostaden har flera ägare", async () => {
+    const flerAgare = async () => [
+      elementFor(await NyttProjektSida(), "NyttProjektFlode")[0]?.props.flerAgare,
+      elementFor(
+        await RedigeraProjektSida({ params: Promise.resolve({ id: FASAD }), searchParams: Promise.resolve({}) } as never),
+        "RedigeraProjektForm",
+      )[0]?.props.flerAgare,
+    ];
+    expect(await flerAgare()).toEqual([false, false]);
+    koptIn();
+    expect(await flerAgare()).toEqual([true, true]);
   });
 
   // Underlaget bakom hennes klara deklaration (CLAUDE.md, "Varningen om saknat

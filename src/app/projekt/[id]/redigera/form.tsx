@@ -37,7 +37,10 @@ export function RedigeraProjektForm({
   projektetsSumma,
   merkostnadAndrad,
   skickForsaljning,
+  flerAgare,
 }: {
+  /** Fler an en medlem – se <Fragetradet>. */
+  flerAgare: boolean;
   projektId: string;
   /** Dit Avbryt leder: dar hon kom ifran. Sparandet leder till projektet. */
   tillbaka: string;
@@ -99,6 +102,7 @@ export function RedigeraProjektForm({
             : undefined
         }
         skickForsaljning={skickForsaljning}
+        flerAgare={flerAgare}
         utanNamn={!medNamn}
         // Fraga 8 hor hemma har (docs/design.md, "Det hör hemma i Ändra
         // projektet"); ett sparat svar visas alltid.

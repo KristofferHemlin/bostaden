@@ -55,7 +55,7 @@ import { createRoot } from "react-dom/client";
 import { NyttProjektFlode } from "@/app/projekt/nytt/flode";
 (window as unknown as { __inskickat: unknown[] }).__inskickat = [];
 createRoot(document.getElementById("rot")!).render(
-  <NyttProjektFlode bostadId="${BOSTAD_ID}" upplatelseform="bostadsratt" kvitton={${JSON.stringify([KVITTO])}} />,
+  <NyttProjektFlode bostadId="${BOSTAD_ID}" upplatelseform="bostadsratt" kvitton={${JSON.stringify([KVITTO])}} flerAgare={false} />,
 );
 `;
 

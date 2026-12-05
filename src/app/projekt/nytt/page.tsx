@@ -39,6 +39,9 @@ export default async function NyttProjektSida() {
         bostadId={bostadId}
         upplatelseform={bostad.upplatelseform}
         kvitton={kvitton}
+        // Fraga 6:s hjalptext med fler an en medlem (docs/design.md,
+        // 2026-12-05).
+        flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
       />
     </Skarm>
   );
