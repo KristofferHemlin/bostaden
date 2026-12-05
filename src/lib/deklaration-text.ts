@@ -93,7 +93,7 @@ export function checklistansIngress(blankett: Blankettnamn): string {
 export function gruppRubrik(grupp: Fragegrupp, slag: Deklaration["slag"]): string {
   if (grupp === "bostaden") return "Bostaden";
   if (grupp === "forsaljningen") return "Försäljningen";
-  return slag === "slut" ? "Skicket idag" : "Skicket när du sålde andelen";
+  return slag === "slut" ? "Skicket när bostaden såldes" : "Skicket när du sålde andelen";
 }
 
 export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolean): string {

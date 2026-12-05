@@ -3,6 +3,7 @@
 // glida isar. Beloppen raknas som forut, ur samma indata som underlaget
 // (src/lib/underlagets-indata.ts).
 
+import type { SammaDelStatus } from "@/doman/samma-del";
 import "server-only";
 import { arUtkast, bostadensBelopp, kostnadensAr } from "@/doman/berakningar";
 import { blankettnamn } from "@/doman/blankett";
@@ -37,6 +38,9 @@ export interface Deklarationsvy {
   delforsaljningar: Map<string, Delforsaljning>;
   /** Kopmarket – e-post – per agarperiod-id. */
   kopare: Map<string, string>;
+  /** Fragan om samma del for lasaren, null fore forsaljningen eller utan
+   *  bostadsfragorna (src/lib/samma-del-vy.ts). */
+  sammaDelStatus: SammaDelStatus | null;
 }
 
 /** Vad hon betalat per ar: bostadens del av varje kvitto, efter betaldatum.
@@ -67,7 +71,7 @@ export async function hamtaDeklarationerna(
   const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
   const [agda, sammaDelVy, kopare, koptIn] = await Promise.all([
     sald ? projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id)) : Promise.resolve(null),
-    sald ? hamtaSammaDelVy(bostadId) : Promise.resolve(null),
+    sald ? hamtaSammaDelVy(bostadId, anvandareId) : Promise.resolve(null),
     hamtaKopare(bostadId, anvandareId),
     antalSomKoptIn(bostadId),
   ]);
@@ -134,5 +138,6 @@ export async function hamtaDeklarationerna(
     andel: andelslage.slag === "andel" ? andelslage.andel : egenAndel,
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
     kopare,
+    sammaDelStatus: sammaDelVy?.status ?? null,
   };
 }

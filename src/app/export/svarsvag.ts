@@ -6,6 +6,7 @@ import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
+import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
 import type { Svarsvag } from "./checklista";
 
 const INSTALLNINGARNA = "/installningar?fran=deklaration";
@@ -13,6 +14,9 @@ const INSTALLNINGARNA = "/installningar?fran=deklaration";
 export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklarationsfraga) => Svarsvag {
   const { fakta } = vy;
   const del = d.slag === "del" ? fakta.delforsaljningar.find((x) => x.id === d.id) : undefined;
+  // Efter svaret tillbaka till den har checklistan, inte vidare i
+  // forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
+  const tb = (href: string) => medTillbaka(href, deklarationensAdress(d));
   return (f) => {
     switch (f.nyckel) {
       case "tilltrade":
@@ -27,22 +31,22 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
           ),
         };
       case "forsta_agaren":
-        return { slag: "sida", href: "/bostaden/fragor?fran=export" };
+        return { slag: "sida", href: tb("/bostaden/fragor?fran=export") };
       case "andelar":
         if (!fakta.andelAngiven) return { slag: "sida", href: `${UPPGIFTENS_SOKVAG.agarandel}?fran=export` };
         if (d.slag === "slut" && fakta.delad && fakta.andelarnaGarIhop && !fakta.andelBekraftad) {
-          return { slag: "sida", href: "/forsaljning/andel?nasta=export" };
+          return { slag: "sida", href: tb("/forsaljning/andel?nasta=export") };
         }
         return { slag: "sida", href: INSTALLNINGARNA };
       case "datum_pris":
         // En delforsaljnings datum och pris kommer ur inbjudan.
-        return d.slag === "slut" ? { slag: "sida", href: "/forsaljning" } : { slag: "inget" };
+        return d.slag === "slut" ? { slag: "sida", href: tb("/forsaljning") } : { slag: "inget" };
       case "utgifter":
         return { slag: "utgifter", utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null) };
       case "redan_deklarerad":
         return { slag: "redan_deklarerad", svar: del?.redan_deklarerad ?? null };
       case "samma_del":
-        return { slag: "sida", href: "/forsaljning/samma-del" };
+        return { slag: "sida", href: tb("/forsaljning/samma-del") };
       case "skick": {
         const id = f.projekt?.id ?? "";
         if (d.slag === "del") {
@@ -50,7 +54,7 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
         }
         // Skickflodet visar bara obesvarade projekt; ett svar andras pa
         // projektets sida.
-        return { slag: "sida", href: f.besvarad ? `/projekt/${id}` : "/forsaljning/skick" };
+        return { slag: "sida", href: f.besvarad ? `/projekt/${id}` : tb("/forsaljning/skick") };
       }
     }
   };

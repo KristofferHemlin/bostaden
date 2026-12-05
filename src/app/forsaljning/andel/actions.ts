@@ -19,6 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { nastaFran } from "./nasta";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 
 export interface BekraftaAndelResultat {
   fel?: string;
@@ -52,6 +53,9 @@ export async function bekraftaAndel(
 
   revalidatePath("/export");
   revalidatePath("/installningar");
+  // Fran slutforsaljningens checklista: tillbaka dit (src/lib/tillbaka.ts).
+  const tillbaka = tolkaTillbaka(formData.get("tillbaka"));
+  if (tillbaka) redirect(tillbaka);
   redirect(
     nastaFran(formData.get("nasta")) === "export"
       ? "/export"

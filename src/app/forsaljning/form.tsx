@@ -22,14 +22,24 @@ import { useUnderlagsfraga } from "@/components/underlagsfraga";
 
 const START: ForsaljningResultat = {};
 
+/** Hjalptexten under priset nar bostaden har fler an en medlem (docs/design.md,
+ *  Deklarationsresan, 2026-12-05). Appen raknar sjalv ut var och ens del. */
+export const FORSALJNINGSPRIS_HELA_BOSTADEN = "Hela bostadens pris, också om ni är flera som säljer.";
+
 export function ForsaljningForm({
   forvaltDatum,
   forvaltPris,
   redanSald,
+  tillbaka,
+  delad,
 }: {
   forvaltDatum: string;
   forvaltPris: string;
   redanSald: boolean;
+  /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
+  tillbaka: string | null;
+  /** Fler an en medlem: priset ar hela bostadens (docs/design.md, 2026-12-05). */
+  delad: boolean;
 }) {
   const [resultat, action, pagar] = useActionState(markeraSald, START);
   const [pris, setPris] = useState(() => formateraBeloppInmatning(forvaltPris));
@@ -63,7 +73,12 @@ export function ForsaljningForm({
         />
       </Falt>
 
-      <Falt etikett="Försäljningspris" fel={felFor("forsaljningspris")}>
+      {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
+      <Falt
+        etikett="Försäljningspris"
+        hjalp={delad ? FORSALJNINGSPRIS_HELA_BOSTADEN : undefined}
+        fel={felFor("forsaljningspris")}
+      >
         <BeloppFalt
           name="forsaljningspris"
           {...markering("forsaljningspris")}

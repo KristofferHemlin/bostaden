@@ -4,6 +4,7 @@ import { slaUppRegelparameter } from "@/doman/regelparameter";
 import { reparationsfonsterForklaring, troskelForklaring } from "@/doman/regeltext";
 import {
   SAMMA_DEL_SKAL,
+  besvaradForEfterSvar,
   sammaDelStatus,
   sammaDelSvarsfel,
 } from "@/doman/samma-del";
@@ -282,6 +283,51 @@ describe("tillståndet", () => {
     expect(
       sammaDelStatus({ kandidater: ["a"], markerade: [], besvaradFor: ["a", "b"] }),
     ).toBe("visas_inte");
+  });
+});
+
+// CLAUDE.md, "Detsamma gäller frågan om samma del av bostaden" (2026-12-05):
+// den som köpt in sig ser bara de åtgärder hon ägde något av. De andra –
+// `ovriga` – är någon annans att svara på, och hennes svar rör dem inte.
+describe("tillståndet för den som bara ser en del av åtgärderna", () => {
+  it("svaret räknas för henne när hennes åtgärder fanns med, även med andras åtgärder i svaret", () => {
+    expect(
+      sammaDelStatus({ kandidater: ["b", "c"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c"] }),
+    ).toBe("aktuell");
+  });
+
+  it("förutsättningen: utan övriga är samma svar ändrat för henne", () => {
+    expect(
+      sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: ["a", "b", "c"] }),
+    ).toBe("andrad");
+  });
+
+  it("en ny åtgärd bland hennes gör svaret ändrat", () => {
+    expect(
+      sammaDelStatus({ kandidater: ["b", "c", "d"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c"] }),
+    ).toBe("andrad");
+  });
+
+  it("en åtgärd i svaret som inte längre är kandidat gör svaret ändrat", () => {
+    expect(
+      sammaDelStatus({ kandidater: ["b", "c"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c", "x"] }),
+    ).toBe("andrad");
+  });
+
+  it("en markering på någon annans åtgärd ställer inte frågan till henne", () => {
+    expect(sammaDelStatus({ kandidater: ["b"], ovriga: ["a"], markerade: ["a"], besvaradFor: [] })).toBe(
+      "visas_inte",
+    );
+  });
+
+  it("hennes svar behåller de andras åtgärder och byter sina egna", () => {
+    expect(
+      [...besvaradForEfterSvar({ kandidater: ["b", "c"], ovriga: ["a"], besvaradFor: ["a", "b", "x"] })].sort(),
+    ).toEqual(["a", "b", "c"]);
+  });
+
+  it("utan övriga är svaret exakt hennes åtgärder, som förut", () => {
+    expect(besvaradForEfterSvar({ kandidater: ["b", "c"], ovriga: [], besvaradFor: ["a", "b"] })).toEqual(["b", "c"]);
   });
 });
 

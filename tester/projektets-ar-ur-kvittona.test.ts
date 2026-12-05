@@ -129,7 +129,7 @@ async function svara(projektId: string): Promise<void> {
 
 async function skickskarmen(): Promise<HTMLElement> {
   const behallare = document.createElement("div");
-  behallare.innerHTML = renderToStaticMarkup(await SkickSida());
+  behallare.innerHTML = renderToStaticMarkup(await SkickSida({ searchParams: Promise.resolve({}) }));
   return behallare;
 }
 

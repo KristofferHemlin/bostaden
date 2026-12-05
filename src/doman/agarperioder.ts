@@ -80,7 +80,7 @@ export function salAvAndelEfter(
 }
 
 /**
- * En andel i ord, for meningar som "när du sålde hälften av huset". Vanliga
+ * En andel i ord, for meningar som "när du sålde hälften av bostaden". Vanliga
  * brak i ord, annars procent.
  */
 export function andelIOrd(procent: number): string {

@@ -15,12 +15,13 @@ import { sparadDag, orenTillFalt } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 
 export const dynamic = "force-dynamic";
 
 // Sidans titel ar rubriken, som beror pa om bostaden redan ar sald.
 export async function generateMetadata(): Promise<Metadata> {
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
     select: { forsaljningsdatum: true },
@@ -33,8 +34,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ForsaljningSida() {
-  const { bostadId } = await kravBostad();
+export default async function ForsaljningSida({
+  searchParams,
+}: {
+  searchParams: Promise<{ tillbaka?: string }>;
+}) {
+  const { bostadId, anvandareId } = await kravBostad();
+  // Fran en rad i en deklarations checklista (src/lib/tillbaka.ts): dit
+  // efter sparandet, och tillbakalanken leder dit.
+  const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
+  const delad = (await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1;
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
@@ -45,14 +54,14 @@ export default async function ForsaljningSida() {
   // Sidan lovar bara det som gar att andra harifran. Skicksvaren gar inte
   // att andra nar de val ar givna; svaret om samma del av bostaden gar det,
   // och namns bara nar fragan stalls for den har bostaden.
-  const sammaDel = redanSald ? await hamtaSammaDelVy(bostadId) : null;
+  const sammaDel = redanSald ? await hamtaSammaDelVy(bostadId, anvandareId) : null;
   const sammaDelGarAttAndra = sammaDel !== null && sammaDel.status !== "visas_inte";
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={redanSald ? "Försäljningsuppgifter" : "Markera som såld"}
-      bakLank={{ href: "/", text: "Översikt" }}
+      bakLank={tillbaka ? { href: tillbaka, text: "Deklaration" } : { href: "/", text: "Översikt" }}
     >
       <div className="border-b border-linje p-5">
         <Meddelanderuta>
@@ -73,6 +82,8 @@ export default async function ForsaljningSida() {
             : orenTillFalt(bostad.forsaljningspris)
         }
         redanSald={redanSald}
+        tillbaka={tillbaka}
+        delad={delad}
       />
       {/* Langst ned, efter det som andras (docs/design.md, "En försäljning
           går att ta bort"). */}

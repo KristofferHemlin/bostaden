@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 
 // Fragan om samma del av bostaden, provad pa det som renderas och pa serverns
 // svar (CLAUDE.md, "Samma byggnadsdel reparerad två gånger"). Berakningen
@@ -58,6 +59,10 @@ import { act, createElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sparaSammaDel } from "@/app/forsaljning/samma-del/actions";
+import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
+import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
+import { markeraSald } from "@/app/forsaljning/actions";
+import { bekraftaAndel } from "@/app/forsaljning/andel/actions";
 import { SammaDelFormular } from "@/app/forsaljning/samma-del/formular";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import SkickSida from "@/app/forsaljning/skick/page";
@@ -169,7 +174,7 @@ beforeEach(() => seeda());
 
 describe("när steget visas", () => {
   it("två åtgärder med reparationsunderlag: sidan ställer frågan", async () => {
-    const vy = await SammaDelSida();
+    const vy = await SammaDelSida({ searchParams: Promise.resolve({}) });
     const [formular] = elementFor(vy, "SammaDelFormular");
     expect(formular, "sidan visar inte fragan").toBeTruthy();
     const html = dom(renderToStaticMarkup(formular));
@@ -183,7 +188,7 @@ describe("när steget visas", () => {
     seeda({ forstaBetald: "2023-06-01" });
     // Förutsättningen: etiketten och kvittot säger olika år.
     expect(h.db.tabell("projekt").find((p) => p.id === FASAD)!.ar).toBe(2022);
-    const [formular] = elementFor(await SammaDelSida(), "SammaDelFormular");
+    const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
     expect(formular, "sidan visar inte frågan").toBeTruthy();
     // Det sidan lämnar formuläret; formuläret skriver "år · namn" efter ett
     // ja (provat under "formuläret" nedan).
@@ -193,18 +198,18 @@ describe("när steget visas", () => {
 
   it("den ena utanför femårsfönstret: steget visas inte, sidan går till underlaget", async () => {
     seeda({ forstaBetald: "2019-06-01" });
-    expect(await omdirigeringFran(() => SammaDelSida())).toBe("/export");
+    expect(await omdirigeringFran(() => SammaDelSida({ searchParams: Promise.resolve({}) }))).toBe("/export");
   });
 });
 
 describe("steget kommer efter skickfrågorna", () => {
   it("när alla skick är bedömda leder skickfrågorna till frågan", async () => {
-    expect(await omdirigeringFran(() => SkickSida())).toBe("/forsaljning/samma-del");
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({}) }))).toBe("/forsaljning/samma-del");
   });
 
   it("utan fråga att ställa stannar skickfrågorna på sitt eget slut", async () => {
     seeda({ forstaBetald: "2019-06-01" });
-    expect(await omdirigeringFran(() => SkickSida())).toBeNull();
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({}) }))).toBeNull();
   });
 });
 
@@ -266,10 +271,129 @@ describe("i underlaget", () => {
   it("en obesvarad fråga står obesvarad i checklistan, och ett svar bockar av den", async () => {
     const fore = await checklistansRad();
     expect(fore.hasAttribute("data-besvarad")).toBe(false);
-    expect(fore.querySelector("a")?.getAttribute("href")).toBe("/forsaljning/samma-del");
+    // Med vägen tillbaka till checklistan (docs/design.md, 2026-12-05).
+    expect(fore.querySelector("a")?.getAttribute("href")).toBe(
+      `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/forsaljning")}`,
+    );
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
     expect((await checklistansRad()).hasAttribute("data-besvarad")).toBe(true);
     expect(medText(await sida2(), "*", SAMMA_DEL_SKAL)).toHaveLength(0);
+  });
+});
+
+// CLAUDE.md, "Detsamma gäller frågan om samma del av bostaden" (2026-12-05).
+// Uppmätt i produktionen: Ali fick frågan med Saras kök bland åtgärderna.
+// Här köper Doris hälften av Anna 2024; fasaden 2022 är från före hennes tid.
+describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
+  const DORIS = "a0000000-0000-4000-8000-000000000002";
+  const FONSTER = "c0000000-0000-4000-8000-000000000003";
+  const INBJUDAN = "d0000000-0000-4000-8000-000000000001";
+
+  function koptIn({ tredje = true } = {}) {
+    const { db } = h;
+    db.tabell("medlemskap")[0].agarandel = 50;
+    db.tabell("medlemskap")[0].bekraftad_andel = 50;
+    db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
+    db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50, bekraftad_andel: 50 });
+    db.lagg("inbjudan", {
+      id: INBJUDAN, bostad_id: X, epost: "doris@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
+    });
+    db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2015-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: ANNA, inbjudan_id: INBJUDAN, fran: datum("2024-01-01"), andel: 50, forvarvssatt: "salde_del",
+    });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN, fran: datum("2024-01-01"), andel: 50, forvarvssatt: "kop",
+      inkopspris: 100_000_000n,
+    });
+    if (tredje) reparation(FONSTER, "Byta fönstren", 2025, "2025-09-01", 2_000_000);
+  }
+  const somDoris = () => (h.inloggad = { id: DORIS, email: "doris@exempel.se" });
+  const somAnna = () => (h.inloggad = { id: ANNA, email: "anna@exempel.se" });
+  async function kandidaterPaSidan(): Promise<string[]> {
+    const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
+    if (!formular) throw new Error("sidan visar inte frågan");
+    return (formular.props.kandidater as { id: string }[]).map((k) => k.id);
+  }
+
+  it("hennes två åtgärder, inte fasaden från före hennes tid", async () => {
+    koptIn();
+    somDoris();
+    expect(await kandidaterPaSidan()).toEqual([FASAD_IGEN, FONSTER]);
+  });
+
+  it("förutsättningen: Anna, som ägde allt, ser alla tre", async () => {
+    koptIn();
+    somAnna();
+    expect(await kandidaterPaSidan()).toEqual([FASAD, FASAD_IGEN, FONSTER]);
+  });
+
+  it("med bara en åtgärd från hennes tid ställs frågan inte till henne – men till Anna", async () => {
+    koptIn({ tredje: false });
+    somDoris();
+    expect(await omdirigeringFran(() => SammaDelSida({ searchParams: Promise.resolve({}) }))).toBe("/export");
+    somAnna();
+    expect(await kandidaterPaSidan()).toEqual([FASAD, FASAD_IGEN]);
+  });
+
+  it("servern avvisar en markering av fasaden från före hennes tid", async () => {
+    koptIn();
+    somDoris();
+    const svar = await sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] }));
+    expect(svar).toEqual({ fel: "Ett av projekten går inte att markera längre. Ladda om sidan och svara igen." });
+    expect(projekt(FASAD).tidigare_gang_samma_del).toBeNull();
+  });
+
+  it("hennes nej tar inte bort Annas markering, och Annas svar står kvar som besvarat", async () => {
+    koptIn();
+    somAnna();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] })));
+    expect(projekt(FASAD).tidigare_gang_samma_del).toBe(true);
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
+    expect(projekt(FASAD).tidigare_gang_samma_del).toBe(true);
+    somAnna();
+    const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
+    expect(formular.props.andrad, "Annas svar ska inte se ändrat ut").toBe(false);
+  });
+
+  // Underlaget bakom hennes klara deklaration (CLAUDE.md, "Varningen om saknat
+  // skick på underlagets sida räknar samma urval", 2026-12-05). Uppmätt i
+  // produktionen: Ali fick "1 projekt på sida 2 saknar bedömningen av
+  // skicket" och "Bedöm skicket" för Saras kök.
+  async function underlagetSomDoris(): Promise<HTMLElement> {
+    const vy = await ExportSida();
+    return dom(renderToStaticMarkup(vy as never));
+  }
+
+  it("ett obedömt skick på fasaden från före hennes tid ger ingen varning hon inte kan åtgärda", async () => {
+    koptIn();
+    await gorDeklarationenKlar(h.db, X);
+    projekt(FASAD).skick_forsaljning = null;
+    somDoris();
+    const sidan = await underlagetSomDoris();
+    expect(medText(sidan, "a", "Bedöm skicket")).toHaveLength(0);
+    expect(medText(sidan, "p", "Skick vid försäljningen")).toHaveLength(0);
+  });
+
+  it("Annas obesvarade fråga om samma del står inte som en uppgift i Doris underlag", async () => {
+    koptIn();
+    await gorDeklarationenKlar(h.db, X, { sammaDel: false });
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
+    const sidan = await underlagetSomDoris();
+    expect(medText(sidan, "a", "Svara på frågan")).toHaveLength(0);
+  });
+
+  // docs/design.md, "Meningen om underlaget vid andel under 100 % visas inte
+  // när delägarna fick sina andelar vid olika tillfällen" (2026-12-05).
+  it("meningen om att övriga delägare kan använda samma underlag visas inte", async () => {
+    koptIn();
+    await gorDeklarationenKlar(h.db, X);
+    somDoris();
+    const mening = lydelseITabellrad(lasDesign(), "Underlaget vid andel under 100 %").replace(/^\*"|"\*$/g, "");
+    expect(mening.length).toBeGreaterThan(40);
+    expect((await underlagetSomDoris()).textContent).not.toContain(mening);
   });
 });
 
@@ -309,7 +433,7 @@ describe("projektsidan visar markeringen där talet står", () => {
 
 describe("Försäljningsuppgifter lovar bara det som går", () => {
   async function meddelande(): Promise<string> {
-    const vy = await ForsaljningSida();
+    const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
     const [ruta] = elementFor(vy, "Meddelanderuta");
     return dom(renderToStaticMarkup(ruta)).textContent!.trim();
   }
@@ -382,5 +506,77 @@ describe("formuläret", () => {
     );
     expect(knapp("Nej").getAttribute("aria-pressed")).toBe("true");
     expect(markerade()).toEqual([]);
+  });
+});
+
+// docs/design.md, Deklarationsresan, "En rad som leder till en egen sida leder
+// tillbaka till checklistan" (2026-12-05). Uppmätt i produktionen: Saras
+// skickfråga ledde vidare genom samma del och andelen, och Var du första
+// ägaren? från delförsäljningen ledde till listan.
+describe("från checklistan tillbaka till checklistan", () => {
+  const SLUT = "/export/forsaljning";
+  const DEL = "/export/delforsaljning/e0000000-0000-4000-8000-000000000001";
+
+  async function checklistansLankar(): Promise<string[]> {
+    const vy = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
+    return [...dom(renderToStaticMarkup(vy as never)).querySelectorAll("[data-fraga] a")].map(
+      (a) => a.getAttribute("href") ?? "",
+    );
+  }
+
+  it("raderna med en egen sida bär slutförsäljningens adress", async () => {
+    await gorDeklarationenKlar(h.db, undefined, { sammaDel: false });
+    projekt(FASAD_IGEN).skick_forsaljning = null;
+    bostaden().forsta_agare = null;
+    const lankar = await checklistansLankar();
+    const tb = `tillbaka=${encodeURIComponent(SLUT)}`;
+    expect(lankar).toContain(`/bostaden/fragor?fran=export&${tb}`);
+    expect(lankar).toContain(`/forsaljning/skick?${tb}`);
+    expect(lankar).toContain(`/forsaljning/samma-del?${tb}`);
+    expect(lankar).toContain(`/forsaljning?${tb}`);
+  });
+
+  it("skickfrågorna går tillbaka när allt är bedömt, inte vidare till samma del", async () => {
+    // Förutsättningen: utan tillbaka går de vidare till frågan om samma del.
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({}) }))).toBe("/forsaljning/samma-del");
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({ tillbaka: SLUT }) }))).toBe(SLUT);
+  });
+
+  it("ett sparat skick stannar i skickfrågorna med tillbaka kvar", async () => {
+    projekt(FASAD_IGEN).skick_forsaljning = null;
+    expect(
+      await omdirigeringFran(() =>
+        sparaSkickForsaljning({}, fd({ projekt_id: FASAD_IGEN, skick_forsaljning: "4", tillbaka: SLUT })),
+      ),
+    ).toBe(`/forsaljning/skick?tillbaka=${encodeURIComponent(SLUT)}`);
+  });
+
+  it("svaret om samma del går tillbaka", async () => {
+    expect(await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej", tillbaka: SLUT })))).toBe(SLUT);
+  });
+
+  it("frågorna om bostaden går tillbaka till delförsäljningen", async () => {
+    expect(await omdirigeringFran(() => sparaFragorOmBostaden({}, fd({ forsta_agare: "nej", nasta: DEL })))).toBe(DEL);
+  });
+
+  it("datum och pris går tillbaka", async () => {
+    expect(
+      await omdirigeringFran(() =>
+        markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "3000000", tillbaka: SLUT })),
+      ),
+    ).toBe(SLUT);
+  });
+
+  it("andelen går tillbaka", async () => {
+    expect(
+      await omdirigeringFran(() => bekraftaAndel({}, fd({ agarandel: "100", nasta: "export", tillbaka: SLUT }))),
+    ).toBe(SLUT);
+  });
+
+  it("en adress som inte är en deklaration styr ingenting", async () => {
+    const till = await omdirigeringFran(() =>
+      sparaSammaDel({}, fd({ svar: "nej", tillbaka: "https://exempel.se/export/forsaljning" })),
+    );
+    expect(till).not.toContain("exempel.se");
   });
 });

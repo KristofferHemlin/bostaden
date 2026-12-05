@@ -1,10 +1,16 @@
 // Underlaget for fragan om samma del av bostaden (src/app/forsaljning/samma-del).
 // Kandidaterna raknas av byggK6aExport – samma steg 3 som underlaget, sa att
 // fragan aldrig visar ett annat urval an det berakningen gor.
+//
+// Lasaren ser bara de kandidater hon agde nagot av – samma urval som
+// skickflodet (CLAUDE.md, "Detsamma gäller frågan om samma del av bostaden",
+// 2026-12-05). De andra ar nagon annans att svara pa, och tillstandet raknas
+// for hennes (src/doman/samma-del.ts).
 
 import "server-only";
 import { byggK6aExport, VantarPaBostadsfragor } from "@/doman/export-k6a";
-import type { SammaDelStatus } from "@/doman/samma-del";
+import { sammaDelStatus, type SammaDelStatus } from "@/doman/samma-del";
+import { projektLasarenAgde } from "@/lib/agarperioder";
 import {
   hamtaUtkastSomInteArTomma,
   tillDomanBostad,
@@ -25,14 +31,16 @@ export interface SammaDelKandidat {
 
 export interface SammaDelVy {
   status: SammaDelStatus;
-  /** I samma ordning som fragan visar dem: aldst forst. */
+  /** Lasarens, i samma ordning som fragan visar dem: aldst forst. */
   kandidater: SammaDelKandidat[];
+  /** Kandidaterna fran fore lasarens tid – nagon annans att svara pa. */
+  ovriga: string[];
   /** Har fragan nagon gang besvarats – da fylls svaret i (nej eller ja). */
   besvarad: boolean;
 }
 
 /** Null nar underlaget inte gar att rakna – bostadsfragorna ar obesvarade. */
-export async function hamtaSammaDelVy(bostadId: string): Promise<SammaDelVy | null> {
+export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Promise<SammaDelVy | null> {
   const [bostad, projektRader, kostnadRader, regelparameterRader, utkastSomInteArTomma] =
     await Promise.all([
       prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
@@ -69,8 +77,10 @@ export async function hamtaSammaDelVy(bostadId: string): Promise<SammaDelVy | nu
   // Aret ur kvittona, inte etiketten – samma som varje annan skarm.
   const arText = projektarTextKarta(projektRader, kostnadRader);
   // I kvittonas ordning, inte etikettens: aret star bredvid varje rad.
+  const agda = await projektLasarenAgde(bostadId, anvandareId, ex.samma_del_kandidater);
+  const hennes = (id: string) => agda === null || agda.has(id);
   const kandidater = iKvittonasArsordning(projektRader, kostnadRader)
-    .filter((p) => ex.samma_del_kandidater.includes(p.id))
+    .filter((p) => ex.samma_del_kandidater.includes(p.id) && hennes(p.id))
     .map((p) => ({
       id: p.id,
       namn: p.namn,
@@ -78,9 +88,18 @@ export async function hamtaSammaDelVy(bostadId: string): Promise<SammaDelVy | nu
       markerad: p.tidigare_gang_samma_del === true,
     }));
 
+  const ovriga = ex.samma_del_kandidater.filter((id) => !hennes(id));
+  const status = sammaDelStatus({
+    kandidater: kandidater.map((k) => k.id),
+    ovriga,
+    markerade: projektRader.filter((p) => p.tidigare_gang_samma_del === true).map((p) => p.id),
+    besvaradFor: bostad.samma_del_besvarad_for,
+  });
+
   return {
-    status: ex.samma_del,
+    status,
     kandidater,
+    ovriga,
     besvarad: bostad.samma_del_besvarad_for.length > 0,
   };
 }

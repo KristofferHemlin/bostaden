@@ -120,7 +120,7 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
     namn: "försäljningen",
     etikett: "Försäljningsdatum",
     meddelande: FORSALJNINGSDATUM_FORE_GRANSEN,
-    oppna: () => rendera(createElement(ForsaljningForm, { forvaltDatum: "", forvaltPris: "", redanSald: false })),
+    oppna: () => rendera(createElement(ForsaljningForm, { forvaltDatum: "", forvaltPris: "", redanSald: false, tillbaka: null, delad: false })),
   },
   {
     namn: "tillträdet i registreringen",

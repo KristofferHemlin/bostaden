@@ -42,6 +42,7 @@ export function SkickForsaljningFlode({
   antal,
   besvarade,
   nasta,
+  tillbaka,
 }: {
   /** De obesvarade, i tur och ordning. */
   atgarder: Atgard[];
@@ -54,6 +55,8 @@ export function SkickForsaljningFlode({
   /** Vart "Du hoppade över resten" leder: fragan om samma del av bostaden
    *  nar den stalls, annars underlaget. */
   nasta: { href: string; text: string };
+  /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
+  tillbaka: string | null;
 }) {
   const [index, setIndex] = useState(0);
   const atgard = atgarder[index];
@@ -82,6 +85,7 @@ export function SkickForsaljningFlode({
       antal={antal}
       position={besvarade + index + 1}
       onHoppaOver={() => setIndex((i) => i + 1)}
+      tillbaka={tillbaka}
     />
   );
 }
@@ -91,11 +95,13 @@ function AtgardFormular({
   antal,
   position,
   onHoppaOver,
+  tillbaka,
 }: {
   atgard: Atgard;
   antal: number;
   position: number;
   onHoppaOver: () => void;
+  tillbaka: string | null;
 }) {
   const [resultat, action, pagar] = useActionState(sparaSkickForsaljning, START);
   const [skick, setSkick] = useState("");
@@ -125,6 +131,7 @@ function AtgardFormular({
 
       <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-6 p-5">
         <input type="hidden" name="projekt_id" value={atgard.id} />
+        {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
 
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}

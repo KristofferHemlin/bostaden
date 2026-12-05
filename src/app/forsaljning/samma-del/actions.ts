@@ -10,12 +10,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { sammaDelSvarsfel } from "@/doman/samma-del";
+import { besvaradForEfterSvar, sammaDelSvarsfel } from "@/doman/samma-del";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 
 export interface SammaDelResultat {
   fel?: string;
@@ -33,6 +34,8 @@ export async function sparaSammaDel(
   }
   const ja = svar === "ja";
   const markerade = ja ? formData.getAll("markerad").map(String) : [];
+  // Fran en rad i en deklarations checklista: dit efter svaret.
+  const tillbaka = tolkaTillbaka(formData.get("tillbaka"));
 
   const sammanhang = {
     sida: "forsaljning/samma-del",
@@ -42,16 +45,23 @@ export async function sparaSammaDel(
 
   let vy;
   try {
-    vy = await hamtaSammaDelVy(bostadId);
+    vy = await hamtaSammaDelVy(bostadId, anvandareId);
   } catch (fel) {
     return { fel: serverfelMeddelande(fel, sammanhang) };
   }
   // Inget svar kan andra ett tal langre (t.ex. en atgard har klassats om
   // sedan sidan oppnades): inget att spara, underlaget ar klart.
   if (!vy || vy.status === "visas_inte") {
-    redirect(await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del"));
+    redirect(tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del")));
   }
   const kandidater = vy.kandidater.map((k) => k.id);
+  // Bara lasarens kandidater ar hennes att svara pa; de ovrigas
+  // markeringar och svar ror hon inte (CLAUDE.md, 2026-12-05).
+  const ovriga = vy.ovriga;
+  const { samma_del_besvarad_for: forra } = await prisma.bostad.findUniqueOrThrow({
+    where: { id: bostadId },
+    select: { samma_del_besvarad_for: true },
+  });
 
   const fel = sammaDelSvarsfel({ ja, markerade, kandidater });
   if (fel) return { fel };
@@ -62,7 +72,7 @@ export async function sparaSammaDel(
       // som inte langre ar kandidater tas bort – de nollar inget tal, men en
       // gammal markering ska inte vakna om forsaljningsdatumet andras igen.
       prisma.projekt.updateMany({
-        where: { bostad_id: bostadId, id: { notIn: markerade }, tidigare_gang_samma_del: true },
+        where: { bostad_id: bostadId, id: { notIn: [...markerade, ...ovriga] }, tidigare_gang_samma_del: true },
         data: { tidigare_gang_samma_del: null },
       }),
       prisma.projekt.updateMany({
@@ -73,7 +83,7 @@ export async function sparaSammaDel(
       }),
       prisma.bostad.update({
         where: { id: bostadId },
-        data: { samma_del_besvarad_for: kandidater },
+        data: { samma_del_besvarad_for: besvaradForEfterSvar({ kandidater, ovriga, besvaradFor: forra }) },
       }),
     ]);
   } catch (fel) {
@@ -83,5 +93,5 @@ export async function sparaSammaDel(
   revalidatePath("/export");
   revalidatePath("/forsaljning/samma-del");
   revalidatePath("/projekt", "layout");
-  redirect(await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del"));
+  redirect(tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del")));
 }

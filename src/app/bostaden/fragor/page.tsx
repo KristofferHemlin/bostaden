@@ -12,6 +12,7 @@ import { Skarm } from "@/components/skarm";
 import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { bostadHeader } from "@/lib/bostad-header";
 import { prisma } from "@/lib/prisma";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { kravBostad } from "@/lib/session";
 import { TILL_OVERSIKTEN } from "../sida";
 import { nastaEfterProjekt } from "@/lib/fragor-efter-projekt";
@@ -25,7 +26,7 @@ export const dynamic = "force-dynamic";
 export default async function FragorOmBostadenSida({
   searchParams,
 }: {
-  searchParams: Promise<{ fran?: string; projekt?: string }>;
+  searchParams: Promise<{ fran?: string; projekt?: string; tillbaka?: string }>;
 }) {
   const { bostadId } = await kravBostad();
   const sok = await searchParams;
@@ -33,6 +34,9 @@ export default async function FragorOmBostadenSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const fran = sok?.fran;
   const franExport = fran === "export";
+  // Fran en rad i en deklarations checklista: tillbaka dit, inte till listan
+  // (docs/design.md, Deklarationsresan, 2026-12-05).
+  const tillbaka = franExport ? tolkaTillbaka(sok?.tillbaka) : null;
   // Direkt efter agarandelen pa startsidan (docs/design.md, "Att de följer på
   // ägarandelen"): vagen tillbaka – och vidare efter svaret – ar oversikten,
   // dit andelsfragan annars hade lett. Andelen ar redan sparad, sa att ga
@@ -62,14 +66,14 @@ export default async function FragorOmBostadenSida({
           ? TILL_OVERSIKTEN
           : franProjekt
             ? { href: "/projekt", text: "Projekt" }
-            : { href: "/export", text: "Deklaration" }
+            : { href: tillbaka ?? "/export", text: "Deklaration" }
       }
     >
       <BostadsfragorFormular
         action={sparaFragorOmBostaden}
         nasta={
           franExport
-            ? "export"
+            ? (tillbaka ?? "export")
             : franAndel
               ? "oversikt"
               : franProjekt

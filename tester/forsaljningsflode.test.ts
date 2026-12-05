@@ -242,22 +242,22 @@ describe("stegen, mot databasen", () => {
 
   it("skickfrågorna för en nybyggd bostad ställs aldrig – sidan går vidare", async () => {
     seeda({ sald: true, nybyggd: true });
-    expect(await omdirigeringFran(() => SkickSida())).toBe("/forsaljning/andel");
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({}) }))).toBe("/forsaljning/andel");
   });
 
   it("skickfrågorna utan bostadsfrågorna går till bostadsfrågorna", async () => {
     seeda({ sald: true });
-    expect(await omdirigeringFran(() => SkickSida())).toBe("/bostaden/fragor");
+    expect(await omdirigeringFran(() => SkickSida({ searchParams: Promise.resolve({}) }))).toBe("/bostaden/fragor");
   });
 
   it("frågan om samma del utan bostadsfrågorna går till bostadsfrågorna", async () => {
     seeda({ sald: true });
-    expect(await omdirigeringFran(() => SammaDelSida())).toBe("/bostaden/fragor");
+    expect(await omdirigeringFran(() => SammaDelSida({ searchParams: Promise.resolve({}) }))).toBe("/bostaden/fragor");
   });
 
   it("skickfrågorna, med grenen tänd, ställs för åtgärden som saknar svar", async () => {
     seeda({ sald: true, nybyggd: false });
-    const html = renderToStaticMarkup(await SkickSida());
+    const html = renderToStaticMarkup(await SkickSida({ searchParams: Promise.resolve({}) }));
     expect(html).toContain("Nya fönster");
   });
 });

@@ -149,10 +149,10 @@ describe("angraForsaljningen", () => {
 
 describe("Försäljningsuppgifter", () => {
   it("har länken när bostaden är såld, och inte annars", async () => {
-    const sald = renderToStaticMarkup(await ForsaljningSida());
+    const sald = renderToStaticMarkup(await ForsaljningSida({ searchParams: Promise.resolve({}) }));
     expect(sald).toContain(INTE_SALD_KNAPP);
     seeda(false);
-    const intesald = renderToStaticMarkup(await ForsaljningSida());
+    const intesald = renderToStaticMarkup(await ForsaljningSida({ searchParams: Promise.resolve({}) }));
     expect(intesald).not.toContain(INTE_SALD_KNAPP);
   });
 

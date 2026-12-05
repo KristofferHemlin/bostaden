@@ -996,7 +996,7 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(kvar.summa).toBe(500_000);
       const html = renderToStaticMarkup(elementFor(vy, "KvarFranTidigareKort")[0]);
       expect(html).toContain("Kvar att dra av från tiden innan du sålde en andel");
-      expect(html).toContain("När du sålde hälften av huset 2024 hörde den delen till den försäljningen.");
+      expect(html).toContain("När du sålde hälften av bostaden 2024 hörde den delen till den försäljningen.");
       const [ruta4] = propsFor(vy, "RutaCallout");
       // 10 000 × min(100, 50) % + 12 490 × 50 %.
       expect((ruta4.ruta as { belopp: number }).belopp).toBe(500_000 + 624_500);
@@ -1270,7 +1270,7 @@ describe("en delägare som köpte sin andel senare", () => {
 
         const iFlodet = async (vem: string) => {
           loggaIn(vem);
-          const [flode] = propsFor(await SkickForsaljningSida(), "SkickForsaljningFlode");
+          const [flode] = propsFor(await SkickForsaljningSida({ searchParams: Promise.resolve({}) }), "SkickForsaljningFlode");
           return ((flode?.atgarder ?? []) as { id: string }[]).map((a) => a.id).sort();
         };
 
@@ -1295,7 +1295,7 @@ describe("en delägare som köpte sin andel senare", () => {
 
       it("Doris får ingen egen skickfråga i försäljningsflödet", async () => {
         loggaIn(DORIS);
-        const [flode] = propsFor(await SkickForsaljningSida(), "SkickForsaljningFlode");
+        const [flode] = propsFor(await SkickForsaljningSida({ searchParams: Promise.resolve({}) }), "SkickForsaljningFlode");
         const atgarder = (flode?.atgarder ?? []) as Record<string, unknown>[];
         expect(atgarder.find((a) => a.id === FASAD)).toEqual({
           id: FASAD,

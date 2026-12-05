@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import type { Underlagsbesked } from "@/lib/underlagsbesked";
 import { arBekraftat, underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 
 export interface ForsaljningResultat {
   fel?: string;
@@ -94,7 +95,8 @@ export async function markeraSald(
   // Vidare till forsta steget som galler bostaden (src/doman/
   // forsaljningsflode.ts): bostadsfragorna om de ar obesvarade, sedan
   // skicket, samma del, andelen och underlaget (produktspec 4.1).
-  redirect(await nastaSidaIForsaljningen(bostadId, anvandareId, "datum"));
+  // Fran en rad i en deklarations checklista: tillbaka dit (src/lib/tillbaka.ts).
+  redirect(tolkaTillbaka(formData.get("tillbaka")) ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "datum")));
 }
 
 export interface AngraResultat {

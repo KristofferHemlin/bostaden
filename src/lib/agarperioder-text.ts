@@ -36,7 +36,7 @@ export function kopetsInnebord({ salt, kvar, ar }: { salt: number; kvar: number;
 export const KVAR_RUBRIK = "Kvar att dra av från tiden innan du sålde en andel";
 
 export function kvarRad(k: { atgard: string; ar: number; kostnad: number; sald_andel_procent: number; sald_ar: number }): string {
-  return `${k.atgard} ${k.ar} kostade ${formateraKronor(k.kostnad)}. När du sålde ${andelIOrd(k.sald_andel_procent)} av huset ${k.sald_ar} hörde den delen till den försäljningen. Resten drar du av nu.`;
+  return `${k.atgard} ${k.ar} kostade ${formateraKronor(k.kostnad)}. När du sålde ${andelIOrd(k.sald_andel_procent)} av bostaden ${k.sald_ar} hörde den delen till den försäljningen. Resten drar du av nu.`;
 }
 
 /** "du ägde 100 %, äger 50 % nu → 50 %" */

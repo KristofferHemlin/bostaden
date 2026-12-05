@@ -65,8 +65,12 @@ export async function gorDeklarationenKlar(
 
   if (!sammaDel) return;
   const { hamtaSammaDelVy } = await import("@/lib/samma-del-vy");
-  const vy = await hamtaSammaDelVy(id as string);
-  if (vy && vy.status !== "visas_inte" && vy.status !== "aktuell") {
-    bostad.samma_del_besvarad_for = vy.kandidater.map((k) => k.id);
+  // Svaret for alla kandidater, ocksa de som ar fran fore nagons tid:
+  // lasarens egna och de ovriga.
+  for (const m of medlemmar) {
+    const vy = await hamtaSammaDelVy(id as string, m.anvandare_id as string);
+    if (vy && vy.status !== "visas_inte" && vy.status !== "aktuell") {
+      bostad.samma_del_besvarad_for = [...vy.kandidater.map((k) => k.id), ...vy.ovriga];
+    }
   }
 }

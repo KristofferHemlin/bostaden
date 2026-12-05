@@ -252,8 +252,11 @@ export default async function ExportSida() {
     // sjalv anvander (behoverSkickForsaljning) – bara en lank hit, inte en
     // egen lista, eftersom varje rad pa sida 2 redan visar sin varning
     // (docs/design.md, "Samma information star aldrig tva ganger").
+    // Bara projekt hon agde nagot av – samma urval som skickflodet och
+    // checklistan (CLAUDE.md, "Varningen om saknat skick på underlagets sida
+    // räknar samma urval", 2026-12-05).
     const atgarderUtanSkickForsaljning = ex.sald
-      ? projekt.filter(behoverSkickForsaljning).length
+      ? vy.fakta.skickSlut.filter((f) => f.skick === null).length
       : 0;
 
     return (
@@ -390,7 +393,7 @@ export default async function ExportSida() {
             </section>
           ) : null}
 
-          {ex.samma_del === "obesvarad" || ex.samma_del === "andrad" ? (
+          {vy.sammaDelStatus === "obesvarad" || vy.sammaDelStatus === "andrad" ? (
             // Fragan om samma del av bostaden (CLAUDE.md, "Samma byggnadsdel
             // reparerad två gånger"): overhoppad, eller besvarad for andra
             // projekt an dagens. Markeringarna galler anda – svaret ar
@@ -400,7 +403,7 @@ export default async function ExportSida() {
                 Samma del av bostaden
               </p>
               <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-                {ex.samma_del === "andrad" ? SAMMA_DEL_ANDRAD : SAMMA_DEL_OBESVARAD}
+                {vy.sammaDelStatus === "andrad" ? SAMMA_DEL_ANDRAD : SAMMA_DEL_OBESVARAD}
               </p>
               <Link
                 href="/forsaljning/samma-del"
@@ -506,7 +509,9 @@ export default async function ExportSida() {
 
           <div className="p-4">
             <Meddelanderuta>
-              {gemensam
+              {/* Inte nar andelarna fick vid olika tillfallen: da fyller var
+                  och en i egna belopp (docs/design.md, 2026-12-05). */}
+              {gemensam && !olikaTillfallen
                 ? "Din ägarandel är under 100 %. Sammanställningen visar både hela bostadens belopp och din andel, så att övriga delägare kan använda samma underlag."
                 : texter.inledning}
             </Meddelanderuta>

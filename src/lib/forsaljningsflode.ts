@@ -31,7 +31,7 @@ export async function hamtaForsaljningslage(
       where: { bostad_id: bostadId, anvandare_id: anvandareId },
       select: { agarandel: true, bekraftad_andel: true },
     }),
-    hamtaSammaDelVy(bostadId),
+    hamtaSammaDelVy(bostadId, anvandareId),
   ]);
   // Samma urval som skickflodet: bara projekt lasaren agde nagot av.
   const agda = await projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id));

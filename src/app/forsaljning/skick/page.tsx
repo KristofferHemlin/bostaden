@@ -24,14 +24,22 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { projektLasarenAgde } from "@/lib/agarperioder";
 
 export const metadata = { title: "Skick vid försäljningen" };
 
 export const dynamic = "force-dynamic";
 
-export default async function SkickForsaljningSida() {
+export default async function SkickForsaljningSida({
+  searchParams,
+}: {
+  searchParams: Promise<{ tillbaka?: string }>;
+}) {
   const { bostadId, anvandareId } = await kravBostad();
+  // Fran en rad i en deklarations checklista: dit efter svaren, inte vidare
+  // i forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
+  const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
@@ -45,7 +53,7 @@ export default async function SkickForsaljningSida() {
   // saknar svar, eftersom inget svar kan andra deras tal.
   const lage = await hamtaForsaljningslage(bostadId, anvandareId);
   if (!lage.bostadsfragorBesvarade) redirect(FORSALJNINGSSTEG_SIDA.bostadsfragor);
-  const nasta = FORSALJNINGSSTEG_SIDA[nastaForsaljningssteg("skick", lage)];
+  const nasta = tillbaka ?? FORSALJNINGSSTEG_SIDA[nastaForsaljningssteg("skick", lage)];
   if (lage.reparationsgrenenSlackt) redirect(nasta);
 
   const allaKandidater = await prisma.projekt.findMany({
@@ -104,13 +112,13 @@ export default async function SkickForsaljningSida() {
   // kan andra ett tal, och agarandelen nar den inte ar bekraftad
   // (src/doman/forsaljningsflode.ts). Ar allt bedomt och nasta steg ett av
   // dem gar sidan dit direkt; ar det underlaget stannar den pa sitt slut.
-  if (atgarder.length === 0 && nasta !== FORSALJNINGSSTEG_SIDA.export) redirect(nasta);
+  if (atgarder.length === 0 && (tillbaka || nasta !== FORSALJNINGSSTEG_SIDA.export)) redirect(nasta);
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Skick vid försäljningen"
-      bakLank={{ href: "/export", text: "Deklaration" }}
+      bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
     >
       {atgarder.length === 0 ? (
         <div className="p-5">
@@ -131,8 +139,9 @@ export default async function SkickForsaljningSida() {
           atgarder={atgarder}
           antal={antal}
           besvarade={besvarade}
+          tillbaka={tillbaka}
           nasta={
-            nasta === FORSALJNINGSSTEG_SIDA.export
+            tillbaka || nasta === FORSALJNINGSSTEG_SIDA.export
               ? { href: nasta, text: "Till deklarationsunderlaget" }
               : { href: nasta, text: "Nästa fråga" }
           }

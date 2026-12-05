@@ -30,13 +30,21 @@ export type SammaDelStatus =
   /** Besvarad, men kandidaterna har andrats sedan dess. */
   | "andrad";
 
+// Lasarens kandidater ar de hon agde nagot av (CLAUDE.md, "Detsamma gäller
+// frågan om samma del av bostaden", 2026-12-05). De andra – `ovriga` – ar
+// nagon annans att svara pa: hennes svar ror dem inte, och de star kvar i
+// besvaradFor fran det senaste svar som gallde dem. Utan ovriga ar allt som
+// forut: svaret ar aktuellt nar kandidaterna ar exakt de det gavs for.
 export function sammaDelStatus({
   kandidater,
+  ovriga = [],
   markerade,
   besvaradFor,
 }: {
-  /** Projekt-id:n med reparationsunderlag kvar efter steg 3. */
+  /** Lasarens projekt-id:n med reparationsunderlag kvar efter steg 3. */
   kandidater: readonly string[];
+  /** Ovriga kandidater – fran fore lasarens tid, nagon annans att svara pa. */
+  ovriga?: readonly string[];
   /** Projekt-id:n som ar markerade som en tidigare gang. */
   markerade: readonly string[];
   /** Kandidaterna nar fragan senast besvarades; tom nar den aldrig besvarats. */
@@ -48,13 +56,26 @@ export function sammaDelStatus({
   const kvarliggandeMarkering = markerade.some((id) => kandidater.includes(id));
   if (kandidater.length < 2 && !kvarliggandeMarkering) return "visas_inte";
   if (besvaradFor.length === 0) return "obesvarad";
-  return sammaMangd(kandidater, besvaradFor) ? "aktuell" : "andrad";
+  // Varje egen kandidat fanns med, och inget i svaret har slutat vara en
+  // kandidat – det fangar en ny atgard, en raderad och en omklassad.
+  const alla = new Set([...kandidater, ...ovriga]);
+  const svar = new Set(besvaradFor);
+  const aktuell = kandidater.every((id) => svar.has(id)) && [...svar].every((id) => alla.has(id));
+  return aktuell ? "aktuell" : "andrad";
 }
 
-function sammaMangd(a: readonly string[], b: readonly string[]): boolean {
-  const ma = new Set(a);
-  const mb = new Set(b);
-  return ma.size === mb.size && [...ma].every((id) => mb.has(id));
+/** Det som sparas som besvaradFor efter hennes svar: de ovrigas fran det
+ *  forra svaret, och hennes egna kandidater. */
+export function besvaradForEfterSvar({
+  kandidater,
+  ovriga,
+  besvaradFor,
+}: {
+  kandidater: readonly string[];
+  ovriga: readonly string[];
+  besvaradFor: readonly string[];
+}): string[] {
+  return [...besvaradFor.filter((id) => ovriga.includes(id) && !kandidater.includes(id)), ...kandidater];
 }
 
 /**

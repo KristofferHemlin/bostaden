@@ -268,7 +268,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
   "forsaljning-markera": {
     bygg: async () => {
       seeda({ olika: false, sald: false });
-      return html(await ForsaljningSida());
+      return html(await ForsaljningSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: "<form",
   },
@@ -282,7 +282,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
   "forsaljning-skick": {
     bygg: async () => {
       seeda({ olika: false, sald: true });
-      return html(await SkickForsaljningSida());
+      return html(await SkickForsaljningSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: "<form",
   },
@@ -301,7 +301,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       });
       const r = h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Arbete", belopp: 7_654_321 });
       h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FASAD_IGEN, andel: 1 });
-      return html(await SammaDelSida());
+      return html(await SammaDelSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: "<form",
   },

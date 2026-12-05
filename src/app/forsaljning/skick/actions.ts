@@ -17,6 +17,7 @@ import { tolkaSkickForvarv } from "@/doman/fragetradet";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { medTillbaka, tolkaTillbaka } from "@/lib/tillbaka";
 import { projektLasarenAgde } from "@/lib/agarperioder";
 
 export interface SkickForsaljningResultat {
@@ -85,5 +86,7 @@ export async function sparaSkickForsaljning(
   }
 
   revalideraSkickvyer(projektId);
-  redirect("/forsaljning/skick");
+  // Fran en rad i checklistan: kvar i skickfragorna med vagen tillbaka
+  // (src/lib/tillbaka.ts).
+  redirect(medTillbaka("/forsaljning/skick", tolkaTillbaka(formData.get("tillbaka"))));
 }

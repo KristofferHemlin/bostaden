@@ -37,12 +37,15 @@ export function BekraftaAndel({
   medlemmar,
   inbjudningar,
   nasta,
+  tillbaka = null,
 }: {
   /** null = inte angiven. */
   egenAndel: number | null;
   medlemmar: { epost: string; andel: number | null; du: boolean }[];
   inbjudningar: { epost: string; andel: number | null }[];
   nasta: AndelNasta;
+  /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
+  tillbaka?: string | null;
 }) {
   const [resultat, action, pagar] = useActionState(bekraftaAndel, START);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
@@ -93,6 +96,7 @@ export function BekraftaAndel({
       className="flex flex-col gap-4 p-5"
     >
       <input type="hidden" name="nasta" value={nasta} />
+      {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
       <div>
         {fraga ? <p className="font-rubrik text-lg text-text-primar">{fraga}</p> : null}
         <p className={`mt-1 ${HJALPTEXT_KLASS}`}>

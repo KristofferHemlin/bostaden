@@ -25,6 +25,7 @@ import { skrivBostadsfragor } from "@/lib/bostadsfragor-lagring";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { tolkaNastaEfterProjekt } from "@/lib/fragor-efter-projekt";
 
 export async function sparaFragorOmBostaden(
@@ -49,6 +50,9 @@ export async function sparaFragorOmBostaden(
   // aldrig styra en omdirigering.
   const nasta = formData.get("nasta");
   if (nasta === "export") redirect("/export");
+  // En deklarations adress: tillbaka till dess checklista (src/lib/tillbaka.ts).
+  const tillbaka = tolkaTillbaka(nasta);
+  if (tillbaka) redirect(tillbaka);
   if (nasta === "oversikt") {
     revalidatePath("/");
     redirect("/");

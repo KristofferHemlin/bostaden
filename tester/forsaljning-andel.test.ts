@@ -331,7 +331,8 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     loggaIn(DORIS);
     const rad = await andelsraden();
     expect(besvarad(rad)).toBe(false);
-    expect(rad).toContain('href="/forsaljning/andel?nasta=export"');
+    // Med vägen tillbaka till checklistan (docs/design.md, 2026-12-05).
+    expect(rad).toContain('href="/forsaljning/andel?nasta=export&amp;tillbaka=%2Fexport%2Fforsaljning"');
     expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
   });
 

@@ -28,10 +28,13 @@ export function SammaDelFormular({
   kandidater,
   besvarad,
   andrad,
+  tillbaka = null,
 }: {
   kandidater: SammaDelKandidat[];
   besvarad: boolean;
   andrad: boolean;
+  /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
+  tillbaka?: string | null;
 }) {
   const [resultat, action, pagar] = useActionState(sparaSammaDel, START);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
@@ -55,6 +58,7 @@ export function SammaDelFormular({
         <Kortval vald={svar === "nej"} text="Nej" onClick={() => setSvar("nej")} />
       </Fraga>
       <input type="hidden" name="svar" value={svar} />
+      {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
 
       {svar === "ja" ? (
         <fieldset className="flex flex-col gap-2">

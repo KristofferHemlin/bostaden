@@ -16,14 +16,21 @@ import { FORSALJNINGSSTEG_SIDA } from "@/doman/forsaljningsflode";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { SammaDelFormular } from "./formular";
 
 export const metadata = { title: "Samma del av bostaden" };
 
 export const dynamic = "force-dynamic";
 
-export default async function SammaDelSida() {
+export default async function SammaDelSida({
+  searchParams,
+}: {
+  searchParams: Promise<{ tillbaka?: string }>;
+}) {
   const { bostadId, anvandareId } = await kravBostad();
+  // Fran en rad i en deklarations checklista (src/lib/tillbaka.ts).
+  const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
 
   const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } });
   if (bostad.forsaljningsdatum === null) redirect("/forsaljning");
@@ -31,22 +38,23 @@ export default async function SammaDelSida() {
 
   // Utan bostadsfragorna gar urvalet inte att rakna – de kommer forst i
   // flodet. Kan fragan inte andra ett tal gar sidan till nasta steg.
-  const vy = await hamtaSammaDelVy(bostadId);
+  const vy = await hamtaSammaDelVy(bostadId, anvandareId);
   if (!vy) redirect(FORSALJNINGSSTEG_SIDA.bostadsfragor);
   if (vy.status === "visas_inte") {
-    redirect(await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del"));
+    redirect(tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del")));
   }
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Samma del av bostaden"
-      bakLank={{ href: "/export", text: "Deklaration" }}
+      bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
     >
       <SammaDelFormular
         kandidater={vy.kandidater}
         besvarad={vy.besvarad}
         andrad={vy.status === "andrad"}
+        tillbaka={tillbaka}
       />
     </Skarm>
   );

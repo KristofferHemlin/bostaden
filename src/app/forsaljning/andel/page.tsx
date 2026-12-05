@@ -10,6 +10,7 @@
 import { redirect } from "next/navigation";
 import { BekraftaAndel } from "./form";
 import { nastaFran } from "./nasta";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaAndelar } from "@/lib/andelar";
@@ -23,7 +24,7 @@ export const dynamic = "force-dynamic";
 export default async function AndelSida({
   searchParams,
 }: {
-  searchParams: Promise<{ nasta?: string }>;
+  searchParams: Promise<{ nasta?: string; tillbaka?: string }>;
 }) {
   const { bostadId, anvandareId } = await kravBostad();
   const [bostad, andelar] = await Promise.all([
@@ -34,14 +35,16 @@ export default async function AndelSida({
   if (bostad.forsaljningsdatum === null) redirect("/forsaljning");
 
   const { bostadsnamn } = bostadHeader(bostad);
-  const nasta = nastaFran((await searchParams).nasta);
+  const sok = await searchParams;
+  const nasta = nastaFran(sok.nasta);
+  const tillbaka = tolkaTillbaka(sok.tillbaka);
   const egen = andelar.medlemmar.find((m) => m.anvandareId === anvandareId);
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Ägarandelen"
-      bakLank={nasta === "export" ? { href: "/export", text: "Deklaration" } : undefined}
+      bakLank={nasta === "export" ? { href: tillbaka ?? "/export", text: "Deklaration" } : undefined}
     >
       <BekraftaAndel
         egenAndel={egen?.andel ?? null}
@@ -54,6 +57,7 @@ export default async function AndelSida({
         }))}
         inbjudningar={andelar.inbjudningar.map((i) => ({ epost: i.epost, andel: i.andel }))}
         nasta={nasta}
+        tillbaka={tillbaka}
       />
     </Skarm>
   );
