@@ -3168,7 +3168,7 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 
 Frågorna står i grupper med `Avdelningsrubrik`. En rad per fråga: en markering till vänster, frågan, och till höger *Svara* när den är obesvarad. Den besvarade har en bock i `--text-klart` och kan ändras med *Ändra*; den obesvarade har en tom ring med kant i `--sand-mork`. **Markeringen bär aldrig beskedet ensam** – *Svara* säger det i ord.
 
-Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkostnaderna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – men bara bostadens; den som köpt in sig har sina egna, och de besvaras bara här. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
+Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkostnaderna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – den som köpt in sig ändrar där sina egna, sedan 2026-12-05. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
 
 **Sista raden är alltid bockad**, också vid 0 st: kvitton och projekt är aldrig ett krav, och raden står där för att säga det.
 
