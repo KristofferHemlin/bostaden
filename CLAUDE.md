@@ -399,7 +399,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Varför ett svar räcker:** skicket före arbetet är det appen redan använder som skick vid förvärvet för en ensam ägare, och för ett arbete som gjordes efter att någon köpt in sig är det också skicket den delen hade när hon ägde den. Att låta varje delägare svara på samma fråga om samma fasad skulle ge två tal för en sak.
 
-**Tabellen `skick_eget_forvarv` finns i databasen men används inte.** Den skapades av migreringen för det ersatta beslutet, som hann köras, och ligger tom. Koden läser och skriver den inte, och Prisma-schemat har ingen modell för den. Att ta bort den är en egen ändring mot produktionen och görs bara på uttrycklig begäran.
+**Tabellen `skick_eget_forvarv` är borttagen sedan 2026-12-05.** Den skapades av migreringen för det ersatta beslutet, som hann köras, och låg tom och oanvänd tills Kristoffer godkände att den togs bort, samtidigt som den oanvända kolumnen `bostad.samma_del_besvarad_for` (migreringen `20261205190000_ta_bort_oanvanda`).
 
 **Räkneexemplet, som också är testfall:** som ovan, men fasaden var i skick 2 före arbetet 2025. **Sara och Ali:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr** var.
 

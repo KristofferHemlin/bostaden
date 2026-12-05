@@ -301,7 +301,6 @@ Det är inte brådskande för en lansering till vänner och familj, men det ska 
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
 | nybyggd_vid_forvarv | bool? | var du första ägaren av en nyproduktion? Se 4.6. Null är obesvarad, inget förval |
 | ombildning_fran_hyresratt | bool? | köptes bostaden vid en ombildning? Upphäver villkoret ovan. Null är obesvarad, inget förval |
-| samma_del_besvarad_for | uuid[] | används inte sedan 2026-12-05 – svaret sparas per delägare, på `medlemskap` |
 | forsaljningsdatum | date? | sätts när bostaden markeras som såld |
 | forsaljningspris | int? | |
 | forsaljningsutgifter | int? | slutförsäljningens utgifter, till exempel mäklararvode, för hela bostaden. Null är obesvarat, 0 är ett svar. Se *Deklarationerna* i `CLAUDE.md` |
