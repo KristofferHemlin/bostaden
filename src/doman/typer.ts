@@ -92,9 +92,6 @@ export interface Bostad {
    *  sa att befintliga anrop som bara satter nybyggd_vid_forvarv inte behover
    *  andras. */
   ombildning_fran_hyresratt?: boolean;
-  /** Kandidaterna nar fragan om samma del av bostaden senast besvarades
-   *  (src/doman/samma-del.ts). Tom/saknas nar den aldrig besvarats. */
-  samma_del_besvarad_for?: readonly string[];
 }
 
 export interface Medlemskap {

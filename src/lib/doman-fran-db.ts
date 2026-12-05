@@ -38,7 +38,6 @@ export function tillDomanBostad(b: PrismaBostad): DomanBostad {
     tilltradesdatum: sparadDag(b.tilltradesdatum),
     forsaljningsdatum: b.forsaljningsdatum ? sparadDag(b.forsaljningsdatum) : null,
     ...bostadsfragorForBerakning(b),
-    samma_del_besvarad_for: b.samma_del_besvarad_for,
   };
 }
 

@@ -118,11 +118,11 @@ const STANDARD: Record<Modell, () => Rad> = {
     // Nullbara utan forval, som i Postgres sedan 2026-10-28: obesvarad ar null.
     nybyggd_vid_forvarv: null, ombildning_fran_hyresratt: null, kopeskilling: null,
     kopkostnader: null, kapitaltillskott: null, uppskov_tidigare: null,
-    forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null, samma_del_besvarad_for: [],
+    forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null,
   }),
   // Inget forval for andelen (CLAUDE.md, "Andelen ar null tills den
   // besvarats"). Ett test som behover en andel satter den uttryckligen.
-  medlemskap: () => ({ agarandel: null, bekraftad_andel: null }),
+  medlemskap: () => ({ agarandel: null, bekraftad_andel: null, samma_del_besvarad_for: [] }),
   projekt: () => ({
     atgardstyp: null, battre_kvalitet: null, merkostnad: null, skick_forvarv: null,
     skick_forsaljning: null, motivering: null, klassificerad_av: null,

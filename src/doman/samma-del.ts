@@ -10,9 +10,11 @@
 // i samma ogonblick det gavs. Byggs av byggK6aExport, sa att urvalet ar
 // exakt det berakningen gor.
 //
-// Svaret sparas som de kandidater fragan visades for
-// (bostad.samma_del_besvarad_for), och jamfors med dagens. Id:n, inte antal:
-// det fangar en ny atgard, en raderad och en omklassad.
+// Markeringen ar gemensam, svaret ar var och ens (CLAUDE.md, 2026-12-05).
+// Markeringen ligger pa projektet. Svaret sparas per delagare som de
+// kandidater hon sag (medlemskap.samma_del_besvarad_for), och jamfors med
+// dagens. Id:n, inte antal: det fangar en ny atgard, en raderad och en
+// omklassad. Nagon annans svar besvarar aldrig fragan for henne.
 //
 // Ett inaktuellt svar ar OFULLSTANDIGT, inte ogiltigt. Till skillnad fran den
 // bekraftade andelen fortsatter markeringarna att galla: att en ny atgard
@@ -31,23 +33,18 @@ export type SammaDelStatus =
   | "andrad";
 
 // Lasarens kandidater ar de hon agde nagot av (CLAUDE.md, "Detsamma gäller
-// frågan om samma del av bostaden", 2026-12-05). De andra – `ovriga` – ar
-// nagon annans att svara pa: hennes svar ror dem inte, och de star kvar i
-// besvaradFor fran det senaste svar som gallde dem. Utan ovriga ar allt som
-// forut: svaret ar aktuellt nar kandidaterna ar exakt de det gavs for.
+// frågan om samma del av bostaden", 2026-12-05). Markeringar pa de andra
+// staller inte fragan till henne.
 export function sammaDelStatus({
   kandidater,
-  ovriga = [],
   markerade,
   besvaradFor,
 }: {
   /** Lasarens projekt-id:n med reparationsunderlag kvar efter steg 3. */
   kandidater: readonly string[];
-  /** Ovriga kandidater – fran fore lasarens tid, nagon annans att svara pa. */
-  ovriga?: readonly string[];
   /** Projekt-id:n som ar markerade som en tidigare gang. */
   markerade: readonly string[];
-  /** Kandidaterna nar fragan senast besvarades; tom nar den aldrig besvarats. */
+  /** Hennes kandidater nar hon senast svarade; tom nar hon aldrig svarat. */
   besvaradFor: readonly string[];
 }): SammaDelStatus {
   // En markering som ligger kvar pa en kandidat nollar ett tal, och den ska
@@ -56,26 +53,27 @@ export function sammaDelStatus({
   const kvarliggandeMarkering = markerade.some((id) => kandidater.includes(id));
   if (kandidater.length < 2 && !kvarliggandeMarkering) return "visas_inte";
   if (besvaradFor.length === 0) return "obesvarad";
-  // Varje egen kandidat fanns med, och inget i svaret har slutat vara en
-  // kandidat – det fangar en ny atgard, en raderad och en omklassad.
-  const alla = new Set([...kandidater, ...ovriga]);
+  const idag = new Set(kandidater);
   const svar = new Set(besvaradFor);
-  const aktuell = kandidater.every((id) => svar.has(id)) && [...svar].every((id) => alla.has(id));
+  const aktuell = kandidater.every((id) => svar.has(id)) && [...svar].every((id) => idag.has(id));
   return aktuell ? "aktuell" : "andrad";
 }
 
-/** Det som sparas som besvaradFor efter hennes svar: de ovrigas fran det
- *  forra svaret, och hennes egna kandidater. */
-export function besvaradForEfterSvar({
-  kandidater,
-  ovriga,
-  besvaradFor,
+/**
+ * De andra delagarnas svar som blir obesvarade av hennes: de som sag en
+ * atgard vars markering hon andrade. Ett tal i deras deklaration har da
+ * andrats av nagon annans svar (CLAUDE.md, "Markeringen är gemensam, svaret
+ * är var och ens"). Returnerar deras id:n.
+ */
+export function andraSomBlirObesvarade({
+  andra,
+  andrade,
 }: {
-  kandidater: readonly string[];
-  ovriga: readonly string[];
-  besvaradFor: readonly string[];
+  andra: readonly { id: string; besvaradFor: readonly string[] }[];
+  /** Projekt-id:n vars markering hennes svar andrade. */
+  andrade: readonly string[];
 }): string[] {
-  return [...besvaradFor.filter((id) => ovriga.includes(id) && !kandidater.includes(id)), ...kandidater];
+  return andra.filter((m) => m.besvaradFor.some((id) => andrade.includes(id))).map((m) => m.id);
 }
 
 /**

@@ -45,7 +45,7 @@ import {
   salAvAndelEfter,
   type Agarperiod,
 } from "./agarperioder";
-import { SAMMA_DEL_SKAL, sammaDelStatus, type SammaDelStatus } from "./samma-del";
+import { SAMMA_DEL_SKAL } from "./samma-del";
 import {
   bakreGransForklaring,
   FORSAKRING_HELA_KOSTNADEN,
@@ -216,7 +216,6 @@ export interface K6aExport {
    *  som har ett reparationsunderlag kvar efter steg 3, raknat utan
    *  markeringen. Tom fore forsaljningen – fragan stalls forst da. */
   samma_del_kandidater: string[];
-  samma_del: SammaDelStatus;
   /** Ar som hade nagot att prova men foll under troskeln i steg 4, med det
    *  troskelbelopp som provades. Ett ar utan nagot kvar efter steg 3 ar inte
    *  med – det foll inte pa troskeln. Lases av beskedet fore ett sparande
@@ -620,11 +619,6 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         .filter((p) => (reparationForeSammaDel.get(p.id) ?? 0) > 0)
         .map((p) => p.id)
     : [];
-  const sammaDel = sammaDelStatus({
-    kandidater: sammaDelKandidater,
-    markerade: projekt.filter((p) => p.tidigare_gang_samma_del).map((p) => p.id),
-    besvaradFor: bostad.samma_del_besvarad_for ?? [],
-  });
 
   // 4. TROSKELN provas per kalenderar, pa summan av bada kategorierna for hela
   //    bostaden – EFTER tidsgranserna, FORE skickbedomningen (CLAUDE.md,
@@ -958,7 +952,6 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     aterstaende_kvitton: aterstaende,
     varningar,
     samma_del_kandidater: sammaDelKandidater,
-    samma_del: sammaDel,
     ar_under_troskeln: arUnderTroskeln.sort((a, b) => a.ar - b.ar),
     ar_over_troskeln: arOverTroskeln.sort((a, b) => a - b),
     agarperioder_aktiva: perioder !== null,

@@ -171,6 +171,10 @@ function medText(rot: ParentNode, tagg: string, text: string): Element[] {
 
 const projekt = (id: string) => h.db.tabell("projekt").find((p) => p.id === id)!;
 const bostaden = () => h.db.tabell("bostad").find((b) => b.id === X)!;
+/** Hennes eget svar: de atgarder hon sag nar hon senast svarade. */
+const svaretFor = (anvandare: string) =>
+  h.db.tabell("medlemskap").find((m) => m.bostad_id === X && m.anvandare_id === anvandare)!
+    .samma_del_besvarad_for as string[];
 
 beforeEach(() => seeda());
 
@@ -223,7 +227,7 @@ describe("att svara", () => {
     expect(till).toBe("/export");
     expect(projekt(FASAD).tidigare_gang_samma_del).toBe(true);
     expect(projekt(FASAD_IGEN).tidigare_gang_samma_del).toBeNull();
-    expect([...(bostaden().samma_del_besvarad_for as string[])].sort()).toEqual(
+    expect([...svaretFor(ANNA)].sort()).toEqual(
       [FASAD, FASAD_IGEN].sort(),
     );
     // Ett svar som klassificeringen – "Besvarat av".
@@ -234,7 +238,7 @@ describe("att svara", () => {
     const svar = await sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD, FASAD_IGEN] }));
     expect(svar).toEqual({ fel: "Den senaste gången lämnar du omarkerad." });
     expect(projekt(FASAD).tidigare_gang_samma_del).toBeNull();
-    expect(bostaden().samma_del_besvarad_for).toEqual([]);
+    expect(svaretFor(ANNA)).toEqual([]);
   });
 
   it("nej efter ja tar bort markeringen", async () => {
@@ -357,6 +361,64 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
     somAnna();
     const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
     expect(formular.props.andrad, "Annas svar ska inte se ändrat ut").toBe(false);
+  });
+
+  // CLAUDE.md, "Markeringen är gemensam, svaret är var och ens" (2026-12-05).
+  // Uppmätt i koden: svaret sparades en gang for bostaden, och den som aldrig
+  // svarat sag fragan som andrad sedan hon svarade.
+  async function formularet() {
+    const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
+    if (!formular) throw new Error("sidan visar inte frågan");
+    return formular.props as { besvarad: boolean; andrad: boolean; kandidater: { id: string; markerad: boolean }[] };
+  }
+
+  it("Doris svar besvarar inte frågan för Anna, som aldrig svarat", async () => {
+    koptIn();
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
+    expect([...svaretFor(DORIS)].sort(), "förutsättningen: Doris svar är sparat").toEqual([FASAD_IGEN, FONSTER].sort());
+    somAnna();
+    const f = await formularet();
+    expect(f.andrad, "Anna har aldrig svarat – frågan är inte ändrad sedan dess").toBe(false);
+    expect(f.besvarad).toBe(false);
+    expect(svaretFor(ANNA)).toEqual([]);
+  });
+
+  it("Annas markering på en åtgärd Doris såg gör frågan obesvarad för Doris, med markeringen förifylld", async () => {
+    koptIn();
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
+    somAnna();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD_IGEN] })));
+    expect(projekt(FASAD_IGEN).tidigare_gang_samma_del).toBe(true);
+    expect(svaretFor(DORIS)).toEqual([]);
+    somDoris();
+    const f = await formularet();
+    expect(f.besvarad).toBe(false);
+    expect(f.andrad).toBe(false);
+    expect(f.kandidater.filter((k) => k.markerad).map((k) => k.id)).toEqual([FASAD_IGEN]);
+  });
+
+  it("Annas markering på fasaden före Doris tid rör inte Doris svar", async () => {
+    koptIn();
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
+    somAnna();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] })));
+    expect([...svaretFor(DORIS)].sort()).toEqual([FASAD_IGEN, FONSTER].sort());
+    somDoris();
+    expect((await formularet()).besvarad).toBe(true);
+  });
+
+  it("samma svar igen ändrar ingen markering, och Doris svar står kvar", async () => {
+    koptIn();
+    somAnna();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD_IGEN] })));
+    somDoris();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD_IGEN] })));
+    somAnna();
+    await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD_IGEN] })));
+    expect([...svaretFor(DORIS)].sort()).toEqual([FASAD_IGEN, FONSTER].sort());
   });
 
   // Fråga 6:s hjälptext följer antalet medlemmar (docs/design.md, beslutat

@@ -1,8 +1,11 @@
 "use server";
 
 // Fragan om samma del av bostaden (CLAUDE.md, "Samma byggnadsdel reparerad
-// två gånger"). Sparar svaret som markeringar pa projekten och som de
-// kandidater fragan besvarades for. Kandidaterna raknas om har, ur samma
+// två gånger"). Sparar svaret som markeringar pa projekten, gemensamma, och
+// som de kandidater hon besvarade fragan for, pa hennes medlemskap
+// (CLAUDE.md, "Markeringen är gemensam, svaret är var och ens"). Andrar hon
+// en markering pa en atgard en annan delagare sag, ar fragan obesvarad igen
+// for den andra. Kandidaterna raknas om har, ur samma
 // berakning som underlaget – aldrig ur formularet, som kan vara inaktuellt.
 //
 // Att spara ar svaret, aven nar ingenting andrades: da ar svaret aktuellt
@@ -10,7 +13,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { besvaradForEfterSvar, sammaDelSvarsfel } from "@/doman/samma-del";
+import { andraSomBlirObesvarade, sammaDelSvarsfel } from "@/doman/samma-del";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
@@ -58,13 +61,21 @@ export async function sparaSammaDel(
   // Bara lasarens kandidater ar hennes att svara pa; de ovrigas
   // markeringar och svar ror hon inte (CLAUDE.md, 2026-12-05).
   const ovriga = vy.ovriga;
-  const { samma_del_besvarad_for: forra } = await prisma.bostad.findUniqueOrThrow({
-    where: { id: bostadId },
-    select: { samma_del_besvarad_for: true },
-  });
 
   const fel = sammaDelSvarsfel({ ja, markerade, kandidater });
   if (fel) return { fel };
+
+  // Hennes kandidater vars markering svaret andrar, och de andra delagarnas
+  // svar som sag nagon av dem.
+  const andrade = vy.kandidater.filter((k) => k.markerad !== markerade.includes(k.id)).map((k) => k.id);
+  const andraMedlemskap = await prisma.medlemskap.findMany({
+    where: { bostad_id: bostadId, anvandare_id: { not: anvandareId } },
+    select: { id: true, samma_del_besvarad_for: true },
+  });
+  const obesvarade = andraSomBlirObesvarade({
+    andra: andraMedlemskap.map((m) => ({ id: m.id, besvaradFor: m.samma_del_besvarad_for })),
+    andrade,
+  });
 
   try {
     await prisma.$transaction([
@@ -81,9 +92,13 @@ export async function sparaSammaDel(
         // (docs/design.md, "Samägande – medlemskapet").
         data: { tidigare_gang_samma_del: true, klassificerad_av: anvandareId },
       }),
-      prisma.bostad.update({
-        where: { id: bostadId },
-        data: { samma_del_besvarad_for: besvaradForEfterSvar({ kandidater, ovriga, besvaradFor: forra }) },
+      prisma.medlemskap.updateMany({
+        where: { bostad_id: bostadId, anvandare_id: anvandareId },
+        data: { samma_del_besvarad_for: kandidater },
+      }),
+      prisma.medlemskap.updateMany({
+        where: { bostad_id: bostadId, id: { in: obesvarade } },
+        data: { samma_del_besvarad_for: [] },
       }),
     ]);
   } catch (fel) {

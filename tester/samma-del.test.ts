@@ -4,7 +4,7 @@ import { slaUppRegelparameter } from "@/doman/regelparameter";
 import { reparationsfonsterForklaring, troskelForklaring } from "@/doman/regeltext";
 import {
   SAMMA_DEL_SKAL,
-  besvaradForEfterSvar,
+  andraSomBlirObesvarade,
   sammaDelStatus,
   sammaDelSvarsfel,
 } from "@/doman/samma-del";
@@ -61,6 +61,15 @@ const kostnader = [
   kostnad({ id: "k1", totalbelopp: 3_000_000, betaldatum: "2022-06-01", projekt_id: "p1" }),
   kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
 ];
+
+/** Fragans tillstand for en lasare som ser alla kandidater, med hennes
+ *  senaste svar. Kandidaterna ar berakningens (samma_del_kandidater). */
+const status = (indata: K6aIndata, besvaradFor: readonly string[] = []) =>
+  sammaDelStatus({
+    kandidater: byggK6aExport(indata).samma_del_kandidater,
+    markerade: indata.projekt.filter((p) => p.tidigare_gang_samma_del).map((p) => p.id),
+    besvaradFor,
+  });
 
 const rad = (ex: ReturnType<typeof byggK6aExport>, sida: 1 | 2, atgard: string) => {
   const rader = (sida === 1 ? ex.sida1 : ex.sida2).rader.filter((r) => r.atgard === atgard);
@@ -159,9 +168,10 @@ describe("nollan ligger före tröskeln", () => {
 
 describe("vem som får frågan", () => {
   it("två åtgärder med reparationsunderlag efter steg 3: frågan ställs", () => {
-    const ex = byggK6aExport(bygg({ projekt: [fasad2022, fasad2025], kostnader }));
+    const i = bygg({ projekt: [fasad2022, fasad2025], kostnader });
+    const ex = byggK6aExport(i);
     expect(ex.samma_del_kandidater).toEqual(["p1", "p2"]);
-    expect(ex.samma_del).toBe("obesvarad");
+    expect(status(i)).toBe("obesvarad");
   });
 
   it("den ena utanför femårsfönstret: bara en kvar, frågan ställs inte", () => {
@@ -169,51 +179,46 @@ describe("vem som får frågan", () => {
       kostnad({ id: "k1", totalbelopp: 3_000_000, betaldatum: "2019-06-01", projekt_id: "p1" }),
       kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
     ];
-    const ex = byggK6aExport(bygg({ projekt: [fasad2022, fasad2025], kostnader: k }));
+    const i = bygg({ projekt: [fasad2022, fasad2025], kostnader: k });
+    const ex = byggK6aExport(i);
     expect(ex.samma_del_kandidater).toEqual(["p2"]);
-    expect(ex.samma_del).toBe("visas_inte");
+    expect(status(i)).toBe("visas_inte");
   });
 
   it("nybyggd vid förvärvet: ingen reparationsdel, ingen fråga", () => {
-    const ex = byggK6aExport(
-      bygg({
-        bostad: bostad({ nybyggd_vid_forvarv: true }),
-        projekt: [fasad2022, fasad2025],
-        kostnader,
-      }),
-    );
+    const i = bygg({
+      bostad: bostad({ nybyggd_vid_forvarv: true }),
+      projekt: [fasad2022, fasad2025],
+      kostnader,
+    });
+    const ex = byggK6aExport(i);
     expect(ex.samma_del_kandidater).toEqual([]);
-    expect(ex.samma_del).toBe("visas_inte");
+    expect(status(i)).toBe("visas_inte");
   });
 
   it("en ren grundförbättring är ingen kandidat", () => {
-    const ex = byggK6aExport(
-      bygg({
-        projekt: [projekt({ id: "p1", namn: "Altan", atgardstyp: "nybyggnad" }), fasad2025],
-        kostnader,
-      }),
-    );
+    const i = bygg({
+      projekt: [projekt({ id: "p1", namn: "Altan", atgardstyp: "nybyggnad" }), fasad2025],
+      kostnader,
+    });
+    const ex = byggK6aExport(i);
     expect(ex.samma_del_kandidater).toEqual(["p2"]);
-    expect(ex.samma_del).toBe("visas_inte");
+    expect(status(i)).toBe("visas_inte");
   });
 
   it("före försäljningen ställs frågan inte", () => {
-    const ex = byggK6aExport(
-      bygg({ bostad: bostad({ forsaljningsdatum: null }), projekt: [fasad2022, fasad2025], kostnader }),
-    );
-    expect(ex.samma_del).toBe("visas_inte");
+    const i = bygg({ bostad: bostad({ forsaljningsdatum: null }), projekt: [fasad2022, fasad2025], kostnader });
+    expect(status(i)).toBe("visas_inte");
   });
 
   it("markeringen ändrar inte urvalet – annars vore varje svar inaktuellt direkt", () => {
-    const ex = byggK6aExport(
-      bygg({
-        bostad: bostad({ samma_del_besvarad_for: ["p1", "p2"] }),
-        projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }, fasad2025],
-        kostnader,
-      }),
-    );
+    const i = bygg({
+      projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }, fasad2025],
+      kostnader,
+    });
+    const ex = byggK6aExport(i);
     expect(ex.samma_del_kandidater).toEqual(["p1", "p2"]);
-    expect(ex.samma_del).toBe("aktuell");
+    expect(status(i, ["p1", "p2"])).toBe("aktuell");
   });
 });
 
@@ -244,28 +249,24 @@ describe("ett inaktuellt svar är ofullständigt, inte ogiltigt", () => {
   ];
 
   it("en ny åtgärd: svaret är ändrat, men markeringen gäller fortfarande", () => {
-    const ex = byggK6aExport(
-      bygg({
-        bostad: bostad({ samma_del_besvarad_for: ["p1", "p2"] }),
-        projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }, fasad2025, ny],
-        kostnader: k,
-      }),
-    );
-    expect(ex.samma_del).toBe("andrad");
+    const i = bygg({
+      projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }, fasad2025, ny],
+      kostnader: k,
+    });
+    const ex = byggK6aExport(i);
+    expect(status(i, ["p1", "p2"])).toBe("andrad");
     expect(rad(ex, 2, "Måla fasaden").avdragsgill_del_brutto).toBe(0);
     expect(rad(ex, 2, "Måla fasaden").forklaring).toBe(SAMMA_DEL_SKAL);
   });
 
   it("den senare raderad: den markerade står kvar nollad, och frågan går att nå för att ändra", () => {
-    const ex = byggK6aExport(
-      bygg({
-        bostad: bostad({ samma_del_besvarad_for: ["p1", "p2"] }),
-        projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }],
-        kostnader: [kostnader[0]],
-      }),
-    );
+    const i = bygg({
+      projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }],
+      kostnader: [kostnader[0]],
+    });
+    const ex = byggK6aExport(i);
     expect(rad(ex, 2, "Måla fasaden").avdragsgill_del_brutto).toBe(0);
-    expect(ex.samma_del).toBe("andrad");
+    expect(status(i, ["p1", "p2"])).toBe("andrad");
   });
 });
 
@@ -286,48 +287,50 @@ describe("tillståndet", () => {
   });
 });
 
-// CLAUDE.md, "Detsamma gäller frågan om samma del av bostaden" (2026-12-05):
-// den som köpt in sig ser bara de åtgärder hon ägde något av. De andra –
-// `ovriga` – är någon annans att svara på, och hennes svar rör dem inte.
-describe("tillståndet för den som bara ser en del av åtgärderna", () => {
-  it("svaret räknas för henne när hennes åtgärder fanns med, även med andras åtgärder i svaret", () => {
-    expect(
-      sammaDelStatus({ kandidater: ["b", "c"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c"] }),
-    ).toBe("aktuell");
+// CLAUDE.md, "Markeringen är gemensam, svaret är var och ens" (2026-12-05).
+// besvaradFor ar lasarens eget senaste svar: de atgarder hon sag. Ingen
+// annans svar ingar, sa ett svar som bara nagon annan gett ar obesvarat.
+describe("svaret är var och ens", () => {
+  it("aldrig svarat: obesvarad, också när kandidaterna är fler än en", () => {
+    expect(sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: [] })).toBe("obesvarad");
   });
 
-  it("förutsättningen: utan övriga är samma svar ändrat för henne", () => {
-    expect(
-      sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: ["a", "b", "c"] }),
-    ).toBe("andrad");
+  it("aktuell när hon ser exakt de åtgärder hon såg när hon svarade", () => {
+    expect(sammaDelStatus({ kandidater: ["c", "b"], markerade: [], besvaradFor: ["b", "c"] })).toBe("aktuell");
   });
 
-  it("en ny åtgärd bland hennes gör svaret ändrat", () => {
-    expect(
-      sammaDelStatus({ kandidater: ["b", "c", "d"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c"] }),
-    ).toBe("andrad");
+  it("en åtgärd som inte är hennes längre gör svaret ändrat", () => {
+    expect(sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: ["a", "b", "c"] })).toBe("andrad");
   });
 
-  it("en åtgärd i svaret som inte längre är kandidat gör svaret ändrat", () => {
-    expect(
-      sammaDelStatus({ kandidater: ["b", "c"], ovriga: ["a"], markerade: [], besvaradFor: ["a", "b", "c", "x"] }),
-    ).toBe("andrad");
+  it("en markering på en åtgärd hon inte ser ställer inte frågan till henne", () => {
+    expect(sammaDelStatus({ kandidater: ["b"], markerade: ["a"], besvaradFor: [] })).toBe("visas_inte");
+  });
+});
+
+// Andrar hon en markering pa en atgard som en annan sag nar hon svarade, ar
+// fragan obesvarad igen for den andra (CLAUDE.md, samma avsnitt).
+describe("vems svar som blir obesvarat", () => {
+  const andra = [
+    { id: "m-doris", besvaradFor: ["b", "c"] },
+    { id: "m-erik", besvaradFor: ["a", "b"] },
+    { id: "m-aldrig", besvaradFor: [] },
+  ];
+
+  it("den som såg den ändrade åtgärden, ingen annan", () => {
+    expect(andraSomBlirObesvarade({ andra, andrade: ["c"] })).toEqual(["m-doris"]);
   });
 
-  it("en markering på någon annans åtgärd ställer inte frågan till henne", () => {
-    expect(sammaDelStatus({ kandidater: ["b"], ovriga: ["a"], markerade: ["a"], besvaradFor: [] })).toBe(
-      "visas_inte",
-    );
+  it("alla som såg den", () => {
+    expect(andraSomBlirObesvarade({ andra, andrade: ["b"] })).toEqual(["m-doris", "m-erik"]);
   });
 
-  it("hennes svar behåller de andras åtgärder och byter sina egna", () => {
-    expect(
-      [...besvaradForEfterSvar({ kandidater: ["b", "c"], ovriga: ["a"], besvaradFor: ["a", "b", "x"] })].sort(),
-    ).toEqual(["a", "b", "c"]);
+  it("ingen ändrad markering: ingen", () => {
+    expect(andraSomBlirObesvarade({ andra, andrade: [] })).toEqual([]);
   });
 
-  it("utan övriga är svaret exakt hennes åtgärder, som förut", () => {
-    expect(besvaradForEfterSvar({ kandidater: ["b", "c"], ovriga: [], besvaradFor: ["a", "b"] })).toEqual(["b", "c"]);
+  it("den som aldrig svarat har inget svar att göra obesvarat", () => {
+    expect(andraSomBlirObesvarade({ andra, andrade: ["a", "b", "c"] })).toEqual(["m-doris", "m-erik"]);
   });
 });
 

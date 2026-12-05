@@ -76,16 +76,15 @@ function seeda(sald = true) {
       id, adress: id === X ? "Storgatan 1" : "Lillgatan 2", upplatelseform: "bostadsratt", tilltradesdatum: datum("2019-06-01"),
       nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
       ...(sald ? { forsaljningsdatum: datum("2026-09-15"), forsaljningspris: BigInt(450_000_000) } : {}),
-      samma_del_besvarad_for: sald ? [id === X ? P : Q] : [],
     });
     db.lagg("projekt", {
       id: id === X ? P : Q, bostad_id: id, namn: "Nya fönster", ar: 2025, atgardstyp: "utbytt", battre_kvalitet: false,
       skick_forvarv: 1, ...(sald ? { skick_forsaljning: 4, tidigare_gang_samma_del: true } : {}),
     });
   }
-  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50, ...(sald ? { bekraftad_andel: 50 } : {}) });
-  db.lagg("medlemskap", { anvandare_id: BERIT, bostad_id: X, agarandel: 50, ...(sald ? { bekraftad_andel: 50 } : {}) });
-  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, agarandel: 100, ...(sald ? { bekraftad_andel: 100 } : {}) });
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50, ...(sald ? { bekraftad_andel: 50, samma_del_besvarad_for: [P] } : {}) });
+  db.lagg("medlemskap", { anvandare_id: BERIT, bostad_id: X, agarandel: 50, ...(sald ? { bekraftad_andel: 50, samma_del_besvarad_for: [P] } : {}) });
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, agarandel: 100, ...(sald ? { bekraftad_andel: 100, samma_del_besvarad_for: [Q] } : {}) });
   const k = db.lagg("kostnad", { bostad_id: X, leverantor: "Fönsterfabriken", totalbelopp: 4_800_000, dokumentdatum: datum("2025-04-02"), betaldatum: datum("2025-04-02") });
   const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Fönster", belopp: 4_800_000 });
   db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
@@ -125,12 +124,12 @@ describe("angraForsaljningen", () => {
     const b = rad("bostad", X);
     expect(b.forsaljningsdatum).toBeNull();
     expect(b.forsaljningspris).toBeNull();
-    expect(b.samma_del_besvarad_for).toEqual([]);
     const p = rad("projekt", P);
     expect(p.skick_forsaljning).toBeNull();
     expect(p.tidigare_gang_samma_del).toBeNull();
     const andelar = h.db.tabell("medlemskap").filter((m) => m.bostad_id === X);
     expect(andelar.map((m) => m.bekraftad_andel)).toEqual([null, null]);
+    expect(andelar.map((m) => m.samma_del_besvarad_for)).toEqual([[], []]);
     // Det som gäller bostaden och inte försäljningen står kvar.
     expect(andelar.map((m) => Number(m.agarandel))).toEqual([50, 50]);
     expect(b.nybyggd_vid_forvarv).toBe(false);
@@ -141,7 +140,7 @@ describe("angraForsaljningen", () => {
   it("rör inte en annan bostad", async () => {
     await omdirigering(() => angraForsaljningen({}, new FormData()));
     expect(rad("bostad", Y).forsaljningsdatum).toEqual(datum("2026-09-15"));
-    expect(rad("bostad", Y).samma_del_besvarad_for).toEqual([Q]);
+    expect(h.db.tabell("medlemskap").find((m) => m.bostad_id === Y)!.samma_del_besvarad_for).toEqual([Q]);
     expect(rad("projekt", Q).skick_forsaljning).toBe(4);
     expect(Number(h.db.tabell("medlemskap").find((m) => m.bostad_id === Y)!.bekraftad_andel)).toBe(100);
   });

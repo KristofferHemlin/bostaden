@@ -111,9 +111,9 @@ export interface AngraResultat {
  *
  * Allt som sparades for forsaljningen tas bort, och bara det: datum, pris och
  * forsaljningsutgifter,
- * skicket vid forsaljningen och svaret om samma del pa varje projekt, vilka
- * projekt samma del-fragan besvarades for, och varje delagares bekraftade
- * andel – sa att alla bekraftar pa nytt om bostaden markeras som sald igen.
+ * skicket vid forsaljningen och svaret om samma del pa varje projekt, och
+ * varje delagares bekraftade andel och de projekt hon besvarade samma
+ * del-fragan for – sa att alla bekraftar pa nytt om bostaden markeras som sald igen.
  * Agarandelen, bostadsfragorna, kvitton och projekt rors inte. Allt i en
  * transaktion: en halvt borttagen forsaljning vore en bostad som ar sald pa
  * ett stalle och inte pa ett annat.
@@ -127,7 +127,7 @@ export async function angraForsaljningen(
     await prisma.$transaction(async (tx) => {
       await tx.bostad.update({
         where: { id: bostadId },
-        data: { forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null, samma_del_besvarad_for: [] },
+        data: { forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null },
       });
       await tx.projekt.updateMany({
         where: { bostad_id: bostadId },
@@ -135,7 +135,7 @@ export async function angraForsaljningen(
       });
       await tx.medlemskap.updateMany({
         where: { bostad_id: bostadId },
-        data: { bekraftad_andel: null },
+        data: { bekraftad_andel: null, samma_del_besvarad_for: [] },
       });
     });
   } catch {

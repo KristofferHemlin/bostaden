@@ -139,11 +139,8 @@ model bostad {
   // Mäklararvode o.d. for hela bostaden. Null tills besvarad, 0 kr ar ett svar
   // (CLAUDE.md, "Deklarationerna").
   forsaljningsutgifter      BigInt? // oren
-  // Projekten fragan om samma del av bostaden besvarades for (CLAUDE.md,
-  // "Samma byggnadsdel reparerad två gånger"). Tom nar den aldrig besvarats.
-  // Skiljer sig dagens kandidater ar svaret ofullstandigt – markeringarna
-  // galler anda (src/doman/samma-del.ts).
-  samma_del_besvarad_for    String[]       @default([]) @db.Uuid
+  // Kolumnen samma_del_besvarad_for finns kvar i databasen men anvands inte
+  // sedan 2026-12-05: svaret sparas per delagare, pa medlemskap.
   skapad_at                 DateTime       @default(now())
 
   medlemskap   medlemskap[]
@@ -166,6 +163,11 @@ model medlemskap {
   // Andelen som bekraftades vid forsaljningen. Bekraftad sa lange den ar lika
   // med agarandel; null eller annat varde betyder obekraftad.
   bekraftad_andel Decimal? @db.Decimal(5, 2)
+  // Projekten hon sag nar hon senast besvarade fragan om samma del av
+  // bostaden (CLAUDE.md, "Markeringen är gemensam, svaret är var och ens").
+  // Tom nar hon aldrig svarat, och nar nagon annans svar andrat en markering
+  // pa en av dem. Markeringarna sjalva ligger pa projektet.
+  samma_del_besvarad_for String[] @default([]) @db.Uuid
   skapad_at       DateTime @default(now())
 
   anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)

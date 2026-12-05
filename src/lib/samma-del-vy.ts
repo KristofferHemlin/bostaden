@@ -4,8 +4,9 @@
 //
 // Lasaren ser bara de kandidater hon agde nagot av – samma urval som
 // skickflodet (CLAUDE.md, "Detsamma gäller frågan om samma del av bostaden",
-// 2026-12-05). De andra ar nagon annans att svara pa, och tillstandet raknas
-// for hennes (src/doman/samma-del.ts).
+// 2026-12-05). De andra ar nagon annans att svara pa. Tillstandet raknas ur
+// hennes eget svar, aldrig nagon annans (CLAUDE.md, "Markeringen är gemensam,
+// svaret är var och ens").
 
 import "server-only";
 import { byggK6aExport, VantarPaBostadsfragor } from "@/doman/export-k6a";
@@ -35,15 +36,19 @@ export interface SammaDelVy {
   kandidater: SammaDelKandidat[];
   /** Kandidaterna fran fore lasarens tid – nagon annans att svara pa. */
   ovriga: string[];
-  /** Har fragan nagon gang besvarats – da fylls svaret i (nej eller ja). */
+  /** Har hon svarat och star svaret kvar – da fylls svaret i (nej eller ja). */
   besvarad: boolean;
 }
 
 /** Null nar underlaget inte gar att rakna – bostadsfragorna ar obesvarade. */
 export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Promise<SammaDelVy | null> {
-  const [bostad, projektRader, kostnadRader, regelparameterRader, utkastSomInteArTomma] =
+  const [bostad, medlemskap, projektRader, kostnadRader, regelparameterRader, utkastSomInteArTomma] =
     await Promise.all([
       prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
+      prisma.medlemskap.findFirst({
+        where: { bostad_id: bostadId, anvandare_id: anvandareId },
+        select: { samma_del_besvarad_for: true },
+      }),
       prisma.projekt.findMany({
         where: { bostad_id: bostadId },
         orderBy: [{ ar: "asc" }, { skapad_at: "asc" }],
@@ -89,17 +94,17 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
     }));
 
   const ovriga = ex.samma_del_kandidater.filter((id) => !hennes(id));
+  const besvaradFor = medlemskap?.samma_del_besvarad_for ?? [];
   const status = sammaDelStatus({
     kandidater: kandidater.map((k) => k.id),
-    ovriga,
     markerade: projektRader.filter((p) => p.tidigare_gang_samma_del === true).map((p) => p.id),
-    besvaradFor: bostad.samma_del_besvarad_for,
+    besvaradFor,
   });
 
   return {
     status,
     kandidater,
     ovriga,
-    besvarad: bostad.samma_del_besvarad_for.length > 0,
+    besvarad: besvaradFor.length > 0,
   };
 }
