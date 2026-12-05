@@ -409,6 +409,8 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 - **För en bostadsrätt** räknar Skatteverket också med kapitaltillskott och den inre reparationsfonden. Appen frågar inte efter dem för en delförsäljning, så resultatet är där räknat utan dem – en känd lucka, noterad 2026-12-03
 - **En förlust minskar Skatteverket själv**, med hälften för en privatbostad. Resultatet appen visar är före den minskningen, som talet deras e-tjänst räknar fram
 
+**Datum och pris för en delförsäljning är ett tal i två deklarationer, och ändras bara av den som sålde.** Beslutat av Kristoffer 2026-12-05. Priset lagras en gång, som köparens `inkopspris` på köpet, och datumet är både säljarens och köparens periodstart – ändras de, ändras köparens inköpspris och vems del av varje kvitto det är, för båda. Köparen kan inte ändra dem, och inte heller bostadens tillträdesdatum och köpeskilling, som bara den som fick sin andel vid tillträdet ändrar. Servern avvisar ändringen från någon annan. Säljarens svar om skicket den dag hon sålde följer med till det nya datumet. Hur det ser ut står i `docs/design.md`.
+
 **Resultatet räknades till 2026-12-03 före försäljningsutgifterna**, med en mening under kortet som sa det. Beslutat av Kristoffer samma dag: talet ska vara det Skatteverket räknar fram, så att hon kan jämföra.
 
 **Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.

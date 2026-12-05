@@ -2812,7 +2812,11 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 **Den som köpt in sig ser sitt eget köp först.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: Ali såg Saras tillträde, köpeskilling och köpkostnader i kortet som om de vore hans. För den som köpt in sig börjar kortet med hennes köp – datumet, priset för andelen och hennes köpkostnader – och därefter bostadens tillträdesdatum och köpeskilling, märkta som bostadens. **Bostadens köpkostnader visas inte för henne**: de är den andras, och hennes egna står ovanför. Hennes köpkostnader ändras i kortet och sparas på hennes köp, aldrig på bostaden.
 
-**Datumet och priset för hennes köp visas men ändras inte här än.** De är samma uppgift som den andras delförsäljning, och en ändring flyttar den andras deklaration och vilka kvitton som räknas för båda. Hur det ska gå till är en öppen fråga, noterad 2026-12-05.
+**Datumet och priset för hennes köp ändras bara av den som sålde andelen.** Beslutat av Kristoffer 2026-12-05. De är samma uppgift som den andras delförsäljning – ett datum och ett pris, två deklarationer – och ändras där, i delförsäljningens deklaration (se *Delförsäljningens datum och pris* under *Delägare som fick sina andelar vid olika tillfällen*). I hennes kort står de som rader utan fält, också när kortet ändras, och under dem en mening som säger vem som kan ändra dem.
+
+**Bostadens tillträde och köpeskilling ändras bara av den som fick sin andel vid tillträdet.** Beslutat av Kristoffer 2026-12-05. För den som köpt in sig står de som rader utan fält när kortet ändras, med en mening som säger varför. Servern avvisar en ändring från henne, också när den kommer någon annan väg än kortet.
+
+**Känd lucka, noterad 2026-12-05:** saknar bostaden köpeskilling – ett konto från före kravet i registreringen – frågar startsidans kort också den som köpt in sig, och servern avvisar hennes svar med meningen nedan. Fallet kräver en bostad registrerad före 2026-11-04 med en delägare som köpt in sig.
 
 | Var | Text |
 |---|---|
@@ -2822,6 +2826,9 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 | Raden om hennes köpkostnader | *"Dina köpkostnader"* |
 | Raden om bostadens tillträde, den som köpt in sig | *"Tillträde när bostaden köptes"* |
 | Raden om bostadens köpeskilling, den som köpt in sig | *"Köpeskilling när bostaden köptes"* |
+| Meningen under hennes köp när kortet ändras | *"Datumet och priset kan bara sara@exempel.se ändra, eftersom det var den som sålde andelen."* |
+| Samma mening utan säljarens adress | *"Datumet och priset kan bara den som sålde andelen ändra."* |
+| Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig | *"Tillträdet och köpeskillingen kan bara ändras av den som ägde bostaden från tillträdet."* |
 
 Att flytta de fyra till medlemskapet är rätt på sikt men ändrar vad beräkningen läser – tillträdesdatum är baslinjen för hela skickbedömningen – och det hänger på den öppna rättsfrågan om delägare som tillträtt vid olika tidpunkter i `docs/regelkallor.md`. Det görs med försäljningssteget, inte före.
 
@@ -3469,6 +3476,30 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 **Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
 
 **Frågan om skicket när hon sålde andelen står i delförsäljningens checklista**, en per åtgärd: åtgärdens namn, samma sex kortval och hjälpruta som i skickflödet, och knappen *Spara skicket* som sekundärknapp. Ett svar som redan finns är förvalt och går att ändra; knappen är avstängd tills ett annat svar är valt.
+
+**Delförsäljningens datum och pris.** Beslutat av Kristoffer 2026-12-05. Raden *Datum och försäljningspris* i delförsäljningens checklista leder till en egen sida, och **bara den som sålde andelen har den deklarationen** – köparen når aldrig sidan. Sidan har rubriken *Datum och försäljningspris*, en mening om att det som ändras också gäller köparen, ett datumfält och ett beloppsfält med den sparade uppgiften förifylld, och *Spara* som primärknapp. Efter sparandet leder den tillbaka till deklarationen, och tillbakalänken heter *Deklaration*.
+
+**Ändras något visas en bekräftelseruta innan det sparas**, i samma form som beskedet när ett värde ändrar vilka kvitton som räknas: rubrik, en mening per ändrat värde, *Spara ändå* som primärknapp och *Avbryt* under. Rutan är kort och säger två saker: att ett nytt datum flyttar kvitton mellan hennes två deklarationer och köparens, och att priset också är köparens inköpspris. **Den säger inga kronor**: beskedet i kronor räknar kvittona för hela bostaden före ägarandelen, och den summan ändras inte av att en andel bytte ägare en annan dag – det som ändras är vems del av varje kvitto det är.
+
+**Servern prövar svaret som vid inbjudan:** datumet ligger efter tillträdet, inte i framtiden, före bostadens försäljning när den är såld, och mellan ägandets andra ändringar för både säljaren och köparen; priset är större än noll. Ett svar från någon annan än den som sålde andelen avvisas. Hennes svar om skicket den dag hon sålde följer med till det nya datumet.
+
+| Var | Text |
+|---|---|
+| Sidans rubrik | *"Datum och försäljningspris"* |
+| Meningen överst, Sara | *"Det du ändrar här gäller också ali@exempel.se, som köpte andelen."* |
+| Fältet datum | *"Datum för försäljningen"* |
+| Fältet pris | *"Pris för andelen"* |
+| Knappen | *"Spara"* |
+| Rutans rubrik, Sara | *"Ändringen gäller också ali@exempel.se"* |
+| Rutans mening om datumet | *"Kvitton från tiden mellan det gamla och det nya datumet byter deklaration, för er båda."* |
+| Rutans mening om priset | *"Priset är också inköpspriset i köparens deklaration."* |
+| Felet utan datum | *"Ange datumet för försäljningen."* |
+| Felet före tillträdet | *"Datumet måste ligga efter tillträdet."* |
+| Felet i framtiden | *"Datumet kan inte ligga i framtiden."* |
+| Felet efter försäljningen | *"Datumet måste ligga före försäljningen av bostaden."* |
+| Felet mot ägandets andra ändringar | *"Datumet måste ligga mellan de andra ändringarna av ägandet."* |
+| Felet utan pris | *"Ange priset för andelen."* |
+| Felet från någon annan än säljaren | *"Det här kan bara den som sålde andelen ändra."* |
 
 **Till 2026-12-03 stod kortet i underlaget ovanför sidorna, med fem rader, en mening om att resultatet var före försäljningsutgifterna och en rad per obesvarad reparation om att den räknades med 0 kr.** Sedan resultatet räknas som Skatteverket gör och inga belopp visas före svaren behövs ingen av meningarna.
 
