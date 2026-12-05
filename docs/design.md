@@ -2826,7 +2826,7 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 | Raden om hennes köpkostnader | *"Dina köpkostnader"* |
 | Raden om bostadens tillträde, den som köpt in sig | *"Tillträde när bostaden köptes"* |
 | Raden om bostadens köpeskilling, den som köpt in sig | *"Köpeskilling när bostaden köptes"* |
-| Meningen under hennes köp när kortet ändras | *"Datumet och priset kan bara sara@exempel.se ändra, eftersom det var den som sålde andelen."* |
+| Meningen under hennes köp | *"Datumet och priset kan bara sara@exempel.se ändra, eftersom det var den som sålde andelen."* |
 | Samma mening utan säljarens adress | *"Datumet och priset kan bara den som sålde andelen ändra."* |
 | Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig | *"Tillträdet och köpeskillingen kan bara ändras av den som ägde bostaden från tillträdet."* |
 
