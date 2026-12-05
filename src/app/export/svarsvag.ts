@@ -39,8 +39,11 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
         }
         return { slag: "sida", href: INSTALLNINGARNA };
       case "datum_pris":
-        // En delforsaljnings datum och pris kommer ur inbjudan.
-        return d.slag === "slut" ? { slag: "sida", href: tb("/forsaljning") } : { slag: "inget" };
+        // En delforsaljnings datum och pris andras av den som salde, pa en
+        // egen sida (docs/design.md, "Delförsäljningens datum och pris").
+        return d.slag === "slut"
+          ? { slag: "sida", href: tb("/forsaljning") }
+          : { slag: "sida", href: tb(`/export/delforsaljning/${d.id}/datum-pris`) };
       case "utgifter":
         return { slag: "utgifter", utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null) };
       case "redan_deklarerad":

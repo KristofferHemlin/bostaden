@@ -43,6 +43,7 @@ import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
 import { HJALP_FORSTA_AGARE } from "@/lib/forsta-agaren";
 import { KOPKOSTNADER_VAD } from "@/lib/deklaration-text";
+import { BARA_FORSTA_AGARNA_ANDRAR, baraSaljarenAndrar } from "@/lib/delforsaljning-andring";
 import { SparfragaRuta, SPARFRAGA_TEXT } from "@/components/sparfraga";
 import {
   Falt,
@@ -106,7 +107,14 @@ export interface ForvarvetData {
   bostadsfragor: Bostadsfragesvar;
   /** Lasarens eget kop, nar hon kopt in sig – null for den som varit med
    *  fran tilltradet. Belopp i oren. */
-  kop: { datum: string; prisOren: number | null; kopkostnaderOren: number | null } | null;
+  kop: {
+    datum: string;
+    prisOren: number | null;
+    kopkostnaderOren: number | null;
+    /** Den som salde andelen – bara den andrar datum och pris (docs/design.md,
+     *  2026-12-05). Null nar det inte gar att veta. */
+    saljare: string | null;
+  } | null;
 }
 
 export function InstallningarKort({
@@ -661,6 +669,9 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
                 varde={orenTillKronsträng(oren(data.kop.kopkostnaderOren))}
                 tomtText={ANDEL_INTE_ANGIVEN}
               />
+              <p className={`${HJALPTEXT_KLASS} pb-1.5`} data-las="kopet">
+                {baraSaljarenAndrar(data.kop.saljare)}
+              </p>
             </>
           ) : null}
           <Rad etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : "Tillträdesdatum"} varde={data.tilltradesdatum} />
@@ -757,13 +768,33 @@ function ForvarvetEditForm({
       className="flex flex-col gap-5 p-4"
     >
       {data.kop ? (
-        <div className="font-granssnitt text-sm">
-          <Rad etikett={RAD_DITT_KOP} varde={data.kop.datum} />
-          <Rad etikett={RAD_DITT_PRIS} varde={orenTillKronsträng(oren(data.kop.prisOren))} />
-        </div>
-      ) : null}
+        // Kopet andras av den som salde andelen, och bostadens tilltrade och
+        // kopeskilling av den som agde bostaden fran tilltradet (docs/design.md,
+        // beslutat av Kristoffer 2026-12-05): rader utan falt, och varfor.
+        <>
+          <div className="font-granssnitt text-sm">
+            <Rad etikett={RAD_DITT_KOP} varde={data.kop.datum} />
+            <Rad etikett={RAD_DITT_PRIS} varde={orenTillKronsträng(oren(data.kop.prisOren))} />
+            <p className={`${HJALPTEXT_KLASS} pt-1`} data-las="kopet">
+              {baraSaljarenAndrar(data.kop.saljare)}
+            </p>
+          </div>
+          <div className="font-granssnitt text-sm">
+            <Rad etikett={RAD_BOSTADENS_TILLTRADE} varde={data.tilltradesdatum} />
+            <Rad
+              etikett={RAD_BOSTADENS_KOPESKILLING}
+              varde={orenTillKronsträng(data.kopeskillingOren)}
+              tomtText={ANDEL_INTE_ANGIVEN}
+            />
+            <p className={`${HJALPTEXT_KLASS} pt-1`} data-las="bostaden">
+              {BARA_FORSTA_AGARNA_ANDRAR}
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
       <Falt
-        etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : "Tillträdesdatum"}
+        etikett="Tillträdesdatum"
         obligatoriskt
         hjalp="Baslinjen för skickbedömningen – gränsen för vilka utgifter som är dina."
       >
@@ -777,7 +808,7 @@ function ForvarvetEditForm({
       </Falt>
 
       <Falt
-        etikett={data.kop ? RAD_BOSTADENS_KOPESKILLING : "Köpeskilling"}
+        etikett="Köpeskilling"
         hjalp="Står på köpekontraktet eller överlåtelseavtalet."
         fel={felFor("kopeskilling")}
       >
@@ -790,6 +821,8 @@ function ForvarvetEditForm({
           placeholder="t.ex. 3 250 000"
         />
       </Falt>
+        </>
+      )}
 
       <Falt
         etikett={data.kop ? RAD_DINA_KOPKOSTNADER : "Köpkostnader"}

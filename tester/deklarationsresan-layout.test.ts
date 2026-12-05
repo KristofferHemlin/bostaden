@@ -71,6 +71,7 @@ const { renderToStaticMarkup } = await import("react-dom/server");
 const { default: DeklarationSida } = await import("@/app/export/page");
 const { default: SlutforsaljningSida } = await import("@/app/export/forsaljning/page");
 const { default: DelforsaljningSida } = await import("@/app/export/delforsaljning/[id]/page");
+const { default: DatumPrisSida } = await import("@/app/export/delforsaljning/[id]/datum-pris/page");
 const { gorDeklarationenKlar } = await import("./_klar-deklaration");
 const { default: BostadensAndelSida } = await import("@/app/bostaden/andel/page");
 const { default: BjudInSida } = await import("@/app/bostaden/bjud-in/page");
@@ -323,6 +324,20 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       return html(await delSida());
     },
     kanne: "data-redan-deklarerad",
+  },
+  // Delförsäljningens datum och pris, ändrade av den som sålde
+  // (docs/design.md, "Delförsäljningens datum och pris", 2026-12-05).
+  "del-datum-pris": {
+    bygg: async () => {
+      seeda({ olika: true, sald: true });
+      return html(
+        await DatumPrisSida({
+          params: Promise.resolve({ id: SALDE }),
+          searchParams: Promise.resolve({ tillbaka: `/export/delforsaljning/${SALDE}` }),
+        }),
+      );
+    },
+    kanne: 'name="pris"',
   },
 };
 

@@ -27,6 +27,8 @@ import {
 import { bostadsfragornaBesvarade, lasBostadsfragor } from "@/doman/bostadsfragor";
 import { skrivEgenAndel } from "@/lib/egen-andel";
 import { oreFranKronor } from "@/lib/format";
+import { lasarensKop } from "@/lib/agarperioder";
+import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { KOPESKILLING_SOM_BELOPP, kopeskillingsfel } from "./validering";
@@ -108,6 +110,8 @@ export async function sparaKopeskillingen(
   formData: FormData,
 ): Promise<UppgiftResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  // Bostadens kopeskilling ar den forstas (docs/design.md, 2026-12-05).
+  if (await lasarensKop(bostadId, anvandareId)) return { fel: BARA_FORSTA_AGARNA_ANDRAR, falt: "kopeskilling" };
   const text = las(formData, "kopeskilling");
   const fel = kopeskillingsfel(text);
   if (fel) return { fel, falt: "kopeskilling" };

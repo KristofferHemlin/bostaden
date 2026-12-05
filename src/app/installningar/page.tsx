@@ -12,7 +12,7 @@ import { kravAnvandare, kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
 import { tillbakaFranInstallningar } from "@/lib/installningar-fran";
 import { InstallningarKort } from "./kort";
-import { hamtaAgarperioder } from "@/lib/agarperioder";
+import { hamtaAgarperioder, saljarenAvKopet } from "@/lib/agarperioder";
 
 export const metadata = { title: "Inställningar" };
 
@@ -38,8 +38,13 @@ export default async function InstallningarSida({
   // eget köp först", 2026-12-05).
   const forsta = perioder[0];
   const kop =
-    forsta?.forvarvssatt === "kop"
-      ? { datum: forsta.fran, prisOren: forsta.inkopspris, kopkostnaderOren: forsta.kopkostnader ?? null }
+    forsta?.forvarvssatt === "kop" && forsta.id
+      ? {
+          datum: forsta.fran,
+          prisOren: forsta.inkopspris,
+          kopkostnaderOren: forsta.kopkostnader ?? null,
+          saljare: await saljarenAvKopet(forsta.id),
+        }
       : null;
   const { bostadsnamn } = bostadHeader(bostad);
   const arBostadsratt = bostad.upplatelseform === "bostadsratt";

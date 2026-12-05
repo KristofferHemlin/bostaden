@@ -79,6 +79,34 @@ export async function hamtaAgarperioder(
   }));
 }
 
+/**
+ * Har lasaren kopt in sig – ar hennes forsta period ett kop? Da andrar hon
+ * inte bostadens tilltrade och kopeskilling (docs/design.md, beslutat av
+ * Kristoffer 2026-12-05). En inbjudan ger kopet en enda kopperiod.
+ */
+export async function lasarensKop(
+  bostadId: string,
+  anvandareId: string,
+  db: Klient = prisma,
+): Promise<{ id: string } | null> {
+  const forsta = await db.agarperiod.findFirst({
+    where: { bostad_id: bostadId, anvandare_id: anvandareId },
+    orderBy: { fran: "asc" },
+    select: { id: true, forvarvssatt: true },
+  });
+  return forsta?.forvarvssatt === "kop" ? { id: forsta.id } : null;
+}
+
+/** E-posten till den som salde andelen i kopet, eller null nar den inte gar
+ *  att veta – inbjudan saknas, eller den som bjod in har raderat sitt konto. */
+export async function saljarenAvKopet(periodId: string, db: Klient = prisma): Promise<string | null> {
+  const p = await db.agarperiod.findFirst({
+    where: { id: periodId },
+    select: { inbjudan: { select: { inbjudare: { select: { epost: true } } } } },
+  });
+  return p?.inbjudan?.inbjudare?.epost ?? null;
+}
+
 /** Kopmarket for varje salde_del-period: e-posten i inbjudan, perioden-id ->
  *  e-post. Saknas inbjudan finns ingen post. */
 export async function hamtaKopare(

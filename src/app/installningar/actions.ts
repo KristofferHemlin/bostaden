@@ -43,6 +43,8 @@ import { ANDEL_SAKNAS, agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { skrivEgenAndel } from "@/lib/egen-andel";
 import { fortidigtDatumFel, idagISverige, PABORJAT_SUFFIX, TIDIGASTE_DATUM } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
+import { lasarensKop } from "@/lib/agarperioder";
+import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { tolkaGeokod } from "@/app/registrera/koordinater";
@@ -325,6 +327,14 @@ export async function sparaForvarvet(
   );
   if ("fel" in bostadsfragor) return bostadsfragor;
 
+  // Den som kopt in sig andrar inte bostadens tilltrade och kopeskilling –
+  // de ar den forstas (docs/design.md, beslutat av Kristoffer 2026-12-05).
+  // Hennes kort skickar inte falten; kommer de anda avvisas hela kortet.
+  const kopet = await lasarensKop(bostadId, anvandareId);
+  if (kopet && (!tilltradetTomt || kopeskilling !== null)) {
+    return { fel: BARA_FORSTA_AGARNA_ANDRAR };
+  }
+
   // Tilltradet och forsta agaren andrar vilka kvitton och delar som raknas.
   // Flyttar andringen ett tal hon kan se sags det innan nagot sparas
   // (docs/design.md, "Beskedet när ett värde ändrar vilka kvitton som
@@ -336,15 +346,6 @@ export async function sparaForvarvet(
     ...lagringAvBostadsfragor(bostadsfragor.svar),
   });
   if (besked && !arBekraftat(formData, besked)) return { underlag: besked };
-
-  // Hennes forsta period avgor, som kopteInSig (src/doman/agarperioder.ts):
-  // en inbjudan ger en kopare en enda kopperiod.
-  const forstaPerioden = await prisma.agarperiod.findFirst({
-    where: { bostad_id: bostadId, anvandare_id: anvandareId },
-    orderBy: { fran: "asc" },
-    select: { id: true, forvarvssatt: true },
-  });
-  const kopet = forstaPerioden?.forvarvssatt === "kop" ? forstaPerioden : null;
 
   // Provning och skrivning i samma transaktion, sa att tva samtidiga
   // andringar inte tillsammans kan ta summan over 100 %.

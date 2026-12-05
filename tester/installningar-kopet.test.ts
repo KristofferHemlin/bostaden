@@ -46,7 +46,10 @@ vi.mock("@/lib/lagring/klient", () => ({
 vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: vi.fn() }));
 
 import { renderToStaticMarkup } from "react-dom/server";
+import { createElement, createRef } from "react";
+import { sparaKopeskillingen } from "@/app/bostaden/actions";
 import { sparaForvarvet } from "@/app/installningar/actions";
+import { ForvarvetKort } from "@/app/installningar/kort";
 import InstallningarSida from "@/app/installningar/page";
 import { formateraKronor } from "@/lib/format";
 
@@ -158,5 +161,86 @@ describe("den som köpt in sig ser sitt köp i Förvärvet", () => {
     const svar = await sparaForvarvet({}, formular({ kopkostnader: "25 000" }));
     expect(svar.fel).toBeUndefined();
     expect(BigInt(h.db.tabell("bostad")[0].kopkostnader as bigint)).toBe(2_500_000n);
+  });
+});
+
+// Låset (docs/design.md, "Datumet och priset för hennes köp ändras bara av den
+// som sålde andelen" och "Bostadens tillträde och köpeskilling ändras bara av
+// den som fick sin andel vid tillträdet", beslutat av Kristoffer 2026-12-05).
+describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => {
+  const formularet = (kop: boolean) =>
+    renderToStaticMarkup(
+      createElement(ForvarvetKort, {
+        data: {
+          tilltradesdatum: "2019-06-01",
+          kopeskillingOren: 300_000_000n,
+          kopkostnaderOren: 2_000_000n,
+          arBostadsratt: false,
+          agarandelProcent: 50,
+          bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
+          kop: kop ? { datum: "2024-03-01", prisOren: 150_000_000, kopkostnaderOren: 750_000, saljare: "anna@exempel.se" } : null,
+        },
+        oppen: true,
+        formRef: createRef<HTMLFormElement>(),
+        onAndra: () => {},
+        onAvbryt: () => {},
+        onDirty: () => {},
+        onKlar: () => {},
+      }),
+    ).replace(/[  ]/g, " ");
+  const saljarens = () => lydelse("Meningen under hennes köp").replace("sara@exempel.se", "anna@exempel.se");
+
+  it("ändrat kort: inga fält för bostadens tillträde och köpeskilling, och båda meningarna", () => {
+    const html = formularet(true);
+    expect(html).not.toContain('name="tilltradesdatum"');
+    expect(html).not.toContain('name="kopeskilling"');
+    expect(html).toContain('name="kopkostnader"');
+    expect(html).toContain(saljarens());
+    expect(html).toContain(
+      lydelse("Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig"),
+    );
+  });
+
+  it("förutsättningen: Annas kort har fälten och inga meningar", () => {
+    const html = formularet(false);
+    expect(html).toContain('name="tilltradesdatum"');
+    expect(html).toContain('name="kopeskilling"');
+    expect(html).not.toContain(saljarens());
+  });
+
+  it("läsvyn säger vem som kan ändra hennes köp – säljarens adress hämtas av sidan", async () => {
+    som(DORIS, "doris@exempel.se");
+    expect((await sidan()).html).toContain(saljarens());
+    som(ANNA, "anna@exempel.se");
+    expect((await sidan()).html).not.toContain(saljarens());
+  });
+
+  it.each([
+    [{ tilltradesdatum: "2019-07-01" }],
+    [{ kopeskilling: "3 100 000" }],
+  ])("servern avvisar %o från henne, och ingenting sparas", async (falt) => {
+    som(DORIS, "doris@exempel.se");
+    const svar = await sparaForvarvet({}, formular({ ...falt, kopkostnader: "9 000" }));
+    expect(svar.fel).toBe(lydelse("Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig"));
+    const bostad = h.db.tabell("bostad")[0];
+    expect((bostad.tilltradesdatum as Date).toISOString().slice(0, 10)).toBe("2019-06-01");
+    expect(BigInt(bostad.kopeskilling as bigint)).toBe(300_000_000n);
+    expect(BigInt(h.db.tabell("agarperiod").find((p) => p.forvarvssatt === "kop")!.kopkostnader as bigint)).toBe(750_000n);
+  });
+
+  it("förutsättningen: samma ändring från Anna sparas", async () => {
+    som(ANNA, "anna@exempel.se");
+    const svar = await sparaForvarvet({}, formular({ kopeskilling: "3 100 000" }));
+    expect(svar.fel).toBeUndefined();
+    expect(BigInt(h.db.tabell("bostad")[0].kopeskilling as bigint)).toBe(310_000_000n);
+  });
+
+  it("köpeskillingens egen sida avvisar henne också", async () => {
+    som(DORIS, "doris@exempel.se");
+    const fd = new FormData();
+    fd.append("kopeskilling", "3 100 000");
+    const svar = await sparaKopeskillingen({}, fd);
+    expect(svar.fel).toBe(lydelse("Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig"));
+    expect(BigInt(h.db.tabell("bostad")[0].kopeskilling as bigint)).toBe(300_000_000n);
   });
 });
