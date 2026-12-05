@@ -2065,6 +2065,8 @@ Den som ändrar köpeskillingen i inställningarna är där med avsikt och behö
 | Erbjudandets text | *"Ditt underlag visar redan din andel, också om ingen annan delägare använder appen. Vill ni dela arkivet kan du bjuda in en delägare."* |
 | Underlaget vid andel under 100 % | *"Din ägarandel är under 100 %. Sammanställningen visar både hela bostadens belopp och din andel, så att övriga delägare kan använda samma underlag."* |
 
+**Meningen om underlaget vid andel under 100 % visas inte när delägarna fick sina andelar vid olika tillfällen.** Ändrat 2026-12-05, efter testet med Sara och Ali: där visas bara egna belopp, och kortet *Det här förs till* säger att var och en fyller i sina. En mening om att *"övriga delägare kan använda samma underlag"* säger då motsatsen, och den som tror den för in en annan delägares tal. Sidan visar i stället samma inledning som för en ensam ägare.
+
 *Övriga delägare* och *en delägare* är sanna vare sig de är en eller fyra. **Kortet *Tillgång* behåller sitt *Bjud in någon till bostaden*** – den raden gäller åtkomst till ett arkiv och inte ägande, och ska därför inte heller säga *delägare*.
 
 Knappens och rubrikens lydelse stod inte i den här filen förrän 2026-11-09 och vaktades därför inte av något test. Det är samma lucka som lät kortets underrubrik glida i tre veckor.
@@ -3152,6 +3154,8 @@ Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkost
 
 Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat. Då visas den klara deklarationen i stället för checklistan.
 
+**En rad som leder till en egen sida leder tillbaka till checklistan.** Beslutat 2026-12-05, efter testet med Sara: från delförsäljningens checklista ledde *Var du första ägaren?* tillbaka till listan över deklarationer, och från slutförsäljningens ledde en skickfråga vidare genom samma del av bostaden och andelen – frågor hon redan svarat på. **Hon gick in för att svara på en fråga, och efter svaret står hon där hon var**, i den deklaration hon kom från. Sidans tillbakalänk leder dit också, och heter *Deklaration* som förut. **Försäljningspriset är hela bostadens**, och har bostaden fler än en medlem säger fältet det: Ali visste inte om han skulle skriva hela priset eller sin del. Appen räknar själv ut var och ens del. Försäljningsflödets ordning gäller fortfarande när hon kommer från *Markera som såld*.
+
 **Den klara deklarationen har en länk *Ändra svaren***, som visar checklistan med alla rader bockade. Ett svar ska alltid gå att ändra.
 
 #### Den klara deklarationen
@@ -3190,7 +3194,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Checklistans ingress | *"Svara på frågorna, så räknar appen fram det du ska föra in på K5."* |
 | Gruppen om bostaden | *"Bostaden"* |
 | Gruppen om försäljningen | *"Försäljningen"* |
-| Gruppen om skicket vid slutförsäljningen | *"Skicket idag"* |
+| Gruppen om skicket vid slutförsäljningen | *"Skicket när bostaden såldes"* |
 | Gruppen om skicket vid en delförsäljning | *"Skicket när du sålde andelen"* |
 | Frågan om tillträdet | *"Tillträde och köpeskilling"* |
 | Frågan om köpkostnaderna | *"Köpkostnader när du köpte"* |
@@ -3198,6 +3202,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
 | Frågan om andelen, ensam ägare | *"Din ägarandel"* |
 | Frågan om datum och pris | *"Datum och försäljningspris"* |
+| Hjälptexten till försäljningspriset, delad bostad | *"Hela bostadens pris, också om ni är flera som säljer."* |
 | Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
 | Frågan om samma del | *"Har du gjort om samma del av bostaden mer än en gång?"* |
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
@@ -3458,7 +3463,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om pris | *"Vad betalade delägaren för sin andel?"* |
 | Meningen under köpet, Sara | *"Då sålde du hälften av bostaden 2024. Den försäljningen deklareras 2025, för inkomståret 2024. Hälften av varje kvitto från före 2024 hör till den försäljningen. Den andra hälften sparar appen till nästa."* |
 | Kortets rubrik | *"Kvar att dra av från tiden innan du sålde en andel"* |
-| Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av huset 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
+| Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av bostaden 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
 | Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
 | Rubriken före tillträdet | *"Före din tid"* |
 | Raden före tillträdet | *"ingår i priset du betalade för din andel"* |
