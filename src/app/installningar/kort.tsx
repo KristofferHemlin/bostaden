@@ -104,6 +104,9 @@ export interface ForvarvetData {
    *  "Inte angiven", aldrig som ett "Nej" (docs/design.md: ett forval ar ett
    *  svar anvandaren inte gav). */
   bostadsfragor: Bostadsfragesvar;
+  /** Lasarens eget kop, nar hon kopt in sig – null for den som varit med
+   *  fran tilltradet. Belopp i oren. */
+  kop: { datum: string; prisOren: number | null; kopkostnaderOren: number | null } | null;
 }
 
 export function InstallningarKort({
@@ -607,14 +610,32 @@ interface KortProps<T> {
 const HJALP_OMBILDNING =
   "Den som köpte sin hyresrätt vid ombildningen är formellt första ägare av bostadsrätten, men lägenheten fanns och var använd sedan tidigare – då gäller vanliga regler för reparationer.";
 
-function ForvarvetIntro() {
+function ForvarvetIntro({ koptIn }: { koptIn: boolean }) {
   return (
     <p className={`px-4 pt-2 ${HJALPTEXT_KLASS}`}>
-      Uppgifterna gäller bostaden och delas av alla som har tillgång till den.
-      Var och en bekräftar sina egna när bostaden markeras som såld.
+      {koptIn ? (
+        FORVARVET_INGRESS_KOPT_IN
+      ) : (
+        <>
+          Uppgifterna gäller bostaden och delas av alla som har tillgång till den.
+          Var och en bekräftar sina egna när bostaden markeras som såld.
+        </>
+      )}
     </p>
   );
 }
+
+// Den som kopt in sig (docs/design.md, "Den som köpt in sig ser sitt eget köp
+// först", beslutat av Kristoffer 2026-12-05).
+const FORVARVET_INGRESS_KOPT_IN =
+  "Ditt köp gäller bara dig. Bostadens tillträde och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden.";
+const RAD_DITT_KOP = "Ditt köp";
+const RAD_DITT_PRIS = "Ditt pris för andelen";
+const RAD_DINA_KOPKOSTNADER = "Dina köpkostnader";
+const RAD_BOSTADENS_TILLTRADE = "Tillträde när bostaden köptes";
+const RAD_BOSTADENS_KOPESKILLING = "Köpeskilling när bostaden köptes";
+
+const oren = (v: number | null) => (v === null ? null : BigInt(v));
 
 function jaNejText(varde: boolean | null): string | null {
   return varde === null ? null : varde ? "Ja" : "Nej";
@@ -629,20 +650,35 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
     return (
       <>
         <KortHuvud titel="Förvärvet" visaAndra onAndra={onAndra} />
-        <ForvarvetIntro />
+        <ForvarvetIntro koptIn={data.kop !== null} />
         <div className="p-4 font-granssnitt text-sm">
-          <Rad etikett="Tillträdesdatum" varde={data.tilltradesdatum} />
+          {data.kop ? (
+            <>
+              <Rad etikett={RAD_DITT_KOP} varde={data.kop.datum} />
+              <Rad etikett={RAD_DITT_PRIS} varde={orenTillKronsträng(oren(data.kop.prisOren))} />
+              <Rad
+                etikett={RAD_DINA_KOPKOSTNADER}
+                varde={orenTillKronsträng(oren(data.kop.kopkostnaderOren))}
+                tomtText={ANDEL_INTE_ANGIVEN}
+              />
+            </>
+          ) : null}
+          <Rad etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : "Tillträdesdatum"} varde={data.tilltradesdatum} />
           {/* Startsidans kort fragar efter den sa lange den saknas – appen
               vantar pa ett svar, och da ar den inte frivillig har heller
               (docs/design.md, "Inställningssidan"). */}
           <Rad
-            etikett="Köpeskilling"
+            etikett={data.kop ? RAD_BOSTADENS_KOPESKILLING : "Köpeskilling"}
             varde={orenTillKronsträng(data.kopeskillingOren)}
             tomtText={ANDEL_INTE_ANGIVEN}
           />
           {/* Deklarationen fragar efter kopkostnaderna sedan 2026-12-04
-              (CLAUDE.md, "Köpkostnaderna"), sa tomt ar "Inte angiven". */}
-          <Rad etikett="Köpkostnader" varde={orenTillKronsträng(data.kopkostnaderOren)} tomtText={ANDEL_INTE_ANGIVEN} />
+              (CLAUDE.md, "Köpkostnaderna"), sa tomt ar "Inte angiven".
+              Bostadens ar den andras for den som kopt in sig – hennes star
+              ovanfor. */}
+          {data.kop ? null : (
+            <Rad etikett="Köpkostnader" varde={orenTillKronsträng(data.kopkostnaderOren)} tomtText={ANDEL_INTE_ANGIVEN} />
+          )}
           <Rad
             etikett="Ägarandel"
             varde={data.agarandelProcent === null ? null : formateraAndel(data.agarandelProcent)}
@@ -677,7 +713,7 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
   return (
     <>
       <KortHuvud titel="Förvärvet" visaAndra={false} onAndra={onAndra} />
-      <ForvarvetIntro />
+      <ForvarvetIntro koptIn={data.kop !== null} />
       <ForvarvetEditForm data={data} formRef={formRef} onAvbryt={onAvbryt} onDirty={onDirty} onKlar={onKlar} />
     </>
   );
@@ -699,7 +735,10 @@ function ForvarvetEditForm({
   const underlagsfraga = useUnderlagsfraga(resultat.underlag, formRef);
 
   const [kopeskilling, setKopeskilling] = useState(() => beloppTillFalt(data.kopeskillingOren));
-  const [kopkostnader, setKopkostnader] = useState(() => beloppTillFalt(data.kopkostnaderOren));
+  // Hennes egna for den som kopt in sig – actionen sparar dem pa hennes kop.
+  const [kopkostnader, setKopkostnader] = useState(() =>
+    beloppTillFalt(data.kop ? oren(data.kop.kopkostnaderOren) : data.kopkostnaderOren),
+  );
   // Inget forval nar en fraga ar obesvarad – ett tomt forsta agaren sparas
   // som tomt (sparaForvarvet skriver da inte falten alls), och ett ja kraver
   // ett ombildningssvar.
@@ -717,8 +756,14 @@ function ForvarvetEditForm({
       }}
       className="flex flex-col gap-5 p-4"
     >
+      {data.kop ? (
+        <div className="font-granssnitt text-sm">
+          <Rad etikett={RAD_DITT_KOP} varde={data.kop.datum} />
+          <Rad etikett={RAD_DITT_PRIS} varde={orenTillKronsträng(oren(data.kop.prisOren))} />
+        </div>
+      ) : null}
       <Falt
-        etikett="Tillträdesdatum"
+        etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : "Tillträdesdatum"}
         obligatoriskt
         hjalp="Baslinjen för skickbedömningen – gränsen för vilka utgifter som är dina."
       >
@@ -732,7 +777,7 @@ function ForvarvetEditForm({
       </Falt>
 
       <Falt
-        etikett="Köpeskilling"
+        etikett={data.kop ? RAD_BOSTADENS_KOPESKILLING : "Köpeskilling"}
         hjalp="Står på köpekontraktet eller överlåtelseavtalet."
         fel={felFor("kopeskilling")}
       >
@@ -747,7 +792,7 @@ function ForvarvetEditForm({
       </Falt>
 
       <Falt
-        etikett="Köpkostnader"
+        etikett={data.kop ? RAD_DINA_KOPKOSTNADER : "Köpkostnader"}
         hjalp={KOPKOSTNADER_VAD[data.arBostadsratt ? "bostadsratt" : "fastighet"]}
         fel={felFor("kopkostnader")}
       >

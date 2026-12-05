@@ -168,6 +168,7 @@ describe("inställningarna: meningen vid fältet, inte längst ned i kortet", ()
           tilltradesdatum: "2018-06-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
+          kop: null,
           arBostadsratt: false,
           agarandelProcent: 100,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },

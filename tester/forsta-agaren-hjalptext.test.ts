@@ -66,6 +66,7 @@ async function forvarvet(upplatelseform: "bostadsratt" | "fastighet") {
           tilltradesdatum: "2020-03-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
+          kop: null,
           arBostadsratt: upplatelseform === "bostadsratt",
           agarandelProcent: 100,
           bostadsfragor: { upplatelseform, forstaAgare: null, ombildning: null },

@@ -337,6 +337,15 @@ export async function sparaForvarvet(
   });
   if (besked && !arBekraftat(formData, besked)) return { underlag: besked };
 
+  // Hennes forsta period avgor, som kopteInSig (src/doman/agarperioder.ts):
+  // en inbjudan ger en kopare en enda kopperiod.
+  const forstaPerioden = await prisma.agarperiod.findFirst({
+    where: { bostad_id: bostadId, anvandare_id: anvandareId },
+    orderBy: { fran: "asc" },
+    select: { id: true, forvarvssatt: true },
+  });
+  const kopet = forstaPerioden?.forvarvssatt === "kop" ? forstaPerioden : null;
+
   // Provning och skrivning i samma transaktion, sa att tva samtidiga
   // andringar inte tillsammans kan ta summan over 100 %.
   const andelsfel = await prisma.$transaction(
@@ -363,10 +372,15 @@ export async function sparaForvarvet(
           // en kopeskilling som ar obligatorisk i registreringen gick att
           // radera har.
           ...(kopeskilling === null ? {} : { kopeskilling }),
-          ...(kopkostnader === null ? {} : { kopkostnader }),
+          // Den som kopt in sig har sina egna, pa sitt kop – bostadens ar
+          // den andras (docs/design.md, 2026-12-05).
+          ...(kopkostnader === null || kopet ? {} : { kopkostnader }),
           ...lagringAvBostadsfragor(bostadsfragor.svar),
         },
       });
+      if (kopet && kopkostnader !== null) {
+        await tx.agarperiod.update({ where: { id: kopet.id }, data: { kopkostnader } });
+      }
 
       return null;
     },

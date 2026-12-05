@@ -12,6 +12,7 @@ import { kravAnvandare, kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
 import { tillbakaFranInstallningar } from "@/lib/installningar-fran";
 import { InstallningarKort } from "./kort";
+import { hamtaAgarperioder } from "@/lib/agarperioder";
 
 export const metadata = { title: "Inställningar" };
 
@@ -27,10 +28,19 @@ export default async function InstallningarSida({
   const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
   const { bostadId, agarandel } = await kravBostad();
-  const [bostad, andelar] = await Promise.all([
+  const [bostad, andelar, perioder] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),
+    hamtaAgarperioder(bostadId, anvandare.id),
   ]);
+  // Den som kopt in sig: hennes kop ar den forsta perioden, och den enda
+  // kopperiod en inbjudan ger (docs/design.md, "Den som köpt in sig ser sitt
+  // eget köp först", 2026-12-05).
+  const forsta = perioder[0];
+  const kop =
+    forsta?.forvarvssatt === "kop"
+      ? { datum: forsta.fran, prisOren: forsta.inkopspris, kopkostnaderOren: forsta.kopkostnader ?? null }
+      : null;
   const { bostadsnamn } = bostadHeader(bostad);
   const arBostadsratt = bostad.upplatelseform === "bostadsratt";
 
@@ -62,6 +72,7 @@ export default async function InstallningarSida({
           arBostadsratt,
           agarandelProcent: agarandel,
           bostadsfragor: lasBostadsfragor(bostad),
+          kop,
         }}
         tillgang={{
           medlemmar: andelar.medlemmar

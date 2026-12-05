@@ -185,7 +185,8 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       await gorDeklarationenKlar(h.db, X);
       return html(await SlutforsaljningSida({ searchParams: sok() }));
     },
-    kanne: "data-redovisningssatt",
+    // Resultatraden sist (CLAUDE.md, beslutat 2026-12-05) mäts med kortet.
+    kanne: "data-resultat",
   },
   "slut-klar-ensam": {
     bygg: async () => {
@@ -251,6 +252,16 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       return html(await InstallningarSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: "<form",
+  },
+  // Den som köpt in sig ser sitt eget köp i Förvärvet (docs/design.md,
+  // 2026-12-05): de långa etiketterna mäts på telefon.
+  "installningar-kopt-in": {
+    bygg: async () => {
+      seeda({ olika: true, sald: false });
+      h.inloggad = { id: DORIS, email: "doris@exempel.se" };
+      return html(await InstallningarSida({ searchParams: Promise.resolve({}) }));
+    },
+    kanne: "Köpeskilling när bostaden köptes",
   },
   "inbjudan-mottagaren": {
     bygg: async () => {

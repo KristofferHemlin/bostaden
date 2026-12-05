@@ -18,6 +18,7 @@ function laslage(bostadsfragor: Bostadsfragesvar): string {
         tilltradesdatum: "2018-06-01",
         kopeskillingOren: null,
         kopkostnaderOren: null,
+        kop: null,
         arBostadsratt: bostadsfragor.upplatelseform === "bostadsratt",
         agarandelProcent: 100,
         bostadsfragor,

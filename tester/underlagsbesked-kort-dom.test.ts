@@ -78,6 +78,7 @@ async function oppnaKortet() {
           tilltradesdatum: "2019-06-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
+          kop: null,
           arBostadsratt: false,
           agarandelProcent: 100,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },

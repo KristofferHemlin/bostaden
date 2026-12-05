@@ -567,6 +567,7 @@ describe("texterna läses ur design.md", () => {
           tilltradesdatum: "2019-06-01",
           kopeskillingOren: 325000000n,
           kopkostnaderOren: null,
+          kop: null,
           arBostadsratt: false,
           agarandelProcent: 50,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
@@ -658,6 +659,7 @@ function forvarvet(over: Partial<ForvarvetData> & { bostadsfragor: ForvarvetData
     tilltradesdatum: "2019-06-01",
     kopeskillingOren: 325000000n,
     kopkostnaderOren: null,
+    kop: null,
     arBostadsratt: over.bostadsfragor.upplatelseform === "bostadsratt",
     agarandelProcent: 50,
     ...over,
@@ -750,6 +752,7 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
   it("Köpkostnader obesvarade – deklarationen frågar efter dem", () => {
     const t = forvarvet({
       kopkostnaderOren: null,
+      kop: null,
       bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
     });
     expect(t).toContain(`|Köpkostnader|${tomtOrd("Köpkostnader")}|`);
