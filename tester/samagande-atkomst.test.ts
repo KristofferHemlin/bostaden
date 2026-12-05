@@ -110,6 +110,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
+import DatumPrisSida from "@/app/export/delforsaljning/[id]/datum-pris/page";
 import { sparaForsaljningsutgifter, sparaKopkostnader, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
 import BilagepaketSida from "@/app/export/paket/page";
 import ForsaljningSida from "@/app/forsaljning/page";
@@ -144,7 +145,7 @@ import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { bekraftaAndel } from "@/app/forsaljning/andel/actions";
 import { sparaSammaDel } from "@/app/forsaljning/samma-del/actions";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
-import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
+import { sparaDelforsaljningensDatumOchPris, sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
 import { angraForsaljningen, markeraSald } from "@/app/forsaljning/actions";
 import { sparaBostaden, sparaForvarvet } from "@/app/installningar/actions";
 import { hamtaArkivexportlista } from "@/app/installningar/arkivexport-actions";
@@ -165,6 +166,7 @@ import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
 const ANNA = "a0000000-0000-4000-8000-000000000001";
 const DORIS = "a0000000-0000-4000-8000-000000000002";
 const BERTIL = "a0000000-0000-4000-8000-000000000003";
+const INBJUDAN_DX = "c0000000-0000-4000-8000-0000000000dd";
 const CECILIA = "a0000000-0000-4000-8000-000000000004";
 const EPOST: Record<string, string> = {
   [ANNA]: "anna@exempel.se",
@@ -1245,6 +1247,42 @@ describe("en delförsäljning är bara säljarens", () => {
     const utfall = await kor(oppna);
     expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
   });
+  // Delförsäljningens datum och pris (docs/design.md, "Delförsäljningens
+  // datum och pris", 2026-12-05): sidan och sparandet följer säljaren på
+  // samma sätt. Annas period får ett köp, så att sidan har något att visa.
+  const medKop = () => {
+    h.db.lagg("inbjudan", { id: INBJUDAN_DX, bostad_id: X, epost: "doris@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad" });
+    h.db.tabell("agarperiod").find((p) => p.id === DX)!.inbjudan_id = INBJUDAN_DX;
+    h.db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN_DX, fran: datum("2023-01-01"), andel: 50, forvarvssatt: "kop",
+      inkopspris: 100_000_000n,
+    });
+  };
+  const datumPris = () => DatumPrisSida({ params: Promise.resolve({ id: DX }), searchParams: Promise.resolve({}) });
+  const sparaDatumPris = () =>
+    sparaDelforsaljningensDatumOchPris({}, formular({ period: DX, datum: "2023-02-01", pris: "1 200 000", bekraftad_andring: "2023-02-01|120000000" }));
+
+  it("datum och pris: Bertil i Y och Doris i X får 404 och ett avslag, och ingenting ändras", async () => {
+    medKop();
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    for (const vem of [BERTIL, DORIS]) {
+      loggaIn(vem);
+      const utfall = await kor(datumPris);
+      expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.SidanFinnsInte);
+      const fore = h.db.ogonblick();
+      expect(await sparaDatumPris()).toHaveProperty("fel");
+      expect(h.db.ogonblick()).toEqual(fore);
+    }
+  });
+
+  it("förutsättningen: Anna öppnar datum och pris, och hennes ändring sparas", async () => {
+    medKop();
+    loggaIn(ANNA);
+    const utfall = await kor(datumPris);
+    expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
+    await kor(sparaDatumPris);
+    expect(h.db.tabell("agarperiod").find((p) => p.forvarvssatt === "kop")!.inkopspris).toBe(120_000_000n);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -1371,6 +1409,8 @@ describe("vaxlaren", () => {
 const EGNA_PROV: Record<string, string> = {
   "action hamtaBostadsval": "växlarens lista – 'listan visar bara bostäder hon är medlem i'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
+  "sida /export/delforsaljning/[id]/datum-pris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
+  "action sparaDelforsaljningensDatumOchPris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
 };
 
 /**

@@ -86,11 +86,17 @@ rendera(<SkapaInbjudan egenAndel={100} ovriga={[]} onKlar={() => {}} />);
 const tryck = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent === text)?.click();
 setTimeout(() => { tryck("Nej, senare"); setTimeout(() => tryck("Köpte av mig"), 100); }, 100);`,
   },
+  delforsaljningen: {
+    fil: "src/app/export/delforsaljning/[id]/datum-pris/formular.tsx",
+    ingang: `
+import { DatumPrisFormular } from "@/app/export/delforsaljning/[id]/datum-pris/formular";
+rendera(<DatumPrisFormular periodId="d0000000-0000-4000-8000-000000000096" datum="2024-03-01" pris="1 500 000" tillbaka={null} />);`,
+  },
 };
 
 /** Antalet datumfält varje skärm ska visa – förutsättningen för mätningen. */
 const ANTAL_DATUMFALT: Record<string, number> = {
-  inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1,
+  inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1, delforsaljningen: 1,
 };
 
 let webblasare: Webblasare;
