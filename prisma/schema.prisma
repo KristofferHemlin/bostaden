@@ -139,8 +139,6 @@ model bostad {
   // Mäklararvode o.d. for hela bostaden. Null tills besvarad, 0 kr ar ett svar
   // (CLAUDE.md, "Deklarationerna").
   forsaljningsutgifter      BigInt? // oren
-  // Kolumnen samma_del_besvarad_for finns kvar i databasen men anvands inte
-  // sedan 2026-12-05: svaret sparas per delagare, pa medlemskap.
   skapad_at                 DateTime       @default(now())
 
   medlemskap   medlemskap[]
@@ -242,12 +240,6 @@ model agarperiod {
   @@index([bostad_id, anvandare_id])
   @@index([inbjudan_id])
 }
-
-// Tabellen skick_eget_forvarv finns i databasen (migreringen
-// 20261203140000_skick_eget_forvarv) men anvands inte och har ingen modell
-// har: beslutet 2026-12-03 14:05 ar att projektets skick_forvarv galler alla
-// delagare som agde bostaden nar arbetet gjordes. Den ligger tom tills nagon
-// beslutar att ta bort den.
 
 // Skicket den dag en delagare salde en andel, per atgard (0-5). Avgor
 // skickfaktorn for de forbattrande reparationerna i delforsaljningen
