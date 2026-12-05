@@ -455,6 +455,8 @@ Frågorna per försäljning:
 
 **Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
 
+**Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5, med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
+
 **När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen plus köpkostnaderna, gånger andelen, och för den som köpt in sig det hon betalade plus hennes egna köpkostnader.
 
 ### Köpkostnaderna
