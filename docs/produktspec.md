@@ -301,7 +301,7 @@ Det är inte brådskande för en lansering till vänner och familj, men det ska 
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
 | nybyggd_vid_forvarv | bool? | var du första ägaren av en nyproduktion? Se 4.6. Null är obesvarad, inget förval |
 | ombildning_fran_hyresratt | bool? | köptes bostaden vid en ombildning? Upphäver villkoret ovan. Null är obesvarad, inget förval |
-| samma_del_besvarad_for | uuid[] | projekten frågan om samma byggnadsdel besvarades för; tom när den aldrig besvarats |
+| samma_del_besvarad_for | uuid[] | används inte sedan 2026-12-05 – svaret sparas per delägare, på `medlemskap` |
 | forsaljningsdatum | date? | sätts när bostaden markeras som såld |
 | forsaljningspris | int? | |
 | forsaljningsutgifter | int? | slutförsäljningens utgifter, till exempel mäklararvode, för hela bostaden. Null är obesvarat, 0 är ett svar. Se *Deklarationerna* i `CLAUDE.md` |
@@ -321,6 +321,7 @@ Kopplingen mellan användare och bostad. Finns från början även om det bara n
 | bostad_id | fk | |
 | agarandel | decimal? | procent – intervall och validering står i `CLAUDE.md`, se 4.8. Null är inte angiven, inget förval |
 | bekraftad_andel | decimal? | den andel som bekräftades vid försäljningen; bekräftad så länge den är lika med `agarandel` |
+| samma_del_besvarad_for | uuid[] | de projekt hon såg när hon senast besvarade frågan om samma del av bostaden; tom när hon aldrig svarat eller när någon annans svar ändrat en markering hon såg |
 
 ### Ägarperiod
 När och hur en delägare fick eller lämnade en andel (`CLAUDE.md`, *Delägare som fick sina andelar vid olika tillfällen*). Utan ägarperioder räknas varje medlem som om hen var med från tillträdet.

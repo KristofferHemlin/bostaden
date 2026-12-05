@@ -387,7 +387,13 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Detsamma gäller frågan om samma del av bostaden.** Tillagt 2026-12-05, efter testet med Sara och Ali i produktionen: Ali fick frågan med Saras kök från 2023 bland åtgärderna, och ett ja med köket markerat hade nollat Saras reparation – på ett arbete han inte ägde något av. **Frågan visar bara de åtgärder läsaren ägde något av**, med samma urval som skickflödet, och ställs bara när svaret kan ändra ett tal bland dem: minst två, eller en markering som ligger kvar på en av dem. Servern avvisar en markering utanför hennes åtgärder.
 
-**Hennes svar rör bara de åtgärder hon ser.** Markeringar på de andra ligger kvar, och svaret räknas för dem som det senast gavs. Frågan är besvarad för läsaren när varje åtgärd hon ser fanns med när frågan senast besvarades, och ingen åtgärd som då fanns med har slutat vara en kandidat. **Känd lucka, noterad 2026-12-05:** har bara den som köpt in sig svarat, ser den andra frågan som ändrad sedan hon svarade, fast hon aldrig gjort det. Det är det ofarliga hållet – frågan står kvar obesvarad – men meningen är inte sann.
+**Hennes svar rör bara de åtgärder hon ser.** Markeringar på de andra ligger kvar, och svaret räknas för dem som det senast gavs.
+
+**Markeringen är gemensam, svaret är var och ens.** Beslutat av Kristoffer 2026-12-05. Att en åtgärd är en tidigare gång av samma del är ett faktum om bostaden och sparas en gång, på åtgärden – samma skäl som att skicket har ett svar per projekt. Men varje delägare svarar på frågan i sin egen deklaration, och att hon har svarat sparas **per delägare**, med de åtgärder hon såg när hon svarade. Frågan är besvarad för henne när de åtgärder hon ser i dag är exakt de hon såg då. Har hon aldrig svarat är frågan obesvarad, inte ändrad, också när någon annan har svarat.
+
+**Ändrar en delägare en markering på en åtgärd som en annan såg när hon svarade, är frågan obesvarad igen för den andra.** Ett tal i hennes deklaration har då ändrats av någon annans svar, och hon ska se varför innan hon får beloppen. Markeringen står kvar förifylld när hon svarar igen.
+
+Det ersätter luckan som noterades samma dag: svaret sparades en gång för bostaden, och den som aldrig svarat såg frågan som ändrad sedan hon svarade.
 
 **Varningen om saknat skick på underlagets sida räknar samma urval.** Ali fick *"1 projekt på sida 2 saknar bedömningen av skicket"* och knappen *Bedöm skicket* för Saras kök, som skickflödet aldrig visar honom. **En varning hon inte kan åtgärda är ingen upplysning**, och en knapp som leder till *Inget mer att bedöma* är ett löfte som bryts.
 
