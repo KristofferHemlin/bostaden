@@ -185,3 +185,40 @@ describe("hjälptexten i skickflödet", () => {
     expect(t).not.toContain(lydelse(ENSAM));
   });
 });
+
+// "Ändra svaren" (docs/design.md, "Checklistan", beslutat av Kristoffer
+// 2026-12-07): allt är besvarat, så knappen längst ned är en länk tillbaka
+// till beloppen, inte en avstängd knapp som lovar dem när allt är besvarat.
+describe("knappen längst ned i checklistan", () => {
+  function lydelse(rad: string): string {
+    const cell = lydelseITabellrad(lasDesign(), rad);
+    const m = cell.match(/^\*"(.+)"\*$/);
+    if (!m) throw new Error(`tabellraden "${rad}" är inget citat: ${cell}`);
+    return m[1];
+  }
+  const AVSTANGD = "Knappen till beloppen, avstängd";
+  const BESVARAT = "Knappen till beloppen, allt besvarat";
+
+  it("i Ändra svaren: en länk till beloppen", async () => {
+    seeda();
+    await gorDeklarationenKlar(h.db, X);
+    const html = renderToStaticMarkup(
+      (await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) })) as ReactElement,
+    );
+    // Länken med exakt den texten, och dess adress.
+    const lankar = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].filter((m) => m[2] === lydelse(BESVARAT));
+    expect(lankar.map((m) => m[1]), `ingen länk "${lydelse(BESVARAT)}"`).toEqual(["/export/forsaljning"]);
+    expect(text(html)).not.toContain(lydelse(AVSTANGD));
+  });
+
+  it("med frågor kvar: den avstängda knappen, som förut", async () => {
+    seeda();
+    await gorDeklarationenKlar(h.db, X);
+    for (const p of h.db.tabell("projekt")) if (p.namn === "Nya fönster") p.skick_forsaljning = null;
+    const html = renderToStaticMarkup(
+      (await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement,
+    );
+    expect(text(html)).toContain(`|${lydelse(AVSTANGD)}|`);
+    expect(text(html)).not.toContain(lydelse(BESVARAT));
+  });
+});

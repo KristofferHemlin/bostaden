@@ -77,6 +77,7 @@ export default async function DelforsaljningSida({
           delad={vy.fakta.delad}
           antalKvitton={vy.fakta.antalKvitton}
           svarsvag={svarsvagFor(d, vy)}
+          beloppen={`/export/delforsaljning/${id}`}
         />
       ) : (
         <>

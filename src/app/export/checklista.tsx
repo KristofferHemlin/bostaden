@@ -13,6 +13,7 @@ import {
   ANDRA,
   arbeteForeForsaljningenFraga,
   BELOPPEN_VISAS_NAR,
+  VISA_BELOPPEN,
   SVARA,
   checklistansIngress,
   checklistansRaknare,
@@ -51,11 +52,14 @@ export function Checklista({
   delad,
   antalKvitton,
   svarsvag,
+  beloppen,
 }: {
   deklaration: Deklaration;
   delad: boolean;
   antalKvitton: number;
   svarsvag: (f: Deklarationsfraga) => Svarsvag;
+  /** Den klara deklarationens adress, dit knappen leder nar allt ar besvarat. */
+  beloppen: string;
 }) {
   const totalt = d.fragor.length;
   const besvarade = totalt - d.kvar;
@@ -120,9 +124,17 @@ export function Checklista({
           </li>
         </ul>
 
-        <span aria-disabled className={`${PRIMARKNAPP_KLASS} pointer-events-none mt-5 opacity-60`}>
-          {BELOPPEN_VISAS_NAR}
-        </span>
+        {d.kvar === 0 ? (
+          // "Ändra svaren": allt ar besvarat, sa knappen leder till beloppen
+          // (docs/design.md, "Checklistan", 2026-12-07).
+          <Link href={beloppen} className={`${PRIMARKNAPP_KLASS} mt-5`}>
+            {VISA_BELOPPEN}
+          </Link>
+        ) : (
+          <span aria-disabled className={`${PRIMARKNAPP_KLASS} pointer-events-none mt-5 opacity-60`}>
+            {BELOPPEN_VISAS_NAR}
+          </span>
+        )}
       </section>
     </Kort>
   );

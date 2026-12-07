@@ -59,6 +59,7 @@ export default async function SlutforsaljningSida({
           delad={vy.fakta.delad}
           antalKvitton={vy.fakta.antalKvitton}
           svarsvag={svarsvagFor(slut, vy)}
+          beloppen="/export/forsaljning"
         />
       ) : (
         <KlarDeklaration slut={slut} vy={vy} />

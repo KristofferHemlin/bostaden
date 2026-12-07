@@ -160,6 +160,8 @@ export function kvittoraden(antal: number): string {
 export const SVARA = "Svara";
 export const ANDRA = "Ändra";
 export const BELOPPEN_VISAS_NAR = "Beloppen visas när allt är besvarat";
+/** I "Ändra svaren", nar allt ar besvarat: en lank tillbaka till beloppen. */
+export const VISA_BELOPPEN = "Visa beloppen";
 export const MARKET_KLAR = "Klar";
 export const RAD_FORSALJNINGSPRIS = "Försäljningspris";
 export const RAD_FORSALJNINGSUTGIFTER = "Försäljningsutgifter";
