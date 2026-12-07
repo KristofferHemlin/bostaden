@@ -1139,7 +1139,21 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Regeln sa tidigare också "aldrig en dialog, aldrig ett extra klick". Det ändrades 2026-10-18, och bara för den undre gränsen.** Skälet är att notisens konsekvens ändrades i samma veva. När regeln skrevs hände ingenting alls om användaren läste förbi notisen — den var ren upplysning, och då är en dialog ett övergrepp mot någon som står upp i en byggvaruhandel. Nu räknas ett kvitto daterat före tillträdet **inte med i underlaget**. Då är tystnad dyrare än ett klick: ett feltypat årtal tar inte bara pengarna till fel kalenderår, det tar dem ur avdraget. En regel skriven för ett läge där notisen saknade följder styr inte ett läge där den har dem.
 
-**Dialogen gäller bara före tillträdet.** Efter försäljningen är det vanliga fallet det korrekta — en faktura för arbete utfört innan, betald efter — och en dialog där stoppar den som har rätt. Den gränsen behåller enbart sin dämpade rad, och beloppet räknas med som vanligt.
+**Dialogen gäller bara före tillträdet.** Efter försäljningen är det vanliga fallet det korrekta — en faktura för arbete utfört innan, betald efter — och en dialog där stoppar den som har rätt. Den gränsen behåller enbart sin dämpade rad vid inmatningen.
+
+**Men beloppet räknas inte längre med utan vidare, ändrat 2026-12-07.** Till dess stod här att det räknades *som vanligt*, och det gjorde också arbete utfört efter försäljningen – färgen till nästa bostad, inlagd på fel ställe, gick rakt in i underlaget. Beslutat av Kristoffer: **frågan ställs i slutförsäljningens checklista**, en gång per kvitto daterat efter försäljningsdatumet, och kvittot räknas med när hon svarat ja. Regeln och skälen står i `CLAUDE.md`, *Försäljningsgränsen*. Frågan kommer i deklarationen och inte vid sparandet, så att inmatningen inte får en ruta till, och så att den ställs också när det är försäljningsdatumet som flyttats förbi kvittot.
+
+**Frågan på raden i checklistan.** Raden heter efter kvittot och datumet, med frågan efter; under den en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
+
+| Var | Lydelse |
+|---|---|
+| Raden, exempel | *"Målarfirman, 2026-09-10: gjordes arbetet innan du sålde?"* |
+| Meningen under | *"Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte."* |
+| Under *Återstår*, obesvarat | *"Daterat efter försäljningen"* |
+| Under *Återstår*, svarat nej | *"Arbetet gjordes efter försäljningen"* |
+| Kvittots rad i listorna, obesvarat eller nej | *"Daterat efter försäljningen · räknas&nbsp;inte i underlaget"* |
+
+**Ett kvitto som besvarats nej, eller inte besvarats, får aldrig raden *räknas med***, av samma skäl som ett kvitto före tillträdet – se *Ett kvitto före tillträdet räknas inte med någonstans*. Det bär i stället tillståndsraden ovan, på samma platser och i samma form som den raden: beloppet dämpat, ROT och privat del kvar. Med ja räknas kvittot som vilket annat som helst och har ingen egen rad.
 
 **Gränserna är bostadens två datum.** `tilltradesdatum` är obligatoriskt och finns alltid. `forsaljningsdatum` är null fram till att bostaden markeras som såld – då gäller bara den undre gränsen, och den övre kontrollen finns helt enkelt inte.
 

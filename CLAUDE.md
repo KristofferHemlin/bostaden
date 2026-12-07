@@ -114,6 +114,9 @@ Ordningen är bindande.
         gränsen för upplåtelseformen (se nedan)
       båda delarna = 0 om kvittots datum ligger före bostadens
         tilltradesdatum (se nedan)
+      båda delarna = 0 om kvittots datum ligger efter
+        forsaljningsdatum och hon inte svarat att arbetet gjordes
+        före försäljningen (se nedan)
       reparationsunderlag = 0 om åtgärden markerats som en tidigare
         gång av samma del av bostaden (se nedan)
       Grundförbättringar har i övrigt ingen tidsgräns
@@ -204,6 +207,18 @@ Skriven 2026-10-18, efter att en genomklickning visade att ingen beräkning läs
 **Gränsen prövar kvittots datum, inte betaldatumet.** Det avviker från resten av beräkningen och är samma val som notisen gör, av samma skäl: det är inköpsögonblicket som avgör om utgiften var din. Konsekvensen måste vara densamma som det notisen lovar, annars säger appen en sak och räknar en annan.
 
 **Känd lucka, medvetet olöst:** material som köps dagarna före tillträdet och hör till bostaden faller ut med den här regeln. Fallet är ovanligt, och kvittot försvinner inte – det ligger i arkivet och redovisas under *Återstår* med sitt skäl, där användaren ser det. Att lösa det kräver en branch på betaldatum eller ett bekräftat undantag, och ingen av dem är genomtänkt. Det står här för att ingen senare ska tro att fallet var avgjort.
+
+**Försäljningsgränsen — beslutad av Kristoffer 2026-12-07.** Ett kvitto daterat efter `forsaljningsdatum` kan vara två saker: en faktura för arbete gjort medan bostaden var hennes, som kom eller betalades efter försäljningen, eller arbete gjort efter den. Det första är en förbättringsutgift — Skatteverket medger avdrag för förbättringar *"som skett på fastigheten under innehavet"* (Handledning för beskattning av inkomst, kap. 27) — och det andra är det inte. **Datumet kan inte skilja dem åt, bara hon kan.**
+
+**Därför frågar appen, en gång per sådant kvitto:** *gjordes arbetet innan du sålde?* Svaret sparas på kvittot, i `kostnad.arbete_fore_forsaljning`. **Ja** räknar kvittot som vanligt. **Nej** ger båda delarna noll, i steg 3, av samma skäl som tillträdesgränsen: en utgift som inte var hennes kan inte lyfta året över tröskeln. **Obesvarat räknas som nej i beräkningen**, och frågan står i slutförsäljningens checklista, så inga belopp visas förrän den är besvarad (se *Deklarationerna*). Riktningen är den trygga: ett obesvarat kvitto kan inte blåsa upp ett yrkande.
+
+**Gränsen prövar kvittots datum, som tillträdesgränsen** — dokumentdatumet. Ett kvitto utan dokumentdatum prövas inte, som vid tillträdet. Gränsen finns bara när bostaden är såld.
+
+**Svaret gäller arbetet, inte datumet.** Rättar hon försäljningsdatumet står svaren kvar: ett arbete som gjordes före försäljningen gjordes före den, vilket datum hon än skrivit för den. Ligger kvittot inte längre efter försäljningsdatumet saknar svaret betydelse och frågan försvinner; flyttas datumet så att ett obesvarat kvitto hamnar efter, kommer frågan. **Ångras försäljningen töms svaren**, eftersom de gällde en försäljning som inte blev av.
+
+**Svaret är gemensamt för bostaden**, som skicket: det är ett faktum om arbetet, och varje delägare som svarar svarar för alla.
+
+**Känd lucka, medvetet olöst:** en delförsäljning prövar ingen sådan gräns. En faktura daterad efter en delförsäljning för arbete gjort före den räknas till slutförsäljningen i stället. Noterat 2026-12-07.
 
 **Samma byggnadsdel reparerad två gånger — avgjort 2026-10-21.** Skatteverket skriver, under *Detta räknas som reparation eller underhåll*, att har man reparerat eller bytt ut samma byggnadsdel flera gånger **är det bara den senaste utgiften som får dras av**. Regeln träffar bara reparationsdelen, och den biter bara när båda utgifterna ligger inne i femårsfönstret — måla om fasaden 2022 och igen 2025 inför en försäljning 2026, och bara 2025 räknas.
 
@@ -454,6 +469,7 @@ Frågorna per försäljning:
 - skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen de projekt läsaren ägde något av, vid en delförsäljning de åtgärder dess beräkning frågar om
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
 - för en delförsäljning: om den redan är deklarerad
+- vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
 
 **Försäljningsutgifterna är null tills de besvarats, och 0 kr är ett svar.** Samma skäl som för ägarandelen: ett förval är ett svar ingen gav. Slutförsäljningens utgifter gäller hela bostaden, och läsaren ser sin andel av dem. En delförsäljnings utgifter är säljarens egna.
 
@@ -614,6 +630,7 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - Grundförbättring i småhus betald 1951 ger 0 kr; betald 1953 ger avdrag
 - Grundförbättring i bostadsrätt betald 1973 ger 0 kr; betald 1975 ger avdrag
 - Regelparameteruppslag för ett datum 2015 returnerar ett värde, kastar inte fel
+- Kvitto på 10 000 kr daterat 2026-09-10, försäljning 2026-09-01: obesvarat ger 0 kr och en obesvarad fråga, ja ger 10 000 kr, nej ger 0 kr. Daterat 2026-08-31 ger 10 000 kr utan fråga
 
 **Avräkning, fördelning och andel**
 
