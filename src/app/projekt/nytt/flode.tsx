@@ -394,6 +394,7 @@ export function NyttProjektFlode({
             bostadsdelar={bostadsdelar}
             svar={svar}
             skickForvarv={svar.skickForvarv}
+            flerAgare={flerAgare}
           />
         ) : null}
 

@@ -15,6 +15,7 @@ import {
   atgardFranSvar,
   atgardKategoriText,
   SKICK_ORD,
+  skickForvarvEtikett,
   tolkaSkickForvarv,
   type FragetradetSvar,
 } from "@/doman/fragetradet";
@@ -24,12 +25,15 @@ export function Projektsammanfattning({
   bostadsdelar,
   svar,
   skickForvarv,
+  flerAgare,
 }: {
   namn: string;
   bostadsdelar: BostadsdelSvar[];
   svar: FragetradetSvar;
   /** "" eller "0".."5", som i fragetradet. */
   skickForvarv: string;
+  /** Fler an en medlem: etiketten ar skicket fore arbetet. */
+  flerAgare: boolean;
 }) {
   const atgard = atgardFranSvar(svar);
   const delText = bostadsdelText(bostadsdelar);
@@ -60,7 +64,7 @@ export function Projektsammanfattning({
             />
           ) : null}
           {atgard.atgardstyp === "utbytt" && skick !== null ? (
-            <Rad etikett="Skick vid förvärvet" varde={`${skick} – ${SKICK_ORD[skick]}`} />
+            <Rad etikett={skickForvarvEtikett(flerAgare)} varde={`${skick} – ${SKICK_ORD[skick]}`} />
           ) : null}
         </>
       ) : null}

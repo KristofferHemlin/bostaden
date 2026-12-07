@@ -23,7 +23,7 @@ import {
   projektetsBelopp,
 } from "@/doman/atgardsberakning";
 import { BOSTADSDEL_RAD, bostadsdelText } from "@/doman/bostadsdel";
-import { ATGARDSTYP_TEXT, atgardKategoriText, SKICK_ORD } from "@/doman/fragetradet";
+import { ATGARDSTYP_TEXT, atgardKategoriText, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
 import {
   merkostnadUpplysning,
 } from "@/doman/regeltext";
@@ -90,6 +90,7 @@ export default async function ProjektSida({
     where: { id: bostadId },
   });
   const { bostadsnamn } = bostadHeader(bostad);
+  const flerAgare = (await antalMedlemmar(bostadId)) > 1;
 
   const kostnadRader = await prisma.kostnad.findMany({
     where: {
@@ -227,7 +228,7 @@ export default async function ProjektSida({
             ) : null}
             {harReparationsdel ? (
               <Rad
-                etikett="Skick vid förvärvet"
+                etikett={skickForvarvEtikett(flerAgare)}
                 varde={
                   projekt.skick_forvarv !== null
                     ? `${projekt.skick_forvarv} – ${SKICK_ORD[projekt.skick_forvarv]}`

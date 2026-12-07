@@ -19,6 +19,7 @@ import { Avdelningsrubrik, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import {
   HJALP_SKICK_FORSALJNING,
   HJALP_SKICK_FORSALJNING_FLERA,
+  skickForvarvEtikett,
   SKICK_FORSALJNING_FRAGA,
   SKICK_ORD,
 } from "@/doman/fragetradet";
@@ -128,7 +129,7 @@ function AtgardFormular({
           {[
             atgard.arText,
             atgard.skickForvarv !== null
-              ? `Skick vid förvärvet: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
+              ? `${skickForvarvEtikett(flerAgare)}: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
               : null,
           ]
             .filter(Boolean)
