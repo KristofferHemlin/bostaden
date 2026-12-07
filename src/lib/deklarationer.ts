@@ -5,7 +5,7 @@
 
 import type { SammaDelStatus } from "@/doman/samma-del";
 import "server-only";
-import { arUtkast, bostadensBelopp, kostnadensAr } from "@/doman/berakningar";
+import { arUtkast, kostnadensAr, summeraInlagt } from "@/doman/berakningar";
 import { blankettnamn } from "@/doman/blankett";
 import { bostadsfragornaBesvarade, lasBostadsfragor, reparationsgrenenSlackt } from "@/doman/bostadsfragor";
 import {
@@ -43,18 +43,20 @@ export interface Deklarationsvy {
   sammaDelStatus: SammaDelStatus | null;
 }
 
-/** Vad hon betalat per ar: bostadens del av varje kvitto, efter betaldatum.
+/** Vad hon betalat per ar, efter betaldatum: samma tal som kvittolistan och
+ *  oversikten (summeraInlagt) – bostadens del efter ROT och forsakrings-
+ *  ersattning (docs/design.md, "Före försäljningen", beslutat 2026-12-07).
  *  Inget avdragsbelopp (CLAUDE.md, "Deklarationerna"). Nyast forst; ar null
  *  ar kvitton utan betaldatum, sist. */
 export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null; belopp: number }[] {
-  const per = new Map<number | null, number>();
+  const per = new Map<number | null, Kostnad[]>();
   for (const k of kostnader) {
     if (k.arkiverad || arUtkast(k)) continue;
     const ar = kostnadensAr(k);
-    per.set(ar, (per.get(ar) ?? 0) + bostadensBelopp(k));
+    per.set(ar, [...(per.get(ar) ?? []), k]);
   }
   return [...per.entries()]
-    .map(([ar, belopp]) => ({ ar, belopp }))
+    .map(([ar, ks]) => ({ ar, belopp: summeraInlagt(ks) }))
     .sort((a, b) => (a.ar === null ? 1 : b.ar === null ? -1 : b.ar - a.ar));
 }
 
