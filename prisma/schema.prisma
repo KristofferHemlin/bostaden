@@ -340,6 +340,10 @@ model kostnad {
   forsakringsersattning Int? // oren, dras bort fran underlaget
   arkiverad             Boolean   @default(false)
   anteckning            String? // "Vad gallde det?" – valfri fritext, bar minnet till klassificeringen (produktspec 2b)
+  // Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat efter
+  // forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
+  // obesvarat och raknas som nej. Toms nar forsaljningen angras.
+  arbete_fore_forsaljning Boolean?
   // Vem som lade in kvittot. Bara for raden "Tillagt av" nar bostaden har fler
   // an en medlem. Null for aldre kvitton och nar personen raderat sitt konto –
   // raden uteblir da, den gissar inte.
