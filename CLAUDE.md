@@ -466,10 +466,12 @@ Frågorna per försäljning:
 
 - datum och försäljningspris
 - försäljningsutgifter, till exempel mäklararvode
-- skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen de projekt läsaren ägde något av, vid en delförsäljning de åtgärder dess beräkning frågar om
+- skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen och vid en delförsäljning de åtgärder som har ett reparationsunderlag kvar för läsaren efter tidsgränserna, tillträdet och tröskeln, steg 1–4 i *Beräkningen*
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
+
+**Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
 
 **Försäljningsutgifterna är null tills de besvarats, och 0 kr är ett svar.** Samma skäl som för ägarandelen: ett förval är ett svar ingen gav. Slutförsäljningens utgifter gäller hela bostaden, och läsaren ser sin andel av dem. En delförsäljnings utgifter är säljarens egna.
 
