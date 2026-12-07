@@ -113,16 +113,33 @@ export function DatumFalt({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultValue]);
 
+  // Ett helt datum i en enda inmatning – inklistrat eller ifyllt av
+  // telefonen – fordelas over rutorna i stallet for att klippas: "20210615"
+  // i arsrutan blev "2021", och manaden och dagen forsvann utan ett ord
+  // (fyndet fran produktionen 2026-12-07). Tangent for tangent ar varje
+  // inmatning en siffra, och da galler det automatiska hoppet som forut.
   function hanteraAr(e: React.ChangeEvent<HTMLInputElement>) {
-    const nytt = rensaSiffror(e.target.value, 4);
-    uppdatera(nytt, manad, dag);
-    if (nytt.length === 4) manadRef.current?.focus();
+    const siffror = rensaSiffror(e.target.value, 8);
+    if (siffror.length > 4) {
+      const nyttManad = siffror.slice(4, 6);
+      const nyttDag = siffror.slice(6, 8);
+      uppdatera(siffror.slice(0, 4), nyttManad, nyttDag);
+      (nyttDag !== "" || nyttManad.length === 2 ? dagRef : manadRef).current?.focus();
+      return;
+    }
+    uppdatera(siffror, manad, dag);
+    if (siffror.length === 4) manadRef.current?.focus();
   }
 
   function hanteraManad(e: React.ChangeEvent<HTMLInputElement>) {
-    const nytt = rensaSiffror(e.target.value, 2);
-    uppdatera(ar, nytt, dag);
-    if (nytt.length === 2) dagRef.current?.focus();
+    const siffror = rensaSiffror(e.target.value, 4);
+    if (siffror.length > 2) {
+      uppdatera(ar, siffror.slice(0, 2), siffror.slice(2, 4));
+      dagRef.current?.focus();
+      return;
+    }
+    uppdatera(ar, siffror, dag);
+    if (siffror.length === 2) dagRef.current?.focus();
   }
 
   function hanteraDag(e: React.ChangeEvent<HTMLInputElement>) {
