@@ -38,6 +38,7 @@ import {
   fraga5Relevant,
   harReparationsdel,
   HJALP_SKICK_FORSALJNING,
+  HJALP_SKICK_FORSALJNING_FLERA,
   motiveringRelevant,
   SKICK_FORSALJNING_FRAGA,
   SKICK_ORD,
@@ -640,7 +641,7 @@ export function FragetradetFalt({
       {fragaSkickForsaljning ? (
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}
-          hjalp={HJALP_SKICK_FORSALJNING}
+          hjalp={flerAgare ? HJALP_SKICK_FORSALJNING_FLERA : HJALP_SKICK_FORSALJNING}
         >
           {SKICK_ORD.map((ord, siffra) => (
             <Kortval

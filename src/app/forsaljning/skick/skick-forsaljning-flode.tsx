@@ -18,6 +18,7 @@ import { Fraga, Kortval } from "@/app/projekt/fragetradet";
 import { Avdelningsrubrik, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import {
   HJALP_SKICK_FORSALJNING,
+  HJALP_SKICK_FORSALJNING_FLERA,
   SKICK_FORSALJNING_FRAGA,
   SKICK_ORD,
 } from "@/doman/fragetradet";
@@ -43,7 +44,10 @@ export function SkickForsaljningFlode({
   besvarade,
   nasta,
   tillbaka,
+  flerAgare,
 }: {
+  /** Fler an en medlem: hjalptexten jamfor med skicket fore arbetet. */
+  flerAgare: boolean;
   /** De obesvarade, i tur och ordning. */
   atgarder: Atgard[];
   /** Raknarens namnare: alla atgarder fragan galler, besvarade eller inte.
@@ -86,6 +90,7 @@ export function SkickForsaljningFlode({
       position={besvarade + index + 1}
       onHoppaOver={() => setIndex((i) => i + 1)}
       tillbaka={tillbaka}
+      flerAgare={flerAgare}
     />
   );
 }
@@ -96,7 +101,9 @@ function AtgardFormular({
   position,
   onHoppaOver,
   tillbaka,
+  flerAgare,
 }: {
+  flerAgare: boolean;
   atgard: Atgard;
   antal: number;
   position: number;
@@ -135,7 +142,7 @@ function AtgardFormular({
 
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}
-          hjalp={HJALP_SKICK_FORSALJNING}
+          hjalp={flerAgare ? HJALP_SKICK_FORSALJNING_FLERA : HJALP_SKICK_FORSALJNING}
         >
           {SKICK_ORD.map((ord, siffra) => (
             <Kortval

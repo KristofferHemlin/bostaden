@@ -278,6 +278,11 @@ export const SKICK_FORSALJNING_FRAGA =
   "Hur var skicket på det du bytt ut eller renoverat när du sålde bostaden?";
 export const HJALP_SKICK_FORSALJNING =
   "Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan.";
+/** Med fler an en medlem: svaret ovan ar skicket fore arbetet, som galler
+ *  alla som agde bostaden da – kanske inte hennes svar, och kanske inte fran
+ *  hennes kop (docs/design.md, beslutat av Kristoffer 2026-12-07). */
+export const HJALP_SKICK_FORSALJNING_FLERA =
+  "Jämför med hur det såg ut innan arbetet. Det svaret visas ovan och gäller alla som ägde bostaden då.";
 
 /**
  * Behover atgarden fraga 7 – skicket vid forsaljningen (produktspec 4.1)?
