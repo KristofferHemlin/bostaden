@@ -3165,6 +3165,8 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 
 **Summan per år är vad hon betalat, inte vad hon får dra av.** Raden heter därför *Betalt*, aldrig *Underlag* eller *Avdrag*. Privata delar och arkiverade kvitton räknas inte med, eftersom de inte hör till bostaden. Utkast räknas inte heller.
 
+**Summan är efter ROT och försäkringsersättning, som kvittolistan och översikten.** Beslutat av Kristoffer 2026-12-07. Till dess räknades den före ROT, och ett fönsterbyte på 100 000 kr med 18 000 kr i ROT och 10 000 kr privat stod som 90 000 kr här och 72 000 kr i kvittolistan – samma kvitto, två tal, och inget sa varför. ROT betalade hon aldrig. Vill hon se hur talet kommer fram står bruttot och ROT-raden på kvittots sida.
+
 Har hon sålt en andel men inte hela bostaden visas listan med delförsäljningen överst och det hon samlat under den.
 
 Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportvyn* i stället för listan. Har hon sålt en andel men inte lagt in något kvitto visas listan, och kortet säger 0 projekt och 0 kvitton.
