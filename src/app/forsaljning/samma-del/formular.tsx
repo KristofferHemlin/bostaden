@@ -29,12 +29,15 @@ export function SammaDelFormular({
   besvarad,
   andrad,
   tillbaka = null,
+  hoppaOver,
 }: {
   kandidater: SammaDelKandidat[];
   besvarad: boolean;
   andrad: boolean;
   /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
   tillbaka?: string | null;
+  /** Dit Hoppa over leder: checklistan hon kom fran, eller nasta steg. */
+  hoppaOver: string;
 }) {
   const [resultat, action, pagar] = useActionState(sparaSammaDel, START);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
@@ -88,10 +91,10 @@ export function SammaDelFormular({
       <button type="submit" disabled={pagar || svar === ""} className={PRIMARKNAPP_KLASS}>
         {pagar ? "Sparar…" : "Spara"}
       </button>
-      {/* Hoppa over: inget sparas, fragan star kvar i underlaget under Att se
-          over (src/app/export/page.tsx). */}
+      {/* Hoppa over: inget sparas, fragan star kvar obesvarad i deklarationens
+          checklista. */}
       <Link
-        href="/export"
+        href={hoppaOver}
         className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
       >
         Hoppa över

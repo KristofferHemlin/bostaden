@@ -552,7 +552,7 @@ describe("formuläret", () => {
 
   it("ja visar hennes åtgärder med årtal, och en markering följer med formuläret", async () => {
     await act(async () =>
-      rot.render(createElement(SammaDelFormular, { kandidater, besvarad: false, andrad: false })),
+      rot.render(createElement(SammaDelFormular, { kandidater, besvarad: false, andrad: false, hoppaOver: "/export" })),
     );
     expect(medText(behallare, "legend", SAMMA_DEL_MARKERA)).toHaveLength(0);
     await act(async () => knapp("Ja").click());
@@ -572,6 +572,7 @@ describe("formuläret", () => {
           kandidater: [{ ...kandidater[0], markerad: true }, kandidater[1]],
           besvarad: true,
           andrad: false,
+          hoppaOver: "/export",
         }),
       ),
     );
@@ -581,7 +582,7 @@ describe("formuläret", () => {
 
   it("ett tidigare nej är ifyllt", async () => {
     await act(async () =>
-      rot.render(createElement(SammaDelFormular, { kandidater, besvarad: true, andrad: false })),
+      rot.render(createElement(SammaDelFormular, { kandidater, besvarad: true, andrad: false, hoppaOver: "/export" })),
     );
     expect(knapp("Nej").getAttribute("aria-pressed")).toBe("true");
     expect(markerade()).toEqual([]);
@@ -628,6 +629,25 @@ describe("från checklistan tillbaka till checklistan", () => {
         sparaSkickForsaljning({}, fd({ projekt_id: FASAD_IGEN, skick_forsaljning: "4", tillbaka: SLUT })),
       ),
     ).toBe(`/forsaljning/skick?tillbaka=${encodeURIComponent(SLUT)}`);
+  });
+
+  // Fyndet från resa 2 i produktionen, 2026-12-07: Hoppa över ledde till
+  // listan över deklarationer i stället för tillbaka till checklistan.
+  async function hoppaOverLankar(sok: { tillbaka?: string }): Promise<string[]> {
+    const vy = await SammaDelSida({ searchParams: Promise.resolve(sok) });
+    return [...dom(renderToStaticMarkup(vy as never)).querySelectorAll("a")]
+      .filter((a) => a.textContent?.trim() === "Hoppa över")
+      .map((a) => a.getAttribute("href") ?? "");
+  }
+
+  it("Hoppa över går tillbaka till checklistan", async () => {
+    expect(await hoppaOverLankar({ tillbaka: SLUT })).toEqual([SLUT]);
+  });
+
+  it("Hoppa över i försäljningsflödet går till nästa steg, som skickfrågans", async () => {
+    // Andelen är obekräftad, så nästa steg efter samma del är andelen.
+    for (const m of h.db.tabell("medlemskap")) m.bekraftad_andel = null;
+    expect(await hoppaOverLankar({})).toEqual(["/forsaljning/andel"]);
   });
 
   it("svaret om samma del går tillbaka", async () => {

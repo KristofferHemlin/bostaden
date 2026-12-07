@@ -51,6 +51,10 @@ export default async function SammaDelSida({
       bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
     >
       <SammaDelFormular
+        // Hoppa over gar dit ett svar hade gatt: tillbaka till checklistan hon
+        // kom fran, annars nasta steg i forsaljningen – som skickfragans
+        // (fyndet fran produktionen 2026-12-07: den gick alltid till /export).
+        hoppaOver={tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del"))}
         kandidater={vy.kandidater}
         besvarad={vy.besvarad}
         andrad={vy.status === "andrad"}
