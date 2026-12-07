@@ -103,10 +103,17 @@ function storlekFranText(text: string): string | null | undefined {
 
 // Belopp i oren som BigInt, eller null vid tomt falt. Returnerar undefined nar
 // texten inte gar att tolka som ett positivt belopp.
-function beloppFranText(text: string): bigint | null | undefined {
+/** `nollTillatet`: 0 kr ar ett svar for kopkostnaderna (CLAUDE.md,
+ *  "Köpkostnaderna": "Null är obesvarat och 0 kr är ett svar"), men aldrig for
+ *  kopeskillingen. Uppmatt 2026-12-07: med 0 som ogiltigt gick kortet inte att
+ *  spara for den som svarat 0 i checklistan. */
+function beloppFranText(
+  text: string,
+  nollTillatet = false,
+): bigint | null | undefined {
   if (text === "") return null;
   const oren = oreFranKronor(text);
-  if (oren === null || oren <= 0) return undefined;
+  if (oren === null || oren < 0 || (oren === 0 && !nollTillatet)) return undefined;
   return BigInt(oren);
 }
 
@@ -296,7 +303,7 @@ export async function sparaForvarvet(
     };
   }
 
-  const kopkostnader = beloppFranText(las(formData, "kopkostnader"));
+  const kopkostnader = beloppFranText(las(formData, "kopkostnader"), true);
   if (kopkostnader === undefined) {
     return {
       fel: "Köpkostnader anges som ett belopp, t.ex. 45 000.",

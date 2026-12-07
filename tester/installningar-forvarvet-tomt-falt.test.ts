@@ -200,3 +200,41 @@ describe("ägarandelen i inställningarna", () => {
     expect(await radensVarde("Ägarandel")).toBe(formateraAndel(50));
   });
 });
+
+// 0 kr är ett svar på köpkostnaderna (CLAUDE.md, "Köpkostnaderna": "Null är
+// obesvarat och 0 kr är ett svar"). Uppmätt i produktionen 2026-12-07: den
+// som svarat 0 i deklarationens checklista fick kortet Förvärvet förifyllt med
+// 0, och kortet vägrade då spara med "Köpkostnader anges som ett belopp" – hon
+// kunde inte längre ändra ägarandelen, tillträdet eller köpeskillingen.
+// Köpeskillingen är däremot aldrig 0 kr, och den gränsen står kvar.
+describe("köpkostnader 0 kr i inställningarna", () => {
+  it("0 sparas som 0 kr, inte som obesvarat, och sidan visar 0 kr", async () => {
+    const svar = await sparaForvarvet({}, formular({ kopkostnader: "0" }));
+    expect(svar.fel).toBeUndefined();
+    expect(await sparad("kopkostnader")).toBe(0n);
+    expect(await radensVarde("Köpkostnader")).toBe(formateraKronor(0));
+  });
+
+  it("ett kort förifyllt med 0 kr sparar en ändrad andel", async () => {
+    await h.db.klient.bostad.update({ where: { id: X }, data: { kopkostnader: 0n } });
+    const svar = await sparaForvarvet({}, formular({ kopkostnader: "0", agarandel: "50" }));
+    expect(svar.fel).toBeUndefined();
+    expect(await andelen()).toBe(50);
+    expect(await sparad("kopkostnader")).toBe(0n);
+  });
+
+  it("köpeskillingen 0 avvisas fortfarande, vid fältet", async () => {
+    const svar = await sparaForvarvet({}, formular({ kopeskilling: "0" }));
+    expect(svar).toMatchObject({ falt: "kopeskilling" });
+    expect(await sparad("kopeskilling")).toBe(FALTEN[0].sparad);
+  });
+
+  // Det som bar det har provet ar oreFranKronor, som aldrig ger ett negativt
+  // tal: att bryta `oren < 0` i beloppFranText fallde ingenting 2026-12-07.
+  // Raden dar ar alltsa ett forsvar i djupled, inte barande.
+  it("ett negativt belopp avvisas för köpkostnaderna, redan vid tolkningen", async () => {
+    const svar = await sparaForvarvet({}, formular({ kopkostnader: "-5" }));
+    expect(svar).toMatchObject({ falt: "kopkostnader" });
+    expect(await sparad("kopkostnader")).toBe(FALTEN[1].sparad);
+  });
+});
