@@ -33,6 +33,7 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     skickSlut: [],
     antalKvitton: 3,
     delforsaljningar: [],
+    efterForsaljningen: [],
     ...over,
   };
 }

@@ -24,7 +24,7 @@ import { idagISverige } from "@/lib/datum";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { rotAvgarRad } from "@/lib/kvittolista";
 import { projektarTextKarta } from "@/lib/projektar";
-import { projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
+import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import { kravBostad } from "@/lib/session";
 
 export const metadata = { title: "Projekt" };
@@ -64,7 +64,7 @@ export default async function ProjektlistaSida() {
   );
 
   const arText = projektarTextKarta(projektRader, kostnadRader);
-  const tilltrade = sparadDag(bostad.tilltradesdatum);
+  const granser = innehavsgranser(bostad);
 
   const rader = iOrdning.map((p) => {
     // Allt som kopplats hit, aven utan betaldatum – samma tal som projektets
@@ -74,7 +74,7 @@ export default async function ProjektlistaSida() {
     // lydelse som projektsidan och skarmen Kvittona, ur samma funktioner
     // (docs/design.md, "Och summan säger vad den innehåller"), sa att de tre
     // inte kan glida isar.
-    const varav = projektSummaSomRaknasInte(kostnader, p.id, tilltrade);
+    const varav = projektSummaSomRaknasInte(kostnader, p.id, granser);
 
     // Projektlistan visar sina kvitton (docs/design.md, "Listrader"): direkt
     // under namnet, med leverantor, datum och belopp – annars ar raden ett

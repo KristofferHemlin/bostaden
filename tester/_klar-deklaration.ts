@@ -63,6 +63,13 @@ export async function gorDeklarationenKlar(
     p.skick_forsaljning ??= p.skick_forvarv ?? 0;
   }
 
+  // Kvitton daterade efter forsaljningen (CLAUDE.md, "Försäljningsgränsen"):
+  // ja, sa att de raknas som innan fragan fanns.
+  const salt = bostad.forsaljningsdatum as Date;
+  for (const k of db.tabell("kostnad").filter((k) => k.bostad_id === id)) {
+    if (k.dokumentdatum && (k.dokumentdatum as Date) > salt) k.arbete_fore_forsaljning ??= true;
+  }
+
   if (!sammaDel) return;
   const { hamtaSammaDelVy } = await import("@/lib/samma-del-vy");
   // Varje delagare svarar for de atgarder hon ser (CLAUDE.md, "Markeringen

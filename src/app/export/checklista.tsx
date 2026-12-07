@@ -11,6 +11,7 @@ import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration, Deklarationsfraga, Fragegrupp } from "@/doman/deklarationer";
 import {
   ANDRA,
+  arbeteForeForsaljningenFraga,
   BELOPPEN_VISAS_NAR,
   SVARA,
   checklistansIngress,
@@ -20,7 +21,7 @@ import {
   gruppRubrik,
   kvittoraden,
 } from "@/lib/deklaration-text";
-import { KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
+import { ArbeteForeForsaljningenSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
 import { SkickVidDelforsaljning } from "./delforsaljning-skick";
 
 /** Vad en fraga leder till: en sida, eller ett svar pa raden. */
@@ -30,6 +31,7 @@ export type Svarsvag =
   | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }
+  | { slag: "arbete_fore_forsaljning"; kvitto: Deklarationsfraga["kvitto"] | null }
   | { slag: "inget" };
 
 const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "skicket"];
@@ -87,9 +89,21 @@ export function Checklista({
               <ul className="mt-1 divide-y divide-linje border-t border-linje">
                 {fragor.map((f) => (
                   <FragaRad
-                    key={f.nyckel === "skick" ? `skick-${f.projekt?.id}` : f.nyckel}
+                    key={
+                      f.nyckel === "skick"
+                        ? `skick-${f.projekt?.id}`
+                        : f.nyckel === "arbete_fore_forsaljning"
+                          ? `efter-${f.kvitto?.id}`
+                          : f.nyckel
+                    }
                     fraga={f}
-                    text={f.nyckel === "skick" ? (f.projekt?.namn ?? "") : fragansText(f.nyckel, delad)}
+                    text={
+                      f.nyckel === "skick"
+                        ? (f.projekt?.namn ?? "")
+                        : f.nyckel === "arbete_fore_forsaljning"
+                          ? arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.datum ?? "")
+                          : fragansText(f.nyckel, delad)
+                    }
                     vag={svarsvag(f)}
                     deklaration={d}
                   />
@@ -133,6 +147,8 @@ function FragaRad({
       <KopkostnaderSvar deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} />
     ) : vag.slag === "redan_deklarerad" ? (
       <RedanDeklareradSvar deklaration={d.id} svar={vag.svar} />
+    ) : vag.slag === "arbete_fore_forsaljning" && vag.kvitto ? (
+      <ArbeteForeForsaljningenSvar kostnadId={vag.kvitto.id} svar={vag.kvitto.svar} fraga={text} />
     ) : vag.slag === "skick_del" && f.projekt ? (
       <SkickVidDelforsaljning
         projektId={f.projekt.id}

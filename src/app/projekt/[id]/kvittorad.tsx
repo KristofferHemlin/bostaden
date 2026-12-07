@@ -15,8 +15,10 @@ import { formateraKronor, sparadDag } from "@/lib/format";
 import { bilagemarke } from "@/lib/kvittolista";
 import {
   HOR_INTE_TILL_BOSTADEN,
+  RAKNAS_INTE_EFTER_FORSALJNINGEN,
   RAKNAS_INTE_FORE_TILLTRADET,
   projektradensTillstand,
+  type Innehavsgranser,
 } from "@/lib/raknas-inte-i-underlaget";
 
 /** Det ur databasraden som raden visar, utover domanens kostnad. */
@@ -33,14 +35,14 @@ export function ProjektetsKvittorad({
   kostnad: k,
   original,
   projektId,
-  tilltradesdatum,
+  granser,
 }: {
   kostnad: Kostnad;
   original: KvittoradKalla & Parameters<typeof arUtkast>[0];
   projektId: string;
-  /** Bostadens tilltrade, "YYYY-MM-DD": ett kvitto fore det ingar i
+  /** Bostadens tilltrade och forsaljning: ett kvitto utanfor dem ingar i
    *  projektets bas men inte i avdraget, och raden sager det. */
-  tilltradesdatum: string;
+  granser: Innehavsgranser;
 }) {
   // Kvittot ligger i fordelningens bas men nollas i steg 3 (docs/design.md,
   // "Ett kvitto som ingår i basen men inte i avdraget säger det på sin rad").
@@ -57,9 +59,9 @@ export function ProjektetsKvittorad({
   // summan, sa raden sager "Hör inte till bostaden" med dampat belopp och
   // utan ROT-rad – som i kvittolistan, dar ingenting raknas och inget finns
   // att dra av fran.
-  const tillstand = projektradensTillstand(k, tilltradesdatum);
+  const tillstand = projektradensTillstand(k, granser);
   const arkiverad = tillstand === "hor_inte_till_bostaden";
-  const raknasInte = arkiverad || tillstand === "fore_tilltradet";
+  const raknasInte = arkiverad || tillstand === "fore_tilltradet" || tillstand === "efter_forsaljningen";
   const notering = original.anteckning?.trim();
   const leverantor = original.leverantor?.trim();
   const datumRad = original.betaldatum ?? original.dokumentdatum;
@@ -84,7 +86,13 @@ export function ProjektetsKvittorad({
       // Projektets summa raknar kvittot; det ar underlaget (exporten,
       // troskeln) som vantar pa betaldatumet.
       tillstand={
-        arkiverad ? HOR_INTE_TILL_BOSTADEN : tillstand === "fore_tilltradet" ? RAKNAS_INTE_FORE_TILLTRADET : undefined
+        arkiverad
+          ? HOR_INTE_TILL_BOSTADEN
+          : tillstand === "fore_tilltradet"
+            ? RAKNAS_INTE_FORE_TILLTRADET
+            : tillstand === "efter_forsaljningen"
+              ? RAKNAS_INTE_EFTER_FORSALJNINGEN
+              : undefined
       }
       underStatus={tillstand === "obetald" ? "Obetald – räknas i underlaget när den är betald" : undefined}
       atgard={!arkiverad && !k.betaldatum}

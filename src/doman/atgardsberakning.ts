@@ -321,6 +321,34 @@ export function dateratForeTilltradet(
   return dokumentdatum !== null && dokumentdatum < tilltradesdatum;
 }
 
+/**
+ * Steg 3, forsaljningsgransen (CLAUDE.md, "Försäljningsgränsen", 2026-12-07):
+ * ett kvitto daterat EFTER forsaljningsdatumet raknas bara nar hon svarat att
+ * arbetet gjordes fore forsaljningen. Obesvarat raknas som nej. Samma dag som
+ * forsaljningen ar inte efter. Provar kvittots datum, som tilltradesgransen;
+ * utan dokumentdatum eller utan forsaljning provas ingenting.
+ *
+ * "obesvarad" och "nej" nollar bada delarna; skillnaden ar bara att en
+ * obesvarad fraga kan andra talen (Återstår, Preliminärt, checklistan).
+ */
+export function efterForsaljningen(
+  kostnad: { dokumentdatum: string | null; arbete_fore_forsaljning: boolean | null },
+  forsaljningsdatum: string | null,
+): "obesvarad" | "nej" | null {
+  if (!dateratEfterForsaljningen(kostnad.dokumentdatum, forsaljningsdatum)) return null;
+  if (kostnad.arbete_fore_forsaljning === true) return null;
+  return kostnad.arbete_fore_forsaljning === false ? "nej" : "obesvarad";
+}
+
+/** Kvittot ar daterat efter forsaljningsdatumet, svaret oavsett. Det som
+ *  avgor om fragan stalls (src/doman/deklarationer.ts). */
+export function dateratEfterForsaljningen(
+  dokumentdatum: string | null,
+  forsaljningsdatum: string | null,
+): boolean {
+  return dokumentdatum !== null && forsaljningsdatum !== null && dokumentdatum > forsaljningsdatum;
+}
+
 export interface TidsgransIndata {
   betaldatum: string;
   forsaljningsAr: number;

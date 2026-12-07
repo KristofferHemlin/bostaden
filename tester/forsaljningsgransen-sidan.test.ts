@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from "vitest";
+import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+
+// Frågan om arbetet gjordes före försäljningen, renderad i slutförsäljningens
+// checklista (CLAUDE.md, "Försäljningsgränsen"; docs/design.md, "Kvittodatum
+// utanför innehavet", beslutat 2026-12-07). Lydelserna prövas mot design.md i
+// forsaljningsgransen.test.ts; här prövas att sidan visar frågan, att inga
+// belopp visas förrän den är besvarad, och att svaret räknar.
+
+const h = await vi.hoisted(async () => {
+  const { skapaFalskDatabas } = await import("./_falsk-databas");
+  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  usePathname: () => "/export/forsaljning",
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
+vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({
+  supabaseKonfigurerad: () => true,
+  skapaServerklient: async () => ({ auth: { getUser: async () => ({ data: { user: h.inloggad } }) } }),
+}));
+
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { sparaArbeteForeForsaljningen } from "@/app/export/deklaration-actions";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import { ARBETE_FORE_FORSALJNINGEN_HJALP, arbeteForeForsaljningenFraga, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
+
+const ANNA = "a0000000-0000-4000-8000-0000000000d1";
+const X = "b0000000-0000-4000-8000-0000000000d1";
+const P = "c0000000-0000-4000-8000-0000000000d1";
+const FASADEN = "d0000000-0000-4000-8000-0000000000d1";
+const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+async function seeda(svar: boolean | null) {
+  const { db } = h;
+  db.nollstall();
+  for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
+  db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
+  db.lagg("bostad", {
+    id: X,
+    adress: "Storgatan 1",
+    upplatelseform: "fastighet",
+    tilltradesdatum: datum("2019-06-01"),
+    forsaljningsdatum: datum("2026-09-01"),
+  });
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
+  db.lagg("projekt", { id: P, bostad_id: X, namn: "Fasaden", ar: 2026, atgardstyp: "nybyggnad" });
+  db.lagg("kostnad", {
+    id: FASADEN,
+    bostad_id: X,
+    leverantor: "Målarfirman",
+    totalbelopp: 1_000_000,
+    dokumentdatum: datum("2026-09-10"),
+    betaldatum: datum("2026-09-10"),
+  });
+  const rad = db.lagg("kostnadsrad", { kostnad_id: FASADEN, artikel: "Fasadmålning", belopp: 1_000_000 });
+  db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
+  h.inloggad = { id: ANNA, email: "anna@exempel.se" };
+  await gorDeklarationenKlar(db, X);
+  // gorDeklarationenKlar svarar ja; provet sätter sitt eget svar.
+  db.tabell("kostnad")[0].arbete_fore_forsaljning = svar;
+}
+
+async function sidan(): Promise<{ html: string; text: string }> {
+  const html = renderToStaticMarkup((await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+  const text = html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/[  ]/g, " ").replace(/\|+/g, "|");
+  return { html, text };
+}
+
+const fd = (v: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, x] of Object.entries(v)) f.set(k, x);
+  return f;
+};
+
+describe("kvittot efter försäljningen i checklistan", () => {
+  it("obesvarat: frågan på raden, med meningen och Ja och Nej, och inga belopp", async () => {
+    await seeda(null);
+    const { html, text } = await sidan();
+    expect(html).toMatch(/<li[^>]*data-fraga="arbete_fore_forsaljning"(?![^>]*data-besvarad)[^>]*>/);
+    expect(text).toContain(`|${arbeteForeForsaljningenFraga("Målarfirman", "2026-09-10")}|`);
+    expect(text).toContain(`|${ARBETE_FORE_FORSALJNINGEN_HJALP}|`);
+    expect(html).toContain('data-svar="arbete_fore_forsaljning"');
+    expect(text).toContain("|Ja|");
+    expect(text).toContain("|Nej|");
+    expect(text, "inga belopp").not.toContain(RAD_INKOPSPRIS);
+  });
+
+  it("svaret ja sparas, frågan är besvarad och fasaden räknas: 10 000 kr på sida 1", async () => {
+    await seeda(null);
+    expect(await sparaArbeteForeForsaljningen({}, fd({ kostnad: FASADEN, arbete_fore_forsaljning: "ja" }))).toEqual({
+      sparat: true,
+    });
+    expect(h.db.tabell("kostnad")[0].arbete_fore_forsaljning).toBe(true);
+    const { text } = await sidan();
+    expect(text).toContain(RAD_INKOPSPRIS);
+    expect(text).toContain("|10 000 kr|");
+  });
+
+  it("svaret nej: frågan är besvarad, och fasaden räknas inte", async () => {
+    await seeda(false);
+    const { html, text } = await sidan();
+    expect(html).not.toMatch(/data-fraga="arbete_fore_forsaljning"(?![^>]*data-besvarad)/);
+    expect(text).toContain(RAD_INKOPSPRIS);
+    expect(text).not.toContain("|10 000 kr|");
+  });
+
+  it("ett svar som inte är ja eller nej avvisas", async () => {
+    await seeda(null);
+    expect(await sparaArbeteForeForsaljningen({}, fd({ kostnad: FASADEN, arbete_fore_forsaljning: "kanske" }))).toEqual({
+      fel: "Välj Ja eller Nej.",
+    });
+    expect(h.db.tabell("kostnad")[0].arbete_fore_forsaljning).toBeNull();
+  });
+});

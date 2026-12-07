@@ -39,8 +39,9 @@ import { formateraKronor, sparadDag } from "@/lib/format";
 import {
   arssummaSomRaknasInte,
   HOR_INTE_TILL_BOSTADEN,
-  RAKNAS_INTE_FORE_TILLTRADET,
+  innehavsgranser,
   raknasInteIUnderlaget,
+  raknasInteRad,
   varavRaknasInteText,
 } from "@/lib/raknas-inte-i-underlaget";
 import {
@@ -121,7 +122,7 @@ export default async function KvittolistaSida() {
     }),
   ]);
   const { bostadsnamn } = bostadHeader(bostad);
-  const tilltradesdatum = sparadDag(bostad.tilltradesdatum);
+  const granser = innehavsgranser(bostad);
 
   // Ingangen till genomgangen: antal kvitton som varken ar arkiverade eller
   // kopplade till en hog. Kortet visas forst nar de ar tva eller fler
@@ -174,12 +175,8 @@ export default async function KvittolistaSida() {
       // (docs/design.md, "Ett kvitto före tillträdet räknas inte med någonstans").
       avgar: k.arkiverad
         ? { rot: 0, privat: 0, raknasMed: null }
-        : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, tilltradesdatum)),
-      tillstand: k.arkiverad
-        ? HOR_INTE_TILL_BOSTADEN
-        : raknasInteIUnderlaget(kostnad, tilltradesdatum)
-          ? RAKNAS_INTE_FORE_TILLTRADET
-          : undefined,
+        : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, granser)),
+      tillstand: k.arkiverad ? HOR_INTE_TILL_BOSTADEN : (raknasInteRad(kostnad, granser) ?? undefined),
       atgard,
       utkast,
       antalBilagor: k._count.bilagor,
@@ -292,7 +289,7 @@ export default async function KvittolistaSida() {
                   ? 0
                   : arssummaSomRaknasInte(
                       grupp.poster.map((p) => p.kostnad),
-                      tilltradesdatum,
+                      granser,
                     );
               return (
                 <details key={grupp.ar ?? "utan-betaldatum"} open={!hopfallda} className="group">

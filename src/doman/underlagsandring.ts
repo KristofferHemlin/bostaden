@@ -99,9 +99,17 @@ type Orsaker = Pick<
   "kvittonUtanforInnehavet" | "kvittonInnanforInnehavet" | "arUnderTroskeln" | "arOverTroskeln"
 >;
 
+/** Kvitton utanfor innehavet: fore tilltradet, eller efter forsaljningen
+ *  utan ett ja (CLAUDE.md, "Försäljningsgränsen"). */
+const UTANFOR_INNEHAVET = new Set<K6aExport["aterstaende_kvitton"][number]["orsak"]>([
+  "fore_tilltradet",
+  "efter_forsaljningen",
+  "efter_forsaljningen_obesvarad",
+]);
+
 function orsakerFor(fe: K6aExport, ee: K6aExport): Orsaker {
   const utanfor = (ex: K6aExport) =>
-    new Set(ex.aterstaende_kvitton.filter((k) => k.orsak === "fore_tilltradet").map((k) => k.kostnad_id));
+    new Set(ex.aterstaende_kvitton.filter((k) => UTANFOR_INNEHAVET.has(k.orsak)).map((k) => k.kostnad_id));
   const foreUtanfor = utanfor(fe);
   const efterUtanfor = utanfor(ee);
   // Ett ar har vant nar det byter lista: klarade forut och faller nu, eller

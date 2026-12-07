@@ -113,7 +113,8 @@ export interface AngraResultat {
  * forsaljningsutgifter,
  * skicket vid forsaljningen och svaret om samma del pa varje projekt, och
  * varje delagares bekraftade andel och de projekt hon besvarade samma
- * del-fragan for – sa att alla bekraftar pa nytt om bostaden markeras som sald igen.
+ * del-fragan for – sa att alla bekraftar pa nytt om bostaden markeras som sald igen –
+ * och svaret pa varje kvitto om arbetet gjordes fore forsaljningen.
  * Agarandelen, bostadsfragorna, kvitton och projekt rors inte. Allt i en
  * transaktion: en halvt borttagen forsaljning vore en bostad som ar sald pa
  * ett stalle och inte pa ett annat.
@@ -136,6 +137,12 @@ export async function angraForsaljningen(
       await tx.medlemskap.updateMany({
         where: { bostad_id: bostadId },
         data: { bekraftad_andel: null, samma_del_besvarad_for: [] },
+      });
+      // Svaren om arbetet fore forsaljningen gallde den har forsaljningen
+      // (CLAUDE.md, "Försäljningsgränsen").
+      await tx.kostnad.updateMany({
+        where: { bostad_id: bostadId, arbete_fore_forsaljning: { not: null } },
+        data: { arbete_fore_forsaljning: null },
       });
     });
   } catch {

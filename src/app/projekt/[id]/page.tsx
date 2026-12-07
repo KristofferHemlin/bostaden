@@ -31,7 +31,7 @@ import { SAMMA_DEL_SKAL } from "@/doman/samma-del";
 import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad, tillDomanProjekt } from "@/lib/doman-fran-db";
 import { formateraKronor, sparadDag } from "@/lib/format";
-import { projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
+import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { arGiltigtId } from "@/lib/giltigt-id";
@@ -119,8 +119,8 @@ export default async function ProjektSida({
   // stalls har, dar projektet visas, och svaret ges i redigeringen dar det
   // gamla svaret star forifyllt.
   const belopp = projektetsBelopp(kostnader, id);
-  const tilltrade = sparadDag(bostad.tilltradesdatum);
-  const varav = projektSummaSomRaknasInte(kostnader, id, tilltrade);
+  const granser = innehavsgranser(bostad);
+  const varav = projektSummaSomRaknasInte(kostnader, id, granser);
   const besked = merkostnadBehoverBekraftas(tillDomanProjekt(projekt), belopp);
   const merkostnadFraga =
     besked === null ? null : merkostnadUpplysning(besked, projekt, belopp, "fraga");
@@ -337,7 +337,7 @@ export default async function ProjektSida({
                 kostnad={k}
                 original={kostnadRader.find((x) => x.id === k.id)!}
                 projektId={id}
-                tilltradesdatum={tilltrade}
+                granser={granser}
               />
             ))}
           </div>

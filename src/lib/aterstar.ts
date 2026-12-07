@@ -32,6 +32,9 @@ export const ATERSTAR_ORSAK: Record<
   utan_betaldatum: "Saknar betaldatum",
   utan_belopp: "Saknar belopp",
   fore_tilltradet: "Daterat före tillträdet",
+  // docs/design.md, "Kvittodatum utanför innehavet", tabellen (2026-12-07).
+  efter_forsaljningen_obesvarad: "Daterat efter försäljningen",
+  efter_forsaljningen: "Arbetet gjordes efter försäljningen",
 };
 
 export interface Aterstarrad {
@@ -90,6 +93,9 @@ const KAN_ANDRA_TALEN: Record<AterstaendeKvitto["orsak"], boolean> = {
   utan_betaldatum: true,
   utan_belopp: true,
   fore_tilltradet: false,
+  // Obesvarat: ett ja i checklistan raknar kvittot. Nej ar ett svar.
+  efter_forsaljningen_obesvarad: true,
+  efter_forsaljningen: false,
 };
 
 export function arPreliminart(
@@ -197,6 +203,13 @@ export function aterstarRader(
  * Ett utkast har inget belopp och inga rader. Saknas kvittot i uppslaget
  * star det avraknade beloppet kvar, utan rader – ett tal hellre an inget.
  */
+/** Skal dar hela kvittot ar utanfor underlaget: ingen "räknas med"-rad. */
+const RAKNAS_ALDRIG_UTAN_SVAR = new Set<AterstaendeKvitto["orsak"]>([
+  "fore_tilltradet",
+  "efter_forsaljningen",
+  "efter_forsaljningen_obesvarad",
+]);
+
 function beloppOchAvgar(
   k: AterstaendeKvitto,
   kostnad: Kostnad | undefined,
@@ -214,7 +227,7 @@ function beloppOchAvgar(
   // men ingen "räknas med" (avgarForKvitto, raknasAldrig).
   return {
     belopp: kostnad.totalbelopp,
-    avgar: avgarRader(avgarForKvitto(kostnad, k.orsak === "fore_tilltradet")),
+    avgar: avgarRader(avgarForKvitto(kostnad, RAKNAS_ALDRIG_UTAN_SVAR.has(k.orsak))),
   };
 }
 

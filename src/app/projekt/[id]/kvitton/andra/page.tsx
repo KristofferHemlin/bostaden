@@ -13,7 +13,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LyftUtKnapp } from "./lyft-ut";
 import { ProjektetsKvittorad } from "../../kvittorad";
-import { projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
+import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import { FRAN_KVITTONA } from "../fran";
 import { Skarm } from "@/components/skarm";
 import { projektSumma } from "@/doman/berakningar";
@@ -59,8 +59,8 @@ export default async function KvittonaSida({
     hamtaValbaraKvitton(bostadId).then((k) => k.length),
   ]);
   const kostnader = kostnadRader.map(tillDomanKostnad);
-  const tilltrade = sparadDag(bostad.tilltradesdatum);
-  const varav = projektSummaSomRaknasInte(kostnader, id, tilltrade);
+  const granser = innehavsgranser(bostad);
+  const varav = projektSummaSomRaknasInte(kostnader, id, granser);
 
   // Ett kvitto som ocksa ar uppdelat pa ett annat projekt hamnar inte bland
   // kvitton utan projekt – det ligger kvar dar. Raden sager vilket.
@@ -118,7 +118,7 @@ export default async function KvittonaSida({
                 {/* Samma rad som pa projektets sida – samma komponent
                     (docs/design.md, "Kvittoraden ser likadan ut på Kvittona
                     som på projektsidan"). */}
-                <ProjektetsKvittorad kostnad={k} original={original} projektId={id} tilltradesdatum={tilltrade} />
+                <ProjektetsKvittorad kostnad={k} original={original} projektId={id} granser={granser} />
                 <div className="px-4 pb-3">
                   <LyftUtKnapp
                     projektId={id}

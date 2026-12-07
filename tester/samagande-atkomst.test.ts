@@ -111,7 +111,12 @@ import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import DatumPrisSida from "@/app/export/delforsaljning/[id]/datum-pris/page";
-import { sparaForsaljningsutgifter, sparaKopkostnader, sparaRedanDeklarerad } from "@/app/export/deklaration-actions";
+import {
+  sparaArbeteForeForsaljningen,
+  sparaForsaljningsutgifter,
+  sparaKopkostnader,
+  sparaRedanDeklarerad,
+} from "@/app/export/deklaration-actions";
 import BilagepaketSida from "@/app/export/paket/page";
 import ForsaljningSida from "@/app/forsaljning/page";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
@@ -506,6 +511,13 @@ const VAGAR_MED_ID: Vag[] = [
   {
     vag: "sparaRedanDeklarerad",
     anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
+    avslag: "fel",
+  },
+  {
+    // Svaret ligger pa kvittot (CLAUDE.md, "Försäljningsgränsen"): ett kvitto
+    // i en annan bostad far inget svar.
+    vag: "sparaArbeteForeForsaljningen",
+    anrop: () => sparaArbeteForeForsaljningen({}, formular({ kostnad: KX, arbete_fore_forsaljning: "ja" })),
     avslag: "fel",
   },
   {

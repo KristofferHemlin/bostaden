@@ -86,6 +86,10 @@ function seeda(sald = true) {
   db.lagg("medlemskap", { anvandare_id: BERIT, bostad_id: X, agarandel: 50, ...(sald ? { bekraftad_andel: 50, samma_del_besvarad_for: [P] } : {}) });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, agarandel: 100, ...(sald ? { bekraftad_andel: 100, samma_del_besvarad_for: [Q] } : {}) });
   const k = db.lagg("kostnad", { bostad_id: X, leverantor: "Fönsterfabriken", totalbelopp: 4_800_000, dokumentdatum: datum("2025-04-02"), betaldatum: datum("2025-04-02") });
+  // Fakturor daterade efter försäljningen, med svaret om arbetet (CLAUDE.md,
+  // "Försäljningsgränsen"): svaren gällde den försäljningen.
+  db.lagg("kostnad", { id: "efter-x", bostad_id: X, leverantor: "Målarfirman", totalbelopp: 1_000_000, dokumentdatum: datum("2026-09-20"), betaldatum: datum("2026-09-20"), arbete_fore_forsaljning: sald ? true : null });
+  db.lagg("kostnad", { id: "efter-y", bostad_id: Y, leverantor: "Målarfirman", totalbelopp: 1_000_000, dokumentdatum: datum("2026-09-20"), betaldatum: datum("2026-09-20"), arbete_fore_forsaljning: sald ? false : null });
   const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Fönster", belopp: 4_800_000 });
   db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
   // Bostaden X är den aktiva.
@@ -135,6 +139,8 @@ describe("angraForsaljningen", () => {
     expect(b.nybyggd_vid_forvarv).toBe(false);
     expect(p.skick_forvarv).toBe(1);
     expect(h.db.tabell("kostnad").length).toBe(kvittonFore);
+    // Svaret om arbetet före försäljningen gällde försäljningen som togs bort.
+    expect(rad("kostnad", "efter-x").arbete_fore_forsaljning).toBeNull();
   });
 
   it("rör inte en annan bostad", async () => {
@@ -143,6 +149,7 @@ describe("angraForsaljningen", () => {
     expect(h.db.tabell("medlemskap").find((m) => m.bostad_id === Y)!.samma_del_besvarad_for).toEqual([Q]);
     expect(rad("projekt", Q).skick_forsaljning).toBe(4);
     expect(Number(h.db.tabell("medlemskap").find((m) => m.bostad_id === Y)!.bekraftad_andel)).toBe(100);
+    expect(rad("kostnad", "efter-y").arbete_fore_forsaljning).toBe(false);
   });
 });
 

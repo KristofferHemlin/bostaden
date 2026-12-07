@@ -70,6 +70,7 @@ export function kostnad(over: KostnadOver = {}): Kostnad {
     rot_utnyttjat: over.rot_utnyttjat ?? 0,
     forsakringsersattning: over.forsakringsersattning ?? 0,
     arkiverad: over.arkiverad ?? false,
+    arbete_fore_forsaljning: over.arbete_fore_forsaljning ?? null,
     rader: over.rader ?? [
       {
         artikel: "rad",

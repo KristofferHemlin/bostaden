@@ -30,6 +30,7 @@ import {
   merkostnadBehoverBekraftas,
   projektetsBelopp,
   dateratForeTilltradet,
+  efterForsaljningen,
   delaProjektetIKategorier,
   innanforBakreGrans,
   tillampaSkickfaktor,
@@ -171,7 +172,7 @@ export type AterstaendeKvitto =
       /** Oren, utan privat del och efter ROT/forsakring – samma matt som
        *  Totalt inlagt (inlagtForKostnad). */
       belopp_brutto: number;
-      orsak: "utan_hog" | "utan_betaldatum" | "fore_tilltradet";
+      orsak: "utan_hog" | "utan_betaldatum" | "fore_tilltradet" | "efter_forsaljningen" | "efter_forsaljningen_obesvarad";
     }
   | {
       kostnad_id: string;
@@ -306,8 +307,10 @@ interface Bidrag {
   rabelopp: number;
   /** Efter ROT/forsakring (bidragForKostnad). */
   avdragsgrundande: number;
-  /** Steg 3: kvittot ar daterat fore tilltradet. */
-  foreTilltradet: boolean;
+  /** Steg 3: kvittot ar daterat fore tilltradet, eller efter forsaljningen
+   *  utan att hon svarat att arbetet gjordes fore den – det var inte hennes
+   *  utgift, och BADA delarna ar 0. */
+  utanforInnehavet: boolean;
   /** Andelen lasaren agde pa kvittots datum, i procent. Null utan
    *  agarperioder. */
   agd: number | null;
@@ -445,10 +448,9 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     if (kostnad.arkiverad) continue;
     const ar = kostnadensAr(kostnad);
     if (ar === null) continue;
-    const foreTilltradet = dateratForeTilltradet(
-      kostnad.dokumentdatum,
-      bostad.tilltradesdatum,
-    );
+    const utanforInnehavet =
+      dateratForeTilltradet(kostnad.dokumentdatum, bostad.tilltradesdatum) ||
+      efterForsaljningen(kostnad, bostad.forsaljningsdatum) !== null;
     const datum = kostnad.dokumentdatum ?? kostnad.betaldatum!;
     const agd = perioder ? andelPaDatum(perioder, datum) : null;
     for (const p of projekt) {
@@ -460,7 +462,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         ar,
         rabelopp,
         avdragsgrundande: bidragForKostnad(kostnad, p.id),
-        foreTilltradet,
+        utanforInnehavet,
         agd,
         datum,
       });
@@ -504,7 +506,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
   //    tilltradet, och gransen galler kvittot. Kvittot redovisas i Återstår.
   const celler = new Map<string, Cell>();
   for (const b of bidrag) {
-    if (b.foreTilltradet) continue;
+    if (b.utanforInnehavet) continue;
     const nyckel = `${b.projekt.id}|${b.ar}`;
     const cell =
       celler.get(nyckel) ??
@@ -906,6 +908,18 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         ar,
         belopp_brutto: inlagt,
         orsak: "fore_tilltradet",
+      });
+      continue;
+    }
+    // Efter forsaljningen, samma sak: hela beloppet, oavsett hog och
+    // betaldatum, tills hon svarat ja (CLAUDE.md, "Försäljningsgränsen").
+    const efter = efterForsaljningen(kostnad, bostad.forsaljningsdatum);
+    if (efter !== null) {
+      aterstaende.push({
+        kostnad_id: kostnad.id,
+        ar,
+        belopp_brutto: inlagt,
+        orsak: efter === "nej" ? "efter_forsaljningen" : "efter_forsaljningen_obesvarad",
       });
       continue;
     }

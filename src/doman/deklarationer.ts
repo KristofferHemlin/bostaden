@@ -27,6 +27,7 @@ export type Fragenyckel =
   | "utgifter"
   | "samma_del"
   | "redan_deklarerad"
+  | "arbete_fore_forsaljning"
   | "skick";
 
 export interface Deklarationsfraga {
@@ -35,6 +36,18 @@ export interface Deklarationsfraga {
   besvarad: boolean;
   /** Bara for skicket: projektet fragan galler. */
   projekt?: { id: string; namn: string };
+  /** Bara for "arbete_fore_forsaljning": kvittot fragan galler, och svaret. */
+  kvitto?: { id: string; namn: string; datum: string; svar: boolean | null };
+}
+
+/** Ett kvitto daterat efter forsaljningsdatumet (CLAUDE.md,
+ *  "Försäljningsgränsen"), med svaret pa om arbetet gjordes fore den. */
+export interface EfterForsaljningenFakta {
+  kostnad_id: string;
+  namn: string;
+  /** Kvittots datum, "YYYY-MM-DD". */
+  datum: string;
+  svar: boolean | null;
 }
 
 export type Deklarationslage = "fragor_kvar" | "klar" | "redan_deklarerad";
@@ -118,6 +131,9 @@ export interface Deklarationsfakta {
   skickSlut: Skickfraga[];
   antalKvitton: number;
   delforsaljningar: DelforsaljningsFakta[];
+  /** Kvitton daterade efter forsaljningsdatumet, i datumordning. Tom fore
+   *  forsaljningen. */
+  efterForsaljningen: EfterForsaljningenFakta[];
 }
 
 const ar = (datum: string) => Number(datum.slice(0, 4));
@@ -162,6 +178,15 @@ export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
     ...(f.sammaDel === null
       ? []
       : [{ nyckel: "samma_del" as const, grupp: "forsaljningen" as const, besvarad: f.sammaDel === "besvarad" }]),
+    // En fraga per kvitto daterat efter forsaljningen (CLAUDE.md,
+    // "Försäljningsgränsen"): obesvarat raknas som nej, och inga belopp
+    // visas forran den ar besvarad.
+    ...f.efterForsaljningen.map((k) => ({
+      nyckel: "arbete_fore_forsaljning" as const,
+      grupp: "forsaljningen" as const,
+      besvarad: k.svar !== null,
+      kvitto: { id: k.kostnad_id, namn: k.namn, datum: k.datum, svar: k.svar },
+    })),
     ...skickfragor(f.skickSlut, f.reparationsgrenenSlackt),
   ];
   return medLage({

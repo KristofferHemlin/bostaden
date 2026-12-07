@@ -46,6 +46,10 @@ export interface Kostnad {
   rot_utnyttjat: number; // oren, 0 om inget
   forsakringsersattning: number; // oren, 0 om inget
   arkiverad: boolean;
+  /** Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat
+   *  efter forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
+   *  obesvarat och raknas som nej. Saknar betydelse for ovriga kvitton. */
+  arbete_fore_forsaljning: boolean | null;
   rader: Kostnadsrad[];
 }
 

@@ -46,7 +46,7 @@ import {
 } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
 import { avgarForKvitto, bilagemarke } from "@/lib/kvittolista";
-import { RAKNAS_INTE_FORE_TILLTRADET, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
+import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { prisma } from "@/lib/prisma";
 import { Landningssida } from "@/app/landningssida";
 import {
@@ -403,8 +403,8 @@ export default async function Oversikt({
                 const domanKostnad = domanKostnadPerId.get(k.id);
                 // Samma tillstand som kvittolistan: daterat fore tilltradet
                 // raknas aldrig, och raden sager det i stallet for "räknas med".
-                const raknasAldrig =
-                  !!domanKostnad && raknasInteIUnderlaget(domanKostnad, sparadDag(bostad.tilltradesdatum));
+                const raknasInteText = domanKostnad ? raknasInteRad(domanKostnad, innehavsgranser(bostad)) : null;
+                const raknasAldrig = raknasInteText !== null;
                 const datumRad = k.betaldatum ?? k.dokumentdatum;
                 const datum = datumRad ? sparadDag(datumRad) : null;
                 return (
@@ -436,7 +436,7 @@ export default async function Oversikt({
                     // (docs/design.md, Listrader: "ROT-raden hor till
                     // kvittoraden, overallt den visas").
                     {...(domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig) : {})}
-                    tillstand={raknasAldrig ? RAKNAS_INTE_FORE_TILLTRADET : undefined}
+                    tillstand={raknasInteText ?? undefined}
                     beloppDampat={raknasAldrig}
                     slutknapp={
                       utkast ? (

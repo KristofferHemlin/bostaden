@@ -59,7 +59,7 @@ import Oversikt from "@/app/page";
 import { inlagtForKostnad } from "@/doman/berakningar";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { formateraKronor } from "@/lib/format";
-import { RAKNAS_INTE_FORE_TILLTRADET } from "@/lib/raknas-inte-i-underlaget";
+import { RAKNAS_INTE_EFTER_FORSALJNINGEN, RAKNAS_INTE_FORE_TILLTRADET } from "@/lib/raknas-inte-i-underlaget";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
@@ -230,5 +230,37 @@ describe("kvittolistans årsrubrik", () => {
     const rad = raderPerKvitto(await KvittolistaSida()).get(FORE)!;
     expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeGreaterThan(-1);
     expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeLessThan(rad.findIndex((t) => t.startsWith("varav ROT")));
+  });
+});
+
+// Ett kvitto daterat efter försäljningen räknas bara med ett ja på frågan om
+// arbetet gjordes före försäljningen (CLAUDE.md, "Försäljningsgränsen";
+// docs/design.md, "Kvittodatum utanför innehavet", 2026-12-07).
+describe.each(listor)("%s, efter försäljningen", (_namn, sida) => {
+  const EFTER = "d0000000-0000-4000-8000-000000000006";
+  function salj(svar: boolean | null) {
+    h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = datum("2025-12-01");
+    kvitto(EFTER, 1_000_000, 0, null, "2025-12-10");
+    h.db.tabell("kostnad").find((k) => k.id === EFTER)!.arbete_fore_forsaljning = svar;
+  }
+
+  it("obesvarat: tillståndsraden, aldrig räknas med", async () => {
+    salj(null);
+    const rad = raderPerKvitto(await sida()).get(EFTER);
+    expect(rad, "ingen rad för kvittot efter försäljningen").toBeTruthy();
+    expect(rad).toContain(RAKNAS_INTE_EFTER_FORSALJNINGEN);
+    expect(rad!.some((t) => t.endsWith("räknas med"))).toBe(false);
+  });
+
+  it("nej: samma rad", async () => {
+    salj(false);
+    expect(raderPerKvitto(await sida()).get(EFTER)).toContain(RAKNAS_INTE_EFTER_FORSALJNINGEN);
+  });
+
+  it("ja: ingen tillståndsrad", async () => {
+    salj(true);
+    const rad = raderPerKvitto(await sida()).get(EFTER);
+    expect(rad, "ingen rad för kvittot efter försäljningen").toBeTruthy();
+    expect(rad).not.toContain(RAKNAS_INTE_EFTER_FORSALJNINGEN);
   });
 });

@@ -20,9 +20,9 @@
 // de har sina egna tillstand.
 
 import { arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
-import { dateratForeTilltradet } from "@/doman/atgardsberakning";
+import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
-import { formateraKronor } from "@/lib/format";
+import { formateraKronor, sparadDag } from "@/lib/format";
 
 // Ordagrant ur docs/design.md, samma avsnitt
 // (tester/projekt-raknas-inte.test.ts laser dem dar). Hart mellanslag i
@@ -30,6 +30,18 @@ import { formateraKronor } from "@/lib/format";
 // underlaget", och forsta raden lases som sin motsats bredvid beloppet
 // (docs/design.md, "Tillträdesraden bryter på negationen").
 export const RAKNAS_INTE_FORE_TILLTRADET = "Daterat före tillträdet · räknas\u00a0inte i underlaget";
+
+// Obesvarat eller nej pa fragan om arbetet gjordes fore forsaljningen
+// (docs/design.md, "Kvittodatum utanför innehavet", 2026-12-07). Samma harda
+// mellanslag, av samma skal.
+export const RAKNAS_INTE_EFTER_FORSALJNINGEN = "Daterat efter försäljningen · räknas\u00a0inte i underlaget";
+
+/** Bostadens tva granser for vilka kvitton som var hennes. Forsaljnings-
+ *  datumet ar null fore forsaljningen, och da finns ingen ovre grans. */
+export interface Innehavsgranser {
+  tilltradesdatum: string;
+  forsaljningsdatum: string | null;
+}
 
 // Raden for ett arkiverat kvitto, samma lydelse som kvittolistan
 // (docs/design.md, "Raden visar tillståndet i stället för talet").
@@ -60,19 +72,46 @@ export function varavRaknasInteText(oren: number): string {
  * Varje steg provar sitt eget villkor och inte de andras uteslutningar, sa
  * att en omkastad ordning andrar utfallet och faller i sitt prov.
  */
-export type ProjektradensTillstand = "hor_inte_till_bostaden" | "fore_tilltradet" | "obetald" | null;
+export type ProjektradensTillstand =
+  | "hor_inte_till_bostaden"
+  | "fore_tilltradet"
+  | "efter_forsaljningen"
+  | "obetald"
+  | null;
 
-export function projektradensTillstand(k: Kostnad, tilltradesdatum: string): ProjektradensTillstand {
+export function projektradensTillstand(k: Kostnad, granser: Innehavsgranser): ProjektradensTillstand {
   if (k.arkiverad) return "hor_inte_till_bostaden";
-  if (!arUtkast(k) && dateratForeTilltradet(k.dokumentdatum, tilltradesdatum)) return "fore_tilltradet";
+  if (!arUtkast(k) && dateratForeTilltradet(k.dokumentdatum, granser.tilltradesdatum)) return "fore_tilltradet";
+  if (!arUtkast(k) && efterForsaljningen(k, granser.forsaljningsdatum) !== null) return "efter_forsaljningen";
   if (!k.betaldatum) return "obetald";
   return null;
 }
 
+/** Vilken av de tva granserna som nollar kvittot helt, eller null. */
+export function utanforInnehavet(k: Kostnad, granser: Innehavsgranser): "fore_tilltradet" | "efter_forsaljningen" | null {
+  if (k.arkiverad || arUtkast(k)) return null;
+  if (dateratForeTilltradet(k.dokumentdatum, granser.tilltradesdatum)) return "fore_tilltradet";
+  if (efterForsaljningen(k, granser.forsaljningsdatum) !== null) return "efter_forsaljningen";
+  return null;
+}
+
+/** Granserna ur en sparad bostadsrad. */
+export function innehavsgranser(bostad: { tilltradesdatum: Date; forsaljningsdatum: Date | null }): Innehavsgranser {
+  return {
+    tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+    forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
+  };
+}
+
+/** Tillstandsraden for ett kvitto utanfor innehavet, eller null. */
+export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | null {
+  const u = utanforInnehavet(k, granser);
+  return u === "fore_tilltradet" ? RAKNAS_INTE_FORE_TILLTRADET : u === "efter_forsaljningen" ? RAKNAS_INTE_EFTER_FORSALJNINGEN : null;
+}
+
 /** Sant for ett kvitto som steg 3 nollar helt, betalt eller inte. */
-export function raknasInteIUnderlaget(k: Kostnad, tilltradesdatum: string): boolean {
-  if (k.arkiverad || arUtkast(k)) return false;
-  return dateratForeTilltradet(k.dokumentdatum, tilltradesdatum);
+export function raknasInteIUnderlaget(k: Kostnad, granser: Innehavsgranser): boolean {
+  return utanforInnehavet(k, granser) !== null;
 }
 
 /** Den del av projektSumma som kommer fran sadana kvitton, i oren. Ett
@@ -81,11 +120,11 @@ export function raknasInteIUnderlaget(k: Kostnad, tilltradesdatum: string): bool
 export function projektSummaSomRaknasInte(
   kostnader: readonly Kostnad[],
   projektId: string,
-  tilltradesdatum: string,
+  granser: Innehavsgranser,
 ): number {
   let summa = 0;
   for (const k of kostnader) {
-    if (raknasInteIUnderlaget(k, tilltradesdatum)) summa += bidragForKostnad(k, projektId);
+    if (raknasInteIUnderlaget(k, granser)) summa += bidragForKostnad(k, projektId);
   }
   return summa;
 }
@@ -96,6 +135,6 @@ export function projektSummaSomRaknasInte(
  *  (docs/design.md, "Årsrubriken säger vad som inte räknas"). Arsrubriken
  *  raknar dem, liksom "Inlagt {ar}" – de ar inlagda – men de raknas aldrig i
  *  underlaget. */
-export function arssummaSomRaknasInte(kostnader: readonly Kostnad[], tilltradesdatum: string): number {
-  return summeraInlagt(kostnader.filter((k) => raknasInteIUnderlaget(k, tilltradesdatum)));
+export function arssummaSomRaknasInte(kostnader: readonly Kostnad[], granser: Innehavsgranser): number {
+  return summeraInlagt(kostnader.filter((k) => raknasInteIUnderlaget(k, granser)));
 }

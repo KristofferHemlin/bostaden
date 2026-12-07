@@ -96,7 +96,10 @@ export function gruppRubrik(grupp: Fragegrupp, slag: Deklaration["slag"]): strin
   return slag === "slut" ? "Skicket när bostaden såldes" : "Skicket när du sålde andelen";
 }
 
-export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolean): string {
+export function fragansText(
+  nyckel: Exclude<Fragenyckel, "skick" | "arbete_fore_forsaljning">,
+  delad: boolean,
+): string {
   switch (nyckel) {
     case "tilltrade":
       return "Tillträde och köpeskilling";
@@ -116,6 +119,14 @@ export function fragansText(nyckel: Exclude<Fragenyckel, "skick">, delad: boolea
       return "Har du redan deklarerat den försäljningen?";
   }
 }
+
+// Fragan om ett kvitto daterat efter forsaljningen (docs/design.md,
+// "Kvittodatum utanför innehavet", tabellen; CLAUDE.md, "Försäljningsgränsen").
+export function arbeteForeForsaljningenFraga(namn: string, datum: string): string {
+  return `${namn}, ${datum}: gjordes arbetet innan du sålde?`;
+}
+export const ARBETE_FORE_FORSALJNINGEN_HJALP =
+  "Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte.";
 
 // Kopkostnaderna (docs/design.md, tabellen under "Deklarationsresan"; vad som
 // raknas star i CLAUDE.md, "Köpkostnaderna"). Hjalptexten ar tva meningar:

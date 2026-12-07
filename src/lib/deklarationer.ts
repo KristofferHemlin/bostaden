@@ -13,6 +13,7 @@ import {
   type Agarsatt,
   type Deklaration,
   type Deklarationsfakta,
+  type EfterForsaljningenFakta,
   type Skickfraga,
 } from "@/doman/deklarationer";
 import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
@@ -20,6 +21,8 @@ import { projektnamnKarta } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { antalSomKoptIn, hamtaKopare, projektLasarenAgde } from "@/lib/agarperioder";
+import { dateratEfterForsaljningen } from "@/doman/atgardsberakning";
+import { kvittonamn } from "@/lib/aterstar";
 import { sparadDag } from "@/lib/format";
 import { arDeladBostad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
@@ -58,6 +61,38 @@ export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null;
   return [...per.entries()]
     .map(([ar, ks]) => ({ ar, belopp: summeraInlagt(ks) }))
     .sort((a, b) => (a.ar === null ? 1 : b.ar === null ? -1 : b.ar - a.ar));
+}
+
+const fakta_forsaljningsdatum = (d: Date | null) => (d ? sparadDag(d) : null);
+
+/** Kvittona daterade efter forsaljningsdatumet, med svaret (CLAUDE.md,
+ *  "Försäljningsgränsen"). Samma urval som berakningen: inte arkiverade,
+ *  inte utkast, kvittots datum efter forsaljningen. I datumordning. */
+export function efterForsaljningenFakta(
+  kostnadRader: readonly KostnadsradForFragan[],
+  forsaljningsdatum: string | null,
+): EfterForsaljningenFakta[] {
+  return kostnadRader
+    .filter((k) => !k.arkiverad && k.totalbelopp !== null && k.dokumentdatum !== null)
+    .map((k) => ({ k, datum: sparadDag(k.dokumentdatum as Date) }))
+    .filter(({ datum }) => dateratEfterForsaljningen(datum, forsaljningsdatum))
+    .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.k.id < b.k.id ? -1 : 1))
+    .map(({ k, datum }) => ({
+      kostnad_id: k.id,
+      namn: kvittonamn(k),
+      datum,
+      svar: k.arbete_fore_forsaljning,
+    }));
+}
+
+interface KostnadsradForFragan {
+  id: string;
+  arkiverad: boolean;
+  totalbelopp: number | null;
+  dokumentdatum: Date | null;
+  arbete_fore_forsaljning: boolean | null;
+  anteckning: string | null;
+  leverantor: string | null;
 }
 
 export async function hamtaDeklarationerna(
@@ -119,6 +154,7 @@ export async function hamtaDeklarationerna(
     sammaDel,
     skickSlut,
     antalKvitton: kostnadRader.length,
+    efterForsaljningen: efterForsaljningenFakta(kostnadRader, fakta_forsaljningsdatum(bostad.forsaljningsdatum)),
     delforsaljningar: delar
       .filter((d) => d.id !== null)
       .map((d) => ({

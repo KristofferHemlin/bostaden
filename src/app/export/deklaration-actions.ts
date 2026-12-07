@@ -120,3 +120,33 @@ export async function sparaRedanDeklarerad(
   omladda(deklaration);
   return { sparat: true };
 }
+
+/** Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat efter
+ *  forsaljningen (CLAUDE.md, "Försäljningsgränsen"). Svaret ligger pa
+ *  kvittot och ar gemensamt for bostaden. Kvittot provas mot bostaden, sa att
+ *  ett id fran en annan bostad inte skriver nagot. */
+export async function sparaArbeteForeForsaljningen(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId } = await kravBostad();
+  const kostnadId = String(formData.get("kostnad") ?? "");
+  const svar = String(formData.get("arbete_fore_forsaljning") ?? "");
+  if (svar !== "ja" && svar !== "nej") return { fel: "Välj Ja eller Nej." };
+  if (!arGiltigtId(kostnadId)) return { fel: KVITTOT_OKANT };
+  try {
+    const { count } = await prisma.kostnad.updateMany({
+      where: { id: kostnadId, bostad_id: bostadId },
+      data: { arbete_fore_forsaljning: svar === "ja" },
+    });
+    if (count !== 1) return { fel: KVITTOT_OKANT };
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaArbeteForeForsaljningen", anvandareId }) };
+  }
+  omladda("slut");
+  revalidatePath(`/kostnad/${kostnadId}`);
+  revalidatePath("/kostnad");
+  return { sparat: true };
+}
+
+const KVITTOT_OKANT = "Kvittot hittades inte.";

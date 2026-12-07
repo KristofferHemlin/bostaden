@@ -48,6 +48,8 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
         return { slag: "utgifter", utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null) };
       case "redan_deklarerad":
         return { slag: "redan_deklarerad", svar: del?.redan_deklarerad ?? null };
+      case "arbete_fore_forsaljning":
+        return { slag: "arbete_fore_forsaljning", kvitto: f.kvitto ?? null };
       case "samma_del":
         return { slag: "sida", href: tb("/forsaljning/samma-del") };
       case "skick": {

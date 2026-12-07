@@ -29,6 +29,7 @@ function medRader(
     rot_utnyttjat: 0,
     forsakringsersattning: 0,
     arkiverad: false,
+    arbete_fore_forsaljning: null,
     rader,
     ...over,
   };
