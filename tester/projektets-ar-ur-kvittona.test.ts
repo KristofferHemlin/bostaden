@@ -85,7 +85,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2018-06-01"),
-    nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false, forsaljningsdatum: datum("2026-09-15"),
+    nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false, forsaljningsdatum: datum("2024-09-15"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
   const utbyte = (id: string, namn: string, ar: number, skapad: string, skickForsaljning: number | null = null) =>
@@ -106,7 +106,10 @@ function seeda() {
     const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp });
     db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: projektId, andel: 1 });
   };
-  kvitto(BESVARAT, "2024-05-10", 300_000);
+  // Försäljningen 2024 håller båda gamla kvittona i femårsfönstret, och
+  // varje år över tröskeln: skickfrågan ställs bara för det som räknas
+  // (CLAUDE.md, "Deklarationerna", 2026-12-07).
+  kvitto(BESVARAT, "2024-05-10", 600_000);
   kvitto(GOLVEN, "2020-04-02", 1_200_000);
   kvitto(VARDAGSRUMMET, "2019-08-20", 800_000);
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
@@ -168,11 +171,13 @@ describe("årtalet i skickflödet räknas ur kvittona", () => {
     expect(skickflodetsUnderrad(s, "Målade om vardagsrummet")).toBe(`2019 · ${SKICKET}`);
   });
 
-  it("ett projekt utan kvitton visar inget år, bara skicket – inte 2026", async () => {
-    await svara(GOLVEN);
-    await svara(VARDAGSRUMMET);
+  it("ett projekt utan kvitton ställs inte alls – inget skick kan ändra ett tal", async () => {
+    // Till 2026-12-07 stod det sist, utan år. Nu har det inget underlag att
+    // fråga om (CLAUDE.md, "Deklarationerna"). Räknaren säger samma sak:
+    // tre åtgärder, inte fyra.
     const s = await skickskarmen();
-    expect(skickflodetsUnderrad(s, "Nya lister")).toBe(SKICKET);
+    expect([...s.querySelectorAll("p")].map((p) => p.textContent)).not.toContain("Nya lister");
+    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["2 av 3"]);
   });
 });
 
@@ -188,7 +193,7 @@ describe("ordningen i skickflödet följer kvittona, inte etiketten", () => {
     expect(namn).not.toContain("Slipade golven");
   });
 
-  it("ett projekt utan kvitton kommer sist, även med den lägsta etiketten", async () => {
+  it("ett projekt utan kvitton kommer aldrig först, inte heller med den lägsta etiketten", async () => {
     await h.db.klient.projekt.update({ where: { id: TOMT }, data: { ar: 2001 } });
     await svara(VARDAGSRUMMET);
     const s = await skickskarmen();
@@ -201,17 +206,19 @@ describe("ordningen i skickflödet följer kvittona, inte etiketten", () => {
 describe("räknaren i skickflödet: nämnaren står still", () => {
   beforeEach(() => seeda());
 
-  it("med en av fyra besvarad står den första obesvarade som 2 av 4", async () => {
+  // Nämnaren är de tre projekt med kvitton; projektet utan kvitton har inget
+  // underlag och frågas inte (CLAUDE.md, "Deklarationerna", 2026-12-07).
+  it("med en av tre besvarad står den första obesvarade som 2 av 3", async () => {
     const s = await skickskarmen();
     const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["2 av 4"]);
+    expect(raknare).toEqual(["2 av 3"]);
   });
 
-  it("efter ett svar till: 3 av 4, inte 1 av 2", async () => {
+  it("efter ett svar till: 3 av 3, inte 1 av 1", async () => {
     await svara(GOLVEN);
     const s = await skickskarmen();
     const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["3 av 4"]);
+    expect(raknare).toEqual(["3 av 3"]);
   });
 });
 

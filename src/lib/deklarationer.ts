@@ -20,7 +20,8 @@ import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
 import { projektnamnKarta } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { kopteInSig } from "@/doman/agarperioder";
-import { antalSomKoptIn, hamtaKopare, projektLasarenAgde } from "@/lib/agarperioder";
+import { antalSomKoptIn, hamtaKopare } from "@/lib/agarperioder";
+import { projektSkickfraganGaller } from "@/lib/skickfragan";
 import { dateratEfterForsaljningen } from "@/doman/atgardsberakning";
 import { kvittonamn } from "@/lib/aterstar";
 import { sparadDag } from "@/lib/format";
@@ -106,8 +107,12 @@ export async function hamtaDeklarationerna(
   const sald = bostad.forsaljningsdatum !== null;
 
   const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
-  const [agda, sammaDelVy, kopare, koptIn] = await Promise.all([
-    sald ? projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id)) : Promise.resolve(null),
+  const [galler, sammaDelVy, kopare, koptIn] = await Promise.all([
+    // Bara projekt som raknas for lasaren (src/doman/skickfragan.ts), samma
+    // urval som skickflodet.
+    sald
+      ? projektSkickfraganGaller(bostadId, anvandareId, agarandel, utbytta.map((p) => p.id), indata)
+      : Promise.resolve(null),
     sald ? hamtaSammaDelVy(bostadId, anvandareId) : Promise.resolve(null),
     hamtaKopare(bostadId, anvandareId),
     antalSomKoptIn(bostadId),
@@ -116,7 +121,7 @@ export async function hamtaDeklarationerna(
   const namn = projektnamnKarta(projektRader, kostnadRader);
   const skickSlut: Skickfraga[] = sald
     ? utbytta
-        .filter((p) => agda === null || agda.has(p.id))
+        .filter((p) => galler === null || galler.has(p.id))
         .map((p) => ({ projekt_id: p.id, namn: namn.get(p.id) ?? "Projekt", skick: p.skick_forsaljning }))
     : [];
 

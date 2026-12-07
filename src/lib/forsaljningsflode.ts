@@ -11,7 +11,7 @@ import { lasAndel } from "@/lib/andelar";
 import { prisma } from "@/lib/prisma";
 import { arAndelenBekraftad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
-import { projektLasarenAgde } from "@/lib/agarperioder";
+import { projektSkickfraganGaller } from "@/lib/skickfragan";
 
 /** Lagets fakta for ordningen i src/doman/forsaljningsflode.ts. */
 export async function hamtaForsaljningslage(
@@ -33,9 +33,15 @@ export async function hamtaForsaljningslage(
     }),
     hamtaSammaDelVy(bostadId, anvandareId),
   ]);
-  // Samma urval som skickflodet: bara projekt lasaren agde nagot av.
-  const agda = await projektLasarenAgde(bostadId, anvandareId, utbytta.map((p) => p.id));
-  const hennes = agda === null ? utbytta : utbytta.filter((p) => agda.has(p.id));
+  // Samma urval som skickflodet: bara projekt som raknas for lasaren
+  // (src/doman/skickfragan.ts).
+  const galler = await projektSkickfraganGaller(
+    bostadId,
+    anvandareId,
+    medlemskap === null ? null : lasAndel(medlemskap.agarandel),
+    utbytta.map((p) => p.id),
+  );
+  const hennes = utbytta.filter((p) => galler.has(p.id));
   return {
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),

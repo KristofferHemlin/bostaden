@@ -25,7 +25,7 @@ import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
 import { tolkaTillbaka } from "@/lib/tillbaka";
-import { projektLasarenAgde } from "@/lib/agarperioder";
+import { projektSkickfraganGaller } from "@/lib/skickfragan";
 
 export const metadata = { title: "Skick vid försäljningen" };
 
@@ -36,7 +36,7 @@ export default async function SkickForsaljningSida({
 }: {
   searchParams: Promise<{ tillbaka?: string }>;
 }) {
-  const { bostadId, anvandareId } = await kravBostad();
+  const { bostadId, anvandareId, agarandel } = await kravBostad();
   // Fran en rad i en deklarations checklista: dit efter svaren, inte vidare
   // i forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
   const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
@@ -69,12 +69,13 @@ export default async function SkickForsaljningSida({
       skick_forsaljning: true,
     },
   });
-  // Bara projekt hon agde nagot av: ett projekt fran fore hennes tilltrade
-  // raknas med 0 % for henne, och hennes svar skulle avgora nagon annans
-  // avdrag (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
-  // gjordes").
-  const agda = await projektLasarenAgde(bostadId, anvandareId, allaKandidater.map((p) => p.id));
-  const kandidater = agda === null ? allaKandidater : allaKandidater.filter((p) => agda.has(p.id));
+  // Bara projekt som raknas for henne (src/doman/skickfragan.ts): ett
+  // reparationsunderlag kvar efter tidsgranserna, tilltradet och troskeln.
+  // Ett projekt fran fore hennes tilltrade har 0 % for henne och faller bort
+  // med dem – hennes svar skulle avgora nagon annans avdrag (CLAUDE.md,
+  // "Skicket gäller alla som ägde bostaden när arbetet gjordes").
+  const galler = await projektSkickfraganGaller(bostadId, anvandareId, agarandel, allaKandidater.map((p) => p.id));
+  const kandidater = allaKandidater.filter((p) => galler.has(p.id));
   // Aret bredvid atgarden ur dess kvitton, inte etiketten projekt.ar
   // (docs/design.md, "Årtalet bredvid en åtgärd räknas ur dess kvitton"):
   // etiketten sattes nar projektet skapades och foljer inte med nar kvitton
@@ -140,6 +141,7 @@ export default async function SkickForsaljningSida({
           antal={antal}
           besvarade={besvarade}
           tillbaka={tillbaka}
+          flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
           nasta={
             tillbaka || nasta === FORSALJNINGSSTEG_SIDA.export
               ? { href: nasta, text: "Till deklarationsunderlaget" }
