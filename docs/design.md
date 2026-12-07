@@ -3211,6 +3211,8 @@ Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkost
 
 Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat. Då visas den klara deklarationen i stället för checklistan.
 
+**I *Ändra svaren* är allt redan besvarat, och då är knappen en länk tillbaka till beloppen.** Beslutat av Kristoffer 2026-12-07, efter testet på Hammartallen: listan sa *0 av 11 kvar* med bock vid varje rad, och knappen under sa ändå att beloppen visas när allt är besvarat. **En avstängd knapp som lovar något som redan är uppfyllt är ett löfte som bryts.** Länken leder till samma deklaration utan checklistan.
+
 **En rad som leder till en egen sida leder tillbaka till checklistan.** Beslutat 2026-12-05, efter testet med Sara: från delförsäljningens checklista ledde *Var du första ägaren?* tillbaka till listan över deklarationer, och från slutförsäljningens ledde en skickfråga vidare genom samma del av bostaden och andelen – frågor hon redan svarat på. **Hon gick in för att svara på en fråga, och efter svaret står hon där hon var**, i den deklaration hon kom från. Sidans tillbakalänk leder dit också, och heter *Deklaration* som förut. **Försäljningspriset är hela bostadens**, och har bostaden fler än en medlem säger fältet det: Ali visste inte om han skulle skriva hela priset eller sin del. Appen räknar själv ut var och ens del. Försäljningsflödets ordning gäller fortfarande när hon kommer från *Markera som såld*.
 
 **Den klara deklarationen har en länk *Ändra svaren***, som visar checklistan med alla rader bockade. Ett svar ska alltid gå att ändra.
@@ -3278,6 +3280,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Länken på en obesvarad rad | *"Svara"* |
 | Länken på en besvarad rad | *"Ändra"* |
 | Knappen till beloppen, avstängd | *"Beloppen visas när allt är besvarat"* |
+| Knappen till beloppen, allt besvarat | *"Visa beloppen"* |
 | Märket på en klar deklaration | *"Klar"* |
 | Raden om försäljningspriset | *"Försäljningspris"* |
 | Raden om försäljningsutgifterna | *"Försäljningsutgifter"* |
