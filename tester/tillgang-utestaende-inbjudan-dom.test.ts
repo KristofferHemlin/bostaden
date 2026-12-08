@@ -108,7 +108,10 @@ describe("en utestaende inbjudan i kortet Tillgang", () => {
   });
 
   it("aterkallningen skickar inbjudans id", async () => {
+    // Sedan 2026-12-08 fragar Återkalla forst (tester/aterkalla-inbjudan-fragar.test.ts);
+    // det ar ja-svaret som skickar.
     await act(async () => knapp("Återkalla")!.click());
+    await act(async () => knapp("Ja, återkalla")!.click());
     expect(h.aterkalla).toHaveBeenCalledTimes(1);
     expect((h.aterkalla.mock.calls[0] as unknown as [unknown, FormData])[1].get("inbjudan_id")).toBe(INBJUDAN);
   });

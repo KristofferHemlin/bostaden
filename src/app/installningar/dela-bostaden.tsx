@@ -19,6 +19,7 @@
 
 import { useActionState, useState } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
+import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { ValKnappar } from "@/components/val-knappar";
@@ -359,6 +360,13 @@ export function Inbjudningskod({
  *  startskarmen (src/app/inbjudan/vantande-inbjudan.tsx). */
 export const VISA_LANKEN_IGEN = "Visa länken igen";
 
+/** Fragan fore en aterkallelse, ordagrant ur docs/design.md ("Återkallelsen
+ *  frågar först"); tester/aterkalla-inbjudan-fragar.test.ts laser den dar. */
+export function aterkallaFraga(epost: string): string {
+  return `Återkalla inbjudan till ${epost}? Länken och QR-koden slutar fungera, och vill du bjuda in igen skapar du en ny inbjudan.`;
+}
+export const ATERKALLA_JA = "Ja, återkalla";
+
 /** Raden "Väntar på svar" – skiljer en inbjudan fran ett medlemskap vid en
  *  blick (docs/design.md, "Att bjuda in en delägare"). */
 export const INBJUDAN_VANTAR = "Väntar på svar";
@@ -376,6 +384,10 @@ function UtestaendeInbjudan({ id, epost, andel }: { id: string; epost: string; a
   // Koden visas tills hon trycker Klar. Ett nytt tryck pa "Visa länken igen"
   // visar den igen.
   const [dold, setDold] = useState(false);
+  // Återkallelsen fragar forst (docs/design.md, "Återkallelsen frågar
+  // först"). Felet star i fragan, sa att den som svarat ja ser att det inte
+  // blev gjort.
+  const [fragar, setFragar] = useState(false);
 
   return (
     <div className="flex flex-col gap-1 py-1.5">
@@ -391,7 +403,7 @@ function UtestaendeInbjudan({ id, epost, andel }: { id: string; epost: string; a
         <div className="py-2">
           <Inbjudningskod resultat={kod} onKlar={() => setDold(true)} />
         </div>
-      ) : (
+      ) : fragar ? null : (
         <div className="flex flex-wrap gap-x-4">
           <form
             action={visaKod}
@@ -405,16 +417,27 @@ function UtestaendeInbjudan({ id, epost, andel }: { id: string; epost: string; a
               {hamtar ? "Hämtar…" : VISA_LANKEN_IGEN}
             </button>
           </form>
-          <form action={action} onSubmit={hanteraSubmit}>
-            <input type="hidden" name="inbjudan_id" value={id} />
-            <button type="submit" disabled={pagar} className={TEXTLANK_KLASS}>
-              {pagar ? "Återkallar…" : "Återkalla"}
-            </button>
-          </form>
+          <button type="button" onClick={() => setFragar(true)} className={TEXTLANK_KLASS}>
+            Återkalla
+          </button>
         </div>
       )}
+      {fragar ? (
+        <Bekraftelsefraga
+          id={`bekrafta-aterkalla-${id}`}
+          fraga={aterkallaFraga(epost)}
+          fel={resultat.fel}
+          form={{
+            action,
+            onSubmit: hanteraSubmit,
+            dolda: <input type="hidden" name="inbjudan_id" value={id} />,
+          }}
+          bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar }}
+          avbryt={{ text: "Avbryt", onClick: () => setFragar(false), disabled: pagar }}
+          className="py-2"
+        />
+      ) : null}
       {!kod.ok && kod.fel ? <p role="alert" className={FALTFEL_KLASS}>{kod.fel}</p> : null}
-      {resultat.fel ? <p role="alert" className={FALTFEL_KLASS}>{resultat.fel}</p> : null}
     </div>
   );
 }

@@ -3069,6 +3069,12 @@ Här stod motsatsen fram till 2026-10-20: *"Andelarna ändrar ingenting i underl
 
 Skälet är att inget mejl skickas. Länken går från hand till hand, och den som stänger fliken innan hon hunnit skicka den har en inbjudan som finns i databasen och ingenstans på hennes skärm. Enda utvägen i dag är att bjuda in samma adress igen, vilket fungerar – den nya ersätter den gamla – men det är en omväg runt något som borde stå kvar.
 
+**Återkallelsen frågar först**, i flödet under raden, som *Bostaden är inte såld*. Beslutat av Kristoffer 2026-12-08. Länken kan redan ha skickats, och den slutar fungera i samma ögonblick – den som fått den får då veta det först när hon försöker. Adressen i frågan är inbjudans:
+
+> Återkalla inbjudan till anna@exempel.se? Länken och QR-koden slutar fungera, och vill du bjuda in igen skapar du en ny inbjudan.
+
+> **Ja, återkalla** · Avbryt
+
 **Och den ska gå att skilja från ett medlemskap vid en blick.** En rad som bara säger en adress betyder två helt olika saker beroende på om personen har tillgång eller bara blivit tillfrågad. *Väntar på svar* säger vilket, och knappen tillbaka till länken heter **"Visa länken igen"**.
 
 **Länken hämtas, den skapas inte om.** Samma inbjudan, samma kod. En ny länk varje gång vore en ny post, och regeln om högst en utestående inbjudan per adress finns just för att slippa två koder som pekar på samma sak.
