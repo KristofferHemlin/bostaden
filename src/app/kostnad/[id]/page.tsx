@@ -28,6 +28,7 @@ import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { raknasMedRad } from "@/lib/kvittolista";
+import { privatBelopp } from "@/doman/berakningar";
 import { innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { enkelPrivatUppdelning } from "@/lib/kostnadsuppdelning";
@@ -175,10 +176,15 @@ export default async function KostnadSida({
           leverantor: kostnad.leverantor ?? "–",
           kvittodatumNotisText,
           grupperingar,
-          privatbelopp:
-            privatDel && privatDel.privatbelopp > 0
-              ? formateraKronor(privatDel.privatbelopp)
-              : null,
+          // Kvittots hela privata del, hur den an delats – samma tal som
+          // listorna visar (src/doman/berakningar.ts, privatBelopp). Inte
+          // privatfaltets enkla form: ett kvitto delat fran /dela pa flera
+          // projekt visade annars "räknas med" utan den privata delen
+          // (uppmatt i produktionen 2026-12-08).
+          privatbelopp: (() => {
+            const privat = privatBelopp(domanKostnad); // 0 for ett utkast
+            return privat > 0 ? formateraKronor(privat) : null;
+          })(),
           // Vad kvittot raknas med, nar nagot dragits av (src/lib/kvittolista.ts).
           // Aldrig for ett kvitto fore tilltradet: det raknas inte alls.
           raknasMed: raknasMedRad(

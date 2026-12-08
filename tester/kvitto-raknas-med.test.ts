@@ -185,3 +185,42 @@ describe("raden star inte dar den bara upprepar beloppet", () => {
     expect(await kvittotsSida()).not.toContain("räknas med");
   });
 });
+
+// Uppmatt i produktionen 2026-12-08: ett kvitto som delats fran /dela pa tva
+// projekt och en privat rad visade "6 000 kr räknas med" men inte den privata
+// delen. Laslaget lasade privatfaltets enkla form (tva rader), inte
+// kvittots privata rader – samma tal som listorna visar (privatBelopp).
+describe("den privata delen syns ocksa nar kvittot ar uppdelat pa flera projekt", () => {
+  const P2 = "c0000000-0000-4000-8000-000000000002";
+
+  function uppdelat() {
+    h.db.lagg("projekt", { id: P2, bostad_id: X, namn: "Köket", ar: 2025, atgardstyp: "nybyggnad" });
+    h.db.lagg("kostnad", {
+      id: K,
+      bostad_id: X,
+      leverantor: "Testfirman",
+      totalbelopp: 1_000_000,
+      rot_utnyttjat: 300_000,
+      dokumentdatum: datum("2025-05-02"),
+      betaldatum: datum("2025-05-02"),
+      arkiverad: false,
+      skapad_av: ANNA,
+    });
+    const a = h.db.lagg("kostnadsrad", { kostnad_id: K, artikel: "Del A", belopp: 600_000 });
+    h.db.lagg("radfordelning", { kostnadsrad_id: a.id, projekt_id: P, andel: 1 });
+    const b = h.db.lagg("kostnadsrad", { kostnad_id: K, artikel: "Del B", belopp: 300_000 });
+    h.db.lagg("radfordelning", { kostnadsrad_id: b.id, projekt_id: P2, andel: 1 });
+    const egen = h.db.lagg("kostnadsrad", { kostnad_id: K, artikel: "Privat", belopp: 100_000 });
+    h.db.lagg("radfordelning", { kostnadsrad_id: egen.id, projekt_id: null, privat: true, andel: 1 });
+  }
+
+  it("10 000 kr, 3 000 kr ROT och 1 000 kr privat pa tre rader: 1 000 kr och 6 000 kr", async () => {
+    uppdelat();
+    // React satter <!-- --> mellan intilliggande textnoder i en statisk
+    // rendering; det anvandaren laser ar texten utan markeringen.
+    const html = (await kvittotsSida()).replace(/<!-- -->/g, "");
+    expect(html).toContain(`>${formateraKronor(100_000)} hörde inte till bostaden<`);
+    expect(html).toContain(`>${formateraKronor(600_000)} räknas med<`);
+    expect(html).toContain(`>${await berakningensTal()}<`);
+  });
+});
