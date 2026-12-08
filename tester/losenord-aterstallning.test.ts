@@ -11,6 +11,7 @@ import { NextRequest } from "next/server";
 const h = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   getUser: vi.fn(),
+  getClaims: vi.fn(),
   updateUser: vi.fn(),
   exchangeCodeForSession: vi.fn(),
   verifyOtp: vi.fn(),
@@ -18,10 +19,12 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
+  supabaseKonfigurerad: () => true,
   skapaServerklient: async () => ({
     auth: {
       resetPasswordForEmail: h.resetPasswordForEmail,
       getUser: h.getUser,
+      getClaims: h.getClaims,
       updateUser: h.updateUser,
       exchangeCodeForSession: h.exchangeCodeForSession,
       verifyOtp: h.verifyOtp,
@@ -41,6 +44,20 @@ vi.mock("@/lib/feltrapportering", () => ({ rapporteraFel: h.rapporteraFel }));
 import { begarAterstallning, sattNyttLosenord } from "@/app/losenord/actions";
 import { GET as callback } from "@/app/auth/callback/route";
 import { OgiltigLank } from "@/app/losenord/nytt/ogiltig-lank";
+import NyttLosenordSida from "@/app/losenord/nytt/page";
+import { ATERSTALLNING_GILTIG_SEKUNDER } from "@/lib/aterstallningssession";
+
+// En session som Supabase gav, med amr som i en riktig JWT. Tiden ar
+// sekunder sedan inloggningen med den metoden.
+function session(amr: unknown) {
+  return { data: { claims: { sub: "u1", amr } }, error: null };
+}
+function nuSek(): number {
+  return Math.floor(Date.now() / 1000);
+}
+function aterstallning(sekunderSedan: number) {
+  return session([{ method: "recovery", timestamp: nuSek() - sekunderSedan }]);
+}
 import { losenordsfel } from "@/lib/losenord";
 
 function formular(falt: Record<string, string>): FormData {
@@ -109,7 +126,7 @@ describe("begaran om aterstallning", () => {
 
 describe("nytt losenord", () => {
   beforeEach(() => {
-    h.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+    h.getClaims.mockResolvedValue(aterstallning(60));
     h.updateUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   });
 
@@ -133,7 +150,7 @@ describe("nytt losenord", () => {
   });
 
   it("utan session (lanken forbrukad) visas beskedet om lanken, inte ett fel", async () => {
-    h.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    h.getClaims.mockResolvedValue({ data: null, error: null });
     const svar = await sattNyttLosenord({}, formular({ losenord: "ett-langt-losenord" }));
     expect(svar.lankOgiltig).toBe(true);
     expect(h.updateUser).not.toHaveBeenCalled();
@@ -146,6 +163,74 @@ describe("nytt losenord", () => {
     });
     const svar = await sattNyttLosenord({}, formular({ losenord: "ett-langt-losenord" }));
     expect(svar.fel).toBe("Det nya lösenordet måste vara ett annat än det gamla.");
+  });
+});
+
+// Beslutat av Kristoffer 2026-12-08: att vara inloggad racker inte for att
+// satta ett nytt losenord. Bara den som just loste in en aterstallningslank
+// – amr-metoden "recovery", hogst ATERSTALLNING_GILTIG_SEKUNDER gammal – far
+// formularet, och actionen provar samma sak.
+describe("bara via aterstallningslanken", () => {
+  beforeEach(() => {
+    h.updateUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  });
+
+  async function sidan(): Promise<string> {
+    return renderToStaticMarkup(await NyttLosenordSida({ searchParams: Promise.resolve({}) }));
+  }
+  async function satt() {
+    return sattNyttLosenord({}, formular({ losenord: "ett-langt-losenord" }));
+  }
+
+  it("giltighetstiden ar 15 minuter", () => {
+    expect(ATERSTALLNING_GILTIG_SEKUNDER).toBe(900);
+  });
+
+  it("en vanlig inloggning med losenord far beskedet om lanken, inte formularet", async () => {
+    h.getClaims.mockResolvedValue(session([{ method: "password", timestamp: nuSek() - 60 }]));
+    const html = await sidan();
+    expect(html).toMatch(/använd eller för gammal/);
+    expect(html).not.toMatch(/<input/);
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("en inloggning med engangskod racker inte heller", async () => {
+    h.getClaims.mockResolvedValue(session([{ method: "otp", timestamp: nuSek() - 60 }]));
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("en aterstallning for en minut sedan far formularet och kan spara", async () => {
+    h.getClaims.mockResolvedValue(aterstallning(60));
+    const html = await sidan();
+    expect(html).toMatch(/<input[^>]*type="password"/);
+    expect(html).not.toMatch(/använd eller för gammal/);
+    await expect(satt()).rejects.toThrow("REDIRECT:/");
+    expect(h.updateUser).toHaveBeenCalledWith({ password: "ett-langt-losenord" });
+  });
+
+  it("exakt 900 sekunder gammal gar, 901 gar inte", async () => {
+    h.getClaims.mockResolvedValue(aterstallning(900));
+    await expect(satt()).rejects.toThrow("REDIRECT:/");
+    expect(h.updateUser).toHaveBeenCalledTimes(1);
+
+    h.getClaims.mockResolvedValue(aterstallning(901));
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).toHaveBeenCalledTimes(1);
+    expect(await sidan()).toMatch(/använd eller för gammal/);
+  });
+
+  it("amr utan tidpunkt godtas inte, eftersom aldern inte gar att prova", async () => {
+    h.getClaims.mockResolvedValue(session(["recovery"]));
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("ett fel fran getClaims ger beskedet om lanken", async () => {
+    h.getClaims.mockResolvedValue({ data: null, error: { name: "AuthInvalidJwtError" } });
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).not.toHaveBeenCalled();
   });
 });
 

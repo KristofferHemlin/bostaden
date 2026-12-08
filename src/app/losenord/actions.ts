@@ -13,7 +13,8 @@
 //    ett mejl ar pa vag vore fel.
 //
 // 2. sattNyttLosenord: lanken i mejlet har via /auth/callback redan gett en
-//    session. Har satts bara losenordet, med samma krav som vid registreringen,
+//    session, och den maste vara en farsk aterstallning – inte vilken
+//    inloggning som helst. Har satts bara losenordet, med samma krav som vid registreringen,
 //    och personen skickas till sin startskarm – inloggad.
 
 import { headers } from "next/headers";
@@ -22,6 +23,7 @@ import { rapporteraFel } from "@/lib/feltrapportering";
 import { INGEN_KONTAKT_MED_INLOGGNINGEN } from "@/lib/inloggning";
 import { glomtLosenordFel, nyttLosenordFel } from "@/lib/inloggningsfalt";
 import { LOSENORD_MINSTA_LANGD } from "@/lib/losenord";
+import { aterstallningsanvandare } from "@/lib/aterstallningssession";
 import { skapaServerklient } from "@/lib/supabase/server";
 
 export interface GlomtResultat {
@@ -95,10 +97,10 @@ export async function sattNyttLosenord(
   if (faltfel) return faltfel;
 
   const supabase = await skapaServerklient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { lankOgiltig: true };
+  // Bara en farsk aterstallningssession, inte vilken inloggning som helst
+  // (src/lib/aterstallningssession.ts). Actionen gar att anropa utan sidan.
+  const anvandareId = await aterstallningsanvandare(supabase);
+  if (!anvandareId) return { lankOgiltig: true };
 
   const { error } = await supabase.auth.updateUser({ password: losenord });
   if (error) {
@@ -122,7 +124,7 @@ export async function sattNyttLosenord(
     rapporteraFel(new Error(`updateUser: ${fel.code ?? fel.status ?? "okant"}`), {
       sida: "losenord/nytt",
       anrop: "sattNyttLosenord",
-      anvandareId: user.id,
+      anvandareId,
     });
     return { fel: "Lösenordet kunde inte sparas. Försök igen." };
   }

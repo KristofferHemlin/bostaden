@@ -1,8 +1,10 @@
 // Sidan lanken i aterstallningsmejlet leder till (via /auth/callback, som
 // loser in lanken mot en session). Den gor bara en sak: satter ett nytt
-// losenord. Gick lanken inte att losa in (?lank=ogiltig) eller finns ingen
-// session visas beskedet om lanken i stallet for formularet.
+// losenord. Gick lanken inte att losa in (?lank=ogiltig), eller ar sessionen
+// inte en farsk aterstallning, visas beskedet om lanken i stallet for
+// formularet. Att vara inloggad racker inte (src/lib/aterstallningssession.ts).
 
+import { aterstallningsanvandare } from "@/lib/aterstallningssession";
 import { skapaServerklient, supabaseKonfigurerad } from "@/lib/supabase/server";
 import { AterstallningsRam } from "../ram";
 import { NyttLosenordFormular } from "./formular";
@@ -21,10 +23,7 @@ export default async function NyttLosenordSida({
   let harSession = false;
   if (lank !== "ogiltig" && supabaseKonfigurerad()) {
     const supabase = await skapaServerklient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    harSession = Boolean(user);
+    harSession = (await aterstallningsanvandare(supabase)) !== null;
   }
 
   return (

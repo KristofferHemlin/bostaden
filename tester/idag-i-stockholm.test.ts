@@ -205,6 +205,8 @@ const KLOCKAN_LASES: Record<string, string> = {
   "src/lib/datum.ts": "idagISverige och aretISverige – de enda som gör en dag av klockan",
   "src/lib/inbjudan.ts": "besvarad_at, en tidsstämpel – ett ögonblick, ingen dag",
   "src/app/registrera/adress-falt.tsx": "en sessionsnyckel för adressförslagen – ingen tid alls",
+  "src/lib/aterstallningssession.ts":
+    "återställningslänkens ålder i sekunder mot JWT:ns amr-tidpunkt – ett ögonblick, ingen dag",
   "src/lib/sakerhetskopior/rensning.ts":
     "säkerhetskopiornas ålder i maskinens tid; kopiorna namnges och läses i samma zon, på samma dator",
 };
