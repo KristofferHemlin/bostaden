@@ -778,6 +778,22 @@ Inställningen bor i panelen och inte i repot, vilket är dess svaghet: den syns
 
 ---
 
+## Lösenordsåterställningen
+
+**Ett nytt lösenord sätts bara via länken i återställningsmejlet.** Beslutat av Kristoffer 2026-12-08. Att vara inloggad räcker inte: då kunde den som kommer åt en upplåst telefon byta lösenordet utan att kunna det gamla och utan tillgång till mejlen. Sidan `/losenord/nytt` och dess action kräver ett färskt bevis på att mejlen nåtts – sessionens amr-metod `otp` eller `recovery`, högst 15 minuter gammal, läst ur den signerade JWT:n med `getClaims()`. Annars visas beskedet om ogiltig länk. Koden står i `src/lib/aterstallningssession.ts`.
+
+**Länken ger `otp`, inte `recovery`.** Uppmätt i produktionen 2026-12-08. Spärren byggdes först på antagandet att den gav `recovery`, och avvisade därför den riktiga länken tills det mättes. `otp` kan bara komma från en mejllänk, eftersom appen inte har någon inloggning med engångskod sedan 2026-10-01. Läggs en sådan inloggning till igen räcker den för att nå sidan, och spärren måste då tänkas om.
+
+**Mejlmallen bor i Supabases panel, inte i repot.** Under Authentication → Emails → *Reset password* pekar länken direkt på appen:
+
+```
+https://kvittobo.com/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/losenord/nytt
+```
+
+på två ställen – knappen och adressen under den. Standardmallens `{{ .ConfirmationURL }}` fungerade bara i den webbläsare som begärde länken, eftersom den kräver en PKCE-kaka därifrån, och den som begär på datorn och öppnar mejlet i telefonen fick beskedet om ogiltig länk. Felet fanns före 2026-12-08 och hittades då. Dessutom saknades `/auth/callback` bland de tillåtna adresserna, så Supabase skickade länken till startsidan, där den aldrig löstes in.
+
+**Adressen är utskriven, inte `{{ .SiteURL }}`**, eftersom Site URL slutar med ett snedstreck och länken då får två. Den som återskapar projektet måste göra om mallen, som Data API-inställningen ovan – den syns ingenstans i koden.
+
 ## Konventioner för repot
 
 Ett byggsteg är en commit. Det är den enda återställningspunkten när en session refaktorerar något som fungerade.
