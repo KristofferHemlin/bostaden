@@ -3402,11 +3402,11 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 **Den frågar innan något händer**, i flödet under länken, som *Ta bort projektet*:
 
-> Ta bort försäljningen? Försäljningsdatum, pris och skicket vid försäljningen försvinner, och varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.
+> Ta bort försäljningen? Försäljningsdatum, pris och försäljningsutgifter försvinner, liksom skicket vid försäljningen och svaren om samma del av bostaden och om kvitton daterade efter försäljningen. Varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.
 
 > **Ja, ta bort försäljningen** · Avbryt
 
-**Allt som sparades för försäljningen tas bort, och bara det:** datum och pris, skicket vid försäljningen och svaret om samma del på varje projekt, och varje delägares bekräftade andel. Ägarandelen och frågan om första ägaren står kvar, eftersom de gäller bostaden och inte försäljningen. Efteråt hamnar hon på *Markera som såld*, som visar att bostaden inte längre är såld.
+**Allt som sparades för försäljningen tas bort, och bara det:** datum, pris och försäljningsutgifter, skicket vid försäljningen och svaret om samma del på varje projekt, svaret på varje kvitto daterat efter försäljningen om arbetet gjordes före den, och varje delägares bekräftade andel. **Frågan räknade till 2026-12-08 inte upp försäljningsutgifterna och svaren om kvittona**, fast de töms – hittat vid en genomklickning. Ägarandelen och frågan om första ägaren står kvar, eftersom de gäller bostaden och inte försäljningen. Efteråt hamnar hon på *Markera som såld*, som visar att bostaden inte längre är såld.
 
 #### Namnet under Återstår kapas aldrig
 

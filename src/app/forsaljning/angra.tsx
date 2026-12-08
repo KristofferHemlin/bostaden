@@ -17,7 +17,7 @@ const START: AngraResultat = {};
 // laser dem dar).
 export const INTE_SALD_KNAPP = "Bostaden är inte såld";
 export const INTE_SALD_FRAGA =
-  "Ta bort försäljningen? Försäljningsdatum, pris och skicket vid försäljningen försvinner, och varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.";
+  "Ta bort försäljningen? Försäljningsdatum, pris och försäljningsutgifter försvinner, liksom skicket vid försäljningen och svaren om samma del av bostaden och om kvitton daterade efter försäljningen. Varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.";
 export const INTE_SALD_JA = "Ja, ta bort försäljningen";
 
 export function AngraForsaljningen() {
