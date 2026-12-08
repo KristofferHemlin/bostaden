@@ -195,8 +195,22 @@ describe("bara via aterstallningslanken", () => {
     expect(h.updateUser).not.toHaveBeenCalled();
   });
 
-  it("en inloggning med engangskod racker inte heller", async () => {
+  // Uppmatt i produktionen 2026-12-08: lanken med ?token_hash= ger "otp".
+  it("aterstallningslanken med token_hash (amr otp) far formularet och kan spara", async () => {
     h.getClaims.mockResolvedValue(session([{ method: "otp", timestamp: nuSek() - 60 }]));
+    expect(await sidan()).toMatch(/<input[^>]*type="password"/);
+    await expect(satt()).rejects.toThrow("REDIRECT:/");
+    expect(h.updateUser).toHaveBeenCalledWith({ password: "ett-langt-losenord" });
+  });
+
+  it("otp aldre an 15 minuter godtas inte", async () => {
+    h.getClaims.mockResolvedValue(session([{ method: "otp", timestamp: nuSek() - 901 }]));
+    expect(await satt()).toEqual({ lankOgiltig: true });
+    expect(h.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("inloggning via OAuth eller annan metod racker inte", async () => {
+    h.getClaims.mockResolvedValue(session([{ method: "oauth", timestamp: nuSek() - 60 }]));
     expect(await satt()).toEqual({ lankOgiltig: true });
     expect(h.updateUser).not.toHaveBeenCalled();
   });

@@ -3,14 +3,19 @@
 // racker inte: da kunde den som kommer at en upplast telefon byta losenordet
 // utan att kunna det gamla och utan tillgang till mejlen.
 //
-// Skillnaden syns i sessionens amr-anspråk. Supabase satter metoden
-// "recovery" nar en aterstallningslank loses in – bade via ?code= (PKCE) och
-// via ?token_hash= – och "password", "otp" osv. for andra inloggningar.
-// Anspraket ar en del av den signerade JWT:n och lases med getClaims(), som
-// verifierar signaturen; en kaka gar alltsa inte att skriva om for hand.
+// Det som kravs ar alltsa ett farskt bevis pa att hon kommer at mejlen.
+// Det syns i sessionens amr-anspråk, som ar en del av den signerade JWT:n
+// och lases med getClaims() – en kaka gar inte att skriva om for hand.
 //
-// Uppmatt i produktionen 2026-12-08: en vanlig inloggning ger
-// amr = [{ method: "password", timestamp: <sekunder> }], signerad med ES256.
+// Uppmatt i produktionen 2026-12-08:
+// - en vanlig inloggning ger amr = [{ method: "password", timestamp }];
+// - aterstallningslanken med ?token_hash= (verifyOtp) ger method "otp",
+//   inte "recovery". Antagandet att den gav "recovery" var last, inte matt,
+//   och spärren avvisade darfor den riktiga lanken tills det rattades.
+// "recovery" godtas ocksa: det ar metoden Supabase sparar for lanken med
+// ?code= (PKCE), som inte har gatt att se losas in.
+// Appen har ingen inloggning med engangskod sedan 2026-10-01
+// (src/app/login/actions.ts), sa "otp" kommer bara fran en mejllank.
 
 /** Supabases amr-post i den detaljerade formen (auth-js AMREntry). */
 interface AMREntry {
@@ -20,6 +25,9 @@ interface AMREntry {
 
 /** Sa lange efter att lanken losts in gar det att satta ett nytt losenord. */
 export const ATERSTALLNING_GILTIG_SEKUNDER = 15 * 60;
+
+/** Metoder som betyder att en lank i ett mejl till kontot just oppnats. */
+const MEJLLANK_METODER = new Set(["otp", "recovery"]);
 
 /**
  * Sant om sessionen startades av en aterstallningslank for hogst
@@ -35,7 +43,7 @@ export function arFarskAterstallning(
     (post) =>
       typeof post === "object" &&
       post !== null &&
-      post.method === "recovery" &&
+      MEJLLANK_METODER.has(post.method) &&
       typeof post.timestamp === "number" &&
       nuSekunder - post.timestamp >= 0 &&
       nuSekunder - post.timestamp <= ATERSTALLNING_GILTIG_SEKUNDER,
