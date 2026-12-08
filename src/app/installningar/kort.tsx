@@ -32,7 +32,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useActionState, useRef, useState } from "react";
-import { loggaUt } from "@/app/login/actions";
+import { LoggaUtKnapp } from "@/components/logga-ut-knapp";
 import { Kortval } from "@/app/projekt/fragetradet";
 import { ombildningStalls, type Bostadsfragesvar } from "@/doman/bostadsfragor";
 import { AdressFalt } from "@/app/registrera/adress-falt";
@@ -940,11 +940,7 @@ function DittKontoKort({ bostadsnamn }: { bostadsnamn: string }) {
         </p>
         <ArkivexportKnapp bostadsnamn={bostadsnamn} />
 
-        <form action={loggaUt}>
-          <button type="submit" className={SEKUNDARKNAPP_KLASS}>
-            Logga ut
-          </button>
-        </form>
+        <LoggaUtKnapp />
 
         <div className="flex flex-col items-start gap-3 border-t border-linje pt-3">
           <Link

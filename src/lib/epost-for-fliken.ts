@@ -43,3 +43,16 @@ export function fyllEpostfaltFranFliken(formular: HTMLFormElement | null): void 
   if (!(falt instanceof HTMLInputElement) || falt.value) return;
   falt.value = lasEpostForFliken();
 }
+
+/**
+ * Glommer flikens adress. Kors vid utloggning (src/components/logga-ut-knapp.tsx),
+ * beslutat av Kristoffer 2026-12-08: nasta person i samma flik ska inte mota
+ * den forra personens adress ifylld.
+ */
+export function glomEpostForFliken(): void {
+  try {
+    sessionStorage.removeItem(NYCKEL);
+  } catch {
+    // Ingen lagring: inget att glomma.
+  }
+}

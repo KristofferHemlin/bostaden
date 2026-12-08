@@ -2242,6 +2242,8 @@ Beskedet säger också vad man ska göra om inget kommer – titta i skräpposte
 
 **Och adressen ligger aldrig i en URL.** Inte som frågeparameter, inte i en länk. En adress i en adressrad hamnar i webbläsarhistoriken, i serverloggar och i referrer-huvuden, och det är en personuppgift på tre ställen den inte hör hemma. Den bärs i `sessionStorage` och försvinner när fliken stängs.
 
+**Och den glöms när hon loggar ut.** Beslutat av Kristoffer 2026-12-08, efter en genomklickning där *Glömt lösenordet* fylldes i med adressen till kontot som just loggats ut. Fliken är inte personens: den som loggar in efter henne i samma flik ska inte mötas av hennes adress.
+
 **Regeln skrevs som ett villkor för nytt arbete och visade sig vara en rättelse.** Uppmätt 2026-10-21: appen skickade redan adressen i URL:en på **två** ställen — *Logga in i stället* gick till `/login?epost=…`, och det gjorde även *Logga in för att ansluta* på inbjudningssidan. Den andra är värre: en inbjudningslänk är gjord för att skickas vidare, och den bar mottagarens adress i klartext i adressraden. Båda är borta, och inloggningen läser inte längre parametern.
 
 **Lärdomen om `docs/`:** en regel om vad som *ska* gälla säger ingenting om vad som gäller. Den här stod i filen i ett dygn som ett krav på framtida arbete medan appen bröt mot den på två ställen — och det var en läsning av koden, inte regeln, som hittade dem.

@@ -22,7 +22,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TJANSTENS_NAMN } from "@/lib/kontakt";
 import { EpostLank } from "@/components/epost-lank";
-import { loggaUt } from "@/app/login/actions";
+import { LoggaUtKnapp } from "@/components/logga-ut-knapp";
 import { Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import {
   type Inbjudningsvy,
@@ -128,11 +128,7 @@ async function utgang(vy: Inbjudningsvy) {
     return (
       <Inbjudningskort vy={vy}>
         <Meddelanderuta>{inlosenFeltext("fel_adress", vy.epost)}</Meddelanderuta>
-        <form action={loggaUt}>
-          <button type="submit" className={SEKUNDARKNAPP_KLASS}>
-            Logga ut
-          </button>
-        </form>
+        <LoggaUtKnapp />
       </Inbjudningskort>
     );
   }
