@@ -214,6 +214,8 @@ Skriven 2026-10-18, efter att en genomklickning visade att ingen beräkning läs
 
 **Gränsen prövar kvittots datum, som tillträdesgränsen** — dokumentdatumet. Ett kvitto utan dokumentdatum prövas inte, som vid tillträdet. Gränsen finns bara när bostaden är såld.
 
+**Ändras kvittots eget datum töms svaret** – beslutat av Kristoffer 2026-12-08. Svaret gällde kvittot som det var daterat; ligger det fortfarande efter försäljningsdatumet kommer frågan igen. Samma datum rör det inte.
+
 **Svaret gäller arbetet, inte datumet.** Rättar hon försäljningsdatumet står svaren kvar: ett arbete som gjordes före försäljningen gjordes före den, vilket datum hon än skrivit för den. Ligger kvittot inte längre efter försäljningsdatumet saknar svaret betydelse och frågan försvinner; flyttas datumet så att ett obesvarat kvitto hamnar efter, kommer frågan. **Ångras försäljningen töms svaren**, eftersom de gällde en försäljning som inte blev av.
 
 **Svaret är gemensamt för bostaden**, som skicket: det är ett faktum om arbetet, och varje delägare som svarar svarar för alla.
@@ -404,7 +406,9 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Hennes svar rör bara de åtgärder hon ser.** Markeringar på de andra ligger kvar, och svaret räknas för dem som det senast gavs.
 
-**Markeringen är gemensam, svaret är var och ens.** Beslutat av Kristoffer 2026-12-05. Att en åtgärd är en tidigare gång av samma del är ett faktum om bostaden och sparas en gång, på åtgärden – samma skäl som att skicket har ett svar per projekt. Men varje delägare svarar på frågan i sin egen deklaration, och att hon har svarat sparas **per delägare**, med de åtgärder hon såg när hon svarade. Frågan är besvarad för henne när de åtgärder hon ser i dag är exakt de hon såg då. Har hon aldrig svarat är frågan obesvarad, inte ändrad, också när någon annan har svarat.
+**Markeringen är gemensam, svaret är var och ens.** Beslutat av Kristoffer 2026-12-05. Att en åtgärd är en tidigare gång av samma del är ett faktum om bostaden och sparas en gång, på åtgärden – samma skäl som att skicket har ett svar per projekt. Men varje delägare svarar på frågan i sin egen deklaration, och att hon har svarat sparas **per delägare**, med de åtgärder hon såg när hon svarade. Frågan är besvarad för henne så länge ingen åtgärd har tillkommit bland dem hon ser sedan hon svarade. Har hon aldrig svarat är frågan obesvarad, inte ändrad, också när någon annan har svarat.
+
+**En åtgärd som faller bort ur urvalet öppnar inte frågan igen — beslutat av Kristoffer 2026-12-08.** Till dess öppnades den vid varje skillnad, också när en reparation föll ur femårsfönstret eller raderades. Den öppnas bara när en ny reparation tillkommer. **Undantaget är när varje åtgärd som finns kvar är markerad:** då finns ingen senaste gång kvar, svaret är ett som servern inte tar emot, och frågan öppnas så att markeringen går att ta bort – regeln att varje tillstånd ska ha en väg ut.
 
 **Ändrar en delägare en markering på en åtgärd som en annan såg när hon svarade, är frågan obesvarad igen för den andra.** Ett tal i hennes deklaration har då ändrats av någon annans svar, och hon ska se varför innan hon får beloppen. Markeringen står kvar förifylld när hon svarar igen.
 
