@@ -372,3 +372,29 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     expect(html).toContain("data-samlat");
   });
 });
+
+// Utgangen ur steget (docs/design.md, "Inuti ett flöde heter utgången inte
+// Avbryt alls": den ligger i huvudet, heter "Deklaration" och leder dit
+// flodet startades). Skickfragorna och samma del har den; andelssteget i
+// flodet "Markera som såld" saknade den till 2026-12-08.
+describe("andelssteget har en vag ut", () => {
+  async function bakLank(sok: Record<string, string>): Promise<unknown> {
+    const vy = (await AndelSida({ searchParams: Promise.resolve(sok) })) as ReactElement<{ bakLank?: unknown }>;
+    return vy.props.bakLank;
+  }
+
+  it("i flodet: Deklaration", async () => {
+    seeda({ sald: true });
+    loggaIn(ANNA);
+    expect(await bakLank({})).toEqual({ href: "/export", text: "Deklaration" });
+  });
+
+  it("fran en deklaration: tillbaka till den", async () => {
+    seeda({ sald: true });
+    loggaIn(ANNA);
+    expect(await bakLank({ nasta: "export", tillbaka: "/export/forsaljning" })).toEqual({
+      href: "/export/forsaljning",
+      text: "Deklaration",
+    });
+  });
+});

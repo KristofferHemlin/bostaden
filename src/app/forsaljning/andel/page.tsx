@@ -44,7 +44,10 @@ export default async function AndelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Ägarandelen"
-      bakLank={nasta === "export" ? { href: tillbaka ?? "/export", text: "Deklaration" } : undefined}
+      // Utgangen ur flodet, som skickfragorna och samma del (docs/design.md,
+      // "Inuti ett flöde heter utgången inte Avbryt alls"). Till 2026-12-08
+      // fanns den bara fran underlaget, och steget i flodet saknade en vag ut.
+      bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
     >
       <BekraftaAndel
         egenAndel={egen?.andel ?? null}
