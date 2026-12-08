@@ -45,6 +45,13 @@ interface Rad extends Startrad {
   nyckel: number;
 }
 
+/** Radernas innehall utan nycklarna, for att jamfora med det som skickades. */
+function radernasInnehall(rader: Rad[]): string {
+  return JSON.stringify(
+    rader.map(({ artikel, belopp, mal, andel }) => [artikel, belopp, mal, andel]),
+  );
+}
+
 export function DelaUppForm({
   kostnadId,
   totalbelopp,
@@ -67,6 +74,14 @@ export function DelaUppForm({
     })),
   );
   const [nastaNyckel, setNastaNyckel] = useState(startRader.length);
+
+  // Serverns fel galler raderna som skickades, inte de som star i formularet
+  // nu. Andrar hon dem efter ett avslag ar felet inaktuellt, och bredvid
+  // "Raderna går ihop med totalbeloppet." sager det emot bekraftelsen (funnet
+  // vid en genomklickning 2026-12-08). Raderna sparas darfor som de skickades,
+  // och felet visas bara sa lange de ar desamma – ett tillstand som foljer av
+  // en jamforelse, inte en flagga nagon maste komma ihag att slacka.
+  const [skickadeRader, setSkickadeRader] = useState<string | null>(null);
 
   function andraRad(nyckel: number, delvis: Partial<Startrad>) {
     setRader((prev) =>
@@ -99,6 +114,7 @@ export function DelaUppForm({
       const arProjekt = r.mal !== "" && r.mal !== "privat";
       formData.append("andel", arProjekt ? r.andel : "");
     }
+    setSkickadeRader(radernasInnehall(rader));
     spara(formData);
   }
 
@@ -108,6 +124,8 @@ export function DelaUppForm({
   );
   const differens = totalbelopp - summaOren;
   const garIhop = differens === 0;
+  const fel =
+    resultat.fel && skickadeRader === radernasInnehall(rader) ? resultat.fel : null;
 
   return (
     <form action={skicka} onSubmit={hanteraSubmit} className="flex flex-col">
@@ -232,9 +250,9 @@ export function DelaUppForm({
           </p>
         )}
 
-        {resultat.fel ? (
+        {fel ? (
           <p role="alert" className="font-granssnitt text-sm text-accent">
-            {resultat.fel}
+            {fel}
           </p>
         ) : null}
 
