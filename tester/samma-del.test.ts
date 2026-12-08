@@ -299,8 +299,23 @@ describe("svaret är var och ens", () => {
     expect(sammaDelStatus({ kandidater: ["c", "b"], markerade: [], besvaradFor: ["b", "c"] })).toBe("aktuell");
   });
 
-  it("en åtgärd som inte är hennes längre gör svaret ändrat", () => {
-    expect(sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: ["a", "b", "c"] })).toBe("andrad");
+  // Beslutat av Kristoffer 2026-12-08: frågan öppnas bara när en ny
+  // reparation tillkommer, aldrig när en faller bort ur urvalet.
+  it("en åtgärd som faller bort ur urvalet öppnar inte frågan igen", () => {
+    expect(sammaDelStatus({ kandidater: ["b", "c"], markerade: [], besvaradFor: ["a", "b", "c"] })).toBe("aktuell");
+    expect(sammaDelStatus({ kandidater: ["b", "c"], markerade: ["b"], besvaradFor: ["a", "b", "c"] })).toBe("aktuell");
+  });
+
+  it("en ny åtgärd öppnar den, också när en annan samtidigt fallit bort", () => {
+    expect(sammaDelStatus({ kandidater: ["b", "c", "d"], markerade: [], besvaradFor: ["a", "b", "c"] })).toBe("andrad");
+  });
+
+  // Varje tillstånd ska ha en väg ut (CLAUDE.md). Är varje kandidat som finns
+  // kvar markerad finns ingen senaste gång kvar, och det är ett svar servern
+  // vägrar ta emot – då öppnas frågan, så att markeringen kan tas bort.
+  it("bortfall som lämnar bara markerade kandidater öppnar frågan", () => {
+    expect(sammaDelStatus({ kandidater: ["b"], markerade: ["b"], besvaradFor: ["b", "c"] })).toBe("andrad");
+    expect(sammaDelStatus({ kandidater: ["a", "b"], markerade: ["a", "b"], besvaradFor: ["a", "b", "c"] })).toBe("andrad");
   });
 
   it("en markering på en åtgärd hon inte ser ställer inte frågan till henne", () => {

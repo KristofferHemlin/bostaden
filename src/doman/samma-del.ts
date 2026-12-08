@@ -13,8 +13,9 @@
 // Markeringen ar gemensam, svaret ar var och ens (CLAUDE.md, 2026-12-05).
 // Markeringen ligger pa projektet. Svaret sparas per delagare som de
 // kandidater hon sag (medlemskap.samma_del_besvarad_for), och jamfors med
-// dagens. Id:n, inte antal: det fangar en ny atgard, en raderad och en
-// omklassad. Nagon annans svar besvarar aldrig fragan for henne.
+// dagens. Id:n, inte antal: det fangar en ny atgard ocksa nar en annan
+// samtidigt fallit bort. En atgard som faller bort oppnar inte fragan
+// (Kristoffer 2026-12-08). Nagon annans svar besvarar aldrig fragan for henne.
 //
 // Ett inaktuellt svar ar OFULLSTANDIGT, inte ogiltigt. Till skillnad fran den
 // bekraftade andelen fortsatter markeringarna att galla: att en ny atgard
@@ -27,9 +28,10 @@ export type SammaDelStatus =
    *  markering som ligger kvar pa en av dem. Steget visas inte. */
   | "visas_inte"
   | "obesvarad"
-  /** Besvarad for exakt de kandidater som finns i dag. */
+  /** Besvarad, och ingen kandidat har tillkommit sedan dess. */
   | "aktuell"
-  /** Besvarad, men kandidaterna har andrats sedan dess. */
+  /** Besvarad, men en ny kandidat har tillkommit – eller bara markerade
+   *  finns kvar. */
   | "andrad";
 
 // Lasarens kandidater ar de hon agde nagot av (CLAUDE.md, "Detsamma gäller
@@ -53,10 +55,18 @@ export function sammaDelStatus({
   const kvarliggandeMarkering = markerade.some((id) => kandidater.includes(id));
   if (kandidater.length < 2 && !kvarliggandeMarkering) return "visas_inte";
   if (besvaradFor.length === 0) return "obesvarad";
-  const idag = new Set(kandidater);
+  // Beslutat av Kristoffer 2026-12-08: fragan oppnas bara nar en ny
+  // reparation tillkommit, inte nar en fallit bort ur urvalet. Till dess
+  // jamfordes mangderna exakt, sa ett kvitto som foll ur femarsfonstret
+  // oppnade fragan igen.
   const svar = new Set(besvaradFor);
-  const aktuell = kandidater.every((id) => svar.has(id)) && [...svar].every((id) => idag.has(id));
-  return aktuell ? "aktuell" : "andrad";
+  const nyTillkommen = kandidater.some((id) => !svar.has(id));
+  // Undantaget: ar varje kandidat som finns kvar markerad finns ingen
+  // senaste gang kvar – ett svar sammaDelSvarsfel vagrar – och fragan maste
+  // oppnas sa att markeringen gar att ta bort (CLAUDE.md, "varje tillstånd
+  // appen kan hamna i ska ha en väg ut").
+  const ingenSenasteKvar = kandidater.every((id) => markerade.includes(id));
+  return nyTillkommen || ingenSenasteKvar ? "andrad" : "aktuell";
 }
 
 /**
