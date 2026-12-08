@@ -73,7 +73,7 @@ export const DELFORS_UTGIFTER = "Försäljningsutgifter";
 export const DELFORS_SKICK_FRAGA = "Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?";
 
 export function delforsSkickHjalp(ar: number): string {
-  return `Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen ${ar}.`;
+  return `Jämför med hur det såg ut innan arbetet. Svaret gäller bara försäljningen ${ar}.`;
 }
 
 export const DELFORS_SAKNAS = "saknas";

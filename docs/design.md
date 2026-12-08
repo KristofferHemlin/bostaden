@@ -3567,7 +3567,9 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |
 | Frågan om skicket när andelen såldes | *"Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?"* |
-| Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen 2024."* |
+| Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut innan arbetet. Svaret gäller bara försäljningen 2024."* |
+
+**Hjälpen säger *innan arbetet*, inte *när du köpte bostaden*.** Ändrat 2026-12-08: en delförsäljning räknar skickfaktorn från projektets skick före arbetet (CLAUDE.md, *Delförsäljningen*), och en bostad med en delförsäljning har alltid fler än en ägare – samma villkor som slutförsäljningens hjälptext för flera ägare.
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 
