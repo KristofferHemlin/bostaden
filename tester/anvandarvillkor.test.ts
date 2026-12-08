@@ -91,3 +91,15 @@ describe("användarvillkoren", () => {
     expect(await readFile(VILLKOR, "utf8")).toMatch(/\nSenast uppdaterade: \d{1,2} [a-zåäö]+ \d{4}\n?$/);
   });
 });
+
+describe("villkoren lankar integritetspolicyn", () => {
+  it("meningen om personuppgifter lankar till sidan, som finns", async () => {
+    const { EnkelMarkdown } = await import("@/lib/enkel-markdown");
+    const html = renderToStaticMarkup(EnkelMarkdown({ text: await readFile(VILLKOR, "utf-8") }));
+    const lankar = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].filter((m) =>
+      m[1].includes('href="/integritetspolicy"'),
+    );
+    expect(lankar.map((m) => m[2])).toEqual(["integritetspolicyn"]);
+    expect(readFileSync(path.join(process.cwd(), "src/app/integritetspolicy/page.tsx"), "utf-8")).toContain("integritetspolicy.md");
+  });
+});

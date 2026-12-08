@@ -20,7 +20,7 @@ Det är du som lämnar deklarationen och du som ansvarar för uppgifterna i den.
 
 Du ansvarar för att uppgifterna och filerna du lägger in är riktiga och att du har rätt att lägga in dem. Avläsningen av kvitton föreslår värden som du själv granskar och kan ändra.
 
-Hur vi behandlar dina personuppgifter står i integritetspolicyn.
+Hur vi behandlar dina personuppgifter står i [integritetspolicyn](/integritetspolicy).
 
 ## 5. Ansvarsbegränsning
 

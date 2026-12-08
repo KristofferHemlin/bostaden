@@ -68,3 +68,26 @@ describe("EnkelMarkdown", () => {
     expect(ut).toContain("<table");
   });
 });
+
+// Lankar mitt i en mening (tillagt 2026-12-08): villkoren namnde
+// integritetspolicyn utan att lanka den. Bara en sokvag inom appen blir en
+// lank – texten ar juridisk och skrivs for hand, och en adress utanfor appen
+// ska inte kunna smyga in som klickbar.
+describe("EnkelMarkdown: lankar", () => {
+  it("en sokvag inom appen blir en lank med sin text", () => {
+    const ut = html("Det står i [integritetspolicyn](/integritetspolicy).");
+    const lankar = [...ut.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
+    expect(lankar).toHaveLength(1);
+    expect(lankar[0][1]).toContain('href="/integritetspolicy"');
+    expect(lankar[0][2]).toBe("integritetspolicyn");
+    expect(ut.replace(/<[^>]+>/g, "")).toBe("Det står i integritetspolicyn.");
+  });
+
+  it("en adress utanfor appen blir ingen lank, bara texten", () => {
+    for (const adress of ["https://exempel.se", "//exempel.se", "javascript:void0", "mailto:info@exempel.se"]) {
+      const ut = html(`Se [här](${adress}).`);
+      expect(ut, adress).not.toContain("<a");
+      expect(ut.replace(/<[^>]+>/g, ""), adress).toBe("Se här.");
+    }
+  });
+});

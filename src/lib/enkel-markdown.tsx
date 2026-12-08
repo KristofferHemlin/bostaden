@@ -7,7 +7,7 @@
 //
 // Stodjer bara det policytexten faktiskt anvander: rubriker (#, ##, ###),
 // vagratta linjer (---), GFM-tabeller, stycken med bevarade radbrytningar, och
-// inline **fet**, *kursiv*, `kod`. INGA listor – filen har inga an, och
+// inline **fet**, *kursiv*, `kod` och [lankar](/sokvag). INGA listor – filen har inga an, och
 // CLAUDE.md ber oss inte bygga for hypotetiska framtida behov. Lagger
 // policytexten till en punktlista later den tills vidare ut som ett vanligt
 // stycke; utoka parsern da, inte innan.
@@ -18,7 +18,13 @@ const RUBRIK = /^(#{1,6})\s+(.+)$/;
 const HR = /^-{3,}$/;
 const TABELLRAD = /^\|.*\|$/;
 const TABELLSEPARATOR = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
-const INLINE = /(\*\*.+?\*\*|`.+?`|\*.+?\*)/g;
+const INLINE = /(\[[^\]]+\]\([^)\s]+\)|\*\*.+?\*\*|`.+?`|\*.+?\*)/g;
+const LANK = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
+// Bara en sokvag inom appen blir en lank (tillagt 2026-12-08, nar villkoren
+// skulle lanka integritetspolicyn). Texten skrivs for hand, och en adress
+// utanfor appen – eller "//" som ar en annan vard – ska inte kunna bli
+// klickbar av ett skrivfel. Allt annat visas som lankens text.
+const INTERN_SOKVAG = /^\/(?!\/)[^\s]*$/;
 
 const RUBRIK_KLASS: Record<number, string> = {
   1: "font-rubrik text-2xl text-text-primar",
@@ -32,6 +38,20 @@ function parseInline(text: string, keyPrefix: string): ReactNode[] {
     .filter((del) => del.length > 0)
     .map((del, i) => {
       const key = `${keyPrefix}-${i}`;
+      const lank = del.match(LANK);
+      if (lank) {
+        const [, text, href] = lank;
+        if (!INTERN_SOKVAG.test(href)) return text;
+        return (
+          <a
+            key={key}
+            href={href}
+            className="text-text-primar underline underline-offset-2 hover:text-accent-mork"
+          >
+            {text}
+          </a>
+        );
+      }
       if (del.startsWith("**") && del.endsWith("**")) {
         return (
           <strong key={key} className="font-medium text-text-primar">
