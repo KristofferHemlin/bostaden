@@ -143,6 +143,14 @@ export async function redigeraKostnad(
 
   const rotFalt = { rot_utnyttjat: rotUtnyttjat };
 
+  // Svaret pa "Gjordes arbetet innan du sålde?" gallde kvittot som det var
+  // daterat. Andras kvittots eget datum toms svaret, sa att fragan kommer
+  // igen om kvittot fortfarande ligger efter forsaljningen (beslutat av
+  // Kristoffer 2026-12-08; CLAUDE.md, "Försäljningsgränsen"). Samma datum
+  // ror det inte.
+  const arbetssvar =
+    kostnad.dokumentdatum?.getTime() === dok.getTime() ? {} : { arbete_fore_forsaljning: null };
+
   // Privatfaltet ar ETT FALT BLAND DE ANDRA i samma formular (docs/design.md,
   // "Ett kvitto ar en skarm, inte tva") – inte en egen sparning. Villkoret ar
   // darfor enkelPrivatUppdelning, INTE arEnkelKostnad: den kanner ocksa igen
@@ -184,6 +192,7 @@ export async function redigeraKostnad(
         betaldatum: bet,
         anteckning: anteckning || null,
         ...rotFalt,
+        ...arbetssvar,
       },
     });
     revalideraKostnadsvyer(id);
@@ -294,6 +303,7 @@ export async function redigeraKostnad(
         betaldatum: bet,
         anteckning: anteckning || null,
         ...rotFalt,
+        ...arbetssvar,
       },
     }),
     // Raderna byggs om fran grunden – enklast och kan inte glida isar, precis
