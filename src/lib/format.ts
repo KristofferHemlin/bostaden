@@ -193,6 +193,16 @@ export function orenTillFalt(oren: number | bigint): string {
 }
 
 /**
+ * Som orenTillFalt, men utan ",00" nar beloppet ar hela kronor – for bostadens
+ * stora belopp, dar oren nastan aldrig finns och ",00" bara ar brus i faltet
+ * (forsaljningspriset, tillagt 2026-12-08; kopeskillingen visas redan sa). Ett
+ * belopp som har oren behaller dem: faltet far aldrig tappa ett sparat tal.
+ */
+export function orenTillFaltHelaKronor(oren: number | bigint): string {
+  return orenTillFalt(oren).replace(/,00$/, "");
+}
+
+/**
  * En sparad dag som "YYYY-MM-DD" (CLAUDE.md, "Det ska finnas ett sätt att
  * fråga vilken dag det är"). Datumkolumnerna ar @db.Date och kommer ur
  * databasen som midnatt UTC, och for dem ar UTC ratt.

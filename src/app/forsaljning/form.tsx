@@ -15,7 +15,7 @@ import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { Falt, FALTFEL_KLASS, INPUT_KLASS, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { idagISverige } from "@/lib/datum";
-import { formateraBeloppInmatning } from "@/lib/format";
+import { formateraBeloppInmatning, orenTillFaltHelaKronor } from "@/lib/format";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { useUnderlagsfraga } from "@/components/underlagsfraga";
@@ -28,13 +28,14 @@ export const FORSALJNINGSPRIS_HELA_BOSTADEN = "Hela bostadens pris, också om ni
 
 export function ForsaljningForm({
   forvaltDatum,
-  forvaltPris,
+  forvaltPrisOren,
   redanSald,
   tillbaka,
   delad,
 }: {
   forvaltDatum: string;
-  forvaltPris: string;
+  /** Det sparade priset, null innan bostaden markerats som sald. */
+  forvaltPrisOren: bigint | null;
   redanSald: boolean;
   /** Deklarationen hon kom fran, som sparandet leder tillbaka till. */
   tillbaka: string | null;
@@ -42,7 +43,9 @@ export function ForsaljningForm({
   delad: boolean;
 }) {
   const [resultat, action, pagar] = useActionState(markeraSald, START);
-  const [pris, setPris] = useState(() => formateraBeloppInmatning(forvaltPris));
+  const [pris, setPris] = useState(() =>
+    forvaltPrisOren === null ? "" : formateraBeloppInmatning(orenTillFaltHelaKronor(forvaltPrisOren)),
+  );
   // Meningen vid sitt falt (docs/design.md, "När ett formulär vägrar"), och
   // datumet provas innan nagot skickas – samma regler som servern
   // (./validering.ts). Till 2026-11-23 stod varje fel overst, och gransen 1970

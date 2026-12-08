@@ -11,7 +11,7 @@ import { AngraForsaljningen } from "./angra";
 import { ForsaljningForm } from "./form";
 import { Meddelanderuta, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { sparadDag, orenTillFalt } from "@/lib/format";
+import { sparadDag } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { kravBostad } from "@/lib/session";
@@ -76,11 +76,7 @@ export default async function ForsaljningSida({
         forvaltDatum={
           bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : ""
         }
-        forvaltPris={
-          bostad.forsaljningspris === null
-            ? ""
-            : orenTillFalt(bostad.forsaljningspris)
-        }
+        forvaltPrisOren={bostad.forsaljningspris}
         redanSald={redanSald}
         tillbaka={tillbaka}
         delad={delad}

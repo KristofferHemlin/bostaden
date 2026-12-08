@@ -74,7 +74,7 @@ rendera(<ForvarvetKort
     fil: "src/app/forsaljning/form.tsx",
     ingang: `
 import { ForsaljningForm } from "@/app/forsaljning/form";
-rendera(<ForsaljningForm forvaltDatum="2026-10-01" forvaltPris="" redanSald={false} />);`,
+rendera(<ForsaljningForm forvaltDatum="2026-10-01" forvaltPrisOren={null} redanSald={false} />);`,
   },
   // Datumet syns forst nar delagaren kopte sin andel senare: svaren trycks
   // fram som hon gor, med riktiga klick pa knapparna.

@@ -26,7 +26,7 @@ function hjalptexten(): string {
 function formularet(delad: boolean): HTMLElement {
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(
-    createElement(ForsaljningForm, { forvaltDatum: "", forvaltPris: "", redanSald: true, tillbaka: null, delad }),
+    createElement(ForsaljningForm, { forvaltDatum: "", forvaltPrisOren: null, redanSald: true, tillbaka: null, delad }),
   );
   return d;
 }
@@ -41,5 +41,32 @@ describe("försäljningspriset säger att det är hela bostadens", () => {
 
   it("ensam ägare: ingen hjälptext – det finns ingen annan del att skriva", () => {
     expect(medText(formularet(false), hjalptexten())).toHaveLength(0);
+  });
+});
+
+// Ett sparat pris i hela kronor visas utan ",00" nar det andras, som
+// kopeskillingen i installningarna (tillagt 2026-12-08). Ett pris som faktiskt
+// har oren behaller dem – faltet far aldrig tappa ett sparat tal.
+describe("forsaljningspriset i andringslaget", () => {
+  const faltvarde = (forvaltPrisOren: bigint | null) => {
+    const d = document.createElement("div");
+    d.innerHTML = renderToStaticMarkup(
+      createElement(ForsaljningForm, { forvaltDatum: "2026-10-01", forvaltPrisOren, redanSald: true, tillbaka: null, delad: false }),
+    );
+    const falt = d.querySelector<HTMLInputElement>('input[name="forsaljningspris"]');
+    if (!falt) throw new Error("hittade inget falt forsaljningspris");
+    return falt.getAttribute("value");
+  };
+
+  it("hela kronor visas utan oren", () => {
+    expect(faltvarde(345_000_000n)).toBe("3 450 000");
+  });
+
+  it("ett pris med oren behaller dem", () => {
+    expect(faltvarde(345_000_050n)).toBe("3 450 000,50");
+  });
+
+  it("inget sparat pris ger ett tomt falt", () => {
+    expect(faltvarde(null)).toBe("");
   });
 });
