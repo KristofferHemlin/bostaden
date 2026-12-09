@@ -203,6 +203,19 @@ describe("ordningen och framsteget", () => {
     expect(framsteg()).toBe("3 av 3");
     const rubrik = [...behallare.querySelectorAll("legend")].find(synlig)!;
     expect(rubrik.textContent).toBe("Vilka kvitton hörde till ”Måla sovrummet”?");
+    // Texten ovanför listan, ur design.md ("Texten ovanför listan säger vad
+    // urvalet är", beslutat av Kristoffer 2026-12-09), följd av meningen om
+    // att spara utan att välja.
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const start = design.indexOf("**Texten ovanför listan säger vad urvalet är**");
+    if (start < 0) throw new Error('design.md saknar stycket "Texten ovanför listan säger vad urvalet är"');
+    const ovanfor = design.slice(start, start + 1500).match(/\n> (.+)\n/)?.[1];
+    if (!ovanfor) throw new Error("design.md saknar texten ovanför listan");
+    const hjalp = [...behallare.querySelectorAll("p")].filter(synlig).find((p) => p.textContent?.includes("Du kan spara utan"));
+    if (!hjalp) throw new Error("Ingen synlig mening om att spara utan att välja");
+    expect(hjalp.textContent!.replace(/\s+/g, " ").trim()).toBe(
+      `${ovanfor} Du kan spara utan att välja något och koppla kvitton till projektet senare.`,
+    );
     expect([...behallare.querySelectorAll('input[type="checkbox"]')].filter(synlig)).toHaveLength(1);
   });
 

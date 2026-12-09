@@ -69,6 +69,16 @@ function lydelsen(): { en: string; tva: string } {
   return { en, tva };
 }
 
+/** Texten ovanför listan, ur design.md. Läses i provet, aldrig ur koden. */
+function textenOvanforListan(): string {
+  const design = readFileSync(path.join(process.cwd(), "docs", "design.md"), "utf-8");
+  const start = design.indexOf("**Texten ovanför listan säger vad urvalet är**");
+  if (start < 0) throw new Error('design.md saknar stycket "Texten ovanför listan säger vad urvalet är"');
+  const text = design.slice(start, start + 1500).match(/\n> (.+)\n/)?.[1];
+  if (!text) throw new Error("design.md saknar texten ovanför listan");
+  return text;
+}
+
 const normalisera = (t: string) => t.replace(/ /g, " ");
 
 const ids: Record<string, string> = {};
@@ -209,6 +219,25 @@ describe("urvalet", () => {
     const l = await listan(KOK);
     expect(l.rader.get("Kvitto för golv")?.[1]).toBe("6 000 kr hör redan till Badrum · 3 000 kr läggs till");
     l.stang();
+  });
+});
+
+describe("texten ovanför listan", () => {
+  it("är den ur design.md, också när listan har ett delvis kopplat kvitto", async () => {
+    kvitto("golv", [["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]], ["Lim", 400_000, []]]);
+    const vantad = textenOvanforListan();
+    const div = document.createElement("div");
+    document.body.appendChild(div);
+    const rot = createRoot(div);
+    await act(async () =>
+      rot.render(
+        (await LaggTillSida({ params: Promise.resolve({ id: KOK }), searchParams: Promise.resolve({}) })) as Parameters<typeof rot.render>[0],
+      ),
+    );
+    const legender = [...div.querySelectorAll("legend")].map((l) => normalisera(l.textContent ?? ""));
+    expect(legender).toEqual([vantad]);
+    act(() => rot.unmount());
+    div.remove();
   });
 });
 

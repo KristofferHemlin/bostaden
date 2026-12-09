@@ -85,7 +85,7 @@ export function LaggTillKvittonFormular({
     <form ref={formRef} action={action} onSubmit={hanteraSubmit} noValidate className="flex flex-col gap-6 p-5">
       <input type="hidden" name="projekt_id" value={projektId} />
       <fieldset className="min-w-0" {...(faltfel?.falt === "kvitton" ? { [FALTFEL_ATTRIBUT]: "" } : {})}>
-        <legend className={HJALPTEXT_KLASS}>Kvitton som inte hör till något projekt än.</legend>
+        <legend className={HJALPTEXT_KLASS}>Kvitton som inte är helt kopplade.</legend>
         <KvittoKryssLista kvitton={kvitton} valda={valda} onVaxla={vaxla} />
         {faltfel?.falt === "kvitton" ? (
           <p role="alert" className={`mt-1.5 ${FALTFEL_KLASS}`}>

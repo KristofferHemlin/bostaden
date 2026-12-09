@@ -407,8 +407,8 @@ export function NyttProjektFlode({
           {kvitton.length > 0 ? (
             <>
               <p className={`mt-1 ${HJALPTEXT_KLASS}`}>
-                Kvitton som inte hör till något projekt än. Du kan spara utan
-                att välja något och koppla kvitton till projektet senare.
+                Kvitton som inte är helt kopplade. Du kan spara utan att välja
+                något och koppla kvitton till projektet senare.
               </p>
               <KvittoKryssLista kvitton={kvitton} valda={valda} onVaxla={vaxla} />
             </>
