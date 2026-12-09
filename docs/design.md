@@ -2288,7 +2288,7 @@ Skärmens rubrik är **"Berätta vad du gjort"**. Flödet är **tre steg**: *vad
 
 **Namnet ställs först, och det är frågeträdets första fråga.** Skälet att namnet betyder något är att det hamnar i deklarationsunderlagets åtgärdskolumn. En rad som säger "K-Bygg Sverige AB" i stället för "Ny köksfläkt" är inte begriplig för någon som inte var där – och det är just därför frågan ställs där användaren tänker på vad hen gjorde.
 
-**Kvittona väljs sist, inte först.** När projektet är beskrivet visas de kvitton som ännu inte hör till något projekt, och hon väljer vilka som hörde hit. Frågan är då *"vilka av de här hörde till badrummet?"* — hon vet vad hon letar efter, eftersom hon just skrivit namnet.
+**Kvittona väljs sist, inte först.** När projektet är beskrivet visas de kvitton som har något kvar att koppla, och hon väljer vilka som hörde hit. Vad *kvar att koppla* betyder står under *Ett delvis kopplat kvitto* nedan. Frågan är då *"vilka av de här hörde till badrummet?"* — hon vet vad hon letar efter, eftersom hon just skrivit namnet.
 
 **Sista steget sammanfattar innan det sparar.** Ändrat 2026-11-18. Knappen hette *Spara* och stod under en kryssrutelista, alltså under det enda på skärmen som inte var det hon sparade. Ovanför listan står därför en sammanfattning av vad hon svarat — namnet, delen av bostaden, vad som gjordes, kvaliteten, skicket — och **vad det räknas som**, vilket är appens omdöme och det enda hon inte kunde förutse. Knappen heter **"Spara projektet"**.
 
@@ -2738,11 +2738,33 @@ Här stod till 2026-11-20 att *Avbryt* i ett flöde betyder att lämna det, med 
 
 **Ett projekt är inte färdigt när det sparas.** Hon skapar *Badrum 2022*, hittar tre kvitton till en vecka senare, och ska kunna lägga dit dem i ett svep. Att göra det ett kvitto i taget från varje kvittos egen sida är tre besök för en handling.
 
-**Kontrollen heter "Välj bland dina kvitton" och står under rubriken *Kvittona* på projektets sida.** Den öppnar samma kryssrutelista som sista steget i projektskapandet, med samma två rader anteckning och samma urval: de kvitton som ännu inte hör till något projekt. **Sidan den leder till bär samma rubrik** – agentens val 2026-11-16, och rätt: en kontroll och dess destination som heter olika tvingar läsaren att kontrollera att hon hamnade rätt.
+**Kontrollen heter "Välj bland dina kvitton" och står under rubriken *Kvittona* på projektets sida.** Den öppnar samma kryssrutelista som sista steget i projektskapandet, med samma två rader anteckning och samma urval: de kvitton som har något kvar att koppla, utom de som redan hör till just det här projektet (se *Ett delvis kopplat kvitto* nedan). **Sidan den leder till bär samma rubrik** – agentens val 2026-11-16, och rätt: en kontroll och dess destination som heter olika tvingar läsaren att kontrollera att hon hamnade rätt.
 
 Här stod till 2026-11-16 *Lägg till kvitton*, en bokstav från *Lägg till kvitto* på samma skärm. Jag skrev om namnet på ett ställe och lät det gamla stå kvar här.
 
 **Kryssrutelistan visar vad som räknas, inte bara vad som står på kvittot.** Uppmätt 2026-11-16: listan gav *Bytte avloppsstammen under köksbänken · 28 500 kr*, medan projektet sedan räknade 20 000 kr — ROT-avdraget nämndes inte. Hon väljer kvitton efter beloppet, så det är i listan skillnaden betyder mest. Raden bär därför samma två rader som projektlistan redan har rätt: *"varav ROT 13 000 kr, avgår"* och *"33 000 kr räknas med"*. Samma sak gäller en privat del.
+
+##### Ett delvis kopplat kvitto
+
+**Beslutat av Kristoffer 2026-12-09.** Ett kvitto vars rader bara delvis hör till ett projekt har en del kvar som inte hör till något. Till dess visade listan bara kvitton som var helt okopplade, så den delen gick inte att lägga på ett annat projekt därifrån – kvittot syntes inte alls.
+
+**Listan visar varje kvitto som har något kvar att koppla.** Kvar att koppla är den del av en rad som varken hör till ett projekt eller är privat. En privat del är aldrig fri. Ett kvitto som redan hör till projektet hon står i visas inte i det projektets lista, och ett kvitto där ingenting är kvar visas inte alls.
+
+**Ett helt okopplat kvitto ser ut som förut.** Raden får en tredje rad bara när något av kvittot redan hör till ett projekt.
+
+**Beloppet till höger är kvittots belopp på pappret**, som överallt annars, så att hon känner igen kvittot. **Under leverantör och datum står en dämpad rad som säger vad som händer om hon väljer det:**
+
+> 6 000 kr hör redan till Badrum · 4 000 kr läggs till
+
+Hör det till flera projekt står de med *och*, och ett gemensamt belopp: *"6 000 kr hör redan till Badrum och Altan · 4 000 kr läggs till"*. Tre eller fler skrivs *"Badrum, Altan och Kök"*.
+
+**Båda talen är radernas belopp före ROT**, samma bas som projektets belopp och merkostnadens gräns. Det första är det som redan hör till andra projekt, det andra det som blir det här projektets. Den privata delen ingår i ingetdera.
+
+**Raden ersätter *varav ROT … avgår* och *… räknas med* på ett delvis kopplat kvitto.** De två raderna gäller hela kvittot, och står de bredvid *4 000 kr läggs till* säger skärmen två olika tal om vad som räknas. En rad som säger att kvittot inte räknas med alls – till exempel före tillträdet – står kvar först, som på varje annan rad.
+
+**Kryssar hon i kvittot kopplas bara det som är kvar.** En rad som inte hör till något får hela sin andel i projektet; en rad som till 60 % hör till Badrum får sina återstående 40 %. Det som redan hör till andra projekt rörs inte. Kvittots egen sida säger sedan att det hör till båda.
+
+**Samma urval gäller sista steget när ett projekt skapas**, eftersom det är samma lista.
 
 **Och två kontroller på samma skärm får inte skilja sig på en bokstav.** *Lägg till kvitto* (ett nytt kvitto) och *Lägg till kvitton* (välj bland befintliga) står båda på projektets sida. Den som läser snabbt ser samma ord. Den som väljer bland befintliga heter **"Välj bland dina kvitton"**.
 
@@ -3074,6 +3096,16 @@ Skälet är att inget mejl skickas. Länken går från hand till hand, och den s
 > Återkalla inbjudan till anna@exempel.se? Länken och QR-koden slutar fungera, och vill du bjuda in igen skapar du en ny inbjudan.
 
 > **Ja, återkalla** · Avbryt
+
+**Och frågan tar med din andel.** Beslutat av Kristoffer 2026-12-09. När inbjudan skapades skrevs din nya andel in direkt – från 100 till 50, till exempel – och en återkallelse lämnade den där, fast ingen annan fick den andra halvan. Mellan frågan och svaren står därför ett fält, med etiketten **"Din ägarandel"** och hjälptexten:
+
+> Din andel när inbjudan är återkallad. Lämnar du fältet tomt ändras den inte.
+
+**Fältet är förifyllt med din andel plus den andel inbjudan skulle ha gett**, när det var du som bjöd in: 50 och 50 ger 100. Talet får aldrig göra summan av bostadens andelar större än 100 %; då förifylls det som ryms. Bjöd någon annan in, eller saknar inbjudan en andel, förifylls din nuvarande andel. Är din andel inte angiven är fältet tomt.
+
+**Talet är ett förslag, inte ett svar.** Hon ser det innan hon svarar ja och rättar det om det är fel. Appen sparar inte vad andelen var före inbjudan, så förslaget räknas fram ur det som finns – och en andel hon ändrat själv sedan dess syns i fältet och kan rättas där.
+
+**Ett tomt fält lämnar andelen orörd**, som överallt annars. Ett ifyllt fält följer samma gränser som andelen på andra ställen: större än 0, högst 100, och summan av andelarna högst 100 %. Ett fel stoppar återkallelsen och står i frågan, så att inbjudan ligger kvar tills svaret går att spara.
 
 **Och den ska gå att skilja från ett medlemskap vid en blick.** En rad som bara säger en adress betyder två helt olika saker beroende på om personen har tillgång eller bara blivit tillfrågad. *Väntar på svar* säger vilket, och knappen tillbaka till länken heter **"Visa länken igen"**.
 
