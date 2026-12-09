@@ -1,0 +1,39 @@
+// Lydelserna i kortet "Så räknar Skatteverket resultatet" (docs/design.md,
+// samma rubrik). Talen satts in dar de star i designens exempel, och visas
+// feta: darfor ar varje steg tre delar, text fore, tal och text efter.
+
+import type { ResultatetsDel } from "@/doman/resultatets-del";
+
+type Slag = ResultatetsDel["slag"];
+
+export const RESULTAT_RUBRIK: Record<Slag, string> = {
+  forlust: "Så räknar Skatteverket förlusten",
+  vinst: "Så räknar Skatteverket vinsten",
+};
+
+/** [fore, efter] kring hela forlusten eller vinsten. */
+export const RESULTAT_STEG1: Record<Slag, [string, string]> = {
+  forlust: ["Skriv hela förlusten, ", ". Den förs vidare till ruta 8.5 i deklarationen."],
+  vinst: ["Skriv hela vinsten, ", ". Den förs vidare till ruta 7.6 i deklarationen."],
+};
+
+/** [fore, efter] kring delen. */
+export const RESULTAT_STEG2: Record<Slag, [string, string]> = {
+  forlust: ["Skatteverket drar själv av hälften: ", "."],
+  vinst: ["Skatteverket beskattar själv 22/30 av den: ", "."],
+};
+
+export const RESULTAT_STEG3: Record<Slag, string> = {
+  forlust:
+    "Avdraget sänker skatten med 30 % på de första 100\u00a0000\u00a0kr och 21 % på resten. Hur mycket det blir för dig beror på resten av din deklaration, och Skatteverket räknar ut det.",
+  vinst:
+    "Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det.",
+};
+
+export const RESULTAT_HJALP: Record<Slag, string> = {
+  forlust:
+    "Sänkningen kan inte bli större än den skatt du betalar samma år, och det som blir över går förlorat. Har du ränteavdrag blir den lägre. Har du kapitalvinster samma år, till exempel på aktier, dras avdraget från dem i stället.",
+  vinst: "Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut.",
+};
+
+export const RESULTAT_GEMENSAMT_TILLAGG = "Skatteverket räknar ut din del efter din andel.";

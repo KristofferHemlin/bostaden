@@ -22,6 +22,7 @@ import {
 } from "@/lib/agarperioder-text";
 import { deklarerasNar } from "@/lib/deklaration-text";
 import { formateraKronor } from "@/lib/format";
+import { ResultatetsDelKort } from "./resultatets-del";
 
 function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: number | null; stark?: boolean }) {
   return (
@@ -36,6 +37,7 @@ function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: numb
 
 export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delforsaljning }) {
   return (
+    <>
     <Kort>
       <section className="p-4" data-delforsaljning="">
         <h2 className="font-rubrik text-lg text-text-primar">{delforsaljningRubrik(d.ar)}</h2>
@@ -57,5 +59,7 @@ export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delf
         </p>
       </section>
     </Kort>
+    <ResultatetsDelKort resultat={d.resultat} />
+    </>
   );
 }

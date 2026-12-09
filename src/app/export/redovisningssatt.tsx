@@ -25,6 +25,7 @@ import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 import { DELFORS_FORLUST, DELFORS_VINST, olikaTillfallenText } from "@/lib/agarperioder-text";
+import { ResultatetsDelKort } from "./resultatets-del";
 import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
 /** Ett tal pa bada satten, i oren. Null nar det saknas. */
@@ -136,7 +137,9 @@ export function Redovisningssatt({
     { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
     ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
   ];
+  const resultatet = forsaljning ? resultat(forsaljning, rutor.map((r) => r.ruta), satt) : null;
   return (
+    <>
     <Kort>
       <section data-redovisningssatt={satt} className="p-4">
         <h2 className="font-rubrik text-lg text-text-primar">Det här förs till {blankett}</h2>
@@ -207,7 +210,7 @@ export function Redovisningssatt({
               </span>
             </div>
           ) : null}
-          {forsaljning ? <Resultatrad belopp={resultat(forsaljning, rutor.map((r) => r.ruta), satt)} /> : null}
+          {forsaljning ? <Resultatrad belopp={resultatet} /> : null}
         </div>
         {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
           <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
@@ -223,6 +226,10 @@ export function Redovisningssatt({
         ) : null}
       </section>
     </Kort>
+    {/* Forklaringen under kortet (docs/design.md, "Så räknar Skatteverket
+        resultatet"): samma tal som resultatraden, pa det valda sattet. */}
+    <ResultatetsDelKort resultat={resultatet} gemensamt={satt === "gemensamt"} preliminart={preliminart} />
+    </>
   );
 }
 
