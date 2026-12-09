@@ -450,7 +450,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 - **Försäljningsutgifter:** det hon själv betalade för att sälja andelen, till exempel mäklararvode. Obesvarat är en fråga i delförsäljningens deklaration
 - **Resultat:** försäljningspris − försäljningsutgifter − inköpspris − förbättringsutgifter, som Skatteverket räknar. Negativt är en förlust
 - **För en bostadsrätt** räknar Skatteverket också med kapitaltillskott och den inre reparationsfonden. Appen frågar inte efter dem för en delförsäljning, så resultatet är där räknat utan dem – en känd lucka, noterad 2026-12-03
-- **En förlust minskar Skatteverket själv**, med hälften för en privatbostad. Resultatet appen visar är före den minskningen, som talet deras e-tjänst räknar fram
+- **En förlust minskar Skatteverket själv, med hälften för en privatbostad, och en vinst beskattas till 22/30.** Resultatet appen visar är före den minskningen, som talet deras e-tjänst räknar fram. Under det står den avdragsgilla eller skattepliktiga delen som en förklaring (se *Förlustens och vinstens del* nedan)
 
 **Datum och pris för en delförsäljning är ett tal i två deklarationer, och ändras bara av den som sålde.** Beslutat av Kristoffer 2026-12-05. Priset lagras en gång, som köparens `inkopspris` på köpet, och datumet är både säljarens och köparens periodstart – ändras de, ändras köparens inköpspris och vems del av varje kvitto det är, för båda. Köparen kan inte ändra dem, och inte heller bostadens tillträdesdatum och köpeskilling, som bara den som fick sin andel vid tillträdet ändrar. Servern avvisar ändringen från någon annan. Säljarens svar om skicket den dag hon sålde följer med till det nya datumet. Hur det ser ut står i `docs/design.md`.
 
@@ -503,9 +503,26 @@ Frågorna per försäljning:
 
 **Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
 
-**Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5, med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
+**Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5, med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. Under det står den avdragsgilla eller skattepliktiga delen, som för delförsäljningen. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
 
 **När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen plus köpkostnaderna, gånger andelen, och för den som köpt in sig det hon betalade plus hennes egna köpkostnader.
+
+### Förlustens och vinstens del
+
+**Beslutat av Kristoffer 2026-12-09.** Resultatraden står kvar som i dag, med hela vinsten eller förlusten. Under kortet står ett kort som i tre steg förklarar vad Skatteverket gör med resultatet. Steg 2 är den avdragsgilla eller skattepliktiga delen:
+
+- **Förlust:** den avdragsgilla delen, 50 %, alltså halva förlusten
+- **Vinst:** den skattepliktiga delen, 22/30, alltså vinsten × 22/30
+
+**Ordagrant ur Skatteverket**, *Räkna ut vinst, förlust och skatt*, läst 2026-12-09: *"Du som har sålt en privatbostad med förlust får dra av 50 procent av förlusten."* och *"… ska du betala 30 procent skatt på 22/30 av vinsten."* Samma tal står i hjälptexten till K5 och K6, som också säger att en förlust förs till p. 8.5 och en vinst till p. 7.6 i Inkomstdeklaration 1, den senare om inget uppskov begärts.
+
+**Delen räknas på resultatraden som den står**, alltså efter avrundningen av ruta 4 och 5, och följer växeln: hela bostadens tal vid gemensamma belopp, läsarens del vid bara min andel. **Den avrundas till hela kronor i hennes favör:** halva förlusten uppåt, vinsten × 22/30 nedåt. Riktningen är vår, inte mätt mot Skatteverket, och ska märkas som härledd om någon letar efter källan. Ett resultat på 0 kr har ingen förklaring, och inte heller ett resultat som visas med streck för att ett tal saknas.
+
+**Förklaringen är inte ett tal som förs in.** Den har ingen *Förs till*, eftersom Skatteverket räknar fram den själv.
+
+**Appen visar aldrig skatten i kronor.** Skattereduktionen vid underskott (30 % upp till 100 000 kr, 21 % därutöver) och skatten på en vinst beror på resten av deklarationen: andra kapitalinkomster, ränteavdrag och hur mycket skatt hon betalar. Ett kronbelopp vore en gissning om hennes skatt, och vid stora förluster kan det vara fel med flera hundra tusen, eftersom en reduktion som överstiger skatten bortfaller och inte kan sparas. Det är skatterådgivning, som appen inte ger.
+
+**Uppskov räknar appen inte ut.** Begärs uppskov med en vinst räknas den på ett annat sätt, och förklaringen säger det. Känd lucka, noterad 2026-12-09.
 
 ### Köpkostnaderna
 

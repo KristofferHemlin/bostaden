@@ -3385,6 +3385,36 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Antalet frågor sägs bara i läget och i räknaren**, aldrig i förväg i en mening – samma regel som för bandet om bostadsfrågorna.
 
+#### Så räknar Skatteverket resultatet
+
+**Beslutat av Kristoffer 2026-12-09.** Under kortet *Det här förs till* står ett andra kort som förklarar vad Skatteverket gör med vinsten eller förlusten. Kortet ovanför är oförändrat och har resultatet sist som förut. Regeln står i `CLAUDE.md` under *Förlustens och vinstens del*.
+
+**Kortet har samma yta och kant som *Det här förs till*.** Det har en rubrik i fet stil, tre numrerade steg och en hjälptext i sekundär ton. Numren står i cirklar med `--accent` som yta och vit siffra. Talen i stegen är feta. Inga andra tal finns i kortet, och ingen *Förs till*.
+
+**Talen följer växeln.** Vid *Bara min andel* är de läsarens del, och vid *Gemensamma belopp* är de hela bostadens, med en extra mening i steg 1 om att Skatteverket räknar ut hennes del. Har kortet ovanför ingen växel, eftersom andelarna fåtts vid olika tillfällen, är talen hennes egna.
+
+**Steg 2 avrundas till hela kronor i hennes favör:** halva förlusten uppåt, och vinsten × 22/30 nedåt.
+
+**Kortet visas inte** när resultatet är 0 kr, och inte när resultatet står med streck för att ett tal saknas. *Preliminärt* och dämpningen gäller kortet på samma villkor som kortet ovanför.
+
+**Delförsäljningens kort får samma förklaring** under sig, med delförsäljningens resultat.
+
+| Var | Text |
+|---|---|
+| Rubriken, förlust | *"Så räknar Skatteverket förlusten"* |
+| Steg 1, förlust | *"Skriv hela förlusten, 500 000 kr. Den förs vidare till ruta 8.5 i deklarationen."* |
+| Steg 2, förlust | *"Skatteverket drar själv av hälften: 250 000 kr."* |
+| Steg 3, förlust | *"Avdraget sänker skatten med 30 % på de första 100 000 kr och 21 % på resten. Hur mycket det blir för dig beror på resten av din deklaration, och Skatteverket räknar ut det."* |
+| Hjälptexten, förlust | *"Sänkningen kan inte bli större än den skatt du betalar samma år, och det som blir över går förlorat. Har du ränteavdrag blir den lägre. Har du kapitalvinster samma år, till exempel på aktier, dras avdraget från dem i stället."* |
+| Rubriken, vinst | *"Så räknar Skatteverket vinsten"* |
+| Steg 1, vinst | *"Skriv hela vinsten, 150 000 kr. Den förs vidare till ruta 7.6 i deklarationen."* |
+| Steg 2, vinst | *"Skatteverket beskattar själv 22/30 av den: 110 000 kr."* |
+| Steg 3, vinst | *"Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det."* |
+| Hjälptexten, vinst | *"Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut."* |
+| Tillägg i steg 1 vid gemensamma belopp | *"Skatteverket räknar ut din del efter din andel."* |
+
+Talen i tabellen är exempel. Förlusten 500 000 kr är designförslagets, och vinsten 150 000 kr är Skatteverkets eget exempel på sidan *Räkna ut vinst, förlust och skatt*.
+
 ### Exportvyn
 
 **Sedan 2026-12-03 beskriver det här avsnittet underlaget bakom en klar deklaration.** Vad sidan visar före försäljningen och medan frågor saknas står under *Deklarationsresan* ovan, och det som står nedan om de lägena är historik.
