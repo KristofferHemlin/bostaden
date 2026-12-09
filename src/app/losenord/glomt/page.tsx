@@ -10,7 +10,9 @@
 // inget felmeddelande. Vilan raknas har i webblasaren, inte ur serverns svar:
 // Supabases minutsparr slar bara till for en adress som har ett konto, och ett
 // eget besked for den skulle avsloja just det. Vilan galler adressen som just
-// fick sitt utskick – andras faltet gar knappen att trycka pa direkt.
+// fick sitt utskick – andras faltet gar knappen att trycka pa direkt. Den bars
+// i fliken och haller efter en omladdning, raknad fran utskicket (forbattring
+// 32, 2026-12-09); beskedet om utskicket visas inte igen.
 
 import { useActionState, useEffect, useState } from "react";
 import { EpostLank } from "@/components/epost-lank";
@@ -21,7 +23,13 @@ import {
   INPUT_KLASS,
   PRIMARKNAPP_KLASS,
 } from "@/components/skarm";
-import { fyllEpostfaltFranFliken } from "@/lib/epost-for-fliken";
+import {
+  fyllEpostfaltFranFliken,
+  glomAterstallningsvila,
+  lasAterstallningsvila,
+  sparaAterstallningsvila,
+  type Aterstallningsvila,
+} from "@/lib/epost-for-fliken";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { glomtLosenordFel } from "@/lib/inloggningsfalt";
@@ -39,23 +47,41 @@ export default function GlomtLosenordSida() {
     useFormularfel({ pagar, resultat, validera: glomtLosenordFel });
   // Adressen fran inloggningen foljer med i flikens tillstand – aldrig i URL:en
   // (src/lib/epost-for-fliken.ts).
-  useEffect(() => fyllEpostfaltFranFliken(formRef.current), [formRef]);
-
   // Vilan efter ett utskick. Ett nytt resultat ar ett nytt objekt aven nar
-  // adressen ar densamma, sa varje utskick startar en ny minut.
-  const [vilar, setVilar] = useState(false);
+  // adressen ar densamma, sa varje utskick startar en ny minut. skrivetNu ar
+  // null tills faltet andrats efter utskicket.
+  // kvar: hur lange vilan har kvar nar den borjar galla har – en hel minut
+  // efter ett utskick, resten av den efter en omladdning.
+  const [vila, setVila] = useState<(Aterstallningsvila & { kvar: number }) | null>(null);
   const [skrivetNu, setSkrivetNu] = useState<string | null>(null);
   useEffect(() => {
+    fyllEpostfaltFranFliken(formRef.current);
+    // En vila fran fore en omladdning: den galler adressen i faltet, inte ett
+    // resultat som den har monteringen aldrig fick.
+    const forut = lasAterstallningsvila(Date.now());
+    if (!forut) return;
+    const falt = formRef.current?.elements.namedItem("epost");
+    setSkrivetNu(falt instanceof HTMLInputElement ? falt.value : "");
+    setVila({ ...forut, kvar: forut.tills - Date.now() });
+  }, [formRef]);
+  useEffect(() => {
     if (!resultat.skickatTill) return;
-    setVilar(true);
+    const ny = { adress: resultat.skickatTill, tills: Date.now() + SKICKA_IGEN_EFTER_MS };
+    sparaAterstallningsvila(ny);
+    setVila({ ...ny, kvar: SKICKA_IGEN_EFTER_MS });
     setSkrivetNu(null);
-    const t = setTimeout(() => setVilar(false), SKICKA_IGEN_EFTER_MS);
-    return () => clearTimeout(t);
   }, [resultat]);
+  useEffect(() => {
+    if (!vila) return;
+    const t = setTimeout(() => {
+      setVila(null);
+      glomAterstallningsvila();
+    }, Math.max(0, vila.kvar));
+    return () => clearTimeout(t);
+  }, [vila]);
   const vantar =
-    vilar &&
-    resultat.skickatTill !== undefined &&
-    (skrivetNu === null || skrivetNu.trim() === resultat.skickatTill);
+    vila !== null &&
+    (skrivetNu === null ? resultat.skickatTill === vila.adress : skrivetNu.trim() === vila.adress);
 
   return (
     <AterstallningsRam rubrik="Glömt lösenordet">
@@ -111,7 +137,7 @@ export default function GlomtLosenordSida() {
           disabled={pagar || vantar}
           className={PRIMARKNAPP_KLASS}
         >
-          {pagar ? "Skickar…" : resultat.skickatTill ? "Skicka igen" : "Skicka länk"}
+          {pagar ? "Skickar…" : resultat.skickatTill || vantar ? "Skicka igen" : "Skicka länk"}
         </button>
         {vantar ? <p className={HJALPTEXT_KLASS}>{VANTA_MED_NY_LANK}</p> : null}
       </form>

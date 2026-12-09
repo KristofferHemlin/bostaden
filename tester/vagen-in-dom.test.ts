@@ -47,6 +47,7 @@ import { NyttLosenordFormular } from "@/app/losenord/nytt/formular";
 import { RegistreraFlode } from "@/app/registrera/flode";
 import { EpostLank } from "@/components/epost-lank";
 import { VISA_LOSENORDET } from "@/components/losenord-falt";
+import { glomEpostForFliken } from "@/lib/epost-for-fliken";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -335,5 +336,51 @@ describe("Skicka igen vilar en minut", () => {
     await skriv(falt("epost"), "anna.svenson@exempel.se");
     expect(knapp("Skicka igen").disabled).toBe(false);
     expect(dampadRad()).toHaveLength(0);
+  });
+
+  // Förbättring 32, beslutat av Kristoffer 2026-12-09: spärren håller efter
+  // en omladdning. Omladdningen är en ny montering med samma flik – samma
+  // sessionStorage, men ett nytt resultat från servern som inte vet något.
+  describe("efter en omladdning", () => {
+    it("samma adress: knappen är overksam, med den dämpade raden, och ett tryck når inte servern", async () => {
+      await skickaEnGang();
+      await byt(createElement(GlomtLosenordSida));
+      await skriv(falt("epost"), ADRESS);
+      expect(knapp("Skicka igen").disabled).toBe(true);
+      expect(dampadRad()).toHaveLength(1);
+      expect(behallare.querySelector('[role="alert"]')).toBeNull();
+      await tryck(knapp("Skicka igen"));
+      expect(h.begarAterstallning).toHaveBeenCalledTimes(1);
+    });
+
+    it("minuten räknas från utskicket, inte från omladdningen", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      await skickaEnGang();
+      await act(async () => vi.advanceTimersByTime(30_000));
+      await byt(createElement(GlomtLosenordSida));
+      await skriv(falt("epost"), ADRESS);
+      await act(async () => vi.advanceTimersByTime(SKICKA_IGEN_EFTER_MS - 30_000 - 1));
+      expect(knapp("Skicka igen").disabled).toBe(true);
+      await act(async () => vi.advanceTimersByTime(1));
+      expect(knapp("Skicka länk").disabled).toBe(false);
+      expect(dampadRad()).toHaveLength(0);
+    });
+
+    it("en annan adress går att skicka till direkt", async () => {
+      await skickaEnGang();
+      await byt(createElement(GlomtLosenordSida));
+      await skriv(falt("epost"), "anna.svenson@exempel.se");
+      expect(knapp("Skicka länk").disabled).toBe(false);
+      expect(dampadRad()).toHaveLength(0);
+    });
+
+    it("utloggningen glömmer också spärrens adress", async () => {
+      await skickaEnGang();
+      glomEpostForFliken();
+      await byt(createElement(GlomtLosenordSida));
+      await skriv(falt("epost"), ADRESS);
+      expect(knapp("Skicka länk").disabled).toBe(false);
+      expect(Object.keys(sessionStorage)).toEqual([]);
+    });
   });
 });

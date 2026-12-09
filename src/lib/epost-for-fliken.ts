@@ -44,8 +44,51 @@ export function fyllEpostfaltFranFliken(formular: HTMLFormElement | null): void 
   falt.value = lasEpostForFliken();
 }
 
+// Vilan efter ett aterstallningsutskick (src/app/losenord/glomt/page.tsx):
+// adressen och nar vilan tar slut. I fliken, sa att spärren haller aven efter
+// en omladdning (forbattring 32, beslutat av Kristoffer 2026-12-09).
+const VILA = "kvittobo.aterstallning.vila";
+
+export interface Aterstallningsvila {
+  adress: string;
+  /** Millisekunder sedan epoken, Date.now(). */
+  tills: number;
+}
+
+export function sparaAterstallningsvila(vila: Aterstallningsvila): void {
+  try {
+    sessionStorage.setItem(VILA, JSON.stringify(vila));
+  } catch {
+    // Ingen lagring: vilan galler bara tills sidan laddas om.
+  }
+}
+
+/** Vilan om den fortfarande pagar, annars null – och en utgangen glomms. */
+export function lasAterstallningsvila(nu: number): Aterstallningsvila | null {
+  try {
+    const text = sessionStorage.getItem(VILA);
+    if (!text) return null;
+    const v = JSON.parse(text) as Partial<Aterstallningsvila>;
+    if (typeof v.adress === "string" && typeof v.tills === "number" && v.tills > nu) {
+      return { adress: v.adress, tills: v.tills };
+    }
+    sessionStorage.removeItem(VILA);
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function glomAterstallningsvila(): void {
+  try {
+    sessionStorage.removeItem(VILA);
+  } catch {
+    // Ingen lagring: inget att glomma.
+  }
+}
+
 /**
- * Glommer flikens adress. Kors vid utloggning (src/components/logga-ut-knapp.tsx),
+ * Glommer flikens adress, och vilans adress med den. Kors vid utloggning (src/components/logga-ut-knapp.tsx),
  * beslutat av Kristoffer 2026-12-08: nasta person i samma flik ska inte mota
  * den forra personens adress ifylld.
  */
@@ -55,4 +98,5 @@ export function glomEpostForFliken(): void {
   } catch {
     // Ingen lagring: inget att glomma.
   }
+  glomAterstallningsvila();
 }
