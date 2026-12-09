@@ -57,7 +57,7 @@ Skattefrågorna hör till åtgärden, inte till kvittot – med hundra kvitton o
 
 **Kvar till försäljningen:** skicket vid försäljningen, motiveringen när gapet mellan skickvärdena är stort, frågorna om bostaden om de inte redan är besvarade, och själva räkningen — femårsfönstret och tröskeln per år.
 
-**Kvittona hämtas till projektet, inte tvärtom.** I sista steget, innan projektet sparas, visas de kvitton som ännu inte hör till något projekt, och hon väljer vilka som hörde hit. Frågan är då *"vilka av de här hörde till badrummet?"* — till skillnad från den gamla grupperingens *"vilka av de här hör ihop?"*, som krävde att hon hittade grupperna själv ur en lista.
+**Kvittona hämtas till projektet, inte tvärtom.** I sista steget, innan projektet sparas, visas de kvitton som har något kvar att koppla, och hon väljer vilka som hörde hit. Ett kvitto som delvis hör till ett annat projekt finns med, och bara den del som är kvar kopplas – se *Ett delvis kopplat kvitto* i `docs/design.md`. Frågan är då *"vilka av de här hörde till badrummet?"* — till skillnad från den gamla grupperingens *"vilka av de här hör ihop?"*, som krävde att hon hittade grupperna själv ur en lista.
 
 Två andra vägar in är beslutade men byggs senare: en överblick på kvittosidan över kvitton utan projekt, och möjligheten att välja projekt när ett kvitto läggs in.
 
