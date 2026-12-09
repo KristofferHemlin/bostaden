@@ -2122,6 +2122,8 @@ Skärmen bestod till 2026-11-04 av ett fält, en hjälptext och en knapp, med to
 
 **Ett fel från ett tidigare försök försvinner när hon ändrar talet.** Har hon tryckt Spara med ett tomt fält står meningen om det tomma svaret under fältet; den gäller inte talet hon skriver sedan. Är det nya talet ogiltigt visar fältet sitt eget fel. Beslutat av Kristoffer 2026-12-09; till dess låg det gamla felet kvar under ett giltigt tal.
 
+**Detsamma gäller varje andelsfält:** kortet *Förvärvet* i inställningarna, bekräftelsen av andelen vid försäljningen, inbjudan och frågan före en återkallelse. Ett fel servern gav vid förra försöket försvinner när hon ändrar i formuläret – i Förvärvet och inbjudan vilket fält som helst, i de andra två andelen, som är det enda fältet. Beslutat av Kristoffer 2026-12-09; till dess låg det kvar i de tre sista.
+
 **0 avvisas.** Regeln i `CLAUDE.md` säger att ett lagrat 0 ska avbryta beräkningen, eftersom ett nollvärde som nått fram betyder att en null lästs som tal. Fältet får därför aldrig släppa igenom ett 0.
 
 **Lydelsen är:** *"Ägarandelen måste vara mer än 0 %, t.ex. 50 eller 100."*
@@ -3542,7 +3544,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Fick delägarna sina andelar vid olika tillfällen har kortet ingen växel**, beslutat av Kristoffer 2026-12-03. Det visar bara läsarens egna belopp. Se *Delägare som fick sina andelar vid olika tillfällen* nedan.
 
-**Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte, **men det följer med till *Visa kvittona bakom beloppen***: har hon valt *Bara min andel* i deklarationen står kortet där på samma sätt. Beslutat av Kristoffer 2026-12-09; till dess återgick det till *Gemensamma belopp*.
+**Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte, **men det följer med till *Visa kvittona bakom beloppen***: har hon valt *Bara min andel* i deklarationen står kortet där på samma sätt. Beslutat av Kristoffer 2026-12-09; till dess återgick det till *Gemensamma belopp*. **Och det följer med tillbaka**: väljer hon *Bara min andel* på kvittonas sida och går tillbaka till deklarationen står den på samma sätt. Beslutat av Kristoffer 2026-12-09.
 
 #### Delägare som fick sina andelar vid olika tillfällen
 
