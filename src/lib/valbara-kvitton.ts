@@ -1,32 +1,39 @@
 import "server-only";
-// Kvittona som gar att hamta till ett projekt: de som annu inte hor till
-// nagot projekt och som gar att koppla. Ett utkast utan rader gar inte, och
-// kvitton som inte hor till bostaden ar inte med. Senaste forst, som
+// Kvittona som gar att hamta till ett projekt: de som har nagot kvar att
+// koppla, utom de som redan hor till projektet (docs/design.md, "Ett delvis
+// kopplat kvitto"). Ett utkast utan rader gar inte, och kvitton som inte hor
+// till bostaden ar inte med. Senaste forst, som
 // kvittolistan. Delas av projektskapandets sista steg och "Välj bland dina kvitton"
 // pa ett befintligt projekt (docs/design.md, "Att lägga kvitton till ett
 // projekt som redan finns") – samma urval pa bada stallena.
 
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
-import { beloppOmKopplade, harRotOmKopplade, kvittoGarAttKoppla } from "@/doman/kvittokoppling";
+import { beloppOmKopplade, harRotOmKopplade, kvittoGarAttKoppla, kvittotsDelar } from "@/doman/kvittokoppling";
+import { delvisKoppladRad } from "@/lib/delvis-kopplat";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { sparadDag } from "@/lib/format";
 import { avgarForKvitto, avgarRader, kvittoradText } from "@/lib/kvittolista";
 import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { prisma } from "@/lib/prisma";
+import { hamtaProjektnamn } from "@/lib/projektnamn";
 import { INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 
-export async function hamtaValbaraKvitton(bostadId: string): Promise<ValbartKvitto[]> {
-  const [bostad, kostnadRader] = await Promise.all([
+/** `projektId` nar listan visas pa ett projekt som finns – kvitton som redan
+ *  hor dit ar da inte med. Utan den: projektskapandets sista steg. */
+export async function hamtaValbaraKvitton(bostadId: string, projektId?: string): Promise<ValbartKvitto[]> {
+  const [bostad, kostnadRader, projektRader] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { tilltradesdatum: true, forsaljningsdatum: true } }),
     prisma.kostnad.findMany({
       where: { bostad_id: bostadId, ...INTE_TOMT_UTKAST },
       include: { rader: { include: { fordelningar: true } } },
     }),
+    prisma.projekt.findMany({ where: { bostad_id: bostadId }, select: { id: true, namn: true } }),
   ]);
   const granser = innehavsgranser(bostad);
+  const projektnamn = await hamtaProjektnamn(bostadId, projektRader);
   return kostnadRader
     .map((k) => ({ rad: k, doman: tillDomanKostnad(k) }))
-    .filter(({ doman }) => kvittoGarAttKoppla(doman))
+    .filter(({ doman }) => kvittoGarAttKoppla(doman, projektId))
     .map(({ rad: k, doman }) => {
       const datum = k.betaldatum ?? k.dokumentdatum;
       const text = kvittoradText({
@@ -51,9 +58,19 @@ export async function hamtaValbaraKvitton(bostadId: string): Promise<ValbartKvit
         // Ett kvitto daterat fore tilltradet raknas aldrig, ocksa i ett
         // projekt: tillstandet forst, sedan avdragen utan "räknas med"
         // (docs/design.md, "Ett kvitto före tillträdet räknas inte med någonstans").
-        avgar: ((rad) => (rad ? [rad, ...avgarRader(avgarForKvitto(doman, true))] : avgarRader(avgarForKvitto(doman, false))))(
-          raknasInteRad(doman, granser),
-        ),
+        // Ett delvis kopplat kvitto far en rad om vad som redan hor till
+        // andra projekt och vad som laggs till har, i stallet for raderna om
+        // ROT och "räknas med" – de galler hela kvittot och hade sagt ett
+        // annat tal om vad som raknas (docs/design.md, "Ett delvis kopplat
+        // kvitto"). En rad om att kvittot inte raknas alls star kvar forst.
+        avgar: ((rad) => {
+          const delar = kvittotsDelar(doman);
+          if (delar.projekt.length > 0) {
+            const namn = delar.projekt.map((id) => projektnamn.get(id) ?? "ett annat projekt");
+            return [...(rad ? [rad] : []), delvisKoppladRad(delar.hosAndra, namn, delar.fritt)];
+          }
+          return rad ? [rad, ...avgarRader(avgarForKvitto(doman, true))] : avgarRader(avgarForKvitto(doman, false));
+        })(raknasInteRad(doman, granser)),
         sortering: datum ? datum.getTime() : 0,
       };
     })

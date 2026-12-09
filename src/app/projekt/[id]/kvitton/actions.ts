@@ -55,7 +55,7 @@ export async function laggTillKvitton(
       where: { id: { in: kostnadIder }, bostad_id: bostadId },
       include: { rader: { include: { fordelningar: true } } },
     })
-  ).filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k)));
+  ).filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k), id));
 
   const fore = await hamtaProjektetsBelopp(bostadId, id);
   const beloppEfter = fore.belopp + beloppOmKopplade(valda.map(tillDomanKostnad));

@@ -1,13 +1,15 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { kvittoGarAttKoppla, radGarAttKoppla } from "@/doman/kvittokoppling";
+import { friAndel, kvittoGarAttKoppla, radGarAttKoppla } from "@/doman/kvittokoppling";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 
 /**
  * Kopplar kvitton till ett projekt efter regeln i src/doman/kvittokoppling.ts
  * och returnerar id for de kvitton som faktiskt kopplades. Kvitton som inte
- * gar att koppla – redan i ett projekt, bland det som inte hor till bostaden,
- * ett utkast, eller en annan bostads – hoppas tyst over.
+ * gar att koppla – redan i det har projektet, utan nagot kvar att koppla,
+ * bland det som inte hor till bostaden, ett utkast, eller en annan bostads –
+ * hoppas tyst over. Varje rad far det som ar kvar av den (friAndel); det som
+ * redan hor till andra projekt rors inte.
  *
  * Tar en klient sa att den kan koras inne i en transaktion: projektflodet
  * skapar projektet och kopplar kvittona i samma, sa att inget halvfardigt
@@ -29,14 +31,18 @@ export async function kopplaKvittonTillProjekt(
 
   const kopplade: string[] = [];
   for (const kostnad of kostnader) {
-    if (!kvittoGarAttKoppla(tillDomanKostnad(kostnad))) continue;
+    const doman = tillDomanKostnad(kostnad);
+    if (!kvittoGarAttKoppla(doman, projektId)) continue;
     await klient.radfordelning.createMany({
-      data: kostnad.rader.filter(radGarAttKoppla).map((rad) => ({
-        kostnadsrad_id: rad.id,
-        projekt_id: projektId,
-        privat: false,
-        andel: 1,
-      })),
+      data: kostnad.rader
+        .map((rad, i) => ({ id: rad.id, doman: doman.rader[i] }))
+        .filter(({ doman: rad }) => radGarAttKoppla(rad))
+        .map(({ id, doman: rad }) => ({
+          kostnadsrad_id: id,
+          projekt_id: projektId,
+          privat: false,
+          andel: friAndel(rad),
+        })),
     });
     kopplade.push(kostnad.id);
   }

@@ -104,9 +104,9 @@ export default async function ProjektSida({
     orderBy: { betaldatum: "asc" },
   });
   const kostnader = kostnadRader.map(tillDomanKostnad);
-  // Kvitton som annu inte hor till nagot projekt – lanken "Lägg till
-  // kvitton" visas bara nar de finns.
-  const antalValbara = (await hamtaValbaraKvitton(bostadId)).length;
+  // Kvitton med nagot kvar att koppla, utom de som redan hor hit – lanken
+  // "Välj bland dina kvitton" visas bara nar de finns.
+  const antalValbara = (await hamtaValbaraKvitton(bostadId, id)).length;
 
   const oklassificerad = projekt.atgardstyp === null;
   const kategoriText = atgardKategoriText(

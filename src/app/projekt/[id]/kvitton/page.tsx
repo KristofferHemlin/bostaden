@@ -39,7 +39,7 @@ export default async function LaggTillKvittonSida({
 
   const [bostad, kvitton, beloppFore, namn] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
-    hamtaValbaraKvitton(bostadId),
+    hamtaValbaraKvitton(bostadId, id),
     hamtaProjektetsBelopp(bostadId, id),
     hamtaProjektnamn(bostadId, [projekt]),
   ]);

@@ -56,7 +56,7 @@ export default async function KvittonaSida({
       include: { rader: { include: { fordelningar: true } }, _count: { select: { bilagor: true } } },
       orderBy: [{ betaldatum: "asc" }, { id: "asc" }],
     }),
-    hamtaValbaraKvitton(bostadId).then((k) => k.length),
+    hamtaValbaraKvitton(bostadId, id).then((k) => k.length),
   ]);
   const kostnader = kostnadRader.map(tillDomanKostnad);
   const granser = innehavsgranser(bostad);

@@ -17,7 +17,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    projekt: { findFirst: h.projektFindFirst },
+    // findMany: valbara kvitton slar upp projektens namn for ett delvis
+    // kopplat kvitto (src/lib/valbara-kvitton.ts).
+    projekt: { findFirst: h.projektFindFirst, findMany: vi.fn(async () => []) },
     bostad: {
       // Hela raden: projektsidan läser tillträdet för kvitton före det
       // (src/lib/raknas-inte-i-underlaget.ts).

@@ -1,34 +1,50 @@
-// Vad det betyder att ett kvitto kopplas till ett projekt. Regeln ar den som
-// klassificeringsgenomgangens fas 1 alltid foljt nar en hog lades ihop, och
-// som projektflodet (src/app/projekt/nytt) foljer nar kvittona hamtas till ett
-// nytt projekt: varje rad som varken ar privat eller redan hor till ett
-// projekt far en fordelning med andel 1. Privata rader och rader som redan ar
-// fordelade rors inte – en rad som delvis hor till ett annat projekt ar inte
-// var att flytta.
+// Vad det betyder att ett kvitto kopplas till ett projekt. Varje rad far den
+// del som annu inte hor till nagot – varken till ett projekt eller som privat
+// – i projektet: en rad utan fordelning far hela sin andel, en rad som till
+// 60 % hor till Badrum far sina aterstaende 40 %. Det som redan hor till andra
+// projekt, och en privat del, rors aldrig (docs/design.md, "Ett delvis
+// kopplat kvitto", beslutat av Kristoffer 2026-12-09). Till dess kopplades
+// bara helt okopplade kvitton.
 //
 // Ren doman, sa att samma regel kan anvandas bade for att skriva kopplingen
 // (src/lib/kvittokoppling.ts) och for att rakna ut i forvag vad kvittona
 // bidrar med till projektets belopp – det merkostnaden ska vara mindre an.
 
 import { projektetsBelopp, projektetsBeloppHarRot } from "./atgardsberakning";
-import { arOklassificerad } from "./genomgang";
 import type { Kostnad, Kostnadsrad } from "./typer";
 
-/** Raden kan kopplas: ingen fordelning alls, varken privat eller till ett projekt. */
+/**
+ * Den del av raden som varken hor till ett projekt eller ar privat, 0..1.
+ * Avrundad till andelskolumnens fyra decimaler, sa att 1 − 0,6 blir 0,4 och
+ * inte 0,40000000000000002.
+ */
+export function friAndel(rad: {
+  fordelningar: readonly Pick<Kostnadsrad["fordelningar"][number], "andel">[];
+}): number {
+  const tagen = rad.fordelningar.reduce((s, f) => s + f.andel, 0);
+  return Math.max(0, Math.round((1 - tagen) * 10_000) / 10_000);
+}
+
+/** Raden kan kopplas: nagot av den hor varken till ett projekt eller ar privat. */
 export function radGarAttKoppla(rad: {
-  fordelningar: readonly Pick<Kostnadsrad["fordelningar"][number], "privat" | "projekt_id">[];
+  fordelningar: readonly Pick<Kostnadsrad["fordelningar"][number], "andel">[];
 }): boolean {
-  return !rad.fordelningar.some((f) => f.privat || f.projekt_id !== null);
+  return friAndel(rad) > 0;
 }
 
 /**
- * Kvittot kan hamtas till ett projekt: det hor inte till nagot projekt an,
- * ligger inte bland det som inte hor till bostaden, och har minst en rad att
- * koppla. Ett utkast har inga rader och kan alltsa inte kopplas forran det
- * kompletterats.
+ * Kvittot kan hamtas till ett projekt: det ligger inte bland det som inte hor
+ * till bostaden, och minst en rad har nagot kvar att koppla. Med `projektId`
+ * ar ett kvitto som redan hor till just det projektet inte med – det star
+ * redan i projektets lista. Ett utkast har inga rader och kan alltsa inte
+ * kopplas forran det kompletterats.
  */
-export function kvittoGarAttKoppla(kostnad: Kostnad): boolean {
-  return arOklassificerad(kostnad) && kostnad.rader.some(radGarAttKoppla);
+export function kvittoGarAttKoppla(kostnad: Kostnad, projektId?: string): boolean {
+  if (kostnad.arkiverad) return false;
+  if (projektId !== undefined && kostnad.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === projektId))) {
+    return false;
+  }
+  return kostnad.rader.some(radGarAttKoppla);
 }
 
 /**
@@ -37,15 +53,36 @@ export function kvittoGarAttKoppla(kostnad: Kostnad): boolean {
  * oforandrat.
  */
 export function kopplatTillProjekt(kostnad: Kostnad, projektId: string): Kostnad {
-  if (!kvittoGarAttKoppla(kostnad)) return kostnad;
+  if (!kvittoGarAttKoppla(kostnad, projektId)) return kostnad;
   return {
     ...kostnad,
     rader: kostnad.rader.map((rad) =>
       radGarAttKoppla(rad)
-        ? { ...rad, fordelningar: [{ projekt_id: projektId, privat: false, andel: 1 }] }
+        ? { ...rad, fordelningar: [...rad.fordelningar, { projekt_id: projektId, privat: false, andel: friAndel(rad) }] }
         : rad,
     ),
   };
+}
+
+/**
+ * Det ett delvis kopplat kvitto redan har i andra projekt, och det som blir
+ * kvar att koppla – radernas belopp fore ROT, samma bas som projektets belopp
+ * (docs/design.md, "Ett delvis kopplat kvitto"). Den privata delen ingar i
+ * ingetdera. `projekt` ar de andra projekten i den ordning de forst forekommer.
+ */
+export function kvittotsDelar(kostnad: Kostnad): { hosAndra: number; fritt: number; projekt: string[] } {
+  let hosAndra = 0;
+  let fritt = 0;
+  const projekt: string[] = [];
+  for (const rad of kostnad.rader) {
+    for (const f of rad.fordelningar) {
+      if (f.projekt_id === null) continue;
+      hosAndra += rad.belopp * f.andel;
+      if (!projekt.includes(f.projekt_id)) projekt.push(f.projekt_id);
+    }
+    fritt += rad.belopp * friAndel(rad);
+  }
+  return { hosAndra: Math.round(hosAndra), fritt: Math.round(fritt), projekt };
 }
 
 // Ett id som aldrig finns i databasen – bara for att rakna pa en koppling som
