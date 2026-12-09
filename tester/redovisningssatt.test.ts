@@ -14,7 +14,7 @@ import { REGELPARAMETRAR } from "./_hjalp";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null, sok: new URLSearchParams() };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
 vi.mock("next/navigation", () => ({
@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
   },
   usePathname: () => "/export",
   useRouter: () => ({ push: () => {}, refresh: () => {}, replace: () => {} }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => h.sok,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
@@ -55,7 +55,11 @@ async function ExportSida() {
   await gorDeklarationenKlar(h.db, X, { andelar: false });
   return KvittoSida();
 }
-const { Redovisningssatt } = await import("@/app/export/redovisningssatt");
+const { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } = await import("@/app/export/redovisningssatt");
+const { default: SlutforsaljningSida } = await import("@/app/export/forsaljning/page");
+const { VISA_KVITTONA } = await import("@/lib/deklaration-text");
+const { createRoot } = await import("react-dom/client");
+const { act } = await import("react");
 const { andelForTvaSatt, rutaPaTvaSatt } = await import("@/doman/blankett");
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f1";
@@ -172,7 +176,10 @@ function lydelse(var_: string): string {
   return m[1];
 }
 
-beforeEach(() => seeda());
+beforeEach(() => {
+  h.sok = new URLSearchParams();
+  seeda();
+});
 
 describe("kortet visas bara för en delägare med en andel att lita på", () => {
   it("50 %, och andelarna går ihop: kortet visas, före uppgifterna och sidorna", async () => {
@@ -300,5 +307,82 @@ describe("lydelserna ur design.md", () => {
     );
     expect(html).not.toContain(lydelse("När avrundningen ändrat något av talen i kortet"));
     expect(html, "förutsättningen: kortet renderades").toContain("Din andel att fylla i");
+  });
+});
+
+// Förbättring 23, beslutat av Kristoffer 2026-12-09 (docs/design.md, "Två
+// sätt att redovisa"): valet i deklarationen följer med till "Visa kvittona
+// bakom beloppen", i adressen.
+describe("valet följer med till kvittona", () => {
+  async function deklarationen(): Promise<HTMLElement> {
+    await gorDeklarationenKlar(h.db, X, { andelar: false });
+    const div = document.createElement("div");
+    div.innerHTML = renderToStaticMarkup(
+      (await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0],
+    );
+    return div;
+  }
+  const lanken = (s: HTMLElement) => {
+    const a = [...s.querySelectorAll("a")].find((e) => e.textContent === VISA_KVITTONA);
+    if (!a) throw new Error(`länken "${VISA_KVITTONA}" finns inte`);
+    return a.getAttribute("href");
+  };
+
+  it("utan val: länken utan parameter, och kortet med gemensamma belopp", async () => {
+    const s = await deklarationen();
+    expect(s.querySelector("[data-redovisningssatt]")?.getAttribute("data-redovisningssatt")).toBe("gemensamt");
+    expect(lanken(s)).toBe("/export/forsaljning/kvitton");
+  });
+
+  it("med Bara min andel i adressen: kortet och länken följer den", async () => {
+    h.sok = new URLSearchParams("satt=egen");
+    const s = await deklarationen();
+    expect(s.querySelector("[data-redovisningssatt]")?.getAttribute("data-redovisningssatt")).toBe("minAndel");
+    expect(lanken(s)).toBe("/export/forsaljning/kvitton?satt=egen");
+  });
+
+  it("kvittonas sida öppnas med Bara min andel när adressen säger det", async () => {
+    h.sok = new URLSearchParams("satt=egen");
+    const kort = kortet(await sidan())!;
+    expect(kort.dataset.redovisningssatt).toBe("minAndel");
+    expect(rader(kort)).toEqual([
+      [RUTA4, "22 667 kr"],
+      [RUTA5, "22 400 kr"],
+    ]);
+  });
+
+  it("ett tryck på Bara min andel ändrar länken, och tillbaka", async () => {
+    // Ett simulerat klick: påståendet gäller vilket tillstånd länken läser,
+    // inte ordningen mellan ett tryck och dess följd.
+    const rot = document.createElement("div");
+    document.body.append(rot);
+    const r = createRoot(rot);
+    await act(async () =>
+      r.render(
+        createElement(
+          RedovisningssattVal,
+          null,
+          createElement(Redovisningssatt, {
+            blankett: "K6",
+            andel: 50,
+            preliminart: false,
+            ruta4: { gemensamt: { belopp: 100_000, avrundat: false }, minAndel: { belopp: 50_000, avrundat: false } },
+          }),
+          createElement(VisaKvittonaLank, { className: "", children: VISA_KVITTONA }),
+        ),
+      ),
+    );
+    const knapp = (t: string) => {
+      const b = [...rot.querySelectorAll("button")].find((e) => e.textContent === t);
+      if (!b) throw new Error(`knappen "${t}" finns inte`);
+      return b;
+    };
+    expect(lanken(rot)).toBe("/export/forsaljning/kvitton");
+    await act(async () => knapp("Bara min andel").click());
+    expect(lanken(rot)).toBe("/export/forsaljning/kvitton?satt=egen");
+    await act(async () => knapp("Gemensamma belopp").click());
+    expect(lanken(rot)).toBe("/export/forsaljning/kvitton");
+    r.unmount();
+    rot.remove();
   });
 });

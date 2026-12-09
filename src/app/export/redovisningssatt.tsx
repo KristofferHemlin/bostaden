@@ -7,14 +7,18 @@
 // ganger.
 //
 // Bara visning: talen kommer fardiga ur src/doman/blankett.ts. Valet sparas
-// inte – kortet oppnas med gemensamma belopp varje gang.
+// inte, men det foljer med till "Visa kvittona bakom beloppen" i adressen,
+// ?satt=egen (forbattring 23, 2026-12-09): RedovisningssattVal delar valet
+// mellan kortet och lanken, och kortet laser adressen nar sidan oppnas.
 //
 // I en klar deklaration (docs/design.md, "Deklarationsresan") star kortet
 // overst for alla, med forsaljningspris, forsaljningsutgifter och inkopspris
 // fore rutorna. De foljer vaxeln. Utan andel att vaxla med – en ensam agare –
 // finns ingen vaxel och ett tal per rad.
 
-import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { Kort, Meddelanderuta } from "@/components/skarm";
 import type { Blankettnamn, RutaPaTvaSatt } from "@/doman/blankett";
 import { PRELIMINART } from "@/lib/aterstar";
@@ -30,6 +34,33 @@ export interface TvaTal {
 }
 
 type Satt = "gemensamt" | "minAndel";
+
+/** Adressens satt=egen ar Bara min andel; allt annat ar det forvalda. */
+const PARAMETER = "satt";
+const EGEN = "egen";
+function sattIAdressen(sok: { get(namn: string): string | null } | null): Satt {
+  return sok?.get(PARAMETER) === EGEN ? "minAndel" : "gemensamt";
+}
+
+const Valet = createContext<[Satt, (s: Satt) => void] | null>(null);
+
+/** Delar valet mellan kortet och lanken till kvittona pa samma sida. */
+export function RedovisningssattVal({ children }: { children: ReactNode }) {
+  const sok = useSearchParams();
+  const tillstand = useState<Satt>(() => sattIAdressen(sok));
+  return <Valet.Provider value={tillstand}>{children}</Valet.Provider>;
+}
+
+/** "Visa kvittona bakom beloppen", med valet i adressen. */
+export function VisaKvittonaLank({ className, children }: { className: string; children: ReactNode }) {
+  const valet = useContext(Valet);
+  const egen = valet?.[0] === "minAndel";
+  return (
+    <Link href={`/export/forsaljning/kvitton${egen ? `?${PARAMETER}=${EGEN}` : ""}`} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 const SATTEN: { satt: Satt; text: string }[] = [
   { satt: "gemensamt", text: "Gemensamma belopp" },
@@ -77,7 +108,10 @@ export function Redovisningssatt({
   /** Forsaljningens tre tal, i en klar deklaration. */
   forsaljning?: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal };
 }) {
-  const [valt, setSatt] = useState<Satt>("gemensamt");
+  const sok = useSearchParams();
+  const delat = useContext(Valet);
+  const lokalt = useState<Satt>(() => sattIAdressen(sok));
+  const [valt, setSatt] = delat ?? lokalt;
   const utanVaxel = olikaTillfallen !== undefined || andel === null;
   const satt: Satt = utanVaxel ? "minAndel" : valt;
   const forsaljningsrader = forsaljning

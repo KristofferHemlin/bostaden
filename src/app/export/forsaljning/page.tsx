@@ -26,7 +26,7 @@ import {
 import { hamtaDeklarationerna, type Deklarationsvy } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../checklista";
-import { Redovisningssatt, type TvaTal } from "../redovisningssatt";
+import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank, type TvaTal } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
 
 export const metadata = { title: "Deklaration" };
@@ -94,7 +94,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
     minAndel: egen,
   });
   return (
-    <>
+    <RedovisningssattVal>
       <div>
         <span
           data-klar=""
@@ -125,9 +125,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
       <Kort>
         <div className="space-y-4 p-4">
           <p className="font-granssnitt text-sm text-text-primar">{deklarerasNar(slut.ar)}</p>
-          <Link href="/export/forsaljning/kvitton" className={SEKUNDARKNAPP_KLASS}>
-            {VISA_KVITTONA}
-          </Link>
+          <VisaKvittonaLank className={SEKUNDARKNAPP_KLASS}>{VISA_KVITTONA}</VisaKvittonaLank>
           <Link
             href="/export/forsaljning?fragor=1"
             className="flex min-h-[44px] items-center font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
@@ -137,6 +135,6 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
           <Friskrivning />
         </div>
       </Kort>
-    </>
+    </RedovisningssattVal>
   );
 }
