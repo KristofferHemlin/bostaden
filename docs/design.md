@@ -396,7 +396,7 @@ En kolumnrubrik är ett löfte. Betyder *Belopp* "vad det kostade" på sida 2 oc
 **Två nollor var länge utan skäl och har fått ett:**
 
 - **Taket har slagit till.** Merkostnaden är större än projektets belopp, hela kostnaden hamnar på sida 1, och sida 2 får en nolla. Skälet ska säga vart beloppet tog vägen och att det är tillfälligt: *"Hela kostnaden räknas som grundförbättring på sida 1 tills merkostnaden ändrats."*
-- **Försäkringsersättningen täcker hela kostnaden.** Då blir `belopp − rot_utnyttjat − forsakringsersattning` noll, och raden visar `0 kr` utan ett ord — på den sida projektet hör hemma, vilken det än är. Det är ett legitimt tillstånd: har försäkringen betalat allt finns ingen egen utgift att dra av, och raden ska säga just det.
+- **Försäkringsersättningen täcker hela kostnaden.** Då blir det hon betalade minus projektets ersättning noll, och raden visar `0 kr` utan ett ord — på den sida projektet hör hemma, vilken det än är. Det är ett legitimt tillstånd: har försäkringen betalat allt finns ingen egen utgift att dra av, och raden ska säga just det.
 
   **ROT kan däremot inte orsaka den här nollan**, sedan gränserna i `CLAUDE.md` satts: ROT är en reduktion på arbetsdelen och tillåts aldrig nå hela beloppet. Ett fall som var omöjligt behöver ingen förklaring — **spärra det som inte kan vara sant, förklara det som kan.** Den skillnaden är värd att göra varje gång en tom nolla dyker upp: är tillståndet verkligt ska det beskrivas, är det ett inmatningsfel ska det aldrig uppstå.
 
@@ -688,7 +688,7 @@ En rad kan bära flera dämpade rader. Ett kvitto kan sakna bilaga *och* ha ROT.
   **Och kvittots egen sida ska visa det datum som avgör året.** Den visade *Datum* och inte betaldatumet, så det tal som bestämmer vilket år kostnaden hamnar på gick inte att se någonstans efter att kvittot sparats. Etiketten är ***Betaldatum***, och skiljer sig dokumentdatumet står det under, dämpat, som ***Kvittots datum 2025-12-28***.
 
 - **Året är betaldatumets år.** Saknas betaldatum hör kostnaden inte till något år – den hamnar under en egen rubrik *Utan betaldatum* i listan och räknas i ingen årssumma. Att placera den på dokumentdatumets år är en gissning appen gör tyst, och den gissningen flyttar ett belopp över en tröskel som gäller per kalenderår. Livstidssumman räknar den ändå, eftersom dess löfte är allt.
-- **Försäkringsersättning avgår på samma sätt som ROT**, den dagen den går att mata in. Den är inte inmatningsbar i dag, och det är därför ingen avvikelse ännu – men den blir det i samma stund fältet finns, och regeln ska stå skriven innan dess.
+- **Försäkringsersättning avgår på samma sätt som ROT**, sedan 2026-12-09 när den går att mata in. Lydelsen står under *Försäkringsärendet*.
 
 **Ett tillstånd är inte en kategori.** Kategorin är grundförbättring eller reparation; att svaret saknas är något annat och hör inte hemma under rubriken Kategori. Utelämna fältet tills det har ett värde, och låt tillståndet stå för sig.
 
@@ -2485,6 +2485,42 @@ Upplysningens två lydelser delar första meningen:
 **Villkoret är att projektet har ett belopp, inte att ett kvitto är kopplat.** Den första lydelsen sa till 2026-11-13 *"koppla ett kvitto"*, och agenten hittade kantfallet: ett projekt vars enda kvitton saknar betaldatum har ett kopplat kvitto och ändå inget belopp, och fick då en uppmaning den redan följt.
 
 **Och underlaget får ingen egen rad för det.** Varningen överst säger redan att merkostnaden inte är ifylld. Samma sak sägs en gång.
+
+#### Försäkringsärendet
+
+**Beslutat av Kristoffer 2026-12-09.** Regeln för hur ersättningen fördelas och dras av står i `CLAUDE.md`. Här står hur frågan ser ut.
+
+**Frågan står i flödets sista steg, under kvittona och merkostnaden, och bara när de valda kvittona har något hon betalat.** Samma skäl som för merkostnaden: gränsen är vad hon betalade, och utan ett belopp finns inget att väga svaret mot. Utan kvitton ställs frågan i *Frågorna* när projektet fått ett belopp. Där står den sist, under skicket, och med det gamla svaret förifyllt.
+
+**Den har inget förval, och den är inte obligatorisk.** Obesvarat räknas som nej. Frågan och dess hjälpruta, i samma form som frågeträdets frågor:
+
+> **Är det här ett försäkringsärende?**
+> Betalade ett försäkringsbolag något av kostnaderna, till exempel efter en vattenskada eller ett inbrott? Har du inte fått någon ersättning är svaret nej.
+
+Alternativen är **"Ja, försäkringen betalade"** och **"Nej"**. Ja fäller ut beloppsfältet:
+
+> **Hur mycket betalade försäkringen?**
+> Beloppet står i ersättningsbeskedet. Självrisken räknas inte – den betalade du själv. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här.
+
+**Under fältet står vad som blir kvar**, så snart talet går att läsa: *"Du betalade själv 120 000 kr. 40 000 kr räknas med."* Det första talet är vad hon betalade för projektet efter ROT, alltså gränsen. Raden visar resultatet i stället för att gissa en gräns, som ROT-raden.
+
+**Ett tomt fält eller noll med Ja avvisas:**
+
+> Ange hur mycket försäkringen betalade, mer än 0 kr. Betalade den ingenting är svaret Nej.
+
+**Ett belopp större än det hon betalade avvisas**, och meningen säger först det vanligaste skälet, sedan det ovanliga:
+
+> Det är mer än du betalade för projektet, 120 000 kr. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här. Betalade försäkringen mer än arbetet kostade, skriv 120 000 kr – det som blev över minskar bostadens inköpspris när du säljer, och det räknar appen inte ut.
+
+**På projektsidan står svaret under *Frågorna*, på raden *Försäkringen*:** *"Betalade 80 000 kr"* eller *"Nej"*. Obesvarat ger ingen rad.
+
+**Ändras projektets kvitton efter svaret ställs frågan igen**, med samma form som merkostnadens upplysning, på projektsidan och överst i *Frågorna*:
+
+> Projektet har ändrats sedan du svarade. Stämmer försäkringsersättningen fortfarande? **Svara på frågan**
+
+Länken står bara på projektsidan; i *Frågorna* står frågan redan nedanför. Att spara räknas som svaret, även om ingenting ändrades.
+
+**Under en kvittorad avgår ersättningen som ROT:** *"varav försäkringen 48 000 kr, avgår"*, efter ROT-raden och före raden om privat del. På projektsidan är talet kvittots del av projektets ersättning; i kvittolistan och på kvittots sida är det summan av kvittots delar i alla projekt.
 
 **Ett formulär i ett steg är inget flöde, och behåller *Spara* och *Avbryt*.** Gränsen är agentens, dragen 2026-11-20 när den räknade upp appens flöden: *Vad och var*, *Frågorna*, kvitton till ett projekt, uppdelningen av ett kvitto och kvittots ändringsläge är formulär — en skärm, ett sparande, och *Avbryt* som ångrar det hon skrivit i just den. **Där är *Avbryt* inte en utgång utan en motsats till *Spara***, och den regeln står redan på tre ställen i den här filen.
 

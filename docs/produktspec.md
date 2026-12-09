@@ -259,11 +259,11 @@ Ett paritetstest låser fast att samma indata ger samma resultat för båda form
 
 ### 4.10 Utanför modellen
 
-**Försäkringsersättning har inget inmatningsfält.** Fältet finns i datamodellen, beräkningen drar av det, och sedan 2026-10-19 har det en gräns och ett skäl till den nolla full ersättning ger. Men ingen väg i appen skriver värdet, så hela grenen är i dag onåbar för en användare.
+**Försäkringsersättningen matas in per projekt sedan 2026-12-09.** Projektflödet frågar sist om det är ett försäkringsärende, och svaret är ett belopp för hela projektet, som det står i ersättningsbeskedet. Regeln för hur det fördelas och dras av står i `CLAUDE.md`.
 
-Det ska byggas, och skälet är att alternativet är sämre: en vattenskada där försäkringen betalade 80 000 av 100 000 lämnar användaren att antingen skriva 100 000, vilket ger ett för högt avdrag, eller skriva 20 000, vilket gör att beloppet inte stämmer med bilagan – och regeln längre ned säger att den skillnaden måste förklaras i dokumentet, vilket kräver att talet finns. **Ett fält som saknas tvingar fram ett av två felaktiga tal, på samma sätt som en spärr som inte går att lyda.**
+Skälet att fältet byggdes står kvar: en vattenskada där försäkringen betalade 80 000 av 100 000 lämnar annars användaren att antingen skriva 100 000, vilket ger ett för högt avdrag, eller skriva 20 000, vilket gör att beloppet inte stämmer med bilagan. **Ett fält som saknas tvingar fram ett av två felaktiga tal, på samma sätt som en spärr som inte går att lyda.**
 
-Det är inte brådskande för en lansering till vänner och familj, men det ska stå här så att ingen tror att grenen är prövad bara för att den är dokumenterad.
+**Ett överskott räknas inte.** Betalade försäkringen mer än arbetet kostade minskar överskottet inköpspriset. Appen säger det vid fältet men räknar det inte, och inköpspriset i deklarationen tar inte med det.
 
 **Arv, gåva och bodelning.** Skatteverket frågar om detta och säger att den tidigare ägarens utgifter ska läggas till. Appen hanterar det inte. Hur tröskeln och femårsfönstret då räknas är en obesvarad fråga – se `docs/regelkallor.md`.
 
@@ -352,6 +352,8 @@ En åtgärd. Klassificeringen sitter här, inte på kostnaden.
 | battre_kvalitet | bool? | endast när `atgardstyp` är `utbytt`; svaret på fråga 5 |
 | merkostnad | int? | ören, obligatorisk när `battre_kvalitet` är true; gränserna står i `CLAUDE.md` |
 | merkostnad_bas | int? | ören, projektets belopp när merkostnaden besvarades; tom för svar från före 2026-10-18, och de raderas vid lanseringen |
+| forsakringsersattning | int? | ören, vad försäkringen betalade för projektet; null = obesvarat, räknas som nej. Fördelningen och gränsen står i `CLAUDE.md` |
+| forsakringsersattning_bas | int? | ören, vad hon betalade för projektet när försäkringsfrågan besvarades; skiljer det sig i dag ställs frågan igen |
 | skick_forvarv | int? | skickskalan, se `CLAUDE.md`; ställs i klassificeringen |
 | skick_forsaljning | int? | skickskalan, se `CLAUDE.md`; null fram till försäljningen |
 | motivering | text? | svaret på fråga 8 |
@@ -408,7 +410,7 @@ Ett kvitto eller en faktura.
 | dokumentdatum | date | |
 | betaldatum | date? | null = obetald, räknas inte in |
 | rot_utnyttjat | int? | dras bort från underlaget; anges i kronor, aldrig i procent. Gränserna står i `CLAUDE.md` |
-| forsakringsersattning | int? | dras bort från underlaget. Gränsen står i `CLAUDE.md` och skiljer sig från de andra avdragens. **Inget inmatningsfält finns än**, se 4.10 |
+| forsakringsersattning | int? | **används inte sedan 2026-12-09.** Ersättningen anges per projekt, i `projekt.forsakringsersattning`; kolumnen här skrivs aldrig och läses inte, och står kvar tills den tas bort |
 | arkiverad | bool | användarens val, default false |
 | klassificerad_av | fk? | vilken medlem som kopplade kostnaden till ett projekt |
 | anteckning | text? | "Vad gällde det?" – bär minnet till klassificeringen

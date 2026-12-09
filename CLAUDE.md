@@ -95,8 +95,14 @@ Ordningen är bindande.
 
 ```
 1.  bostadens_del    = belopp - privata_rader
-    avdragsgrundande = bostadens_del - rot_utnyttjat - forsakringsersattning
-    reduktionsfaktor = avdragsgrundande / bostadens_del
+    rot_faktor       = (bostadens_del - rot_utnyttjat) / bostadens_del
+    per rad i ett projekt:
+      radens_belopp    = radens del av bostadens_del
+      radens_betalda   = radens_belopp * rot_faktor
+      avdragsgrundande = radens_betalda - radens_ersattning
+      reduktionsfaktor = avdragsgrundande / radens_belopp
+    radens_ersattning = projektets forsakringsersattning, fördelad
+      över projektets rader efter radens_betalda (se nedan)
 
 2.  grundforbattringsdel:
       nybyggnad | planlosning | nytt_tillagg → hela avdragsgrundande
@@ -134,6 +140,18 @@ Ordningen är bindande.
 
 **Steg 1 utgick till 2026-10-26 från kvittots totalbelopp**, alltså `avdragsgrundande = belopp - rot - ersättning` med `reduktionsfaktor = avdragsgrundande / belopp`. Det var fel i båda leden: den privata delen ska räknas bort först, och faktorn ska ha bostadens del som nämnare. Koden har hela tiden gjort rätt — testfallet *6 000 kr, inte 6 300* finns just för att vakta det, och är buggen från 2026-10-02 i testform. **Formeln i den här filen var alltså den enda kvarvarande platsen där buggen stod kvar**, och den som följt den bokstavligt hade återinfört den. Ett testfall som vaktar en regel ersätter inte regeln; det förklarar den inte för den som bara läser formeln.
 
+**Försäkringsersättningen hör till projektet, inte till kvittot — beslutat av Kristoffer 2026-12-09.** Projektflödet frågar sist, utan förval: *"Är det här ett försäkringsärende?"* Ja ger frågan *"Hur mycket betalade försäkringen?"*, ett belopp för hela projektet som det står i ersättningsbeskedet. Självrisken räknas inte in, eftersom den betalade hon själv. Svaret sparas i `projekt.forsakringsersattning`, och vad hon betalade för projektet när hon svarade sparas i `projekt.forsakringsersattning_bas`, som för merkostnaden. **Obesvarat räknas som nej.** Inga riktiga användare hade projekt när regeln skrevs, så inget gammalt projekt behöver frågan i efterhand.
+
+**Ersättningen dras bara från raderna i det projekt den gäller.** Ett kvitto kan vara delat mellan en försäkringsskada och ett annat arbete, och ersättningen gäller bara det förra. Fördelades den på kvittots alla rader, som ROT, skulle det andra projektet bära en ersättning det aldrig fick, och pengar kunde flytta mellan grundförbättring och reparation.
+
+**Inom projektet fördelas ersättningen efter `radens_betalda`**, alltså det hon själv betalade för raden efter ROT. Den basen gör att ingen rad kan få mer ersättning än hon betalade för den. Merkostnaden fördelas på bruttot, eftersom `reduktionsfaktor` redan bär ROT. Ersättningen fördelas på det betalda, eftersom den dras från det betalda. Delarna summerar till exakt ersättningen, och en rest läggs på den största raden. Arkiverade kostnader och kostnader utan betaldatum deltar inte. Kostnader som faller bort senare får ändå sin del, av samma skäl som för merkostnaden.
+
+**Har skadan delats på flera projekt anger hon den del av ersättningen som gäller varje projekt.** Hjälptexten vid fältet säger det, och meningen vid ett för stort belopp säger det först, innan den talar om inköpspriset: ett ersättningsbesked för hela skadan, skrivet i ett av projekten, ger ett för lågt avdrag där och inget i det andra. Lydelserna står i `docs/design.md`.
+
+**Är ersättningen större än det hon betalade minskar överskottet inköpspriset** (45 kap. 26 § inkomstskattelagen, och Skatteverkets ställningstagande 2010-10-01). Appen räknar inte ut det, men säger det vid fältet. Det är en känd lucka, noterad 2026-12-09.
+
+**`kostnad.forsakringsersattning` skrivs aldrig och läses inte sedan 2026-12-09.** Kolumnen fanns före regeln, kunde aldrig fyllas i och var tom i produktionen när regeln skrevs. Den står kvar tills den tas bort.
+
 **Tidsgränsen räknas bort före tröskeln, skickbedömningen efter.** Det är den enda ordningen som stämmer med Skatteverkets verktyg, och den är lätt att få fel. En reparation som fallit ur femårsfönstret kan inte lyfta året över tröskeln. En reparation vars skick knappt förbättrats räknas däremot med hela sitt underlag i tröskelprövningen, även om avdraget blir nästan noll.
 
 **Nybyggd-regeln ligger i steg 3 av samma skäl**, trots att den inte är en tidsgräns: var bostaden nybyggd vid förvärvet är reparationen inte en förbättringsutgift, och ett belopp som aldrig var avdragsgillt kan inte lyfta året över tröskeln. Den träffar bara reparationsdelen – en merkostnad för bättre kvalitet är en standardhöjning oavsett bostadens skick vid köpet.
@@ -156,8 +174,8 @@ Ordningen är bindande.
 |---|---|---|
 | `merkostnad` | `0 < merkostnad < belopp` | Är premien hela kostnaden var det likvärdiga bytet gratis. Skatteverkets egen gräns, avläst i deras e-tjänst. Gäller projektets belopp, inte ett enskilt kvittos |
 | `rot_utnyttjat` | `0 ≤ rot < bostadens_del` | ROT är en skattereduktion på **arbetsdelen** av en faktura och kan aldrig vara hela den. En hantverkare ställer aldrig ut en faktura där avdraget är lika stort som eller större än det fakturan går på |
-| `forsakringsersattning` | `0 ≤ ersättning ≤ bostadens_del` | **Lika med är tillåtet här**, till skillnad från de andra: en försäkring kan faktiskt ha betalat hela skadan, och då finns ingen egen utgift att dra av. Större än så är däremot alltid fel — ersättning som täcker mer än det här kvittot hör till de andra kvittona den också täcker |
-| summan | `rot + ersättning ≤ bostadens_del` | Var för sig rimliga, tillsammans kan de äta upp hela kostnaden |
+| `forsakringsersattning` | `0 ≤ ersättning ≤` det hon betalade för projektet, summan av `radens_betalda` | **Lika med är tillåtet här**, till skillnad från de andra: en försäkring kan ha betalat hela skadan, och då finns ingen egen utgift att dra av. Mer än så är alltid fel. Gäller projektets svar; per rad håller gränsen av sig själv genom fördelningen. Ändras projektets innehåll ställs frågan igen, med det gamla svaret förifyllt, och tills dess gäller `min(ersättning, betalat)` |
+| summan | `rot + ersättning ≤ bostadens_del`, per rad | Var för sig rimliga, tillsammans kan de äta upp hela kostnaden |
 | privat belopp | `0 < privat < belopp` | Noll är ingen uppdelning, och är allt privat hör kvittot inte till bostaden alls utan i *Räknas inte*. Gäller kvittots totalbelopp, inte bostadens del, eftersom det är den privata delen som definierar bostadens del |
 
 **Den privata gränsen flyttade hit 2026-10-27.** Den bodde till dess bara i `docs/produktspec.md`, alltså i den fil som inte får innehålla regler, medan den här filen bara hade summan `rot + privat < totalbelopp`. Koden prövade den hela tiden. En regel som avgör ett tal och saknas i den ensamma källan är samma fel som en dubblett, fast åt andra hållet.
@@ -168,7 +186,7 @@ Ordningen är bindande.
 
 **Klampningen står kvar som skyddsnät, men ska aldrig behöva slå till.** `avdragsgrundande` klampas till noll, så ett minustal kan inte nå underlaget även om ett sådant värde skulle finnas i databasen. Sedan gränserna ovan finns är det läget onåbart via appen; kvar är gamla rader och ändringar gjorda direkt i databasen. Gränsen finns för att felet ska upptäckas **vid fältet**, medan användaren har fakturan framför sig, i stället för att tyst bli en nolla hon ska tolka i ett underlag ett år senare.
 
-**Inmatningsfält saknas för `forsakringsersattning`.** Fältet finns i datamodellen, i beräkningen och nu i gränserna, men ingen väg i appen skriver det. Gränsen och skälet till en nolla för full ersättning gäller alltså ett tillstånd som i dag bara kan uppstå i databasen. Det är avsiktligt dokumenterat i förväg, inte en glömska — men ingen ska tro att fallet är nåbart. Se `docs/produktspec.md`.
+**Inmatningsfältet för försäkringsersättning finns sedan 2026-12-09**, i projektflödet. Till dess fanns värdet i datamodellen och beräkningen men kunde inte matas in.
 
 **Gränserna uttrycks lättast från fakturan och inåt:** avdragen och den privata delen kan tillsammans aldrig äta upp hela beloppet. `rot + privat < totalbelopp` är samma olikhet som `rot < bostadens_del`, bara skriven i tal användaren ser på pappret framför sig. Försäkringsersättningen är undantaget som får gå ända fram, eftersom en försäkring kan ha betalat allt som inte var privat.
 
