@@ -3544,7 +3544,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Beslutat av Kristoffer 2026-12-03.** Regeln för hur talen räknas står i `CLAUDE.md`, under samma rubrik. Här står hur det ser ut.
 
-**Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. *Ja, samma dag* är förvalt och beter sig exakt som innan frågan fanns. *På annat sätt* visar en mening och räknas som samma dag. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
+**Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. *Ja, samma dag* är förvalt och beter sig exakt som innan frågan fanns. *På annat sätt* visar en mening och räknas som samma dag, och meningen säger det – beslutat av Kristoffer 2026-12-09. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
 
 **Underlaget för den som sålt en andel** har överst ett kort med sand som yta: rubriken, beloppet som är kvar, en mening per åtgärd och en liten tidslinje med vilken andel hon ägde vilka år. Raderna på sidorna säger vilken andel de räknas med, under åtgärdens namn, när andelen på kvittots datum skiljer sig från andelen nu.
 
@@ -3594,7 +3594,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om hur | *"Hur fick delägaren sin andel?"* |
 | Svaret köp | *"Köpte av mig"* |
 | Svaret annat | *"På annat sätt"* |
-| Meningen vid annat | *"Bodelning, gåva och arv stöds inte än."* |
+| Meningen vid annat | *"Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från tillträdet."* |
 | Frågan om datum | *"När fick delägaren sin andel?"* |
 | Frågan om pris | *"Vad betalade delägaren för sin andel?"* |
 | Meningen under köpet, Sara | *"Då sålde du hälften av bostaden 2024. Den försäljningen deklareras 2025, för inkomståret 2024. Hälften av varje kvitto från före 2024 hör till den försäljningen. Den andra hälften sparar appen till nästa."* |
