@@ -12,7 +12,8 @@ export const SVAR_SENARE = "Nej, senare";
 export const FRAGA_HUR = "Hur fick delägaren sin andel?";
 export const SVAR_KOP = "Köpte av mig";
 export const SVAR_ANNAT = "På annat sätt";
-export const ANNAT_STODS_INTE = "Bodelning, gåva och arv stöds inte än.";
+export const ANNAT_STODS_INTE =
+  "Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från tillträdet.";
 export const FRAGA_NAR = "När fick delägaren sin andel?";
 export const FRAGA_PRIS = "Vad betalade delägaren för sin andel?";
 
