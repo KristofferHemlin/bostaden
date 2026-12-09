@@ -3536,7 +3536,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Fick delägarna sina andelar vid olika tillfällen har kortet ingen växel**, beslutat av Kristoffer 2026-12-03. Det visar bara läsarens egna belopp. Se *Delägare som fick sina andelar vid olika tillfällen* nedan.
 
-**Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte.
+**Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte, **men det följer med till *Visa kvittona bakom beloppen***: har hon valt *Bara min andel* i deklarationen står kortet där på samma sätt. Beslutat av Kristoffer 2026-12-09; till dess återgick det till *Gemensamma belopp*.
 
 #### Delägare som fick sina andelar vid olika tillfällen
 
