@@ -17,6 +17,7 @@ import { AgarandelFalt } from "@/components/agarandel-falt";
 import { Falt, HJALPTEXT_KLASS, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { agarandelFranText } from "@/lib/agarandel";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import { useGlomtSvar } from "@/lib/formularfel-klient";
 import {
   andelssummaVidBekraftelse,
   formateraAndel,
@@ -51,6 +52,8 @@ export function BekraftaAndel({
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   const startText = egenAndel === null ? "" : tal(egenAndel);
   const [egenText, setEgenText] = useState(startText);
+  // Serverns fel galler talet hon skickade, inte det hon skriver sedan.
+  const svar = useGlomtSvar(resultat);
 
   const ovriga = [
     ...medlemmar.filter((m) => !m.du).map((m) => m.andel),
@@ -131,8 +134,11 @@ export function BekraftaAndel({
         <AgarandelFalt
           name="agarandel"
           defaultValue={startText}
-          onVarde={setEgenText}
-          fel={overSumma ?? (resultat.falt === "agarandel" ? resultat.fel : undefined)}
+          onVarde={(t) => {
+            setEgenText(t);
+            svar.glom();
+          }}
+          fel={overSumma ?? (svar.aktuellt?.falt === "agarandel" ? svar.aktuellt.fel : undefined)}
         />
       </Falt>
 

@@ -99,3 +99,15 @@ export function useFormularfel<F extends string>({
     rensa: () => setFel(null),
   };
 }
+
+/**
+ * Ett svar fran servern vars fel slutar galla nar hon andrar nagot, for de
+ * formular som inte anvander useFormularfel. `aktuellt` ar svaret tills `glom`
+ * anropats, sedan null tills nasta svar kommer – varje svar ar ett
+ * nytt objekt. docs/design.md, "Ett fel från ett tidigare försök försvinner
+ * när hon ändrar talet" (beslutat av Kristoffer 2026-12-09).
+ */
+export function useGlomtSvar<R extends object>(resultat: R): { aktuellt: R | null; glom: () => void } {
+  const [glomt, setGlomt] = useState<R | null>(null);
+  return { aktuellt: glomt === resultat ? null : resultat, glom: () => setGlomt(resultat) };
+}

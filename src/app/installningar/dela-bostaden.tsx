@@ -44,6 +44,7 @@ import {
 } from "@/components/skarm";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import { useGlomtSvar } from "@/lib/formularfel-klient";
 import { skickaUtanNollstallning } from "@/lib/skicka-utan-nollstallning";
 import {
   andelssummaNotis,
@@ -177,6 +178,8 @@ export function SkapaInbjudan({
     {},
   );
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
+  // Serverns fel galler det hon skickade: andrar hon nagot forsvinner det.
+  const svar = useGlomtSvar(resultat);
   // Tomt nar den egna andelen inte ar angiven – aldrig 100 som gissning.
   const [egenText, setEgenText] = useState(egenAndel === null ? "" : String(egenAndel).replace(".", ","));
   const [inbjudenText, setInbjudenText] = useState("");
@@ -217,6 +220,7 @@ export function SkapaInbjudan({
         hanteraSubmit(e);
         skickaUtanNollstallning(e, action);
       }}
+      onChange={svar.glom}
       className="flex flex-col gap-4"
     >
       {/* Upplysningen fore beslutet, ovanfor falten pa samma skarm – inte ett
@@ -300,7 +304,9 @@ export function SkapaInbjudan({
       <p className={HJALPTEXT_KLASS}>
         Andelen avgör vad som står i ditt deklarationsunderlag, och bekräftas när bostaden markeras som såld.
       </p>
-      {resultat.fel ? <p role="alert" className={FALTFEL_KLASS}>{resultat.fel}</p> : null}
+      {svar.aktuellt && !svar.aktuellt.ok && svar.aktuellt.fel ? (
+        <p role="alert" className={FALTFEL_KLASS}>{svar.aktuellt.fel}</p>
+      ) : null}
       {/* Sekundarknappen har ingen egen stil for avstangt lage; samma
           nedtoning som primarknappen, sa att en spärrad knapp inte ser tand ut. */}
       <button
@@ -425,6 +431,8 @@ function UtestaendeInbjudan({
   // till fran servern. Tomt ar inget fel har – det lamnar andelen orord.
   const [andelText, setAndelText] = useState(forslag === null ? "" : String(forslag).replace(".", ","));
   const andelOgiltig = andelText.trim() !== "" && agarandelFel(andelText) !== null;
+  // Serverns fel galler andelen hon skickade, inte den hon skriver sedan.
+  const svar = useGlomtSvar(resultat);
 
   return (
     <div className="flex flex-col gap-1 py-1.5">
@@ -463,7 +471,7 @@ function UtestaendeInbjudan({
         <Bekraftelsefraga
           id={`bekrafta-aterkalla-${id}`}
           fraga={aterkallaFraga(epost)}
-          fel={resultat.fel}
+          fel={svar.aktuellt?.fel}
           form={{
             action,
             onSubmit: hanteraSubmit,
@@ -474,7 +482,15 @@ function UtestaendeInbjudan({
           // den orord (docs/design.md, "Och frågan tar med din andel").
           falt={
             <Falt etikett={ATERKALLA_ANDEL_ETIKETT} hjalp={ATERKALLA_ANDEL_HJALP}>
-              <AgarandelFalt name="egen_andel" defaultValue={andelText} onVarde={setAndelText} tomtTillatet />
+              <AgarandelFalt
+                name="egen_andel"
+                defaultValue={andelText}
+                onVarde={(t) => {
+                  setAndelText(t);
+                  svar.glom();
+                }}
+                tomtTillatet
+              />
             </Falt>
           }
           bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar || andelOgiltig }}
