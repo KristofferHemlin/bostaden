@@ -40,6 +40,8 @@ export function projekt(over: Partial<Projekt> = {}): Projekt {
       over.battre_kvalitet === undefined ? null : over.battre_kvalitet,
     merkostnad: over.merkostnad === undefined ? null : over.merkostnad,
     merkostnad_bas: over.merkostnad_bas ?? null,
+    forsakringsersattning: over.forsakringsersattning ?? null,
+    forsakringsersattning_bas: over.forsakringsersattning_bas ?? null,
     skick_forvarv: over.skick_forvarv === undefined ? null : over.skick_forvarv,
     skick_forsaljning:
       over.skick_forsaljning === undefined ? null : over.skick_forsaljning,
@@ -68,7 +70,7 @@ export function kostnad(over: KostnadOver = {}): Kostnad {
     dokumentdatum:
       over.dokumentdatum === undefined ? betaldatum : over.dokumentdatum,
     rot_utnyttjat: over.rot_utnyttjat ?? 0,
-    forsakringsersattning: over.forsakringsersattning ?? 0,
+    ...(over.forsakring ? { forsakring: over.forsakring } : {}),
     arkiverad: over.arkiverad ?? false,
     arbete_fore_forsaljning: over.arbete_fore_forsaljning ?? null,
     rader: over.rader ?? [

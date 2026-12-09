@@ -21,7 +21,7 @@ import { ToppradAdress } from "@/components/bostadsvaxlare";
 import { FaltEtikettGivare } from "@/components/falt-etikett";
 import { Installningslank, Toppnavigering } from "@/components/toppnavigering";
 import { FRISKRIVNINGEN } from "@/lib/friskrivning";
-import { privatAvgarRad, rotAvgarRad } from "@/lib/kvittolista";
+import { forsakringAvgarRad, privatAvgarRad, rotAvgarRad } from "@/lib/kvittolista";
 
 // Fokus och fel delar aldrig farg (docs/design.md, "Fokus är en plats, ett fel
 // är en dom"; CLAUDE.md, "Fokus och fel får aldrig dela färg"). Fokus ar en
@@ -119,6 +119,7 @@ export function Listrad({
   tillstand,
   underStatus,
   rot,
+  forsakring,
   privat,
   raknasMed,
   belopp,
@@ -172,6 +173,9 @@ export function Listrad({
    * skarm kan visa en kvittorad utan den.
    */
   rot?: number | null;
+  /** Kvittots del av projektens forsakringsersattning, i oren: raden
+   *  "varav försäkringen … kr, avgår" (docs/design.md, "Försäkringsärendet"). */
+  forsakring?: number | null;
   /**
    * Privat del i oren. Ger "varav … hörde inte till bostaden, avgår" direkt
    * under ROT-raden (docs/design.md, Listrader). 0 eller null ger ingen rad.
@@ -277,6 +281,7 @@ export function Listrad({
         {[
           tillstand,
           rotAvgarRad(rot ?? null),
+          forsakringAvgarRad(forsakring ?? null),
           privatAvgarRad(privat ?? null),
           raknasMed,
           ...(Array.isArray(underStatus) ? underStatus : [underStatus]),

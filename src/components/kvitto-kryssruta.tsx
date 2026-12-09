@@ -23,6 +23,9 @@ export interface ValbartKvitto {
   /** Bar kvittots bidrag ett ROT-avdrag? Avgor bara lydelsen i
    *  merkostnadsfragan – "fore ROT-avdraget" ar brus utan ROT. */
   rot: boolean;
+  /** Det hon betalade for kvittot efter ROT, om det valjs, i oren och
+   *  oavrundat – forsakringsfragans grans ar summan av de valda, avrundad. */
+  betalt: number;
   /** Det som avgar och vad som blir kvar – "varav ROT … kr, avgår", en
    *  privat del, "… kr räknas med" – med samma lydelser som kvittolistan och
    *  projektlistan (docs/design.md, "Kryssrutelistan visar vad som räknas").

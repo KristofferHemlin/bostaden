@@ -93,6 +93,9 @@ interface LasVarden {
   leverantor: string;
   kvittodatumNotisText: string | null;
   grupperingar: string[];
+  /** "varav försäkringen … kr, avgår", eller null utan ersattning
+   *  (docs/design.md, "Försäkringsärendet"). */
+  forsakring: string | null;
   /** Formaterad kronsträng, eller null nar inget av kvittot ar privat. */
   privatbelopp: string | null;
   /** "1 kr räknas med" nar nagot dragits av, annars null (raknasMedRad). */
@@ -250,6 +253,13 @@ function LasVy({
         {varden.grupperingar.length > 0 ? (
           <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
             Hör till {varden.grupperingar.join(", ")}
+          </p>
+        ) : null}
+        {/* Kvittots del av projektens forsakringsersattning, efter ROT och
+            fore den privata delen (docs/design.md, "Försäkringsärendet"). */}
+        {varden.forsakring ? (
+          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
+            {varden.forsakring}
           </p>
         ) : null}
         {/* Ett eventuellt privat belopp – samma dampade behandling som

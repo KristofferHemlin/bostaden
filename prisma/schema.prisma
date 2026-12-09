@@ -287,6 +287,13 @@ model projekt {
   // annorlunda i dag har projektet andrats sedan dess, och fragan stalls igen
   // (CLAUDE.md, steg 2). Null utan merkostnad, och for svar fran fore kolumnen.
   merkostnad_bas          Int?
+  // Forsakringsersattningen for hela projektet, i oren (CLAUDE.md, beslutat
+  // 2026-12-09). Null = obesvarat, raknas som nej; 0 = nej. Fordelas over
+  // projektets rader efter vad hon betalade for var och en.
+  forsakringsersattning     Int?
+  // Vad hon betalade for projektet (efter ROT) nar fragan besvarades. Skiljer
+  // det sig i dag stalls fragan igen. Null for nej och obesvarat.
+  forsakringsersattning_bas Int?
   skick_forvarv           Int? // fraga 6, 0-5, stalls bara nar atgarden har en reparationsdel
   skick_forsaljning       Int? // fraga 7, 0-5, null fram till forsaljningen
   motivering              String? // fraga 8, "hur vet du det?" – fritext, valfri, bar bevisningen
@@ -337,7 +344,7 @@ model kostnad {
   dokumentdatum         DateTime? @db.Date // null bara for utkast
   betaldatum            DateTime? @db.Date // null = obetald, raknas inte in
   rot_utnyttjat         Int? // oren, dras bort fran underlaget; anges i kronor, aldrig i procent
-  forsakringsersattning Int? // oren, dras bort fran underlaget
+  forsakringsersattning Int? // skrivs aldrig och lases inte sedan 2026-12-09 – ersattningen ligger pa projektet (CLAUDE.md)
   arkiverad             Boolean   @default(false)
   anteckning            String? // "Vad gallde det?" – valfri fritext, bar minnet till klassificeringen (produktspec 2b)
   // Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat efter

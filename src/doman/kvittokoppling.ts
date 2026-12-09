@@ -10,6 +10,7 @@
 // (src/lib/kvittokoppling.ts) och for att rakna ut i forvag vad kvittona
 // bidrar med till projektets belopp – det merkostnaden ska vara mindre an.
 
+import { projektetsBetaldaOavrundat } from "./forsakring";
 import { projektetsBelopp, projektetsBeloppHarRot } from "./atgardsberakning";
 import type { Kostnad, Kostnadsrad } from "./typer";
 
@@ -97,6 +98,19 @@ const OSPARAT_PROJEKT = "osparat-projekt";
  */
 export function beloppOmKopplade(kostnader: readonly Kostnad[]): number {
   return projektetsBelopp(
+    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT)),
+    OSPARAT_PROJEKT,
+  );
+}
+
+/**
+ * Vad hon betalade for kvittona, efter ROT, om de kopplades till ett nytt
+ * projekt – forsakringsfragans grans innan projektet finns (CLAUDE.md,
+ * 2026-12-09). Oavrundat: flodet summerar de valda och avrundar, som
+ * projektetsBetalda pa servern.
+ */
+export function betaltOmKoppladeOavrundat(kostnader: readonly Kostnad[]): number {
+  return projektetsBetaldaOavrundat(
     kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT)),
     OSPARAT_PROJEKT,
   );

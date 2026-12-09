@@ -281,7 +281,7 @@ describe("inga tal ändras", () => {
     const kostnader = ((await h.db.klient.kostnad.findMany({
       where: { bostad_id: X }, include: { rader: { include: { fordelningar: true } } },
     })) as never[]).map(tillDomanKostnad);
-    expect(projektSumma(kostnader, P)).toBe(5_580_750);
+    expect(projektSumma(kostnader, { id: P })).toBe(5_580_750);
     expect(projektetsBelopp(kostnader, P)).toBe(6_228_750);
     expect(summan(await sida("projekt")).startsWith("55 807,50 kr")).toBe(true);
   });

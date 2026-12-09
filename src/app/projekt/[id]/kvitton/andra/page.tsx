@@ -20,6 +20,7 @@ import { projektSumma } from "@/doman/berakningar";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
+import { fordelaForsakring } from "@/doman/forsakring";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
@@ -42,7 +43,7 @@ export default async function KvittonaSida({
 
   const projekt = await prisma.projekt.findFirst({
     where: { id, bostad_id: bostadId },
-    select: { id: true, namn: true },
+    select: { id: true, namn: true, forsakringsersattning: true },
   });
   if (!projekt) notFound();
 
@@ -58,7 +59,9 @@ export default async function KvittonaSida({
     }),
     hamtaValbaraKvitton(bostadId, id).then((k) => k.length),
   ]);
-  const kostnader = kostnadRader.map(tillDomanKostnad);
+  // Kvittona bar sin del av projektets forsakringsersattning, sa att summan
+  // och "varav" raknas pa samma tal (CLAUDE.md, 2026-12-09).
+  const kostnader = fordelaForsakring(kostnadRader.map(tillDomanKostnad), [projekt]);
   const granser = innehavsgranser(bostad);
   const varav = projektSummaSomRaknasInte(kostnader, id, granser);
 
@@ -95,7 +98,7 @@ export default async function KvittonaSida({
         </p>
         {kostnader.length > 0 ? (
           <p className="text-right font-rubrik text-sm tabular-nums text-text-primar" data-projektsumma="">
-            {formateraKronor(projektSumma(kostnader, id))}
+            {formateraKronor(projektSumma(kostnader, projekt))}
             {/* Samma summa och samma "varav" som projektsidan. */}
             {varav > 0 ? <span className="font-granssnitt text-text-sekundar"> · {varavRaknasInteText(varav)}</span> : null}
           </p>

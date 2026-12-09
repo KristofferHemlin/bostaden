@@ -14,7 +14,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { kostnaderKoppladeTillProjekt } from "@/doman/berakningar";
 import { tolkaSkickForvarv } from "@/doman/fragetradet";
-import { beloppOmKopplade, harRotOmKopplade, kvittoGarAttKoppla } from "@/doman/kvittokoppling";
+import { beloppOmKopplade, betaltOmKoppladeOavrundat, harRotOmKopplade, kvittoGarAttKoppla } from "@/doman/kvittokoppling";
+import { tolkaForsakringFormData } from "@/lib/forsakring-formdata";
 import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { tolkaBostadsdelar } from "@/doman/bostadsdel";
 import { serverfelMeddelande } from "@/lib/databas-fel";
@@ -102,6 +103,20 @@ class KvittonaHannAndras extends Error {}
  * merkostnaden obesvarad, och en upplysning bar det tills ett kvitto kopplats
  * (docs/design.md, "Att skapa ett projekt"; tolkaFragetradetFormData).
  */
+/**
+ * Forsakringssvaret som det sparas: `undefined` ror ingenting (fragan
+ * stalldes inte), null ar obesvarat, 0 nej, och ett belopp sparas med det hon
+ * betalade for projektet nar hon svarade – andras det stalls fragan igen
+ * (CLAUDE.md, 2026-12-09). Att spara ar att bekrafta.
+ */
+function forsakringData(ersattning: number | null | undefined, betalt: number) {
+  if (ersattning === undefined) return {};
+  return {
+    forsakringsersattning: ersattning,
+    forsakringsersattning_bas: ersattning !== null && ersattning > 0 ? betalt : null,
+  };
+}
+
 export async function skapaProjekt(
   _foreg: SkapaProjektResultat,
   formData: FormData,
@@ -122,6 +137,13 @@ export async function skapaProjekt(
   const harRot = harRotOmKopplade(valda.map(tillDomanKostnad));
   const tolkat = tolkaFragetradetFormData(formData, { belopp, harRot });
   if ("fel" in tolkat) return tolkat;
+  // Forsakringsfragan (CLAUDE.md, 2026-12-09): bara nar de valda kvittona
+  // har nagot hon betalat – annars stalls den inte, och ett svar som anda
+  // skickats lases inte.
+  const betalt = Math.round(betaltOmKoppladeOavrundat(valda.map(tillDomanKostnad)));
+  const forsakring =
+    betalt > 0 ? tolkaForsakringFormData(formData, betalt) : { forsakringsersattning: undefined };
+  if ("fel" in forsakring) return forsakring;
   const bostadsdelar = tolkaBostadsdelar(formData);
 
   // Ar-etiketten ar tidigaste betaldatum bland kvittona, som nar en hog
@@ -145,6 +167,7 @@ export async function skapaProjekt(
           battre_kvalitet: tolkat.battre_kvalitet,
           merkostnad: tolkat.merkostnad,
           merkostnad_bas: tolkat.merkostnad !== null ? belopp : null,
+          ...forsakringData(forsakring.forsakringsersattning, betalt),
           skick_forvarv: tolkat.skick_forvarv,
           // Fraga 8 stalls inte i flodet langre, men ett utkast fran fore
           // flytten kan bara ett svar – det sparas, sa att ingen tappar det
@@ -249,7 +272,7 @@ export async function redigeraProjekt(
   // Projektets belopp: merkostnaden maste vara mindre (CLAUDE.md, steg 2).
   // Att spara svaret – aven oforandrat – ar att bekrafta det: beloppet sparas
   // pa nytt, och en tidigare upplysning om att projektet andrats forsvinner.
-  const { belopp, harRot } = await hamtaProjektetsBelopp(bostadId, id);
+  const { belopp, harRot, betalt } = await hamtaProjektetsBelopp(bostadId, id);
   // Namnet hor till delen Vad och var (docs/design.md, "Varje del sparar
   // bara sina egna fält, också på servern"). Bara ett projekt utan svar far
   // det har, dar fraga 1 stalls med resten av tradet. Ett besvarat projekts
@@ -262,6 +285,11 @@ export async function redigeraProjekt(
   }
   const tolkat = tolkaFragetradetSvaren(formData, { belopp, harRot });
   if ("fel" in tolkat) return tolkat;
+  // Forsakringsfragan stalls bara nar projektet har nagot hon betalat. Ett
+  // formular utan faltet lamnar svaret orort (CLAUDE.md, 2026-12-09).
+  const forsakring =
+    betalt > 0 ? tolkaForsakringFormData(formData, betalt) : { forsakringsersattning: undefined };
+  if ("fel" in forsakring) return forsakring;
 
 
   // Utan belopp stalls merkostnadsfragan inte (docs/design.md, "Att skapa ett
@@ -285,6 +313,7 @@ export async function redigeraProjekt(
               merkostnad: tolkat.merkostnad,
               merkostnad_bas: tolkat.merkostnad !== null ? belopp : null,
             }),
+        ...forsakringData(forsakring.forsakringsersattning, betalt),
         skick_forvarv: tolkat.skick_forvarv,
         ...(skickForsaljning !== undefined && tolkat.atgardstyp === "utbytt"
           ? { skick_forsaljning: skickForsaljning }

@@ -30,6 +30,8 @@ import {
 import { SAMMA_DEL_SKAL } from "@/doman/samma-del";
 import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad, tillDomanProjekt } from "@/lib/doman-fran-db";
+import { fordelaForsakring, forsakringBehoverBekraftas, projektetsBetalda } from "@/doman/forsakring";
+import { FORSAKRING_ANDRAD } from "@/lib/forsakring-formdata";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import type { Metadata } from "next";
@@ -103,7 +105,9 @@ export default async function ProjektSida({
     },
     orderBy: { betaldatum: "asc" },
   });
-  const kostnader = kostnadRader.map(tillDomanKostnad);
+  // Kvittona bar sin del av projektets forsakringsersattning, sa att summan,
+  // "varav" och raderna raknas pa samma tal (CLAUDE.md, 2026-12-09).
+  const kostnader = fordelaForsakring(kostnadRader.map(tillDomanKostnad), [tillDomanProjekt(projekt)]);
   // Kvitton med nagot kvar att koppla, utom de som redan hor hit – lanken
   // "Välj bland dina kvitton" visas bara nar de finns.
   const antalValbara = (await hamtaValbaraKvitton(bostadId, id)).length;
@@ -125,6 +129,9 @@ export default async function ProjektSida({
   const besked = merkostnadBehoverBekraftas(tillDomanProjekt(projekt), belopp);
   const merkostnadFraga =
     besked === null ? null : merkostnadUpplysning(besked, projekt, belopp, "fraga");
+  // Forsakringssvaret som behover bekraftas igen (CLAUDE.md, 2026-12-09).
+  const forsakringAndrad =
+    forsakringBehoverBekraftas(projekt, projektetsBetalda(kostnader, id)) !== null;
   const delText = bostadsdelText(projekt.bostadsdelar);
   const besvaratAv = oklassificerad
     ? null
@@ -280,6 +287,30 @@ export default async function ProjektSida({
                 </p>
               </>
             ) : null}
+            {/* Forsakringssvaret sist (docs/design.md, "Försäkringsärendet").
+                Obesvarat ger ingen rad. */}
+            {projekt.forsakringsersattning != null ? (
+              <Rad
+                etikett="Försäkringen"
+                varde={
+                  projekt.forsakringsersattning > 0
+                    ? `Betalade ${formateraKronor(projekt.forsakringsersattning)}`
+                    : "Nej"
+                }
+                atgard={forsakringAndrad}
+              />
+            ) : null}
+            {forsakringAndrad ? (
+              <p className="pt-1 text-text-sekundar">
+                {FORSAKRING_ANDRAD}{" "}
+                <Link
+                  href={`/projekt/${id}/redigera`}
+                  className="underline underline-offset-2 hover:text-text-primar"
+                >
+                  Svara på frågan
+                </Link>
+              </p>
+            ) : null}
           </>
         )}
         {oklassificerad ? (
@@ -307,7 +338,7 @@ export default async function ProjektSida({
         <DelHuvud
           titel="Kvittona"
           andra={kostnader.length > 0 ? `/projekt/${id}/kvitton/andra` : undefined}
-          summa={kostnader.length > 0 ? formateraKronor(projektSumma(kostnader, id)) : undefined}
+          summa={kostnader.length > 0 ? formateraKronor(projektSumma(kostnader, projekt)) : undefined}
           // Summan krymper inte for ett kvitto som inte ger avdrag – det ar
           // kvar i fordelningens bas – men den sager hur mycket av den som
           // inte raknas (docs/design.md, "Och summan säger vad den innehåller").

@@ -5,6 +5,8 @@
 // rakas om i arssumman sa fort vyerna revalideras. Namnet och delen av
 // bostaden andras under Vad och var, och borttagningen ligger dar.
 
+import { forsakringBehoverBekraftas, projektetsBetalda } from "@/doman/forsakring";
+import { FORSAKRING_ANDRAD, forsakringUIFranSparat } from "@/lib/forsakring-formdata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projektnamnKarta } from "@/doman/genomgang";
@@ -106,6 +108,17 @@ export default async function RedigeraProjektSida({
   const besked = merkostnadBehoverBekraftas(tillDomanProjekt(projekt), belopp);
   const merkostnadAndrad =
     besked === null ? null : merkostnadUpplysning(besked, projekt, belopp, "fraga");
+  // Forsakringsfragan, sist, nar projektet har nagot hon betalat (CLAUDE.md,
+  // 2026-12-09). Det gamla svaret star forifyllt.
+  const betalt = projektetsBetalda(kostnader, id);
+  const forsakring =
+    betalt > 0
+      ? {
+          betalt,
+          initial: forsakringUIFranSparat(projekt.forsakringsersattning),
+          andrad: forsakringBehoverBekraftas(projekt, betalt) ? FORSAKRING_ANDRAD : null,
+        }
+      : undefined;
 
   return (
     <Skarm
@@ -124,8 +137,9 @@ export default async function RedigeraProjektSida({
         medNamn={projekt.atgardstyp === null}
         projektetsBelopp={belopp}
         projektetHarRot={projektetsBeloppHarRot(kostnader, id)}
-        projektetsSumma={projektSumma(kostnader, id)}
+        projektetsSumma={projektSumma(kostnader, projekt)}
         merkostnadAndrad={merkostnadAndrad}
+        forsakring={forsakring}
         // Fraga 6:s hjalptext med fler an en medlem (docs/design.md,
         // 2026-12-05).
         flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}

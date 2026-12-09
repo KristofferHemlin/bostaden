@@ -32,7 +32,6 @@ export function verifieringensKostnader(f: Facit): Kostnad[] {
       betaldatum: k.betaldatum,
       dokumentdatum: k.betaldatum,
       rot_utnyttjat: k.rot,
-      forsakringsersattning: 0,
       arkiverad: false,
       arbete_fore_forsaljning: null,
       rader: [

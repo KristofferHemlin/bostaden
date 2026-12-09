@@ -1,10 +1,13 @@
 // Oversattning fran Prisma-rader till domantyperna i src/doman/typer.ts. Domanen
 // ar fristaende fran databasen (sa att reglerna kan testas utan DB) – har limmas
-// de ihop. Datum blir "YYYY-MM-DD"-strangar, ROT/forsakring coalescas till 0.
+// de ihop. Datum blir "YYYY-MM-DD"-strangar, ROT coalescas till 0.
+// kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+// ersattningen ligger pa projektet.
 
 import { Prisma } from "@prisma/client";
 import { projektetsBelopp, projektetsBeloppHarRot } from "@/doman/atgardsberakning";
 import { bostadsfragorForBerakning } from "@/doman/bostadsfragor";
+import { fordelaForsakring, projektetsBetalda } from "@/doman/forsakring";
 import type {
   Bostad as DomanBostad,
   Kostnad as DomanKostnad,
@@ -49,6 +52,8 @@ export function tillDomanProjekt(p: PrismaProjekt): DomanProjekt {
     battre_kvalitet: p.battre_kvalitet,
     merkostnad: p.merkostnad,
     merkostnad_bas: p.merkostnad_bas,
+    forsakringsersattning: p.forsakringsersattning,
+    forsakringsersattning_bas: p.forsakringsersattning_bas,
     skick_forvarv: p.skick_forvarv,
     skick_forsaljning: p.skick_forsaljning,
     tidigare_gang_samma_del: p.tidigare_gang_samma_del ?? false,
@@ -62,7 +67,6 @@ export function tillDomanKostnad(k: PrismaKostnadMedRader): DomanKostnad {
     betaldatum: k.betaldatum ? sparadDag(k.betaldatum) : null,
     dokumentdatum: k.dokumentdatum ? sparadDag(k.dokumentdatum) : null,
     rot_utnyttjat: k.rot_utnyttjat ?? 0,
-    forsakringsersattning: k.forsakringsersattning ?? 0,
     arkiverad: k.arkiverad,
     arbete_fore_forsaljning: k.arbete_fore_forsaljning,
     rader: k.rader.map((rad) => ({
@@ -122,7 +126,7 @@ export async function hamtaUtkastSomInteArTomma(bostadId: string): Promise<strin
 export async function hamtaProjektetsBelopp(
   bostadId: string,
   projektId: string,
-): Promise<{ belopp: number; harRot: boolean }> {
+): Promise<{ belopp: number; harRot: boolean; betalt: number }> {
   const rader = await prisma.kostnad.findMany({
     where: {
       bostad_id: bostadId,
@@ -135,7 +139,42 @@ export async function hamtaProjektetsBelopp(
     belopp: projektetsBelopp(kostnader, projektId),
     // Bara for merkostnadsfragans lydelse (projektetsBeloppHarRot).
     harRot: projektetsBeloppHarRot(kostnader, projektId),
+    // Vad hon betalade for projektet, efter ROT – forsakringsfragans grans
+    // och bas (CLAUDE.md, 2026-12-09).
+    betalt: projektetsBetalda(kostnader, projektId),
   };
+}
+
+/**
+ * Kvittona med sina delar av projektens forsakringsersattning
+ * (Kostnad.forsakring), for en vy som laddat bara nagra av bostadens kvitton
+ * – kvittolistan, kvittots sida. Fordelningen kraver varje kvitto i de
+ * projekt som har en ersattning, sa de hamtas har. Utan ersattning i bostaden
+ * kommer kvittona tillbaka oforandrade.
+ */
+export async function medForsakring(
+  bostadId: string,
+  kostnader: DomanKostnad[],
+): Promise<DomanKostnad[]> {
+  const projekt = await prisma.projekt.findMany({
+    where: { bostad_id: bostadId, forsakringsersattning: { gt: 0 } },
+  });
+  if (projekt.length === 0) return kostnader;
+  const ider = projekt.map((p) => p.id);
+  const bas = await prisma.kostnad.findMany({
+    where: {
+      bostad_id: bostadId,
+      rader: { some: { fordelningar: { some: { projekt_id: { in: ider } } } } },
+    },
+    include: kostnadMedRader,
+  });
+  const delar = new Map(
+    fordelaForsakring(bas.map(tillDomanKostnad), projekt.map(tillDomanProjekt)).map((k) => [k.id, k.forsakring]),
+  );
+  return kostnader.map((k) => {
+    const d = delar.get(k.id);
+    return d ? { ...k, forsakring: d } : k;
+  });
 }
 
 /** Alla data oversikten och exportvyn behover for en bostad. */
@@ -157,11 +196,14 @@ export async function hamtaBostadsdata(bostadId: string) {
       prisma.regelparameter.findMany(),
     ]);
 
+  const projekt = projektRader.map(tillDomanProjekt);
   return {
     bostad,
-    projekt: projektRader.map(tillDomanProjekt),
+    projekt,
     projektRader,
-    kostnader: kostnadRader.map(tillDomanKostnad),
+    // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
+    // det kvittot raknas med ar detsamma i varje vy (CLAUDE.md, 2026-12-09).
+    kostnader: fordelaForsakring(kostnadRader.map(tillDomanKostnad), projekt),
     // Ravraderna, inte bara den skattelogik-tillplattade domantypen – bara
     // dessa bar leverantor/anteckning/dokumentdatum, som listor over kvitton
     // behover for visning (produktspec, "Klassificeringsgenomgangen";

@@ -49,6 +49,10 @@ import type { Upplatelseform } from "@/doman/typer";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
+import { forsakringValidering, type ForsakringUIState } from "@/lib/forsakring-formdata";
+import { ForsakringDoldaFalt, Forsakringsfragan } from "../forsakringsfragan";
+
+const TOM_FORSAKRING: ForsakringUIState = { arende: "", text: "" };
 
 const START: SkapaProjektResultat = {};
 
@@ -68,6 +72,8 @@ const STEG_FOR_FALT: Record<FragetradetFaltnamn, Steg> = {
   // Merkostnaden stalls i kvittosteget, nar beloppet finns.
   merkostnad: 3,
   skick_forvarv: 2,
+  // Forsakringsfragan stalls ocksa i kvittosteget, nar beloppet finns.
+  forsakringsersattning: 3,
 };
 
 export type { ValbartKvitto };
@@ -83,6 +89,8 @@ interface Utkast {
   bostadsdelar: BostadsdelSvar[];
   svar: FragetradetUIState;
   valda: string[];
+  /** Forsakringsfragan (2026-12-09). Saknas i ett aldre utkast: obesvarad. */
+  forsakring?: ForsakringUIState;
 }
 
 export function utkastNyckel(bostadId: string): string {
@@ -94,7 +102,8 @@ function arTomt(u: Omit<Utkast, "steg">): boolean {
     u.namn.trim() === "" &&
     u.bostadsdelar.length === 0 &&
     u.valda.length === 0 &&
-    JSON.stringify(u.svar) === JSON.stringify(TOMMA_SVAR)
+    JSON.stringify(u.svar) === JSON.stringify(TOMMA_SVAR) &&
+    (u.forsakring?.arende ?? "") === ""
   );
 }
 
@@ -136,6 +145,10 @@ function lasUtkast(nyckel: string, kvittoIder: Set<string>): Utkast | null {
       // Ett kvitto som hunnit kopplas nagon annanstans finns inte langre i
       // listan och ska inte heller skickas.
       valda: Array.isArray(u.valda) ? u.valda.filter((id) => kvittoIder.has(id)) : [],
+      forsakring:
+        u.forsakring && ["", "ja", "nej"].includes(u.forsakring.arende) && typeof u.forsakring.text === "string"
+          ? { arende: u.forsakring.arende, text: u.forsakring.text }
+          : TOM_FORSAKRING,
     };
   } catch {
     return null;
@@ -190,6 +203,7 @@ export function NyttProjektFlode({
   const [bostadsdelar, setBostadsdelar] = useState<BostadsdelSvar[]>([]);
   const [svar, setSvar] = useState<FragetradetUIState>(TOMMA_SVAR);
   const [valda, setValda] = useState<Set<string>>(new Set());
+  const [forsakring, setForsakring] = useState<ForsakringUIState>(TOM_FORSAKRING);
   // Bostadsdelsfragan har sitt eget tillstand och laser sitt startvarde en
   // gang; ett aterlast utkast ger den en ny instans.
   const [instans, setInstans] = useState(0);
@@ -202,13 +216,18 @@ export function NyttProjektFlode({
   const valtBelopp = valdaKvitton.reduce((s, k) => s + k.bidrag, 0);
   // Bara for merkostnadsfragans lydelse – "fore ROT-avdraget" ar brus utan ROT.
   const valtHarRot = valdaKvitton.some((k) => k.rot);
+  // Vad hon betalade for de valda, efter ROT – forsakringsfragans grans.
+  const valtBetalt = Math.round(valdaKvitton.reduce((s, k) => s + k.betalt, 0));
+  const visaForsakring = valtBetalt > 0;
 
   const { formRef, hanteraSubmit, visaFel, faltfel, formularfel, rensa } =
     useFormularfel<FragetradetFaltnamn>({
       pagar: pagar || klar,
       resultat,
       validera: (formData) => {
-        const fel = fragetradetsValidering(valtBelopp, valtHarRot)(formData);
+        const fel =
+          fragetradetsValidering(valtBelopp, valtHarRot)(formData) ??
+          (visaForsakring ? forsakringValidering(valtBetalt)(formData) : null);
         if (fel) setSteg(STEG_FOR_FALT[fel.falt]);
         return fel;
       },
@@ -224,6 +243,7 @@ export function NyttProjektFlode({
       setBostadsdelar(u.bostadsdelar);
       setSvar(u.svar);
       setValda(new Set(u.valda));
+      setForsakring(u.forsakring ?? TOM_FORSAKRING);
       setInstans((n) => n + 1);
       setFranUtkast(!arTomt(u));
     }
@@ -234,8 +254,8 @@ export function NyttProjektFlode({
 
   useEffect(() => {
     if (!utkastLast || klar) return;
-    sparaUtkast(nyckel, { version: 2, steg, namn, bostadsdelar, svar, valda: [...valda] });
-  }, [utkastLast, klar, nyckel, steg, namn, bostadsdelar, svar, valda]);
+    sparaUtkast(nyckel, { version: 2, steg, namn, bostadsdelar, svar, valda: [...valda], forsakring });
+  }, [utkastLast, klar, nyckel, steg, namn, bostadsdelar, svar, valda, forsakring]);
 
   // Sparat: utkastet ar besvarat, och listan ar dit hon ska – inte
   // projektets sida, som hade visat sammanfattningen hon nyss last en gang
@@ -301,6 +321,7 @@ export function NyttProjektFlode({
     setBostadsdelar([]);
     setSvar(TOMMA_SVAR);
     setValda(new Set());
+    setForsakring(TOM_FORSAKRING);
     setInstans((n) => n + 1);
     setFranUtkast(false);
     rensa();
@@ -436,6 +457,23 @@ export function NyttProjektFlode({
             }}
           />
         ) : null}
+
+        {/* Forsakringsfragan, sist, under kvittona och merkostnaden – bara
+            nar de valda kvittona har nagot hon betalat (docs/design.md,
+            "Försäkringsärendet"). Utan stalls den inte, och dess falt skickas
+            inte: projektet far fragan i Frågorna nar det fatt ett belopp. */}
+        {steg === ANTAL_STEG && visaForsakring ? (
+          <Forsakringsfragan
+            varde={forsakring}
+            betalt={valtBetalt}
+            fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
+            onChange={(nytt) => {
+              setForsakring(nytt);
+              rensa();
+            }}
+          />
+        ) : null}
+        {visaForsakring ? <ForsakringDoldaFalt varde={forsakring} /> : null}
 
         <input type="hidden" name="namn" value={namn} />
         <FragetradetDoldaFalt svar={svar} />

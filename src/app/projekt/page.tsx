@@ -69,7 +69,7 @@ export default async function ProjektlistaSida() {
   const rader = iOrdning.map((p) => {
     // Allt som kopplats hit, aven utan betaldatum – samma tal som projektets
     // egen sida (projektSumma).
-    const belopp = projektSumma(kostnader, p.id);
+    const belopp = projektSumma(kostnader, p);
     // Hur mycket av summan som aldrig kommer att raknas – samma tal och samma
     // lydelse som projektsidan och skarmen Kvittona, ur samma funktioner
     // (docs/design.md, "Och summan säger vad den innehåller"), sa att de tre

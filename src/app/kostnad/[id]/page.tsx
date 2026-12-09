@@ -26,9 +26,9 @@ import { notFound, redirect } from "next/navigation";
 import { KvittoKort } from "./kvitto-kort";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { tillDomanKostnad } from "@/lib/doman-fran-db";
-import { raknasMedRad } from "@/lib/kvittolista";
-import { privatBelopp } from "@/doman/berakningar";
+import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
+import { forsakringAvgarRad, raknasMedRad } from "@/lib/kvittolista";
+import { avrunda, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
 import { innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { enkelPrivatUppdelning } from "@/lib/kostnadsuppdelning";
@@ -147,7 +147,8 @@ export default async function KostnadSida({
   // (docs/design.md, "Kvittots detaljvy").
   const sammanfattningsnamn = anteckning || kostnad.leverantor || "Kvitto";
 
-  const domanKostnad = tillDomanKostnad(kostnad);
+  // Kvittots delar av projektens forsakringsersattning (CLAUDE.md, 2026-12-09).
+  const [domanKostnad] = await medForsakring(bostadId, [tillDomanKostnad(kostnad)]);
   // Styr vilka falt andringslaget slapper fram – samma villkor som
   // redigeraKostnad. Se kommentaren i kvitto-kort.tsx.
   const privatDel = enkelPrivatUppdelning(domanKostnad);
@@ -181,6 +182,9 @@ export default async function KostnadSida({
           // privatfaltets enkla form: ett kvitto delat fran /dela pa flera
           // projekt visade annars "räknas med" utan den privata delen
           // (uppmatt i produktionen 2026-12-08).
+          // "varav försäkringen … kr, avgår": summan av kvittots delar i alla
+          // projekt (docs/design.md, "Försäkringsärendet").
+          forsakring: forsakringAvgarRad(avrunda(forsakringForKostnad(domanKostnad))) ?? null,
           privatbelopp: (() => {
             const privat = privatBelopp(domanKostnad); // 0 for ett utkast
             return privat > 0 ? formateraKronor(privat) : null;

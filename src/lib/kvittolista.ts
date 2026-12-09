@@ -12,6 +12,7 @@ import {
   arUtkast,
   avrunda,
   bostadensBelopp,
+  forsakringForKostnad,
   inlagtForKostnad,
   kostnadensAr,
   privatBelopp,
@@ -117,6 +118,14 @@ export function rotAvgarRad(rotUtnyttjat: number | null): string | undefined {
   return `varav ROT ${formateraKronor(rotUtnyttjat)}, avgår`;
 }
 
+/** Den dampade raden under en rad med forsakringsersattning: "varav
+ *  försäkringen 48 000 kr, avgår" (docs/design.md, "Försäkringsärendet").
+ *  Utan ersattning ingen rad. */
+export function forsakringAvgarRad(forsakring: number | null): string | undefined {
+  if (forsakring === null || forsakring <= 0) return undefined;
+  return `varav försäkringen ${formateraKronor(forsakring)}, avgår`;
+}
+
 /** Den dampade raden under en rad med privat del: "varav 1 000 kr hörde inte
  *  till bostaden, avgår" (docs/design.md, Listrader). Samma ord som valet
  *  "Hör inte till bostaden". Utan privat del ingen rad. */
@@ -192,12 +201,14 @@ export function avgarForKvitto(
   raknasAldrig: boolean,
 ): {
   rot: number;
+  forsakring: number;
   privat: number;
   raknasMed: string | null;
 } {
-  if (arUtkast(kostnad)) return { rot: 0, privat: 0, raknasMed: null };
+  if (arUtkast(kostnad)) return { rot: 0, forsakring: 0, privat: 0, raknasMed: null };
   return {
     rot: rotForBelopp(kostnad, bostadensBelopp(kostnad)),
+    forsakring: avrunda(forsakringForKostnad(kostnad)),
     privat: privatBelopp(kostnad),
     raknasMed: raknasMedRad(kostnad, raknasAldrig),
   };
@@ -211,7 +222,7 @@ export function avgarForKvitto(
  * lydelsen inte kan glida isar mellan dem.
  */
 export function avgarRader(a: ReturnType<typeof avgarForKvitto>): string[] {
-  return [rotAvgarRad(a.rot), privatAvgarRad(a.privat), a.raknasMed].filter((r): r is string => !!r);
+  return [rotAvgarRad(a.rot), forsakringAvgarRad(a.forsakring), privatAvgarRad(a.privat), a.raknasMed].filter((r): r is string => !!r);
 }
 
 /**

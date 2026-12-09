@@ -9,7 +9,7 @@
 // fas 2, sa fragorna aldrig glider isar mellan flodena.
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { redigeraProjekt, type ProjektResultat } from "../../actions";
 import {
   FragetradetFalt,
@@ -18,6 +18,8 @@ import {
 } from "../../fragetradet";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
+import { forsakringValidering, type ForsakringUIState } from "@/lib/forsakring-formdata";
+import { ForsakringDoldaFalt, Forsakringsfragan } from "../../forsakringsfragan";
 import {
   FALTFEL_KLASS,
   Meddelanderuta,
@@ -38,7 +40,12 @@ export function RedigeraProjektForm({
   merkostnadAndrad,
   skickForsaljning,
   flerAgare,
+  forsakring,
 }: {
+  /** Forsakringsfragan, sist i Frågorna (docs/design.md,
+   *  "Försäkringsärendet"). Utelamnad nar projektet inte har nagot hon
+   *  betalat – da stalls den inte, och ett sparat svar ror ingen. */
+  forsakring?: { betalt: number; initial: ForsakringUIState; andrad: string | null };
   /** Fler an en medlem – se <Fragetradet>. */
   flerAgare: boolean;
   projektId: string;
@@ -61,6 +68,9 @@ export function RedigeraProjektForm({
   skickForsaljning?: string;
 }) {
   const [resultat, spara, sparar] = useActionState(redigeraProjekt, START);
+  const [forsakringSvar, setForsakringSvar] = useState<ForsakringUIState>(
+    forsakring?.initial ?? { arende: "", text: "" },
+  );
   const {
     formRef,
     hanteraSubmit: hanteraSparaSubmit,
@@ -70,7 +80,9 @@ export function RedigeraProjektForm({
   } = useFormularfel<FragetradetFaltnamn>({
     pagar: sparar,
     resultat,
-    validera: fragetradetsValidering(projektetsBelopp, projektetHarRot),
+    validera: (formData) =>
+      fragetradetsValidering(projektetsBelopp, projektetHarRot)(formData) ??
+      (forsakring ? forsakringValidering(forsakring.betalt)(formData) : null),
   });
 
   return (
@@ -88,6 +100,9 @@ export function RedigeraProjektForm({
       {merkostnadAndrad ? (
         <Meddelanderuta>{merkostnadAndrad}</Meddelanderuta>
       ) : null}
+      {/* Samma omfragning for forsakringsersattningen; fragan star nedanfor,
+          sa ingen lank (docs/design.md, "Försäkringsärendet"). */}
+      {forsakring?.andrad ? <Meddelanderuta>{forsakring.andrad}</Meddelanderuta> : null}
 
       <FragetradetFalt
         initial={varden}
@@ -108,6 +123,21 @@ export function RedigeraProjektForm({
         // projektet"); ett sparat svar visas alltid.
         motiveringsfragan={{ harSparatSvar: varden.motivering.trim() !== "" }}
       />
+
+      {forsakring ? (
+        <>
+          <Forsakringsfragan
+            varde={forsakringSvar}
+            betalt={forsakring.betalt}
+            fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
+            onChange={(nytt) => {
+              setForsakringSvar(nytt);
+              rensaFel();
+            }}
+          />
+          <ForsakringDoldaFalt varde={forsakringSvar} />
+        </>
+      ) : null}
 
       {/* Bara fel som inte hor till nagon fraga star har – resten star vid
           sin fraga (docs/design.md, "Nar ett formular vagrar"). */}

@@ -35,7 +35,10 @@ export type FragetradetFaltnamn =
   | "nytt_eller_bytt"
   | "battre_eller_liknande"
   | "merkostnad"
-  | "skick_forvarv";
+  | "skick_forvarv"
+  // Forsakringsfragan (src/lib/forsakring-formdata.ts) star i samma
+  // formular och visar sitt fel pa samma satt.
+  | "forsakringsersattning";
 
 /** Ett fel och fragan det galler, sa att formularet kan visa det dar
  *  (docs/design.md, "Nar ett formular vagrar"). */

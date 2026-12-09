@@ -139,7 +139,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     dokumentdatum: "2026-08-22",
     betaldatum: "2026-08-22", // betalt med kort
     rot_utnyttjat: 0,
-    forsakringsersattning: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
     rader: [
@@ -186,7 +185,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     dokumentdatum: "2026-04-10",
     betaldatum: "2026-04-12",
     rot_utnyttjat: 0,
-    forsakringsersattning: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
     rader: [
@@ -207,7 +205,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     dokumentdatum: "2026-06-01",
     betaldatum: "2026-06-03",
     rot_utnyttjat: 0,
-    forsakringsersattning: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
     rader: [

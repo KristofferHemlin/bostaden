@@ -54,8 +54,8 @@ describe("taket har slagit till", () => {
 describe("försäkringsersättningen täckte hela kostnaden", () => {
   it("en grundförbättring: sida 1 står på noll med skäl", () => {
     const ex = exportMed(
-      [projekt({ id: "t", namn: "Nytt tak efter stormen", atgardstyp: "nybyggnad" })],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, forsakringsersattning: 8_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
+      [projekt({ id: "t", namn: "Nytt tak efter stormen", atgardstyp: "nybyggnad", forsakringsersattning: 8_000_000 })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
     );
     expect(ex.sida1.rader[0].avdragsgill_del_brutto).toBe(0);
     expect(ex.sida1.rader[0].forklaring).toBe(FORSAKRING_HELA_KOSTNADEN);
@@ -71,9 +71,10 @@ describe("försäkringsersättningen täckte hela kostnaden", () => {
           battre_kvalitet: false,
           skick_forvarv: 1,
           skick_forsaljning: 4,
+          forsakringsersattning: 8_000_000,
         }),
       ],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, forsakringsersattning: 8_000_000, betaldatum: "2023-03-01", projekt_id: "v" })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "v" })],
     );
     expect(ex.sida2.rader[0].avdragsgill_del_brutto).toBe(0);
     expect(ex.sida2.rader[0].forklaring).toBe(FORSAKRING_HELA_KOSTNADEN);
@@ -81,8 +82,8 @@ describe("försäkringsersättningen täckte hela kostnaden", () => {
 
   it("en delvis ersättning är ingen nolla och får inget sådant skäl", () => {
     const ex = exportMed(
-      [projekt({ id: "t", namn: "Nytt tak", atgardstyp: "nybyggnad" })],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, forsakringsersattning: 5_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
+      [projekt({ id: "t", namn: "Nytt tak", atgardstyp: "nybyggnad", forsakringsersattning: 5_000_000 })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
     );
     expect(ex.sida1.rader[0].avdragsgill_del_brutto).toBe(3_000_000);
     expect(ex.sida1.rader[0].forklaring).toBeNull();

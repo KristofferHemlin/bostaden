@@ -96,7 +96,6 @@ async function main() {
         dokumentdatum: d(k.dokumentdatum),
         betaldatum: k.betaldatum ? d(k.betaldatum) : null,
         rot_utnyttjat: k.rot_utnyttjat,
-        forsakringsersattning: k.forsakringsersattning,
         arkiverad: k.arkiverad,
         rader: {
           create: k.rader.map((rad) => ({

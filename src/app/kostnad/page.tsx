@@ -34,7 +34,7 @@ import { arUtkast } from "@/doman/berakningar";
 import { arOklassificerad } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
-import { tillDomanKostnad } from "@/lib/doman-fran-db";
+import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import {
   arssummaSomRaknasInte,
@@ -133,6 +133,13 @@ export default async function KvittolistaSida() {
     arOklassificerad(tillDomanKostnad(k)),
   ).length;
 
+  // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
+  // "varav försäkringen" och "räknas med" stammer med projektsidan (CLAUDE.md,
+  // 2026-12-09).
+  const domanKostnader = new Map(
+    (await medForsakring(bostadId, kostnadRader.map(tillDomanKostnad))).map((k) => [k.id, k]),
+  );
+
   const rader = kostnadRader.map((k): KvittoRad => {
     const utkast = arUtkast(k);
     const notering = k.anteckning?.trim();
@@ -155,7 +162,7 @@ export default async function KvittolistaSida() {
     }
 
     const forstaBilaga = k.bilagor[0];
-    const kostnad = tillDomanKostnad(k);
+    const kostnad = domanKostnader.get(k.id)!;
     return {
       id: k.id,
       namn: notering || leverantor || "Kvitto",
@@ -174,7 +181,7 @@ export default async function KvittolistaSida() {
       // i arsrubriken), ingen "räknas med" och ett dampat belopp
       // (docs/design.md, "Ett kvitto före tillträdet räknas inte med någonstans").
       avgar: k.arkiverad
-        ? { rot: 0, privat: 0, raknasMed: null }
+        ? { rot: 0, forsakring: 0, privat: 0, raknasMed: null }
         : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, granser)),
       tillstand: k.arkiverad ? HOR_INTE_TILL_BOSTADEN : (raknasInteRad(kostnad, granser) ?? undefined),
       atgard,

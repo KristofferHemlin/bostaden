@@ -157,15 +157,15 @@ describe("ändringsläget: basen är kvittots del som hör till bostaden", () =>
     expect(h.transaction).not.toHaveBeenCalled();
   });
 
-  it("summan: ROT 2 000 kr och en sparad ersättning på 3 000 kr mot 4 000 kr ger aldrig ett negativt underlag", async () => {
+  it("en ersättning sparad på kvittot läses inte: ROT 2 000 kr mot 4 000 kr går igenom", async () => {
+    // kostnad.forsakringsersattning skrivs aldrig och lases inte sedan
+    // 2026-12-09 (CLAUDE.md): ersattningen ligger pa projektet, och summan
+    // ROT + ersattning haller per rad genom fordelningen
+    // (tester/forsakringsersattning.test.ts).
     h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel(300_000));
     const r = await redigeraKostnad({}, formular({ rot_utnyttjat: "2 000" }));
-    // Pa talet: ingenting som sparas far ge ett negativt avdragsgrundande.
-    const sparat = sparatAvdragsgrundande(300_000);
-    if (sparat !== null) expect(sparat).toBeGreaterThanOrEqual(0);
-    expect(r.fel).toBe(
-      `ROT-avdraget och försäkringsersättningen blir tillsammans ${kr(500_000)}, men kvittot kostade ${kr(400_000)} utan den privata delen.`,
-    );
+    expect(r.fel).toBeUndefined();
+    expect(sparatAvdragsgrundande(0)).toBe(200_000);
   });
 
   it("ROT 3 000 kr mot bostadens 4 000 kr går igenom", async () => {

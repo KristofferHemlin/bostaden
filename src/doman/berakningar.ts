@@ -1,3 +1,4 @@
+import { fordelaForsakring } from "./forsakring";
 import type { Kostnad, Kostnadsrad, Projekt } from "./typer";
 
 /** Avrundar till hela oren. Anvands forst pa slutliga aggregat, aldrig mitt i en kedja. */
@@ -52,12 +53,32 @@ export function privatBelopp(kostnad: Kostnad): number {
   return avrunda(kostnad.totalbelopp - bostadensBelopp(kostnad));
 }
 
+/** Kvittots del av projektens forsakringsersattning, summerad over alla
+ *  projekt (Kostnad.forsakring, src/doman/forsakring.ts). 0 utan. */
+export function forsakringForKostnad(kostnad: Kostnad): number {
+  let summa = 0;
+  for (const del of Object.values(kostnad.forsakring ?? {})) summa += del;
+  return summa;
+}
+
+/**
+ * ROT-faktorn, (bostadens_del - rot_utnyttjat) / bostadens_del (CLAUDE.md,
+ * steg 1). Den del av varje krona pa bostaden som hon sjalv betalade. 0 for
+ * ett kvitto utan bostadsdel.
+ */
+export function rotFaktor(kostnad: Kostnad): number {
+  const bas = bostadensBelopp(kostnad);
+  if (bas <= 0) return 0;
+  return Math.max(0, bas - kostnad.rot_utnyttjat) / bas;
+}
+
 /**
  * Avdragsgrundande belopp for en kostnad: den del som hor till bostaden
- * (bostadensBelopp) minus ROT och forsakringsersattning. Fore agarandel och
- * fore forslitning. Ordet "brutto" undviks medvetet – det ar tvetydigt. Ett
- * utkast (utan belopp) bidrar med 0. Aldrig under 0: en reduktion storre an
- * bostadsdelen kan inte dra ner andra kvittons belopp.
+ * (bostadensBelopp) minus ROT och kvittots delar av projektens
+ * forsakringsersattning. Fore agarandel och fore forslitning. Ordet "brutto"
+ * undviks medvetet – det ar tvetydigt. Ett utkast (utan belopp) bidrar med 0.
+ * Aldrig under 0: en reduktion storre an bostadsdelen kan inte dra ner andra
+ * kvittons belopp.
  */
 export function avdragsgrundandeBelopp(kostnad: Kostnad): number {
   if (kostnad.totalbelopp === null) return 0;
@@ -65,7 +86,7 @@ export function avdragsgrundandeBelopp(kostnad: Kostnad): number {
     0,
     bostadensBelopp(kostnad) -
       kostnad.rot_utnyttjat -
-      kostnad.forsakringsersattning,
+      forsakringForKostnad(kostnad),
   );
 }
 
@@ -116,18 +137,39 @@ function andelTillProjekt(rad: Kostnadsrad, projektId: string): number {
 }
 
 /**
- * bidrag(rad, projekt) = rad.belopp * fordelningsandel * reduktionsfaktor.
- * Avrundas till hela oren – oren ar den minsta enheten och flyttalsfel far inte
- * lacka in i arssumman.
+ * Radens avdragsgrundande belopp i projektet (CLAUDE.md, steg 1, per rad):
+ * radens_betalda = rad.belopp * fordelningsandel * rotFaktor, minus radens
+ * del av projektets forsakringsersattning. Kvittots del av ersattningen
+ * (Kostnad.forsakring) delas mellan kvittots rader i projektet efter deras
+ * betalda belopp. Ersattningen for ett ANNAT projekt ror aldrig raden.
+ *
+ * Avrundas till hela oren – oren ar den minsta enheten och flyttalsfel far
+ * inte lacka in i arssumman. Aldrig under 0.
  */
 export function bidragForRad(
   rad: Kostnadsrad,
   kostnad: Kostnad,
   projektId: string,
 ): number {
-  return avrunda(
-    rad.belopp * andelTillProjekt(rad, projektId) * reduktionsfaktor(kostnad),
-  );
+  const betalda = rad.belopp * andelTillProjekt(rad, projektId) * rotFaktor(kostnad);
+  const ersattning = kostnad.forsakring?.[projektId] ?? 0;
+  if (ersattning <= 0 || betalda <= 0) return avrunda(betalda);
+  const kvittotsBetalda = beloppForKostnad(kostnad, projektId) * rotFaktor(kostnad);
+  return avrunda(Math.max(0, betalda - (ersattning * betalda) / kvittotsBetalda));
+}
+
+/**
+ * Reduktionsfaktorn for kostnadens del i ett projekt: avdragsgrundande /
+ * radens_belopp (CLAUDE.md, steg 1). Bar ROT och projektets
+ * forsakringsersattning – den som merkostnaden multipliceras med, sa att bada
+ * reduktionerna tacker sin andel av grundforbattringen och reparationen.
+ */
+export function reduktionsfaktorForProjekt(kostnad: Kostnad, projektId: string): number {
+  const brutto = beloppForKostnad(kostnad, projektId);
+  if (brutto <= 0) return 0;
+  const betalda = brutto * rotFaktor(kostnad);
+  const ersattning = kostnad.forsakring?.[projektId] ?? 0;
+  return Math.max(0, betalda - ersattning) / brutto;
 }
 
 /** Summan av alla raders bidrag fran en kostnad till ett projekt. */
@@ -145,11 +187,16 @@ export function bidragForKostnad(kostnad: Kostnad, projektId: string): number {
  * visar, precis som "Totalt inlagt". Arkiverade kvitton raknas inte. Den ENDA
  * projektsumman: projektlistan och projektets egen sida visar samma tal.
  */
-export function projektSumma(kostnader: Kostnad[], projektId: string): number {
+export function projektSumma(
+  kostnader: readonly Kostnad[],
+  projekt: Pick<Projekt, "id" | "forsakringsersattning">,
+): number {
+  // Projektets forsakringsersattning fordelas har, ur svaret, och aldrig ur
+  // det som foljt med kvittona in (CLAUDE.md, 2026-12-09).
   let summa = 0;
-  for (const kostnad of kostnader) {
+  for (const kostnad of fordelaForsakring(kostnader, [projekt])) {
     if (kostnad.arkiverad) continue;
-    summa += bidragForKostnad(kostnad, projektId);
+    summa += bidragForKostnad(kostnad, projekt.id);
   }
   return summa;
 }
@@ -175,7 +222,7 @@ export function beloppForKostnad(kostnad: Kostnad, projektId: string): number {
 
 export interface ArssummeIndata {
   /** Alla bostadens kostnader. */
-  kostnader: Kostnad[];
+  kostnader: readonly Kostnad[];
   /** Alla bostadens projekt. */
   projekt: Projekt[];
 }
@@ -188,7 +235,7 @@ export interface ArssummeIndata {
 export function arssummaForBostad(indata: ArssummeIndata, ar: number): number {
   const projektIder = indata.projekt.map((p) => p.id);
   let summa = 0;
-  for (const kostnad of indata.kostnader) {
+  for (const kostnad of fordelaForsakring(indata.kostnader, indata.projekt)) {
     if (kostnad.arkiverad) continue;
     if (arUtkast(kostnad)) continue;
     if (kostnadensAr(kostnad) !== ar) continue;

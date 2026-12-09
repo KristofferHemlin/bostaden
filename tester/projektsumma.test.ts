@@ -16,17 +16,17 @@ const OBETALD = kostnad({ id: "obetald", betaldatum: null, totalbelopp: 250_000 
 
 describe("projektSumma", () => {
   it("ar efter ROT – El fix 49 225 kr", () => {
-    expect(projektSumma([NORDSTROM], "p1")).toBe(4_922_500);
+    expect(projektSumma([NORDSTROM], { id: "p1" })).toBe(4_922_500);
   });
 
   it("raknar kvitton utan betaldatum", () => {
-    expect(projektSumma([NORDSTROM, OBETALD], "p1")).toBe(5_172_500);
+    expect(projektSumma([NORDSTROM, OBETALD], { id: "p1" })).toBe(5_172_500);
   });
 
   it("raknar inte arkiverade kvitton eller andra projekts", () => {
     const arkiverad = kostnad({ id: "a", arkiverad: true });
     const annat = kostnad({ id: "b", projekt_id: "p2" });
-    expect(projektSumma([NORDSTROM, arkiverad, annat], "p1")).toBe(4_922_500);
+    expect(projektSumma([NORDSTROM, arkiverad, annat], { id: "p1" })).toBe(4_922_500);
   });
 
   it("gar att rakna ihop av raderna under: belopp minus visad ROT", () => {
@@ -35,6 +35,6 @@ describe("projektSumma", () => {
       const belopp = beloppForKostnad(k, "p1");
       return s + belopp - rotForBelopp(k, belopp);
     }, 0);
-    expect(projektSumma(kostnader, "p1")).toBe(ihop);
+    expect(projektSumma(kostnader, { id: "p1" })).toBe(ihop);
   });
 });

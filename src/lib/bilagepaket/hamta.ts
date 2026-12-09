@@ -15,6 +15,7 @@
 import "server-only";
 import { byggBilageforteckning, type BilagepaketKostnad } from "@/doman/bilagepaket";
 import { byggK6aExport, type K6aExport, VantarPaBostadsfragor } from "@/doman/export-k6a";
+import { fordelaForsakring } from "@/doman/forsakring";
 import { bostadHeader } from "@/lib/bostad-header";
 import { idagISverige } from "@/lib/datum";
 import { sparadDag } from "@/lib/format";
@@ -141,7 +142,6 @@ export async function hamtaBilagepaketdata(
             totalbelopp: true,
             betaldatum: true,
             rot_utnyttjat: true,
-            forsakringsersattning: true,
             bilagor: {
               where: { uppladdning_bekraftad: true },
               orderBy: { skapad_at: "asc" },
@@ -166,7 +166,6 @@ export async function hamtaBilagepaketdata(
       leverantor: string | null;
       totalbelopp: number | null;
       rotUtnyttjat: number;
-      forsakringsersattning: number;
     }
   >();
   type Bildlank = { bilagaId: string; nyckel: string };
@@ -182,7 +181,6 @@ export async function hamtaBilagepaketdata(
       leverantor: k.leverantor,
       totalbelopp: k.totalbelopp,
       rotUtnyttjat: k.rot_utnyttjat ?? 0,
-      forsakringsersattning: k.forsakringsersattning ?? 0,
     });
     for (const b of k.bilagor) {
       const arPdf = b.mimetyp === "application/pdf";
@@ -204,6 +202,13 @@ export async function hamtaBilagepaketdata(
   // som bidrog till respektive rad, sa att PDF-byggaren kan rita "varav ROT
   // X kr, avgår" under beloppet. En rad utan nagot avdraget far ingen post
   // har alls.
+  //
+  // Forsakringsersattningen ar projektets och raknas per rad ur projektets
+  // svar (CLAUDE.md, 2026-12-09): kvittots del i just radens projekt.
+  // kostnad.forsakringsersattning lases inte.
+  const forsakringPerKostnad = new Map(
+    fordelaForsakring(indata.kostnader, indata.projekt).map((k) => [k.id, k.forsakring ?? {}]),
+  );
   const radavdrag: Record<string, BilagepaketRadavdrag> = {};
   for (const rad of alleRader) {
     let rotUtnyttjat = 0;
@@ -212,7 +217,7 @@ export async function hamtaBilagepaketdata(
       const info = kostnadsinfo.get(kostnadId);
       if (!info) continue;
       rotUtnyttjat += info.rotUtnyttjat;
-      forsakringsersattning += info.forsakringsersattning;
+      forsakringsersattning += (rad.projekt_id ? forsakringPerKostnad.get(kostnadId)?.[rad.projekt_id] : 0) ?? 0;
     }
     if (rotUtnyttjat > 0 || forsakringsersattning > 0) {
       radavdrag[radnyckel(rad)] = { rotUtnyttjat, forsakringsersattning };

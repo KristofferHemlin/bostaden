@@ -111,7 +111,7 @@ async function dela(f: FormData): Promise<"sparad" | { fel?: string }> {
 /** Vad projektet far ur databasen – samma summa som projektsidan visar. */
 async function bidrag(projektId: string): Promise<number> {
   const { kostnader } = await hamtaBostadsdata(BOSTAD);
-  return projektSumma(kostnader, projektId);
+  return projektSumma(kostnader, { id: projektId });
 }
 
 beforeEach(() => vi.clearAllMocks());

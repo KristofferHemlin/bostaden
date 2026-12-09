@@ -22,7 +22,7 @@ import {
   inlagtForKostnad,
   kalenderAr,
   kostnadensAr,
-  reduktionsfaktor,
+  reduktionsfaktorForProjekt,
 } from "./berakningar";
 import {
   avrundaReparationUppat,
@@ -39,6 +39,7 @@ import {
   type KategoriUppdelning,
   type NollOrsak,
 } from "./atgardsberakning";
+import { fordelaForsakring } from "./forsakring";
 import { slaUppRegelparameter } from "./regelparameter";
 import {
   andelPaDatum,
@@ -368,7 +369,12 @@ const FASTA_NOLLFORKLARINGAR = {
 } as const;
 
 export function byggK6aExport(indata: K6aIndata): K6aExport {
-  const { bostad, medlemskap, projekt, kostnader, regelparametrar } = indata;
+  const { bostad, medlemskap, projekt, regelparametrar } = indata;
+  // Projektens forsakringsersattning fordelas har, ur svaren, och aldrig ur
+  // det som foljt med kvittona in (CLAUDE.md, "Försäkringsersättningen hör
+  // till projektet", 2026-12-09). Ett kvitto bar bara ersattning i det
+  // projekt den gallde.
+  const kostnader = fordelaForsakring(indata.kostnader, projekt);
 
   // 6. Agarandelen tillampas sist, men provas forst: en ogiltig andel ska
   //    avbryta innan nagot raknats, inte ge nollor i varje rad. null betyder
@@ -484,7 +490,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         // annan atgards del av raden, men fore ROT (CLAUDE.md, steg 2).
         bas: b.rabelopp,
         avdragsgrundande: b.avdragsgrundande,
-        reduktionsfaktor: reduktionsfaktor(b.kostnad),
+        reduktionsfaktor: reduktionsfaktorForProjekt(b.kostnad, p.id),
       }));
     const delat = delaProjektetIKategorier(
       {

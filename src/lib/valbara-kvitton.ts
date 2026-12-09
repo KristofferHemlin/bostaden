@@ -8,7 +8,7 @@ import "server-only";
 // projekt som redan finns") – samma urval pa bada stallena.
 
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
-import { beloppOmKopplade, harRotOmKopplade, kvittoGarAttKoppla, kvittotsDelar } from "@/doman/kvittokoppling";
+import { beloppOmKopplade, betaltOmKoppladeOavrundat, harRotOmKopplade, kvittoGarAttKoppla, kvittotsDelar } from "@/doman/kvittokoppling";
 import { delvisKoppladRad } from "@/lib/delvis-kopplat";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { sparadDag } from "@/lib/format";
@@ -53,6 +53,9 @@ export async function hamtaValbaraKvitton(bostadId: string, projektId?: string):
         // merkostnadens grans innan nagot skickats. Servern raknar om.
         bidrag: beloppOmKopplade([doman]),
         rot: harRotOmKopplade([doman]),
+        // Det hon betalade for kvittot, efter ROT, om det valjs – for
+        // forsakringsfragans grans (CLAUDE.md, 2026-12-09). Servern raknar om.
+        betalt: betaltOmKoppladeOavrundat([doman]),
         // Hon valjer efter beloppet, sa det ar har skillnaden mellan kvittot
         // och det som raknas betyder mest.
         // Ett kvitto daterat fore tilltradet raknas aldrig, ocksa i ett

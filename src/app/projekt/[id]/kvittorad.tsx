@@ -103,6 +103,9 @@ export function ProjektetsKvittorad({
       // ROT som avgar fran just den har delen av kvittot (docs/design.md,
       // Listrader: "ROT-raden hor till kvittoraden, overallt den visas").
       rot={arkiverad ? null : rotForBelopp(k, beloppForKostnad(k, projektId))}
+      // Kvittots del av just det har projektets forsakringsersattning
+      // (docs/design.md, "Försäkringsärendet").
+      forsakring={arkiverad ? null : (k.forsakring?.[projektId] ?? null)}
     />
   );
 }

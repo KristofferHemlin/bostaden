@@ -174,7 +174,9 @@ export async function redigeraKostnad(
       bas,
       harPrivatDel: bas < kostnad.totalbelopp,
       rot: rotUtnyttjat ?? 0,
-      forsakring: kostnad.forsakringsersattning ?? 0,
+      // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+      // ersattningen ligger pa projektet och fordelas inom dess grans.
+      forsakring: 0,
     });
     // Har visas bara ROT-faltet av beloppsgruppen; ett fel som galler
     // forsakringsersattningen ensam har inget falt att sta vid.
@@ -277,7 +279,9 @@ export async function redigeraKostnad(
     bas: totalbelopp - privatbelopp,
     harPrivatDel: privatbelopp > 0,
     rot: rotUtnyttjat ?? 0,
-    forsakring: kostnad.forsakringsersattning ?? 0,
+    // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+    // ersattningen ligger pa projektet och fordelas inom dess grans.
+    forsakring: 0,
   });
   // ROT och summan star vid ROT-faltet. Forsakringsersattningen har inget
   // eget falt – den star vid det tal som krympte basen.
@@ -352,7 +356,6 @@ export async function delaUppKostnad(
       id: true,
       totalbelopp: true,
       rot_utnyttjat: true,
-      forsakringsersattning: true,
     },
   });
   if (!kostnad) return { fel: "Kvittot hittades inte." };
@@ -392,7 +395,9 @@ export async function delaUppKostnad(
     bas: nyBas,
     harPrivatDel: nyBas < kostnad.totalbelopp,
     rot: kostnad.rot_utnyttjat ?? 0,
-    forsakring: kostnad.forsakringsersattning ?? 0,
+    // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+    // ersattningen ligger pa projektet och fordelas inom dess grans.
+    forsakring: 0,
   });
   if (avdragsfel) return { fel: avdragsfel.fel };
 

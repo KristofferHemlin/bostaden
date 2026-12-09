@@ -44,7 +44,13 @@ export interface Kostnad {
    *  kravdes; da gar gransen inte att prova och kostnaden raknas som forut. */
   dokumentdatum: string | null;
   rot_utnyttjat: number; // oren, 0 om inget
-  forsakringsersattning: number; // oren, 0 om inget
+  /** Kvittots del av varje projekts forsakringsersattning, i oren, per
+   *  projekt-id. Harlett, aldrig lagrat: fordelaForsakring
+   *  (src/doman/forsakring.ts) satter det ur projektens svar (CLAUDE.md,
+   *  "Försäkringsersättningen hör till projektet", 2026-12-09). Saknas det
+   *  bar kvittot ingen ersattning. Exporten och projektsumman fordelar
+   *  sjalva och litar aldrig pa det som foljt med in. */
+  forsakring?: Readonly<Record<string, number>>;
   arkiverad: boolean;
   /** Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat
    *  efter forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
@@ -68,6 +74,12 @@ export interface Projekt {
    *  fran beloppet i dag stalls fragan igen. Null utan merkostnad, och for
    *  svar fran innan det sparades. */
   merkostnad_bas?: number | null;
+  /** Oren. Vad forsakringen betalade for hela projektet (CLAUDE.md,
+   *  2026-12-09). Null = obesvarat, raknas som nej; 0 = nej. */
+  forsakringsersattning?: number | null;
+  /** Oren. Vad hon betalade for projektet, efter ROT, nar fragan besvarades –
+   *  skiljer det sig i dag stalls fragan igen. */
+  forsakringsersattning_bas?: number | null;
   /** Fraga 6, heltal 0-5. Stalls bara nar atgarden har en reparationsdel. */
   skick_forvarv: number | null;
   /** Fraga 7, heltal 0-5. null fram till forsaljningen. */
