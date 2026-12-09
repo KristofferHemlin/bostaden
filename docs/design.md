@@ -2252,6 +2252,8 @@ Beskedet säger också vad man ska göra om inget kommer – titta i skräpposte
 
 **Ändras adressen i fältet går knappen att trycka direkt**, så att en felstavning kan rättas utan att vänta ut en spärr som inte gällde henne.
 
+**Spärren håller efter en omladdning**, beslutat av Kristoffer 2026-12-09. Den bärs i flikens tillstand, som adressen mellan vägarna in, och räknas från utskicket, inte från omladdningen. Står samma adress i fältet efter omladdningen är knappen overksam med samma rad. Beskedet om utskicket visas inte igen, och spärren glöms när hon loggar ut, som adressen.
+
 **De tre sidorna på vägen in avvisar med egna meningar, inte med webbläsarens.** Byggt 2026-10-19: inloggningen, *Glömt lösenordet* och *Nytt lösenord* validerar själva, med samma regler för alla tre, och följer *När ett formulär vägrar* – mening vid fältet, `role="alert"`, `aria-invalid`, bindning, fokus på första felet. Innan dess lät de webbläsaren sköta `required`, och den flyttar ibland bara fokus utan ett ord. Det är sämre här än någon annanstans i appen: den som inte kommer in kan inte be om hjälp inifrån produkten.
 
 **Ett lösenord skrivs en gång, och går att se.** Beslutat 2026-10-21, efter att Kristoffer märkte att nypa-lösenordssidan saknar bekräftelsefält och tyckte att det var skönt.
