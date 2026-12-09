@@ -13,6 +13,7 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  type ComponentType,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -612,7 +613,9 @@ export interface SkarmProps {
    * innehallskortet, som ett syskon till <h1>.
    */
   rubrikExtra?: ReactNode;
-  bakLank?: { href: string; text: string };
+  /** `lank` ersatter next/link for en tillbakalank som bar mer an sin adress,
+   *  t.ex. redovisningssattet (src/app/export/redovisningssatt.tsx). */
+  bakLank?: BakLank;
   /**
    * Later sidan komponera sina egna <Kort> med luft emellan i stallet for att
    * <Skarm> sveper in alla children i ETT kort. Anvands pa oversikten.
@@ -692,10 +695,17 @@ export function Skarm({
   );
 }
 
-function bakLink(bak?: { href: string; text: string }) {
+type BakLank = {
+  href: string;
+  text: string;
+  lank?: ComponentType<{ href: string; className: string; children: ReactNode }>;
+};
+
+function bakLink(bak?: BakLank) {
   if (!bak) return null;
+  const L = bak.lank ?? Link;
   return (
-    <Link
+    <L
       href={bak.href}
       // 44 px hog tryckyta (docs/design.md, "Vad 44 px-regeln gäller": en
       // tillbakalank namns uttryckligen). Padding med negativ marginal, sa att
@@ -704,6 +714,6 @@ function bakLink(bak?: { href: string; text: string }) {
       className="-mb-1 -mt-3 inline-block px-1 py-3 font-granssnitt text-sm text-text-sekundar hover:text-text-primar"
     >
       ← {bak.text}
-    </Link>
+    </L>
   );
 }

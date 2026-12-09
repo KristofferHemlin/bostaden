@@ -89,7 +89,7 @@ import {
 } from "@/lib/samagande";
 import { kravBostad } from "@/lib/session";
 import { SAMMA_DEL_ANDRAD, SAMMA_DEL_OBESVARAD } from "@/doman/samma-del";
-import { Redovisningssatt } from "@/app/export/redovisningssatt";
+import { LankMedValet, Redovisningssatt, RedovisningssattVal } from "@/app/export/redovisningssatt";
 import { KvarFranTidigareKort } from "@/app/export/kvar-fran-tidigare";
 import {
   FORE_DIN_TID_RUBRIK,
@@ -165,14 +165,18 @@ export default async function ExportSida() {
     // Egna kort: uppgifterna, sida 1, sida 2 och det som aterstar ar innehall
     // av olika slag (docs/design.md, "Innehall av olika slag hor hemma i olika
     // kort"). Alla i samma kolumn.
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik="Deklarationsunderlag"
-      bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar) }}
-      egnaKort
-    >
-      {renderaInnehall()}
-    </Skarm>
+    // Valet delas mellan vaxeln och lanken tillbaka, sa att deklarationen
+    // star pa samma satt nar hon gar tillbaka (beslutat 2026-12-09).
+    <RedovisningssattVal>
+      <Skarm
+        bostadsnamn={bostadsnamn}
+        rubrik="Deklarationsunderlag"
+        bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar), lank: LankMedValet }}
+        egnaKort
+      >
+        {renderaInnehall()}
+      </Skarm>
+    </RedovisningssattVal>
   );
 
   function renderaInnehall() {

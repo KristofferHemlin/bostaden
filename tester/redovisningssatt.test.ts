@@ -313,6 +313,47 @@ describe("lydelserna ur design.md", () => {
 // Förbättring 23, beslutat av Kristoffer 2026-12-09 (docs/design.md, "Två
 // sätt att redovisa"): valet i deklarationen följer med till "Visa kvittona
 // bakom beloppen", i adressen.
+// Och tillbaka: "← Försäljningen 2026" på kvittonas sida bär valet, så att
+// deklarationen står på samma sätt när hon går tillbaka (docs/design.md,
+// växeln; beslutat av Kristoffer 2026-12-09).
+describe("valet följer med tillbaka till deklarationen", () => {
+  const tillbaka = (s: HTMLElement) => {
+    const a = [...s.querySelectorAll("a")].find((e) => /^← Försäljningen \d{4}$/.test(e.textContent ?? ""));
+    if (!a) throw new Error("länken tillbaka till deklarationen finns inte");
+    return a.getAttribute("href");
+  };
+
+  it("utan val: länken tillbaka utan parameter", async () => {
+    expect(tillbaka(await sidan())).toBe("/export/forsaljning");
+  });
+
+  it("med Bara min andel: länken tillbaka bär valet", async () => {
+    h.sok = new URLSearchParams("satt=egen");
+    expect(tillbaka(await sidan())).toBe("/export/forsaljning?satt=egen");
+  });
+
+  it("ett tryck på växeln på kvittonas sida ändrar länken tillbaka, och tillbaka", async () => {
+    // Ett simulerat klick: påståendet gäller vilket tillstånd länken läser.
+    const rot = document.createElement("div");
+    document.body.append(rot);
+    const r = createRoot(rot);
+    const trad = (await ExportSida()) as Parameters<typeof renderToStaticMarkup>[0];
+    await act(async () => r.render(trad));
+    const knapp = (t: string) => {
+      const b = [...rot.querySelectorAll("button")].find((e) => e.textContent === t);
+      if (!b) throw new Error(`knappen "${t}" finns inte`);
+      return b;
+    };
+    expect(tillbaka(rot)).toBe("/export/forsaljning");
+    await act(async () => knapp("Bara min andel").click());
+    expect(tillbaka(rot)).toBe("/export/forsaljning?satt=egen");
+    await act(async () => knapp("Gemensamma belopp").click());
+    expect(tillbaka(rot)).toBe("/export/forsaljning");
+    r.unmount();
+    rot.remove();
+  });
+});
+
 describe("valet följer med till kvittona", () => {
   async function deklarationen(): Promise<HTMLElement> {
     await gorDeklarationenKlar(h.db, X, { andelar: false });

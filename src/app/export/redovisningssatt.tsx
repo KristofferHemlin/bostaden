@@ -51,14 +51,25 @@ export function RedovisningssattVal({ children }: { children: ReactNode }) {
   return <Valet.Provider value={tillstand}>{children}</Valet.Provider>;
 }
 
-/** "Visa kvittona bakom beloppen", med valet i adressen. */
-export function VisaKvittonaLank({ className, children }: { className: string; children: ReactNode }) {
+/** En lank mellan deklarationen och kvittonas sida, med valet i adressen:
+ *  dit med "Visa kvittona bakom beloppen", tillbaka med "← Försäljningen".
+ *  Beslutat av Kristoffer 2026-12-09, at bada hallen. */
+export function LankMedValet({ href, className, children }: { href: string; className: string; children: ReactNode }) {
   const valet = useContext(Valet);
   const egen = valet?.[0] === "minAndel";
   return (
-    <Link href={`/export/forsaljning/kvitton${egen ? `?${PARAMETER}=${EGEN}` : ""}`} className={className}>
+    <Link href={`${href}${egen ? `?${PARAMETER}=${EGEN}` : ""}`} className={className}>
       {children}
     </Link>
+  );
+}
+
+/** "Visa kvittona bakom beloppen", med valet i adressen. */
+export function VisaKvittonaLank({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <LankMedValet href="/export/forsaljning/kvitton" className={className}>
+      {children}
+    </LankMedValet>
   );
 }
 

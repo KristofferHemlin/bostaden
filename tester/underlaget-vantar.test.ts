@@ -32,6 +32,7 @@ const h = await vi.hoisted(async () => {
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
 vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
   redirect: (url: string) => {
     throw new h.Omdirigering(url);
   },
