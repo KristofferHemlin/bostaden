@@ -39,6 +39,7 @@ vi.mock("next/navigation", () => ({
   },
   useRouter: () => ({ push: () => {}, refresh: () => {}, prefetch: () => {} }),
   usePathname: () => "/forsaljning/samma-del",
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
