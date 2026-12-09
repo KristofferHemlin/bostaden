@@ -2766,6 +2766,12 @@ Hör det till flera projekt står de med *och*, och ett gemensamt belopp: *"6 00
 
 **Samma urval gäller sista steget när ett projekt skapas**, eftersom det är samma lista.
 
+**Texten ovanför listan säger vad urvalet är** – beslutat av Kristoffer 2026-12-09. Till dess stod där *"Kvitton som inte hör till något projekt än."*, och det sa emot raden under ett delvis kopplat kvitto. Både på *Välj bland dina kvitton* och i sista steget när ett projekt skapas står:
+
+> Kvitton som inte är helt kopplade.
+
+I sista steget följs den av meningen om att hon kan spara utan att välja något, som förut.
+
 **Och två kontroller på samma skärm får inte skilja sig på en bokstav.** *Lägg till kvitto* (ett nytt kvitto) och *Lägg till kvitton* (välj bland befintliga) står båda på projektets sida. Den som läser snabbt ser samma ord. Den som väljer bland befintliga heter **"Välj bland dina kvitton"**.
 
 **Vägen från kvittot finns kvar och är den andra riktningen av samma sak.** Ett kvitto öppnas, kopplas till ett projekt ur rullistan. Den passar när hon står vid kvittot; listan passar när hon står vid projektet. Båda skriver samma koppling.
