@@ -1143,11 +1143,11 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Men beloppet räknas inte längre med utan vidare, ändrat 2026-12-07.** Till dess stod här att det räknades *som vanligt*, och det gjorde också arbete utfört efter försäljningen – färgen till nästa bostad, inlagd på fel ställe, gick rakt in i underlaget. Beslutat av Kristoffer: **frågan ställs i slutförsäljningens checklista**, en gång per kvitto daterat efter försäljningsdatumet, och kvittot räknas med när hon svarat ja. Regeln och skälen står i `CLAUDE.md`, *Försäljningsgränsen*. Frågan kommer i deklarationen och inte vid sparandet, så att inmatningen inte får en ruta till, och så att den ställs också när det är försäljningsdatumet som flyttats förbi kvittot.
 
-**Frågan på raden i checklistan.** Raden heter efter kvittot och datumet, med frågan efter; under den en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
+**Frågan på raden i checklistan.** Raden heter efter kvittots leverantör, belopp och datum, med frågan efter – aldrig efter kvittots anteckning, som kan bli tre rader på en telefon. Saknas leverantören står kvittots namn i dess ställe. Beslutat av Kristoffer 2026-12-09. Under raden står en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
 
 | Var | Lydelse |
 |---|---|
-| Raden, exempel | *"Målarfirman, 2026-09-10: gjordes arbetet innan du sålde?"* |
+| Raden, exempel | *"Fönsterfabriken, 100 000 kr, 2026-02-10: gjordes arbetet innan du sålde?"* |
 | Meningen under | *"Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte."* |
 | Under *Återstår*, obesvarat | *"Daterat efter försäljningen"* |
 | Under *Återstår*, svarat nej | *"Arbetet gjordes efter försäljningen"* |
