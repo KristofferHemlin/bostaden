@@ -35,7 +35,6 @@ export function AgarandelFalt({
   name,
   defaultValue = "",
   onVarde,
-  onBlur,
   tomtTillatet = false,
   fel: formularetsFel,
 }: {
@@ -51,9 +50,6 @@ export function AgarandelFalt({
   tomtTillatet?: boolean;
   /** Faltets text efter varje andring – for en summa som visas medan man skriver. */
   onVarde?: (text: string) => void;
-  /** Nar faltet tappar fokus – andelsskarmens eko visas da (docs/design.md,
-   *  "Andelsskärmen svarar medan hon skriver"). */
-  onBlur?: () => void;
 }) {
   const [varde, setVarde] = useState(defaultValue);
   // Ett tomt startvarde ar inte nagot anvandaren skrivit, och visar darfor
@@ -90,7 +86,6 @@ export function AgarandelFalt({
           {...(meddelande ? { [FALTFEL_ATTRIBUT]: "" } : {})}
           value={varde}
           onChange={hanteraAndring}
-          onBlur={onBlur}
           className={`${INPUT_KLASS} pr-9`}
           placeholder="t.ex. 50"
         />

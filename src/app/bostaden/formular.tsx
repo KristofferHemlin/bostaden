@@ -63,7 +63,7 @@ export function KopeskillingFormular({ forval }: { forval: string }) {
 /** Hur lange talet ska sta stilla innan ekot visas. Den som skriver 100
  *  passerar 1 och 10, och ett block som visas pa tecken blinkar fram tva
  *  ganger innan det forsvinner (docs/design.md, "Andelsskärmen svarar medan
- *  hon skriver"). Att lamna faltet visar det direkt. */
+ *  hon skriver"). Att lamna faltet visar det inte. */
 export const EKOTS_FORDROJNING_MS = 800;
 
 /**
@@ -90,7 +90,7 @@ export function AndelFormular({
   andraFinns: boolean;
 }) {
   const [resultat, action, pagar] = useActionState(sparaAndelen, START);
-  const { formRef, hanteraSubmit, felFor } = useFormularfel({
+  const { formRef, hanteraSubmit, felFor, rensa } = useFormularfel({
     pagar,
     resultat,
     // Ett formular vars enda arende ar svaret: tomt ar ett fel.
@@ -100,8 +100,10 @@ export function AndelFormular({
     },
   });
   const [text, setText] = useState(forval);
-  // Talet ekot visar: det som statt stilla, eller det som stod nar faltet
-  // tappade fokus. Ett sparat svar har redan statt stilla.
+  // Talet ekot visar: det som statt stilla. Ett sparat svar har redan statt
+  // stilla. Att faltet tappar fokus visar det inte – fokus lamnar faltet nar
+  // fingret trycks ned pa Spara, och ekot skot da undan knappen under trycket
+  // (docs/design.md, "Andelsskärmen svarar medan hon skriver", 2026-12-09).
   const [stilla, setStilla] = useState(forval);
   useEffect(() => {
     if (text === stilla) return;
@@ -134,8 +136,12 @@ export function AndelFormular({
             name="agarandel"
             defaultValue={forval}
             fel={felFor("agarandel")}
-            onVarde={setText}
-            onBlur={() => setStilla(text)}
+            onVarde={(nytt) => {
+              setText(nytt);
+              // Ett fel fran ett tidigare forsok galler inte det nya talet.
+              // Ar det nya ogiltigt visar faltet sitt eget fel.
+              rensa();
+            }}
           />
         </Falt>
         {andel !== undefined ? (

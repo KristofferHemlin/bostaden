@@ -153,11 +153,16 @@ describe("ekot följer talet som stått stilla", () => {
     expect(erbjudande()).toBeNull();
   });
 
-  it("att lämna fältet visar ekot direkt, utan att vänta", async () => {
+  // Att lämna fältet visade ekot direkt till 2026-12-09. Fokus lämnar fältet
+  // när fingret trycks ned på Spara, och ekot sköt då undan knappen under
+  // trycket – se andelsskarmen-webblasare.test.ts.
+  it("att lämna fältet visar inget eko förrän talet stått stilla", async () => {
     await rendera();
     await skriv("33,33");
-    expect(eko()).toBeNull();
     await lamna();
+    expect(eko()).toBeNull();
+    expect(erbjudande()).toBeNull();
+    await vanta(EKOTS_FORDROJNING_MS);
     expect(eko()).toBe(ekotFor50().replace("50 %", "33,33 %"));
     expect(erbjudande()).not.toBeNull();
   });
@@ -165,7 +170,7 @@ describe("ekot följer talet som stått stilla", () => {
   it("ett ändrat tal tar bort ekot tills det nya stått stilla", async () => {
     await rendera();
     await skriv("50");
-    await lamna();
+    await vanta(EKOTS_FORDROJNING_MS);
     expect(eko()).toBe(ekotFor50());
     await skriv("100");
     expect(eko()).toBeNull();
@@ -180,7 +185,7 @@ describe("ekot följer talet som stått stilla", () => {
   it("finns redan en annan medlem erbjuds ingen inbjudan, men ekot står kvar", async () => {
     await rendera({ andraFinns: true });
     await skriv("50");
-    await lamna();
+    await vanta(EKOTS_FORDROJNING_MS);
     expect(eko()).toBe(ekotFor50());
     expect(erbjudande()).toBeNull();
   });
@@ -205,6 +210,28 @@ describe("0 avvisas", () => {
   });
 });
 
+describe("ett gammalt fel står inte kvar under ett giltigt tal", () => {
+  it("ett tomt svar ger meningen, och den försvinner när talet blir giltigt", async () => {
+    await rendera();
+    await act(async () => knapp("Spara ägarandelen")!.click());
+    expect(h.mottaget).toHaveLength(0);
+    expect(fel(), "förutsättningen: ett tomt svar ger ett fel").toHaveLength(1);
+    await skriv("5");
+    await skriv("50");
+    expect(fel()).toEqual([]);
+    expect(falt().getAttribute("aria-invalid")).not.toBe("true");
+  });
+
+  it("ett ogiltigt tal visar sitt eget fel, inte det gamla", async () => {
+    await rendera();
+    await act(async () => knapp("Spara ägarandelen")!.click());
+    const tomt = fel();
+    await skriv("0");
+    expect(fel().map(mellanslag)).toEqual([nollansLydelse()]);
+    expect(fel()).not.toEqual(tomt);
+  });
+});
+
 describe("båda knapparna sparar svaret", () => {
   it("Spara ägarandelen sparar utan att leda till inbjudan", async () => {
     await rendera();
@@ -219,7 +246,7 @@ describe("båda knapparna sparar svaret", () => {
   it("erbjudandets knapp sparar samma svar och väljer inbjudan", async () => {
     await rendera();
     await skriv("50");
-    await lamna();
+    await vanta(EKOTS_FORDROJNING_MS);
     await act(async () => knapp(BJUD_IN_KNAPPEN)!.click());
     expect(h.mottaget).toHaveLength(1);
     expect(h.mottaget[0].get("agarandel")).toBe("50");
@@ -229,7 +256,7 @@ describe("båda knapparna sparar svaret", () => {
   it("erbjudandets knapp är inte en submitknapp – Enter i fältet sparar", async () => {
     await rendera();
     await skriv("50");
-    await lamna();
+    await vanta(EKOTS_FORDROJNING_MS);
     expect(knapp(BJUD_IN_KNAPPEN)!.type).toBe("button");
     const forstaSubmit = behallare.querySelector('button[type="submit"]');
     expect(forstaSubmit?.textContent).toBe("Spara ägarandelen");
@@ -245,7 +272,7 @@ describe("erbjudandet räknar inte de övriga delägarna", () => {
     const knapptext = delagarlydelse("Knappen i andelsskärmens erbjudande, och inbjudningssidans rubrik");
     await rendera();
     await skriv("50");
-    await lamna();
+    await vanta(EKOTS_FORDROJNING_MS);
     const e = erbjudande();
     if (!e) throw new Error("erbjudandet renderades inte vid 50 %");
     const stycken = [...e.querySelectorAll("p")].map((p) => p.textContent);
