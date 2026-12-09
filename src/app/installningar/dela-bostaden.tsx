@@ -42,7 +42,7 @@ import {
   INPUT_KLASS,
   SEKUNDARKNAPP_KLASS,
 } from "@/components/skarm";
-import { agarandelFranText } from "@/lib/agarandel";
+import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { skickaUtanNollstallning } from "@/lib/skicka-utan-nollstallning";
 import {
@@ -420,6 +420,11 @@ function UtestaendeInbjudan({
   // först"). Felet star i fragan, sa att den som svarat ja ser att det inte
   // blev gjort.
   const [fragar, setFragar] = useState(false);
+  // Faltets text, for att stanga av ja-svaret medan den ar ogiltig: felet
+  // star redan under faltet, och ett tryck skulle bara ge samma fel en gang
+  // till fran servern. Tomt ar inget fel har – det lamnar andelen orord.
+  const [andelText, setAndelText] = useState(forslag === null ? "" : String(forslag).replace(".", ","));
+  const andelOgiltig = andelText.trim() !== "" && agarandelFel(andelText) !== null;
 
   return (
     <div className="flex flex-col gap-1 py-1.5">
@@ -469,14 +474,10 @@ function UtestaendeInbjudan({
           // den orord (docs/design.md, "Och frågan tar med din andel").
           falt={
             <Falt etikett={ATERKALLA_ANDEL_ETIKETT} hjalp={ATERKALLA_ANDEL_HJALP}>
-              <AgarandelFalt
-                name="egen_andel"
-                defaultValue={forslag === null ? "" : String(forslag).replace(".", ",")}
-                tomtTillatet
-              />
+              <AgarandelFalt name="egen_andel" defaultValue={andelText} onVarde={setAndelText} tomtTillatet />
             </Falt>
           }
-          bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar }}
+          bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar || andelOgiltig }}
           avbryt={{ text: "Avbryt", onClick: () => setFragar(false), disabled: pagar }}
           className="py-2"
         />

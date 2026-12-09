@@ -120,6 +120,34 @@ describe("fältet Din ägarandel", () => {
     expect(faltet().input.value).toBe("70");
   });
 
+  // Uppmätt i produktionen 2026-12-09: med 120 i fältet stod felet under
+  // fältet och Ja var ändå tänt. Ett tryck skickade, servern vägrade, och
+  // samma fel stod då två gånger i frågan. En spärr som ska stoppa något
+  // stoppar det (CLAUDE.md, "Ett besked som bara bärs av en färg finns inte").
+  it("ett ogiltigt värde stänger av ja-svaret, och ingenting skickas", async () => {
+    await oppnaFragan({ medlemmar: [anna(50)], inbjudningar: [{ id: "i1", epost: BERTIL, andel: 50, franDig: true }] });
+    const input = faltet().input;
+    const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      satt.call(input, "120");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    // Förutsättningen: fältet visar sitt fel.
+    expect(behallare.querySelector('[role="dialog"] [role="alert"]')?.textContent).toBeTruthy();
+    expect(knapp("Ja, återkalla").disabled).toBe(true);
+    await act(async () => knapp("Ja, återkalla").click());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(h.aterkalla).not.toHaveBeenCalled();
+
+    await act(async () => {
+      satt.call(input, "");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(knapp("Ja, återkalla").disabled, "ett tomt fält är inget fel här").toBe(false);
+  });
+
   it("ja-svaret skickar fältets värde med", async () => {
     await oppnaFragan({ medlemmar: [anna(50)], inbjudningar: [{ id: "i1", epost: BERTIL, andel: 50, franDig: true }] });
     await act(async () => knapp("Ja, återkalla").click());
