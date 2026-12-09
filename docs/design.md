@@ -2116,7 +2116,11 @@ Skärmen bestod till 2026-11-04 av ett fält, en hjälptext och en knapp, med to
 
 **Är andelen under 100 % följer erbjudandet direkt under ekot**, i samma kort. *"Spara ägarandelen"* förblir primärknappen och inbjudan en sekundär – erbjudandet får inte ta över vägen framåt, eftersom det inte är en fråga appen behöver svar på.
 
-**Men inte vid varje tangenttryck.** Den som skriver 100 passerar 1 och 10 på vägen, och ett block som visas på tecken skulle blinka fram två gånger innan det försvinner. Ekot och erbjudandet visas när fältet tappar fokus eller när talet stått stilla en stund – aldrig mitt i en inmatning.
+**Men inte vid varje tangenttryck.** Den som skriver 100 passerar 1 och 10 på vägen, och ett block som visas på tecken skulle blinka fram två gånger innan det försvinner. Ekot och erbjudandet visas när talet stått stilla en stund – aldrig mitt i en inmatning.
+
+**Inte heller när fältet tappar fokus.** Så stod det till 2026-12-09, och det gjorde knappen omöjlig att träffa: fokus lämnar fältet när fingret trycks ned på *Spara ägarandelen*, ekot och erbjudandet skjuter då ned knappen, och släppet landar bredvid. Ingenting sparades och sidan stod kvar utan besked. Uppmätt i produktionen med riktiga klick. Den som trycker Spara innan talet stått stilla sparar direkt och ser andelen på nästa skärm. Beslutat av Kristoffer 2026-12-09.
+
+**Ett fel från ett tidigare försök försvinner när hon ändrar talet.** Har hon tryckt Spara med ett tomt fält står meningen om det tomma svaret under fältet; den gäller inte talet hon skriver sedan. Är det nya talet ogiltigt visar fältet sitt eget fel. Beslutat av Kristoffer 2026-12-09; till dess låg det gamla felet kvar under ett giltigt tal.
 
 **0 avvisas.** Regeln i `CLAUDE.md` säger att ett lagrat 0 ska avbryta beräkningen, eftersom ett nollvärde som nått fram betyder att en null lästs som tal. Fältet får därför aldrig släppa igenom ett 0.
 
