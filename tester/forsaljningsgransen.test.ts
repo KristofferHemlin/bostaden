@@ -165,8 +165,8 @@ describe("frågan i slutförsäljningens checklista", () => {
   it("en fråga per kvitto, obesvarad tills den har ett svar", () => {
     const d = slutforsaljningen(
       fakta([
-        { kostnad_id: "a", namn: "Målarfirman", datum: "2026-09-10", svar: null },
-        { kostnad_id: "b", namn: "Byggvaruhuset", datum: "2026-09-15", svar: false },
+        { kostnad_id: "a", namn: "Målarfirman", belopp: 1_000_000, datum: "2026-09-10", svar: null },
+        { kostnad_id: "b", namn: "Byggvaruhuset", belopp: 500_000, datum: "2026-09-15", svar: false },
       ]),
     )!;
     const fragor = d.fragor.filter((f) => f.nyckel === "arbete_fore_forsaljning");
@@ -218,7 +218,8 @@ describe("lydelserna står i design.md", () => {
   };
 
   it("frågan på raden, med exemplets namn och datum", () => {
-    expect(arbeteForeForsaljningenFraga("Målarfirman", "2026-09-10")).toBe(citat("Raden, exempel"));
+    const fraga = arbeteForeForsaljningenFraga("Fönsterfabriken", 10_000_000, "2026-02-10");
+    expect(fraga.replace(/\u00a0/g, " ")).toBe(citat("Raden, exempel"));
   });
   it("meningen under", () => {
     expect(ARBETE_FORE_FORSALJNINGEN_HJALP).toBe(citat("Meningen under"));

@@ -80,7 +80,8 @@ export function efterForsaljningenFakta(
     .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.k.id < b.k.id ? -1 : 1))
     .map(({ k, datum }) => ({
       kostnad_id: k.id,
-      namn: kvittonamn(k),
+      namn: k.leverantor?.trim() || kvittonamn(k),
+      belopp: k.totalbelopp as number,
       datum,
       svar: k.arbete_fore_forsaljning,
     }));

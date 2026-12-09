@@ -122,8 +122,10 @@ export function fragansText(
 
 // Fragan om ett kvitto daterat efter forsaljningen (docs/design.md,
 // "Kvittodatum utanför innehavet", tabellen; CLAUDE.md, "Försäljningsgränsen").
-export function arbeteForeForsaljningenFraga(namn: string, datum: string): string {
-  return `${namn}, ${datum}: gjordes arbetet innan du sålde?`;
+// Leverantör, belopp och datum – aldrig anteckningen, som kan bli tre rader
+// på en telefon (design.md, "Frågan på raden i checklistan").
+export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum: string): string {
+  return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;
 }
 export const ARBETE_FORE_FORSALJNINGEN_HJALP =
   "Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte.";

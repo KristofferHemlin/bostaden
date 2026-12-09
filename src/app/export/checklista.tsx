@@ -105,7 +105,7 @@ export function Checklista({
                       f.nyckel === "skick"
                         ? (f.projekt?.namn ?? "")
                         : f.nyckel === "arbete_fore_forsaljning"
-                          ? arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.datum ?? "")
+                          ? arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "")
                           : fragansText(f.nyckel, delad)
                     }
                     vag={svarsvag(f)}

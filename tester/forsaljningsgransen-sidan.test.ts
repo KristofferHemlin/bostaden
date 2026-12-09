@@ -37,7 +37,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sparaArbeteForeForsaljningen } from "@/app/export/deklaration-actions";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
-import { ARBETE_FORE_FORSALJNINGEN_HJALP, arbeteForeForsaljningenFraga, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
+import { ARBETE_FORE_FORSALJNINGEN_HJALP, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000d1";
 const X = "b0000000-0000-4000-8000-0000000000d1";
@@ -63,6 +63,7 @@ async function seeda(svar: boolean | null) {
     id: FASADEN,
     bostad_id: X,
     leverantor: "Målarfirman",
+    anteckning: "Målade om hela fasaden mot gatan och gaveln mot grannen",
     totalbelopp: 1_000_000,
     dokumentdatum: datum("2026-09-10"),
     betaldatum: datum("2026-09-10"),
@@ -92,7 +93,9 @@ describe("kvittot efter försäljningen i checklistan", () => {
     await seeda(null);
     const { html, text } = await sidan();
     expect(html).toMatch(/<li[^>]*data-fraga="arbete_fore_forsaljning"(?![^>]*data-besvarad)[^>]*>/);
-    expect(text).toContain(`|${arbeteForeForsaljningenFraga("Målarfirman", "2026-09-10")}|`);
+    // Leverantör, belopp och datum – aldrig anteckningen (design.md, "Frågan på raden i checklistan").
+    expect(text).toContain("|Målarfirman, 10 000 kr, 2026-09-10: gjordes arbetet innan du sålde?|");
+    expect(text).not.toContain("Målade om hela fasaden");
     expect(text).toContain(`|${ARBETE_FORE_FORSALJNINGEN_HJALP}|`);
     expect(html).toContain('data-svar="arbete_fore_forsaljning"');
     expect(text).toContain("|Ja|");
