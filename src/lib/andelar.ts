@@ -29,8 +29,9 @@ export interface Andelar {
     /** Bekraftad vid forsaljningen och oforandrad sedan (arAndelenBekraftad). */
     bekraftad: boolean;
   }[];
-  /** Utestaende inbjudningar. `andel` ar null for inbjudningar fran innan andelen fragades. */
-  inbjudningar: { id: string; epost: string; andel: number | null }[];
+  /** Utestaende inbjudningar. `andel` ar null for inbjudningar fran innan
+   *  andelen fragades. `inbjudenAv` ar null nar den som bjod in raderat sitt konto. */
+  inbjudningar: { id: string; epost: string; andel: number | null; inbjudenAv: string | null }[];
 }
 
 export async function hamtaAndelar(bostadId: string, db: Klient = prisma): Promise<Andelar> {
@@ -47,7 +48,7 @@ export async function hamtaAndelar(bostadId: string, db: Klient = prisma): Promi
     db.inbjudan.findMany({
       where: { bostad_id: bostadId, status: "utestaende" },
       orderBy: { skapad_at: "asc" },
-      select: { id: true, epost: true, agarandel: true },
+      select: { id: true, epost: true, agarandel: true, inbjuden_av: true },
     }),
   ]);
   return {
@@ -61,6 +62,7 @@ export async function hamtaAndelar(bostadId: string, db: Klient = prisma): Promi
       id: i.id,
       epost: i.epost,
       andel: lasAndel(i.agarandel),
+      inbjudenAv: i.inbjuden_av,
     })),
   };
 }

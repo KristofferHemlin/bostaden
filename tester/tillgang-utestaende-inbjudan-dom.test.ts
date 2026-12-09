@@ -46,7 +46,7 @@ const DATA: TillgangData = {
     { epost: "anna@exempel.se", du: true, andel: 50 },
     { epost: "bertil@exempel.se", du: false, andel: 25 },
   ],
-  inbjudningar: [{ id: INBJUDAN, epost: "doris@exempel.se", andel: 25 }],
+  inbjudningar: [{ id: INBJUDAN, epost: "doris@exempel.se", andel: 25, franDig: true }],
 };
 
 let behallare: HTMLDivElement;

@@ -53,6 +53,33 @@ export function summeraAndelar(andelar: readonly (number | null)[]): number {
   return andelar.reduce<number>((s, a) => (a === null ? s : s + Math.round(a * 100)), 0) / 100;
 }
 
+/**
+ * Forslaget i faltet "Din ägarandel" nar en inbjudan aterkallas
+ * (docs/design.md, "Och frågan tar med din andel"). Den egna andelen sanktes
+ * nar inbjudan skapades, och appen sparar inte vad den var fore – forslaget
+ * raknas darfor fram: den egna plus inbjudans, nar det var hon som bjod in,
+ * men aldrig mer an vad som ryms bredvid de andras andelar. Annars den egna
+ * som den ar, och null (tomt falt) nar den inte ar angiven.
+ */
+export function forslagVidAterkallelse({
+  egen,
+  inbjudan,
+  franDig,
+  ovriga,
+}: {
+  egen: number | null;
+  /** Inbjudans andel, null for inbjudningar fran innan andelen fragades. */
+  inbjudan: number | null;
+  franDig: boolean;
+  /** De andra medlemmarnas och de andra utestaende inbjudningarnas andelar. */
+  ovriga: readonly (number | null)[];
+}): number | null {
+  if (egen === null) return null;
+  if (!franDig || inbjudan === null) return egen;
+  const ryms = summeraAndelar([HOGSTA_ANDELSSUMMA, -summeraAndelar(ovriga)]);
+  return Math.max(egen, Math.min(summeraAndelar([egen, inbjudan]), ryms));
+}
+
 /** "50 %", "33,33 %" – decimalkomma, hart mellanslag fore tecknet. */
 export function formateraAndel(andel: number): string {
   return `${String(andel).replace(".", ",")} %`;

@@ -120,10 +120,13 @@ export async function aterkallaInbjudanAction(
 ): Promise<{ fel?: string }> {
   const { bostadId, anvandareId } = await kravBostad();
   try {
-    const { ok } = await aterkallaInbjudan({
+    const { ok, fel } = await aterkallaInbjudan({
       bostadId,
+      anvandareId,
       inbjudanId: String(formData.get("inbjudan_id") ?? ""),
+      egenAndel: String(formData.get("egen_andel") ?? ""),
     });
+    if (fel) return { fel };
     if (!ok) return { fel: "Inbjudan är redan använd eller återkallad." };
   } catch (fel) {
     return {

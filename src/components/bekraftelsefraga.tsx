@@ -52,6 +52,7 @@ export function Bekraftelsefraga({
   bekrafta,
   avbryt,
   form,
+  falt,
   modal = false,
   className = "",
 }: {
@@ -68,6 +69,10 @@ export function Bekraftelsefraga({
     /** Dolda falt som foljer med inskickningen. */
     dolda?: ReactNode;
   };
+  /** Ett falt mellan fragan och svaren, som skickas med svaret – bara med
+   *  `form`. Till exempel andelen vid en aterkallelse (docs/design.md, "Och
+   *  frågan tar med din andel"). */
+  falt?: ReactNode;
   /** Rutan ligger i en modal ram och spärrar sidan bakom. */
   modal?: boolean;
   /** Placering och yta – aldrig knapparnas form. */
@@ -94,6 +99,7 @@ export function Bekraftelsefraga({
       <p id={id} className="font-granssnitt text-sm text-text-primar">
         {fraga}
       </p>
+      {falt}
       {fel ? (
         <p role="alert" className={FALTFEL_KLASS}>
           {fel}

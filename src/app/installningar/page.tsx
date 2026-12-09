@@ -83,7 +83,12 @@ export default async function InstallningarSida({
           medlemmar: andelar.medlemmar
             .map((m) => ({ epost: m.epost, du: m.anvandareId === anvandare.id, andel: m.andel }))
             .sort((a, b) => Number(b.du) - Number(a.du)),
-          inbjudningar: andelar.inbjudningar,
+          inbjudningar: andelar.inbjudningar.map((i) => ({
+            id: i.id,
+            epost: i.epost,
+            andel: i.andel,
+            franDig: i.inbjudenAv === anvandare.id,
+          })),
         }}
         bostadsnamn={bostadsnamn}
       />

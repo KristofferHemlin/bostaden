@@ -50,6 +50,7 @@ import {
   andelssummaVidInbjudan,
   formateraAndel,
   formateraAndelEllerInteAngiven,
+  forslagVidAterkallelse,
   HOGSTA_ANDELSSUMMA,
   summeraAndelar,
 } from "@/lib/samagande";
@@ -63,8 +64,10 @@ import {
 export interface TillgangData {
   /** Alla medlemmar, den inloggade forst. `andel` ar null nar den inte ar angiven. */
   medlemmar: { epost: string; du: boolean; andel: number | null }[];
-  /** Utestaende inbjudningar. `andel` ar null for inbjudningar fran innan andelen fragades. */
-  inbjudningar: { id: string; epost: string; andel: number | null }[];
+  /** Utestaende inbjudningar. `andel` ar null for inbjudningar fran innan
+   *  andelen fragades. `franDig`: den inloggade bjod in – hennes andel
+   *  sanktes da, och forslaget vid en aterkallelse lagger tillbaka inbjudans. */
+  inbjudningar: { id: string; epost: string; andel: number | null; franDig: boolean }[];
 }
 
 /** Texten overst i inbjudningsformularet: vad som delas (docs/design.md, "Att
@@ -111,7 +114,21 @@ export function TillgangKort({ data }: { data: TillgangData }) {
               </div>
             ))}
             {data.inbjudningar.map((i) => (
-              <UtestaendeInbjudan key={i.id} id={i.id} epost={i.epost} andel={i.andel} />
+              <UtestaendeInbjudan
+                key={i.id}
+                id={i.id}
+                epost={i.epost}
+                andel={i.andel}
+                forslag={forslagVidAterkallelse({
+                  egen,
+                  inbjudan: i.andel,
+                  franDig: i.franDig,
+                  ovriga: [
+                    ...data.medlemmar.filter((m) => !m.du).map((m) => m.andel),
+                    ...data.inbjudningar.filter((a) => a.id !== i.id).map((a) => a.andel),
+                  ],
+                })}
+              />
             ))}
             <div className="flex justify-between gap-3 border-t border-linje py-1.5">
               <span className="text-text-sekundar">Summa</span>
@@ -367,6 +384,10 @@ export function aterkallaFraga(epost: string): string {
 }
 export const ATERKALLA_JA = "Ja, återkalla";
 
+/** Faltet i fragan (docs/design.md, "Och frågan tar med din andel"). */
+export const ATERKALLA_ANDEL_ETIKETT = "Din ägarandel";
+export const ATERKALLA_ANDEL_HJALP = "Din andel när inbjudan är återkallad. Lämnar du fältet tomt ändras den inte.";
+
 /** Raden "Väntar på svar" – skiljer en inbjudan fran ett medlemskap vid en
  *  blick (docs/design.md, "Att bjuda in en delägare"). */
 export const INBJUDAN_VANTAR = "Väntar på svar";
@@ -376,7 +397,18 @@ export const INBJUDAN_VANTAR = "Väntar på svar";
 // QR-kod, och ett satt att aterkalla den. Inget mejl skickas – utan vagen
 // tillbaka har den som stangde fliken en inbjudan som finns i databasen och
 // ingenstans pa hennes skarm.
-function UtestaendeInbjudan({ id, epost, andel }: { id: string; epost: string; andel: number | null }) {
+function UtestaendeInbjudan({
+  id,
+  epost,
+  andel,
+  forslag,
+}: {
+  id: string;
+  epost: string;
+  andel: number | null;
+  /** Forslaget i faltet "Din ägarandel" (forslagVidAterkallelse); null = tomt. */
+  forslag: number | null;
+}) {
   const [resultat, action, pagar] = useActionState(aterkallaInbjudanAction, {});
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   const [kod, visaKod, hamtar] = useActionState<InbjudanResultat, FormData>(visaInbjudanAction, {});
@@ -432,6 +464,18 @@ function UtestaendeInbjudan({ id, epost, andel }: { id: string; epost: string; a
             onSubmit: hanteraSubmit,
             dolda: <input type="hidden" name="inbjudan_id" value={id} />,
           }}
+          // Den egna andelen sanktes nar inbjudan skapades; fragan tar med
+          // den, forifylld med ett forslag hon ser och kan ratta. Tomt lamnar
+          // den orord (docs/design.md, "Och frågan tar med din andel").
+          falt={
+            <Falt etikett={ATERKALLA_ANDEL_ETIKETT} hjalp={ATERKALLA_ANDEL_HJALP}>
+              <AgarandelFalt
+                name="egen_andel"
+                defaultValue={forslag === null ? "" : String(forslag).replace(".", ",")}
+                tomtTillatet
+              />
+            </Falt>
+          }
           bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar }}
           avbryt={{ text: "Avbryt", onClick: () => setFragar(false), disabled: pagar }}
           className="py-2"

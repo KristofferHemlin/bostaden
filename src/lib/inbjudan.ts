@@ -21,6 +21,7 @@ import { prisma } from "@/lib/prisma";
 import { andelssummaVidInbjudan, summeraAndelar } from "@/lib/samagande";
 import { skrivPerioderForInbjudan, tolkaKopAvAndel } from "@/lib/agarperioder";
 import { sparadDag } from "@/lib/format";
+import { skrivEgenAndel } from "@/lib/egen-andel";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -178,23 +179,58 @@ export async function skapaInbjudan(params: {
 }
 
 /** Aterkallar en utestaende inbjudan i bostaden. Ror aldrig en annan bostads. */
+/** Den egna andelen gick inte att spara – hela aterkallelsen rullas tillbaka. */
+class AndelenGickInteAttSpara extends Error {
+  constructor(public fel: string) {
+    super(fel);
+  }
+}
+
 export async function aterkallaInbjudan(params: {
   bostadId: string;
   inbjudanId: string;
-}): Promise<{ ok: boolean }> {
-  return prisma.$transaction(async (tx) => {
-    const { count } = await tx.inbjudan.updateMany({
-      where: { id: params.inbjudanId, bostad_id: params.bostadId, status: "utestaende" },
-      data: { status: "aterkallad", besvarad_at: new Date() },
-    });
-    // En aterkallad inbjudan har ingen delagare, och den som bjod in salde
-    // ingen andel till henne: periodernas rader for inbjudan forsvinner med
-    // den. Medlemskapets andel ror vi inte – den andrade hon sjalv.
-    if (count === 1) {
+  /** Den som aterkallar. Kravs bara nar en andel skickas med. */
+  anvandareId?: string;
+  /** "Din ägarandel" i fragan fore aterkallelsen, som text ur faltet
+   *  (docs/design.md, "Och frågan tar med din andel"). Tomt eller utelamnat
+   *  lamnar andelen orord. */
+  egenAndel?: string;
+}): Promise<{ ok: boolean; fel?: string }> {
+  const text = params.egenAndel?.trim() ?? "";
+  const andel = text === "" ? undefined : agarandelFranText(text);
+  if (text !== "" && andel === undefined) return { ok: false, fel: `Din andel: ${agarandelFel(text)}` };
+  if (andel !== undefined && !params.anvandareId) throw new Error("aterkallaInbjudan: en andel kraver anvandareId");
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const { count } = await tx.inbjudan.updateMany({
+        where: { id: params.inbjudanId, bostad_id: params.bostadId, status: "utestaende" },
+        data: { status: "aterkallad", besvarad_at: new Date() },
+      });
+      if (count !== 1) return { ok: false };
+      // En aterkallad inbjudan har ingen delagare, och den som bjod in salde
+      // ingen andel till henne: periodernas rader for inbjudan forsvinner med
+      // den.
       await tx.agarperiod.deleteMany({ where: { inbjudan_id: params.inbjudanId, bostad_id: params.bostadId } });
-    }
-    return { ok: count === 1 };
-  });
+      // Andelen skrivs efter aterkallelsen, sa att summan provas utan den
+      // inbjudnas reserverade andel. Samma granser som pa andra stallen
+      // (skrivEgenAndel); ett fel rullar tillbaka allt, och inbjudan ligger
+      // kvar tills svaret gar att spara.
+      if (andel !== undefined) {
+        const fel = await skrivEgenAndel(tx, {
+          bostadId: params.bostadId,
+          anvandareId: params.anvandareId!,
+          agarandel: andel,
+          bekrafta: false,
+        });
+        if (fel) throw new AndelenGickInteAttSpara(fel);
+      }
+      return { ok: true };
+    });
+  } catch (fel) {
+    if (fel instanceof AndelenGickInteAttSpara) return { ok: false, fel: fel.fel };
+    throw fel;
+  }
 }
 
 /**

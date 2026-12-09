@@ -69,7 +69,7 @@ async function rendera() {
       createElement(TillgangKort, {
         data: {
           medlemmar: [{ epost: "anna@exempel.se", du: true, andel: 50 }],
-          inbjudningar: [{ id: "i1", epost: ADRESS, andel: 50 }],
+          inbjudningar: [{ id: "i1", epost: ADRESS, andel: 50, franDig: true }],
         },
       }),
     ),

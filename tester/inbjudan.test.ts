@@ -711,6 +711,27 @@ describe("agarandelen vid inbjudan", () => {
     // Summan och dess rad raknas fram i kortet med samma rena funktioner
     // (src/lib/samagande.ts), provade i tester/andelssumma.test.ts.
   });
+
+  // docs/design.md, "Och frågan tar med din andel": forslaget vid en
+  // aterkallelse lagger bara tillbaka inbjudans andel hos den som bjod in.
+  // Faltet sjalvt provas i tester/aterkalla-inbjudan-andel-dom.test.ts.
+  it("kortet Tillgang vet vem som bjod in: den som bjod in, inte en annan medlem", async () => {
+    const id = await bjudIn(EPOST[DORIS], "50", "25");
+    loggaIn(DORIS);
+    await losIn(id);
+    await bjudIn("erik@exempel.se", "50", "25");
+
+    const inbjudningar = async (vem: string) => {
+      loggaIn(vem);
+      const sida = await InstallningarSida({ searchParams: Promise.resolve({}) });
+      const kort = propsFor(sida, "InstallningarKort")[0] as {
+        tillgang: { inbjudningar: { epost: string; franDig: boolean }[] };
+      };
+      return kort.tillgang.inbjudningar.map((i) => [i.epost, i.franDig]);
+    };
+    expect(await inbjudningar(ANNA)).toEqual([["erik@exempel.se", true]]);
+    expect(await inbjudningar(DORIS)).toEqual([["erik@exempel.se", false]]);
+  });
 });
 
 describe("exportvyns rad om samagandet", () => {
