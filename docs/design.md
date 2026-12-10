@@ -2853,7 +2853,8 @@ Här ligger allt som beskriver bostaden. Sidan ska aldrig kännas som ett formul
 | Första ägaren | *Inte angiven* | Frågas efter det första bytet och i deklarationen, och obesvarad blockerar hela reparationsgrenen |
 | Ombildning från hyresrätt | *Inte angiven* | Försäljningen frågar efter den – men bara när raden alls visas, alltså för en bostadsrätt där första ägaren är ja |
 | Köpkostnader | *Inte angiven* | Deklarationen frågar efter dem, sedan 2026-12-04 |
-| Allt annat | *Inte ifyllt* | Storlek, kapitaltillskott och identifiering efterfrågas ingenstans |
+| Kapitaltillskott och inre reparationsfond när du köpte | *Inte angiven* | Deklarationen frågar efter dem, sedan 2026-12-10, bara för en bostadsrätt |
+| Allt annat | *Inte ifyllt* | Storlek och identifiering efterfrågas ingenstans |
 
 **Kriteriet är om någon väntar, inte om ett tal ändras.** Det stod *om tomheten gör något* till 2026-11-04, vilket lästes som *om en beräkning läser fältet* — rimligt, och det placerade köpeskillingen bland de frivilliga. Men startsidan frågar aktivt efter den medan inställningarna sa *Inte ifyllt*: två motsatta besked om samma fält på samma konto.
 
@@ -2899,12 +2900,12 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 | Kort | Innehåll |
 |---|---|
-| Bostaden | Adress, ort, upplåtelseform, föreningens namn eller fastighetsbeteckning, storlek, kapitaltillskott (bara bostadsrätt) |
-| Förvärvet | Tillträdesdatum, köpeskilling, köpkostnader, ägarandel, första ägaren, ombildning från hyresrätt |
+| Bostaden | Adress, ort, upplåtelseform, föreningens namn eller fastighetsbeteckning, storlek, kapitaltillskott som länk till listan (bara bostadsrätt) |
+| Förvärvet | Tillträdesdatum, köpeskilling, köpkostnader, inre reparationsfond när du köpte (bara bostadsrätt), ägarandel, första ägaren, ombildning från hyresrätt |
 | Tillgång | Vilka som har bostaden, deras andelar och summan, bjud in någon |
 | Ditt konto | Ladda ner bilagorna, logga ut, integritetspolicy, hur man begär radering |
 
-**Inget kort försvinner beroende på upplåtelseform.** Kapitaltillskott finns bara för bostadsrätt, men det är ett fält som uteblir – inte ett kort. Ett kort som finns för den ena formen och inte för den andra är en regel man måste minnas, och kapitaltillskottet är en uppgift om föreningen och alltså om objektet.
+**Inget kort försvinner beroende på upplåtelseform.** Kapitaltillskott finns bara för bostadsrätt, men det är en rad som uteblir – inte ett kort. Ett kort som finns för den ena formen och inte för den andra är en regel man måste minnas, och kapitaltillskottet är en uppgift om föreningen och alltså om objektet.
 
 **Gränsen mellan korten är vem uppgiften handlar om, inte vad den beskriver.** *Bostaden* beskriver objektet och är samma för alla som delar det. *Förvärvet* beskriver hur bostaden blev någons, och det är där två delägare i princip kan ha olika svar.
 
@@ -2954,7 +2955,7 @@ Mönstret är detsamma som för kvitton: först visas det, sedan ändras det. Si
 
 **Hjälptexten för köpkostnader skiljer sig mellan upplåtelseformerna**, och är samma mening som i deklarationens checklista: *"Lagfart (stämpelskatt), pantbrev och provision."* för ett småhus, *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* för en bostadsrätt. Vad som räknas står i CLAUDE.md, under *Köpkostnaderna*. Till 2026-12-04 bad den om överlåtelseavgiften för en bostadsrätt, som inte är en köpkostnad hos Skatteverket.
 
-**Kapitaltillskott är värt en egen förklaring.** Föreningens amorteringar under innehavstiden är avdragsgilla och framgår av uppgiften föreningen lämnar vid försäljning. Det är ofta tiotusentals kronor som missas helt – större belopp än de flesta renoveringar. Hjälptexten säger var uppgiften hämtas.
+**Kapitaltillskott är värt en egen förklaring.** Tillskott till föreningens amorteringar eller ombyggnader under innehavstiden är avdragsgilla och framgår av uppgiften föreningen lämnar vid försäljning. Det är ofta tiotusentals kronor som missas helt – större belopp än de flesta renoveringar. Sedan 2026-12-10 är de en lista med poster, inte ett fält; se *Föreningens tal* under *Deklarationsresan*.
 
 **Storlek används inte i någon beräkning i dag**, men ligger kvar avsiktligt: den behövs för en framtida värdering av bostaden, och den är lätt att svara på. Ta inte bort den som ett oanvänt fält.
 
@@ -3385,6 +3386,69 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Antalet frågor sägs bara i läget och i räknaren**, aldrig i förväg i en mening – samma regel som för bandet om bostadsfrågorna.
 
+#### Föreningens tal
+
+**Beslutat av Kristoffer 2026-12-10.** Regeln står i `CLAUDE.md` under *Bostadsrättens föreningstal*.
+
+**Försäljningsflödet har ett steg *Föreningen***, efter andelen och före deklarationen, bara för en bostadsrätt. Steget har tre frågor, en skärm per fråga: fonden vid försäljningen, fonden vid köpet och kapitaltillskotten. En fråga som redan är besvarad hoppas över. Fonden vid köpet går också att svara på i inställningarna.
+
+**Varje fråga har kortval och inget förval.** Fonderna har *Ja*, *Nej, ingen fond* och *Jag vet inte än*. Beloppsfältet visas under kortvalen först när *Ja* är valt; väljer hon *Nej* efter *Ja* försvinner fältet, och det hon skrev sparas inte.
+
+**Kapitaltillskotten är en lista** med betaldag och belopp, och under den *Lägg till ett tillskott* med två fält, belopp och betaldag. Utan poster är kortvalen *Ja*, *Nej* och *Jag vet inte än*, och *Ja* visar formuläret. Med poster är de *Det är alla* och *Jag vet inte än*. Ett tillskott som inte räknas står kvar i listan, med skälet under betaldagen i sekundär ton. Varje post kan tas bort. Samma lista nås från inställningarna, under kortet *Bostaden*.
+
+**Jag vet inte än går vidare i flödet**, och frågan står sedan obesvarad i deklarationens checklista och på startsidan.
+
+**I checklistan** besvaras de två fondfrågorna på raden, med samma kortval och fält som i flödet. Kapitaltillskotten leder till listan, och därifrån tillbaka till checklistan. Fonden vid köpet står i gruppen *Bostaden*, bredvid köpkostnaderna; fonden vid försäljningen och tillskotten i gruppen *Försäljningen*.
+
+**Kortet *Det här förs till*** har för en bostadsrätt tre rader efter ruta 5: kapitaltillskott, fonden vid försäljningen och fonden vid köpet – i hjälptextens ordning, eftersom blanketten själv inte är kontrollerad. Under kortet står meningen om åt vilket håll fonderna räknas. Delförsäljningens kort har raden om kapitaltillskott på samma plats, men inga fonder.
+
+**Startsidan har ett kort överst för varje deklaration med frågor kvar.** Vit yta, tunn kant i `--linje`, ingen orange yta. Rubriken är deklarationens rubrik och läget står till höger i `--accent`, som i listan över deklarationer. Under rubriken en rad i sekundär ton, och sedan en rad per obesvarad fråga med *Svara* till höger, högst tre; finns fler leder en sista rad till checklistan. Varje rad leder dit frågan besvaras. Kortet visar inga belopp och försvinner när deklarationen är klar. Det står efter kortet om ägarandelen och före inbjudningskortet.
+
+**Inställningarna:** kortet *Bostaden* har raden *Kapitaltillskott* med antal och summa, som leder till listan. Kortet *Förvärvet* har *Inre reparationsfond när du köpte* för en bostadsrätt; för den som köpt in sig sparas den på hennes köp.
+
+| Var | Text |
+|---|---|
+| Stegets rubrik | *"Föreningen"* |
+| Frågan om fonden när hon sålde | *"Fanns det pengar i den inre reparationsfonden när du sålde?"* |
+| Hjälptexten, fonden när hon sålde | *"En del föreningar sparar pengar per lägenhet till renoveringar inne i den. Beloppet står i mäklarens avräkning eller i föreningens besked."* |
+| Frågan om fonden när hon köpte | *"Fanns det pengar i fonden när du köpte?"* |
+| Hjälptexten, fonden när hon köpte | *"Det står i köpekontraktet eller i föreningens besked från när du köpte."* |
+| Hjälptexten, fonden när hon köpte, den som köpt in sig | *"Det som hörde till din andel, den dag du köpte den."* |
+| Kortvalet ja | *"Ja"* |
+| Kortvalet nej, fonderna | *"Nej, ingen fond"* |
+| Kortvalet vet inte | *"Jag vet inte än"* |
+| Fältet | *"Belopp i kronor"* |
+| Ja utan belopp | *"Ange beloppet. Fanns ingen fond, välj Nej."* |
+| Fonden vid försäljningen för stor | *"Fonden kan inte vara lika stor som försäljningspriset."* |
+| Fonden vid köpet för stor | *"Fonden kan inte vara lika stor som köpeskillingen."* |
+| Frågan om tillskott | *"Har du betalat kapitaltillskott till föreningen?"* |
+| Hjälptexten, tillskott | *"Pengar du betalat direkt till föreningen utöver avgiften, till exempel för att betala av lån eller till en stor ombyggnad av huset."* |
+| Under listan | *"Bara tillskott till amortering eller till ny-, till- eller ombyggnad räknas. Står ett belopp förifyllt i Skatteverkets e-tjänst, jämför med det."* |
+| Kortvalet nej, tillskott | *"Nej"* |
+| Kortvalet med poster | *"Det är alla"* |
+| Länken | *"Lägg till ett tillskott"* |
+| Fältet betaldag | *"Betaldag"* |
+| Tillskott utan belopp | *"Ange beloppet för tillskottet."* |
+| Tillskott utan betaldag | *"Ange dagen du betalade."* |
+| Ja utan tillskott | *"Lägg till minst ett tillskott, eller välj Nej."* |
+| Skälet före tillträdet | *"Räknas inte: före tillträdet"* |
+| Skälet efter försäljningen | *"Räknas inte: efter försäljningen"* |
+| Skälet före 1974 | *"Räknas inte: före 1974"* |
+| Knappen ta bort | *"Ta bort"* |
+| Under Jag vet inte än | *"Frågan står kvar på startsidan och i deklarationen."* |
+| Checklistans rad, fonden när hon sålde | *"Inre reparationsfonden när du sålde"* |
+| Checklistans rad, fonden när hon köpte | *"Inre reparationsfonden när du köpte"* |
+| Checklistans rad, tillskott | *"Kapitaltillskott till föreningen"* |
+| Kortets rad, tillskott | *"Kapitaltillskott"* |
+| Kortets rad, fonden vid försäljningen | *"Inre fond vid försäljningen"* |
+| Kortets rad, fonden vid köpet | *"Inre fond vid köpet"* |
+| Under kortet, bostadsrätt | *"Fonden vid försäljningen dras från försäljningspriset och fonden vid köpet från inköpspriset, som Skatteverket räknar."* |
+| Startsidans rad under rubriken | *"Beloppen räknas fram när frågorna är besvarade."* |
+| Startsidans sista rad vid fler än tre | *"Alla frågor"* |
+| Inställningarnas rad, exempel | *"2 tillskott · 40 000 kr"* |
+| Inställningarnas rad utan tillskott, besvarad | *"Inga"* |
+| Inställningarnas fält, fonden vid köpet | *"Inre reparationsfond när du köpte"* |
+
 #### Så räknar Skatteverket resultatet
 
 **Beslutat av Kristoffer 2026-12-09.** Under kortet *Det här förs till* står ett andra kort som förklarar vad Skatteverket gör med vinsten eller förlusten. Kortet ovanför är oförändrat och har resultatet sist som förut. Regeln står i `CLAUDE.md` under *Förlustens och vinstens del*.
@@ -3626,7 +3690,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Den som köpt in sig får inga egna skickfrågor.** Skicket före arbetet är projektets, besvarat av den som skapade projektet, och skicket vid försäljningen är bostadens; båda gäller varje delägare som ägde bostaden när arbetet gjordes. Skickflödet vid försäljningen ser likadant ut för henne som för alla andra, men visar bara projekt med ett kvitto från hennes tid – projekt från före hennes tillträde svarar den andra delägaren på. Beslutat av Kristoffer 2026-12-03 14:05.
 
-**Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
+**Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer, och för en bostadsrätt kapitaltillskott – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
 
 **Frågan om skicket när hon sålde andelen står i delförsäljningens checklista**, en per åtgärd: åtgärdens namn, samma sex kortval och hjälpruta som i skickflödet, och knappen *Spara skicket* som sekundärknapp. Ett svar som redan finns är förvalt och går att ändra; knappen är avstängd tills ett annat svar är valt.
 

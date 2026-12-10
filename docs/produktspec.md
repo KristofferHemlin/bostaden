@@ -148,7 +148,8 @@ Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"*
 3. Skicket vid försäljningen per åtgärd med en reparationsdel, och motiveringen när gapet är stort — hoppas över helt när bostaden var nybyggd
 4. Frågan om samma byggnadsdel gjorts om mer än en gång, på villkoret i `CLAUDE.md`
 5. Ägarandelen bekräftas
-6. Deklarationen – checklistan med det som fortfarande saknas, till exempel försäljningsutgifterna, och när allt är besvarat den klara deklarationen
+6. **Föreningen**, bara för en bostadsrätt: den inre reparationsfonden när bostaden såldes och när hon köpte, och kapitaltillskotten. Varje fråga som redan är besvarad hoppas över, och *Jag vet inte än* går vidare (`CLAUDE.md`, *Bostadsrättens föreningstal*)
+7. Deklarationen – checklistan med det som fortfarande saknas, till exempel försäljningsutgifterna, och när allt är besvarat den klara deklarationen
 
 **Skicket vid förvärvet frågas inte här.** Det hör till åtgärden och fångades när projektet skapades, medan hon mindes det.
 
@@ -250,7 +251,7 @@ Beräkningsreglerna är identiska. `upplatelseform` styr fyra saker:
 
 - **Blankettnamnet i exporten.** K5 för fastighet, K6 för bostadsrätt
 - **Den bakre tidsgränsen**, som skiljer sig mellan formerna – årtalen står under *Bakre tidsgräns för grundförbättringar* i `CLAUDE.md`
-- **Kapitaltillskott** visas bara för bostadsrätt
+- **Föreningens tal** – kapitaltillskotten och den inre reparationsfonden – frågas bara för bostadsrätt (`CLAUDE.md`, *Bostadsrättens föreningstal*)
 - **Köpkostnadernas hjälptext och identifieringsfältet.** Föreningens namn respektive fastighetsbeteckning
 
 Ett paritetstest låser fast att samma indata ger samma resultat för båda formerna, med undantag för den bakre tidsgränsen. `husform` är rent informativt.
@@ -297,7 +298,10 @@ Skälet att fältet byggdes står kvar: en vattenskada där försäkringen betal
 | tilltradesdatum | date | obligatoriskt, alla tidsberäkningar utgår härifrån |
 | kopeskilling | int? | kompletteras senare |
 | kopkostnader | int? | ören, köpkostnaderna vid tillträdet för hela bostaden; null är obesvarat. Vad som räknas står i `CLAUDE.md`, *Köpkostnaderna* |
-| kapitaltillskott | int? | endast bostadsrätt, hämtas från föreningen |
+| kapitaltillskott | int? | skrivs och läses inte sedan 2026-12-10; ersatt av tabellen *Kapitaltillskott*. Står kvar tills den tas bort |
+| kapitaltillskott_komplett_till | date? | bara bostadsrätt: listan med kapitaltillskott är komplett fram till det här datumet. Null är obesvarat |
+| inre_fond_kop | int? | ören, bara bostadsrätt: den inre reparationsfonden vid tillträdet, för hela bostaden; null är obesvarat, 0 är ingen fond |
+| inre_fond_forsaljning | int? | ören, bara bostadsrätt: den inre reparationsfonden vid slutförsäljningen, för hela bostaden; null är obesvarat, 0 är ingen fond |
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
 | nybyggd_vid_forvarv | bool? | var du första ägaren av en nyproduktion? Se 4.6. Null är obesvarad, inget förval |
 | ombildning_fran_hyresratt | bool? | köptes bostaden vid en ombildning? Upphäver villkoret ovan. Null är obesvarad, inget förval |
@@ -335,8 +339,18 @@ När och hur en delägare fick eller lämnade en andel (`CLAUDE.md`, *Delägare 
 | forvarvssatt | enum | `samma_dag` \| `kop` \| `salde_del` |
 | inkopspris | int? | ören, bara för köp |
 | kopkostnader | int? | ören, bara för köp: köparens egna köpkostnader för andelen; null är obesvarat |
+| inre_fond_kop | int? | ören, bara för köp av en bostadsrätt: den inre reparationsfonden som hörde till andelen den dag hon köpte; null är obesvarat |
 | forsaljningsutgifter | int? | ören, delförsäljningens egna utgifter; null är obesvarat |
 | redan_deklarerad | bool? | delförsäljningen är redan deklarerad; null är obesvarat |
+
+### Kapitaltillskott
+Ett tillskott till bostadsrättsföreningen, gemensamt för bostaden (`CLAUDE.md`, *Bostadsrättens föreningstal*).
+
+| Fält | Typ | Not |
+|---|---|---|
+| bostad_id | fk | |
+| belopp | int | ören, större än noll |
+| betaldag | date | avgör vems tillskottet är och om det räknas |
 
 Projekt och kostnader hänger på `bostad_id`, aldrig direkt på användaren. Flera bostäder per användare och två personer per hushåll ska kunna läggas till utan migrering.
 
@@ -643,11 +657,11 @@ Här är det rätt att kräva något. Regeln om att inget får blockera gäller 
 
 - **Identifiering**, alltså föreningens namn eller fastighetsbeteckningen. Den ändrar inget tal. Saknas den blir dokumentet sämre att visa upp, men underlaget är lika riktigt. Att hindra någon från att få ut sina två siffror för att hen inte minns vad föreningen heter löser fel problem. Är fältet tomt utelämnas raden på försättssidan helt – ingen platshållare.
 
-**Listan är kort.** Köpeskilling, köpkostnader och kapitaltillskott hör till vinstberäkningen och inte till underlaget för förbättringsutgifter – de ska inte in i kontrollen. Annars blir steget en tiofältsguide framför en knapp.
+**Listan är kort.** Köpeskilling, köpkostnader, kapitaltillskott och den inre reparationsfonden hör till vinstberäkningen och inte till underlaget för förbättringsutgifter – de ska inte in i kontrollen. Annars blir steget en tiofältsguide framför en knapp.
 
 **Det som gör en deklaration fel är en obesvarad skickfråga, inte ett tomt fält på en försättssida.**
 
-**Kvitton utan projekt spärrar ingenting – de listas under *Återstår*.** Försäljningsflödet går andel, skick, samma byggnadsdel och deklarationen. **Deklarationens obligatoriska frågor spärrar däremot beloppen** (`CLAUDE.md`, *Deklarationerna*), och checklistan säger vad som fattas. Stycket sa till 2026-12-03 att frågorna inte spärrar underlaget.
+**Kvitton utan projekt spärrar ingenting – de listas under *Återstår*.** Försäljningsflödet går andel, skick, samma byggnadsdel, föreningen för en bostadsrätt och deklarationen. **Deklarationens obligatoriska frågor spärrar däremot beloppen** (`CLAUDE.md`, *Deklarationerna*), och checklistan säger vad som fattas. Stycket sa till 2026-12-03 att frågorna inte spärrar underlaget.
 
 **Byggs i webbläsaren**, av samma skäl som zip-arkivet: en serverfunktion som drar alla bilagor genom sig slår i storleks- och tidsgränser. `pdfjs-dist` tål inte webpack och laddas som ren ES-modul från `public/`.
 

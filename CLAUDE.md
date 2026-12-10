@@ -449,7 +449,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 - **Förbättringsutgifter:** kvittona daterade före delförsäljningen, var och en med `min(andelen hon ägde på kvittots datum, andelen före försäljningen) − andelen efter`, aldrig under noll. Beräkningen är densamma som underlagets, med delförsäljningen som försäljning: femårsfönstret utgår från dess år, och tröskeln prövas per kalenderår för hela bostaden på kvittona före den
 - **Försäljningsutgifter:** det hon själv betalade för att sälja andelen, till exempel mäklararvode. Obesvarat är en fråga i delförsäljningens deklaration
 - **Resultat:** försäljningspris − försäljningsutgifter − inköpspris − förbättringsutgifter, som Skatteverket räknar. Negativt är en förlust
-- **För en bostadsrätt** räknar Skatteverket också med kapitaltillskott och den inre reparationsfonden. Appen frågar inte efter dem för en delförsäljning, så resultatet är där räknat utan dem – en känd lucka, noterad 2026-12-03
+- **För en bostadsrätt** räknas kapitaltillskotten med, men inte den inre reparationsfonden – se *Bostadsrättens föreningstal*
 - **En förlust minskar Skatteverket själv, med hälften för en privatbostad, och en vinst beskattas till 22/30.** Resultatet appen visar är före den minskningen, som talet deras e-tjänst räknar fram. Under det står den avdragsgilla eller skattepliktiga delen som en förklaring (se *Förlustens och vinstens del* nedan)
 
 **Datum och pris för en delförsäljning är ett tal i två deklarationer, och ändras bara av den som sålde.** Beslutat av Kristoffer 2026-12-05. Priset lagras en gång, som köparens `inkopspris` på köpet, och datumet är både säljarens och köparens periodstart – ändras de, ändras köparens inköpspris och vems del av varje kvitto det är, för båda. Köparen kan inte ändra dem, och inte heller bostadens tillträdesdatum och köpeskilling, som bara den som fick sin andel vid tillträdet ändrar. Servern avvisar ändringen från någon annan. Säljarens svar om skicket den dag hon sålde följer med till det nya datumet. Hur det ser ut står i `docs/design.md`.
@@ -492,6 +492,8 @@ Frågorna per försäljning:
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
+- för en bostadsrätt: kapitaltillskotten fram till försäljningen (se *Bostadsrättens föreningstal*)
+- vid slutförsäljningen av en bostadsrätt: den inre reparationsfonden när bostaden såldes och när läsaren köpte
 
 **Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
 
@@ -503,7 +505,7 @@ Frågorna per försäljning:
 
 **Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
 
-**Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5, med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. Under det står den avdragsgilla eller skattepliktiga delen, som för delförsäljningen. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
+**Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5, och för en bostadsrätt dessutom fonderna och kapitaltillskotten enligt *Bostadsrättens föreningstal*, med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. Under det står den avdragsgilla eller skattepliktiga delen, som för delförsäljningen. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
 
 **När en deklaration är klar ser den ut som underlaget gjorde före 2026-12-03**: varje rad med vart den förs, och växeln mellan gemensamma och egna belopp där den gäller. Kortet *Det här förs till* har dessutom försäljningspriset, försäljningsutgifterna och inköpspriset före förbättringsraderna, och de följer växeln: hela bostadens vid gemensamma belopp, läsarens del vid bara min andel. Inköpspriset är köpeskillingen plus köpkostnaderna, gånger andelen, och för den som köpt in sig det hon betalade plus hennes egna köpkostnader.
 
@@ -539,7 +541,46 @@ Frågorna per försäljning:
 
 **Null är obesvarat och 0 kr är ett svar**, samma skäl som för försäljningsutgifterna. Frågan står i varje deklaration läsaren har: i delförsäljningen eftersom dess inköpspris bär sin del av köpkostnaderna, och i slutförsäljningen eftersom resten följer med dit.
 
-**Inköpspriset för en bostadsrätt omfattar inte den inre reparationsfonden**, och inte heller schablonen för köp före 1952 respektive 1974 som Skatteverket anvisar för mycket gamla förvärv. Ingen av dem frågas efter – kända luckor, noterade 2026-12-04.
+**Inköpspriset omfattar inte schablonen för köp före 1952 respektive 1974** som Skatteverket anvisar för mycket gamla förvärv. Den frågas inte efter – känd lucka, noterad 2026-12-04. Den inre reparationsfonden vid köpet av en bostadsrätt dras från inköpspriset sedan 2026-12-10, se *Bostadsrättens föreningstal*.
+
+### Bostadsrättens föreningstal
+
+**Beslutat av Kristoffer 2026-12-10.** För en bostadsrätt räknar Skatteverket med tre tal som kommer från föreningen: kapitaltillskotten, den inre reparationsfonden när hon sålde och den inre reparationsfonden när hon köpte. Appen frågar efter dem i försäljningsflödet, och obesvarade står kvar som frågor i deklarationen och på startsidan.
+
+**Ordagrant ur Skatteverkets hjälptext till K5 och K6**, avsnittet *Bostadsrätt* (`https://www8.skatteverket.se/hjalptexter/EfInk1k5k6_utred_vinst_forl.html`, läst 2026-12-10):
+
+- *"Har du lämnat kapitaltillskott till föreningen under innehavstiden får du göra avdrag för dessa om de har varit avsedda att användas av föreningen för amortering av lån eller för finansiering av ny-, till- eller ombyggnadsarbeten på fastigheten. Tillskott gjorda före den 1 januari 1974 får inte räknas med."*
+- *"Om du får ersättning för din andel i en inre reparationsfond eller liknande vid försäljningen, ska denna inte räknas in i försäljningspriset. Behållning som fanns i en inre reparationsfond vid köpet av bostadsrätten ska inte räknas med i inköpspriset."*
+- Båda står ofta förifyllda i e-tjänsten, från föreningens kontrolluppgift.
+
+**Resultatet för en bostadsrätt:** (försäljningspris − fonden vid försäljningen) − försäljningsutgifter − (inköpspris − fonden vid köpet) − kapitaltillskott − ruta 4 − ruta 5. Inköpspriset är som förut köpeskillingen plus köpkostnaderna. Talen följer växeln som försäljningspriset och inköpspriset.
+
+**Noll är ett svar, null är obesvarat.**
+
+- **Fonden vid försäljningen**, `bostad.inre_fond_forsaljning`, gäller hela bostaden som försäljningspriset, och läsaren ser sin del vid bara min andel. Töms när försäljningen ångras
+- **Fonden vid köpet** sparas per förvärv, som köpkostnaderna: `bostad.inre_fond_kop` för den som varit med från tillträdet, `agarperiod.inre_fond_kop` för den som köpt in sig – det som hörde till hennes andel den dag hon köpte den
+- **Kapitaltillskotten** är poster med belopp och betaldag i tabellen `kapitaltillskott`, gemensamma för bostaden som skicket. Svaret är ett datum, `bostad.kapitaltillskott_komplett_till`: listan är komplett fram till det. Frågan är besvarad för en deklaration när datumet är minst dess försäljningsdatum, och *Nej* är en komplett lista utan poster. Svaret töms inte när försäljningen ångras; flyttas försäljningsdatumet senare än svaret kommer frågan tillbaka
+
+**Nej har inget belopp.** Fältet visas först efter *Ja*, och *Nej* sparar 0 kr. Ett *Ja* med 0 kr avvisas. För tillskotten kräver *Ja* minst en post.
+
+**Jag vet inte än sparar ingenting.** Frågan står kvar som obesvarad, och flödet går vidare.
+
+**Gränserna** – härledda, inte avlästa:
+
+- 0 ≤ fonden vid försäljningen < försäljningspriset
+- 0 ≤ fonden vid köpet < köpeskillingen, eller hennes pris för andelen om hon köpt in sig
+- varje tillskott > 0, utan övre gräns – det finns inget tal att mäta det mot. Ett för högt tillskott blåser upp avdraget, åt det farliga hållet; skyddet är summan på skärmen och hjälptextens hänvisning till det förifyllda beloppet i e-tjänsten. Medveten lucka
+
+**Varje tillskott räknas för läsaren som ett kvitto:** med `min(andelen hon ägde på betaldagen, andelen vid försäljningen)`, och 0 % före hennes tillträde. Vid gemensamma belopp hela bostadens summa. Ett tillskott betalt före bostadens tillträdesdatum, efter försäljningsdatumet eller före 1974-01-01 räknas inte, och listan säger varför. Tillskott är inte förbättringsutgifter: tröskeln och femårsfönstret gäller dem inte.
+
+**Delförsäljningen räknar tillskotten men inte fonden, tills vidare.** Tillskott betalda före delförsäljningen räknas med `min(andelen på betaldagen, andelen före) − andelen efter`, aldrig under noll, och frågan står i delförsäljningens checklista. Fonden frågas inte efter – känd lucka, noterad 2026-12-10. Fonden vid försäljningen gör delförsäljningens vinst för hög, det ofarliga hållet. Fonden vid köpet gör den sålda andelens inköpspris för högt, det farliga hållet, och den delen räknas inte heller i slutförsäljningen.
+
+**Räkneexempel, som också är testfall:**
+
+- **Ensam ägare:** försäljningspris 3 200 000 kr och fonden 30 000 kr när hon sålde, försäljningsutgifter 60 000 kr, inköpspris 2 700 000 kr och ingen fond när hon köpte, tillskott 40 000 kr och ruta 4 58 000 kr: **vinst 312 000 kr**
+- **Sara och Ali, som en bostadsrätt:** tillskott 20 000 kr 2023 och 10 000 kr 2025. Sara i delförsäljningen 2024: 20 000 × (100 − 50) % = **10 000 kr**. Sara vid slutförsäljningen: 20 000 × 50 % + 10 000 × 50 % = **15 000 kr**. Ali: **5 000 kr**. Sara har alltså 25 000 kr, och ingen krona räknas två gånger
+
+**`bostad.kapitaltillskott` skrivs och läses inte sedan 2026-12-10.** Fältet i inställningarna ersätts av listan med tillskott. Kolumnen var tom i produktionen och står kvar tills den tas bort.
 
 ### Andelen är null tills den besvarats
 
