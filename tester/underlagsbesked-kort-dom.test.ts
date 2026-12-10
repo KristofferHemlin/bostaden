@@ -81,6 +81,7 @@ async function oppnaKortet() {
           kop: null,
           arBostadsratt: false,
           agarandelProcent: 100,
+          inreFondKop: null,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
         },
         oppen: true,

@@ -570,6 +570,7 @@ describe("texterna läses ur design.md", () => {
           kop: null,
           arBostadsratt: false,
           agarandelProcent: 50,
+          inreFondKop: null,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
         },
         oppen: true,
@@ -662,6 +663,7 @@ function forvarvet(over: Partial<ForvarvetData> & { bostadsfragor: ForvarvetData
     kop: null,
     arBostadsratt: over.bostadsfragor.upplatelseform === "bostadsratt",
     agarandelProcent: 50,
+    inreFondKop: null,
     ...over,
   };
   return text(
@@ -679,7 +681,10 @@ function forvarvet(over: Partial<ForvarvetData> & { bostadsfragor: ForvarvetData
   );
 }
 
-function bostaden(upplatelseform: "bostadsratt" | "fastighet"): string {
+function bostaden(
+  upplatelseform: "bostadsratt" | "fastighet",
+  kapitaltillskott: BostadenData["kapitaltillskott"] = { antal: 0, summa: 0, besvarad: false },
+): string {
   const data: BostadenData = {
     adress: "Storgatan 1",
     ort: "Uppsala",
@@ -689,7 +694,7 @@ function bostaden(upplatelseform: "bostadsratt" | "fastighet"): string {
     upplatelseform,
     identifiering: "",
     storlek: "",
-    kapitaltillskottOren: null,
+    kapitaltillskott: upplatelseform === "bostadsratt" ? kapitaltillskott : null,
     sald: false,
   };
   return text(
@@ -715,6 +720,7 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
       "Första ägaren",
       "Ombildning från hyresrätt",
       "Köpkostnader",
+      "Kapitaltillskott och inre reparationsfond när du köpte",
       "Allt annat",
     ]);
   });
@@ -758,6 +764,29 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
     expect(t).toContain(`|Köpkostnader|${tomtOrd("Köpkostnader")}|`);
   });
 
+  it("Kapitaltillskott och inre reparationsfond när du köpte obesvarade – bara för en bostadsrätt", () => {
+    const ord = tomtOrd("Kapitaltillskott och inre reparationsfond när du köpte");
+    expect(bostaden("bostadsratt")).toContain(`|Kapitaltillskott|${ord}|`);
+    expect(bostaden("fastighet")).not.toContain("|Kapitaltillskott|");
+    const br = forvarvet({
+      inreFondKop: { oren: null },
+      bostadsfragor: { upplatelseform: "bostadsratt", forstaAgare: false, ombildning: null },
+    });
+    expect(br).toContain(`|Inre reparationsfond när du köpte|${ord}|`);
+    const villa = forvarvet({
+      inreFondKop: null,
+      bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
+    });
+    expect(villa).not.toContain("Inre reparationsfond");
+  });
+
+  it("kapitaltillskotten besvarade: Inga, eller antal och summa", () => {
+    expect(bostaden("bostadsratt", { antal: 0, summa: 0, besvarad: true })).toContain("|Kapitaltillskott|Inga|");
+    expect(bostaden("bostadsratt", { antal: 2, summa: 4_000_000, besvarad: true }).replace(/\u00a0/g, " ")).toContain(
+      "|Kapitaltillskott|2 tillskott · 40 000 kr|",
+    );
+  });
+
   it("där ombildningen inte är aktuell står raden inte alls – och ordet ingenstans", () => {
     const inteAngiven = tomtOrd("Ombildning från hyresrätt");
     for (const bostadsfragor of [
@@ -771,11 +800,10 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
     }
   });
 
-  it("allt annat behåller Inte ifyllt: storlek, kapitaltillskott, identifiering – inget efterfrågar dem", () => {
+  it("allt annat behåller Inte ifyllt: storlek och identifiering – inget efterfrågar dem", () => {
     const ord = tomtOrd("Allt annat");
     const etiketter: Record<string, string[]> = {
       Storlek: ["Storlek"],
-      Kapitaltillskott: ["Kapitaltillskott"],
       Identifiering: ["Föreningens namn", "Fastighetsbeteckning"],
     };
     const falt = alltAnnat();

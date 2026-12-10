@@ -171,6 +171,7 @@ describe("inställningarna: meningen vid fältet, inte längst ned i kortet", ()
           kop: null,
           arBostadsratt: false,
           agarandelProcent: 100,
+          inreFondKop: null,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
         },
         oppen: true,

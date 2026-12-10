@@ -44,6 +44,7 @@ import { skrivEgenAndel } from "@/lib/egen-andel";
 import { fortidigtDatumFel, idagISverige, PABORJAT_SUFFIX, TIDIGASTE_DATUM } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
 import { lasarensKop } from "@/lib/agarperioder";
+import { FOND_KOP_FOR_STOR } from "@/lib/foreningstal-text";
 import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
@@ -67,6 +68,7 @@ export interface InstallningarResultat {
     | "tilltradesdatum"
     | "kopeskilling"
     | "kopkostnader"
+    | "inre_fond_kop"
     | "agarandel";
 }
 
@@ -189,16 +191,9 @@ export async function sparaBostaden(
   const identifieringText = las(formData, "identifiering");
   const identifiering = identifieringText === "" ? null : identifieringText;
 
-  let kapitaltillskott: bigint | null | undefined = null;
-  if (upplatelseform === "bostadsratt") {
-    kapitaltillskott = beloppFranText(las(formData, "kapitaltillskott"));
-    if (kapitaltillskott === undefined) {
-      return {
-        fel: "Kapitaltillskott anges som ett belopp, t.ex. 60 000.",
-        falt: "kapitaltillskott",
-      };
-    }
-  }
+  // Kapitaltillskotten ar en lista pa en egen sida sedan 2026-12-10
+  // (CLAUDE.md, "Bostadsrättens föreningstal"); kolumnen
+  // bostad.kapitaltillskott skrivs inte langre.
 
   // Ett byte av upplatelseform flyttar den bakre gransen och nollstaller
   // lagrade nej i bostadsfragorna – bada sags innan bytet sparas. Priset i
@@ -231,7 +226,6 @@ export async function sparaBostaden(
       upplatelseform: upplatelseform as "bostadsratt" | "fastighet",
       identifiering,
       storlek,
-      kapitaltillskott,
       // Ett byte av upplatelseform oppnar bostadsfragorna igen
       // (src/doman/bostadsfragor.ts) – den enda gang det har kortet ror
       // svaren, och da bara genom att gora ett nej obesvarat, aldrig ett ja.
@@ -311,6 +305,16 @@ export async function sparaForvarvet(
     };
   }
 
+  // Inre reparationsfonden vid kopet, bara for en bostadsratt (CLAUDE.md,
+  // "Bostadsrättens föreningstal"): 0 kr ar ett svar, tomt andrar ingenting,
+  // och fonden ar mindre an det som betalades – kopeskillingen, eller hennes
+  // pris for andelen om hon kopt in sig.
+  const fondText = las(formData, "inre_fond_kop");
+  const inreFondKop = beloppFranText(fondText, true);
+  if (inreFondKop === undefined) {
+    return { fel: "Fonden anges som ett belopp, t.ex. 12 000.", falt: "inre_fond_kop" };
+  }
+
   // undefined = faltet ar tomt; provas mot den lagrade andelen i
   // transaktionen nedan.
   const andelText = las(formData, "agarandel");
@@ -340,6 +344,18 @@ export async function sparaForvarvet(
   const kopet = await lasarensKop(bostadId, anvandareId);
   if (kopet && (!tilltradetTomt || kopeskilling !== null)) {
     return { fel: BARA_FORSTA_AGARNA_ANDRAR };
+  }
+  if (inreFondKop !== null) {
+    if (upplatelseform !== "bostadsratt") {
+      return { fel: "Den inre reparationsfonden finns bara i en bostadsrätt.", falt: "inre_fond_kop" };
+    }
+    const tak = kopet
+      ? (await prisma.agarperiod.findUniqueOrThrow({ where: { id: kopet.id }, select: { inkopspris: true } })).inkopspris
+      : (kopeskilling ??
+        (await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { kopeskilling: true } })).kopeskilling);
+    if (tak !== null && tak !== undefined && inreFondKop >= BigInt(tak)) {
+      return { fel: FOND_KOP_FOR_STOR, falt: "inre_fond_kop" };
+    }
   }
 
   // Tilltradet och forsta agaren andrar vilka kvitton och delar som raknas.
@@ -383,11 +399,18 @@ export async function sparaForvarvet(
           // Den som kopt in sig har sina egna, pa sitt kop – bostadens ar
           // den andras (docs/design.md, 2026-12-05).
           ...(kopkostnader === null || kopet ? {} : { kopkostnader }),
+          ...(inreFondKop === null || kopet ? {} : { inre_fond_kop: inreFondKop }),
           ...lagringAvBostadsfragor(bostadsfragor.svar),
         },
       });
-      if (kopet && kopkostnader !== null) {
-        await tx.agarperiod.update({ where: { id: kopet.id }, data: { kopkostnader } });
+      if (kopet && (kopkostnader !== null || inreFondKop !== null)) {
+        await tx.agarperiod.update({
+          where: { id: kopet.id },
+          data: {
+            ...(kopkostnader === null ? {} : { kopkostnader }),
+            ...(inreFondKop === null ? {} : { inre_fond_kop: inreFondKop }),
+          },
+        });
       }
 
       return null;

@@ -158,6 +158,7 @@ describe("kortet Förvärvet i inställningarna", () => {
           kop: null,
           arBostadsratt: false,
           agarandelProcent: 50,
+          inreFondKop: null,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null } as never,
         },
         oppen: true,

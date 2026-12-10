@@ -69,6 +69,7 @@ async function forvarvet(upplatelseform: "bostadsratt" | "fastighet") {
           kop: null,
           arBostadsratt: upplatelseform === "bostadsratt",
           agarandelProcent: 100,
+          inreFondKop: null,
           bostadsfragor: { upplatelseform, forstaAgare: null, ombildning: null },
         },
         oppen: true,

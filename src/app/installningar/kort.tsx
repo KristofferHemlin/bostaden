@@ -43,6 +43,14 @@ import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
 import { HJALP_FORSTA_AGARE } from "@/lib/forsta-agaren";
 import { KOPKOSTNADER_VAD } from "@/lib/deklaration-text";
+import {
+  HJALP_FOND_KOP,
+  HJALP_FOND_KOP_KOPTE_IN,
+  INSTALLNINGAR_FALT_FOND_KOP,
+  INSTALLNINGAR_INGA,
+  KORT_TILLSKOTT,
+  installningarnasRad,
+} from "@/lib/foreningstal-text";
 import { BARA_FORSTA_AGARNA_ANDRAR, baraSaljarenAndrar } from "@/lib/delforsaljning-andring";
 import { SparfragaRuta, SPARFRAGA_TEXT } from "@/components/sparfraga";
 import {
@@ -88,8 +96,10 @@ export interface BostadenData {
   upplatelseform: "bostadsratt" | "fastighet";
   identifiering: string;
   storlek: string;
-  /** Bara for bostadsratt – faltet uteblir for en fastighet. */
-  kapitaltillskottOren: bigint | null;
+  /** Bara for bostadsratt – raden uteblir for en fastighet. Listan med
+   *  tillskott (CLAUDE.md, "Bostadsrättens föreningstal"); summan i oren och
+   *  `besvarad` nar listan ar sagd att vara komplett. */
+  kapitaltillskott: { antal: number; summa: number; besvarad: boolean } | null;
   sald: boolean;
 }
 
@@ -105,6 +115,9 @@ export interface ForvarvetData {
    *  "Inte angiven", aldrig som ett "Nej" (docs/design.md: ett forval ar ett
    *  svar anvandaren inte gav). */
   bostadsfragor: Bostadsfragesvar;
+  /** Bara for bostadsratt: den inre reparationsfonden vid lasarens kop, i
+   *  oren – hennes eget kops om hon kopt in sig. Null for en fastighet. */
+  inreFondKop: { oren: number | null } | null;
   /** Lasarens eget kop, nar hon kopt in sig – null for den som varit med
    *  fran tilltradet. Belopp i oren. */
   kop: {
@@ -352,8 +365,25 @@ export function BostadenKort({
             varde={data.identifiering}
           />
           <Rad etikett="Storlek" varde={data.storlek ? `${data.storlek} m²` : null} />
-          {data.upplatelseform === "bostadsratt" ? (
-            <Rad etikett="Kapitaltillskott" varde={orenTillKronsträng(data.kapitaltillskottOren)} />
+          {/* Listan med tillskott, pa en egen sida (docs/design.md,
+              "Föreningens tal"). Deklarationen fragar efter den, sa tomt ar
+              "Inte angiven". */}
+          {data.kapitaltillskott ? (
+            <div className="flex justify-between gap-3 py-1.5">
+              <span className="text-text-sekundar">{KORT_TILLSKOTT}</span>
+              <Link
+                href="/bostaden/kapitaltillskott"
+                className={`text-right underline underline-offset-2 hover:text-accent-mork ${
+                  data.kapitaltillskott.antal > 0 || data.kapitaltillskott.besvarad ? "text-text-primar" : "text-text-sekundar"
+                }`}
+              >
+                {data.kapitaltillskott.antal > 0
+                  ? installningarnasRad(data.kapitaltillskott.antal, data.kapitaltillskott.summa)
+                  : data.kapitaltillskott.besvarad
+                    ? INSTALLNINGAR_INGA
+                    : ANDEL_INTE_ANGIVEN}
+              </Link>
+            </div>
           ) : null}
         </div>
       </>
@@ -397,9 +427,6 @@ function BostadenEditForm({
   const underlagsfraga = useUnderlagsfraga(resultat.underlag, formRef);
 
   const [upplatelseformVal, setUpplatelseformVal] = useState(data.upplatelseform);
-  const [kapitaltillskott, setKapitaltillskott] = useState(() =>
-    beloppTillFalt(data.kapitaltillskottOren),
-  );
   const [bytesforslag, setBytesforslag] = useState<
     "bostadsratt" | "fastighet" | null
   >(null);
@@ -527,26 +554,6 @@ function BostadenEditForm({
             placeholder="t.ex. 72"
           />
         </Falt>
-
-        {/* Kapitaltillskott finns bara for bostadsratt och foljer formen som
-            ar vald i formularet – byts den till fastighet uteblir faltet och
-            servern nollstaller det. */}
-        {arBostadsratt ? (
-          <Falt
-            etikett="Kapitaltillskott"
-            hjalp="Föreningens amorteringar under din innehavstid – står i uppgiften från föreningen."
-            fel={felFor("kapitaltillskott")}
-          >
-            <BeloppFalt
-              name="kapitaltillskott"
-              {...markering("kapitaltillskott")}
-              value={kapitaltillskott}
-              onValueChange={setKapitaltillskott}
-              className={INPUT_KLASS}
-              placeholder="t.ex. 60 000"
-            />
-          </Falt>
-        ) : null}
 
         <Formularfel fel={formularfel} />
         {underlagsfraga.falt}
@@ -690,6 +697,15 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
           {data.kop ? null : (
             <Rad etikett="Köpkostnader" varde={orenTillKronsträng(data.kopkostnaderOren)} tomtText={ANDEL_INTE_ANGIVEN} />
           )}
+          {/* Bara for en bostadsratt, och hennes egen om hon kopt in sig
+              (CLAUDE.md, "Bostadsrättens föreningstal"). */}
+          {data.inreFondKop ? (
+            <Rad
+              etikett={INSTALLNINGAR_FALT_FOND_KOP}
+              varde={orenTillKronsträng(oren(data.inreFondKop.oren))}
+              tomtText={ANDEL_INTE_ANGIVEN}
+            />
+          ) : null}
           <Rad
             etikett="Ägarandel"
             varde={data.agarandelProcent === null ? null : formateraAndel(data.agarandelProcent)}
@@ -750,6 +766,7 @@ function ForvarvetEditForm({
   const [kopkostnader, setKopkostnader] = useState(() =>
     beloppTillFalt(data.kop ? oren(data.kop.kopkostnaderOren) : data.kopkostnaderOren),
   );
+  const [inreFondKop, setInreFondKop] = useState(() => beloppTillFalt(oren(data.inreFondKop?.oren ?? null)));
   // Inget forval nar en fraga ar obesvarad – ett tomt forsta agaren sparas
   // som tomt (sparaForvarvet skriver da inte falten alls), och ett ja kraver
   // ett ombildningssvar.
@@ -838,6 +855,22 @@ function ForvarvetEditForm({
           placeholder="t.ex. 45 000"
         />
       </Falt>
+
+      {data.inreFondKop ? (
+        <Falt
+          etikett={INSTALLNINGAR_FALT_FOND_KOP}
+          hjalp={data.kop ? `${HJALP_FOND_KOP} ${HJALP_FOND_KOP_KOPTE_IN}` : HJALP_FOND_KOP}
+          fel={felFor("inre_fond_kop")}
+        >
+          <BeloppFalt
+            name="inre_fond_kop"
+            {...markering("inre_fond_kop")}
+            value={inreFondKop}
+            onValueChange={setInreFondKop}
+            className={INPUT_KLASS}
+          />
+        </Falt>
+      ) : null}
 
       <Falt etikett="Ägarandel" hjalp="Anges i procent. Äger du hela bostaden själv är det 100.">
         {/* Tomt ar ett fel nar en andel redan ar angiven – den gar inte att ta

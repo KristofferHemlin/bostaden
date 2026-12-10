@@ -87,7 +87,6 @@ const BOSTADEN_FALT = [
   "upplatelseform",
   "identifiering",
   "storlek",
-  "kapitaltillskott",
 ];
 const OMBILDNING = "ombildning_fran_hyresratt";
 const FORVARVET_FALT = ["tilltradesdatum", "kopeskilling", "kopkostnader", "nybyggd_vid_forvarv"];
