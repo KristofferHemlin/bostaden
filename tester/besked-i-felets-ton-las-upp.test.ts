@@ -19,6 +19,9 @@ const UNDANTAG: Record<string, string> = {
   // Färgen förstärker; meningen vid fältet bär beskedet och har role="alert".
   "src/app/installningar/dela-bostaden.tsx#tabular-nums": "summan vid inbjudan – meningen vid fältet läses upp",
   "src/app/forsaljning/andel/form.tsx#tabular-nums": "summan vid försäljningen – meningen vid fältet läses upp",
+  // Inget fel: deklarationens läge, i samma ton som listan över deklarationer.
+  // Orden – "3 frågor kvar" – bär beskedet, och färgen förstärker det.
+  "src/app/startsidans-deklarationer.tsx#text-accent": "deklarationens läge på startsidan – orden säger frågor kvar",
   // Bakom BILAGEPAKET_SYNLIGT, som är av: ingen användare når dem.
   "src/app/export/paket/flode.tsx#": "bilagepaketet, bakom en avstängd flagga",
 };
