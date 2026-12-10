@@ -6,6 +6,7 @@ import type { Blankettnamn } from "@/doman/blankett";
 import type { Agarsatt, Deklaration, Fragegrupp, Fragenyckel } from "@/doman/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
+import { RAD_FOND_FORSALJNING, RAD_FOND_KOP, RAD_TILLSKOTT } from "@/lib/foreningstal-text";
 
 export const DEKLARATION_RUBRIK = "Deklaration";
 export const LAGE_KLAR = "Klar";
@@ -117,6 +118,12 @@ export function fragansText(
       return "Har du gjort om samma del av bostaden mer än en gång?";
     case "redan_deklarerad":
       return "Har du redan deklarerat den försäljningen?";
+    case "fond_kop":
+      return RAD_FOND_KOP;
+    case "fond_forsaljning":
+      return RAD_FOND_FORSALJNING;
+    case "kapitaltillskott":
+      return RAD_TILLSKOTT;
   }
 }
 

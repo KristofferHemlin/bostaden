@@ -166,6 +166,7 @@ describe("delförsäljningens kort får samma förklaring", () => {
     grundforbattringar: kr(50_000),
     reparationer: 0,
     skickfragor: [],
+    kapitaltillskott: null,
     resultat: -kr(60_000),
   } as Delforsaljning;
 

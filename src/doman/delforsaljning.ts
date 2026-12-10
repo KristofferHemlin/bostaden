@@ -38,6 +38,7 @@ import { avrundaUppatTillKronor } from "./berakningar";
 import { andelPaDatum, bostadensAnskaffning, kopetsAnskaffning, type Agarperiod } from "./agarperioder";
 import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "./export-k6a";
 import { medSvar } from "./vantande-underlag";
+import { resultatet, tillskottForDelforsaljning, type Kapitaltillskott } from "./foreningstal";
 
 export interface Delforsaljning {
   /** Agarperiodens id, nar perioden har ett. */
@@ -64,8 +65,12 @@ export interface Delforsaljning {
    *  ger henne ett underlag, med skicket den dag hon salde andelen. null =
    *  obesvarat: reparationen raknas med 0 kr tills dess. */
   skickfragor: { projekt_id: string; atgard: string; skick: number | null }[];
-  /** forsaljningspris - forsaljningsutgifter - inkopspris - forbattringar,
-   *  i oren. Negativt ar en forlust. Null nar nagot av talen saknas. */
+  /** Bara for en bostadsratt: kapitaltillskotten fore delforsaljningen for
+   *  den salda delen, i oren (CLAUDE.md, "Bostadsrättens föreningstal").
+   *  Null for en fastighet. */
+  kapitaltillskott: number | null;
+  /** forsaljningspris - forsaljningsutgifter - inkopspris - forbattringar
+   *  - kapitaltillskott, i oren. Negativt ar en forlust. Null nar nagot av talen saknas. */
   resultat: number | null;
 }
 
@@ -111,6 +116,9 @@ export function delforsaljningar(
   kopeskilling: number | null,
   /** Bostadens kopkostnader vid tilltradet (CLAUDE.md, "Köpkostnaderna"). */
   kopkostnader: number | null,
+  /** Bostadsrattens kapitaltillskott; utelamnat for en fastighet. Fonden
+   *  fragas inte efter i en delforsaljning, tills vidare. */
+  tillskott?: readonly Kapitaltillskott[],
 ): Delforsaljning[] {
   const perioder = sorterade(indata.agarperioder ?? []);
   const forsta = perioder[0];
@@ -180,14 +188,23 @@ export function delforsaljningar(
 
     const forsaljningspris = p.forsaljningspris ?? null;
     const forsaljningsutgifter = p.forsaljningsutgifter ?? null;
-    const resultat =
-      forsaljningspris === null ||
-      forsaljningsutgifter === null ||
-      inkopspris === null ||
-      grund === null ||
-      rep === null
+    const kapitaltillskott =
+      tillskott === undefined
         ? null
-        : forsaljningspris - forsaljningsutgifter - inkopspris - grund - rep;
+        : tillskottForDelforsaljning({
+            tillskott,
+            tilltradesdatum: indata.bostad.tilltradesdatum,
+            perioder,
+            datum: p.fran,
+            fore,
+            efter: p.andel,
+          });
+    const resultat = resultatet({
+      pris: forsaljningspris,
+      utgifter: forsaljningsutgifter,
+      inkopspris,
+      rutor: [grund, rep, ...(kapitaltillskott === null ? [] : [kapitaltillskott])],
+    });
     ut.push({
       id: p.id ?? null,
       datum: p.fran,
@@ -200,6 +217,7 @@ export function delforsaljningar(
       grundforbattringar: grund,
       reparationer: rep,
       skickfragor,
+      kapitaltillskott,
       resultat,
     });
   }

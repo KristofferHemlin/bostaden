@@ -28,6 +28,10 @@ export interface Agarperiod {
    *  "Köpkostnaderna"). Null ar obesvarat, 0 ett svar. Saknas i prov som
    *  bygger perioder for hand utan dem. */
   kopkostnader?: number | null;
+  /** Oren. Den inre reparationsfonden som horde till andelen den dag hon
+   *  kopte den, bara for "kop" i en bostadsratt (CLAUDE.md, "Bostadsrättens
+   *  föreningstal"). Null ar obesvarat, 0 ett svar. */
+  inre_fond_kop?: number | null;
   /** Oren. Vad den salda andelen betalades med, bara for "salde_del" – samma
    *  tal som kopets inkopspris hos den som kopte. */
   forsaljningspris?: number | null;
