@@ -132,7 +132,17 @@ model bostad {
   // Kopkostnaderna vid tilltradet, for hela bostaden (CLAUDE.md, "Köpkostnaderna").
   // Null tills besvarade, 0 kr ar ett svar.
   kopkostnader              BigInt? // oren
-  kapitaltillskott          BigInt? // oren, endast bostadsratt
+  // Skrivs och lases inte sedan 2026-12-10, ersatt av tabellen kapitaltillskott
+  // (CLAUDE.md, "Bostadsrättens föreningstal"). Star kvar tills den tas bort.
+  kapitaltillskott          BigInt? // oren
+  // Bostadsrattens foreningstal (CLAUDE.md, "Bostadsrättens föreningstal").
+  // Null ar obesvarat, 0 ar ingen fond. Fonden vid kopet galler den som var
+  // med fran tilltradet; den som kopt in sig har sin pa agarperioden.
+  inre_fond_kop             BigInt? // oren
+  inre_fond_forsaljning     BigInt? // oren
+  // Listan med kapitaltillskott ar komplett fram till det har datumet. Null ar
+  // obesvarat; besvarad for en deklaration nar datumet ar minst dess datum.
+  kapitaltillskott_komplett_till DateTime? @db.Date
   uppskov_tidigare          BigInt? // oren, paverkar vinstberakning, inte avdrag
   forsaljningsdatum         DateTime?      @db.Date
   forsaljningspris          BigInt? // oren
@@ -147,6 +157,22 @@ model bostad {
   inbjudningar inbjudan[]
   aktiv_for    anvandare[]  @relation("aktiv_bostad")
   agarperioder agarperiod[]
+  kapitaltillskott_poster kapitaltillskott[]
+}
+
+// Ett kapitaltillskott till bostadsrattsforeningen, gemensamt for bostaden
+// (CLAUDE.md, "Bostadsrättens föreningstal"). Betaldagen avgor vems det ar
+// och om det raknas.
+model kapitaltillskott {
+  id        String   @id @default(uuid()) @db.Uuid
+  bostad_id String   @db.Uuid
+  belopp    BigInt // oren, storre an noll
+  betaldag  DateTime @db.Date
+  skapad_at DateTime @default(now())
+
+  bostad bostad @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+
+  @@index([bostad_id])
 }
 
 // Kopplingen anvandare–bostad. Agarandelen tillhor relationen, inte bostaden.
@@ -227,6 +253,9 @@ model agarperiod {
   // Kopets egna kopkostnader for andelen, bara for kop (CLAUDE.md,
   // "Köpkostnaderna"). Null tills besvarade, 0 kr ar ett svar.
   kopkostnader         BigInt? // oren
+  // Den inre reparationsfonden som horde till andelen den dag hon kopte den,
+  // bara for kop av en bostadsratt. Null ar obesvarat, 0 ar ingen fond.
+  inre_fond_kop        BigInt? // oren
   // Delforsaljningens egna utgifter och om den redan ar deklarerad, satta av
   // saljaren (CLAUDE.md, "Deklarationerna"). Null tills besvarade.
   forsaljningsutgifter BigInt? // oren
