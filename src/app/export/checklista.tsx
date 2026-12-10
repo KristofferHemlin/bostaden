@@ -11,14 +11,13 @@ import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration, Deklarationsfraga, Fragegrupp } from "@/doman/deklarationer";
 import {
   ANDRA,
-  arbeteForeForsaljningenFraga,
   BELOPPEN_VISAS_NAR,
   VISA_BELOPPEN,
   SVARA,
   checklistansIngress,
   checklistansRaknare,
   deklarationensRubrik,
-  fragansText,
+  fragansRadtext,
   gruppRubrik,
   kvittoraden,
 } from "@/lib/deklaration-text";
@@ -103,13 +102,7 @@ export function Checklista({
                           : f.nyckel
                     }
                     fraga={f}
-                    text={
-                      f.nyckel === "skick"
-                        ? (f.projekt?.namn ?? "")
-                        : f.nyckel === "arbete_fore_forsaljning"
-                          ? arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "")
-                          : fragansText(f.nyckel, delad)
-                    }
+                    text={fragansRadtext(f, delad)}
                     vag={svarsvag(f)}
                     deklaration={d}
                   />

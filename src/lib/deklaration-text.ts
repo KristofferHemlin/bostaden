@@ -3,7 +3,7 @@
 // med designfilen.
 
 import type { Blankettnamn } from "@/doman/blankett";
-import type { Agarsatt, Deklaration, Fragegrupp, Fragenyckel } from "@/doman/deklarationer";
+import type { Agarsatt, Deklaration, Deklarationsfraga, Fragegrupp, Fragenyckel } from "@/doman/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 import { RAD_FOND_FORSALJNING, RAD_FOND_KOP, RAD_TILLSKOTT } from "@/lib/foreningstal-text";
@@ -131,6 +131,18 @@ export function fragansText(
 // "Kvittodatum utanför innehavet", tabellen; CLAUDE.md, "Försäljningsgränsen").
 // Leverantör, belopp och datum – aldrig anteckningen, som kan bli tre rader
 // på en telefon (design.md, "Frågan på raden i checklistan").
+/** Radens text for en fraga – samma i checklistan och pa startsidan. */
+export function fragansRadtext(
+  f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto">,
+  delad: boolean,
+): string {
+  if (f.nyckel === "skick") return f.projekt?.namn ?? "";
+  if (f.nyckel === "arbete_fore_forsaljning") {
+    return arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "");
+  }
+  return fragansText(f.nyckel, delad);
+}
+
 export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum: string): string {
   return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;
 }

@@ -60,6 +60,9 @@ import { utestaendeInbjudningar } from "@/lib/inbjudan";
 import { AnslutKnapp } from "@/app/inbjudan/anslut-knapp";
 import { Inbjudningskort } from "@/app/inbjudan/inbjudningskort";
 import { VantandeInbjudan } from "@/app/inbjudan/vantande-inbjudan";
+import { svarsvagFor } from "@/app/export/svarsvag";
+import { StartsidansDeklarationer } from "@/app/startsidans-deklarationer";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { Fragekort } from "@/app/bostaden/fragekort";
 
 export const dynamic = "force-dynamic";
@@ -130,6 +133,11 @@ export default async function Oversikt({
   });
 
   const { bostadsnamn } = bostadHeader(bostad);
+
+  // Deklarationerna med fragor kvar far var sitt kort (docs/design.md,
+  // "Föreningens tal", 2026-12-10). Fore all forsaljning finns ingen
+  // deklaration, och inget kort.
+  const dekl = await hamtaDeklarationerna(bostadId, anvandare.id, agarandel);
 
   // De sex senast tillagda kvittona for listan – egen lasning eftersom domanens
   // kostnadstyp inte bar leverantor, anteckning eller dokumentdatum. Antal
@@ -260,6 +268,12 @@ export default async function Oversikt({
       {/* Efter fragekortet, med flit: hennes egen fraga gar fore nagon annans
           svar (docs/design.md, "Kan båda visas samtidigt står ägarandelen
           först"). Fore forstaskarmen och nyckeltalen. */}
+      {/* Efter kortet om agarandelen och fore inbjudningskortet. */}
+      <StartsidansDeklarationer
+        deklarationer={dekl.deklarationer}
+        delad={dekl.fakta.delad}
+        svarsvag={(d) => svarsvagFor(d, dekl)}
+      />
       {vantandeInbjudningar.map((i) => (
         <VantandeInbjudan key={i.id} id={i.id} epost={i.epost} />
       ))}
