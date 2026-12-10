@@ -76,6 +76,12 @@ function seeda(sald = true) {
       id, adress: id === X ? "Storgatan 1" : "Lillgatan 2", upplatelseform: "bostadsratt", tilltradesdatum: datum("2019-06-01"),
       nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
       ...(sald ? { forsaljningsdatum: datum("2026-09-15"), forsaljningspris: BigInt(450_000_000) } : {}),
+      // Foreningens tal (CLAUDE.md, "Bostadsrättens föreningstal"): fonden
+      // vid forsaljningen toms med forsaljningen, fonden vid kopet och
+      // svaret om tillskotten star kvar.
+      ...(sald ? { inre_fond_forsaljning: BigInt(3_000_000) } : {}),
+      inre_fond_kop: BigInt(1_000_000),
+      kapitaltillskott_komplett_till: datum("2026-09-20"),
     });
     db.lagg("projekt", {
       id: id === X ? P : Q, bostad_id: id, namn: "Nya fönster", ar: 2025, atgardstyp: "utbytt", battre_kvalitet: false,
@@ -139,6 +145,9 @@ describe("angraForsaljningen", () => {
     expect(b.nybyggd_vid_forvarv).toBe(false);
     expect(p.skick_forvarv).toBe(1);
     expect(h.db.tabell("kostnad").length).toBe(kvittonFore);
+    expect(b.inre_fond_forsaljning).toBeNull();
+    expect(b.inre_fond_kop).toBe(BigInt(1_000_000));
+    expect(b.kapitaltillskott_komplett_till).toEqual(datum("2026-09-20"));
     // Svaret om arbetet före försäljningen gällde försäljningen som togs bort.
     expect(rad("kostnad", "efter-x").arbete_fore_forsaljning).toBeNull();
   });

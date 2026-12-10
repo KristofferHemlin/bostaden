@@ -24,6 +24,7 @@ import {
 } from "@/lib/deklaration-text";
 import { ArbeteForeForsaljningenSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
 import { SkickVidDelforsaljning } from "./delforsaljning-skick";
+import { FondSvar } from "@/app/forsaljning/foreningen/fond-svar";
 
 /** Vad en fraga leder till: en sida, eller ett svar pa raden. */
 export type Svarsvag =
@@ -32,6 +33,7 @@ export type Svarsvag =
   | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }
+  | { slag: "fond"; vilken: "kop" | "forsaljning"; varde: number | null; kopteIn: boolean }
   | { slag: "arbete_fore_forsaljning"; kvitto: Deklarationsfraga["kvitto"] | null }
   | { slag: "inget" };
 
@@ -157,6 +159,8 @@ function FragaRad({
       <UtgifterSvar deklaration={d.id} utgifter={vag.utgifter} />
     ) : vag.slag === "kopkostnader" ? (
       <KopkostnaderSvar deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} />
+    ) : vag.slag === "fond" ? (
+      <FondSvar vilken={vag.vilken} varde={vag.varde} kopteIn={vag.kopteIn} paRaden />
     ) : vag.slag === "redan_deklarerad" ? (
       <RedanDeklareradSvar deklaration={d.id} svar={vag.svar} />
     ) : vag.slag === "arbete_fore_forsaljning" && vag.kvitto ? (

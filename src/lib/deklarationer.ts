@@ -28,6 +28,8 @@ import { sparadDag } from "@/lib/format";
 import { arDeladBostad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
+import { hamtaForeningslage, type Foreningslage } from "@/lib/foreningstal";
+import { tillskottForLasaren } from "@/doman/foreningstal";
 
 export type Underlaget = Awaited<ReturnType<typeof hamtaUnderlagetsIndata>>;
 
@@ -45,6 +47,9 @@ export interface Deklarationsvy {
   /** Fragan om samma del for lasaren, null fore forsaljningen eller utan
    *  bostadsfragorna (src/lib/samma-del-vy.ts). */
   sammaDelStatus: SammaDelStatus | null;
+  /** Bara for en bostadsratt (CLAUDE.md, "Bostadsrättens föreningstal"):
+   *  foreningens svar och tillskotten vid slutforsaljningen, i oren. */
+  forening: (Foreningslage & { tillskottSlut: { hela: number; egen: number | null } }) | null;
 }
 
 /** Vad hon betalat per ar, efter betaldatum: samma tal som kvittolistan och
@@ -108,7 +113,7 @@ export async function hamtaDeklarationerna(
   const sald = bostad.forsaljningsdatum !== null;
 
   const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
-  const [galler, sammaDelVy, kopare, koptIn] = await Promise.all([
+  const [galler, sammaDelVy, kopare, koptIn, foreningslage] = await Promise.all([
     // Bara projekt som raknas for lasaren (src/doman/skickfragan.ts), samma
     // urval som skickflodet.
     sald
@@ -117,7 +122,9 @@ export async function hamtaDeklarationerna(
     sald ? hamtaSammaDelVy(bostadId, anvandareId) : Promise.resolve(null),
     hamtaKopare(bostadId, anvandareId),
     antalSomKoptIn(bostadId),
+    hamtaForeningslage(bostadId, anvandareId),
   ]);
+  const bostadsratt = foreningslage.bostadsratt;
 
   const namn = projektnamnKarta(projektRader, kostnadRader);
   const skickSlut: Skickfraga[] = sald
@@ -128,7 +135,12 @@ export async function hamtaDeklarationerna(
 
   const kopeskilling = bostad.kopeskilling === null ? null : Number(bostad.kopeskilling);
   const bostadensKopkostnader = bostad.kopkostnader === null ? null : Number(bostad.kopkostnader);
-  const delar = delforsaljningar(indata, kopeskilling, bostadensKopkostnader);
+  const delar = delforsaljningar(
+    indata,
+    kopeskilling,
+    bostadensKopkostnader,
+    bostadsratt ? foreningslage.tillskott : undefined,
+  );
   // Kopkostnaderna for lasarens forvarv: hennes egna om hon kopt in sig –
   // den enda kopperioden en inbjudan ger henne – annars bostadens.
   const kop = underlag.agarperioder.filter((p) => p.forvarvssatt === "kop");
@@ -161,6 +173,15 @@ export async function hamtaDeklarationerna(
     skickSlut,
     antalKvitton: kostnadRader.length,
     efterForsaljningen: efterForsaljningenFakta(kostnadRader, fakta_forsaljningsdatum(bostad.forsaljningsdatum)),
+    ...(bostadsratt
+      ? {
+          forening: {
+            inreFondKop: foreningslage.inreFondKop,
+            inreFondForsaljning: foreningslage.inreFondForsaljning,
+            kapitaltillskottKomplettTill: foreningslage.komplettTill,
+          },
+        }
+      : {}),
     delforsaljningar: delar
       .filter((d) => d.id !== null)
       .map((d) => ({
@@ -183,5 +204,19 @@ export async function hamtaDeklarationerna(
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
     kopare,
     sammaDelStatus: sammaDelVy?.status ?? null,
+    forening: bostadsratt
+      ? {
+          ...foreningslage,
+          tillskottSlut: tillskottForLasaren({
+            tillskott: foreningslage.tillskott,
+            tilltradesdatum: foreningslage.tilltradesdatum,
+            forsaljningsdatum: foreningslage.forsaljningsdatum,
+            perioder: underlag.agarperioder,
+            // Som kortets andel: en obesvarad andel ger hela bostadens tal
+            // (CLAUDE.md, "Andelen är null tills den besvarats").
+            andelNu: andelslage.slag === "andel" ? andelslage.andel : 100,
+          }),
+        }
+      : null,
   };
 }

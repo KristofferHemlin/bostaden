@@ -22,6 +22,7 @@ import {
 } from "@/lib/agarperioder-text";
 import { deklarerasNar } from "@/lib/deklaration-text";
 import { formateraKronor } from "@/lib/format";
+import { KORT_TILLSKOTT } from "@/lib/foreningstal-text";
 import { ResultatetsDelKort } from "./resultatets-del";
 
 function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: number | null; stark?: boolean }) {
@@ -48,6 +49,9 @@ export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delf
           <Rad etikett={DELFORS_INKOPSPRIS} belopp={d.inkopspris} />
           <Rad etikett={DELFORS_GRUND} belopp={d.grundforbattringar} />
           <Rad etikett={DELFORS_REP} belopp={d.reparationer} />
+          {/* Bara for en bostadsratt: tillskotten men inga fonder (CLAUDE.md,
+              "Bostadsrättens föreningstal"). */}
+          {d.kapitaltillskott === null ? null : <Rad etikett={KORT_TILLSKOTT} belopp={d.kapitaltillskott} />}
           <Rad
             etikett={d.resultat !== null && d.resultat < 0 ? DELFORS_FORLUST : DELFORS_VINST}
             belopp={d.resultat === null ? null : Math.abs(d.resultat)}

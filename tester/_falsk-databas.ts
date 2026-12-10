@@ -23,7 +23,8 @@ type Modell =
   | "regelparameter"
   | "projekt_bostadsdel"
   | "agarperiod"
-  | "skick_delforsaljning";
+  | "skick_delforsaljning"
+  | "kapitaltillskott";
 
 interface Relation {
   modell: Modell;
@@ -53,6 +54,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudningar: manga("inbjudan", "bostad_id"),
     aktiv_for: manga("anvandare", "aktiv_bostad_id"),
     agarperioder: manga("agarperiod", "bostad_id"),
+    kapitaltillskott_poster: manga("kapitaltillskott", "bostad_id"),
   },
   medlemskap: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   projekt: {
@@ -84,6 +86,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudan: en("inbjudan", "inbjudan_id"),
   },
   skick_delforsaljning: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
+  kapitaltillskott: { bostad: en("bostad", "bostad_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -107,6 +110,7 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "inbjudan", till: "agarperiod", falt: "inbjudan_id", satt: "cascade" },
   { fran: "projekt", till: "skick_delforsaljning", falt: "projekt_id", satt: "cascade" },
   { fran: "anvandare", till: "skick_delforsaljning", falt: "anvandare_id", satt: "cascade" },
+  { fran: "bostad", till: "kapitaltillskott", falt: "bostad_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -119,6 +123,7 @@ const STANDARD: Record<Modell, () => Rad> = {
     nybyggd_vid_forvarv: null, ombildning_fran_hyresratt: null, kopeskilling: null,
     kopkostnader: null, kapitaltillskott: null, uppskov_tidigare: null,
     forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null,
+    inre_fond_kop: null, inre_fond_forsaljning: null, kapitaltillskott_komplett_till: null,
   }),
   // Inget forval for andelen (CLAUDE.md, "Andelen ar null tills den
   // besvarats"). Ett test som behover en andel satter den uttryckligen.
@@ -144,8 +149,10 @@ const STANDARD: Record<Modell, () => Rad> = {
   projekt_bostadsdel: () => ({ fritext: null }),
   agarperiod: () => ({
     anvandare_id: null, inbjudan_id: null, inkopspris: null, forsaljningsutgifter: null, redan_deklarerad: null,
+    inre_fond_kop: null,
   }),
   skick_delforsaljning: () => ({}),
+  kapitaltillskott: () => ({ skapad_at: new Date() }),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -154,7 +161,7 @@ function tommaTabeller(): Tabeller {
   return {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
-    projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
+    projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [], kapitaltillskott: [],
   };
 }
 
@@ -432,6 +439,7 @@ export function skapaFalskDatabas() {
     projekt_bostadsdel: delegat("projekt_bostadsdel"),
     agarperiod: delegat("agarperiod"),
     skick_delforsaljning: delegat("skick_delforsaljning"),
+    kapitaltillskott: delegat("kapitaltillskott"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);
