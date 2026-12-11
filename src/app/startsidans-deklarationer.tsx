@@ -1,5 +1,5 @@
 // Startsidans kort for varje deklaration med fragor kvar (docs/design.md,
-// "Föreningens tal", 2026-12-10): rubriken och laget som i listan over
+// "Startsidans kort för deklarationer", 2026-12-10): rubriken och laget som i listan over
 // deklarationer, en rad i sekundar ton, och en rad per obesvarad fraga med
 // "Svara", hogst tre. Finns fler leder en sista rad till checklistan. Inga
 // belopp, och kortet forsvinner nar deklarationen ar klar.

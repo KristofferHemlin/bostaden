@@ -12,14 +12,13 @@ import { prisma } from "@/lib/prisma";
 import { arAndelenBekraftad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
-import { hamtaForeningslage, foreningensFragorBesvarade } from "@/lib/foreningstal";
 
 /** Lagets fakta for ordningen i src/doman/forsaljningsflode.ts. */
 export async function hamtaForsaljningslage(
   bostadId: string,
   anvandareId: string,
 ): Promise<Forsaljningslage> {
-  const [bostad, utbytta, medlemskap, sammaDel, forening] = await Promise.all([
+  const [bostad, utbytta, medlemskap, sammaDel] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({
       where: { id: bostadId },
       select: { upplatelseform: true, nybyggd_vid_forvarv: true, ombildning_fran_hyresratt: true },
@@ -33,7 +32,6 @@ export async function hamtaForsaljningslage(
       select: { agarandel: true, bekraftad_andel: true },
     }),
     hamtaSammaDelVy(bostadId, anvandareId),
-    hamtaForeningslage(bostadId, anvandareId),
   ]);
   // Samma urval som skickflodet: bara projekt som raknas for lasaren
   // (src/doman/skickfragan.ts).
@@ -52,8 +50,6 @@ export async function hamtaForsaljningslage(
     andelBekraftad:
       medlemskap !== null &&
       arAndelenBekraftad(lasAndel(medlemskap.agarandel), lasAndel(medlemskap.bekraftad_andel)),
-    foreningenObesvarad:
-      forening.bostadsratt && Object.values(foreningensFragorBesvarade(forening)).some((b) => !b),
   };
 }
 

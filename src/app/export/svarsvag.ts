@@ -10,7 +10,6 @@ import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
 import type { Svarsvag } from "./checklista";
 
 const INSTALLNINGARNA = "/installningar?fran=deklaration";
-const TILLSKOTTEN = "/bostaden/kapitaltillskott";
 
 export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklarationsfraga) => Svarsvag {
   const { fakta } = vy;
@@ -53,17 +52,6 @@ export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklaration
         return { slag: "arbete_fore_forsaljning", kvitto: f.kvitto ?? null };
       case "samma_del":
         return { slag: "sida", href: tb("/forsaljning/samma-del") };
-      case "fond_kop":
-        return {
-          slag: "fond",
-          vilken: "kop",
-          varde: vy.forening?.inreFondKop ?? null,
-          kopteIn: vy.forening?.fondKopPa.slag === "kop",
-        };
-      case "fond_forsaljning":
-        return { slag: "fond", vilken: "forsaljning", varde: vy.forening?.inreFondForsaljning ?? null, kopteIn: false };
-      case "kapitaltillskott":
-        return { slag: "sida", href: tb(TILLSKOTTEN) };
       case "skick": {
         const id = f.projekt?.id ?? "";
         if (d.slag === "del") {

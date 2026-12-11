@@ -121,21 +121,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
           // kopkostnaderna bostadens.
           inkopspris: tal(anskaffning, olika ? underlag.inkopspris : delAv(anskaffning, andel)),
         }}
-        // Bostadsrattens foreningstal (CLAUDE.md, "Bostadsrättens
-        // föreningstal"). Fonden vid kopet ar hennes egen om hon kopt in sig
-        // – da finns ingen vaxel – och annars bostadens, som inkopspriset.
-        forening={
-          vy.forening
-            ? {
-                tillskott: tal(vy.forening.tillskottSlut.hela, vy.forening.tillskottSlut.egen),
-                fondForsaljning: tal(vy.forening.inreFondForsaljning),
-                fondKop:
-                  vy.forening.fondKopPa.slag === "kop"
-                    ? tal(null, vy.forening.inreFondKop)
-                    : tal(vy.forening.inreFondKop),
-              }
-            : undefined
-        }
+        bostadsratt={underlag.bostad.upplatelseform === "bostadsratt"}
       />
       <Kort>
         <div className="space-y-4 p-4">

@@ -18,7 +18,6 @@ function tillDoman(r: {
   forvarvssatt: Forvarvssatt;
   inkopspris: bigint | null;
   kopkostnader?: bigint | null;
-  inre_fond_kop?: bigint | null;
 }): Agarperiod {
   // andel ar NOT NULL i tabellen, sa lasAndel ger alltid ett tal har.
   return {
@@ -27,10 +26,7 @@ function tillDoman(r: {
     forvarvssatt: r.forvarvssatt,
     inkopspris: r.inkopspris === null ? null : Number(r.inkopspris),
     ...(r.forvarvssatt === "kop"
-      ? {
-          kopkostnader: r.kopkostnader === null || r.kopkostnader === undefined ? null : Number(r.kopkostnader),
-          inre_fond_kop: r.inre_fond_kop === null || r.inre_fond_kop === undefined ? null : Number(r.inre_fond_kop),
-        }
+      ? { kopkostnader: r.kopkostnader === null || r.kopkostnader === undefined ? null : Number(r.kopkostnader) }
       : {}),
   };
 }
@@ -52,7 +48,6 @@ export async function hamtaAgarperioder(
       forvarvssatt: true,
       inkopspris: true,
       kopkostnader: true,
-      inre_fond_kop: true,
       inbjudan_id: true,
       forsaljningsutgifter: true,
       redan_deklarerad: true,

@@ -22,7 +22,11 @@ import {
 } from "@/lib/agarperioder-text";
 import { deklarerasNar } from "@/lib/deklaration-text";
 import { formateraKronor } from "@/lib/format";
-import { KORT_TILLSKOTT } from "@/lib/foreningstal-text";
+import {
+  RESULTAT_FORLUST_BOSTADSRATT,
+  RESULTAT_VINST_BOSTADSRATT,
+  UNDER_KORTET_BOSTADSRATT,
+} from "@/lib/foreningstal-text";
 import { ResultatetsDelKort } from "./resultatets-del";
 
 function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: number | null; stark?: boolean }) {
@@ -36,7 +40,23 @@ function Rad({ etikett, belopp, stark = false }: { etikett: string; belopp: numb
   );
 }
 
-export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delforsaljning }) {
+export function DelforsaljningKort({
+  delforsaljning: d,
+  bostadsratt = false,
+}: {
+  delforsaljning: Delforsaljning;
+  /** Resultatet ar fore foreningens tal (CLAUDE.md, "Bostadsrättens
+   *  föreningstal"), och forklaringen av det visas inte. */
+  bostadsratt?: boolean;
+}) {
+  const forlust = d.resultat !== null && d.resultat < 0;
+  const resultatEtikett = bostadsratt
+    ? forlust
+      ? RESULTAT_FORLUST_BOSTADSRATT
+      : RESULTAT_VINST_BOSTADSRATT
+    : forlust
+      ? DELFORS_FORLUST
+      : DELFORS_VINST;
   return (
     <>
     <Kort>
@@ -49,21 +69,23 @@ export function DelforsaljningKort({ delforsaljning: d }: { delforsaljning: Delf
           <Rad etikett={DELFORS_INKOPSPRIS} belopp={d.inkopspris} />
           <Rad etikett={DELFORS_GRUND} belopp={d.grundforbattringar} />
           <Rad etikett={DELFORS_REP} belopp={d.reparationer} />
-          {/* Bara for en bostadsratt: tillskotten men inga fonder (CLAUDE.md,
-              "Bostadsrättens föreningstal"). */}
-          {d.kapitaltillskott === null ? null : <Rad etikett={KORT_TILLSKOTT} belopp={d.kapitaltillskott} />}
           <Rad
-            etikett={d.resultat !== null && d.resultat < 0 ? DELFORS_FORLUST : DELFORS_VINST}
+            etikett={resultatEtikett}
             belopp={d.resultat === null ? null : Math.abs(d.resultat)}
             stark
           />
         </dl>
+        {bostadsratt ? (
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-foreningens-tal="">
+            {UNDER_KORTET_BOSTADSRATT}
+          </p>
+        ) : null}
         <p className="mt-3 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
           {deklarerasNar(d.ar)}
         </p>
       </section>
     </Kort>
-    <ResultatetsDelKort resultat={d.resultat} />
+    {bostadsratt ? null : <ResultatetsDelKort resultat={d.resultat} />}
     </>
   );
 }

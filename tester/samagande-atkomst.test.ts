@@ -121,14 +121,6 @@ import BilagepaketSida from "@/app/export/paket/page";
 import ForsaljningSida from "@/app/forsaljning/page";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import InstallningarSida from "@/app/installningar/page";
-import ForeningenSida from "@/app/forsaljning/foreningen/page";
-import KapitaltillskottSida from "@/app/bostaden/kapitaltillskott/page";
-import {
-  laggTillTillskott,
-  sparaFond,
-  sparaTillskottSvar,
-  taBortTillskott,
-} from "@/app/forsaljning/foreningen/actions";
 import {
   delaUppKostnad,
   sattHorInteTillBostaden,
@@ -205,7 +197,6 @@ const KY = "d0000000-0000-4000-8000-000000000006"; // Bertils kvitto
 const BX = "e0000000-0000-4000-8000-000000000001";
 const IX = "f0000000-0000-4000-8000-000000000001"; // utestaende inbjudan i X
 const DX = "f0000000-0000-4000-8000-0000000000d1"; // Annas delforsaljning av X
-const TX = "f0000000-0000-4000-8000-0000000000e1"; // ett kapitaltillskott i X
 const BX_NYCKEL = `${X}/${KX}/5f2c9a.jpg`;
 
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -245,10 +236,6 @@ function seeda() {
   // provas fran Y och av en annan delagare i X.
   db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
   db.lagg("agarperiod", { id: DX, bostad_id: X, anvandare_id: ANNA, fran: datum("2023-01-01"), andel: 50, forvarvssatt: "salde_del" });
-  // Ett kapitaltillskott i X, vars id provas fran Y. Tillskotten hor till en
-  // bostadsratt, men tabellen fragar inte efter upplatelseformen – det gor
-  // vagen in.
-  db.lagg("kapitaltillskott", { id: TX, bostad_id: X, belopp: 2_000_000, betaldag: datum("2022-05-01") });
 
   db.lagg("projekt", {
     id: PX,
@@ -526,9 +513,6 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
     avslag: "fel",
   },
-  // Ett tillskott tas bort bara i den egna bostaden (CLAUDE.md,
-  // "Bostadsrättens föreningstal"): ett id ur X raderar ingenting.
-  { vag: "taBortTillskott", anrop: () => taBortTillskott(formular({ id: TX })), avslag: "ingen verkan" },
   {
     // Svaret ligger pa kvittot (CLAUDE.md, "Försäljningsgränsen"): ett kvitto
     // i en annan bostad far inget svar.
@@ -645,17 +629,6 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /forsaljning", anrop: () => ForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /forsaljning/skick", anrop: () => SkickForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /installningar", anrop: () => InstallningarSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
-  // Foreningens tal tar inget id: fonden och listan hor till bostaden ur
-  // sessionen, fonden vid kopet till lasarens eget kop.
-  { vag: "sida /forsaljning/foreningen", anrop: () => ForeningenSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
-  { vag: "sida /bostaden/kapitaltillskott", anrop: () => KapitaltillskottSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
-  { vag: "sparaFond", anrop: () => sparaFond({}, formular({ vilken: "kop", val: "ja", belopp: "10 000" })), avslag: "fel" },
-  { vag: "sparaTillskottSvar", anrop: () => sparaTillskottSvar({}, formular({ val: "nej", pa_raden: "1" })), avslag: "fel" },
-  {
-    vag: "laggTillTillskott",
-    anrop: () => laggTillTillskott({}, formular({ belopp: "5 000", betaldag: "2023-02-01" })),
-    avslag: "fel",
-  },
   { vag: "skapaUtkast", anrop: () => skapaUtkast(), avslag: "fel" },
   { vag: "revalideraKostnadssida", anrop: () => revalideraKostnadssida(KX), avslag: "fel" },
   { vag: "hamtaArkivexportlista", anrop: () => hamtaArkivexportlista(), avslag: "fel" },
@@ -961,7 +934,7 @@ const Z = "b0000000-0000-4000-8000-00000000000c"; // en bostad Bertil inte ar me
 // finns inte med: de star legitimt i Bertils egna medlemskap, och adressen
 // visas i vaxlarens lista over hans bostader. Allt INNEHALL i X – kvitton,
 // projekt, bilagor, inbjudningar, de andra medlemmarna – ar forbjudet.
-const BARA_I_X = [PX, HX, KX, K2X, K3X, AX, UX, BX, IX, TX, BX_NYCKEL, ANNA, EPOST[ANNA]];
+const BARA_I_X = [PX, HX, KX, K2X, K3X, AX, UX, BX, IX, BX_NYCKEL, ANNA, EPOST[ANNA]];
 
 function strangar(varde: unknown, ut: string[] = []): string[] {
   if (typeof varde === "string") ut.push(varde);
@@ -1421,7 +1394,7 @@ describe("vaxlaren", () => {
     // inbjudan skickar till köpeskillingen när den saknas – de har ingen
     // topprad att visa i det läget. Detsamma gäller deklarationens sidor,
     // som skickar en osåld bostad till listan på /export.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /forsaljning/foreningen", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1472,6 +1445,8 @@ const UNDANTAG: Record<string, string> = {
   "sida /integritetspolicy": "publik text",
   "sida /villkor": "publik text",
   "GET /auth/callback": "inloggningens återkomst från Supabase – rör inga bostadsrader",
+  "sida /forsaljning/foreningen": "skickar bara vidare till /export sedan 2026-12-11 – läser och rör inga bostadsrader",
+  "sida /bostaden/kapitaltillskott": "skickar bara vidare till /installningar sedan 2026-12-11 – läser och rör inga bostadsrader",
 };
 
 /** Nyckeln för en rad i listorna: "action namn", "sida /väg" eller "GET /väg". */

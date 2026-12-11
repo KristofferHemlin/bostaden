@@ -38,7 +38,6 @@ const DATA: BostadenData = {
   upplatelseform: "fastighet",
   identifiering: "",
   storlek: "36",
-  kapitaltillskott: null,
   sald: false,
 };
 

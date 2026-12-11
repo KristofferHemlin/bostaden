@@ -75,7 +75,7 @@ async function startsidan(): Promise<string> {
 
 // ---------------------------------------------------------------------------
 // Startsidans kort för en deklaration med frågor kvar (docs/design.md,
-// "Föreningens tal", 2026-12-10). Lydelserna läses ur design.md.
+// "Startsidans kort för deklarationer", 2026-12-10). Lydelserna läses ur design.md.
 // ---------------------------------------------------------------------------
 
 describe("startsidans kort för en deklaration med frågor kvar", () => {
@@ -110,6 +110,15 @@ describe("startsidans kort för en deklaration med frågor kvar", () => {
 
   it("rubrik, läge, raden under, högst tre frågor med Svara och sedan Alla frågor", async () => {
     await saldBostadsratt(false);
+    // Fler än tre frågor kvar: utgifterna, köpkostnaderna och två kvitton
+    // daterade efter försäljningen. Fonderna och tillskotten var två av dem
+    // fram till 2026-12-11.
+    const p = h.db.lagg("projekt", { bostad_id: BOSTAD, namn: "Altan", ar: 2026, atgardstyp: "nybyggnad" });
+    for (const dag of ["2026-12-05", "2026-12-06"]) {
+      const efter = h.db.lagg("kostnad", { bostad_id: BOSTAD, leverantor: "Bygg AB", totalbelopp: 50000, dokumentdatum: datum(dag), betaldatum: datum(dag), arbete_fore_forsaljning: null });
+      const rad = h.db.lagg("kostnadsrad", { kostnad_id: efter.id, artikel: "Virke", belopp: 50000 });
+      h.db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: p.id, andel: 1 });
+    }
     const k = deklkort(await startsidan());
     if (!k) throw new Error("kortet saknas");
     // Samma rubrik som listan över deklarationer.
@@ -125,14 +134,16 @@ describe("startsidans kort för en deklaration med frågor kvar", () => {
     expect(k.textContent).not.toMatch(/\d kr/);
   });
 
-  it("en fond som besvaras på checklistans rad leder till checklistan", async () => {
+  // Appen fragar inte efter foreningens tal sedan 2026-12-11 (CLAUDE.md,
+  // "Bostadsrättens föreningstal"): en klar deklaration for en bostadsratt
+  // forblir klar med fonderna och tillskotten obesvarade.
+  it("obesvarade fonder och tillskott ger inget kort för en bostadsrätt", async () => {
     await saldBostadsratt(true);
-    h.db.tabell("bostad")[0].inre_fond_forsaljning = null;
-    const k = deklkort(await startsidan());
-    const rad = k?.querySelector<HTMLAnchorElement>('[data-startsidans-fraga="fond_forsaljning"] a');
-    expect(rad?.getAttribute("href")).toBe("/export/forsaljning");
-    expect(ren(rad?.querySelector("span")?.textContent)).toBe("Inre reparationsfonden när du sålde");
-    expect(k?.querySelector("[data-startsidans-alla]")).toBeNull();
+    const b = h.db.tabell("bostad")[0];
+    b.inre_fond_forsaljning = null;
+    b.inre_fond_kop = null;
+    b.kapitaltillskott_komplett_till = null;
+    expect(deklkort(await startsidan())).toBeNull();
   });
 
   it("står efter kortet om ägarandelen och före inbjudningskortet", async () => {

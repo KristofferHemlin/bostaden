@@ -6,8 +6,7 @@
 //   3. Skicket vid forsaljningen    /forsaljning/skick
 //   4. Samma byggnadsdel            /forsaljning/samma-del
 //   5. Agarandelen bekraftas        /forsaljning/andel
-//   6. Foreningen (bostadsratt)     /forsaljning/foreningen
-//   7. Underlaget                   /export
+//   6. Underlaget                   /export
 //
 // Varje steg gar till det forsta steget efter sig som galler bostaden. Ett
 // steg som inte kan andra nagot hoppas over: bostadsfragor som redan ar
@@ -18,7 +17,7 @@
 //
 // Ren doman: lagets fakta hamtas av src/lib/forsaljningsflode.ts.
 
-export type Forsaljningssteg = "bostadsfragor" | "skick" | "samma_del" | "andel" | "foreningen" | "export";
+export type Forsaljningssteg = "bostadsfragor" | "skick" | "samma_del" | "andel" | "export";
 
 /** Stegen i ordning, efter forsaljningsdatumet. */
 export const FORSALJNINGSSTEG: readonly Forsaljningssteg[] = [
@@ -26,7 +25,6 @@ export const FORSALJNINGSSTEG: readonly Forsaljningssteg[] = [
   "skick",
   "samma_del",
   "andel",
-  "foreningen",
   "export",
 ];
 
@@ -35,7 +33,6 @@ export const FORSALJNINGSSTEG_SIDA: Record<Forsaljningssteg, string> = {
   skick: "/forsaljning/skick",
   samma_del: "/forsaljning/samma-del",
   andel: "/forsaljning/andel",
-  foreningen: "/forsaljning/foreningen",
   export: "/export",
 };
 
@@ -51,9 +48,6 @@ export interface Forsaljningslage {
   sammaDelVisas: boolean;
   /** Den egna andelen ar bekraftad. */
   andelBekraftad: boolean;
-  /** En bostadsratt med minst en obesvarad fraga om foreningens tal
-   *  (CLAUDE.md, "Bostadsrättens föreningstal"). */
-  foreningenObesvarad: boolean;
 }
 
 function galler(steg: Forsaljningssteg, l: Forsaljningslage): boolean {
@@ -68,8 +62,6 @@ function galler(steg: Forsaljningssteg, l: Forsaljningslage): boolean {
       return l.bostadsfragorBesvarade && l.sammaDelVisas;
     case "andel":
       return !l.andelBekraftad;
-    case "foreningen":
-      return l.foreningenObesvarad;
     case "export":
       return true;
   }

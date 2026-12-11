@@ -12,7 +12,6 @@
 // Ren: fakta hamtas av src/lib/deklarationer.ts.
 
 import type { Blankettnamn } from "./blankett";
-import { kapitaltillskottBesvarat } from "./foreningstal";
 
 /** Hur delagarna fick sina andelar. */
 export type Agarsatt = "ensam" | "samma_dag" | "olika";
@@ -29,10 +28,7 @@ export type Fragenyckel =
   | "samma_del"
   | "redan_deklarerad"
   | "arbete_fore_forsaljning"
-  | "skick"
-  | "fond_kop"
-  | "fond_forsaljning"
-  | "kapitaltillskott";
+  | "skick";
 
 export interface Deklarationsfraga {
   nyckel: Fragenyckel;
@@ -141,15 +137,6 @@ export interface Deklarationsfakta {
   /** Kvitton daterade efter forsaljningsdatumet, i datumordning. Tom fore
    *  forsaljningen. */
   efterForsaljningen: EfterForsaljningenFakta[];
-  /** Bara for en bostadsratt: foreningens tal (CLAUDE.md, "Bostadsrättens
-   *  föreningstal"). Null ar obesvarat, 0 kr ett svar. */
-  forening?: {
-    /** Fonden vid lasarens kop: bostadens, eller hennes egen om hon kopt in sig. */
-    inreFondKop: number | null;
-    inreFondForsaljning: number | null;
-    /** "YYYY-MM-DD": listan med tillskott ar komplett fram till dagen. */
-    kapitaltillskottKomplettTill: string | null;
-  };
 }
 
 const ar = (datum: string) => Number(datum.slice(0, 4));
@@ -205,24 +192,6 @@ export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
     })),
     ...skickfragor(f.skickSlut, f.reparationsgrenenSlackt),
   ];
-  if (f.forening) {
-    // Fonden vid kopet hor till kopet och star bland bostadens fragor; fonden
-    // vid forsaljningen och tillskotten bland forsaljningens.
-    const forening = f.forening;
-    fragor.splice(fragor.findIndex((q) => q.nyckel === "kopkostnader") + 1, 0, {
-      nyckel: "fond_kop",
-      grupp: "bostaden",
-      besvarad: forening.inreFondKop !== null,
-    });
-    fragor.splice(fragor.findIndex((q) => q.nyckel === "utgifter") + 1, 0,
-      { nyckel: "fond_forsaljning", grupp: "forsaljningen", besvarad: forening.inreFondForsaljning !== null },
-      {
-        nyckel: "kapitaltillskott",
-        grupp: "forsaljningen",
-        besvarad: kapitaltillskottBesvarat(forening.kapitaltillskottKomplettTill, f.forsaljningsdatum),
-      },
-    );
-  }
   return medLage({
     slag: "slut",
     id: "slut",
@@ -243,17 +212,6 @@ export function delforsaljningen(f: Deklarationsfakta, d: DelforsaljningsFakta):
     { nyckel: "datum_pris", grupp: "forsaljningen", besvarad: d.forsaljningspris !== null },
     { nyckel: "utgifter", grupp: "forsaljningen", besvarad: d.forsaljningsutgifter !== null },
     { nyckel: "redan_deklarerad", grupp: "forsaljningen", besvarad: d.redan_deklarerad !== null },
-    // Tillskotten men inte fonden, tills vidare (CLAUDE.md, "Bostadsrättens
-    // föreningstal").
-    ...(f.forening
-      ? [
-          {
-            nyckel: "kapitaltillskott" as const,
-            grupp: "forsaljningen" as const,
-            besvarad: kapitaltillskottBesvarat(f.forening.kapitaltillskottKomplettTill, d.datum),
-          },
-        ]
-      : []),
     ...skickfragor(d.skick, f.reparationsgrenenSlackt),
   ];
   return medLage({ ...bas, fragor });

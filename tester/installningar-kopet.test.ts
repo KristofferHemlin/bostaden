@@ -177,7 +177,6 @@ describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => 
           kopkostnaderOren: 2_000_000n,
           arBostadsratt: false,
           agarandelProcent: 50,
-          inreFondKop: null,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
           kop: kop ? { datum: "2024-03-01", prisOren: 150_000_000, kopkostnaderOren: 750_000, saljare: "anna@exempel.se" } : null,
         },

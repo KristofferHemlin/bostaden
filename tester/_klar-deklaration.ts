@@ -5,7 +5,7 @@
 //
 // Svaren valjs sa att inga tal andras av dem: skicket vid forsaljningen satts
 // lika med skicket fore arbetet, sa att skickfaktorn ar noll som nar fragan
-// var obesvarad, och forsaljningsutgifterna, kopkostnaderna och fonderna ar 0 kr. Bara de falt som ar null
+// var obesvarad, och forsaljningsutgifterna och kopkostnaderna ar 0 kr. Bara de falt som ar null
 // fylls i; det ett prov redan satt star kvar – utom bekraftelsen av andelen,
 // som foljer andelen.
 
@@ -44,17 +44,10 @@ export async function gorDeklarationenKlar(
   bostad.kopkostnader ??= 0n;
   bostad.nybyggd_vid_forvarv ??= false;
   bostad.ombildning_fran_hyresratt ??= false;
-  // Bostadsrattens foreningstal (CLAUDE.md, "Bostadsrättens föreningstal"):
-  // ingen fond och inga tillskott, sa att inga tal andras. Gallar en
-  // fastighet ocksa – dar laser ingenting dem.
-  bostad.inre_fond_kop ??= 0n;
-  bostad.inre_fond_forsaljning ??= 0n;
-  bostad.kapitaltillskott_komplett_till ??= bostad.forsaljningsdatum;
 
   // Kopkostnaderna for den som kopt in sig (CLAUDE.md, "Köpkostnaderna").
   for (const p of db.tabell("agarperiod").filter((p) => p.bostad_id === id && p.forvarvssatt === "kop")) {
     p.kopkostnader ??= 0n;
-    p.inre_fond_kop ??= 0n;
   }
 
   const medlemmar = db.tabell("medlemskap").filter((m) => m.bostad_id === id);

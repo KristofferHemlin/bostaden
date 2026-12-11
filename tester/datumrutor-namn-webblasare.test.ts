@@ -92,20 +92,11 @@ setTimeout(() => { tryck("Nej, senare"); setTimeout(() => tryck("Köpte av mig")
 import { DatumPrisFormular } from "@/app/export/delforsaljning/[id]/datum-pris/formular";
 rendera(<DatumPrisFormular periodId="d0000000-0000-4000-8000-000000000096" datum="2024-03-01" pris="1 500 000" tillbaka={null} />);`,
   },
-  // Formularet for ett nytt tillskott syns forst nar hon svarat Ja.
-  tillskotten: {
-    fil: "src/app/forsaljning/foreningen/tillskott-lista.tsx",
-    ingang: `
-import { TillskottLista } from "@/app/forsaljning/foreningen/tillskott-lista";
-rendera(<TillskottLista tillskott={[]} tilltradesdatum="2020-01-01" forsaljningsdatum="2026-06-01" besvarad={false} iFlodet />);
-setTimeout(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Ja")?.click(), 100);`,
-  },
 };
 
 /** Antalet datumfält varje skärm ska visa – förutsättningen för mätningen. */
 const ANTAL_DATUMFALT: Record<string, number> = {
   inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1, delforsaljningen: 1,
-  tillskotten: 1,
 };
 
 let webblasare: Webblasare;

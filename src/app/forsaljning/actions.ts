@@ -128,7 +128,7 @@ export async function angraForsaljningen(
     await prisma.$transaction(async (tx) => {
       await tx.bostad.update({
         where: { id: bostadId },
-        data: { forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null, inre_fond_forsaljning: null },
+        data: { forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null },
       });
       await tx.projekt.updateMany({
         where: { bostad_id: bostadId },

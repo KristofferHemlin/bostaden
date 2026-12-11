@@ -151,18 +151,10 @@ describe("ordningen, som ren funktion", () => {
     skickAttBedoma: true,
     sammaDelVisas: true,
     andelBekraftad: false,
-    foreningenObesvarad: false,
   };
 
   it("står i specens ordning", () => {
-    expect(FORSALJNINGSSTEG).toEqual(["bostadsfragor", "skick", "samma_del", "andel", "foreningen", "export"]);
-  });
-
-  it("föreningens frågor kommer efter andelen, bara när någon av dem är obesvarad", () => {
-    const besvarade = { ...allt, bostadsfragorBesvarade: true };
-    expect(nastaForsaljningssteg("andel", { ...besvarade, foreningenObesvarad: true })).toBe("foreningen");
-    expect(nastaForsaljningssteg("andel", besvarade)).toBe("export");
-    expect(nastaForsaljningssteg("foreningen", { ...besvarade, foreningenObesvarad: true })).toBe("export");
+    expect(FORSALJNINGSSTEG).toEqual(["bostadsfragor", "skick", "samma_del", "andel", "export"]);
   });
 
   it("när allt gäller går varje steg till nästa", () => {
@@ -239,14 +231,6 @@ describe("stegen, mot databasen", () => {
       sparaBostadsfragorVidForsaljning({}, fd({ forsta_agare: "ja" })),
     );
     expect(till).toBe("/export");
-  });
-
-  it("en såld bostadsrätt utan föreningens svar går till steget Föreningen före underlaget", async () => {
-    seeda({ sald: true, bekraftad: true, upplatelseform: "bostadsratt" });
-    const till = await omdirigeringFran(() =>
-      sparaBostadsfragorVidForsaljning({}, fd({ forsta_agare: "ja", ombildning: "nej" })),
-    );
-    expect(till).toBe("/forsaljning/foreningen");
   });
 
   it("före försäljningen leder svaret tillbaka till underlaget", async () => {

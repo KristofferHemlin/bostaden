@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 
-// Kortet "Det här förs till K6" för en bostadsrätt (docs/design.md,
-// "Föreningens tal"; CLAUDE.md, "Bostadsrättens föreningstal"): tre rader
-// efter ruta 5 och resultatet med dem. Räkneexemplet för en ensam ägare står
-// i CLAUDE.md och prövas med sina tal: vinst 312 000 kr.
+// Kortet "Det här förs till K6" för en bostadsrätt (CLAUDE.md, "Bostadsrättens
+// föreningstal", beslutat av Kristoffer 2026-12-11; docs/design.md,
+// "Föreningens tal"). Appen frågar inte efter föreningens tal: resultatet
+// räknas som för en fastighet, raden heter "Vinst före föreningens tal" och
+// meningen under kortet säger att Skatteverket räknar med resten.
+// Förklaringskortet visas inte för en bostadsrätt. Lydelserna läses ur
+// design.md, inne i provet.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -36,13 +40,27 @@ vi.mock("@/lib/supabase/server", () => ({
 
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { default: SlutforsaljningSida } = await import("@/app/export/forsaljning/page");
-const T = await import("@/lib/foreningstal-text");
+
+const AVSNITT = "#### Föreningens tal";
+function lydelse(var_: string): string {
+  const design = lasDesign();
+  const start = design.indexOf(AVSNITT);
+  if (start < 0) throw new Error(`design.md saknar avsnittet ${AVSNITT}`);
+  const slut = design.indexOf("\n#### ", start + AVSNITT.length);
+  const cell = lydelseITabellrad(design.slice(start, slut < 0 ? undefined : slut), var_);
+  const m = cell.match(/^\*"(.+)"\*$/);
+  if (!m) throw new Error(`raden "${var_}" i ${AVSNITT} har ingen citerad text`);
+  return m[1];
+}
 
 const SARA = "a0000000-0000-4000-8000-0000000000e1";
 const X = "b0000000-0000-4000-8000-0000000000e1";
 const P = "c0000000-0000-4000-8000-0000000000e1";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
+/** En såld bostadsrätt, ensam ägare: 3 200 000 − 60 000 − 2 700 000 − 58 000
+ *  = vinst 382 000 kr. Fonderna och tillskotten står kvar i kolumnerna från
+ *  den tid appen frågade efter dem, och får inte räknas. */
 function seeda() {
   const { db } = h;
   db.nollstall();
@@ -53,7 +71,7 @@ function seeda() {
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
     kopeskilling: BigInt(270_000_000), kopkostnader: 0n,
     forsaljningsdatum: datum("2026-06-01"), forsaljningspris: BigInt(320_000_000), forsaljningsutgifter: BigInt(6_000_000),
-    inre_fond_forsaljning: BigInt(3_000_000), inre_fond_kop: 0n, kapitaltillskott_komplett_till: datum("2026-06-01"),
+    inre_fond_forsaljning: BigInt(3_000_000), inre_fond_kop: BigInt(1_000_000), kapitaltillskott_komplett_till: null,
   });
   db.lagg("medlemskap", { anvandare_id: SARA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: P, bostad_id: X, namn: "Inglasad balkong", ar: 2022, atgardstyp: "nybyggnad" });
@@ -62,97 +80,110 @@ function seeda() {
   });
   const r = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Balkong", belopp: 5_800_000 });
   db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: P, andel: 1 });
-  db.lagg("kapitaltillskott", { bostad_id: X, belopp: 2_500_000, betaldag: datum("2021-05-01") });
-  db.lagg("kapitaltillskott", { bostad_id: X, belopp: 1_500_000, betaldag: datum("2022-09-15") });
-  // Före tillträdet: står i listan, räknas inte.
-  db.lagg("kapitaltillskott", { bostad_id: X, belopp: 900_000, betaldag: datum("2019-01-01") });
   h.inloggad = { id: SARA, email: "sara@exempel.se" };
 }
 
-const normal = (t: string | null | undefined) => (t ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
+const normal = (t: string | null | undefined) => (t ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
 
-async function kortet(): Promise<HTMLElement> {
+async function sidan(): Promise<HTMLElement> {
   const div = document.createElement("div");
   div.innerHTML = renderToStaticMarkup(await SlutforsaljningSida({ searchParams: Promise.resolve({}) }));
-  const k = div.querySelector<HTMLElement>("[data-redovisningssatt]");
-  if (!k) throw new Error("kortet Det här förs till hittades inte");
+  return div;
+}
+
+async function kortet(): Promise<HTMLElement> {
+  const k = (await sidan()).querySelector<HTMLElement>("[data-redovisningssatt]");
+  if (!k) throw new Error("kortet Det här förs till hittades inte – deklarationen är inte klar");
   return k;
 }
 
-/** Talet på raden med etiketten, som hela elementets text. */
-function rad(k: HTMLElement, etikett: string): string {
-  const r = [...k.querySelectorAll("div")].find((d) => normal(d.firstElementChild?.textContent) === etikett);
-  if (!r) throw new Error(`raden ${etikett} hittades inte`);
-  return normal(r.lastElementChild?.textContent);
+function resultatrad(k: HTMLElement): { etikett: string; belopp: string } {
+  const r = k.querySelector("[data-resultat]");
+  if (!r) throw new Error("resultatraden hittades inte");
+  return { etikett: normal(r.firstElementChild?.textContent), belopp: normal(r.lastElementChild?.textContent) };
 }
 
 beforeEach(() => seeda());
 
-describe("kortet för en bostadsrätt", () => {
-  it("har tillskotten, fonden vid försäljningen och fonden vid köpet efter ruta 5", async () => {
-    const k = await kortet();
-    expect(rad(k, T.KORT_TILLSKOTT)).toBe("40 000 kr");
-    expect(rad(k, T.KORT_FOND_FORSALJNING)).toBe("30 000 kr");
-    expect(rad(k, T.KORT_FOND_KOP)).toBe("0 kr");
-    const ordning = [...k.querySelectorAll("[data-blankettruta], [data-foreningsrad] > span:first-child")].map((e) =>
-      normal(e.textContent),
-    );
-    expect(ordning).toEqual([
-      "Ruta 4 · grundförbättringar",
-      "Ruta 5 · förbättrande reparationer",
-      T.KORT_TILLSKOTT,
-      T.KORT_FOND_FORSALJNING,
-      T.KORT_FOND_KOP,
-    ]);
+describe("slutförsäljningens kort för en bostadsrätt", () => {
+  it("deklarationen är klar utan svar om fonderna och tillskotten", async () => {
+    const div = await sidan();
+    expect(div.querySelector("[data-redovisningssatt]")).not.toBeNull();
+    for (const nyckel of ["fond_kop", "fond_forsaljning", "kapitaltillskott"]) {
+      expect(div.querySelector(`[data-fraga="${nyckel}"]`)).toBeNull();
+    }
   });
 
-  it("räkneexemplet: vinst 312 000 kr", async () => {
-    const k = await kortet();
-    expect(rad(k, "Vinst")).toBe("312 000 kr");
+  it("resultatet heter Vinst före föreningens tal och räknas utan fonderna: 382 000 kr", async () => {
+    expect(resultatrad(await kortet())).toEqual({
+      etikett: lydelse("Resultatet, vinst, bostadsrätt"),
+      belopp: "382 000 kr",
+    });
   });
 
-  it("meningen om fondernas riktning står under raderna", async () => {
-    const k = await kortet();
-    expect([...k.querySelectorAll("p")].map((p) => normal(p.textContent))).toContain(T.UNDER_KORTET);
+  it("en förlust heter Förlust före föreningens tal", async () => {
+    h.db.tabell("bostad")[0].forsaljningspris = BigInt(250_000_000);
+    // 2 500 000 − 60 000 − 2 700 000 − 58 000 = −318 000
+    expect(resultatrad(await kortet())).toEqual({
+      etikett: lydelse("Resultatet, förlust, bostadsrätt"),
+      belopp: "318 000 kr",
+    });
   });
 
-  it("en fastighet har inga sådana rader", async () => {
+  it("meningen under kortet står där, och förklaringskortet inte", async () => {
+    const div = await sidan();
+    expect(normal(div.querySelector("[data-foreningens-tal]")?.textContent)).toBe(lydelse("Under kortet, bostadsrätt"));
+    expect(div.querySelector("[data-resultatets-del]")).toBeNull();
+  });
+
+  it("en fastighet har Vinst, ingen mening om föreningen, och förklaringskortet", async () => {
     h.db.tabell("bostad")[0].upplatelseform = "fastighet";
-    const k = await kortet();
-    expect(k.querySelectorAll("[data-foreningsrad]").length).toBe(0);
+    const div = await sidan();
+    const k = div.querySelector<HTMLElement>("[data-redovisningssatt]");
+    if (!k) throw new Error("kortet saknas");
+    expect(resultatrad(k)).toEqual({ etikett: "Vinst", belopp: "382 000 kr" });
+    expect(div.querySelector("[data-foreningens-tal]")).toBeNull();
+    expect(div.querySelector("[data-resultatets-del]")).not.toBeNull();
   });
 });
 
 describe("delförsäljningens kort", () => {
-  it("har raden om tillskotten bara för en bostadsrätt, före resultatet", async () => {
+  const bas = {
+    id: null, datum: "2024-01-01", ar: 2024, sald_andel: 50, forsaljningspris: 50_000_000, inkopspris: 50_000_000,
+    forsaljningsutgifter: 0, redan_deklarerad: false, grundforbattringar: 5_000_000, reparationer: 0, skickfragor: [],
+  };
+  async function rendera(bostadsratt: boolean, resultat: number) {
     const { DelforsaljningKort } = await import("@/app/export/delforsaljning");
-    const bas = {
-      id: null, datum: "2024-01-01", ar: 2024, sald_andel: 50, forsaljningspris: 50_000_000, inkopspris: 50_000_000,
-      forsaljningsutgifter: 0, redan_deklarerad: false, grundforbattringar: 5_000_000, reparationer: 0, skickfragor: [],
-    };
-    const rendera = (d: Parameters<typeof DelforsaljningKort>[0]["delforsaljning"]) => {
-      const div = document.createElement("div");
-      div.innerHTML = renderToStaticMarkup(DelforsaljningKort({ delforsaljning: d }));
-      return [...div.querySelectorAll("dt")].map((e) => normal(e.textContent));
-    };
-    const br = rendera({ ...bas, kapitaltillskott: 1_000_000, resultat: -6_000_000 });
-    expect(br.slice(-2)).toEqual([T.KORT_TILLSKOTT, "Förlust"]);
-    expect(rendera({ ...bas, kapitaltillskott: null, resultat: -5_000_000 })).not.toContain(T.KORT_TILLSKOTT);
+    const div = document.createElement("div");
+    div.innerHTML = renderToStaticMarkup(DelforsaljningKort({ delforsaljning: { ...bas, resultat }, bostadsratt }));
+    return div;
+  }
+  const sista = (div: HTMLElement) => normal([...div.querySelectorAll("dt")].at(-1)?.textContent);
+
+  it("en bostadsrätt: etiketten före föreningens tal, meningen, och inget förklaringskort", async () => {
+    const forlust = await rendera(true, -5_000_000);
+    expect(sista(forlust)).toBe(lydelse("Resultatet, förlust, bostadsrätt"));
+    expect(normal(forlust.querySelector("[data-foreningens-tal]")?.textContent)).toBe(lydelse("Under kortet, bostadsrätt"));
+    expect(forlust.querySelector("[data-resultatets-del]")).toBeNull();
+    expect(sista(await rendera(true, 5_000_000))).toBe(lydelse("Resultatet, vinst, bostadsrätt"));
+    expect([...forlust.querySelectorAll("dt")].map((e) => normal(e.textContent))).not.toContain("Kapitaltillskott");
+  });
+
+  it("en fastighet: Förlust, ingen mening, och förklaringskortet", async () => {
+    const div = await rendera(false, -5_000_000);
+    expect(sista(div)).toBe("Förlust");
+    expect(div.querySelector("[data-foreningens-tal]")).toBeNull();
+    expect(div.querySelector("[data-resultatets-del]")).not.toBeNull();
   });
 });
 
-describe("checklistan för en bostadsrätt", () => {
-  it("fonderna besvaras på raden, tillskotten leder till listan och tillbaka", async () => {
-    const b = h.db.tabell("bostad")[0];
-    b.inre_fond_forsaljning = null;
-    b.inre_fond_kop = null;
-    b.kapitaltillskott_komplett_till = null;
-    const div = document.createElement("div");
-    div.innerHTML = renderToStaticMarkup(await SlutforsaljningSida({ searchParams: Promise.resolve({}) }));
-    expect(div.querySelector('[data-fraga="fond_forsaljning"] [data-svar="fond_forsaljning"]')).not.toBeNull();
-    expect(div.querySelector('[data-fraga="fond_kop"] [data-svar="fond_kop"]')).not.toBeNull();
-    const lank = div.querySelector<HTMLAnchorElement>('[data-fraga="kapitaltillskott"] a');
-    expect(lank?.getAttribute("href")).toBe("/bostaden/kapitaltillskott?tillbaka=%2Fexport%2Fforsaljning");
-    expect(div.querySelector("[data-redovisningssatt]")).toBeNull();
+describe("lydelserna i koden är design.md:s", () => {
+  it.each([
+    ["Resultatet, vinst, bostadsrätt", "RESULTAT_VINST_BOSTADSRATT"],
+    ["Resultatet, förlust, bostadsrätt", "RESULTAT_FORLUST_BOSTADSRATT"],
+    ["Under kortet, bostadsrätt", "UNDER_KORTET_BOSTADSRATT"],
+  ] as const)("%s", async (var_, namn) => {
+    const T = await import("@/lib/foreningstal-text");
+    expect(T[namn]).toBe(lydelse(var_));
   });
 });

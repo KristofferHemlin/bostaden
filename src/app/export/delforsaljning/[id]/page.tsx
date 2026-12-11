@@ -89,7 +89,7 @@ export default async function DelforsaljningSida({
               {MARKET_KLAR}
             </span>
           </div>
-          <DelforsaljningKort delforsaljning={belopp} />
+          <DelforsaljningKort delforsaljning={belopp} bostadsratt={vy.underlag.bostad.upplatelseform === "bostadsratt"} />
           <Kort>
             <div className="space-y-4 p-4">
               <Link

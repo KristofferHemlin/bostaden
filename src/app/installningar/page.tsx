@@ -28,11 +28,10 @@ export default async function InstallningarSida({
   const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
   const { bostadId, agarandel } = await kravBostad();
-  const [bostad, andelar, perioder, tillskott] = await Promise.all([
+  const [bostad, andelar, perioder] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),
     hamtaAgarperioder(bostadId, anvandare.id),
-    prisma.kapitaltillskott.findMany({ where: { bostad_id: bostadId }, select: { belopp: true } }),
   ]);
   // Den som kopt in sig: hennes kop ar den forsta perioden, och den enda
   // kopperiod en inbjudan ger (docs/design.md, "Den som köpt in sig ser sitt
@@ -68,13 +67,6 @@ export default async function InstallningarSida({
           identifiering: bostad.identifiering ?? "",
           // Med decimalkomma, som hon skriver den: 72,5 – inte 72.5.
           storlek: bostad.storlek != null ? bostad.storlek.toString().replace(".", ",") : "",
-          kapitaltillskott: arBostadsratt
-            ? {
-                antal: tillskott.length,
-                summa: tillskott.reduce((a, t) => a + Number(t.belopp), 0),
-                besvarad: bostad.kapitaltillskott_komplett_till != null,
-              }
-            : null,
           sald: bostad.forsaljningsdatum != null,
         }}
         forvarvet={{
@@ -84,9 +76,6 @@ export default async function InstallningarSida({
           arBostadsratt,
           agarandelProcent: agarandel,
           bostadsfragor: lasBostadsfragor(bostad),
-          inreFondKop: arBostadsratt
-            ? { oren: forsta?.forvarvssatt === "kop" && forsta.id ? (forsta.inre_fond_kop ?? null) : bostad.inre_fond_kop === null ? null : Number(bostad.inre_fond_kop) }
-            : null,
           kop,
         }}
         tillgang={{

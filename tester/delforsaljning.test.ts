@@ -267,20 +267,3 @@ describe("delförsäljning och slutförsäljning tar aldrig mer än hela kvittot
     }
   });
 });
-
-// Bostadsrättens kapitaltillskott i delförsäljningen (CLAUDE.md,
-// "Bostadsrättens föreningstal"): Sara som en bostadsrätt, tillskott 20 000 kr
-// 2023 och 10 000 kr 2025. Bara 2023 är före delförsäljningen 2024.
-describe("Saras delförsäljning som en bostadsrätt", () => {
-  const TILLSKOTT = [
-    { belopp: 20_000 * KR, betaldag: "2023-06-01" },
-    { belopp: 10_000 * KR, betaldag: "2025-06-01" },
-  ];
-  it("tillskotten 20 000 × (100 − 50) % = 10 000 kr dras från resultatet", () => {
-    const [utan] = delforsaljningar(indata(), 1_000_000 * KR, 0);
-    const [med] = delforsaljningar(indata(), 1_000_000 * KR, 0, TILLSKOTT);
-    expect(med.kapitaltillskott).toBe(10_000 * KR);
-    expect(utan.kapitaltillskott).toBeNull();
-    expect(med.resultat).toBe((utan.resultat as number) - 10_000 * KR);
-  });
-});

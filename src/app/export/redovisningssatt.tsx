@@ -26,9 +26,12 @@ import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 import { DELFORS_FORLUST, DELFORS_VINST, olikaTillfallenText } from "@/lib/agarperioder-text";
 import { ResultatetsDelKort } from "./resultatets-del";
+import {
+  RESULTAT_FORLUST_BOSTADSRATT,
+  RESULTAT_VINST_BOSTADSRATT,
+  UNDER_KORTET_BOSTADSRATT,
+} from "@/lib/foreningstal-text";
 import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
-import { resultatet } from "@/doman/foreningstal";
-import { KORT_FOND_FORSALJNING, KORT_FOND_KOP, KORT_TILLSKOTT, UNDER_KORTET } from "@/lib/foreningstal-text";
 
 /** Ett tal pa bada satten, i oren. Null nar det saknas. */
 export interface TvaTal {
@@ -104,7 +107,7 @@ export function Redovisningssatt({
   preliminart,
   olikaTillfallen,
   forsaljning,
-  forening,
+  bostadsratt = false,
 }: {
   blankett: Blankettnamn;
   /** Andelen i procent, mer an 0 och under 100. Null: ingen vaxel – ett tal
@@ -122,9 +125,11 @@ export function Redovisningssatt({
   olikaTillfallen?: { inkopspris: number | null };
   /** Forsaljningens tre tal, i en klar deklaration. */
   forsaljning?: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal };
-  /** Bara for en bostadsratt (CLAUDE.md, "Bostadsrättens föreningstal"):
-   *  tre rader efter ruta 5, i hjalptextens ordning, och i resultatet. */
-  forening?: { tillskott: TvaTal; fondForsaljning: TvaTal; fondKop: TvaTal };
+  /** En bostadsratt (CLAUDE.md, "Bostadsrättens föreningstal"): resultatet ar
+   *  fore foreningens tal, som Skatteverket forifyller ur foreningens
+   *  kontrolluppgift. Raden sager det, meningen under kortet forklarar, och
+   *  forklaringen av resultatet visas inte – talet ar inte det hon ska fora in. */
+  bostadsratt?: boolean;
 }) {
   const sok = useSearchParams();
   const delat = useContext(Valet);
@@ -143,30 +148,7 @@ export function Redovisningssatt({
     { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
     ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
   ];
-  const foreningsrader = forening
-    ? [
-        { namn: KORT_TILLSKOTT, tal: forening.tillskott },
-        { namn: KORT_FOND_FORSALJNING, tal: forening.fondForsaljning },
-        { namn: KORT_FOND_KOP, tal: forening.fondKop },
-      ]
-    : [];
-  const resultatTal = forsaljning
-    ? resultatet({
-        pris: forsaljning.pris[satt],
-        utgifter: forsaljning.utgifter[satt],
-        inkopspris: forsaljning.inkopspris[satt],
-        rutor: rutor.map((r) => (r.ruta ? r.ruta[satt].belopp : null)),
-        ...(forening
-          ? {
-              forening: {
-                tillskott: forening.tillskott[satt],
-                fondForsaljning: forening.fondForsaljning[satt],
-                fondKop: forening.fondKop[satt],
-              },
-            }
-          : {}),
-      })
-    : null;
+  const resultatet = forsaljning ? resultat(forsaljning, rutor.map((r) => r.ruta), satt) : null;
   return (
     <>
     <Kort>
@@ -231,14 +213,6 @@ export function Redovisningssatt({
               </span>
             </div>
           ))}
-          {foreningsrader.map(({ namn, tal }) => (
-            <div key={namn} className={RAD} data-foreningsrad="">
-              <span className="font-granssnitt text-sm text-text-sekundar">{namn}</span>
-              <span className="whitespace-nowrap font-rubrik text-lg tabular-nums text-text-primar">
-                {formateraKronorEllerStreck(tal[satt])}
-              </span>
-            </div>
-          ))}
           {satt === "gemensamt" && andel !== null ? (
             <div className={RAD}>
               <span className="font-granssnitt text-sm text-text-sekundar">Din andel att fylla i</span>
@@ -247,9 +221,13 @@ export function Redovisningssatt({
               </span>
             </div>
           ) : null}
-          {forsaljning ? <Resultatrad belopp={resultatTal} /> : null}
+          {forsaljning ? <Resultatrad belopp={resultatet} bostadsratt={bostadsratt} /> : null}
         </div>
-        {forening ? <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{UNDER_KORTET}</p> : null}
+        {forsaljning && bostadsratt ? (
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-foreningens-tal="">
+            {UNDER_KORTET_BOSTADSRATT}
+          </p>
+        ) : null}
         {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
           <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
         ) : null}
@@ -265,24 +243,45 @@ export function Redovisningssatt({
       </section>
     </Kort>
     {/* Forklaringen under kortet (docs/design.md, "Så räknar Skatteverket
-        resultatet"): samma tal som resultatraden, pa det valda sattet. */}
-    <ResultatetsDelKort resultat={resultatTal} gemensamt={satt === "gemensamt"} preliminart={preliminart} />
+        resultatet"): samma tal som resultatraden, pa det valda sattet. Inte
+        for en bostadsratt, dar talet ar fore foreningens tal. */}
+    {bostadsratt ? null : (
+      <ResultatetsDelKort resultat={resultatet} gemensamt={satt === "gemensamt"} preliminart={preliminart} />
+    )}
     </>
   );
 }
 
-// Resultatet raknas i src/doman/foreningstal.ts (resultatet), som
-// Skatteverket raknar det (CLAUDE.md, "Slutförsäljningens kort har resultatet
-// sist", 2026-12-05): forsaljningspris − forsaljningsutgifter − inkopspris −
-// ruta 4 − ruta 5, och for en bostadsratt fonderna och kapitaltillskotten,
-// med de tal kortet visar pa det valda sattet. Null nar nagot saknas.
+/**
+ * Resultatet som Skatteverket raknar (CLAUDE.md, "Slutförsäljningens kort har
+ * resultatet sist", 2026-12-05): forsaljningspris − forsaljningsutgifter −
+ * inkopspris − ruta 4 − ruta 5, med de tal kortet visar pa det valda sattet.
+ * Null nar nagot av dem saknas.
+ */
+function resultat(
+  f: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal },
+  rutor: (RutaPaTvaSatt | null | undefined)[],
+  satt: Satt,
+): number | null {
+  const delar = [f.pris[satt], f.utgifter[satt], f.inkopspris[satt], ...rutor.map((r) => (r ? r[satt].belopp : null))];
+  if (delar.some((d) => d === null)) return null;
+  const [pris, ...avdrag] = delar as number[];
+  return avdrag.reduce((s, d) => s - d, pris);
+}
 
 /** Sista raden: Vinst eller Forlust, som delforsaljningens. */
-function Resultatrad({ belopp }: { belopp: number | null }) {
+function Resultatrad({ belopp, bostadsratt }: { belopp: number | null; bostadsratt: boolean }) {
+  const forlust = belopp !== null && belopp < 0;
   return (
     <div className={RAD} data-resultat="">
       <span className="font-granssnitt text-sm text-text-primar">
-        {belopp !== null && belopp < 0 ? DELFORS_FORLUST : DELFORS_VINST}
+        {bostadsratt
+          ? forlust
+            ? RESULTAT_FORLUST_BOSTADSRATT
+            : RESULTAT_VINST_BOSTADSRATT
+          : forlust
+            ? DELFORS_FORLUST
+            : DELFORS_VINST}
       </span>
       <span className="whitespace-nowrap font-rubrik text-2xl tabular-nums text-text-primar">
         {formateraKronorEllerStreck(belopp === null ? null : Math.abs(belopp))}

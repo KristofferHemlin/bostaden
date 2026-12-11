@@ -21,7 +21,6 @@ function laslage(bostadsfragor: Bostadsfragesvar): string {
         kop: null,
         arBostadsratt: bostadsfragor.upplatelseform === "bostadsratt",
         agarandelProcent: 100,
-        inreFondKop: null,
         bostadsfragor,
       },
       oppen: false,
