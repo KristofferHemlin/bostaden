@@ -228,8 +228,10 @@ export function Redovisningssatt({
             {UNDER_KORTET_BOSTADSRATT}
           </p>
         ) : null}
+        {/* Egen luft efter meningen om foreningens tal (Kristoffer
+            2026-12-11): utan den lastes de tva som ett stycke. */}
         {rutor.some(({ ruta }) => ruta?.[satt].avrundat) ? (
-          <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{AVRUNDAT}</p>
+          <p className={`${forsaljning && bostadsratt ? "mt-3" : "mt-1"} font-granssnitt text-sm text-text-sekundar`}>{AVRUNDAT}</p>
         ) : null}
         {/* Egen luft ovanfor, sa att den inte hanger pa meningen om
             avrundningen: utan den lag tipset tatt mot sista raden. */}

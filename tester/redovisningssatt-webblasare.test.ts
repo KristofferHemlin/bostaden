@@ -27,6 +27,21 @@ createRoot(document.getElementById("rot")!).render(
 );
 `;
 
+// En såld bostadsrätt: meningen om föreningens tal och meningen om
+// avrundningen står båda under kortet (Kristoffer 2026-12-11: luft mellan dem
+// på mobil).
+const bostadsrattIngang = `
+import { createRoot } from "react-dom/client";
+import { Redovisningssatt } from "@/app/export/redovisningssatt";
+const t = (g) => ({ gemensamt: g, minAndel: g });
+createRoot(document.getElementById("rot")!).render(
+  <div className="p-4"><Redovisningssatt blankett="K6" andel={null} preliminart={false} bostadsratt={true}
+    forsaljning={{ pris: t(150000000), utgifter: t(0), inkopspris: t(100000000) }}
+    ruta4={{ gemensamt: { belopp: 1265938, avrundat: true }, minAndel: { belopp: 1265938, avrundat: true } }}
+    ruta5={{ gemensamt: { belopp: 1260000, avrundat: false }, minAndel: { belopp: 1260000, avrundat: false } }} /></div>,
+);
+`;
+
 let w: Webblasare;
 
 beforeAll(async () => {
@@ -40,6 +55,13 @@ beforeAll(async () => {
   for (const [namn, preliminart, avrundat] of [["klart", false, true], ["preliminart", true, true], ["oavrundat", false, false]] as const) {
     const skript = await paketera(ingang(preliminart, avrundat));
     sidor[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">${TYPSNITT_LANK}<style>${css}</style></head>
+<body class="font-granssnitt"><div id="rot"></div><script>window.process = { env: {} };</script>
+<script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
+  }
+  {
+    const skript = await paketera(bostadsrattIngang);
+    sidor.bostadsratt = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">${TYPSNITT_LANK}<style>${css}</style></head>
 <body class="font-granssnitt"><div id="rot"></div><script>window.process = { env: {} };</script>
 <script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
@@ -198,5 +220,23 @@ describe.each([1024, 640, 600, 390, 360, 320])("vid %i px", (bredd) => {
       expect(m.luft, "luften ovanför tipset").toBeGreaterThanOrEqual(12);
       expect(m.utanfor, "når in i kortets utfyllnad").toEqual([]);
     }
+  }, 30_000);
+});
+
+// Luften mellan de två meningarna under kortet: avrundningsmeningens topp mot
+// föreningsmeningens nederkant, getBoundingClientRect i Chrome med appens CSS.
+// 12 px är samma luft som ovanför tipset; före rättelsen 2026-12-11 var den 4
+// px, och de två lästes som ett stycke.
+describe.each([390, 375, 320])("bostadsrätt vid %i px", (bredd) => {
+  it("meningen om föreningens tal och meningen om avrundningen har luft emellan", async () => {
+    await oppna("bostadsratt", bredd);
+    const m = await w.utvardera<{ forening: boolean; avrundning: boolean; luft: number }>(`(async () => {
+      ${VANTA_PA_TYPSNITT}
+      const f = document.querySelector('[data-foreningens-tal]');
+      const a = [...document.querySelectorAll('[data-redovisningssatt] p')].find((p) => p.textContent.startsWith('Avrundat'));
+      return { forening: !!f, avrundning: !!a, luft: f && a ? a.getBoundingClientRect().top - f.getBoundingClientRect().bottom : -1 };
+    })()`);
+    expect([m.forening, m.avrundning], "förutsättningen: båda meningarna står där").toEqual([true, true]);
+    expect(m.luft).toBe(12);
   }, 30_000);
 });
