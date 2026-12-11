@@ -106,13 +106,15 @@ export function TillskottLista({
         ) : null}
       </Fraga>
 
-      {visaFormular ? <NyttTillskott key={antal} /> : null}
+      {/* Med poster oppnas formularet under listan, intill knappen som
+          oppnade det, och over kortvalen. */}
+      {visaFormular && antal > 0 ? <NyttTillskott key={antal} /> : null}
 
-      <form action={svarAction} onSubmit={hanteraSvar} className="flex flex-col gap-3" data-svar="kapitaltillskott">
-        <input type="hidden" name="val" value={val} />
-        {hoppade ? <input type="hidden" name="hoppade" value={hoppade} /> : null}
-        {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
-        {fran ? <input type="hidden" name="fran" value={fran} /> : null}
+      {/* Kortvalen ar knappar utan inskick och star utanfor svarsformularet,
+          sa att formularet for ett nytt tillskott kan sta under dem utan att
+          ett formular hamnar i ett annat (docs/design.md, "Föreningens tal").
+          Valet skickas med i det dolda faltet "val". */}
+      <div className="flex flex-col gap-3">
         <div role="group" aria-label={FRAGA_TILLSKOTT} className="flex flex-col gap-2">
           {antal === 0 ? (
             <>
@@ -126,16 +128,25 @@ export function TillskottLista({
             <Kortval vald={val === "vet_inte"} text={KORTVAL_VET_INTE} onClick={() => setVal("vet_inte")} />
           ) : null}
         </div>
-        {val === "vet_inte" ? <p className="font-granssnitt text-sm text-text-sekundar">{UNDER_VET_INTE}</p> : null}
-        {svar.fel ? (
-          <p role="alert" className="font-granssnitt text-sm text-accent">
-            {svar.fel}
-          </p>
-        ) : null}
-        <button type="submit" disabled={svarPagar || val === ""} className={PRIMARKNAPP_KLASS}>
-          {svarPagar ? "Sparar…" : iFlodet ? "Nästa" : "Spara"}
-        </button>
-      </form>
+
+        {visaFormular && antal === 0 ? <NyttTillskott key={antal} /> : null}
+
+        <form action={svarAction} onSubmit={hanteraSvar} className="flex flex-col gap-3" data-svar="kapitaltillskott">
+          <input type="hidden" name="val" value={val} />
+          {hoppade ? <input type="hidden" name="hoppade" value={hoppade} /> : null}
+          {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
+          {fran ? <input type="hidden" name="fran" value={fran} /> : null}
+          {val === "vet_inte" ? <p className="font-granssnitt text-sm text-text-sekundar">{UNDER_VET_INTE}</p> : null}
+          {svar.fel ? (
+            <p role="alert" className="font-granssnitt text-sm text-accent">
+              {svar.fel}
+            </p>
+          ) : null}
+          <button type="submit" disabled={svarPagar || val === ""} className={PRIMARKNAPP_KLASS}>
+            {svarPagar ? "Sparar…" : iFlodet ? "Nästa" : "Spara"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

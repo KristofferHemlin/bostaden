@@ -173,3 +173,42 @@ describe("ett sparat belopp visas formaterat", () => {
     expect(falt("kopkostnader").value).toBe("0");
   });
 });
+
+// docs/design.md, "Föreningens tal": utan poster visar Ja formuläret för ett
+// nytt tillskott under kortvalen, så att det hon just tryckte på står kvar där
+// det stod. Beslutat av Kristoffer 2026-12-11, efter att formuläret i
+// produktionen dök upp ovanför och sköt ned valen.
+describe("tillskotten: formuläret under kortvalen", () => {
+  const fore = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  async function lista() {
+    await rendera(
+      createElement(TillskottLista, {
+        tillskott: [],
+        tilltradesdatum: "2020-01-01",
+        forsaljningsdatum: "2026-06-01",
+        besvarad: false,
+        iFlodet: false,
+      }),
+    );
+  }
+
+  it("Ja, Nej, beloppet, Lägg till ett tillskott och Spara står i den ordningen", async () => {
+    await lista();
+    await act(async () => knapp("Ja").click());
+    const ordning = [knapp("Ja"), knapp("Nej"), falt("belopp"), knapp("Lägg till ett tillskott"), knapp("Spara")];
+    for (let i = 1; i < ordning.length; i++) {
+      expect(fore(ordning[i - 1], ordning[i]), `plats ${i}`).toBe(true);
+    }
+  });
+
+  it("Nej och Spara skickar svaret nej", async () => {
+    const { sparaTillskottSvar } = await import("@/app/forsaljning/foreningen/actions");
+    vi.mocked(sparaTillskottSvar).mockClear();
+    await lista();
+    await act(async () => knapp("Nej").click());
+    await skicka("Spara");
+    expect(sparaTillskottSvar).toHaveBeenCalledOnce();
+    expect((vi.mocked(sparaTillskottSvar).mock.calls[0][1] as FormData).get("val")).toBe("nej");
+  });
+});
