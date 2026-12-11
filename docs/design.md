@@ -3392,9 +3392,9 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Försäljningsflödet har ett steg *Föreningen***, efter andelen och före deklarationen, bara för en bostadsrätt. Steget har tre frågor, en skärm per fråga: fonden vid försäljningen, fonden vid köpet och kapitaltillskotten. En fråga som redan är besvarad hoppas över. Fonden vid köpet går också att svara på i inställningarna.
 
-**Varje fråga har kortval och inget förval.** Fonderna har *Ja*, *Nej, ingen fond* och *Jag vet inte än*. Beloppsfältet visas under kortvalen först när *Ja* är valt; väljer hon *Nej* efter *Ja* försvinner fältet, och det hon skrev sparas inte.
+**Varje fråga har kortval och inget förval.** Fonderna har *Ja*, *Nej, ingen fond* och *Jag vet inte än*. Beloppsfältet visas under kortvalen först när *Ja* är valt; väljer hon *Nej* efter *Ja* försvinner fältet, och det hon skrev sparas inte. **Avvisas beloppet står det hon skrev kvar i fältet**, med felet under, så att hon kan rätta det i stället för att skriva om det – beslutat av Kristoffer 2026-12-11, efter att fältet tömdes i produktionen.
 
-**Kapitaltillskotten är en lista** med betaldag och belopp, och under den *Lägg till ett tillskott* med två fält, belopp och betaldag. Utan poster är kortvalen *Ja*, *Nej* och *Jag vet inte än*, och *Ja* visar formuläret. Med poster är de *Det är alla* och *Jag vet inte än*. Ett tillskott som inte räknas står kvar i listan, med skälet under betaldagen i sekundär ton. Varje post kan tas bort. Samma lista nås från inställningarna, under kortet *Bostaden*.
+**Kapitaltillskotten är en lista** med betaldag och belopp, och under den *Lägg till ett tillskott* med två fält, belopp och betaldag. Utan poster är kortvalen *Ja*, *Nej* och *Jag vet inte än*, och *Ja* visar formuläret **under kortvalen**, så att det hon just tryckte på står kvar där det stod – beslutat av Kristoffer 2026-12-11, efter att formuläret i produktionen dök upp ovanför och sköt ned valen. Med poster är de *Det är alla* och *Jag vet inte än*. Ett tillskott som inte räknas står kvar i listan, med skälet under betaldagen i sekundär ton. Varje post kan tas bort. Samma lista nås från inställningarna, under kortet *Bostaden*.
 
 **Jag vet inte än går vidare i flödet**, och frågan står sedan obesvarad i deklarationens checklista och på startsidan.
 
