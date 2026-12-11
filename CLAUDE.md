@@ -150,7 +150,7 @@ Ordningen är bindande.
 
 **Är ersättningen större än det hon betalade minskar överskottet inköpspriset** (45 kap. 26 § inkomstskattelagen, och Skatteverkets ställningstagande 2010-10-01). Appen räknar inte ut det, men säger det vid fältet. Det är en känd lucka, noterad 2026-12-09.
 
-**`kostnad.forsakringsersattning` skrivs aldrig och läses inte sedan 2026-12-09.** Kolumnen fanns före regeln, kunde aldrig fyllas i och var tom i produktionen när regeln skrevs. Den står kvar tills den tas bort.
+**`kostnad.forsakringsersattning` är borttagen sedan 2026-12-11.** Kolumnen fanns före regeln, kunde aldrig fyllas i, skrevs och lästes inte sedan 2026-12-09 och var tom i produktionen när den togs bort. Godkänt av Kristoffer (migreringen `20261211120000_ta_bort_foreningstal`).
 
 **Tidsgränsen räknas bort före tröskeln, skickbedömningen efter.** Det är den enda ordningen som stämmer med Skatteverkets verktyg, och den är lätt att få fel. En reparation som fallit ur femårsfönstret kan inte lyfta året över tröskeln. En reparation vars skick knappt förbättrats räknas däremot med hela sitt underlag i tröskelprövningen, även om avdraget blir nästan noll.
 
@@ -549,7 +549,7 @@ Frågorna per försäljning:
 
 **Resultatraden för en bostadsrätt heter *Vinst före föreningens tal*, eller *Förlust före föreningens tal*.** Den räknas som för en fastighet: försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5. Under kortet står en mening om att Skatteverket räknar med resten, och att vinsten i e-tjänsten därför kan skilja sig. Åt vilket håll beror på talen: fonden vid försäljningen sänker vinsten, fonden vid köpet höjer den, och tillskotten sänker den. Förklaringen *Så räknar Skatteverket vinsten* visas inte för en bostadsrätt, eftersom talet den ber henne föra in inte är det slutliga. Samma sak gäller delförsäljningen.
 
-**Kolumnerna står kvar och skrivs och läses inte sedan 2026-12-11:** `bostad.inre_fond_forsaljning`, `bostad.inre_fond_kop`, `agarperiod.inre_fond_kop`, `bostad.kapitaltillskott_komplett_till`, tabellen `kapitaltillskott` och den äldre `bostad.kapitaltillskott`. De står kvar tills Kristoffer godkänner att de tas bort.
+**Kolumnerna är borttagna sedan 2026-12-11:** `bostad.inre_fond_forsaljning`, `bostad.inre_fond_kop`, `agarperiod.inre_fond_kop`, `bostad.kapitaltillskott_komplett_till`, tabellen `kapitaltillskott` och den äldre `bostad.kapitaltillskott`. Bara en testbostad hade värden i dem. Godkänt av Kristoffer samma dag, efter beslutet att inte fråga: data som inte används sparas inte, och behövs fälten igen är det en additiv migrering (`20261211120000_ta_bort_foreningstal`).
 
 ### Andelen är null tills den besvarats
 

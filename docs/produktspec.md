@@ -299,10 +299,6 @@ Skälet att fältet byggdes står kvar: en vattenskada där försäkringen betal
 | tilltradesdatum | date | obligatoriskt, alla tidsberäkningar utgår härifrån |
 | kopeskilling | int? | kompletteras senare |
 | kopkostnader | int? | ören, köpkostnaderna vid tillträdet för hela bostaden; null är obesvarat. Vad som räknas står i `CLAUDE.md`, *Köpkostnaderna* |
-| kapitaltillskott | int? | skrivs och läses inte sedan 2026-12-10. Står kvar tills den tas bort |
-| kapitaltillskott_komplett_till | date? | skrivs och läses inte sedan 2026-12-11 (`CLAUDE.md`, *Bostadsrättens föreningstal*). Står kvar tills den tas bort |
-| inre_fond_kop | int? | skrivs och läses inte sedan 2026-12-11 (`CLAUDE.md`, *Bostadsrättens föreningstal*). Står kvar tills den tas bort |
-| inre_fond_forsaljning | int? | skrivs och läses inte sedan 2026-12-11 (`CLAUDE.md`, *Bostadsrättens föreningstal*). Står kvar tills den tas bort |
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
 | nybyggd_vid_forvarv | bool? | var du första ägaren av en nyproduktion? Se 4.6. Null är obesvarad, inget förval |
 | ombildning_fran_hyresratt | bool? | köptes bostaden vid en ombildning? Upphäver villkoret ovan. Null är obesvarad, inget förval |
@@ -340,18 +336,8 @@ När och hur en delägare fick eller lämnade en andel (`CLAUDE.md`, *Delägare 
 | forvarvssatt | enum | `samma_dag` \| `kop` \| `salde_del` |
 | inkopspris | int? | ören, bara för köp |
 | kopkostnader | int? | ören, bara för köp: köparens egna köpkostnader för andelen; null är obesvarat |
-| inre_fond_kop | int? | skrivs och läses inte sedan 2026-12-11 (`CLAUDE.md`, *Bostadsrättens föreningstal*). Står kvar tills den tas bort |
 | forsaljningsutgifter | int? | ören, delförsäljningens egna utgifter; null är obesvarat |
 | redan_deklarerad | bool? | delförsäljningen är redan deklarerad; null är obesvarat |
-
-### Kapitaltillskott
-Skrivs och läses inte sedan 2026-12-11 (`CLAUDE.md`, *Bostadsrättens föreningstal*). Tabellen står kvar tills den tas bort.
-
-| Fält | Typ | Not |
-|---|---|---|
-| bostad_id | fk | |
-| belopp | int | ören, större än noll |
-| betaldag | date | |
 
 Projekt och kostnader hänger på `bostad_id`, aldrig direkt på användaren. Flera bostäder per användare och två personer per hushåll ska kunna läggas till utan migrering.
 
@@ -425,7 +411,6 @@ Ett kvitto eller en faktura.
 | dokumentdatum | date | |
 | betaldatum | date? | null = obetald, räknas inte in |
 | rot_utnyttjat | int? | dras bort från underlaget; anges i kronor, aldrig i procent. Gränserna står i `CLAUDE.md` |
-| forsakringsersattning | int? | **används inte sedan 2026-12-09.** Ersättningen anges per projekt, i `projekt.forsakringsersattning`; kolumnen här skrivs aldrig och läses inte, och står kvar tills den tas bort |
 | arkiverad | bool | användarens val, default false |
 | klassificerad_av | fk? | vilken medlem som kopplade kostnaden till ett projekt |
 | anteckning | text? | "Vad gällde det?" – bär minnet till klassificeringen
