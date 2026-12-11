@@ -100,7 +100,9 @@ export async function laggTillTillskott(
   const belopp = oreFranKronor(String(formData.get("belopp") ?? ""));
   if (belopp === null || !(belopp > 0)) return { fel: TILLSKOTT_UTAN_BELOPP, falt: "belopp" };
   const betaldag = String(formData.get("betaldag") ?? "").trim();
-  if (datumIso(betaldag.slice(0, 4), betaldag.slice(5, 7), betaldag.slice(8, 10)) !== betaldag) return { fel: TILLSKOTT_UTAN_BETALDAG, falt: "betaldag" };
+  // datumIso ger "" for ett ofullstandigt datum, sa en tom betaldag maste
+  // provas for sig – annars ar "" lika med "".
+  if (betaldag === "" || datumIso(betaldag.slice(0, 4), betaldag.slice(5, 7), betaldag.slice(8, 10)) !== betaldag) return { fel: TILLSKOTT_UTAN_BETALDAG, falt: "betaldag" };
   try {
     const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { upplatelseform: true } });
     if (bostad.upplatelseform !== "bostadsratt") return { fel: "Frågan gäller bara en bostadsrätt." };

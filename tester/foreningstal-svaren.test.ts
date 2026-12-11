@@ -153,6 +153,21 @@ describe("tillskotten", () => {
     expect(bostad().kapitaltillskott_komplett_till).toBeInstanceOf(Date);
   });
 
+  // Funnet i produktionen 2026-12-11: en tom betaldag gick förbi prövningen,
+  // eftersom datumIso ger "" för ett ofullständigt datum och "" är lika med
+  // "". Databasen avvisade sedan ett ogiltigt datum, och hon fick det
+  // allmänna felet i stället för att få veta att dagen saknades.
+  it("ett tillskott utan betaldag avvisas med sitt eget fel, och inget sparas", async () => {
+    for (const betaldag of [undefined, "", "2023-06"]) {
+      const falt: Record<string, string> = { belopp: "20 000" };
+      if (betaldag !== undefined) falt.betaldag = betaldag;
+      expect(await utfall(() => laggTillTillskott({}, fd(falt))), `betaldag ${JSON.stringify(betaldag)}`).toEqual({
+        svar: { fel: TILLSKOTT_UTAN_BETALDAG, falt: "betaldag" },
+      });
+    }
+    expect(h.db.tabell("kapitaltillskott")).toEqual([]);
+  });
+
   it("ett tillskott läggs till med belopp och betaldag, och tas bort", async () => {
     expect(await utfall(() => laggTillTillskott({}, fd({ belopp: "20 000", betaldag: "2023-02-30" })))).toEqual({
       svar: { fel: TILLSKOTT_UTAN_BETALDAG, falt: "betaldag" },
