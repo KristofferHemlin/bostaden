@@ -8,6 +8,7 @@
 
 import { useActionState, useState } from "react";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
+import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { tillskottetsSkal, type Kapitaltillskott } from "@/doman/foreningstal";
@@ -143,10 +144,14 @@ export function TillskottLista({
 function NyttTillskott() {
   const [resultat, action, pagar] = useActionState(laggTillTillskott, START);
   const hantera = useForhindraDubbelinskick(pagar);
+  // Kontrollerat: React nollstaller okontrollerade falt nar actionen ar klar,
+  // och ett avvisat belopp ska sta kvar. Ett sparat tillskott nollstaller
+  // formularet genom nyckeln.
+  const [belopp, setBelopp] = useState("");
   return (
     <form action={action} onSubmit={hantera} className="flex flex-col gap-3" data-nytt-tillskott="">
       <Falt etikett={FALTET} fel={resultat.falt === "belopp" ? resultat.fel : undefined}>
-        <input name="belopp" inputMode="decimal" autoComplete="off" className={INPUT_KLASS} />
+        <BeloppFalt name="belopp" autoComplete="off" value={belopp} onValueChange={setBelopp} className={INPUT_KLASS} />
       </Falt>
       <Falt etikett={FALTET_BETALDAG}>
         <DatumFalt name="betaldag" fel={resultat.falt === "betaldag" ? resultat.fel : undefined} />

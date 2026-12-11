@@ -8,8 +8,10 @@
 
 import { useActionState, useState } from "react";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
+import { BeloppFalt } from "@/components/belopp-falt";
 import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import { formateraBeloppInmatning } from "@/lib/format";
 import {
   FALTET,
   FRAGA_FOND_FORSALJNING,
@@ -29,9 +31,9 @@ const START: ForeningssvarResultat = {};
 /** Ett belopp i oren som det skrivs i faltet: "30 000" eller "30 000,50". */
 export function somText(oren: number | null): string {
   if (oren === null || oren === 0) return "";
-  const kronor = Math.trunc(oren / 100).toLocaleString("sv-SE");
+  const kronor = String(Math.trunc(oren / 100));
   const rest = oren % 100;
-  return rest === 0 ? kronor : `${kronor},${String(rest).padStart(2, "0")}`;
+  return formateraBeloppInmatning(rest === 0 ? kronor : `${kronor},${String(rest).padStart(2, "0")}`);
 }
 
 type Val = "" | "ja" | "nej" | "vet_inte";
@@ -59,6 +61,9 @@ export function FondSvar({
   const [resultat, action, pagar] = useActionState(sparaFond, START);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   const [val, setVal] = useState<Val>(varde === null ? "" : varde === 0 ? "nej" : "ja");
+  // Kontrollerat: React nollstaller okontrollerade falt nar actionen ar klar,
+  // och ett avvisat belopp ska sta kvar.
+  const [belopp, setBelopp] = useState(somText(varde));
   const fraga = vilken === "kop" ? FRAGA_FOND_KOP : FRAGA_FOND_FORSALJNING;
   const hjalp =
     vilken === "kop" ? (kopteIn ? `${HJALP_FOND_KOP} ${HJALP_FOND_KOP_KOPTE_IN}` : HJALP_FOND_KOP) : HJALP_FOND_FORSALJNING;
@@ -86,11 +91,11 @@ export function FondSvar({
       </Fraga>
       {val === "ja" ? (
         <Falt etikett={FALTET} fel={resultat.fel}>
-          <input
+          <BeloppFalt
             name="belopp"
-            inputMode="decimal"
             autoComplete="off"
-            defaultValue={somText(varde)}
+            value={belopp}
+            onValueChange={setBelopp}
             className={INPUT_KLASS}
           />
         </Falt>

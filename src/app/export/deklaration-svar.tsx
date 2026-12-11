@@ -6,8 +6,10 @@
 
 import { useActionState, useState } from "react";
 import { Kortval } from "@/app/projekt/fragetradet";
+import { BeloppFalt } from "@/components/belopp-falt";
 import { Falt, INPUT_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import { formateraBeloppInmatning } from "@/lib/format";
 import { ARBETE_FORE_FORSALJNINGEN_HJALP, UTGIFTER_FALT, UTGIFTER_HJALP } from "@/lib/deklaration-text";
 import {
   sparaKopkostnader,
@@ -22,13 +24,15 @@ const START: DeklarationssvarResultat = {};
 /** Ett belopp i oren som det skrivs i faltet: "60 000" eller "60 000,50". */
 function somText(oren: number | null): string {
   if (oren === null) return "";
-  const kronor = Math.trunc(oren / 100).toLocaleString("sv-SE");
+  const kronor = String(Math.trunc(oren / 100));
   const rest = oren % 100;
-  return rest === 0 ? kronor : `${kronor},${String(rest).padStart(2, "0")}`;
+  return formateraBeloppInmatning(rest === 0 ? kronor : `${kronor},${String(rest).padStart(2, "0")}`);
 }
 
 export function UtgifterSvar({ deklaration, utgifter }: { deklaration: string; utgifter: number | null }) {
   const [resultat, action, pagar] = useActionState(sparaForsaljningsutgifter, START);
+  // Kontrollerat, sa att ett avvisat belopp star kvar (se KopkostnaderSvar).
+  const [belopp, setBelopp] = useState(somText(utgifter));
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   return (
     <form action={action} onSubmit={hanteraSubmit} className="mt-2 flex flex-col gap-2" data-svar="utgifter">
@@ -38,11 +42,11 @@ export function UtgifterSvar({ deklaration, utgifter }: { deklaration: string; u
         hjalp={UTGIFTER_HJALP}
         fel={resultat.fel}
       >
-        <input
+        <BeloppFalt
           name="forsaljningsutgifter"
-          inputMode="decimal"
           autoComplete="off"
-          defaultValue={somText(utgifter)}
+          value={belopp}
+          onValueChange={setBelopp}
           className={INPUT_KLASS}
         />
       </Falt>
@@ -64,16 +68,19 @@ export function KopkostnaderSvar({
   hjalp: string;
 }) {
   const [resultat, action, pagar] = useActionState(sparaKopkostnader, START);
+  // Kontrollerat: React nollstaller okontrollerade falt nar actionen ar klar,
+  // och ett avvisat belopp ska sta kvar.
+  const [belopp, setBelopp] = useState(somText(kopkostnader));
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   return (
     <form action={action} onSubmit={hanteraSubmit} className="mt-2 flex flex-col gap-2" data-svar="kopkostnader">
       <input type="hidden" name="deklaration" value={deklaration} />
       <Falt etikett={UTGIFTER_FALT} hjalp={hjalp} fel={resultat.fel}>
-        <input
+        <BeloppFalt
           name="kopkostnader"
-          inputMode="decimal"
           autoComplete="off"
-          defaultValue={somText(kopkostnader)}
+          value={belopp}
+          onValueChange={setBelopp}
           className={INPUT_KLASS}
         />
       </Falt>
