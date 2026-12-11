@@ -59,8 +59,7 @@ const P = "c0000000-0000-4000-8000-0000000000e1";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 /** En såld bostadsrätt, ensam ägare: 3 200 000 − 60 000 − 2 700 000 − 58 000
- *  = vinst 382 000 kr. Fonderna och tillskotten står kvar i kolumnerna från
- *  den tid appen frågade efter dem, och får inte räknas. */
+ *  = vinst 382 000 kr. */
 function seeda() {
   const { db } = h;
   db.nollstall();
@@ -71,7 +70,6 @@ function seeda() {
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
     kopeskilling: BigInt(270_000_000), kopkostnader: 0n,
     forsaljningsdatum: datum("2026-06-01"), forsaljningspris: BigInt(320_000_000), forsaljningsutgifter: BigInt(6_000_000),
-    inre_fond_forsaljning: BigInt(3_000_000), inre_fond_kop: BigInt(1_000_000), kapitaltillskott_komplett_till: null,
   });
   db.lagg("medlemskap", { anvandare_id: SARA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: P, bostad_id: X, namn: "Inglasad balkong", ar: 2022, atgardstyp: "nybyggnad" });
@@ -106,7 +104,7 @@ function resultatrad(k: HTMLElement): { etikett: string; belopp: string } {
 beforeEach(() => seeda());
 
 describe("slutförsäljningens kort för en bostadsrätt", () => {
-  it("deklarationen är klar utan svar om fonderna och tillskotten", async () => {
+  it("deklarationen är klar utan frågor om fonderna och tillskotten", async () => {
     const div = await sidan();
     expect(div.querySelector("[data-redovisningssatt]")).not.toBeNull();
     for (const nyckel of ["fond_kop", "fond_forsaljning", "kapitaltillskott"]) {
@@ -114,7 +112,7 @@ describe("slutförsäljningens kort för en bostadsrätt", () => {
     }
   });
 
-  it("resultatet heter Vinst före föreningens tal och räknas utan fonderna: 382 000 kr", async () => {
+  it("resultatet heter Vinst före föreningens tal: 382 000 kr", async () => {
     expect(resultatrad(await kortet())).toEqual({
       etikett: lydelse("Resultatet, vinst, bostadsrätt"),
       belopp: "382 000 kr",

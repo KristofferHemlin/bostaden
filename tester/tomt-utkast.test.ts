@@ -16,7 +16,6 @@ const tomt = {
   betaldatum: null,
   anteckning: null,
   rot_utnyttjat: null,
-  forsakringsersattning: null,
   antalBilagor: 0,
 };
 
@@ -40,7 +39,6 @@ describe("arTomtUtkast", () => {
     expect(arTomtUtkast({ ...tomt, dokumentdatum: new Date("2026-08-22") })).toBe(false);
     expect(arTomtUtkast({ ...tomt, betaldatum: new Date("2026-08-22") })).toBe(false);
     expect(arTomtUtkast({ ...tomt, rot_utnyttjat: 900_000 })).toBe(false);
-    expect(arTomtUtkast({ ...tomt, forsakringsersattning: 100 })).toBe(false);
     // Beloppet hon skrivit i utkastet (docs/design.md, "Ett kvittoutkast minns
     // det hon skrev") – ett utkast med bara det ar inte tomt.
     expect(arTomtUtkast({ ...tomt, utkast_belopp: 6_081_250 })).toBe(false);
@@ -61,7 +59,6 @@ describe("INTE_TOMT_UTKAST (databasvillkoret) speglar samma regel", () => {
         dokumentdatum: null,
         betaldatum: null,
         rot_utnyttjat: null,
-        forsakringsersattning: null,
         bilagor: { none: {} },
         OR: [{ anteckning: null }, { anteckning: { equals: "" } }],
       },

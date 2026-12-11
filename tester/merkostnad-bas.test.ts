@@ -38,7 +38,6 @@ function kostnadsrad(id: string, belopp: number) {
     betaldatum: new Date("2023-03-01T00:00:00.000Z"),
     dokumentdatum: new Date("2023-03-01T00:00:00.000Z"),
     rot_utnyttjat: null,
-    forsakringsersattning: null,
     arkiverad: false,
     rader: [
       {

@@ -57,7 +57,6 @@ function kvittoMedPrivatDel() {
     dokumentdatum: new Date("2026-05-01T00:00:00.000Z"),
     anteckning: null,
     rot_utnyttjat: null,
-    forsakringsersattning: 0,
     arkiverad: false,
     rader: [
       {

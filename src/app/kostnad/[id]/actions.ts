@@ -174,7 +174,7 @@ export async function redigeraKostnad(
       bas,
       harPrivatDel: bas < kostnad.totalbelopp,
       rot: rotUtnyttjat ?? 0,
-      // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+      // kostnad.forsakringsersattning finns inte sedan 2026-12-11 (CLAUDE.md):
       // ersattningen ligger pa projektet och fordelas inom dess grans.
       forsakring: 0,
     });
@@ -279,7 +279,7 @@ export async function redigeraKostnad(
     bas: totalbelopp - privatbelopp,
     harPrivatDel: privatbelopp > 0,
     rot: rotUtnyttjat ?? 0,
-    // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+    // kostnad.forsakringsersattning finns inte sedan 2026-12-11 (CLAUDE.md):
     // ersattningen ligger pa projektet och fordelas inom dess grans.
     forsakring: 0,
   });
@@ -395,7 +395,7 @@ export async function delaUppKostnad(
     bas: nyBas,
     harPrivatDel: nyBas < kostnad.totalbelopp,
     rot: kostnad.rot_utnyttjat ?? 0,
-    // kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+    // kostnad.forsakringsersattning finns inte sedan 2026-12-11 (CLAUDE.md):
     // ersattningen ligger pa projektet och fordelas inom dess grans.
     forsakring: 0,
   });

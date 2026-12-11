@@ -1,7 +1,7 @@
 // Oversattning fran Prisma-rader till domantyperna i src/doman/typer.ts. Domanen
 // ar fristaende fran databasen (sa att reglerna kan testas utan DB) – har limmas
 // de ihop. Datum blir "YYYY-MM-DD"-strangar, ROT coalescas till 0.
-// kostnad.forsakringsersattning lases inte (CLAUDE.md, 2026-12-09):
+// kostnad.forsakringsersattning finns inte sedan 2026-12-11 (CLAUDE.md):
 // ersattningen ligger pa projektet.
 
 import { Prisma } from "@prisma/client";

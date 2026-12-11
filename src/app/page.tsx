@@ -160,7 +160,6 @@ export default async function Oversikt({
         // falt som tomt-utkast-regeln laser (src/lib/tomt-utkast.ts).
         utkast_belopp: true,
         rot_utnyttjat: true,
-        forsakringsersattning: true,
         // Soptunnan pa ett utkast fragar nar det har bilagor
         // (src/lib/bilageborttagning.ts).
         _count: { select: { bilagor: true } },

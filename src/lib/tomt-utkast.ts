@@ -23,7 +23,6 @@ export interface UtkastUppgifter {
   betaldatum: Date | null;
   anteckning: string | null;
   rot_utnyttjat: number | null;
-  forsakringsersattning: number | null;
   antalBilagor: number;
 }
 
@@ -36,7 +35,6 @@ export function arTomtUtkast(k: UtkastUppgifter): boolean {
     k.dokumentdatum === null &&
     k.betaldatum === null &&
     k.rot_utnyttjat === null &&
-    k.forsakringsersattning === null &&
     (k.anteckning ?? "").trim() === "" &&
     k.antalBilagor === 0
   );
@@ -55,7 +53,6 @@ export const INTE_TOMT_UTKAST = {
     dokumentdatum: null,
     betaldatum: null,
     rot_utnyttjat: null,
-    forsakringsersattning: null,
     bilagor: { none: {} },
     OR: [{ anteckning: null }, { anteckning: { equals: "" } }],
   },

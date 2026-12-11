@@ -86,8 +86,8 @@ describe("gränserna, var för sig", () => {
   });
 });
 
-/** 10 000 kr, varav 6 000 kr privat, med en sparad forsakringsersattning. */
-function kvittoMedPrivatDel(forsakring: number) {
+/** 10 000 kr, varav 6 000 kr privat. */
+function kvittoMedPrivatDel() {
   return {
     id: KOSTNAD,
     bostad_id: BOSTAD,
@@ -97,7 +97,6 @@ function kvittoMedPrivatDel(forsakring: number) {
     dokumentdatum: new Date("2026-05-01T00:00:00.000Z"),
     anteckning: null,
     rot_utnyttjat: null,
-    forsakringsersattning: forsakring,
     arkiverad: false,
     rader: [
       { id: "r1", artikel: "Privat", belopp: 600_000, fordelningar: [{ projekt_id: null, privat: true, andel: 1 }] },
@@ -147,7 +146,7 @@ beforeEach(() => {
 
 describe("ändringsläget: basen är kvittots del som hör till bostaden", () => {
   it("ROT 5 000 kr på 10 000 kr varav 6 000 privat avvisas – bostadens del är 4 000 kr", async () => {
-    h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel(0));
+    h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel());
     const r = await redigeraKostnad({}, formular({ rot_utnyttjat: "5 000" }));
     expect(r.fel).toBe(
       `Ange ett ROT-avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
@@ -157,19 +156,8 @@ describe("ändringsläget: basen är kvittots del som hör till bostaden", () =>
     expect(h.transaction).not.toHaveBeenCalled();
   });
 
-  it("en ersättning sparad på kvittot läses inte: ROT 2 000 kr mot 4 000 kr går igenom", async () => {
-    // kostnad.forsakringsersattning skrivs aldrig och lases inte sedan
-    // 2026-12-09 (CLAUDE.md): ersattningen ligger pa projektet, och summan
-    // ROT + ersattning haller per rad genom fordelningen
-    // (tester/forsakringsersattning.test.ts).
-    h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel(300_000));
-    const r = await redigeraKostnad({}, formular({ rot_utnyttjat: "2 000" }));
-    expect(r.fel).toBeUndefined();
-    expect(sparatAvdragsgrundande(0)).toBe(200_000);
-  });
-
   it("ROT 3 000 kr mot bostadens 4 000 kr går igenom", async () => {
-    h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel(0));
+    h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel());
     const r = await redigeraKostnad({}, formular({ rot_utnyttjat: "3 000" }));
     expect(r.fel).toBeUndefined();
     expect(sparatAvdragsgrundande(0)).toBe(100_000);
@@ -182,7 +170,6 @@ describe("dela upp kvittot: en ny privat rad får inte krympa bostadens del unde
       id: KOSTNAD,
       totalbelopp: 1_000_000,
       rot_utnyttjat: 500_000,
-      forsakringsersattning: 0,
     });
     const f = new FormData();
     f.set("kostnad_id", KOSTNAD);

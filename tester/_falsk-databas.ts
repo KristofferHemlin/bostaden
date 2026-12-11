@@ -117,7 +117,7 @@ const STANDARD: Record<Modell, () => Rad> = {
     storlek: null, identifiering: null, husform: null,
     // Nullbara utan forval, som i Postgres sedan 2026-10-28: obesvarad ar null.
     nybyggd_vid_forvarv: null, ombildning_fran_hyresratt: null, kopeskilling: null,
-    kopkostnader: null, kapitaltillskott: null, uppskov_tidigare: null,
+    kopkostnader: null, uppskov_tidigare: null,
     forsaljningsdatum: null, forsaljningspris: null, forsaljningsutgifter: null,
   }),
   // Inget forval for andelen (CLAUDE.md, "Andelen ar null tills den

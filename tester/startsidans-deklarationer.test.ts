@@ -134,18 +134,6 @@ describe("startsidans kort för en deklaration med frågor kvar", () => {
     expect(k.textContent).not.toMatch(/\d kr/);
   });
 
-  // Appen fragar inte efter foreningens tal sedan 2026-12-11 (CLAUDE.md,
-  // "Bostadsrättens föreningstal"): en klar deklaration for en bostadsratt
-  // forblir klar med fonderna och tillskotten obesvarade.
-  it("obesvarade fonder och tillskott ger inget kort för en bostadsrätt", async () => {
-    await saldBostadsratt(true);
-    const b = h.db.tabell("bostad")[0];
-    b.inre_fond_forsaljning = null;
-    b.inre_fond_kop = null;
-    b.kapitaltillskott_komplett_till = null;
-    expect(deklkort(await startsidan())).toBeNull();
-  });
-
   it("står efter kortet om ägarandelen och före inbjudningskortet", async () => {
     await saldBostadsratt(false);
     h.db.tabell("medlemskap")[0].agarandel = null;

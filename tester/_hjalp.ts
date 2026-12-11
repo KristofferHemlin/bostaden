@@ -99,7 +99,7 @@ export const BOSTADSRAD = {
   storlek: null, identifiering: null, upplatelseform: "fastighet", husform: null,
   tilltradesdatum: new Date("2019-06-01T00:00:00.000Z"),
   nybyggd_vid_forvarv: null, ombildning_fran_hyresratt: null,
-  kopeskilling: null, kopkostnader: null, kapitaltillskott: null, uppskov_tidigare: null,
+  kopeskilling: null, kopkostnader: null, uppskov_tidigare: null,
   forsaljningsdatum: null, forsaljningspris: null,
   skapad_at: new Date("2026-01-01T00:00:00.000Z"),
 } as const;

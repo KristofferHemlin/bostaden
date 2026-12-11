@@ -205,7 +205,7 @@ export async function hamtaBilagepaketdata(
   //
   // Forsakringsersattningen ar projektets och raknas per rad ur projektets
   // svar (CLAUDE.md, 2026-12-09): kvittots del i just radens projekt.
-  // kostnad.forsakringsersattning lases inte.
+  // kostnad.forsakringsersattning finns inte sedan 2026-12-11.
   const forsakringPerKostnad = new Map(
     fordelaForsakring(indata.kostnader, indata.projekt).map((k) => [k.id, k.forsakring ?? {}]),
   );
