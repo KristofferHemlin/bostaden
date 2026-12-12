@@ -1821,7 +1821,7 @@ Att låta testet räkna tankstreck som meningsgräns prövades och förkastades:
 
 > Byggt av några som själva tappat bort kvitton
 >
-> Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.
+> Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.
 >
 > Gratis
 >
@@ -1841,9 +1841,9 @@ Att låta testet räkna tankstreck som meningsgräns prövades och förkastades:
 
 **Den stora raden säger *några*, inte *någon*.** Förslaget hade *Byggt av någon som själv tappat bort kvitton*, och stycket under säger *några få personer*. Två meningar i samma band får inte svara olika på vem som bygger.
 
-**Stycket står ordagrant som förut, också friskrivningen.** Förslagets kortare text – *"Bakom Kvittobo står en privatperson … ingen säljer dina uppgifter vidare"* – tappade meningen om skatterådgivning. Skälen till lydelsen står under *Vem står bakom* nedan.
+**Stycket står som förut, också friskrivningen, utom meningen om privatpersonen.** Förslagets kortare text – *"Bakom Kvittobo står en privatperson … ingen säljer dina uppgifter vidare"* – tappade meningen om skatterådgivning. Skälen till lydelsen står under *Vem står bakom* nedan.
 
-**Fyra trygghetsrutor**, fyra i bredd från surfplattans bredd. De svarar på *vad är haken?* innan någon frågar. **Att tjänsten drivs av en privatperson står bara här, inte i sidfoten.** Beslutat av Kristoffer 2026-12-12.
+**Fyra trygghetsrutor**, fyra i bredd från surfplattans bredd. De svarar på *vad är haken?* innan någon frågar. **Att tjänsten drivs av en privatperson står inte på landningssidan alls**, varken här eller i sidfoten. Beslutat av Kristoffer 2026-12-12. Det står i integritetspolicyn och användarvillkoren, där det säger vem som ansvarar för uppgifterna.
 
 **6. Vanliga frågor om avdrag vid bostadsförsäljning**
 
@@ -1938,11 +1938,9 @@ De är sidans tyngsta innehåll. En språkmodell som får frågan *"vilka renove
 
 ### Vem står bakom
 
-> Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.
+> Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.
 
-**Att det inte är ett bolag är en tillgång här, inte en svaghet.** Det förklarar varför det inte finns annonser och varför ingen säljer uppgifterna vidare.
-
-**Och lydelsen måste tåla att läsas bredvid integritetspolicyn**, som säger att *"Kvittobo drivs i dag av en privatperson, inte av ett bolag"*. De två påståendena handlar om olika saker – vem som bygger och vem som ansvarar för uppgifterna – men en besökare som jämför ser en motsägelse om den ena säger *team* och den andra *privatperson*. Därför står båda meningarna här.
+**Meningen *"Bakom tjänsten står en privatperson, inte ett bolag."* är struken, beslutat av Kristoffer 2026-12-12.** Landningssidan säger vem som bygger, inte vem som ansvarar för uppgifterna; det senare står i integritetspolicyn, som säger att *"Kvittobo drivs i dag av en privatperson, inte av ett bolag"*. Stycket säger *några få personer* och inget om ett bolag, så de två motsäger inte varandra. Meningen om skatterådgivning står kvar och är landningssidans friskrivning, tillsammans med fotnoten under räknaren.
 
 ### Bilden
 

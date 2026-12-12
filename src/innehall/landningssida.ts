@@ -144,7 +144,7 @@ export const VEM_STAR_BAKOM = {
   id: "vem-star-bakom",
   rubrik: "Vem står bakom Kvittobo",
   stor: "Byggt av några som själva tappat bort kvitton",
-  text: "Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.",
+  text: "Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.",
   trygghet: [
     { rubrik: "Gratis", text: "Inget kort, ingen bindning." },
     { rubrik: "Lagras i Stockholm", text: "Kvitton, bilder och konto ligger inom EU." },

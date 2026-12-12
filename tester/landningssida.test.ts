@@ -294,7 +294,7 @@ describe("landningssidan – under vikningen", () => {
     expect(text(dok.body)).not.toMatch(/kräver att du kan visa|bara om du kan visa/);
   });
 
-  it("sidfoten: integritetspolicyn, villkoren och inloggningen – inte vem som driver tjänsten", () => {
+  it("sidfoten: integritetspolicyn, villkoren och inloggningen", () => {
     const { dok } = sida();
     const fot = dok.querySelector("footer")!;
     expect([...fot.querySelectorAll("a")].map((a) => [text(a), a.getAttribute("href")])).toEqual([
@@ -302,7 +302,13 @@ describe("landningssidan – under vikningen", () => {
       ["Användarvillkor", "/villkor"],
       ["Logga in", "/login"],
     ]);
-    expect(text(fot)).not.toMatch(/privatperson/);
+  });
+
+  // Beslutat av Kristoffer 2026-12-12: att tjänsten drivs av en privatperson
+  // står i integritetspolicyn och villkoren, inte någonstans på landningssidan.
+  it("ingenstans på sidan står att en privatperson driver tjänsten", () => {
+    const { dok } = sida();
+    expect(dok.body.textContent).not.toMatch(/privatperson/i);
   });
 });
 
