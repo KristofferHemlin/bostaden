@@ -194,24 +194,58 @@ describe("kortet är inte en spärr", () => {
     expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf('href="/kostnad/nytt"'));
   });
 
-  // Uppmätt 2026-11-16 på ett nyskapat konto: det första som mötte henne var
-  // andelsfrågan, med motiveringen om talen i ett underlag som inte fanns.
-  // Regeln i design.md står i plural – köpeskillingen rör också talen.
+  // Till 2026-12-12 visades frågorna först när bostaden hade ett kvitto
+  // (uppmätt 2026-11-16: andelsfrågan mötte henne före allt annat). Beslutat
+  // av Kristoffer 2026-12-12: på en tom startskärm är det andelsfrågan hon
+  // möter, ovanför välkomstkortet (docs/design.md, "Ett kort i taget överst
+  // på startskärmen").
   for (const [namn, bostad, fragan] of [
     ["andelsfrågan", { kopeskilling: 325000000n }, andelsfragan],
     ["köpeskillingsfrågan", {}, kopeskillingsfragan],
   ] as const) {
-    it(`utan kvitton visas ${namn} inte – välkomstkortet står först`, async () => {
+    it(`utan kvitton visas ${namn} ovanför välkomstkortet`, async () => {
       seeda(bostad);
       const html = await startsidan();
-      expect(kortetsFraga(html)).toBeNull();
+      expect(kortetsFraga(html)).toBe(fragan());
       expect(html).toContain("Spara kvittona nu, dra av dem när du säljer");
+      expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf("Spara kvittona nu"));
       expect(kvittolankar(html)).toEqual(["/kostnad/nytt"]);
-      // Förutsättningen: frågan är obesvarad – med ett kvitto kommer den.
-      ettKvitto();
-      expect(kortetsFraga(await startsidan()), "med ett kvitto kommer frågan").toBe(fragan());
     });
   }
+
+  // Ett kort i taget överst (docs/design.md, "Ett kort i taget överst på
+  // startskärmen", 2026-12-12): kvitton utan projekt går före frågan om
+  // andelen, och kortet följer samma gräns som i kvittolistan – två eller fler.
+  describe("kvitton utan projekt på startskärmen", () => {
+    const kvittokortet = (html: string) =>
+      html.match(/<a[^>]*data-kvitton-utan-projekt=""[^>]*>.*?<\/a>/)?.[0] ?? null;
+
+    it("två kvitton utan projekt: kortet står överst och andelsfrågan väntar", async () => {
+      seeda({ kopeskilling: 325000000n });
+      ettKvitto();
+      ettKvitto();
+      const html = await startsidan();
+      const k = kvittokortet(html);
+      expect(k).not.toBeNull();
+      expect(k).toContain('href="/projekt/nytt"');
+      expect(text(k!)).toContain("2 kvitton utan projekt");
+      expect(kortetsFraga(html)).toBeNull();
+      expect(html.indexOf("data-kvitton-utan-projekt")).toBeLessThan(html.indexOf('href="/kostnad/nytt"'));
+    });
+
+    it("ett enda kvitto utan projekt: inget kvittokort, andelsfrågan står kvar", async () => {
+      seeda({ kopeskilling: 325000000n });
+      ettKvitto();
+      const html = await startsidan();
+      expect(kvittokortet(html)).toBeNull();
+      expect(kortetsFraga(html)).toBe(andelsfragan());
+    });
+
+    it("utan kvitton: inget kvittokort", async () => {
+      seeda({ kopeskilling: 325000000n });
+      expect(kvittokortet(await startsidan())).toBeNull();
+    });
+  });
 
   // Raderna under knappen, ordagrant ur design.md. Mittenraden byttes
   // 2026-11-16: den gamla gav henne lov att sluta.

@@ -337,9 +337,11 @@ Innehållet ligger i kort på `--yta-upphojd` mot sidbakgrunden, med 1px `--linj
 
 ### Metrikblock
 
-Överst på översikten står en rad med tre tal, och alla tre växer: *Totalt inlagt*, *Inlagt 2026* och *Antal kvitton*. Etiketten i dämpad text, beloppet stort under.
+Överst på översikten står en rad med tre tal, och alla tre växer: *Utgifter totalt*, *Utgifter 2026* och *Antal kvitton*. Etiketten i dämpad text, beloppet stort under.
 
-Etiketten säger "Inlagt", aldrig "Underlag" eller "Avdrag". Siffran är summan av allt som lagts in, berättat om eller inte, och appen kan inte påstå mer än så innan frågorna är besvarade.
+Etiketten säger "Utgifter", aldrig "Underlag" eller "Avdrag". Siffran är summan av allt som lagts in, berättat om eller inte, och appen kan inte påstå mer än så innan frågorna är besvarade.
+
+**Rutorna hette *Totalt inlagt* och *Inlagt 2026* till 2026-12-12**, beslutat av Kristoffer. "Inlagt" lät som när kvittot lades in i appen: ett kvitto daterat 2025 som lades in i år gav *Inlagt 2026 · 0 kr*, och det såg ut som ett fel. Talet är detsamma som förut – summan av kvittonas belopp, årssumman efter betaldatumets år – bara namnet är bytt. Avsnitten nedan och längre ned i filen som skrevs före bytet säger fortfarande *inlagt*; de menar samma två tal.
 
 **Inget progressfält och ingen tröskelrad.** Båda beskrevs här till 2026-10-27, trots att tröskelrutan togs bort från startskärmen 2026-10-16 – skälen står under *Kvittolistan*. Det här är den rättelse i filen som är lättast att göra ogjord, eftersom ett progressfält mot en tröskel låter som en självklar sak att ha på en startskärm. Den är prövad och förkastad: fältet kan aldrig bli exakt före försäljningen.
 
@@ -365,7 +367,7 @@ En bostad man ägt i tjugo år har med marginal lagt in mer än en miljon. Det �
 
 **Livstidssumman räknar allt, också det årssumman inte kan.** Kostnader utan betaldatum ingår, liksom kostnader betalda före tillträdet. *Inlagt 2026* måste utesluta det första – utan datum finns inget år att höra till – men livstidssummans löfte är "allt du samlat", och ett tal som tyst utelämnar rader användaren ser i listan är värre än ett tal som är trubbigt.
 
-Etiketten *Totalt inlagt* är sann för alla tre fallen, vilket var skälet att årtalet ströks.
+Etiketten *Utgifter totalt* (till 2026-12-12 *Totalt inlagt*) är sann för alla tre fallen, vilket var skälet att årtalet ströks.
 
 **Ett utkast med en bilaga är pengar i arkivet och ska synas i *Återstår*.** Listan i deklarationsunderlaget finns för att varje krona som lagts in ska gå att se, också den som ännu inte räknas. Den hoppade över utkast, eftersom den filtrerar på belopp och ett utkast inte har något – så ett kvitto utan betaldatum syntes där, men ett kvitto utan belopp gjorde det inte.
 
@@ -484,7 +486,7 @@ Ett utkast utan både bilaga och fält räknas inte heller i ingångskortets ant
 
 Här stod till 2026-11-11 att det visas som en dämpad text *"utan ikon"*. **I kvittolistan är det numera ett märke** — se *Kvittoraden ska gå att skilja från nästa* nedan, där skälet står. På kvittots egen skärm står meningen kvar som text.
 
-**Ingången till frågorna ligger här, inte på startskärmen.** Kvittolistan är där man går för att se sina kvitton, och det är där man märker att några inte hör till något projekt.
+**Ingången till frågorna ligger här, och sedan 2026-12-12 också på startskärmen.** Kvittolistan är där man går för att se sina kvitton, och det är där man märker att några inte hör till något projekt. Varför samma kort nu också står överst på startskärmen står under *Ett kort i taget överst på startskärmen*.
 
 På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gång appen öppnas gör frågorna till en skuld man ådrar sig när man sparar ett kvitto.
 
@@ -922,7 +924,7 @@ Anteckningen som huvudtext är avsiktligt. "Målade om sovrummet" säger vad rad
 
 **Inga kategorimärkningar på raderna.** Ett kvitto saknar sitt svar i normalfallet, och en etikett som säger "Underhåll" antyder både att klassificering skett och att den är kvittots egenskap snarare än åtgärdens.
 
-**Ingen ingång till frågorna här.** Den ligger i kvittolistan – skälet, och vad som ändå får visas på en enskild rad, står under *Kvittolistan*.
+**Kortet *N kvitton utan projekt* står överst här också, sedan 2026-12-12** – samma kort som i kvittolistan, samma gräns, se *Ett kort i taget överst på startskärmen*. Enskilda rader bland de sex senaste bär fortfarande ingen prick; vad som får visas på en rad står under *Kvittolistan*.
 
 ### Bilagor
 
@@ -2008,7 +2010,22 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Kortet behåller ändå sin fråga om köpeskillingen.** Den gäller konton som skapades före ändringen, och den gör att *Inte angiven*-kriteriet under *Inställningssidan* fortsatt stämmer: raden är en av dem appen väntar på svar om.
 
-**Ett kort som frågar efter något som rör talen visas inte innan det finns tal.** Uppmätt 2026-11-16 på ett nyskapat konto: det allra första som mötte henne var *"Hur stor del av bostaden äger du?"* med motiveringen *"Talen i ditt underlag gäller hela bostaden tills du säger vilken andel du äger"* — till någon som hade noll kvitton och inget underlag. Kortet står över kortet som berättar vad appen är till för.
+### Ett kort i taget överst på startskärmen
+
+**Beslutat av Kristoffer 2026-12-12**, efter en genomgång av hur en ny användare vet vad hon ska göra härnäst. Ett sparat kvitto leder till översikten, och där nämndes projekt inte alls förrän hon själv skapat ett. Ingången fanns bara i kvittolistan. **Den första riktiga användaren la in tjugo kvitton, kände sig klar och gick aldrig vidare** – och den som bara rör sig mellan *Lägg till kvitto* och översikten möter aldrig kvittolistans kort.
+
+**Överst på startskärmen står ett kort, aldrig två, i den här ordningen:**
+
+1. **Kvitton utan projekt** – *N kvitton utan projekt*, samma kort och samma gräns som i kvittolistan: det visas vid två eller fler.
+2. **Frågan om bostaden** – köpeskillingen om den saknas, annars ägarandelen. Den visas när kvittokortet inte gör det, **också på en tom startskärm**, ovanför välkomstkortet.
+
+Kortet om kvittona går först eftersom det är det som gör talen rätt för det hon redan lagt in. Andelsfrågan väntar inte för att den är mindre viktig, utan för att två kort i rad på skärmens topp drar blicken från *Lägg till kvitto* och läses som en att-göra-lista.
+
+**Det river regeln från 2026-11-16 nedan**, att kort som rör talen inte visas innan det finns tal. Den ska stå kvar som historik, och motskälet är verkligt: andelskortets rad säger *"Talen i ditt underlag gäller hela bostaden …"* till någon som ännu inte har något underlag. Kristoffers bedömning är att frågan om andelen är rätt sak att möta när kontot är nytt – den är lätt att svara på, och hon vet svaret. **Vad som ska bevakas:** att den nya användaren svarar på andelen och sedan inte lägger till något kvitto. Syns det i främlingstestet är det kortets plats som ska prövas först.
+
+Inbjudningskort, deklarationer och väntande inbjudningar är inte frågor till henne och omfattas inte av regeln.
+
+**Historik, ersatt 2026-12-12 av *Ett kort i taget överst på startskärmen* ovan.** **Ett kort som frågar efter något som rör talen visas inte innan det finns tal.** Uppmätt 2026-11-16 på ett nyskapat konto: det allra första som mötte henne var *"Hur stor del av bostaden äger du?"* med motiveringen *"Talen i ditt underlag gäller hela bostaden tills du säger vilken andel du äger"* — till någon som hade noll kvitton och inget underlag. Kortet står över kortet som berättar vad appen är till för.
 
 Det är samma fel som att fråga efter andelar vid inbjudan: ett besked om något som ännu inte hänt. **Korten av det slaget visas först när bostaden har minst ett kvitto**, och aldrig över välkomstkortet på en tom startskärm.
 

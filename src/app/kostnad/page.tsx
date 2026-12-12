@@ -28,10 +28,10 @@
 
 import Link from "next/link";
 import { UtkastRaderaKnapp } from "./utkast-radera";
-import { Pilkort } from "@/components/pilkort";
 import { ChevronNed, Kort, Listrad, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { arUtkast } from "@/doman/berakningar";
 import { arOklassificerad } from "@/doman/genomgang";
+import { KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -241,14 +241,7 @@ export default async function KvittolistaSida() {
               inte uppmaningen: rubriken namnger ett tillstand, inte en
               uppgift. Faller bort vid noll och vid ett enda kvitto utan
               projekt, och da ligger knappen overst. */}
-          {antalOklassificerade >= 2 ? (
-            <Link href="/projekt/nytt" className="block">
-              <Pilkort
-                rubrik={`${antalOklassificerade} kvitton utan projekt`}
-                rad="Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."
-              />
-            </Link>
-          ) : null}
+          <KvittonUtanProjektKort antal={antalOklassificerade} />
           {/* Primarknappen fore listan – som pa startskarmen
               (docs/design.md, Kvittolistan). Listan kan bli hundratals rader
               och knappen ska inte krava att man scrollar forbi dem. Lag

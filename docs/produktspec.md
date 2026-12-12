@@ -553,7 +553,7 @@ Rubrik som inbjuder, en rad förklaring, en knapp. Ingenting annat.
 ### Översikt
 - Årssumma mot årets tröskel med progressfält
 - Progressfältet är **sand under tröskeln, orange över** – under tröskeln är läget inte bra, det är oavslutat. Inför inte rött eller grönt; se `docs/design.md`
-- Siffran heter **"Inlagt 2026"**, aldrig "underlag" och aldrig "avdrag". Den visar summan av allt som lagts in, klassificerat eller ej. Att kalla den något annat vore ett påstående appen inte kan stå för innan klassificeringen är gjord
+- Siffran heter **"Utgifter 2026"** (till 2026-12-12 "Inlagt 2026"), aldrig "underlag" och aldrig "avdrag". Den visar summan av allt som lagts in, klassificerat eller ej. Att kalla den något annat vore ett påstående appen inte kan stå för innan klassificeringen är gjord
 - Under progressfältet en rad som förklarar tröskeln och att beloppet är preliminärt tills allt klassificerats. När inget oklassificerat återstår faller den bort
 - Lista över det som lagts in, senaste först, med anteckningen som radtext
 - Kostnader som hör till ett projekt visas grupperade under det, med kategori. Ingen markering av underlagsstyrka

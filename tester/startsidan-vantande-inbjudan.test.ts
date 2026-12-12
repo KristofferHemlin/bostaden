@@ -146,7 +146,7 @@ describe("den utestaende inbjudan pa startskarmen", () => {
     seeda({ kvitto: true, inbjudan: "utestaende" });
     const html = await startsidan();
     expect(kortet(html)).not.toBeNull();
-    const nyckeltal = html.indexOf(">Totalt inlagt</p>");
+    const nyckeltal = html.indexOf(">Utgifter totalt</p>");
     expect(nyckeltal).toBeGreaterThan(-1);
     expect(kortetsPlats(html)).toBeLessThan(nyckeltal);
     expect(kortetsPlats(html)).toBeLessThan(html.indexOf(">Lägg till kvitto</a>"));

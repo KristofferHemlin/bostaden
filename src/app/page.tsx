@@ -4,7 +4,7 @@
 //   * Tom databas: rubrik som uppmaning, ett par meningar om varfor kvitton ska
 //     sparas, och en primarknapp "Lagg till kvitto". Ingen rundtur, inga
 //     pahittade siffror.
-//   * Med innehall: tre sma nyckeltal pa rad (totalt inlagt, arets summa,
+//   * Med innehall: tre sma nyckeltal pa rad (utgifter totalt, arets summa,
 //     antal kvitton), primarknappen, projektkortet nar det finns projekt, och
 //     till sist kvittolistan som eget kort.
 //     Ingen troskelruta (docs/design.md: borttagen 2026-10-16).
@@ -64,6 +64,11 @@ import { svarsvagFor } from "@/app/export/svarsvag";
 import { StartsidansDeklarationer } from "@/app/startsidans-deklarationer";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { Fragekort } from "@/app/bostaden/fragekort";
+import { arOklassificerad } from "@/doman/genomgang";
+import {
+  KvittonUtanProjektKort,
+  visasKvittonUtanProjekt,
+} from "@/app/kostnad/kvitton-utan-projekt";
 
 export const dynamic = "force-dynamic";
 
@@ -188,11 +193,12 @@ export default async function Oversikt({
   // visas bredvid (docs/design.md: troskelrutan ar borttagen).
   const inlagt = inlagtArsbelopp({ kostnader }, VISAT_AR);
 
-  // Ingen klassificeringssektion pa startskarmen (docs/design.md, Kvittolistan):
-  // en paminnelse vid varje oppning gor klassificeringen till en skuld man adrar
-  // sig nar man sparar ett kvitto. Ingangen ligger i stallet i kvittolistan –
-  // och en oklassificerad rad bland de sex senaste bar ingen prick heller (togs
-  // bort 2026-11-13): den sa "ogjort" utan att saga vad man ska gora.
+  // Kortet "N kvitton utan projekt" star overst ocksa har sedan 2026-12-12
+  // (docs/design.md, "Ett kort i taget överst på startskärmen"): ett sparat
+  // kvitto leder hit, och utan kortet syntes nasta steg bara i kvittolistan.
+  // En oklassificerad rad bland de sex senaste bar fortfarande ingen prick
+  // (togs bort 2026-11-13): den sa "ogjort" utan att saga vad man ska gora.
+  const antalUtanProjekt = kostnader.filter(arOklassificerad).length;
   const domanKostnadPerId = new Map(kostnader.map((k) => [k.id, k]));
 
   // "Totalt inlagt": allt som lagts in pa bostaden, oavsett ar, datum och
@@ -259,11 +265,17 @@ export default async function Oversikt({
       ))}
       {/* Overst, fore bade forstaskarmen och nyckeltalen – men aldrig i
           stallet for "Lägg till kvitto", som star kvar dar den alltid star. */}
-      {/* Kortets fragor – kopeskillingen och andelen – galler bada talen i
-          underlaget, och visas forst nar bostaden har ett kvitto: aldrig over
-          valkomstkortet pa en tom startskarm (docs/design.md, "Ett kort som
-          frågar efter något som rör talen visas inte innan det finns tal"). */}
-      {tomt ? null : <Fragekort svar={{ kopeskilling: bostad.kopeskilling, agarandel }} />}
+      {/* Ett kort i taget overst (docs/design.md, "Ett kort i taget överst på
+          startskärmen", beslutat av Kristoffer 2026-12-12): kvitton utan
+          projekt gar fore, och forst nar de inte visas kommer fragan om
+          kopeskillingen och andelen. Pa en tom startskarm finns inga
+          kvitton, och da ar det andelsfragan hon moter, ovanfor
+          valkomstkortet. */}
+      {visasKvittonUtanProjekt(antalUtanProjekt) ? (
+        <KvittonUtanProjektKort antal={antalUtanProjekt} />
+      ) : (
+        <Fragekort svar={{ kopeskilling: bostad.kopeskilling, agarandel }} />
+      )}
       {/* Efter fragekortet, med flit: hennes egen fraga gar fore nagon annans
           svar (docs/design.md, "Kan båda visas samtidigt står ägarandelen
           först"). Fore forstaskarmen och nyckeltalen. */}
@@ -338,12 +350,12 @@ export default async function Oversikt({
               rymmer pa 390 px (docs/design.md, Metrikblock). */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <Nyckeltal
-              etikett="Totalt inlagt"
+              etikett="Utgifter totalt"
               varde={formateraKronorMetrikruta(samlat)}
               href="/kostnad"
             />
             <Nyckeltal
-              etikett={`Inlagt ${VISAT_AR}`}
+              etikett={`Utgifter ${VISAT_AR}`}
               varde={formateraKronorMetrikruta(inlagt)}
               href="/kostnad"
             />

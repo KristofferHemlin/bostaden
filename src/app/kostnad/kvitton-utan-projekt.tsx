@@ -1,0 +1,32 @@
+// Kortet "N kvitton utan projekt" (docs/design.md, Kvittolistan och
+// "Startskärmen med innehåll"). Samma kort pa tva stallen: overst i
+// kvittolistan och overst pa startskarmen. Hela kortet leder till Skapa
+// projekt och sager konsekvensen, inte uppmaningen.
+//
+// Pa startskarmen sedan 2026-12-12, beslutat av Kristoffer: nar ett sparat
+// kvitto leder till oversikten var kortet annars osynligt dar hon landar, och
+// den forsta riktiga anvandaren la in tjugo kvitton och gick aldrig vidare.
+//
+// Visas forst vid tva eller fler: ett kort som fyller skarmens topp for en
+// enda post ar tyngre an vad posten ar vard.
+
+import Link from "next/link";
+import { Pilkort } from "@/components/pilkort";
+
+export const MINSTA_ANTAL_UTAN_PROJEKT = 2;
+
+export function visasKvittonUtanProjekt(antal: number): boolean {
+  return antal >= MINSTA_ANTAL_UTAN_PROJEKT;
+}
+
+export function KvittonUtanProjektKort({ antal }: { antal: number }) {
+  if (!visasKvittonUtanProjekt(antal)) return null;
+  return (
+    <Link href="/projekt/nytt" className="block" data-kvitton-utan-projekt="">
+      <Pilkort
+        rubrik={`${antal} kvitton utan projekt`}
+        rad="Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."
+      />
+    </Link>
+  );
+}

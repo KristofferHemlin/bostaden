@@ -91,12 +91,12 @@ function seeda() {
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
 
-/** Nyckeltalet "Inlagt {år}": rubriken och värdet, var och en som hela elementets text. */
+/** Nyckeltalet "Utgifter {år}" (hette "Inlagt {år}" till 2026-12-12): rubriken och värdet, var och en som hela elementets text. */
 async function inlagtRutan(): Promise<{ rubrik: string; varde: string }> {
   const html = renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0]);
   const texter = [...html.matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean);
-  const i = texter.findIndex((t) => /^Inlagt \d{4}$/.test(t));
-  expect(i, "rutan Inlagt {år}").toBeGreaterThanOrEqual(0);
+  const i = texter.findIndex((t) => /^Utgifter \d{4}$/.test(t));
+  expect(i, "rutan Utgifter {år}").toBeGreaterThanOrEqual(0);
   return { rubrik: texter[i], varde: texter[i + 1] };
 }
 
@@ -117,12 +117,12 @@ describe.each(["UTC", "America/New_York", "Europe/Stockholm"])("processens tidsz
     vi.setSystemTime(new Date(NYARSNATTEN));
     // Förutsättningen: UTC står kvar på det gamla året.
     expect(new Date().getUTCFullYear()).toBe(2026);
-    expect(await inlagtRutan()).toEqual({ rubrik: "Inlagt 2027", varde: formateraKronorMetrikruta(NYARSDAGENS) });
+    expect(await inlagtRutan()).toEqual({ rubrik: "Utgifter 2027", varde: formateraKronorMetrikruta(NYARSDAGENS) });
   });
 
   it("och mitt på nyårsafton det gamla årets", async () => {
     process.env.TZ = zon;
     vi.setSystemTime(new Date("2026-12-31T12:00:00.000Z"));
-    expect(await inlagtRutan()).toEqual({ rubrik: "Inlagt 2026", varde: formateraKronorMetrikruta(FORRA_ARETS) });
+    expect(await inlagtRutan()).toEqual({ rubrik: "Utgifter 2026", varde: formateraKronorMetrikruta(FORRA_ARETS) });
   });
 });
