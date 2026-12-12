@@ -44,7 +44,10 @@ function meningar(text: string): string[] {
 function korten(dok: Document): string[] {
   const h2 = [...dok.querySelectorAll("h2")].find((e) => e.textContent?.trim() === "Vad räknas som förbättringsutgift?");
   if (!h2) throw new Error("sidan saknar avsnittet Vad räknas som förbättringsutgift?");
-  const kort = [...h2.parentElement!.querySelectorAll("p")].map((p) => p.textContent ?? "");
+  // Kortets rubrik och text, utan exemplen – de ar enstaka ord, inte meningar.
+  const kort = [...h2.closest("section")!.querySelectorAll("[data-kort]")].map((k) =>
+    [...k.querySelectorAll("h3, p")].map((e) => `${(e.textContent ?? "").trim()}.`).join(" "),
+  );
   expect(kort, "avsnittet ska ha fyra kort").toHaveLength(4);
   return kort;
 }

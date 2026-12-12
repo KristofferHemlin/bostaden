@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { arBaraForUtloggade, arOskyddadSokvag } from "@/lib/oskyddade-sokvagar";
-import { HJALTEBILD, Landningssida } from "@/app/landningssida";
-import { Kort } from "@/components/skarm";
+import { describe, expect, it } from "vitest";
+import { Landningssida } from "@/app/landningssida";
 import { jsonForSkript } from "@/lib/landningssida-schema";
+import { arBaraForUtloggade, arOskyddadSokvag } from "@/lib/oskyddade-sokvagar";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("oskyddade sokvagar", () => {
   it("slapper igenom / utan session", () => {
@@ -32,11 +35,13 @@ describe("oskyddade sokvagar", () => {
 });
 
 // Landningssidan (docs/design.md, "Landningssidan" till och med "Landningssidans
-// luft"). Det vantade lases ur design.md, inte ur komponenten eller ur
-// src/innehall/landningssida.ts: texten ar beslutad dar, och ett test som
-// jamfor koden med sig sjalv kan inte falla.
+// luft"), ombyggd 2026-12-12. Det vantade lases ur design.md, inte ur
+// komponenten eller ur src/innehall/landningssida.ts: texten ar beslutad dar,
+// och ett test som jamfor koden med sig sjalv kan inte falla.
 //
-// Allt provas i den renderade sidan, med elementens hela text.
+// Allt provas i den renderade sidan, med elementens hela text. Elementen som
+// bar en lydelse ar markta data-lydelse; ett data-lydelse="lista" ar en rad
+// sma etiketter, som i design.md skrivs atskilda av " · ".
 
 // Lases inne i testet, aldrig nar filen laddas: ett uppslag som kastar pa
 // modulniva tar hela filen med sig (CLAUDE.md, Tester).
@@ -45,15 +50,21 @@ const designRader = () => readFileSync(join(process.cwd(), "docs", "design.md"),
 const normalisera = (t: string) => t.replace(/\s+/g, " ").trim();
 const utanFet = (t: string) => t.replace(/\*\*/g, "");
 
-/** Raderna i det citatblock som borjar forst efter raden `efter` – en
- *  radborjan, eller ett monster for rader vars nummer kan flytta. */
-function citat(efter: string | RegExp): string[] {
-  const DESIGN = designRader();
-  let i = DESIGN.findIndex((r) => (typeof efter === "string" ? r.startsWith(efter) : efter.test(r)));
+/** Index for forsta raden som matchar – faller med namn om den saknas. */
+function radIndex(rader: string[], efter: string | RegExp, fran = 0): number {
+  const i = rader.findIndex((r, j) => j >= fran && (typeof efter === "string" ? r.startsWith(efter) : efter.test(r)));
   expect(i, `hittar inte "${efter}" i design.md`).toBeGreaterThanOrEqual(0);
-  while (!DESIGN[i].startsWith(">")) i++;
+  return i;
+}
+
+/** Raderna i det citatblock som borjar forst efter raden `efter`. */
+function citat(efter: string | RegExp): string[] {
+  const rader = designRader();
+  let i = radIndex(rader, efter);
+  while (i < rader.length && !rader[i].startsWith(">")) i++;
   const ut: string[] = [];
-  for (; i < DESIGN.length && DESIGN[i].startsWith(">"); i++) ut.push(DESIGN[i].replace(/^>\s?/, ""));
+  for (; i < rader.length && rader[i].startsWith(">"); i++) ut.push(rader[i].replace(/^>\s?/, ""));
+  expect(ut.length, `inget citat efter "${efter}" i design.md`).toBeGreaterThan(0);
   return ut;
 }
 /** Citatblockets stycken, ett per tom rad. */
@@ -61,27 +72,36 @@ const stycken = (rader: string[]) =>
   rader.join("\n").split(/\n\s*\n/).map((s) => normalisera(utanFet(s))).filter(Boolean);
 
 const hjalten = () => stycken(citat("Texten ovanför vikningen är:"));
-const svaren = () => citat("### De sju svaren")
-  .join("\n")
-  .split(/\n\s*\n/)
-  .map((block) => {
-    const [fraga, ...svar] = block.split("\n");
-    return { fraga: normalisera(utanFet(fraga)), svar: normalisera(svar.join(" ")) };
-  });
-const avsnitten = () =>
-  designRader()
-    .filter((r) => /^\*\*[1-6]\. /.test(r))
-    .map((r) => r.match(/^\*\*\d\. (.+?)\.?\*\*/)![1]);
+const knappOchPris = () => stycken(citat("Knappen och raden under den:"));
+const bevisen = () => stycken(citat("Under prisraden tre rader"));
+const klistret = () => stycken(citat("**Den klistrade knappen på telefon:**"));
+const svaren = () =>
+  citat("### De sju svaren")
+    .join("\n")
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const [fraga, ...svar] = block.split("\n");
+      return { fraga: normalisera(utanFet(fraga)), svar: normalisera(svar.join(" ")) };
+    });
 
-/** Avsnittets rubrik ur design.md, hittad pa texten och inte pa platsen –
- *  ordningen andras, rubriken star kvar. Faller om rubriken saknas. */
-function avsnittet(rubrik: string): string {
-  const hittad = avsnitten().find((a) => a === rubrik);
-  expect(hittad, `design.md saknar avsnittet "${rubrik}"`).toBeDefined();
-  return hittad!;
+/** Avsnitten under "Vad som står under vikningen": rubriken och citatet som
+ *  star direkt under den (tomt om avsnittet inte har nagot). */
+function avsnitten(): { rubrik: string; lydelser: string[] }[] {
+  const rader = designRader();
+  const start = radIndex(rader, "### Vad som står under vikningen");
+  const slut = radIndex(rader, /^### /, start + 1);
+  const ut: { rubrik: string; lydelser: string[] }[] = [];
+  for (let i = start; i < slut; i++) {
+    const m = rader[i].match(/^\*\*\d\. (.+)\*\*$/);
+    if (!m) continue;
+    let j = i + 1;
+    while (j < slut && rader[j].trim() === "") j++;
+    const citatrader: string[] = [];
+    for (; j < slut && rader[j].startsWith(">"); j++) citatrader.push(rader[j].replace(/^>\s?/, ""));
+    ut.push({ rubrik: m[1], lydelser: citatrader.length ? stycken(citatrader) : [] });
+  }
+  return ut;
 }
-const FORBATTRINGSUTGIFT_RAD = /^\*\*\d\. Vad räknas som förbättringsutgift\?\*\*/;
-const SA_FUNGERAR_RAD = /^\*\*\d\. Så fungerar Kvittobo\.\*\*/;
 
 /** Menyns tre etiketter, ur raden i design.md som namnger dem. */
 function menyn(): string[] {
@@ -92,110 +112,163 @@ function menyn(): string[] {
   return etiketter;
 }
 
+/** Bandens ytor i ordning, ur meningen "Ordningen är:" i design.md. */
+function bandensYtor(): string[] {
+  const rad = designRader().find((r) => r.startsWith("**Ordningen är:**"));
+  expect(rad, "design.md saknar raden om bandens ordning").toBeDefined();
+  const sats = rad!.replace("**Ordningen är:**", "").split(". Hjältedelen")[0];
+  return sats.split(/, | och /).map((del) => {
+    if (/upphöjd/.test(del)) return "upphojd";
+    if (/bakgrunden/.test(del)) return "bas";
+    if (/mörk/.test(del)) return "mork";
+    throw new Error(`okänd yta i "${del}"`);
+  });
+}
+
 function sida() {
   const html = renderToStaticMarkup(Landningssida());
   return { html, dok: new DOMParser().parseFromString(html, "text/html") };
 }
 const text = (el: Element | null | undefined) => normalisera(el?.textContent ?? "");
 
-/** Elementet med exakt den texten, forst i dokumentordning. */
+/** Det en lasare far av elementet: text utom det som ar dolt for upplasare. */
+function lasbar(el: Element): string {
+  if (el.getAttribute("data-lydelse") === "lista") return [...el.querySelectorAll("li")].map(lasbar).join(" · ");
+  const delar: string[] = [];
+  const ga = (n: Node) => {
+    if (n.nodeType === 3) delar.push(n.textContent ?? "");
+    else if (n.nodeType === 1 && (n as Element).getAttribute("aria-hidden") !== "true") n.childNodes.forEach(ga);
+  };
+  el.childNodes.forEach(ga);
+  return normalisera(delar.join(""));
+}
+
+/** Lydelserna inom ett element, i dokumentordning. */
+const lydelser = (el: Element) => [...el.querySelectorAll("[data-lydelse]")].map(lasbar);
+
+/** Elementet med exakt den lasbara texten, forst i dokumentordning. */
 function forsta(dok: Document, valjare: string, exakt: string): Element {
-  const el = [...dok.querySelectorAll(valjare)].find((e) => text(e) === exakt);
+  const el = [...dok.querySelectorAll(valjare)].find((e) => lasbar(e) === exakt);
   expect(el, `${valjare} med texten "${exakt}"`).toBeTruthy();
   return el!;
 }
 
-/** Allt som star fore elementet i dokumentet, som en tradvandring. */
+const hjaltensKnapp = (dok: Document) => {
+  const k = dok.querySelector("[data-hjaltens-knapp]");
+  expect(k, "hjältens knapp").not.toBeNull();
+  return k!;
+};
+
+/** Allt som star fore elementet: texten, och taggarna utanfor toppraden. */
 function fore(dok: Document, mal: Element): { text: string; taggar: string[] } {
   const delar: string[] = [];
   const taggar: string[] = [];
   const vandrare = dok.createTreeWalker(dok.body, 0x1 | 0x4); // element och text
   for (let n = vandrare.nextNode(); n && n !== mal; n = vandrare.nextNode()) {
-    if (n.nodeType === 1) taggar.push((n as Element).tagName.toLowerCase());
-    else if (!(n.parentElement?.tagName === "SCRIPT")) delar.push(n.textContent ?? "");
+    if (n.nodeType === 1) {
+      if (!(n as Element).closest("header")) taggar.push((n as Element).tagName.toLowerCase());
+    } else if (!(n.parentElement?.tagName === "SCRIPT")) delar.push(n.textContent ?? "");
   }
   return { text: normalisera(delar.join(" ")), taggar };
 }
 
+const avsnittet = (dok: Document, rubrik: string) => forsta(dok, "h2", rubrik).closest("section")!;
+
 describe("landningssidan – det som ligger ovanför knappen", () => {
-  // Hjaltedelen kortades 2026-11-10: de tre feta styckena flyttade ned till
-  // Sa fungerar Kvittobo (docs/design.md, Landningssidan).
-  it("design.md gick att läsa: rubriken och ett stycke", () => {
-    expect(hjalten()).toHaveLength(2);
-    expect(hjalten()[0]).toBe("Det du gjort med bostaden sänker skatten när du säljer. Om kvittot finns kvar.");
+  it("design.md gick att läsa: raden om vem sidan är för, rubriken och ingressen", () => {
+    expect(hjalten()).toHaveLength(3);
+    expect(hjalten()[1]).toBe("Det du gjort med bostaden sänker skatten när du säljer. Om kvittot finns kvar.");
   });
 
-  it("mellan toppen och Skapa konto står toppraden och hjälten, ordagrant – och ingenting annat", () => {
+  it("mellan toppen och knappen står toppraden och hjälten, ordagrant – och ingenting annat", () => {
     const { dok } = sida();
-    const knapp = forsta(dok, "a", "Skapa konto");
-    expect(fore(dok, knapp).text).toBe(normalisera(["Kvittobo", ...menyn(), "Logga in", ...hjalten()].join(" ")));
+    expect(fore(dok, hjaltensKnapp(dok)).text).toBe(
+      normalisera(["Kvittobo", ...menyn(), "Logga in", ...hjalten()].join(" ")),
+    );
   });
 
-  it("ingen bild, ingen rubrik utöver h1 och inget blankettnamn före knappen", () => {
+  it("rubriken är sidans enda h1, ordagrant", () => {
     const { dok } = sida();
-    const { text: t, taggar } = fore(dok, forsta(dok, "a", "Skapa konto"));
+    const h1 = dok.querySelectorAll("h1");
+    expect(h1).toHaveLength(1);
+    expect(lasbar(h1[0])).toBe(hjalten()[1]);
+  });
+
+  it("ingen bild, ingen h2 och inget blankettnamn mellan toppraden och knappen", () => {
+    const { dok } = sida();
+    const { text: t, taggar } = fore(dok, hjaltensKnapp(dok));
     expect(taggar.filter((x) => ["img", "svg", "picture", "figure", "h2", "h3", "video"].includes(x))).toEqual([]);
     expect(t).not.toMatch(/K5|K6|SKV\s*2197/);
   });
 
-  it("Logga in är en knapp med kant i toppraden, aldrig orange", () => {
+  it("knappen heter som i design.md och går till registreringen", () => {
     const { dok } = sida();
-    const lank = forsta(dok, "a", "Logga in");
-    expect(lank.getAttribute("href")).toBe("/login");
-    expect(lank.className).not.toMatch(/bg-accent/);
-    // Synlig som knapp sedan 2026-12-12: kant och rundade hörn, inte understruken.
-    expect(lank.className).toMatch(/\bborder\b/);
-    expect(lank.className).toMatch(/\brounded-full\b/);
-    expect(lank.className).not.toMatch(/\bunderline\b/);
+    const knapp = hjaltensKnapp(dok);
+    expect(lasbar(knapp)).toBe(knappOchPris()[0]);
+    expect(knapp.getAttribute("href")).toBe("/registrera");
   });
 
   it("prisraden står direkt under knappen, med hela sin text", () => {
     const { dok } = sida();
-    const knapp = forsta(dok, "a", "Skapa konto");
-    const efter = knapp.parentElement!.nextElementSibling;
-    expect(text(efter)).toBe("Gratis att använda. Inget kort, ingen bindning.");
+    expect(lasbar(hjaltensKnapp(dok).nextElementSibling!)).toBe(knappOchPris()[1]);
+  });
+
+  it("de tre raderna med bockar under prisraden, ordagrant", () => {
+    const { dok } = sida();
+    const rader = [...dok.querySelectorAll("li[data-lydelse]")].filter((li) => !li.closest("section"));
+    expect(rader.map(lasbar)).toEqual(bevisen());
+  });
+
+  it("Logga in är en knapp med kant i toppraden, aldrig orange", () => {
+    const { dok } = sida();
+    const lank = forsta(dok, "header a", "Logga in");
+    expect(lank.getAttribute("href")).toBe("/login");
+    expect(lank.className).not.toMatch(/bg-accent/);
+    expect(lank.className).toMatch(/\bborder\b/);
+    expect(lank.className).toMatch(/\brounded-full\b/);
   });
 });
 
 describe("landningssidan – under vikningen", () => {
-  it("exakt ett h1", () => {
-    const { dok } = sida();
-    expect(dok.querySelectorAll("h1")).toHaveLength(1);
-  });
-
-  it("de sex avsnitten i design.md:s ordning, ett h2 vardera", () => {
+  it("avsnitten i design.md:s ordning, ett h2 vardera", () => {
     const { dok } = sida();
     const h2 = [...dok.querySelectorAll("h2")].map(text);
-    expect(avsnitten()).toHaveLength(6);
-    expect(h2).toEqual(avsnitten());
+    expect(avsnitten()).toHaveLength(7);
+    expect(h2).toEqual(avsnitten().map((a) => a.rubrik));
   });
 
-  it("de sju frågorna och svaren står på sidan ordagrant som i design.md", () => {
+  it("varje avsnitts text ordagrant och i sin ordning, som i citatet under rubriken i design.md", () => {
     const { dok } = sida();
-    const pasidan = [...dok.querySelectorAll("[data-fraga]")].map((f) => ({
-      fraga: text(f.querySelector("h3")),
+    const ivantan = avsnitten();
+    expect(ivantan.filter((a) => a.lydelser.length > 0).length, "minst sex avsnitt har ett citat").toBeGreaterThanOrEqual(6);
+    for (const a of ivantan) {
+      expect({ avsnitt: a.rubrik, lydelser: lydelser(avsnittet(dok, a.rubrik)) }).toEqual({
+        avsnitt: a.rubrik,
+        lydelser: a.lydelser,
+      });
+    }
+  });
+
+  it("de sju frågorna fälls ut, är stängda och står ordagrant som i design.md", () => {
+    const { dok } = sida();
+    const fragor = [...dok.querySelectorAll("[data-fraga]")];
+    expect(fragor.map((f) => f.tagName)).toEqual(Array(7).fill("DETAILS"));
+    expect(fragor.filter((f) => f.hasAttribute("open"))).toEqual([]);
+    const pasidan = fragor.map((f) => ({
+      fraga: text(f.querySelector("summary h3")),
       svar: text(f.querySelector("[data-svar]")),
     }));
     expect(svaren()).toHaveLength(7);
     expect(pasidan).toEqual(svaren());
   });
 
-  it("de fyra blocken om förbättringsutgifter ordagrant", () => {
+  it("vem som står bakom: stycket i design.md står ordagrant i sitt avsnitt", () => {
     const { dok } = sida();
-    const avsnitt = forsta(dok, "h2", avsnittet("Vad räknas som förbättringsutgift?")).parentElement!;
-    const block = [...avsnitt.querySelectorAll("p")].map(text);
-    expect(block).toEqual(stycken(citat(FORBATTRINGSUTGIFT_RAD)));
+    const [stycket] = stycken(citat("### Vem står bakom"));
+    expect(lydelser(avsnittet(dok, "Vem står bakom Kvittobo"))).toContain(stycket);
   });
 
-  it("så fungerar Kvittobo: fyra punkter ordagrant, med texten som stod i hjältedelen", () => {
-    const { dok } = sida();
-    const avsnitt = forsta(dok, "h2", avsnittet("Så fungerar Kvittobo")).parentElement!;
-    const punkter = [...avsnitt.querySelectorAll("li")].map(text);
-    expect(punkter).toEqual(stycken(citat(SA_FUNGERAR_RAD)));
-    expect(punkter).toHaveLength(4);
-  });
-
-  it("menyn: tre ankarlänkar med etiketterna i design.md, var och en till ett avsnitt som finns", () => {
+  it("menyn: tre ankarlänkar med etiketterna i design.md, var och en till ett h2 som finns", () => {
     const { dok } = sida();
     const lankar = [...dok.querySelectorAll("nav a")];
     expect(lankar.map(text)).toEqual(menyn());
@@ -208,113 +281,169 @@ describe("landningssidan – under vikningen", () => {
     }
   });
 
-  it("vem som står bakom, ordagrant", () => {
+  it("varje orange knapp som syns för en läsare går till registreringen – fyra stycken", () => {
     const { dok } = sida();
-    const avsnitt = forsta(dok, "h2", avsnittet("Vem står bakom Kvittobo")).parentElement!;
-    expect([...avsnitt.querySelectorAll("p")].map(text)).toEqual(stycken(citat("### Vem står bakom")));
-  });
-
-  it("bilden har sina mått reserverade och ligger efter knappen", () => {
-    const { dok } = sida();
-    const img = dok.querySelector("figure img")!;
-    expect(img.getAttribute("width")).toBe(String(HJALTEBILD.bredd));
-    expect(img.getAttribute("height")).toBe(String(HJALTEBILD.hojd));
-    expect(fore(dok, img).text).toContain("Skapa konto");
-  });
-
-  it("varje orange element är Skapa konto", () => {
-    const { dok } = sida();
-    const orange = [...dok.querySelectorAll("*")].filter((e) => /(^|\s)bg-accent(\s|$)/.test(e.className));
-    expect(orange.map(text)).toEqual(["Skapa konto", "Skapa konto"]);
+    const orange = [...dok.querySelectorAll("*")].filter(
+      (e) => /(^|\s)bg-accent(\s|$)/.test(e.getAttribute("class") ?? "") && !e.closest('[aria-hidden="true"]:not([data-klister])'),
+    );
+    expect(orange.map((e) => `${e.tagName} ${e.getAttribute("href")}`)).toEqual(Array(4).fill("A /registrera"));
   });
 
   it("lovar inte att avdraget kräver kvitto", () => {
     const { dok } = sida();
     expect(text(dok.body)).not.toMatch(/kräver att du kan visa|bara om du kan visa/);
   });
-});
 
-// docs/design.md, "Sidans sektioner ska synas som sektioner". jsdom raknar
-// inte ut layout, sa det som provas ar klasserna pa de renderade elementen –
-// pixlarna mats i webblasaren (knappens lage, i omgangens rapport).
-
-const klasser = (el: Element) => (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
-/** Tailwinds avstandssteg som tal: "pt-10" -> 10. */
-const steg = (el: Element, prefix: string) => {
-  const k = klasser(el).find((c) => new RegExp(`^${prefix}-\\d+$`).test(c));
-  expect(k, `${prefix}- pa ${el.tagName}`).toBeTruthy();
-  return Number(k!.split("-")[1]);
-};
-const TEXTSTORLEK = /^text-(xs|sm|base|lg|\d?xl|\[.+\])$/;
-
-describe("rubriken växer bara på bred skärm", () => {
-  // Vid 390 px ar marginalen till 700 px en enda textrad (Landningssidans
-  // luft). Varje storlek som galler under lg: – utan prefix, eller med sm:
-  // och md: – ar den uppmatta 2026-10-02, och far inte andras.
-  it("under lg: samma storlek som när knappen mättes – text-2xl, inget annat", () => {
+  it("sidfoten: integritetspolicyn, villkoren och inloggningen – inte vem som driver tjänsten", () => {
     const { dok } = sida();
-    const h1 = dok.querySelector("h1")!;
-    const underLg = klasser(h1).filter((c) => {
-      const [pref, bas] = c.includes(":") ? c.split(":") : ["", c];
-      return ["", "sm", "md"].includes(pref) && (TEXTSTORLEK.test(bas) || /^leading-/.test(bas));
-    });
-    expect(underLg).toEqual(["text-2xl"]);
-  });
-
-  it("på bred skärm är den större", () => {
-    const { dok } = sida();
-    const lg = klasser(dok.querySelector("h1")!).filter((c) => c.startsWith("lg:text-"));
-    expect(lg).toHaveLength(1);
-    expect(["lg:text-3xl", "lg:text-4xl", "lg:text-5xl", "lg:text-6xl"]).toContain(lg[0]);
+    const fot = dok.querySelector("footer")!;
+    expect([...fot.querySelectorAll("a")].map((a) => [text(a), a.getAttribute("href")])).toEqual([
+      ["Integritetspolicy", "/integritetspolicy"],
+      ["Användarvillkor", "/villkor"],
+      ["Logga in", "/login"],
+    ]);
+    expect(text(fot)).not.toMatch(/privatperson/);
   });
 });
 
-describe("avsnitten är avgränsade", () => {
+// docs/design.md, "Telefonen i hjälten".
+describe("telefonen i hjälten", () => {
+  const telefon = (dok: Document) => {
+    const t = dok.querySelector("[data-telefon]");
+    expect(t, "telefonen").not.toBeNull();
+    return t!;
+  };
 
-  // Linjen och ytorna provas i en riktig webblasare, dar ytan gar att lasa:
-  // tester/landningssida-layout.test.ts, "avsnitten ar band".
-  it("sex avsnitt, vart och ett med sin spalt", () => {
+  it("är dold för uppläsare och ligger efter knappen", () => {
     const { dok } = sida();
-    const avsnitt = [...dok.querySelectorAll("section")];
-    expect(avsnitt).toHaveLength(6);
-    for (const s of avsnitt) expect(s.querySelector("[data-spalt]"), "avsnittet saknar sin spalt").not.toBeNull();
+    const t = telefon(dok);
+    expect(t.getAttribute("aria-hidden")).toBe("true");
+    expect(hjaltensKnapp(dok).compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("mer luft ovanför rubriken än under den", () => {
+  it("har appens egna etiketter – och de finns kvar i appens översikt", () => {
     const { dok } = sida();
-    for (const s of dok.querySelectorAll("section")) {
-      const spalt = s.querySelector("[data-spalt]")!;
-      const h2 = s.querySelector("h2")!;
-      expect(steg(spalt, "pt")).toBeGreaterThan(steg(h2, "mb"));
+    const oversikten = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf-8");
+    const t = text(telefon(dok));
+    for (const etikett of ["Utgifter totalt", "Antal kvitton", "Lägg till kvitto", "Senaste kvitton"]) {
+      expect(t, `telefonen visar ${etikett}`).toContain(etikett);
+      expect(oversikten, `översikten heter fortfarande ${etikett}`).toContain(etikett);
+    }
+    expect(t).toMatch(/varav ROT [\d  ]+ kr, avgår/);
+    expect(t).toMatch(/[\d  ]+ kr räknas med/);
+    expect(t).not.toMatch(/inlagt/i);
+  });
+
+  it("adressen är demobostadens", () => {
+    const { dok } = sida();
+    expect(text(telefon(dok))).toContain("Kvarnvägen 12 B");
+  });
+
+  it("varje rörelse står bakom motion-safe:", () => {
+    const { dok } = sida();
+    const animerade = [...telefon(dok).querySelectorAll("*")].flatMap((e) =>
+      (e.getAttribute("class") ?? "").split(/\s+/).filter((k) => /animate-/.test(k)),
+    );
+    expect(animerade.length).toBeGreaterThanOrEqual(4);
+    expect(animerade.filter((k) => !k.startsWith("motion-safe:"))).toEqual([]);
+  });
+});
+
+// docs/design.md, "Vad som står under vikningen", avsnitt 1.
+describe("räknaren", () => {
+  /** Skattesatsen och det forvalda beloppet, ur design.md. */
+  function regeln() {
+    const design = designRader().join("\n");
+    const procent = design.match(/beskattas med (\d+) procent/);
+    const forval = design.match(/förvalt på (\d[\d ]*\d)/);
+    expect(procent, "design.md: \"beskattas med … procent\"").not.toBeNull();
+    expect(forval, "design.md: \"förvalt på …\"").not.toBeNull();
+    const snabbval = [...(design.match(/fyra snabbval: (.+?)\. Utfallet/)?.[1] ?? "").matchAll(/\*([^*]+)\* (\d[\d ]*\d)/g)].map(
+      (m) => ({ text: m[1], kronor: Number(m[2].replace(/\s/g, "")) }),
+    );
+    expect(snabbval).toHaveLength(4);
+    return { procent: Number(procent![1]), forval: Number(forval![1].replace(/\s/g, "")), snabbval };
+  }
+  const kr = (n: number) => `${n.toLocaleString("sv-SE").replace(/\s/g, " ")} kr`;
+  const utfall = (kronor: number, procent: number) => kr(Math.round((kronor * procent) / 100 / 100) * 100);
+  const lasTal = (el: Element | null) => normalisera((el?.textContent ?? "").replace(/\s/g, " "));
+
+  it("utan JavaScript står det förvalda beloppet och dess utfall i HTML", () => {
+    const { procent, forval } = regeln();
+    expect(utfall(300_000, 22), "förutsättningen: räkningen ger förslagets tal").toBe("66 000 kr");
+    const { dok } = sida();
+    expect(lasTal(dok.querySelector("[data-raknarens-belopp]"))).toBe(kr(forval));
+    expect(lasTal(dok.querySelector("[data-raknarens-utfall]"))).toBe(utfall(forval, procent));
+  });
+
+  it("snabbvalen och reglaget ändrar utfallet, med skattesatsen i design.md", async () => {
+    const { procent, forval, snabbval } = regeln();
+    const behallare = document.createElement("div");
+    document.body.appendChild(behallare);
+    const rot = createRoot(behallare);
+    await act(async () => rot.render(Landningssida()));
+    try {
+      const utfallet = () => lasTal(behallare.querySelector("[data-raknarens-utfall]"));
+      const knappar = [...behallare.querySelectorAll("section button[aria-pressed]")];
+      expect(knappar.map(text)).toEqual(snabbval.map((s) => s.text));
+      expect(knappar.map((k) => k.getAttribute("aria-pressed"))).toEqual(
+        snabbval.map((s) => String(s.kronor === forval)),
+      );
+      for (const [i, s] of snabbval.entries()) {
+        await act(async () => (knappar[i] as HTMLButtonElement).click());
+        expect(utfallet()).toBe(utfall(s.kronor, procent));
+        expect(knappar[i].getAttribute("aria-pressed")).toBe("true");
+      }
+      const reglage = behallare.querySelector('input[type="range"]') as HTMLInputElement;
+      const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      await act(async () => {
+        satt.call(reglage, "1000000");
+        reglage.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(utfallet()).toBe(utfall(1_000_000, procent));
+      expect(knappar.filter((k) => k.getAttribute("aria-pressed") === "true")).toEqual([]);
+    } finally {
+      await act(async () => rot.unmount());
+      behallare.remove();
     }
   });
 
-  // Ett kort tar alltid motsatt yta mot sitt band (docs/design.md, "Sidans
-  // sektioner ska synas som sektioner") – jamfort med <Kort> pa den ytan.
-  it("de fyra blocken är kort i appens formspråk – samma klasser som <Kort> på motsatt yta mot bandet", () => {
+  it("villkoren är kopplade till reglaget och står direkt under räknaren", () => {
     const { dok } = sida();
-    const rubrik = forsta(dok, "h2", avsnittet("Vad räknas som förbättringsutgift?"));
-    const band = rubrik.closest("section")!.getAttribute("data-band");
-    expect(["bas", "upphojd"]).toContain(band);
-    const kortKlasser = klasser(
-      new DOMParser().parseFromString(
-        renderToStaticMarkup(Kort({ children: "x", yta: band === "upphojd" ? "bas" : "upphojd" })),
-        "text/html",
-      ).body.firstElementChild!,
-    );
-    const avsnitt = rubrik.parentElement!;
-    const block = [...avsnitt.querySelectorAll("p")].map((p) => p.parentElement!);
-    expect(block).toHaveLength(4);
-    for (const b of block) expect(klasser(b)).toEqual(expect.arrayContaining(kortKlasser));
+    const reglage = dok.querySelector('input[type="range"]')!;
+    const fotnot = dok.getElementById(reglage.getAttribute("aria-describedby") ?? "");
+    expect(fotnot, "reglagets aria-describedby pekar på villkoren").not.toBeNull();
+    expect(lasbar(fotnot!)).toBe(avsnitten()[0].lydelser.at(-1));
+  });
+});
+
+describe("den klistrade knappen", () => {
+  it("har texten i design.md, går till registreringen och är dold för läsare och tangentbord när sidan laddas", () => {
+    const { dok } = sida();
+    const k = dok.querySelector("[data-klister]")!;
+    expect(k, "den klistrade knappen").not.toBeNull();
+    const [rad, knapp] = klistret();
+    expect(lasbar(k.querySelector("p")!)).toBe(rad);
+    const lank = k.querySelector("a")!;
+    expect(lasbar(lank)).toBe(knapp);
+    expect(lank.getAttribute("href")).toBe("/registrera");
+    expect(k.getAttribute("aria-hidden")).toBe("true");
+    expect(lank.getAttribute("tabindex")).toBe("-1");
+  });
+});
+
+describe("avsnitten är band", () => {
+  it("sju band, vart och ett med sin spalt, i ytornas ordning i design.md", () => {
+    const { dok } = sida();
+    const band = [...dok.querySelectorAll("section")];
+    expect(band.map((s) => s.getAttribute("data-band"))).toEqual(bandensYtor());
+    for (const s of band) expect(s.querySelector("[data-spalt]"), "bandet saknar sin spalt").not.toBeNull();
   });
 
-  it("de sju frågesvaren skiljs åt med en linje mellan varje", () => {
-    const { dok } = sida();
-    const fragor = [...dok.querySelectorAll("[data-fraga]")];
-    expect(fragor).toHaveLength(7);
-    const behallare = fragor[0].parentElement!;
-    expect(fragor.every((f) => f.parentElement === behallare)).toBe(true);
-    expect(klasser(behallare)).toEqual(expect.arrayContaining(["divide-y", "divide-linje"]));
+  it("två band som möts har aldrig samma yta, och det första skiljer sig från hjälten", () => {
+    const ytor = ["bas", ...bandensYtor()];
+    expect(ytor.slice(1).map((y, i) => (y === ytor[i] ? `band ${i + 1} har samma yta som det före` : null)).filter(Boolean)).toEqual([]);
+    expect(new Set(ytor).size, "tre ytor: upphöjd, bakgrunden och mörk").toBe(3);
   });
 });
 
@@ -333,7 +462,7 @@ describe("landningssidans strukturerade data", () => {
       svar: q.acceptedAnswer.text,
     }));
     const pasidan = [...dok.querySelectorAll("[data-fraga]")].map((f) => ({
-      fraga: text(f.querySelector("h3")),
+      fraga: text(f.querySelector("summary h3")),
       svar: text(f.querySelector("[data-svar]")),
     }));
     expect(iSchemat).toHaveLength(7);

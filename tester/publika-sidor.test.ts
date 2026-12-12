@@ -304,7 +304,6 @@ describe("robots.txt och sitemap.xml", () => {
   it("robots.txt släpper fram det som renderar sidorna – och inte mer", async () => {
     const { metadata: layoutens } = await import("@/app/layout");
     const { generateMetadata: startsidans } = await import("@/app/page");
-    const { HJALTEBILD } = await import("@/app/landningssida");
     const { LOGOTYP_SOKVAG } = await import("@/lib/kontakt");
     const bilder = (m: { openGraph?: { images?: unknown } | null }) =>
       ([] as { url: string }[]).concat((m.openGraph?.images ?? []) as { url: string }[]).map((b) => b.url);
@@ -312,7 +311,6 @@ describe("robots.txt och sitemap.xml", () => {
     const sokvagar = [
       ...bilder(layoutens),
       ...bilder(start),
-      HJALTEBILD.src,
       LOGOTYP_SOKVAG,
       "/favicon.ico",
       "/_next/static/css/a1b2c3.css",

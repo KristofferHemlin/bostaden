@@ -1,97 +1,165 @@
-// Landningssidans text under vikningen, och dess metadata (docs/design.md,
-// "Landningssidan" till och med "Sidans metadata"). Ordagrant som den star
-// dar – texten ar beslutad och skrivs inte om har.
+// Landningssidans text och metadata (docs/design.md, "Landningssidan" till och
+// med "Sidans metadata"). Ordagrant som den star dar – texten ar beslutad och
+// skrivs inte om har. Sidan byggdes om 2026-12-12 efter designforslaget
+// "Startsidan som saljer".
 //
 // En kalla for tva lasare: sidan (src/app/landningssida.tsx) och den
 // strukturerade datan (src/lib/landningssida-schema.ts). Tva kopior av samma
 // svar glider isar, och da sager sidan en sak och sokmotorn en annan.
-// tester/landningssida.test.ts provar bada mot design.md.
-//
-// Texten ovanfor vikningen ligger kvar i komponenten: den ar uppmatt mot
-// 700 px-gransen och ska inte flyttas for att det nya kom till.
+// tester/landningssida.test.ts provar sidan mot design.md.
 
 export const LANDNINGSSIDANS_TITEL = "Dra av renovering vid försäljning";
 
 export const LANDNINGSSIDANS_BESKRIVNING =
   "Förbättringar sänker vinstskatten när du säljer bostaden – om kvittot finns kvar. Kvittobo sparar dem tills dagen kommer.";
 
-export const PRISRAD = "Gratis att använda. Inget kort, ingen bindning.";
+// Hjalten. Rubriken ar sidans enda h1 och star ordagrant som den stod fore
+// 2026-12-12; dess andra mening far randen i --sand.
+export const HJALTEN = {
+  forVem: "För dig som äger villa, radhus eller bostadsrätt",
+  rubrikForsta: "Det du gjort med bostaden sänker skatten när du säljer.",
+  rubrikAndra: "Om kvittot finns kvar.",
+  ingress:
+    "Nytt kök, omdragen el, ett nytt tak. Sådant får dras av från vinsten, men försäljningen kan ligga tjugo år bort. Kvittobo sparar kvittona åt dig och har underlaget klart den dagen.",
+  knapp: "Spara ditt första kvitto",
+  bevis: [
+    "Fota kvittot, appen läser av belopp, datum och leverantör",
+    "Du behöver inte kunna en enda skatteregel",
+    "Kvitton och bilder lagras i Stockholm",
+  ],
+};
 
-export interface Stycke {
-  /** Den fetstilta inledningen. */
+/** Prisraden: den feta inledningen och resten. */
+export const PRISRAD = { fet: "Gratis.", text: "Inget kort, ingen bindning. Kontot tar under fem minuter." };
+export const PRISRAD_KORT = { fet: "Gratis.", text: "Inget kort, ingen bindning." };
+
+/** Ett avsnitt: rubriken ar sokfrasen och blir h2. */
+export interface Avsnitt {
+  id: string;
   rubrik: string;
-  text: string;
 }
 
-// Kortet sager regeln kort, fragesvaret sager den helt (docs/design.md,
-// "Vad som står under vikningen"): samma mening star inte ordagrant bade pa
-// ett kort och i ett svar, och star den pa bada stallena ar det svaret som
-// behaller den. tester/landningssida-kort-och-svar.test.ts vaktar regeln.
-export const FORBATTRINGSUTGIFT: { rubrik: string; block: Stycke[] } = {
-  rubrik: "Vad räknas som förbättringsutgift?",
-  block: [
+// Skattesatsen pa vinsten fran en privatbostad, som rakaren multiplicerar med:
+// 30 procent pa 22/30 av vinsten (CLAUDE.md, "Förlustens och vinstens del").
+// Talet star ocksa i lydelserna nedan, och testet laser det ur design.md.
+export const VINSTSKATT_PROCENT = 22;
+
+export const RAKNAREN = {
+  id: "vad-ar-det-vart",
+  rubrik: "Vad är avdraget för renoveringar värt?",
+  stor: `Varje hundralapp i förbättringar kan sänka vinstskatten med upp till ${VINSTSKATT_PROCENT} kronor`,
+  ingress: `Vinsten när du säljer en bostad beskattas med ${VINSTSKATT_PROCENT} procent. Det du lagt på att göra bostaden bättre dras av från vinsten. Dra i reglaget och se vad som står på spel.`,
+  fraga: "Ungefär vad har du lagt på bostaden sedan du köpte den?",
+  min: 0,
+  max: 1_500_000,
+  steg: 10_000,
+  forval: 300_000,
+  snabbval: [
+    { text: "Målat om", kronor: 60_000 },
+    { text: "Nytt badrum", kronor: 150_000 },
+    { text: "Kök och badrum", kronor: 300_000 },
+    { text: "Totalrenovering", kronor: 700_000 },
+  ],
+  utfallEtikett: "Kan sänka vinstskatten med upp till",
+  villkor: "Om kvittona finns kvar, och om det som gjorts räknas som förbättring.",
+  knapp: "Börja spara kvitton",
+  fotnot:
+    "Räkneexemplet förutsätter att bostaden säljs med vinst och att hela beloppet räknas som förbättringsutgift. Ett ROT-avdrag du fått räknas av, och reparationer räknas bara under försäljningsåret och de fem kalenderåren närmast före. Det är ett räkneexempel, inte skatterådgivning.",
+};
+
+/** Det rakaren visar for ett belopp i kronor: skatten, avrundad till hundratal.
+ *  Avrundningen slar aldrig till med reglagets steg om 10 000 kr – varje steg
+ *  ar 2 200 kr – och ingen prov fäller den om den tas bort (provat
+ *  2026-12-12). Den star kvar for den dag steget eller satsen andras. */
+export function sankning(kronor: number): number {
+  return Math.round((kronor * VINSTSKATT_PROCENT) / 100 / 100) * 100;
+}
+
+export const SA_FUNGERAR = {
+  id: "sa-fungerar",
+  rubrik: "Så fungerar Kvittobo",
+  stor: "Tio sekunder nu. Ett färdigt underlag när du säljer.",
+  steg: [
     {
-      rubrik: "Grundförbättringar räknas alltid.",
-      text: "Att bygga nytt, bygga till, bygga om eller sätta in något som inte fanns.",
+      rubrik: "Fota kvittot när du har det i handen",
+      text: "Appen läser av belopp, datum och leverantör. Fakturor i mejlen laddar du upp som de är.",
     },
     {
-      rubrik: "Reparationer räknas i fem år.",
-      text: "Försäljningsåret och de fem kalenderåren närmast före, och bara det som gjort bostaden bättre än när du köpte den.",
+      rubrik: "Svara på några frågor medan du minns svaren",
+      text: "Kvitton som hör ihop samlas i ett projekt. Frågorna är enkla i dag och omöjliga om åtta år.",
     },
     {
-      rubrik: "Minst 5 000 kr per kalenderår.",
-      text: "Gränsen gäller bostaden som helhet, inte varje enskild åtgärd.",
-    },
-    {
-      rubrik: "K5, K6 och ROT.",
-      text: "Avdragen redovisas på blankett K5 för villa och radhus, K6 för bostadsrätt. Ett ROT-avdrag du redan fått räknas av från beloppet.",
+      rubrik: "Underlaget är klart den dag du säljer",
+      text: "Appen räknar fram talen du för in i deklarationen. Kvittona ligger kvar om Skatteverket frågar.",
     },
   ],
 };
 
 export const KVITTON_FORSVINNER = {
+  id: "kvitton-forsvinner",
   rubrik: "Varför kvitton på renovering försvinner",
-  text: "Kvittot ska finnas kvar den dag du säljer, och det kan vara tio eller tjugo år bort. Under tiden byter man e-postadress, termopapper bleknar i lådan, och ingen minns längre vilket år badrummet gjordes eller vad det kostade.",
+  stor: "Kvittot ska finnas den dag du säljer. Det är ofta långt dit.",
+  tidslinje: [
+    { nar: "I dag", text: "Badrummet blir klart. Kvittot ligger på diskbänken." },
+    { nar: "Om 4 år", text: "Fakturan låg i en mejlkorg du inte längre använder." },
+    { nar: "Om 9 år", text: "Termopappret i lådan har bleknat." },
+    { nar: "Om 15 år", text: "Ni säljer. Ingen minns vilket år badrummet gjordes, eller vad det kostade." },
+  ],
+  slutsats: "Det enklaste beviset är det du sparar i dag.",
 };
 
-// Fyra punkter, samma ordning som i appen. Sedan 2026-11-10 bar de den text
-// som tidigare stod i hjaltedelen, som sa samma sak en gang till ovanfor
-// vikningen (docs/design.md, "Vad som står under vikningen"). Den tredje har
-// ingen brodtext.
-export const SA_FUNGERAR: { rubrik: string; punkter: Stycke[] } = {
-  rubrik: "Så fungerar Kvittobo",
-  punkter: [
+// Kortet sager regeln kort, fragesvaret sager den helt (docs/design.md,
+// "Vad som står under vikningen"): samma mening star inte ordagrant bade pa
+// ett kort och i ett svar. tester/landningssida-kort-och-svar.test.ts vaktar
+// regeln.
+export const FORBATTRINGSUTGIFT = {
+  id: "forbattringsutgift",
+  overrad: "Reglerna, kort",
+  rubrik: "Vad räknas som förbättringsutgift?",
+  kort: [
     {
-      rubrik: "Fota kvittot när du har det i handen.",
-      text: "Appen läser av belopp, datum och leverantör. Det tar tio sekunder, och du behöver inte kunna en enda skatteregel för att göra det.",
+      rubrik: "Grundförbättringar räknas alltid",
+      text: "Att bygga nytt, bygga till, bygga om eller sätta in något som inte fanns.",
+      exempel: ["Ny altan", "Tillbyggnad", "Ändrad planlösning", "Diskmaskin där ingen fanns"],
     },
     {
-      rubrik: "Svara på frågorna medan du minns svaren.",
-      text: "Var badrummet slitet innan? Höjde du standarden eller lagade du något? Det är omöjligt att svara på om åtta år och enkelt i dag.",
+      rubrik: "Reparationer räknas i fem år",
+      text: "Försäljningsåret och de fem kalenderåren närmast före, och bara det som gjort bostaden bättre än när du köpte den.",
+      exempel: ["Ommålning", "Nya tapeter", "Byte av golv"],
     },
-    { rubrik: "Allt sparas per år och per bostad.", text: "" },
     {
-      rubrik: "Den dag du säljer är underlaget färdigt.",
-      text: "En sammanställning i Skatteverkets eget format, med talen du ska föra in i deklarationen. Kvittona ligger kvar om Skatteverket skulle fråga.",
+      rubrik: "Minst 5 000 kr per kalenderår",
+      text: "Gränsen gäller bostaden som helhet, inte varje enskild åtgärd.",
+      exempel: [],
+    },
+    {
+      rubrik: "Materialet räknas, inte ditt arbete",
+      text: "Material och hyrda maskiner, men aldrig dina egna timmar.",
+      exempel: [],
     },
   ],
 };
 
-// Topprandens meny (docs/design.md, Landningssidan): tre ankarlankar som
-// sager att sidan har delar. Etiketten far vara kortare an rubriken den pekar
-// pa, sa lange den inte gar att ta for nagot annat. Malen ar avsnittens id.
-export const MENYN: { text: string; mal: string }[] = [
-  { text: "Så fungerar", mal: "sa-fungerar" },
-  { text: "Reglerna", mal: "forbattringsutgift" },
-  { text: "Vanliga frågor", mal: "vanliga-fragor" },
-];
+export const VEM_STAR_BAKOM = {
+  id: "vem-star-bakom",
+  rubrik: "Vem står bakom Kvittobo",
+  stor: "Byggt av några som själva tappat bort kvitton",
+  text: "Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.",
+  trygghet: [
+    { rubrik: "Gratis", text: "Inget kort, ingen bindning." },
+    { rubrik: "Lagras i Stockholm", text: "Kvitton, bilder och konto ligger inom EU." },
+    { rubrik: "Dina uppgifter", text: "Säljs aldrig vidare. Du kan be om att kontot raderas." },
+    { rubrik: "Inga annonser", text: "Ingen reklam i appen, och inget som säljs på dina kvitton." },
+  ],
+};
 
 export interface Fraga {
   fraga: string;
   svar: string;
 }
 
-export const VANLIGA_FRAGOR: { rubrik: string; fragor: Fraga[] } = {
+export const VANLIGA_FRAGOR: { id: string; rubrik: string; fragor: Fraga[] } = {
+  id: "vanliga-fragor",
   rubrik: "Vanliga frågor om avdrag vid bostadsförsäljning",
   fragor: [
     {
@@ -125,14 +193,23 @@ export const VANLIGA_FRAGOR: { rubrik: string; fragor: Fraga[] } = {
   ],
 };
 
-export const VEM_STAR_BAKOM = {
-  rubrik: "Vem står bakom Kvittobo",
-  text: "Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.",
-};
-
 export const AVSLUTNING = {
+  id: "kom-igang",
   rubrik: "Börja med nästa kvitto",
+  text: "Inte alla gamla. Bara nästa. Resten kan du lägga in när du har tid.",
 };
 
+// Topprandens meny (docs/design.md, Landningssidan): tre ankarlankar som
+// sager att sidan har delar. Malen ar avsnittens h2.
+export const MENYN: { text: string; mal: string }[] = [
+  { text: "Vad är det värt?", mal: RAKNAREN.id },
+  { text: "Så fungerar det", mal: SA_FUNGERAR.id },
+  { text: "Vanliga frågor", mal: VANLIGA_FRAGOR.id },
+];
+
+export const KLISTER = { fet: "Gratis att börja", text: "Inget kort, ingen bindning", knapp: "Spara kvitto" };
+
+// Delningsbildens alt-text (src/app/page.tsx). Delningsbilden ar kvar som den
+// var fore 2026-12-12 och visar den gamla oversikten, sa texten beskriver den.
 export const HJALTEBILDENS_ALT =
   "Kvittobos översikt: totalt inlagt, inlagt i år och antal kvitton, och de senaste kvittona med ROT-avdraget och vad som räknas med.";

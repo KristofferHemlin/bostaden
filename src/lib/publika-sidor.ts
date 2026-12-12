@@ -33,7 +33,7 @@ export const SOKBARA_SIDOR = ["/", "/registrera", "/login", "/integritetspolicy"
  * sida, och spärren ska inte luckras upp mer an det som kravs.
  *
  * tester/publika-sidor.test.ts provar att varje bild sidorna faktiskt
- * anvander – delningsbilderna ur metadatan, hjaltebilden och logotypen – ar
+ * anvander – delningsbilderna ur metadatan och logotypen – ar
  * framslappt, sa att en ny bild som inte laggs till har fäller ett test.
  */
 export const ROBOTS_RESURSER = [
@@ -43,8 +43,6 @@ export const ROBOTS_RESURSER = [
   // og:image – landningssidans egen, och den alla andra sidor arver.
   "/delningsbild-landningssida.jpg$",
   "/delningsbild.jpg$",
-  // Landningssidans hjaltebild (src/app/landningssida.tsx, HJALTEBILD).
-  "/hero-920x780.jpg$",
   // Logotypen pa integritetspolicyn och villkoren (src/lib/kontakt.ts, LOGOTYP_SOKVAG).
   "/kvittobo-logo-toppraden.png$",
 ] as const;

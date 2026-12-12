@@ -75,3 +75,28 @@ body {
 .dold-rullist::-webkit-scrollbar {
   display: none;
 }
+
+/* Telefonen i landningssidans hjalte (docs/design.md, "Telefonen i hjälten"):
+   ett kvitto glider in, lases av och blir en rad. Anvands bara under
+   motion-safe: i src/app/landningssida-telefon.tsx – med reducerad rorelse
+   star allt i sitt slutlage. Nio sekunder, och sedan om. */
+@keyframes lp-papper {
+  0% { transform: translate(60px, -20px) rotate(14deg); opacity: 0; }
+  8%, 46% { transform: rotate(6deg); opacity: 1; }
+  56%, 100% { transform: translate(-40px, 120px) rotate(0) scale(0.4); opacity: 0; }
+}
+@keyframes lp-skanna {
+  0%, 12% { top: 10px; opacity: 0; }
+  14% { opacity: 1; }
+  36% { top: calc(100% - 12px); opacity: 1; }
+  38%, 100% { opacity: 0; }
+}
+@keyframes lp-avlast {
+  0%, 36% { opacity: 0; transform: translateY(8px); }
+  42%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes lp-ny {
+  0%, 52% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; }
+  60%, 100% { opacity: 1; max-height: 80px; }
+}

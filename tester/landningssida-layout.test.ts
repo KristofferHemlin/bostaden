@@ -15,10 +15,9 @@ import {
   type Webblasare,
 } from "./_webblasare";
 
-// docs/design.md, "Landningssidans luft" och "Sidans sektioner ska synas som
-// sektioner": hela Skapa konto ska synas utan att rulla – inom 700 px vid
-// 390 px bredd, och inom fonstret vid 1280 × 800. Rubriken ar den variabel som
-// far ge vika, och den far bara vaxa pa bred skarm.
+// docs/design.md, "Landningssidans luft", "Sidans sektioner ska synas som
+// sektioner" och "Telefonen i hjälten". Hela primarknappen ska synas utan att
+// rulla – inom 700 px vid 390 px bredd, och inom fonstret vid 1280 × 800.
 //
 // Det gar inte att prova i jsdom, som inte raknar ut layout. Testet bygger
 // darfor appens riktiga CSS med Tailwind, renderar landningssidan med samma
@@ -27,14 +26,12 @@ import {
 // andra radbrytningar, och ett test som tyst hoppar over sig sjalvt kan inte
 // falla.
 //
-// Uppmatt 2026-10-24 i den korande appen: 628–678 px vid 390 px, och 719–775
-// px vid 1280 × 800 med rubriken i 40,5 px och spalten 560 px bred. Marginalen
-// dar ar 25 px – en rad brodtext (27 px) till i hjaltedelen, och knappen
-// hamnar under. "800" ar den synliga ytan, inte skarmen (docs/design.md).
+// Sidan ar renderad pa servern och kor inget JavaScript har: raknaren star pa
+// sitt forval och den klistrade knappen i sitt dolda lage, som innan React
+// hunnit ta over. Att den klistrade knappen foljer hjaltens knapp provas i
+// tester/landningssida-klister.test.ts.
 
 const ROT = process.cwd();
-
-// Typsnittslanken lases ur rotlayouten, sa att testet laddar exakt det appen laddar.
 
 let webblasare: Webblasare;
 let adress: string;
@@ -55,7 +52,7 @@ beforeAll(async () => {
 ${TYPSNITT_LANK}<style>${css}</style></head>
 <body class="font-granssnitt">${renderToStaticMarkup(Landningssida())}</body></html>`;
 
-  // Sidan och public/, sa att bilden laddas som i appen.
+  // Sidan och public/, sa att logotypen laddas som i appen.
   webblasare = await startaWebblasare({ "": html }, "kvittobo-layout-", { filkatalog: join(ROT, "public") });
   adress = webblasare.adress;
 }, 60_000);
@@ -64,24 +61,36 @@ afterAll(async () => {
   await webblasare?.stang();
 });
 
+interface Ruta {
+  vanster: number;
+  hoger: number;
+  bredd: number;
+}
 
 interface Matning {
   typsnittLaddade: boolean;
   fonsterBredd: number;
-  /** Varje avsnitts textspalt, i sidans ordning. */
-  spalter: { vanster: number; hoger: number; bredd: number }[];
-  /** Menyns lankar: text och om de syns (har en yta och ar inte dolda). */
+  fonsterHojd: number;
+  /** Varje bands spalt, i sidans ordning. */
+  spalter: Ruta[];
+  /** Varje stycke med en lydelse i banden – deras bredd. */
+  stycken: { text: string; bredd: number }[];
   meny: { text: string; syns: boolean }[];
   /** Varje band: dess bakgrund, om det har en linje overst, och korten i det. */
   band: { bakgrund: string; linje: boolean; kort: string[] }[];
   hjaltensBakgrund: string;
-  fonsterHojd: number;
   knappOverkant: number;
   knappUnderkant: number;
   rubrikStorlek: string;
+  /** Telefonens animationer som kor, och om den nya raden och avlasningen syns. */
+  animationer: number;
+  nyRadSyns: boolean;
+  avlasningSyns: boolean;
+  /** Den klistrade knappen: visas den, och ligger den inom fonstret. */
+  klister: { visas: boolean; inomFonstret: boolean };
 }
 
-async function mat(bredd: number, hojd: number): Promise<Matning> {
+async function mat(bredd: number, hojd: number, { reduceradRorelse = false } = {}): Promise<Matning> {
   const telefon = bredd < 500;
   await cdp("Emulation.setDeviceMetricsOverride", {
     width: bredd,
@@ -89,15 +98,27 @@ async function mat(bredd: number, hojd: number): Promise<Matning> {
     deviceScaleFactor: telefon ? 3 : 1,
     mobile: telefon,
   });
-  await cdp("Page.navigate", { url: `${adress}?${bredd}x${hojd}` });
+  await cdp("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: reduceradRorelse ? "reduce" : "no-preference" }],
+  });
+  await cdp("Page.navigate", { url: `${adress}?${bredd}x${hojd}${reduceradRorelse ? "r" : ""}` });
   await vanta(500);
   const svar = await cdp<{ result: { value: Matning }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
     awaitPromise: true,
     returnByValue: true,
     expression: `(async () => {
       ${VANTA_PA_TYPSNITT}
-      const knapp = [...document.querySelectorAll('a')].find(a => a.textContent.trim() === 'Skapa konto');
+      const knapp = document.querySelector('[data-hjaltens-knapp]');
+      if (!knapp) throw new Error('hittar inte hjältens knapp ([data-hjaltens-knapp])');
       const k = knapp.getBoundingClientRect();
+      const telefonen = document.querySelector('[data-telefon]');
+      if (!telefonen) throw new Error('hittar inte telefonen ([data-telefon])');
+      const ny = telefonen.querySelector('[data-ny-rad]');
+      const avlast = [...telefonen.querySelectorAll('div')].find(d => d.textContent.trim().startsWith('✓Avläst'));
+      if (!ny || !avlast) throw new Error('hittar inte den nya raden eller avläsningen i telefonen');
+      const synlig = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && parseFloat(getComputedStyle(el).opacity) > 0.99; };
+      const klister = document.querySelector('[data-klister]');
+      const kr = klister.getBoundingClientRect();
       return {
         // Inte document.fonts.check(): den svarar sant aven nar typsnittet
         // inte finns deklarerat alls, till exempel utan natverk.
@@ -105,10 +126,15 @@ async function mat(bredd: number, hojd: number): Promise<Matning> {
           [...document.fonts].some(f => f.family.replace(/["']/g, '') === namn && f.status === 'loaded')),
         fonsterHojd: window.innerHeight,
         fonsterBredd: document.documentElement.clientWidth,
-        spalter: [...document.querySelectorAll('[data-spalt]')].map(e => {
-          const r = e.firstElementChild.getBoundingClientRect();
+        spalter: [...document.querySelectorAll('section > [data-spalt]')].map(e => {
+          const r = e.getBoundingClientRect();
           return { vanster: r.left, hoger: r.right, bredd: r.width };
         }),
+        // Brodtexten: stycken i Instrument Sans. De stora raderna i Fraunces
+        // ar rubriker och far ta sidans bredd (docs/design.md).
+        stycken: [...document.querySelectorAll('section p[data-lydelse]')]
+          .filter(p => getComputedStyle(p).fontFamily.includes('Instrument Sans')).map(p => ({
+          text: p.textContent.trim().slice(0, 40), bredd: p.getBoundingClientRect().width })),
         meny: [...document.querySelectorAll('[data-meny] a')].map(a => {
           const r = a.getBoundingClientRect();
           return { text: a.textContent.trim(), syns: r.width > 0 && r.height > 0 && getComputedStyle(a).visibility !== 'hidden' };
@@ -116,63 +142,46 @@ async function mat(bredd: number, hojd: number): Promise<Matning> {
         band: [...document.querySelectorAll('section')].map(s => ({
           bakgrund: getComputedStyle(s).backgroundColor,
           linje: parseFloat(getComputedStyle(s).borderTopWidth) > 0,
-          // Korten hittas pa rubriken, inte pa en klass: varje stycke i
-          // regelavsnittet ligger i sitt kort.
-          kort: s.querySelector('h2').textContent.trim() === 'Vad räknas som förbättringsutgift?'
-            ? [...s.querySelectorAll('p')].map(p => getComputedStyle(p.parentElement).backgroundColor)
-            : [],
+          kort: [...s.querySelectorAll('[data-kort]')].map(e => getComputedStyle(e).backgroundColor),
         })),
         hjaltensBakgrund: getComputedStyle(document.querySelector('main').parentElement).backgroundColor,
         knappOverkant: k.top + window.scrollY,
         knappUnderkant: k.bottom + window.scrollY,
         rubrikStorlek: getComputedStyle(document.querySelector('h1')).fontSize,
+        animationer: telefonen.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+        nyRadSyns: synlig(ny),
+        avlasningSyns: synlig(avlast),
+        klister: {
+          visas: getComputedStyle(klister).display !== 'none',
+          inomFonstret: kr.top < window.innerHeight && kr.bottom > 0,
+        },
       };
     })()`,
   });
   // Kastar uttrycket i webblasaren ar vardet tomt, och da skulle forsta
-  // kontrollen nedan – typsnitten – fa skulden for nagot helt annat. Uppmatt
-  // 2026-11-10: en borttagen valjare rapporterades som "typsnitten laddades
-  // inte". Felet ska fallas med sin egen text.
+  // kontrollen nedan – typsnitten – fa skulden for nagot helt annat.
   kastaOmSidanKastade(svar);
   const m = svar.result.value;
   expect(m.typsnittLaddade, "Fraunces och Instrument Sans måste laddas – med reservtypsnitt mäts fel radbrytningar").toBe(true);
   return m;
 }
 
-// "680 px är textens mått" – talet lases ur docs/design.md, inte ur koden, och
-// inne i testet: ett uppslag som kastar nar filen laddas tar hela filen med sig
-// (CLAUDE.md, Tester).
-function textensMatt(): number {
-  const m = readFileSync(join(ROT, "docs/design.md"), "utf-8").match(/(\d+) px är textens mått/);
-  if (!m) throw new Error('design.md saknar "… px är textens mått"');
-  return Number(m[1]);
+// Talen lases ur docs/design.md, inte ur koden, och inne i testet: ett uppslag
+// som kastar nar filen laddas tar hela filen med sig (CLAUDE.md, Tester).
+function design(): string {
+  return readFileSync(join(ROT, "docs/design.md"), "utf-8");
+}
+function tal(monster: RegExp, vad: string): number[] {
+  const m = design().match(monster);
+  if (!m) throw new Error(`design.md saknar ${vad}`);
+  return m.slice(1).map(Number);
 }
 
-describe("sektionerna under knappen ligger centrerade i sidan, i textens mått", () => {
-  // docs/design.md, "Sidans sektioner ska synas som sektioner". Uppmatt
-  // 2026-10-24 vid 1440 px: sektionerna lag kvar 162 px in med 598 px tomt
-  // till hoger. Pa smal skarm fyller de bredden och felet syns inte – darfor
-  // mats det pa bred skarm.
-  it.each([
-    [1440, 900],
-    [1280, 800],
-  ])("vid %i × %i", async (bredd, hojd) => {
-    const { spalter, fonsterBredd } = await mat(bredd, hojd);
-    const TEXTENS_MATT = textensMatt();
-    expect(TEXTENS_MATT).toBe(680);
-    expect(spalter, "sidan ska ha sex avsnitt, vart och ett med sin spalt").toHaveLength(6);
-    for (const s of spalter) {
-      expect(s.bredd).toBeLessThanOrEqual(TEXTENS_MATT);
-      // Lika mycket luft pa bada sidor, inom en pixels avrundning.
-      expect(Math.abs(s.vanster - (fonsterBredd - s.hoger))).toBeLessThanOrEqual(1);
-    }
-  }, 60_000);
-});
-
-describe("Skapa konto syns utan att rulla", () => {
-  it("vid 390 × 844: rubriken är 24 px, som när knappen mättes, och knappen ligger inom 700 px", async () => {
+describe("Spara ditt första kvitto syns utan att rulla", () => {
+  it("vid 390 × 844: hela knappen ligger inom 700 px", async () => {
     const m = await mat(390, 844);
-    expect(m.rubrikStorlek).toBe("24px");
+    // Forutsattningen: hjalten ar inte sa kort att gransen inte provar nagot.
+    expect(m.knappOverkant).toBeGreaterThan(300);
     expect(m.knappUnderkant).toBeLessThanOrEqual(700);
   }, 60_000);
 
@@ -183,9 +192,43 @@ describe("Skapa konto syns utan att rulla", () => {
   }, 60_000);
 });
 
-// Menyn i toppraden (docs/design.md, Landningssidan): tre ankarlankar fran
-// surfplattans brytpunkt, och inga pa telefon – dar rymmer raden tva saker.
-// Mats i webblasaren: att en klass dolj er nagot sager ingenting om vad som syns.
+describe("rubriken växer med bredden, som design.md säger", () => {
+  it.each([
+    [390, 844, 0],
+    [700, 900, 1],
+    [1280, 800, 2],
+  ])("vid %i × %i", async (bredd, hojd, steg) => {
+    const storlekar = tal(/(\d+) px på telefon, (\d+) px från `sm:` och (\d+) px från `lg:`/, "rubrikens tre storlekar");
+    const m = await mat(bredd, hojd);
+    expect(m.rubrikStorlek).toBe(`${storlekar[steg]}px`);
+  }, 60_000);
+});
+
+describe("banden: centrerade, i sidans bredd, med brödtexten i sitt mått", () => {
+  it.each([
+    [1440, 900],
+    [1280, 800],
+  ])("vid %i × %i", async (bredd, hojd) => {
+    const [TEXTENS_MATT] = tal(/(\d+) px är textens mått/, '"… px är textens mått"');
+    const [SIDANS_BREDD] = tal(/Banden har sidans bredd, (\d+) px/, '"Banden har sidans bredd, … px"');
+    expect([TEXTENS_MATT, SIDANS_BREDD]).toEqual([680, 1152]);
+    const { spalter, stycken, fonsterBredd } = await mat(bredd, hojd);
+    expect(spalter, "sju band, vart och ett med sin spalt").toHaveLength(7);
+    for (const s of spalter) {
+      expect(s.bredd).toBeLessThanOrEqual(SIDANS_BREDD);
+      // Lika mycket luft pa bada sidor, inom en pixels avrundning.
+      expect(Math.abs(s.vanster - (fonsterBredd - s.hoger))).toBeLessThanOrEqual(1);
+    }
+    // Forutsattningen: minst ett band tar sidans bredd, annars provar
+    // gransen for brodtexten ingenting.
+    expect(Math.max(...spalter.map((s) => s.bredd))).toBeGreaterThan(TEXTENS_MATT + 100);
+    expect(stycken.length).toBeGreaterThan(10);
+    expect(stycken.filter((s) => s.bredd > TEXTENS_MATT)).toEqual([]);
+  }, 60_000);
+});
+
+// Menyn i toppraden: tre ankarlankar fran surfplattans brytpunkt, och inga pa
+// telefon – dar rymmer raden tva saker.
 describe("menyn i toppraden", () => {
   it("syns inte vid 375 × 812", async () => {
     const { meny } = await mat(375, 812);
@@ -202,30 +245,56 @@ describe("menyn i toppraden", () => {
   }, 60_000);
 });
 
-// Banden (docs/design.md, "Sidans sektioner ska synas som sektioner"): tva
-// band som moter varandra har olika yta, och da behovs ingen linje; linjen
-// star kvar bara mellan tva med samma yta. Ett kort tar alltid motsatt yta mot
-// sitt band. Hjaltedelen raknas som det forsta bandets granne.
-describe("avsnitten ar band", () => {
+// Tva ytor som moter varandra ar aldrig samma, och da behovs ingen linje. Ett
+// kort tar alltid motsatt yta mot sitt band. Hjaltedelen raknas som det forsta
+// bandets granne.
+describe("avsnitten är band", () => {
   it.each([
     [375, 812],
     [1440, 900],
-  ])("vid %i × %i: varje grans ar ett ytbyte eller en linje, aldrig bada", async (bredd, hojd) => {
+  ])("vid %i × %i: varje gräns är ett ytbyte, ingen linje, och tre ytor", async (bredd, hojd) => {
     const { band, hjaltensBakgrund } = await mat(bredd, hojd);
-    expect(band).toHaveLength(6);
+    expect(band).toHaveLength(7);
     band.forEach((b, i) => {
       const fore = i === 0 ? hjaltensBakgrund : band[i - 1].bakgrund;
-      expect({ avsnitt: i + 1, linje: b.linje }).toEqual({ avsnitt: i + 1, linje: b.bakgrund === fore });
+      expect({ band: i + 1, sammaYta: b.bakgrund === fore, linje: b.linje }).toEqual({ band: i + 1, sammaYta: false, linje: false });
     });
-    // Banden vaxlar faktiskt – annars vore varje grans en linje och sidan
-    // densamma som fore banden.
-    expect(new Set(band.map((b) => b.bakgrund)).size).toBe(2);
+    expect(new Set(band.map((b) => b.bakgrund)).size).toBe(3);
   }, 60_000);
 
-  it("vid 1440 × 900: varje kort har en annan yta an sitt band", async () => {
+  it("vid 1440 × 900: varje kort har en annan yta än sitt band", async () => {
     const { band } = await mat(1440, 900);
-    const medKort = band.filter((b) => b.kort.length > 0);
-    expect(medKort.length, "minst ett band ska ha kort").toBeGreaterThan(0);
-    for (const b of medKort) for (const k of b.kort) expect(k).not.toBe(b.bakgrund);
+    const kort = band.flatMap((b) => b.kort.map((k) => ({ kort: k, band: b.bakgrund })));
+    expect(kort.length, "räknaren, stegen, reglerna och trygghetsrutorna har kort").toBeGreaterThanOrEqual(12);
+    expect(kort.filter((k) => k.kort === k.band)).toEqual([]);
+  }, 60_000);
+});
+
+// docs/design.md, "Telefonen i hjälten": rorelse bara for den som inte valt
+// reducerad rorelse, och da samma bild frusen i sitt slutlage.
+describe("telefonen rör sig bara för den som inte valt reducerad rörelse", () => {
+  it("utan önskemål: fyra animationer kör", async () => {
+    const m = await mat(1440, 900);
+    expect(m.animationer).toBeGreaterThanOrEqual(4);
+  }, 60_000);
+
+  it("med reducerad rörelse: ingen animation, och raden och avläsningen syns", async () => {
+    const m = await mat(1440, 900, { reduceradRorelse: true });
+    expect(m.animationer).toBe(0);
+    expect({ nyRad: m.nyRadSyns, avlasning: m.avlasningSyns }).toEqual({ nyRad: true, avlasning: true });
+  }, 60_000);
+});
+
+// Den klistrade knappen finns bara under surfplattans bredd, och nar sidan
+// laddas ligger den utanfor fonstret (hjaltens knapp syns).
+describe("den klistrade knappen", () => {
+  it("vid 390 × 844: finns, men ligger utanför fönstret när sidan laddas", async () => {
+    const { klister } = await mat(390, 844);
+    expect(klister).toEqual({ visas: true, inomFonstret: false });
+  }, 60_000);
+
+  it("vid 1280 × 800: visas inte alls", async () => {
+    const { klister } = await mat(1280, 800);
+    expect(klister.visas).toBe(false);
   }, 60_000);
 });
