@@ -8,8 +8,9 @@
 // Kvittobo, dar de sa samma sak en gang.
 //
 // Skapa konto ar den orange knappen – tvartemot inloggningssidan. Logga in ar
-// en dampad lank i toppraden, pa samma rad som ordmarket, sa att den inte tar
-// nagon hojd fran budgeten nedan.
+// en knapp med kant i toppraden (sedan 2026-12-12, forut en dampad lank som
+// var svar att hitta), pa samma rad som ordmarket, sa att den inte tar nagon
+// hojd fran budgeten nedan.
 //
 // Hela Skapa konto inom de forsta 700 px vid 390 px bredd, underkanten och
 // inte overkanten (docs/design.md, "Landningssidans luft"). Ingen vertikal
@@ -195,9 +196,14 @@ export function Landningssida() {
                   </a>
                 ))}
               </nav>
+              {/* En knapp med kant, inte en understruken lank: den som redan
+                  har ett konto letade efter vagen in (forbattring 2026-12-12).
+                  Aldrig orange – Skapa konto ar sidans arende. Kanten ar 34 px
+                  hog och den negativa marginalen haller raden lika hog som
+                  ordmarket; ::after drar ut tryckytan till 44 px. */}
               <Link
                 href="/login"
-                className="-mx-2 -my-3 px-2 py-3 font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+                className="relative -my-2 rounded-full border border-sand-mork bg-yta-upphojd px-4 py-1.5 font-granssnitt text-sm font-medium text-text-primar transition-colors after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-[''] hover:bg-yta-nedsankt"
               >
                 Logga in
               </Link>

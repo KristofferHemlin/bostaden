@@ -12,6 +12,11 @@
 // `hidden`. Det aktuella stegets obligatoriska falt valideras innan man kommer
 // vidare; servern validerar samma sak defensivt.
 //
+// Ingen stjarna vid faltens etiketter sedan 2026-12-12 (forbattringslistan,
+// punkt 1): alla falt i registreringen kravs, och dar sager markeringen
+// ingenting – den gjorde bara formularet oklart. Tilltradesfaltet har heller
+// ingen hjalptext under sig sedan samma dag (punkt 2).
+//
 // I lage `endastBostad` (inloggad utan bostad) visas bara bostadssteget.
 //
 // Med `inbjudan` (via koden, docs/design.md "Att bjuda in en delagare") visas
@@ -45,7 +50,6 @@ import {
   bostadsstegetsFel,
   kontostegetsFel,
   TILLTRADESFALTETS_ETIKETT,
-  TILLTRADESFALTETS_HJALPTEXT,
   type Registreringsfalt,
 } from "./validering";
 
@@ -185,7 +189,7 @@ export function RegistreraFlode({
       {/* STEG 1 – KONTO */}
       <div className={steg === 1 ? synligKlass : "hidden"}>
         <p className={HJALPTEXT_KLASS}>Kontot skapas när du går vidare.</p>
-        <Falt etikett="E-post" obligatoriskt fel={felFor("epost")}>
+        <Falt etikett="E-post" fel={felFor("epost")}>
           <input
             type="email"
             name="epost"
@@ -211,7 +215,6 @@ export function RegistreraFlode({
         ) : null}
         <LosenordFalt
           etikett="Lösenord"
-          obligatoriskt
           hjalp="Minst 8 tecken."
           fel={felFor("losenord")}
           name="losenord"
@@ -234,10 +237,6 @@ export function RegistreraFlode({
             className="mb-1.5 block font-granssnitt text-sm text-text-sekundar"
           >
             Vad äger du?
-            {/* Samma markering som de andra obligatoriska falten (Falt). */}
-            <span aria-hidden className="ml-0.5 text-text-sekundar">
-              *
-            </span>
           </span>
           <div className="grid grid-cols-2 gap-2">
             {UPPLATELSEFORMER.map((o) => {
@@ -278,11 +277,11 @@ export function RegistreraFlode({
           ) : null}
         </div>
 
-        {/* Fragan med de ord folk anvander, termen bredvid – och aldrig "När
+        {/* Fragan med de ord folk anvander – och aldrig "När
             flyttade du in?": nycklarna och flytten ar inte samma dag, och
             tilltradet ar gransen for vilka utgifter som ar dina
             (docs/design.md, Registreringsflodet). */}
-        <Falt etikett={TILLTRADESFALTETS_ETIKETT} hjalp={TILLTRADESFALTETS_HJALPTEXT} obligatoriskt>
+        <Falt etikett={TILLTRADESFALTETS_ETIKETT}>
           <DatumFalt
             name="tilltradesdatum"
             fel={felFor("tilltradesdatum")}
@@ -291,13 +290,13 @@ export function RegistreraFlode({
           />
         </Falt>
 
-        <AdressFalt obligatoriskt fel={felFor("adress")} />
+        <AdressFalt fel={felFor("adress")} />
 
         {/* Obligatorisk sedan 2026-11-04 – inget konto skapas utan ett tal
             (docs/design.md, "Ägarandelen frågas från startsidan"). Ingen
             hjalptext alls sedan 2026-11-22: tabellen i design.md sager vilken
             del som star var, och registreringen har ingen. */}
-        <Falt etikett="Köpeskilling" obligatoriskt fel={felFor("kopeskilling")}>
+        <Falt etikett="Köpeskilling" fel={felFor("kopeskilling")}>
           <BeloppFalt
             name="kopeskilling"
             {...markering("kopeskilling")}

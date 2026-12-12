@@ -97,8 +97,9 @@ describe("formularet", () => {
     expect(markup).toMatch(/<input type="hidden" name="upplatelseform" value=""\/>/);
   });
 
-  it("fragan bar samma markering for obligatoriskt som de andra", () => {
-    expect(html()).toMatch(/Vad äger du\?<span aria-hidden="true" class="ml-0.5 text-text-sekundar">\*<\/span>/);
+  it("ingen stjarna vid fragan eller nagot annat falt i registreringen (2026-12-12)", () => {
+    expect(html()).toMatch(/>Vad äger du\?<\/span>/);
+    expect(html()).not.toMatch(/<span aria-hidden="true"[^>]*>\*<\/span>/);
   });
 });
 

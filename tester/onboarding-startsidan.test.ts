@@ -511,14 +511,14 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
 const helText = (t: string) => new RegExp(`>${esc(t)}</`);
 
 describe("texterna läses ur design.md", () => {
-  it("tillträdesfältet: etiketten och hjälptexten under", () => {
-    // **Tillträdesfältet heter "När fick du nycklarna?"** med hjälptexten *"Motsvarar tillträdesdatum."* under.
+  it("tillträdesfältet: etiketten, utan stjärna och utan hjälptext under", () => {
+    // **Tillträdesfältet heter "När fick du nycklarna?"** …
     const etikett = ur(/\*\*Tillträdesfältet heter "([^"]+)"\*\*/);
-    const hjalp = ur(/\*\*Tillträdesfältet heter "[^"]+"\*\* med hjälptexten \*"([^"]+)"\* under/);
     const steg = bostadssteget();
-    // Etikettens hela text, fore obligatorisk-markeringen.
-    expect(steg).toMatch(new RegExp(`<span class="mb-1\\.5[^"]*">${esc(etikett)}<span aria-hidden="true"`));
-    expect(steg).toMatch(helText(hjalp));
+    // Etikettens hela text. Stjärnan och hjälptexten "Motsvarar
+    // tillträdesdatum." togs bort 2026-12-12 (förbättringslistan, punkt 1–2).
+    expect(steg).toMatch(new RegExp(`<span class="mb-1\\.5[^"]*">${esc(etikett)}</span>`));
+    expect(steg).not.toContain("Motsvarar tillträdesdatum");
     expect(steg).not.toContain("flyttade du in");
   });
 
@@ -579,11 +579,11 @@ describe("texterna läses ur design.md", () => {
     // Fältets etikett som helhet: etiketten, markeringen och fältet – ingen text till.
     const etikett = steg.match(/<label[^>]*>(?:(?!<label).)*?name="kopeskilling"(?:(?!<label).)*?<\/label>/)?.[0];
     expect(etikett, "köpeskillingens etikett i bostadssteget").toBeTruthy();
-    expect(text(etikett!).split("|").filter((t) => t.trim() !== "")).toEqual(["Köpeskilling", "*"]);
+    expect(text(etikett!).split("|").filter((t) => t.trim() !== "")).toEqual(["Köpeskilling"]);
     for (const d of hjalptextensDelar()) expect(steg, d.del).not.toContain(d.del);
     expect(steg).not.toContain("K5 eller K6");
-    // Samma markering vid etiketten som de andra obligatoriska fälten.
-    expect(steg).toMatch(/<span class="mb-1\.5[^"]*">Köpeskilling<span aria-hidden="true"[^>]*>\*<\/span><\/span>/);
+    // Ingen stjärna vid etiketten sedan 2026-12-12 (förbättringslistan, punkt 1).
+    expect(steg).toMatch(/<span class="mb-1\.5[^"]*">Köpeskilling<\/span>/);
   });
 
   it("köpeskillingen i kortets fråga: tabellens delar för kortet", async () => {

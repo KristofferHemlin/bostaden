@@ -26,7 +26,6 @@ export type Registreringsfalt =
 /** Tilltradesfaltet fragar med de ord folk anvander och bar termen bredvid
  *  (docs/design.md, Registreringsflodet). Aldrig "När flyttade du in?". */
 export const TILLTRADESFALTETS_ETIKETT = "När fick du nycklarna?";
-export const TILLTRADESFALTETS_HJALPTEXT = "Motsvarar tillträdesdatum.";
 
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;

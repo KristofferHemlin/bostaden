@@ -138,11 +138,15 @@ describe("landningssidan – det som ligger ovanför knappen", () => {
     expect(t).not.toMatch(/K5|K6|SKV\s*2197/);
   });
 
-  it("Logga in är en dämpad länk i toppraden, aldrig orange", () => {
+  it("Logga in är en knapp med kant i toppraden, aldrig orange", () => {
     const { dok } = sida();
     const lank = forsta(dok, "a", "Logga in");
     expect(lank.getAttribute("href")).toBe("/login");
     expect(lank.className).not.toMatch(/bg-accent/);
+    // Synlig som knapp sedan 2026-12-12: kant och rundade hörn, inte understruken.
+    expect(lank.className).toMatch(/\bborder\b/);
+    expect(lank.className).toMatch(/\brounded-full\b/);
+    expect(lank.className).not.toMatch(/\bunderline\b/);
   });
 
   it("prisraden står direkt under knappen, med hela sin text", () => {
