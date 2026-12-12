@@ -41,7 +41,7 @@ import {
 } from "@/doman/bostadsfragor";
 import { ANDEL_SAKNAS, agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { skrivEgenAndel } from "@/lib/egen-andel";
-import { fortidigtDatumFel, idagISverige, PABORJAT_SUFFIX, TIDIGASTE_DATUM } from "@/lib/datum";
+import { idagISverige, PABORJAT_SUFFIX, TIDIGASTE_DATUM, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
 import { lasarensKop } from "@/lib/agarperioder";
 import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
@@ -274,7 +274,7 @@ export async function sparaForvarvet(
       return { fel: "Fyll i hela tillträdesdatumet: år, månad och dag.", falt: "tilltradesdatum" };
     }
     if (tilltradesdatum < TIDIGASTE_DATUM) {
-      return { fel: fortidigtDatumFel("Tillträdesdatum"), falt: "tilltradesdatum" };
+      return { fel: TILLTRADE_FORE_GRANSEN, falt: "tilltradesdatum" };
     }
     if (tilltradesdatum > idagISverige()) {
       return { fel: "Tillträdesdatum kan inte ligga i framtiden.", falt: "tilltradesdatum" };

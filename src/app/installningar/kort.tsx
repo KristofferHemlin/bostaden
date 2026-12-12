@@ -40,7 +40,7 @@ import { AgarandelFalt } from "@/components/agarandel-falt";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { DatumFalt } from "@/components/datum-falt";
-import { fortidigtDatumFel } from "@/lib/datum";
+import { TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { HJALP_FORSTA_AGARE } from "@/lib/forsta-agaren";
 import { KOPKOSTNADER_VAD } from "@/lib/deklaration-text";
 import { BARA_FORSTA_AGARNA_ANDRAR, baraSaljarenAndrar } from "@/lib/delforsaljning-andring";
@@ -773,7 +773,7 @@ function ForvarvetEditForm({
           name="tilltradesdatum"
           defaultValue={data.tilltradesdatum}
           framtidsFelmeddelande="Tillträdesdatum kan inte ligga i framtiden."
-          tidigtFelmeddelande={fortidigtDatumFel("Tillträdesdatum")}
+          tidigtFelmeddelande={TILLTRADE_FORE_GRANSEN}
           fel={felFor("tilltradesdatum")}
         />
       </Falt>

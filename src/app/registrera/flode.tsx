@@ -37,7 +37,7 @@ import { forsokBorjaInskickning, useDubbelinskickRef } from "@/lib/dubbelinskick
 import { lasEpostForFliken } from "@/lib/epost-for-fliken";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
-import { fortidigtDatumFel, idagISverige } from "@/lib/datum";
+import { idagISverige, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { slutforRegistrering, type RegistreringResultat } from "./actions";
 import { AdressFalt } from "./adress-falt";
 import { Ram } from "./ram";
@@ -287,7 +287,7 @@ export function RegistreraFlode({
             name="tilltradesdatum"
             fel={felFor("tilltradesdatum")}
             framtidsFelmeddelande="Tillträdesdatum kan inte ligga i framtiden."
-            tidigtFelmeddelande={fortidigtDatumFel("Tillträdesdatum")}
+            tidigtFelmeddelande={TILLTRADE_FORE_GRANSEN}
           />
         </Falt>
 

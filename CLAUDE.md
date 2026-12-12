@@ -539,7 +539,7 @@ Frågorna per försäljning:
 
 **Null är obesvarat och 0 kr är ett svar**, samma skäl som för försäljningsutgifterna. Frågan står i varje deklaration läsaren har: i delförsäljningen eftersom dess inköpspris bär sin del av köpkostnaderna, och i slutförsäljningen eftersom resten följer med dit.
 
-**Inköpspriset omfattar inte schablonen för köp före 1952 respektive 1974** som Skatteverket anvisar för mycket gamla förvärv. Den frågas inte efter – känd lucka, noterad 2026-12-04. Den inre reparationsfonden vid köpet av en bostadsrätt räknar Skatteverket med ur föreningens kontrolluppgift, se *Bostadsrättens föreningstal*.
+**Inköpspriset omfattar inte schablonen för köp före 1952 respektive 1974** som Skatteverket anvisar för mycket gamla förvärv. Den byggs inte – **beslutat av Kristoffer 2026-12-12**. I stället tar appen inte emot en bostad med tillträde före 1974, oavsett upplåtelseform: `TIDIGASTE_DATUM` i `src/lib/datum.ts` är 1974-01-01, och fältet säger *"Appen kan inte hantera bostäder som köptes före 1974."* Luckan från 2026-12-04 är därmed stängd genom spärren. Den inre reparationsfonden vid köpet av en bostadsrätt räknar Skatteverket med ur föreningens kontrolluppgift, se *Bostadsrättens föreningstal*.
 
 ### Bostadsrättens föreningstal
 

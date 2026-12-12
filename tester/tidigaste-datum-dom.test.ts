@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Gränsen 1970 prövas i webbläsaren också, inte först efter att formuläret
+// Gränsen (TIDIGASTE_DATUM) prövas i webbläsaren också, inte först efter att formuläret
 // skickats – och meddelandet står vid sitt fält. Till 2026-11-23 prövades den
 // bara på servern, och vid försäljningen stod varje fel överst i formuläret.
 // Serversidan prövas i tester/tidigaste-datum.test.ts.
@@ -50,7 +50,7 @@ import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
 import { NyKostnadForm } from "@/app/kostnad/nytt/form";
 import { RegistreraFlode } from "@/app/registrera/flode";
 import { TILLTRADESFALTETS_ETIKETT } from "@/app/registrera/validering";
-import { fortidigtDatumFel, TIDIGASTE_DATUM } from "@/lib/datum";
+import { fortidigtDatumFel, TIDIGASTE_DATUM, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -125,13 +125,13 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
   {
     namn: "tillträdet i registreringen",
     etikett: TILLTRADESFALTETS_ETIKETT,
-    meddelande: fortidigtDatumFel("Tillträdesdatum"),
+    meddelande: TILLTRADE_FORE_GRANSEN,
     oppna: () => rendera(createElement(RegistreraFlode, { endastBostad: true })),
   },
   {
     namn: "tillträdet i inställningarna",
     etikett: "Tillträdesdatum",
-    meddelande: fortidigtDatumFel("Tillträdesdatum"),
+    meddelande: TILLTRADE_FORE_GRANSEN,
     oppna: () =>
       rendera(
         createElement(ForvarvetKort, {

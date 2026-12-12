@@ -50,7 +50,7 @@ import { markeraSald } from "@/app/forsaljning/actions";
 import { sparaForvarvet } from "@/app/installningar/actions";
 import { redigeraKostnad } from "@/app/kostnad/[id]/actions";
 import { slutforRegistrering } from "@/app/registrera/actions";
-import { fortidigtDatumFel, TIDIGASTE_ARET, TIDIGASTE_DATUM } from "@/lib/datum";
+import { fortidigtDatumFel, TIDIGASTE_ARET, TIDIGASTE_DATUM, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { tolkaKostnadsformular } from "@/lib/kostnadsformular";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000d8";
@@ -64,6 +64,10 @@ const DAGEN_FORE = (() => {
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
 })();
+
+/** Tillträdet säger vad gränsen betyder för bostaden, de andra fälten säger
+ *  sitt namn (Kristoffer 2026-12-12: bostäder köpta före 1974 stoppas). */
+const forvantat = (vad: string) => (vad === "Tillträdesdatum" ? TILLTRADE_FORE_GRANSEN : fortidigtDatumFel(vad));
 
 function seeda() {
   const { db } = h;
@@ -147,25 +151,26 @@ const VAGARNA: { namn: string; vad: string; falt: string; prova: (dag: string) =
 
 beforeEach(seeda);
 
-describe("gränsen 1970, en gång", () => {
+describe(`gränsen ${TIDIGASTE_ARET}, en gång`, () => {
   it("förutsättningen: dagen före är ett giltigt datum före gränsen", () => {
     expect(DAGEN_FORE < TIDIGASTE_DATUM).toBe(true);
-    expect(fortidigtDatumFel("Tillträdesdatum")).toBe(`Tillträdesdatum före ${TIDIGASTE_ARET} stöds inte.`);
+    expect(fortidigtDatumFel("Betaldatum")).toBe(`Betaldatum före ${TIDIGASTE_ARET} stöds inte.`);
+    expect(TILLTRADE_FORE_GRANSEN).toBe("Appen kan inte hantera bostäder som köptes före 1974.");
   });
 
   describe.each(VAGARNA)("$namn", ({ vad, falt, prova }) => {
     it("avvisar dagen före gränsen, vid sitt fält", async () => {
-      expect(await prova(DAGEN_FORE)).toMatchObject({ fel: fortidigtDatumFel(vad), falt });
+      expect(await prova(DAGEN_FORE)).toMatchObject({ fel: forvantat(vad), falt });
     });
 
     it("släpper igenom gränsens egen dag", async () => {
-      expect((await prova(TIDIGASTE_DATUM)).fel ?? null).not.toBe(fortidigtDatumFel(vad));
+      expect((await prova(TIDIGASTE_DATUM)).fel ?? null).not.toBe(forvantat(vad));
     });
   });
 
   it("ingen fil i src/ skriver gränsen själv", () => {
     // Datumet som sträng, eller året som tal eller i en mening. Kommentarer räknas inte.
-    const MONSTER = /\b1970\b/;
+    const MONSTER = new RegExp(`\\b${TIDIGASTE_ARET}\\b`);
     const UNDANTAG: Record<string, string> = {
       "src/lib/datum.ts": "konstanten själv",
       "src/doman/seeddata.ts":

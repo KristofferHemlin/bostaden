@@ -360,7 +360,7 @@ describe("inmatningens meddelanden namnger fältet som det heter på skärmen", 
   // Inmatningen har ett fält, "Datum", som sätter både dokumentdatum och
   // betaldatum. Ett meddelande om "Betaldatum" pekar på ett fält som inte
   // finns där.
-  it("ett datum före 1970 säger 'Datum', inte 'Betaldatum'", () => {
+  it("ett datum före 1974 säger 'Datum', inte 'Betaldatum'", () => {
     const fel = felen(
       inmatning({
         totalbelopp: "1 000",
@@ -370,7 +370,7 @@ describe("inmatningens meddelanden namnger fältet som det heter på skärmen", 
       }),
     );
     expect(fel).toEqual([
-      { falt: "betaldatum", fel: "Datum före 1970 stöds inte." },
+      { falt: "betaldatum", fel: "Datum före 1974 stöds inte." },
     ]);
   });
 

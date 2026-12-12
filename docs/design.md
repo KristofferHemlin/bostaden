@@ -3732,21 +3732,19 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 
-#### Gränsen vid 1970 är ett produktbeslut
+#### Gränsen vid 1974 är ett produktbeslut
 
-**Beslutat av Kristoffer 2026-11-25.** Appen tar inte emot ett tillträdesdatum före 1970, och det står kvar fast lagen räknar längre tillbaka. **Det är ett val och inte en lucka.**
+**Beslutat av Kristoffer 2026-12-12, och det ersätter gränsen vid 1970 från 2026-11-25.** Appen tar inte emot en bostad med tillträde före 1974, oavsett upplåtelseform. **Det är ett val och inte en lucka.** Skälet är schablonen för inköpspriset vid mycket gamla köp (före 1952 för småhus, före 1974 för bostadsrätt), som appen inte bygger. En gemensam gräns vid 1974 täcker båda formerna.
 
 **Arv och gåva stöds inte i dag**, och de scenarierna är därmed utanför. **Gränsen gäller även den dag de stöds.**
 
-**Och gränsen sägs på ett enda ställe: vid fältet, när hon försöker sätta ett tidigare datum.** Ingen hjälptext, ingen rad i någon annan vy, inget i onboardingen. *"Tillträdesdatum före 1970 stöds inte."* står kvar som den är.
+**Och gränsen sägs på ett enda ställe: vid fältet, när hon försöker sätta ett tidigare datum.** Ingen hjälptext, ingen rad i någon annan vy, inget i onboardingen. Vid tillträdet, i registreringen och i kortet Förvärvet, står *"Appen kan inte hantera bostäder som köptes före 1974."* Den säger vad gränsen betyder för bostaden, inte bara att datumet är fel. Betaldatum och försäljningsdatum har samma gräns och behåller sin egen mening, till exempel *"Betaldatum före 1974 stöds inte."*
 
-#### Den bakre gränsen 1952 går inte att nå
+#### De bakre gränserna 1952 och 1974 går inte att nå
 
-**Uppmätt 2026-11-25.** Tillträdesdatum före 1970 avvisas med *"Tillträdesdatum före 1970 stöds inte."*, och samma gräns gäller betaldatum. **Ingen utgift i appen kan därför ligga före 1970**, och småhusens bakre gräns vid **1952** kan aldrig bita.
+**Sedan 2026-12-12** avvisas tillträde före 1974, och samma gräns gäller betaldatum. **Ingen utgift i appen kan därför ligga före 1974**, och varken småhusens bakre gräns vid **1952** eller bostadsrättens vid **1974** kan bita. Till 2026-12-12 gick bostadsrättens gräns att nå med tillträde 1970–1973; den mättes 2026-11-25, 20 000 kr blev 0.
 
-**Bostadsrättens gräns vid 1974 går däremot att nå**: tillträde 1970–1973 och en utgift 1972. Den är mätt — 20 000 kr blev 0.
-
-**Regeln står kvar i koden, och det är rätt.** Den dag `TIDIGASTE_DATUM` flyttas bakåt vaknar 1952-gränsen. **Men ett prov för den kan inte falla i dag**, och den som skriver ett ska veta det innan — annars ser ett grönt prov ut som ett bevis för något som aldrig prövades.
+**Regeln står kvar i koden, och det är rätt.** Den dag `TIDIGASTE_DATUM` flyttas bakåt vaknar gränserna. **Men ett prov för den kan inte falla i dag**, och den som skriver ett ska veta det innan — annars ser ett grönt prov ut som ett bevis för något som aldrig prövades.
 
 #### Att flytta tillträdet
 

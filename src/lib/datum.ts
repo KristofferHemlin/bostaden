@@ -22,13 +22,27 @@ export const SVENSK_TIDSZON = "Europe/Stockholm";
  * giltig_fran fran och med den dagen (src/doman/seeddata.ts), och ett datum
  * fore den gar inte att rakna pa. Till 2026-11-23 stod den pa sex stallen.
  */
-export const TIDIGASTE_DATUM = "1970-01-01";
+//
+// Sedan 2026-12-12 ar gransen 1974-01-01, inte 1970-01-01. Appen tar inte emot
+// bostader forvarvade fore 1974, oavsett upplatelseform: for sa gamla kop
+// anvisar Skatteverket en schablon for inkopspriset (fore 1952 for smahus,
+// fore 1974 for bostadsratt), och den bygger appen inte. En gemensam grans pa
+// 1974 tacker bada. Utgifter och forsaljning kan inte ligga fore tilltradet,
+// sa samma grans galler for dem.
+export const TIDIGASTE_DATUM = "1974-01-01";
 export const TIDIGASTE_ARET = TIDIGASTE_DATUM.slice(0, 4);
 
 /** Meddelandet for ett datum fore TIDIGASTE_DATUM, med faltets namn forst. */
 export function fortidigtDatumFel(vad: string): string {
   return `${vad} före ${TIDIGASTE_ARET} stöds inte.`;
 }
+
+/**
+ * Meddelandet nar tilltradesdatumet ligger fore TIDIGASTE_DATUM – i
+ * registreringen och i kortet Förvärvet. Det sager vad det betyder for
+ * bostaden, inte bara att datumet ar fel: appen kan inte hantera den.
+ */
+export const TILLTRADE_FORE_GRANSEN = `Appen kan inte hantera bostäder som köptes före ${TIDIGASTE_ARET}.`;
 
 /**
  * Dagens datum i Stockholm som ISO ("YYYY-MM-DD") – i webblasaren och pa
