@@ -10,6 +10,6 @@
 export const RESULTAT_VINST_BOSTADSRATT = "Vinst före föreningens tal";
 export const RESULTAT_FORLUST_BOSTADSRATT = "Förlust före föreningens tal";
 export const UNDER_KORTET_BOSTADSRATT =
-  "Skatteverket räknar också med kapitaltillskott och inre reparationsfond. Föreningen lämnar dem i sin kontrolluppgift, och de står förifyllda i e-tjänsten. Därför kan vinsten där skilja sig från den här. Kontrollera att de står där – saknas de, be föreningen om beloppen.";
+  "Skatteverket räknar också med kapitaltillskott och inre reparationsfond. Föreningen lämnar dem i sin kontrolluppgift, och de står förifyllda i e-tjänsten. Därför kan resultatet där skilja sig från den här. Kontrollera att de står där – saknas de, be föreningen om beloppen.";
 export const STARTSIDAN_UNDERRAD = "Beloppen räknas fram när frågorna är besvarade.";
 export const STARTSIDAN_ALLA = "Alla frågor";

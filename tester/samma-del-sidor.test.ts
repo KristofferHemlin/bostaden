@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
+import { deklarationensAdress } from "@/lib/tillbaka";
 
 // Fragan om samma del av bostaden, provad pa det som renderas och pa serverns
 // svar (CLAUDE.md, "Samma byggnadsdel reparerad två gånger"). Berakningen
@@ -511,22 +512,45 @@ describe("projektsidan visar markeringen där talet står", () => {
   });
 });
 
+// docs/design.md, "Ändrade försäljningsuppgifter leder tillbaka till
+// deklarationen" (Kristoffer 2026-12-12): rutan lovar bara datum och pris,
+// också när frågan om samma del ställs, och sparandet leder till deklarationen.
 describe("Försäljningsuppgifter lovar bara det som går", () => {
   async function meddelande(): Promise<string> {
     const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
     const [ruta] = elementFor(vy, "Meddelanderuta");
     return dom(renderToStaticMarkup(ruta)).textContent!.trim();
   }
+  const lovat = () =>
+    lydelseITabellrad(lasDesign(), "Försäljningsuppgifter, meddelanderutan").replace(/^\*"|"\*$/g, "");
 
-  it("med frågan: datum, pris och svaret om samma del", async () => {
-    expect(await meddelande()).toBe(
-      "Bostaden är markerad som såld. Här ändrar du datum och pris, och därefter ditt svar om samma del av bostaden gjorts om.",
-    );
+  it("med frågan om samma del: bara datum och pris", async () => {
+    expect(await meddelande()).toBe(lovat());
   });
 
   it("utan frågan: bara datum och pris – aldrig bedömningen per reparation", async () => {
     seeda({ forstaBetald: "2019-06-01" });
-    expect(await meddelande()).toBe("Bostaden är markerad som såld. Här ändrar du datum och pris.");
+    expect(await meddelande()).toBe(lovat());
+  });
+});
+
+describe("ändrade försäljningsuppgifter leder tillbaka till deklarationen", () => {
+  const deklarationen = deklarationensAdress({ slag: "slut" });
+
+  it("sparat pris leder till deklarationen, inte vidare i flödet", async () => {
+    // Förutsättningen: frågan om samma del ställs för bostaden, så flödet
+    // hade kunnat leda dit.
+    expect(await omdirigeringFran(() => SammaDelSida({ searchParams: Promise.resolve({}) }))).toBeNull();
+    expect(
+      await omdirigeringFran(() => markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "900000" }))),
+    ).toBe(deklarationen);
+    expect(bostaden().forsaljningspris).toBe(90_000_000n);
+  });
+
+  it("tillbakalänken leder till deklarationen", async () => {
+    const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
+    const [skarm] = elementFor(vy, "Skarm");
+    expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklaration" });
   });
 });
 

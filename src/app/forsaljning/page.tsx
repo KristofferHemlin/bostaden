@@ -13,9 +13,8 @@ import { Meddelanderuta, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { sparadDag } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { kravBostad } from "@/lib/session";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { deklarationensAdress, tolkaTillbaka } from "@/lib/tillbaka";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +38,7 @@ export default async function ForsaljningSida({
 }: {
   searchParams: Promise<{ tillbaka?: string }>;
 }) {
-  const { bostadId, anvandareId } = await kravBostad();
+  const { bostadId } = await kravBostad();
   // Fran en rad i en deklarations checklista (src/lib/tillbaka.ts): dit
   // efter sparandet, och tillbakalanken leder dit.
   const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
@@ -51,24 +50,25 @@ export default async function ForsaljningSida({
   const { bostadsnamn } = bostadHeader(bostad);
 
   const redanSald = bostad.forsaljningsdatum !== null;
-  // Sidan lovar bara det som gar att andra harifran. Skicksvaren gar inte
-  // att andra nar de val ar givna; svaret om samma del av bostaden gar det,
-  // och namns bara nar fragan stalls for den har bostaden.
-  const sammaDel = redanSald ? await hamtaSammaDelVy(bostadId, anvandareId) : null;
-  const sammaDelGarAttAndra = sammaDel !== null && sammaDel.status !== "visas_inte";
+  // Andrade uppgifter leder tillbaka till deklarationen (docs/design.md,
+  // "Ändrade försäljningsuppgifter leder tillbaka till deklarationen",
+  // Kristoffer 2026-12-12), och rutan lovar bara datum och pris.
+  const bakLank = tillbaka
+    ? { href: tillbaka, text: "Deklaration" }
+    : redanSald
+      ? { href: deklarationensAdress({ slag: "slut" }), text: "Deklaration" }
+      : { href: "/", text: "Översikt" };
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={redanSald ? "Försäljningsuppgifter" : "Markera som såld"}
-      bakLank={tillbaka ? { href: tillbaka, text: "Deklaration" } : { href: "/", text: "Översikt" }}
+      bakLank={bakLank}
     >
       <div className="border-b border-linje p-5">
         <Meddelanderuta>
           {redanSald
-            ? sammaDelGarAttAndra
-              ? "Bostaden är markerad som såld. Här ändrar du datum och pris, och därefter ditt svar om samma del av bostaden gjorts om."
-              : "Bostaden är markerad som såld. Här ändrar du datum och pris."
+            ? "Bostaden är markerad som såld. Här ändrar du datum och pris."
             : "När bostaden är såld kan du hämta deklarationsunderlaget."}
         </Meddelanderuta>
       </div>

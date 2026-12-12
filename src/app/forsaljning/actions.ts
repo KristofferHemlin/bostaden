@@ -22,7 +22,7 @@ import { prisma } from "@/lib/prisma";
 import type { Underlagsbesked } from "@/lib/underlagsbesked";
 import { arBekraftat, underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import { kravBostad } from "@/lib/session";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { deklarationensAdress, tolkaTillbaka } from "@/lib/tillbaka";
 
 export interface ForsaljningResultat {
   fel?: string;
@@ -92,11 +92,19 @@ export async function markeraSald(
     },
   });
 
-  // Vidare till forsta steget som galler bostaden (src/doman/
+  // Fran en rad i en deklarations checklista: tillbaka dit (src/lib/tillbaka.ts).
+  // En andring av en sald bostad: till deklarationen, dar fragor som
+  // andringen oppnat star i checklistan (docs/design.md, "Ändrade
+  // försäljningsuppgifter leder tillbaka till deklarationen", 2026-12-12).
+  // Forsta gangen: vidare till forsta steget som galler bostaden (src/doman/
   // forsaljningsflode.ts): bostadsfragorna om de ar obesvarade, sedan
   // skicket, samma del, andelen och underlaget (produktspec 4.1).
-  // Fran en rad i en deklarations checklista: tillbaka dit (src/lib/tillbaka.ts).
-  redirect(tolkaTillbaka(formData.get("tillbaka")) ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "datum")));
+  redirect(
+    tolkaTillbaka(formData.get("tillbaka")) ??
+      (bostad.forsaljningsdatum !== null
+        ? deklarationensAdress({ slag: "slut" })
+        : await nastaSidaIForsaljningen(bostadId, anvandareId, "datum")),
+  );
 }
 
 export interface AngraResultat {
