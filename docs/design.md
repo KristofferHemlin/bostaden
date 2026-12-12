@@ -3393,11 +3393,13 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Förklaringskortet *Så räknar Skatteverket vinsten* visas inte för en bostadsrätt.** Det ber henne föra in ett tal, och för en bostadsrätt är det talet inte det hon ska föra in.
 
+**Meningen under kortet sa *vinsten* till 2026-12-12**, också när raden ovanför var en förlust. Beslutat av Kristoffer samma dag: *resultatet*, som gäller båda.
+
 | Var | Text |
 |---|---|
 | Resultatet, vinst, bostadsrätt | *"Vinst före föreningens tal"* |
 | Resultatet, förlust, bostadsrätt | *"Förlust före föreningens tal"* |
-| Under kortet, bostadsrätt | *"Skatteverket räknar också med kapitaltillskott och inre reparationsfond. Föreningen lämnar dem i sin kontrolluppgift, och de står förifyllda i e-tjänsten. Därför kan vinsten där skilja sig från den här. Kontrollera att de står där – saknas de, be föreningen om beloppen."* |
+| Under kortet, bostadsrätt | *"Skatteverket räknar också med kapitaltillskott och inre reparationsfond. Föreningen lämnar dem i sin kontrolluppgift, och de står förifyllda i e-tjänsten. Därför kan resultatet där skilja sig från den här. Kontrollera att de står där – saknas de, be föreningen om beloppen."* |
 
 #### Startsidans kort för deklarationer
 
@@ -3550,6 +3552,20 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 > **Ja, ta bort försäljningen** · Avbryt
 
 **Allt som sparades för försäljningen tas bort, och bara det:** datum, pris och försäljningsutgifter, skicket vid försäljningen och svaret om samma del på varje projekt, svaret på varje kvitto daterat efter försäljningen om arbetet gjordes före den, och varje delägares bekräftade andel. **Frågan räknade till 2026-12-08 inte upp försäljningsutgifterna och svaren om kvittona**, fast de töms – hittat vid en genomklickning. Ägarandelen och frågan om första ägaren står kvar, eftersom de gäller bostaden och inte försäljningen. Efteråt hamnar hon på *Markera som såld*, som visar att bostaden inte längre är såld.
+
+#### Ändrade försäljningsuppgifter leder tillbaka till deklarationen
+
+**Beslutat av Kristoffer 2026-12-12, efter agentens prov med förlusten på Villagatan.** Den som ändrar datum eller pris för en såld bostad under *Försäljningsuppgifter* och sparar hamnar på deklarationen, *Försäljningen [år]*. Till dess ledde sparandet vidare i försäljningsflödet, till frågan om samma del av bostaden, också när hon bara rättat priset.
+
+**Frågor som ändringen öppnar står i deklarationens checklista**, till exempel skicket för en reparation som kommit inom femårsfönstret eller ett kvitto som hamnat efter försäljningsdatumet, och inga belopp visas förrän de är besvarade. Kom hon från en rad i checklistan leder sparandet dit, som förut. Tillbakalänken överst leder också till deklarationen.
+
+**Första gången, under *Markera som såld*, går flödet vidare som förut**: bostadsfrågorna, skicket, samma del, andelen och underlaget.
+
+Meddelanderutan överst under *Försäljningsuppgifter* lovar därför bara datum och pris:
+
+| Var | Text |
+|---|---|
+| Försäljningsuppgifter, meddelanderutan | *"Bostaden är markerad som såld. Här ändrar du datum och pris."* |
 
 #### Namnet under Återstår kapas aldrig
 
