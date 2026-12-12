@@ -434,7 +434,7 @@ Raderna visar **anteckningen som huvudtext**, med leverantör och datum dämpat 
 
 Blocken behåller appens ljusa yta; ingen ny yta införs.
 
-**Knappen är inget block.** Den står direkt på sidans bakgrund mellan de två andra, som *Skapa konto* på landningssidan. Här stod först att den var ett eget block, och det var fel: **ett kort runt en knapp är en ram runt något som redan har en egen form**, och den gräddfärgade kanten läses som ännu en avgränsning att tolka. En knapp är sin egen avgränsning.
+**Knappen är inget block.** Den står direkt på sidans bakgrund mellan de två andra, som primärknappen på landningssidan. Här stod först att den var ett eget block, och det var fel: **ett kort runt en knapp är en ram runt något som redan har en egen form**, och den gräddfärgade kanten läses som ännu en avgränsning att tolka. En knapp är sin egen avgränsning.
 
 Ingången och listan är kort som förut.
 
@@ -780,7 +780,9 @@ Raderna är dämpad brödtext i samma kort, under knappen. Inget eget kort, inge
 
 **De uppmätta talen är de som gäller.** De skrivs här som vad som faktiskt står på skärmen när skälet är uppfyllt, inte som ett krav att träffa på pixeln: ändrar någon typsnitt eller radhöjd är det de två läsfelen ovan som avgör om avståndet är rätt, inte 32 och 6.
 
-**Ingen introduktionsrundtur och inga påhittade siffror.** Rundturer läses inte och skjuter upp det man ska göra. Löften om hur mycket man sparar vet vi ingenting om. Raderna beskriver vad appen gör, aldrig vad användaren tjänar — och aldrig vad vi lovar att göra i framtiden.
+**Ingen introduktionsrundtur och inga påhittade siffror.** Rundturer läses inte och skjuter upp det man ska göra. Löften om hur mycket just hon sparar vet vi ingenting om. Raderna beskriver vad appen gör, aldrig vad användaren tjänar — och aldrig vad vi lovar att göra i framtiden.
+
+**Undantaget är landningssidans räknare, beslutat av Kristoffer 2026-12-12.** Den visar vad ett belopp i förbättringar *kan* sänka vinstskatten med, enligt regeln och inte enligt hennes bostad: skattesatsen gånger beloppet, med *upp till* framför talet, och villkoren direkt under räknaren – att bostaden säljs med vinst, att hela beloppet räknas som förbättringsutgift, att ROT räknas av och att reparationer har sitt tidsfönster. Skälet är att *betalar för mycket i vinstskatt* är abstrakt, och ett tal är något man vill ha. **En säljande förenkling är tillåten så länge den inte är vilseledande och följer Skatteverkets regler**: talet är ett tak och inte en prognos, och en läsare som läser villkoren förstår varför hennes tal kan bli lägre. Det som fortfarande inte får skrivas är ett tal om just hennes avdrag, ett *du sparar*, eller ett löfte utan villkor. Lydelsen står under *Landningssidan*. Förstaskärmen i appen har inget sådant tal: där har hon redan bestämt sig.
 
 Förstaskärmen har fortfarande exakt en sak att göra. Text som förklarar är inte en andra uppgift; en andra knapp vore det.
 
@@ -1627,21 +1629,41 @@ Den som inte är inloggad möter en sida som förklarar produkten, inte ett inlo
 
 **Löftet är förlusten först, enkelheten som svar.** Att börja i vad man går miste om ger skälet att läsa vidare; att sedan visa hur lite det kostar i möda ger skälet att börja. Omvänd ordning ger en app som låter smidig utan att någon förstår varför de skulle vilja ha den.
 
+**Sidan byggdes om 2026-12-12 efter designförslaget *Startsidan som säljer*, beslutat av Kristoffer.** Färgerna, typsnitten, rubriken och reglerna är desamma. Det som ändrades är ordningen, tonen och att sidan *visar* i stället för att beskriva: en telefon i hjälten där ett kvitto blir en rad, en räknare, tre steg med små skärmar, en tidslinje där kvittot bleknar, och frågor som fälls ut. Riktningen den pushar mot är ett konto och **ett** kvitto, inte en genomgång av allt man gjort.
+
 Texten ovanför vikningen är:
 
+> För dig som äger villa, radhus eller bostadsrätt
+>
 > **Det du gjort med bostaden sänker skatten när du säljer. Om kvittot finns kvar.**
 >
-> Nytt kök, omdragen el, ett tak – sådant får dras av från vinsten den dag bostaden säljs. Men avdraget vilar på att du kan göra utgiften trolig, och försäljningen kan ligga tjugo år bort. Ett kvitto är det enklaste beviset som finns – och det är därför de flesta betalar för mycket i vinstskatt: kvittona är borta.
+> Nytt kök, omdragen el, ett nytt tak. Sådant får dras av från vinsten, men försäljningen kan ligga tjugo år bort. Kvittobo sparar kvittona åt dig och har underlaget klart den dagen.
 
-**Hjältedelen kortades 2026-11-10, från 161 ord till omkring 60.** Här stod tidigare tre feta stycken till – *Fota kvittot…*, *Frågorna ställs…*, *Den dag du säljer…*. De sa samma tre saker som de fyra punkterna under *Så fungerar Kvittobo*, som ligger direkt under vikningen. Samma innehåll två gånger, med den längre versionen först: det var den enskilt största upprepningen på sidan, och den låg på den plats där en främling har minst tålamod.
+**Rubriken står ordagrant kvar och är sidans enda `<h1>`.** Dess andra mening, *Om kvittot finns kvar.*, är understruken med en bred rand i `--sand`. Inte kursiv: appen laddar ingen kursiv Fraunces, och en kursiv som webbläsaren lutar själv ser ut som ett fel.
 
-**Uppmätt vid 1440 × 900 före ändringen:** bilden slutade på 574 px medan textspalten fortsatte till 719. Sidans högra halva var alltså tom under bilden medan den vänstra fortfarande var brödtext. Med den kortare texten slutar spalten och bilden ungefär samtidigt, och knappen hamnar bredvid bilden i stället för under den.
+**Ingressen kortades 2026-12-12.** Till dess löd den: *"Nytt kök, omdragen el, ett tak – sådant får dras av från vinsten den dag bostaden säljs. Men avdraget vilar på att du kan göra utgiften trolig, och försäljningen kan ligga tjugo år bort. Ett kvitto är det enklaste beviset som finns – och det är därför de flesta betalar för mycket i vinstskatt: kvittona är borta."* Förlusten bärs nu av rubriken och räknaren, och beviset av svaret på *Måste jag ha kvar kvittot?*. Raden om vem sidan är för står först, eftersom den svarar på *gäller det här mig?* innan rubriken hunnit läsas.
 
-**Löftets ordning står kvar.** *Förlusten först, enkelheten som svar* gäller fortfarande – skillnaden är att svaret nu ges av det första avsnittet under vikningen i stället för av tre stycken ovanför den. Regeln handlar om i vilken ordning läsaren möter de två, inte om att båda måste rymmas på första skärmen.
+**Hjältedelen kortades redan 2026-11-10, från 161 ord till omkring 60**: tre feta stycken flyttade då ned till *Så fungerar Kvittobo*, eftersom de sa samma sak en gång till där en främling har minst tålamod. Samma skäl gäller fortfarande.
 
-**Och de uppmätta marginalerna nedan gäller inte längre.** Tabellerna under *Landningssidans luft* mättes på den långa hjältetexten. De ska mätas om på den korta, och till dess är varje påstående om hur många tecken rubriken tål en uppgift om en sida som inte finns.
+Knappen och raden under den:
 
-**Meningen om beviset lovar inte för mycket.** Den tidigare lydelsen sa att avdraget *kräver* att du kan visa vad du gjort. Det motsägs av appens egen hållning: fri bevisning gäller, och ett kvitto som saknas är inget fel – det står under *Bilagor*. Att sälja in produkten med ett påstående man tillbakavisar inne i den är ett trovärdighetsfel, inte ett stavfel. Kvittot är det enklaste beviset, inte det enda.
+> Spara ditt första kvitto
+>
+> **Gratis.** Inget kort, ingen bindning. Kontot tar under fem minuter.
+
+**Knappen säger vad man får, inte vad man gör.** Till 2026-12-12 hette den *Skapa konto*. Kontot är ett hinder, kvittot är målet. Den går till `/registrera`, och efter registreringen landar hon på översikten där *Lägg till kvitto* står först, så knappen håller sitt löfte. En pil efter texten, dold för uppläsare.
+
+**Prisraden säger tre saker som är sanna i dag.** *Gratis för alltid* används inte – det är ett löfte om framtiden som ingen behöver ge för att svara på frågan. *Under fem minuter* är kontot och bostaden, de två stegen i registreringen.
+
+Under prisraden tre rader med en bock i `--bg-klart`:
+
+> Fota kvittot, appen läser av belopp, datum och leverantör
+>
+> Du behöver inte kunna en enda skatteregel
+>
+> Kvitton och bilder lagras i Stockholm
+
+**Meningen om beviset lovar inte för mycket.** En tidigare lydelse sa att avdraget *kräver* att du kan visa vad du gjort. Det motsägs av appens egen hållning: fri bevisning gäller, och ett kvitto som saknas är inget fel – det står under *Bilagor*. Att sälja in produkten med ett påstående man tillbakavisar inne i den är ett trovärdighetsfel, inte ett stavfel. Kvittot är det enklaste beviset, inte det enda.
 
 **Och påståendet har en enda lydelsefamilj i hela produkten.** Uppmätt i den driftsatta appen 2026-10-06: förstaskärmen för en ny användare sa fortfarande *"men bara om du kan visa vad de kostade"* – den hårda lydelsen, kvar på den skärm som möts först av den som just skapat ett konto. Två skärmar i samma app svarade alltså olika på samma rättsfråga.
 
@@ -1651,15 +1673,17 @@ Förstaskärmens lydelse är därför: *"Renoveringar och förbättringar sänke
 
 **Regeln gäller också allt som skrivs utanför appen.** Ett utkast taget från en sidgenerator 2026-10-23 kom tillbaka med *"men bara om du kan visa vad du lagt ut"* – den förbjudna lydelsen, ordagrant, i den första meningen. Den som beställer text av någon annan måste skicka med den här regeln, annars kommer den hårda formen tillbaka varje gång: den låter bättre.
 
-**Inget blankettnamn ovanför vikningen.** Varken K5 eller K6, och inte SKV 2197. Namnet beror på upplåtelseformen och hälften av läsarna skulle få fel – och ingen som inte redan sålt en bostad vet vad någotdera betyder. Längre ned, där reglerna förklaras, får båda namnen stå med sin upplåtelseform bredvid.
+**Inget blankettnamn ovanför vikningen.** Varken K5 eller K6, och inte SKV 2197. Namnet beror på upplåtelseformen och hälften av läsarna skulle få fel – och ingen som inte redan sålt en bostad vet vad någotdera betyder. Sedan 2026-12-12 nämns de inte längre på sidan alls.
 
-**Skapa konto är den orange knappen här**, tvärtemot inloggningssidan, med Logga in som dämpad länk i toppraden. Det är den handling sidan finns för. Bär båda knapparna orange försvinner skillnaden och sidan tappar sitt ärende.
+**Primärknappen är orange, tvärtemot inloggningssidan**, med *Logga in* som knapp med kant i toppraden. Det är den handling sidan finns för. Bär båda orange försvinner skillnaden och sidan tappar sitt ärende.
 
-**Toppraden har en meny, från 2026-11-10.** Till 2026-11-09 stod bara *Kvittobo* till vänster och *Logga in* till höger, och sidan sa därför ingenting om att den hade delar förrän man rullat genom dem. Menyn är tre ankarlänkar: **Så fungerar**, **Reglerna**, **Vanliga frågor**.
+**Varje orange knapp på sidan leder till `/registrera`.** De är fyra: hjältens, räknarens, slutbandets och den klistrade på telefon. Aldrig två på samma skärm – hjälten, räknaren och slutet ligger långt från varandra, och den klistrade döljs medan hjältens knapp syns och när slutbandet eller sidfoten gör det. Telefonens ritade *Lägg till kvitto* är en bild av appen, inte en knapp, och är dold för uppläsare.
 
-**Menyns uppgift är att säga att sidan har delar**, inte att vara ett sätt att ta sig fram. Den som ändå rullar förlorar ingenting; den som vill hoppa till reglerna slipper leta. Därför är det bara tre, och därför får etiketten vara kortare än rubriken den pekar på — *Reglerna* för *Vad räknas som förbättringsutgift?* — så länge den inte går att ta för något annat.
+**Toppraden** har ordmärket – husmärket och *Kvittobo* – till vänster, och menyn och *Logga in* till höger. Menyn är tre ankarlänkar: **Vad är det värt?**, **Så fungerar det**, **Vanliga frågor**.
 
-**På telefon står bara `Kvittobo` och `Logga in`.** Toppraden rymmer två saker vid 375 px, och tre länkar till skulle antingen krympa träffytorna under det som går att träffa eller tvinga fram en rad till. Ankarlänkarna visas från surfplattans brytpunkt och uppåt. Det är den enda ytan på landningssidan där telefonen får mindre än den breda skärmen, och skälet är plats, inte prioritet.
+**Menyns uppgift är att säga att sidan har delar**, inte att vara ett sätt att ta sig fram. Därför är det bara tre, och därför får etiketten vara kortare än rubriken den pekar på — *Vad är det värt?* för räknarens rubrik — så länge den inte går att ta för något annat. Till 2026-12-12 var etiketterna *Så fungerar*, *Reglerna* och *Vanliga frågor*.
+
+**På telefon står bara ordmärket och `Logga in`.** Toppraden rymmer två saker vid 375 px, och tre länkar till skulle antingen krympa träffytorna under det som går att träffa eller tvinga fram en rad till. Ankarlänkarna visas från surfplattans brytpunkt och uppåt. Det är den enda ytan på landningssidan där telefonen får mindre än den breda skärmen, och skälet är plats, inte prioritet.
 
 ### Tre beslut som ändrades 2026-10-23
 
@@ -1667,39 +1691,115 @@ Alla tre stod tidigare tvärtom i den här filen, och alla tre ändrades av samm
 
 **Priset nämns nu.** Tidigare stod *ingenting om pris*, med den kända risken att en läsare antar prenumeration och avstår. Åtgärden som den gamla regeln pekade ut var *en rad om affärsmodellen utan siffra*, och det är precis vad som skrivs: **"Gratis att använda. Inget kort, ingen bindning."** Alla tre är sanna i dag. Formuleringen *gratis för alltid* används inte – det är ett löfte om framtiden som ingen behöver ge för att svara på frågan.
 
-**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden är en skärmbild av appens egen översikt. Inga stockbilder, ingen genererad stämning, inget påhittat gränssnitt.
+**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden visar appen själv. Till 2026-12-12 var den en skärmbild av översikten, sedan dess en telefon ritad i HTML ur appens tokens (se *Telefonen i hjälten*). Inga stockbilder och ingen genererad stämning.
 
 **Sidan fortsätter under vikningen.** Tidigare stod *en skärm, ingen scrollsaga*, med skälet att det inte finns något att styrka ännu och att en tom marknadsföringsstruktur syns. Skälet står kvar: det som läggs till är **reglerna**, inte kundcitat, logotyper eller stjärnbetyg. Substans är inte samma sak som struktur, och det är substansen en främling kom för.
 
 ### Vad som står under vikningen
 
-I den här ordningen. Varje avsnitt har en `<h2>` skriven som en sökfras, och sidan har exakt ett `<h1>` – rubriken ovanför vikningen.
+I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>` skriven som en sökfras**, och sidan har exakt ett `<h1>` – rubriken ovanför vikningen.
 
-**Ordningen ändrades 2026-11-10, och reglerna flyttade ned.** Den första riktiga användaren sa att sidan blir *"väldigt faktatung i början"*, och att det därför blir *"ett tungt beslut att förstå vad man ser"*. Uppmätt på telefon samma dag: direkt efter hjältedelen låg 853 px skatteregler, innan ett enda ord om vad appen gör. Den som just läst löftet mötte alltså paragrafer i stället för produkten. **Det konkreta kommer först nu, reglerna sedan.** Skälet att reglerna står på sidan alls är oförändrat – det är dem en främling kom för – men de är det andra man läser, inte det första.
+**Sökfrasen är `<h2>`, den säljande raden är det inte.** Beslutat av Kristoffer 2026-12-12. Förslaget hade en liten orange överrubrik och en stor säljande rad som rubrik. För sökmotorn är det rubrikerna som säger vad sidan handlar om, så det är sökfrasen som får vara `<h2>`, ställd som den lilla överrubriken: `font-granssnitt`, versaler, `--accent` (på ett mörkt band `--sand`). Den stora raden är ett vanligt stycke i Fraunces. Där sökfrasen själv är den stora raden – reglerna, frågorna och slutet – är `<h2>` stor, och en eventuell liten rad ovanför den är ett stycke.
 
-**1. Så fungerar Kvittobo.** Fyra punkter, samma ordning som i appen. De bär sedan 2026-11-10 den text som stod i hjältedelen, eftersom det var där den hörde hemma:
+**Ordningen ändrades 2026-11-10, och reglerna flyttade ned.** Den första riktiga användaren sa att sidan blir *"väldigt faktatung i början"*. Uppmätt på telefon samma dag: direkt efter hjältedelen låg 853 px skatteregler, innan ett enda ord om vad appen gör. **Det konkreta kommer först, reglerna sedan** – sedan 2026-12-12 med räknaren allra först, eftersom den säger vad det hela är värt. Skälet att reglerna står på sidan alls är oförändrat – det är dem en främling kom för – men de är inte det första man läser.
 
-> **Fota kvittot när du har det i handen.** Appen läser av belopp, datum och leverantör. Det tar tio sekunder, och du behöver inte kunna en enda skatteregel för att göra det.
+**Varje avsnitts text står i citatet under dess rubrik, i den ordning den står på sidan.** Små skärmar och dekorationer som är dolda för uppläsare hör inte dit. Exempel som står som små etiketter skrivs på en rad, åtskilda av ` · `.
+
+**1. Vad är avdraget för renoveringar värt?**
+
+> Varje hundralapp i förbättringar kan sänka vinstskatten med upp till 22 kronor
 >
-> **Svara på frågorna medan du minns svaren.** Var badrummet slitet innan? Höjde du standarden eller lagade du något? Det är omöjligt att svara på om åtta år och enkelt i dag.
+> Vinsten när du säljer en bostad beskattas med 22 procent. Det du lagt på att göra bostaden bättre dras av från vinsten. Dra i reglaget och se vad som står på spel.
 >
-> **Allt sparas per år och per bostad.**
+> Ungefär vad har du lagt på bostaden sedan du köpte den?
 >
-> **Den dag du säljer är underlaget färdigt.** En sammanställning i Skatteverkets eget format, med talen du ska föra in i deklarationen. Kvittona ligger kvar om Skatteverket skulle fråga.
+> Målat om · Nytt badrum · Kök och badrum · Totalrenovering
+>
+> Kan sänka vinstskatten med upp till
+>
+> Om kvittona finns kvar, och om det som gjorts räknas som förbättring.
+>
+> Börja spara kvitton
+>
+> Räkneexemplet förutsätter att bostaden säljs med vinst och att hela beloppet räknas som förbättringsutgift. Ett ROT-avdrag du fått räknas av, och reparationer räknas bara under försäljningsåret och de fem kalenderåren närmast före. Det är ett räkneexempel, inte skatterådgivning.
 
-Punkterna var tidigare fyra korta rader utan innehåll av egen kraft – *"lägg in kvittot medan det är färskt"* och så vidare – just därför att hjältedelen redan sagt saken. Nu sägs den en gång, här.
+**Räknaren** är ett reglage från 0 till 1,5 miljoner kronor i steg om 10 000, förvalt på 300 000, och fyra snabbval: *Målat om* 60 000, *Nytt badrum* 150 000, *Kök och badrum* 300 000 och *Totalrenovering* 700 000. Utfallet är beloppet gånger 22 procent – med steg om 10 000 kr alltid ett jämnt antal hundralappar – på ett mörkt kort till höger om reglaget, under det på telefon. Beloppen är exempel, inte uppgifter om någons bostad. Utan JavaScript står det förvalda beloppet och dess utfall som text.
 
-**2. Varför kvitton på renovering försvinner.** Kvittot ska finnas kvar den dag du säljer, och det kan vara tio eller tjugo år bort. Under tiden byter man e-postadress, termopapper bleknar i lådan, och ingen minns längre vilket år badrummet gjordes eller vad det kostade.
+**22 procent är vinstskatten på en privatbostad:** 30 procent på 22/30 av vinsten (se *Förlustens och vinstens del* i `CLAUDE.md`). Varje krona som dras av från vinsten sänker alltså skatten med 22 öre. Vid en förlust är det mindre, och därför står det *upp till*, också i den stora raden. Förslaget hade *sänker vinstskatten med 22 kronor*, utan *upp till*.
 
-**3. Vad räknas som förbättringsutgift?** Utgifterna delas i två slag, och reglerna skiljer sig åt. Fyra korta block:
+**Villkoren står direkt under räknaren, och det räcker som friskrivning på startsidan.** Beslutat av Kristoffer 2026-12-12. Hon läser talet och dess villkor i samma blick, inte i en fotnot längst ned. Se *Förstaskärmen för en ny användare* för varför räknaren är tillåten.
 
-> **Grundförbättringar räknas alltid.** Att bygga nytt, bygga till, bygga om eller sätta in något som inte fanns.
+**2. Så fungerar Kvittobo**
+
+> Tio sekunder nu. Ett färdigt underlag när du säljer.
 >
-> **Reparationer räknas i fem år.** Försäljningsåret och de fem kalenderåren närmast före, och bara det som gjort bostaden bättre än när du köpte den.
+> Fota kvittot när du har det i handen
 >
-> **Minst 5 000 kr per kalenderår.** Gränsen gäller bostaden som helhet, inte varje enskild åtgärd.
+> Appen läser av belopp, datum och leverantör. Fakturor i mejlen laddar du upp som de är.
 >
-> **K5, K6 och ROT.** Avdragen redovisas på blankett K5 för villa och radhus, K6 för bostadsrätt. Ett ROT-avdrag du redan fått räknas av från beloppet.
+> Svara på några frågor medan du minns svaren
+>
+> Kvitton som hör ihop samlas i ett projekt. Frågorna är enkla i dag och omöjliga om åtta år.
+>
+> Underlaget är klart den dag du säljer
+>
+> Appen räknar fram talen du för in i deklarationen. Kvittona ligger kvar om Skatteverket frågar.
+
+**Tre steg i varsitt kort, med en liten skärm i appens eget formspråk under texten**: ett avläst kvitto, frågeträdets fråga *Satte du in något nytt, eller bytte du ut något som fanns?* med appens egna två svar, och en rad med förbättringsutgifterna markerad som klar. Stegens nummer står i en rund bricka i `--sand`. Till 2026-12-12 var avsnittet fyra punkter i en numrerad lista.
+
+**3. Varför kvitton på renovering försvinner**
+
+> Kvittot ska finnas den dag du säljer. Det är ofta långt dit.
+>
+> I dag
+>
+> Badrummet blir klart. Kvittot ligger på diskbänken.
+>
+> Om 4 år
+>
+> Fakturan låg i en mejlkorg du inte längre använder.
+>
+> Om 9 år
+>
+> Termopappret i lådan har bleknat.
+>
+> Om 15 år
+>
+> Ni säljer. Ingen minns vilket år badrummet gjordes, eller vad det kostade.
+>
+> Det enklaste beviset är det du sparar i dag.
+
+**En tidslinje på ett mörkt band**, `--text-primar` som yta. Under varje steg samma kvittoremsa, som bleknar steg för steg tills den knappt syns. Det är sidans starkaste argument, och till 2026-12-12 stod det som ett stycke brödtext. Vågrätt från surfplattans bredd, lodrätt på telefon.
+
+**4. Vad räknas som förbättringsutgift?**
+
+> Reglerna, kort
+>
+> Grundförbättringar räknas alltid
+>
+> Att bygga nytt, bygga till, bygga om eller sätta in något som inte fanns.
+>
+> Ny altan · Tillbyggnad · Ändrad planlösning · Diskmaskin där ingen fanns
+>
+> Reparationer räknas i fem år
+>
+> Försäljningsåret och de fem kalenderåren närmast före, och bara det som gjort bostaden bättre än när du köpte den.
+>
+> Ommålning · Nya tapeter · Byte av golv
+>
+> Minst 5 000 kr per kalenderår
+>
+> Gränsen gäller bostaden som helhet, inte varje enskild åtgärd.
+>
+> Materialet räknas, inte ditt arbete
+>
+> Material och hyrda maskiner, men aldrig dina egna timmar.
+
+**Fyra kort, två i bredd från surfplattans bredd.** Exemplen står som små etiketter under kortets text.
+
+**Inget exempel får vara ett gränsfall.** Förslaget hade *Värmepump* bland grundförbättringarna, och den byttes mot *Ändrad planlösning*: en värmepump som ersätter en äldre värmekälla är ofta underhåll (se *Teknisk utveckling är inte bättre kvalitet* i `CLAUDE.md`), och ett exempel läses som ett löfte.
+
+**Kortet om K5, K6 och ROT utgick 2026-12-12.** Blanketterna nämns inte längre på sidan, och ROT-avdraget står i räknarens villkor. Förslagets fjärde kort slutade med *"Då är kvittona allt du har."*, som svaret på *Räknas det jag gjort själv?* redan säger, och skrevs därför om enligt regeln nedan.
 
 **Kortet säger regeln kort, frågesvaret säger den helt.** De fyra korten var tidigare 115 ord och är nu 64. Tre meningar togs bort, och alla tre av samma skäl: de stod redan ordagrant eller nästan ordagrant i ett av de sju svaren, där de måste stå eftersom varje svar ska gå att läsa ensamt. Kortet har ingen sådan plikt – det ska gå att ögna.
 
@@ -1717,93 +1817,95 @@ Det som inte får stå på båda ställena är **samma utläggning**: ett exempe
 
 Att låta testet räkna tankstreck som meningsgräns prövades och förkastades: då faller det på uppräkningen ovan, som ska vara kvar. **En grön körning betyder här att ingen hel mening dubblerats, ingenting mer.** Resten av regeln vaktas av den som läser, och det är därför den står skriven.
 
-**4. Vanliga frågor om avdrag vid bostadsförsäljning.** Sju stycken, med svaren nedan.
+**5. Vem står bakom Kvittobo**
 
-**Frågorna kan få en egen sida, men inte ännu.** Övervägt 2026-11-10 och uppskjutet med avsikt: de sju svaren är 221 ord och tar 1 463 px på telefon, så en egen rutt skulle korta startsidan rejält. Men domänen är ny, sitemapen nyss inskickad, och vi vet ännu inte om sidan får visningar på frågeorden alls. **Att dela en ny domäns tyngd på två sidor innan mätningen säger vilken som drar är att gissa.** Beslutet tas om när Search Console har siffror, i god tid före deklarationssäsongen.
+> Byggt av några som själva tappat bort kvitton
+>
+> Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Bakom tjänsten står en privatperson, inte ett bolag. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.
+>
+> Gratis
+>
+> Inget kort, ingen bindning.
+>
+> Lagras i Stockholm
+>
+> Kvitton, bilder och konto ligger inom EU.
+>
+> Dina uppgifter
+>
+> Säljs aldrig vidare. Du kan be om att kontot raderas.
+>
+> Inga annonser
+>
+> Ingen reklam i appen, och inget som säljs på dina kvitton.
 
-**5. Vem står bakom Kvittobo.**
+**Den stora raden säger *några*, inte *någon*.** Förslaget hade *Byggt av någon som själv tappat bort kvitton*, och stycket under säger *några få personer*. Två meningar i samma band får inte svara olika på vem som bygger.
 
-**6. Börja med nästa kvitto.** Rubriken är avsnittets egen, följd av samma knapp och en länk till integritetspolicyn. Den ber om en sak, inte om en vana: nästa kvitto, inte alla de gamla.
+**Stycket står ordagrant som förut, också friskrivningen.** Förslagets kortare text – *"Bakom Kvittobo står en privatperson … ingen säljer dina uppgifter vidare"* – tappade meningen om skatterådgivning. Skälen till lydelsen står under *Vem står bakom* nedan.
+
+**Fyra trygghetsrutor**, fyra i bredd från surfplattans bredd. De svarar på *vad är haken?* innan någon frågar. **Att tjänsten drivs av en privatperson står bara här, inte i sidfoten.** Beslutat av Kristoffer 2026-12-12.
+
+**6. Vanliga frågor om avdrag vid bostadsförsäljning**
+
+**Sju frågor, var och en ett `<details>` som fälls ut.** Beslutat av Kristoffer 2026-12-12. Frågan står i `<summary>` som en `<h3>`, med ett plustecken i en rund ram till höger som vrids till ett kryss när frågan är öppen. Svaren står under *De sju svaren* nedan, ordagrant, och den strukturerade datan är densamma. Alla är stängda när sidan laddas. Svaren står i HTML även när de är stängda, så sökmotorn läser dem.
+
+Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens mått, inte i sidans bredd.
+
+**Frågorna kan få en egen sida, men inte ännu.** Övervägt 2026-11-10 och uppskjutet med avsikt: de sju svaren tog då 1 463 px på telefon, så en egen rutt skulle ha kortat startsidan rejält – sedan de blev fällbara är det skälet mindre. Domänen är ny, och vi vet ännu inte om sidan får visningar på frågeorden alls. **Att dela en ny domäns tyngd på två sidor innan mätningen säger vilken som drar är att gissa.** Beslutet tas om när Search Console har siffror, i god tid före deklarationssäsongen.
+
+**7. Börja med nästa kvitto**
+
+> Inte alla gamla. Bara nästa. Resten kan du lägga in när du har tid.
+>
+> Spara ditt första kvitto
+>
+> **Gratis.** Inget kort, ingen bindning.
+
+**Ett mörkt band, centrerat.** Det ber om en sak, inte om en vana: nästa kvitto, inte alla de gamla. Länken till integritetspolicyn flyttade 2026-12-12 till sidfoten.
+
+**Sidfoten** står på sidans bakgrund: *© 2026 Kvittobo* till vänster, och *Integritetspolicy*, *Användarvillkor* och *Logga in* som understrukna länkar till höger.
+
+**Den klistrade knappen på telefon:**
+
+> **Gratis att börja** Inget kort, ingen bindning
+>
+> Spara kvitto
+
+**Den syns bara under surfplattans bredd, och bara när hjältens knapp har rullat ut ur bilden.** Den döljs igen när slutbandet eller sidfoten syns, eftersom de har en egen knapp. Ett avlångt fält längst ned, 12 px från kanterna, på `--yta-upphojd` med kant i `--linje`: texten till vänster och en mindre orange knapp till höger. Medan den är dold är den dold också för uppläsare och tangentbord. Beslutat av Kristoffer 2026-12-12.
 
 ### Sidans sektioner ska synas som sektioner
 
-**Uppmätt i produktionen 2026-10-24:** alla sex avsnitten under vikningen har genomskinlig bakgrund, ingen ram, ingen indragning, och exakt 72 px mellan sig. Det enda som skiljer dem åt är luft av samma mängd överallt. Sidan läser därför som ett enda långt dokument i en spalt, inte som en sida med delar — och de fyra blocken under *Vad räknas som förbättringsutgift?* går inte att skilja från avsnittets egen brödtext.
+**Uppmätt i produktionen 2026-10-24:** alla sex avsnitten under vikningen hade genomskinlig bakgrund och exakt 72 px mellan sig. Sidan läste därför som ett enda långt dokument i en spalt, inte som en sida med delar. En tunn linje mellan dem prövades och räckte inte: Kristoffer läste sidan 2026-11-10 och sa att den fortfarande var rörig, *"tydligare sektioner så man förstår att inte allt hänger samman"*. **Avsnitten har sedan dess varsitt band i fullbredd**, och sedan 2026-12-12 är banden tre ytor: `--yta-upphojd`, sidans bakgrund och mörkt, `--text-primar`.
 
-**De fyra blocken är kort, i appens eget formspråk.** `--yta-upphojd` som yta, `--linje` som ram, samma hörnradie som kvittokorten på översikten. Två i bredd på en bred skärm, staplade på telefon. Det gör dels att de läser som fyra saker i stället för fyra stycken, dels att förstasidan ser ut som produkten den säljer.
+**Ordningen är:** räknaren upphöjd, *Så fungerar Kvittobo* på bakgrunden, tidslinjen mörk, reglerna upphöjda, *Vem står bakom* på bakgrunden, frågorna upphöjda och slutet mörkt. Hjältedelen ligger på sidans bakgrund. **Två ytor som möts är aldrig samma**, och därför behövs ingen linje någonstans. Två avgränsningar på samma ställe läser som en ram, inte som en gräns.
 
-**Varje avsnitt inleds med en tunn linje i `--linje`**, i innehållets bredd. Ingen ny färg, ingen ny yta, ingenting som behöver underhållas — en linje räcker för att ögat ska se var en del slutar och nästa börjar.
+**Det mörka bandet är två avsnitt, inte ett tema.** Appen har inget mörkt läge, och det här är inte ett: det är en yta för de två ställen sidan vill att läsaren stannar – varför det är bråttom, och vad hon ska göra. Text på det mörka bandet är `--yta-bas`, rubriker `--yta-upphojd`, brödtext `--linje` och överrubriken `--sand`. Ingen ny färg.
 
-**Linjen räckte inte, och det är mätt mot en läsare och inte mot filen.** Kristoffer läste den driftsatta sidan 2026-11-10 och sa att den fortfarande är rörig: *"tydligare sektioner så man förstår att inte allt hänger samman"*. Linjen var rätt riktning och för svag — den säger *ny rubrik*, inte *ny sak*.
+**Och ett kort tar alltid motsatt yta mot sitt band.** Regelkorten står på sidans bakgrund på ett upphöjt band, stegen och trygghetsrutorna upphöjda på bakgrunden, räknarens reglage på bakgrunden på ett upphöjt band. Hamnar ett kort på ett band av samma yta försvinner det in i det. Regeln gäller generellt, så att ordningen kan ändras utan att någon behöver minnas undantaget.
 
-**Avsnitten får därför varsitt band i fullbredd**, växelvis sidans bakgrund och `--yta-upphojd`. Texten står kvar i sin läsbara spalt; det är ytan bakom som går ut till kanterna. En yta som byts är den starkaste avgränsning som finns utan att införa en enda ny färg — båda ytorna finns redan i appen.
+**Banden har sidans bredd, 1152 px, och brödtexten sin egen.** 680 px är textens mått: en ingress, ett stycke eller en överrubrik i `font-granssnitt` blir aldrig bredare än så, och frågorna och slutet står helt i den bredden. De stora raderna i Fraunces är rubriker och inte brödtext; de bryts jämnt (`text-wrap: balance`) och får ta sidans bredd. Det är korten, tidslinjen och räknaren som tar sidans bredd. 1115 px brödtext blir omkring 140 tecken per rad, ungefär dubbelt så mycket som går att läsa bekvämt.
 
-**Där två band möts behövs ingen linje.** Linjen står kvar bara om två avsnitt med samma yta skulle hamna intill varandra, vilket växlingen i normalfallet hindrar. Två avgränsningar på samma ställe läser som en ram, inte som en gräns.
+**Spalterna är centrerade i sidan.** Uppmätt 2026-10-24 vid 1440 px: sektioner på 680 px som låg kvar vid hjältetextens vänsterkant lämnade 598 px tomt till höger, och sidan tappade sin högra halva så fort hjältedelen tog slut.
 
-**Växlingen börjar med `--yta-upphojd` direkt under hjältedelen**, avgjort 2026-11-10. Hjältedelen ligger på sidans bakgrund, så varje gräns på sidan blir då ett ytbyte och ingen linje behövs någonstans.
+**Luften är inte lika på båda sidor om en rubrik.** Mer utrymme ovanför än under, så att rubriken binder nedåt till sitt innehåll i stället för att sväva mellan två avsnitt.
 
-Alternativet var att börja med sidans bakgrund, så att regelkorten fick behålla `--yta-upphojd` och likna appens egna kort. Det förkastades av ett skäl: **gränsen mellan hjältedelen och första avsnittet är den som mest behöver säga att något nytt börjar**, och den hade då blivit sidans svagaste — en tunn linje, på det enda stället där läsaren lämnar löftet och går in i innehållet. Att korten byter yta är ett mindre pris än att den gränsen blir otydlig.
+### Telefonen i hjälten
 
-**Och ett kort tar alltid motsatt yta mot sitt band.** De fyra blocken under *Vad räknas som förbättringsutgift?* är `--yta-upphojd`; hamnar de på ett band av samma yta försvinner de in i det och avsnittet förlorar det som gjorde det till fyra saker. Regeln gäller generellt och inte bara det avsnittet, så att växlingen kan ändras utan att någon behöver minnas undantaget.
+**En telefon ritad i HTML och CSS ur appens egna tokens, inte en skärmbild.** Beslutat av Kristoffer 2026-12-12. Den ersätter skärmbilden av översikten, som dessutom visade *Totalt inlagt* efter att rutan bytt namn. En skärmbild åldras varje gång appen ändras; en ritad telefon skrivs om på samma ställe som texten.
 
-**Och luften är inte lika på båda sidor om en rubrik.** Mer utrymme ovanför rubriken än under den, så att rubriken binder nedåt till sitt innehåll i stället för att sväva mellan två avsnitt. Jämnt fördelad luft är det som får en sida att se ut som en enda löptext.
+**Den visar översikten som den ser ut i appen:** adressen och *Översikt* överst, rutorna *Utgifter totalt* och *Antal kvitton*, knappen *Lägg till kvitto* och kortet *Senaste kvitton* med fyra rader. Raderna visar leverantör och datum, och två av dem *varav ROT … kr, avgår* och en *… kr räknas med* – det är de raderna som visar att appen räknar och inte bara lagrar. Etiketterna är appens egna, ordagrant; byter en etikett namn i appen byts den här också.
 
-**De sju frågesvaren skiljs åt på samma sätt** som avsnitten, med en tunn linje mellan varje fråga. Sju svar i rad utan avgränsning är den längsta obrutna texten på sidan.
+**Rörelsen:** ett kvitto glider in över telefonen, en linje i `--accent-ljus` läser av det uppifrån och ned, ett kort med *Avläst på 10 sekunder* och belopp, datum och leverantör tonar fram, och kvittot krymper ned i listan, där det står överst som en ny rad. Nio sekunder, och sedan om. Det svarar på *vad är det här?* utan text.
 
-**Sektionerna är centrerade i sidan, inte ställda under hjältetextens vänsterkant.** Uppmätt 2026-10-24 vid 1440 px: hjältedelen spänner symmetriskt över hela bredden, 162 px in från vänster och 163 px från höger, medan sektionerna var 680 px breda och låg kvar vid 162 — alltså **598 px tomt på höger sida**. Sidan tappade sin högra halva så fort hjältedelen tog slut. På en smal skärm fyller samma sektioner hela bredden och ser därför centrerade ut; det är samma kod som ger två olika intryck.
+**Ingen rörelse för den som valt reducerad rörelse.** Då står kvittot stilla, snett över telefonens hörn, kortet med avläsningen syns och raden står redan i listan: samma bild, frusen.
 
-**Bredden ändras inte, bara placeringen.** 680 px är textens mått och det är valt för läsbarhet. Att låta sektionerna fylla hjältedelens bredd går inte: 1115 px brödtext blir omkring 140 tecken per rad, ungefär dubbelt så mycket som går att läsa bekvämt.
+**Telefonen är dold för uppläsare.** Allt den säger står i text bredvid den: knappen, prisraden och de tre raderna med bockar.
 
-**Att vänsterkanterna inte längre ligger i linje är avsiktligt och accepterat.** Hjältetexten börjar 162 px in, sektionsrubriken 380. Ett tomt fält på 598 px läser som att något saknas; en indragning läser som att en ny del börjar — vilket den gör, och den har redan en linje ovanför sig som säger det.
+**Innehållet är påhittat, och det syns.** Adressen är `Kvarnvägen 12 B`, samma text som adressfältets platshållare: ingen verklig bostad, varken Kristoffers eller någon annans. Beloppen är rimliga för en bostad, inte hämtade ur någons kvitton.
 
-**Hjältedelen rörs inte.** Ändringen gäller bara det som ligger under knappen, så knappens uppmätta lägen står kvar.
+**På en telefon ligger den under knappen.** Aldrig över. Då kan den aldrig knuffa knappen nedanför de 700 pixlarna. **På en bred skärm står texten till vänster och telefonen till höger**, på en mjuk fläck i `--sand`.
 
-**Rubriken får växa på breda skärmar, men aldrig på telefon.** Sjuhundrapixelregeln gäller vid 390 px och marginalen är en enda textrad — en större rubrik där skulle putta knappen utanför. Det är samma text i två storlekar, inte två texter.
-
-**Men budgeten finns på bred skärm också, och jag skrev först att den inte gjorde det.** Uppmätt 2026-10-24, efter att rubriken satts till 54 px: *Skapa konto* flyttade från 711–767 px till **909–965 px** vid 1280 × 800 och hamnade därmed under vikningen på en vanlig laptop. Rubriken tog fem rader i en spalt byggd för brödtext.
-
-**Regeln är knappens synlighet, inte rubrikens storlek.** Hela primärknappen ska synas utan att rulla vid **1280 × 800 synlig yta** på samma sätt som vid 390 px, och rubriken är den variabel som får ge vika. Klarar en storlek inte båda villkoren är det fel storlek — en rubrik som kostar knappen har tagit betalt för energi med sidans enda ärende.
-
-**Talet 800 är den synliga ytan, inte skärmen.** Det motsvarar ungefär en skärm på 1440 × 900 efter webbläsarens egna rader, vilket är den vanliga bärbara datorn i dag. En äldre skärm på 1280 × 800 ger omkring 700 px synligt och klaras inte av någon rubrikstorlek som också ger sidan kraft — där får knappen hamna under vikningen, och avsikten bärs av att vikningen faller mitt i ett stycke.
-
-**Och bilden är den tredje variabeln, inte en rest.** Rubrikens storlek och textspaltens bredd flyttar båda knappen — men spalten tar sin bredd från bilden, som krymper lika mycket. Uppmätt 2026-10-24: en spalt på 720 px ger bilden 342 px, och då går siffrorna i skärmbilden inte att läsa. **Bilden finns på sidan för att visa att appen räknar**, och raderna *varav ROT, avgår* och *räknas med* är hela skälet att den är med. Blir de oläsliga har bilden slutat göra sitt jobb och är bara en dekoration som tar plats.
-
-**Avvägningen är därför tre tal och inte två**, och den ska göras i den här ordningen: knappen synlig, bildens siffror läsbara, rubriken så stor som återstoden tillåter.
-
-**Utfallet 2026-10-24: rubriken 40,5 px i en spalt på 560 px.** Bilden är 502 px bred och dess siffror går att läsa. Elva kombinationer mättes och förkastades; den bredare spalten på 720 px gav en större rubrik men krympte bilden till 342 px, där raderna *varav ROT, avgår* inte längre går att läsa. Knappens läge i den mätningen — 719–775 med 25 px marginal — gällde den långa hjältetexten och är ersatt nedan.
-
-**Texten var låst på båda skärmbredderna fram till 2026-11-10.** Marginalen var då 22 px på telefon och 25 px på bred skärm, mot en textrad på 22 respektive 27 px — alltså mindre än en rad. Varje tillagt ord måste mätas mot båda tabellerna, och det stod här att det var priset för en sida som håller sitt löfte på två skärmstorlekar.
-
-**Låsningen upphörde när hjältedelen kortades**, inte för att kravet mjukades upp. De tre feta styckena flyttade ned till *Så fungerar Kvittobo*, och knappen steg därmed flera hundra pixlar.
-
-| | Knappen | Marginal | Förut |
-|---|---|---|---|
-| 390 × 844, gräns 700 | 310–360 | **340 px** | 22 px |
-| 1280 × 800, gräns 800 | 426–482 | **318 px** | 25 px |
-
-Det är omkring femton textrader på telefon och tolv på bred skärm. **Påståendet att texten är låst gäller inte längre**, och den som läser det någon annanstans i den här filen läser en uppgift om en äldre sida.
-
-**Kravet står kvar oförändrat:** hela primärknappen ska synas utan att rulla vid 390 px och vid 1280 × 800 synlig yta. Det är marginalen som vuxit, inte regeln som flyttats.
-
-**Hur många tecken texten tål, och hur det mättes.** Metoden är att lägga till ord om fem bokstäver i slutet tills raden bryts om:
-
-| | 390 px | 1280 px |
-|---|---|---|
-| Rubriken | 11 | 9 |
-| Stycket om förlusten | 25 | 37 |
-
-Spalten på 560 px tål att krympa 33 px med samma metod.
-
-**Metoden står skriven därför att den förra inte gjorde det.** Här stod tidigare att rubriken tål *ungefär sju* tecken. Samma rubrik i samma spalt mäter nu 11, och skillnaden är inte sidan utan hur talet togs fram — den gamla metoden är okänd. **Ett mått utan sin metod går inte att jämföra med nästa mått**, och två tal som inte går att jämföra ser ut som en förändring som aldrig hände.
-
-### Skärmbilden som ligger i hjältedelen
-
-**Den tas i dubbel upplösning.** Uppmätt 2026-10-24: filen är 800 px bred och visas 502 px, vilket blir 1000 skärmpixlar på en skärm med hög upplösning — bilden skalas alltså upp och texten blir mjuk. En skärmbild sparad i 1600 px ger skarp text på samma yta.
-
-**Och nederkanten får aldrig skära genom en rad.** I den första bilden kapades *"116 000 kr räknas med"* av bildens egen underkant. Snittet ska falla i mellanrummet mellan två kort, så att den sista raden som syns är hel. En avhuggen textrad läser som ett fel i appen, inte som en beskärning av en bild.
-
-**Vägen dit mäts, inte gissas.** Både typsnittssteget och spaltens bredd påverkar radantalet, och en bredare spalt kan vara det billigare svaret: 54 px i en spalt på 520 px ger fem rader, medan samma storlek i en bredare spalt ger färre. En display-rubrik vill ha en bredare rad än brödtext.
-
-**Ett nytt typsnittssteg är tillåtet, och bara här.** Appens skala slutade på `text-3xl` före 2026-10-24. Landningssidans rubrik är den enda rubrik i produkten som har en display-uppgift, och den får därför ett eget steg. Det gäller inte någon annan yta.
+**Delningsbilden är kvar som den är.** `/delningsbild-landningssida.jpg` är en egen fil och byts inte med telefonen. Skärmbilden `public/hero-920x780.jpg` ligger kvar som källa till delningsbilden i `scripts/skapa-ikoner.mjs`, men visas inte längre på sidan och är inte längre framsläppt i `robots.txt`.
 
 ### De sju svaren
 
@@ -1844,19 +1946,9 @@ De är sidans tyngsta innehåll. En språkmodell som får frågan *"vilka renove
 
 ### Bilden
 
-**En skärmbild av appens egen översikt, i en webbläsarram.** Ramen ritas i koden och bakas inte in i bilden, så att skärmbilden går att byta utan att ramen måste ritas om.
+**Sedan 2026-12-12 en ritad telefon**, se *Telefonen i hjälten*. Till dess var bilden en skärmbild av översikten i en webbläsarram, tagen vid 920 × 780 px med verkliga men valda poster.
 
-**Skärmbilden tas vid 920 × 780 px.** Innehållskolumnen är 644 px bred oavsett fönstret – vid 1280 px blir den en tunn remsa i ett tomt fält, vid 920 fyller den bilden. Vid den bredden ligger dessutom Översikt, Kvitton, Projekt och Deklaration vågrätt i toppraden i stället för som flikrad längst ned, vilket läser som en app och inte som en telefon.
-
-**Innehållet är verkligt, men valt.** Sex poster som fyller listan, datumen i fallande ordning, och minst fyra rader som visar *varav ROT, avgår* och *räknas med*. Den raden är poängen: den visar att appen räknar och inte bara lagrar. Att välja vilka poster som syns är vad varje produkt gör med sitt demokonto; att måla in andra siffror i en skärmbild är något annat och görs inte.
-
-**Adressen i bilden är påhittad.** Ingen verklig bostad, varken Kristoffers eller någon annans, får synas i marknadsföringsmaterial.
-
-**Och den ska vara uppenbart påhittad, inte bara okänd.** En adress hämtad ur en adressökning är någons hem även om vi inte vet vems. Demobostaden heter därför `Kvarnvägen 12 B`, samma text som adressfältets egen platshållare.
-
-**På en telefon ligger bilden under knappen.** Aldrig över. Då kan den aldrig knuffa *Skapa konto* nedanför de 700 pixlarna, oavsett vilken bild som läggs in senare.
-
-**På en bred skärm står texten till vänster och bilden till höger.** Texten behåller sin egen maxbredd och är vänsterställd, så att en tom högerspalt läser som luft och inte som ett hål. Sidan ska se avsiktlig ut även innan bilden finns.
+**Två regler från skärmbilden gäller fortfarande, för varje bild av appen i marknadsföring.** Att välja vilka poster som syns är vad varje produkt gör med sitt demokonto; att låtsas att en bild är en skärmbild när den inte är det görs inte. Och adressen ska vara **uppenbart påhittad, inte bara okänd**: en adress hämtad ur en adressökning är någons hem även om vi inte vet vems. Demobostaden heter därför `Kvarnvägen 12 B`, samma text som adressfältets egen platshållare.
 
 ### Sidans metadata
 
@@ -1866,9 +1958,9 @@ De är sidans tyngsta innehåll. En språkmodell som får frågan *"vilka renove
 
 **Strukturerad data:** `FAQPage` för de sju frågorna och `WebSite` för sajten. Svaren i den strukturerade datan ska vara ordagrant samma text som på sidan.
 
-**Delningsbild:** hjältebilden, 1200 × 630. Fram till dess ordmärket på `--yta-bas`.
+**Delningsbild:** `/delningsbild-landningssida.jpg`, 1200 × 630, tagen ur den gamla hjältebilden. Den är kvar som den är sedan telefonen ersatte skärmbilden 2026-12-12.
 
-`lang="sv"`. All text som riktig text i HTML – ingenting som bara finns i en bild, ingenting som bara renderas efter att JavaScript kört.
+`lang="sv"`. All text som riktig text i HTML – ingenting som bara finns i en bild, ingenting som bara renderas efter att JavaScript kört. Räknarens förvalda belopp och utfall står också i HTML.
 
 ### Landningssidans luft
 
@@ -1884,15 +1976,19 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 
 **Mätningarna, i ordning.** 2026-09-29: "Skapa konto" låg 756 px ner på en sida som var 912 px hög – ingen knapp syntes alls. Efter att luften drogs ihop, 2026-10-02: överkanten 672 px, underkanten 722 px. Överkanten klarar gränsen, underkanten missar med 10 px.
 
-**Sidan är vertikalt centrerad, och det är orsaken.** Knappens läge beror därför på fönstrets höjd – uppmätt 672 px i ett 844 px högt fönster och 660 px i ett 700 px högt. En sida vars enda uppgift är att få någon till knappen ska ligga mot överkanten med avsiktliga avstånd, så att geometrin är densamma på varje telefon. Den vertikala centreringen hör till inloggningssidan, där kortet är kort och ensamt; här gör den läget oförutsägbart.
+**Sidan var vertikalt centrerad, och det var orsaken.** Knappens läge berodde därför på fönstrets höjd – uppmätt 672 px i ett 844 px högt fönster och 660 px i ett 700 px högt. En sida vars enda uppgift är att få någon till knappen ska ligga mot överkanten med avsiktliga avstånd, så att geometrin är densamma på varje telefon.
 
-**Sikta på 680 px eller mindre, inte 699.** En regel som klaras med en pixel går sönder nästa gång ett ord läggs till i ett av styckena. Texten ändras inte för att vinna utrymme – den är sidans ärende.
+**Sikta på 680 px eller mindre, inte 699.** En regel som klaras med en pixel går sönder nästa gång ett ord läggs till.
 
-**Marginalen var 22 px den 2026-10-02, mot en textrad på 22 px** – exakt en rad kvar, och ett tillagt stycke hade fällt knappen utanför gränsen igen. **Sedan 2026-11-10 är marginalen 340 px**, eftersom tre stycken flyttade ned till *Så fungerar Kvittobo*. De nya talen och metoden står under *Skärmbilden som ligger i hjältedelen*.
+**Och hela primärknappen ska synas utan att rulla vid 1280 × 800 synlig yta.** Talet 800 är den synliga ytan, inte skärmen – ungefär en skärm på 1440 × 900 efter webbläsarens egna rader. Rubriken är den variabel som får ge vika: en rubrik som kostar knappen har tagit betalt för energi med sidans enda ärende. Uppmätt 2026-10-24: en rubrik på 54 px i en smal spalt flyttade knappen under vikningen på en vanlig laptop.
 
-**Men regeln att mäta om står kvar, och är viktigare nu.** Med en marginal på en rad märktes ett tillagt ord omedelbart; med femton rader kan hjältedelen växa länge utan att något faller, ända tills den plötsligt gör det. **Rör någon texten på den här sidan ska raden mätas om** – en stor marginal är inte samma sak som ingen gräns.
+**Rubriken växer med bredden.** 32 px på telefon, 40 px från `sm:` och 48 px från `lg:`. Ett nytt typsnittssteg är tillåtet, och bara här: landningssidans rubrik är den enda rubrik i produkten som har en display-uppgift.
 
-**Budgeten gäller allt som ligger ovanför knappen.** När sidan fick innehåll under vikningen 2026-10-23 ändrades ingenting i den här regeln, och det är hela poängen: det nya ligger under knappen, aldrig över. Varken bilden, prisraden eller någon rubrik får hamna mellan toppen och *Skapa konto*. **Mät om vid varje ändring av hjältedelen.**
+**Uppmätt 2026-12-12 i Chrome, med appens byggda CSS och typsnitt, som `tester/landningssida-layout.test.ts` mäter:** knappen ligger på 433–485 px vid 390 × 844 och på 498–550 px vid 1280 × 800, alltså 215 respektive 250 px under gränsen. Måttet är knappens `getBoundingClientRect()` plus sidans rullning, efter att typsnitten laddats, i en sida renderad på servern utan JavaScript. De tidigare mätningarna – 628–678 px 2026-10-02 och 310–360 px efter att hjältedelen kortades 2026-11-10 – gällde en hjälte med skärmbild och utan raden om vem sidan är för.
+
+**Rör någon texten på den här sidan ska läget mätas om** – en stor marginal är inte samma sak som ingen gräns.
+
+**Budgeten gäller allt som ligger ovanför knappen.** Ingenting får hamna mellan toppraden och knappen utom raden om vem sidan är för, rubriken och ingressen – varken telefonen, prisraden eller någon `<h2>`. **Mät om vid varje ändring av hjältedelen.**
 
 **Regeln hör hit, inte i en prompt.** Den mättes 2026-09-29 och specificerades bara i den omgångens prompt. Tre dagar senare hänvisade `vad-som-aterstar`-arbetet till ett avsnitt i den här filen som aldrig skrevs, och agenten stannade med rätta: den vägrade rätta mot ett krav som inte fanns dokumenterat. En uppmätt regel som bara står i en prompt upphör att finnas när omgången är klar.
 
