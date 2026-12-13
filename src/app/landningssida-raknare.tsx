@@ -26,7 +26,7 @@ export function Raknare() {
 
   return (
     <>
-      <div className="mt-9 grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:gap-7">
+      <div className="mt-9 grid gap-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-7">
         <div data-kort="" className="rounded-[22px] border border-linje bg-yta-bas p-6 sm:p-8">
           <label htmlFor={reglage} data-lydelse="" className="block font-granssnitt font-medium text-text-primar">
             {RAKNAREN.fraga}

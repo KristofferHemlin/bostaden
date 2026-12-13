@@ -186,7 +186,7 @@ export function Landningssida() {
             </p>
             <h1
               data-lydelse=""
-              className="text-balance font-rubrik text-[32px] font-semibold leading-[1.06] tracking-[-0.01em] text-text-primar sm:text-[40px] lg:text-[48px]"
+              className="text-balance font-rubrik text-[32px] font-semibold leading-[1.06] tracking-[-0.01em] text-text-primar sm:text-[40px] xl:text-[48px]"
             >
               {HJALTEN.rubrikForsta}{" "}
               <span className="bg-[linear-gradient(transparent_62%,var(--sand)_62%,var(--sand)_92%,transparent_92%)] px-[0.08em] font-medium [box-decoration-break:clone]">
@@ -228,7 +228,7 @@ export function Landningssida() {
         {/* 2. Sa fungerar Kvittobo: tre steg med sma skarmar */}
         <Band yta="bas">
           <RubrikMedStorRad id={SA_FUNGERAR.id} rubrik={SA_FUNGERAR.rubrik} stor={SA_FUNGERAR.stor} yta="bas" />
-          <ol className="mt-10 grid gap-[18px] md:grid-cols-3 md:gap-[22px]">
+          <ol className="mt-10 grid gap-[18px] lg:grid-cols-3 lg:gap-[22px]">
             {SA_FUNGERAR.steg.map((s, i) => (
               <li key={s.rubrik} data-kort="" className={`${KORT} flex flex-col gap-3 bg-yta-upphojd p-6`}>
                 <span
@@ -441,7 +441,7 @@ function LitenSkarm({ steg }: { steg: number }) {
         </div>
         <div className={rad}>
           <span className="text-text-sekundar">Belopp</span>
-          <b className="font-semibold">12 450 kr</b>
+          <b className="whitespace-nowrap font-semibold">12 450 kr</b>
         </div>
       </>
     );
@@ -461,7 +461,7 @@ function LitenSkarm({ steg }: { steg: number }) {
     <>
       <div className={rad}>
         <span className="text-text-sekundar">Förbättringsutgifter</span>
-        <b className="font-semibold">284 450 kr</b>
+        <b className="whitespace-nowrap font-semibold">284 450 kr</b>
       </div>
       <div className="mt-2 flex items-baseline justify-between rounded-[10px] bg-bg-klart px-3 py-2.5 text-text-klart">
         <span>Klart att föra in</span>

@@ -196,9 +196,10 @@ describe("rubriken växer med bredden, som design.md säger", () => {
   it.each([
     [390, 844, 0],
     [700, 900, 1],
+    [1024, 800, 1],
     [1280, 800, 2],
   ])("vid %i × %i", async (bredd, hojd, steg) => {
-    const storlekar = tal(/(\d+) px på telefon, (\d+) px från `sm:` och (\d+) px från `lg:`/, "rubrikens tre storlekar");
+    const storlekar = tal(/(\d+) px på telefon, (\d+) px från `sm:` och (\d+) px från `xl:`/, "rubrikens tre storlekar");
     const m = await mat(bredd, hojd);
     expect(m.rubrikStorlek).toBe(`${storlekar[steg]}px`);
   }, 60_000);
@@ -296,5 +297,120 @@ describe("den klistrade knappen", () => {
   it("vid 1280 × 800: visas inte alls", async () => {
     const { klister } = await mat(1280, 800);
     expect(klister.visas).toBe(false);
+  }, 60_000);
+});
+
+// docs/design.md, "Telefonen i hjälten" och avsnitten under vikningen:
+// kvittot och avlasningen sitter fast i telefonen och tacker aldrig dess
+// innehall, ingenting gar utanfor fonstret, inget belopp bryts, och stegkorten
+// och raknarens tva kort star bredvid varandra forst fran 1024 px. Beslutat av
+// Kristoffer 2026-12-13, efter en genomgang av produktionen i tolv bredder.
+//
+// Matt med reducerad rorelse: da star kvittot och avlasningen stilla i sitt
+// vilolage, samma lage som de har mellan animationens in- och utfart. Under
+// utfarten krymper kvittot ned i listan och tonar bort – den passerar over
+// innehallet med avsikt, och ar dar inte ett tacke.
+//
+// En ruta ar getBoundingClientRect(), alltsa den axelparallella lada som
+// rymmer kvittot aven nar det ar snett. Det ar en overskattning av vad som
+// tacks, aldrig en underskattning.
+
+interface Bredder {
+  fonsterBredd: number;
+  sidled: number;
+  papperVisas: boolean;
+  /** Var kvittot eller avlasningen tacker innehall, och vad som gar utanfor fonstret. */
+  krockar: string[];
+  utanfor: string[];
+  /** Belopp som bryts over mer an en rad. */
+  brutnaBelopp: string[];
+  rubrikRader: number;
+  stegPerRad: number;
+  raknarenPerRad: number;
+  /** Forutsattningar: att det som ska matas finns – telefonens innehall och hjaltens text. */
+  innehall: number;
+  belopp: number;
+}
+
+async function matBredd(bredd: number): Promise<Bredder> {
+  const telefon = bredd < 768;
+  await cdp("Emulation.setDeviceMetricsOverride", { width: bredd, height: 900, deviceScaleFactor: 1, mobile: telefon });
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await cdp("Page.navigate", { url: `${adress}?bredd-${bredd}` });
+  await vanta(500);
+  const svar = await cdp<{ result: { value: Bredder }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      ${VANTA_PA_TYPSNITT}
+      const hitta = (s) => { const e = document.querySelector(s); if (!e) throw new Error('hittar inte ' + s); return e; };
+      const papper = hitta('[data-telefon-papper]');
+      const avlasning = hitta('[data-telefon-avlasning]');
+      // Det som inte far tackas: telefonens innehall, och hjaltens text bredvid den.
+      const hjaltetext = [...document.querySelectorAll('main > div:first-child > div:first-child [data-lydelse]')];
+      if (hjaltetext.length < 5) throw new Error('hittar inte hjältens text (main > div > div [data-lydelse])');
+      const innehall = [...document.querySelectorAll('[data-telefon-innehall]'), ...hjaltetext];
+      const W = document.documentElement.clientWidth;
+      const visas = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; };
+      const namn = (e) => e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 30);
+      const krockar = [];
+      const utanfor = [];
+      for (const [vad, ruta] of [['kvittot', papper], ['avläsningen', avlasning]]) {
+        if (!visas(ruta)) continue;
+        const a = ruta.getBoundingClientRect();
+        if (a.left < 0 || a.right > W) utanfor.push(vad + ' ' + Math.round(a.left) + '..' + Math.round(a.right));
+        for (const e of innehall) {
+          const b = e.getBoundingClientRect();
+          const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (x > 0.5 && y > 0.5) krockar.push(vad + ' täcker "' + namn(e) + '" (' + Math.round(x) + ' × ' + Math.round(y) + ' px)');
+        }
+      }
+      // Ett belopp: ett element vars hela text ar ett tal i kronor.
+      const belopp = [...document.querySelectorAll('main *, section *')].filter(e =>
+        e.children.length === 0 && /^\\d[\\d\\u00a0\\u202f ]*(,\\d+)? kr$/.test(e.textContent.trim()) && visas(e));
+      const brutnaBelopp = belopp.filter(e => {
+        const r = document.createRange(); r.selectNodeContents(e);
+        return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size > 1;
+      }).map(namn);
+      const h1 = hitta('h1');
+      const radhojd = parseFloat(getComputedStyle(h1).lineHeight);
+      const perRad = (element) => { const t = element.map(e => Math.round(e.getBoundingClientRect().top)); return t.filter(x => x === t[0]).length; };
+      const steg = [...hitta('#sa-fungerar').closest('section').querySelectorAll('li[data-kort]')];
+      const raknaren = [...hitta('#vad-ar-det-vart').closest('section').querySelector('[data-raknarens-utfall]').closest('.grid').children];
+      return {
+        fonsterBredd: W,
+        sidled: document.documentElement.scrollWidth - W,
+        papperVisas: visas(papper),
+        krockar, utanfor, brutnaBelopp,
+        rubrikRader: Math.round(h1.getBoundingClientRect().height / radhojd),
+        stegPerRad: perRad(steg),
+        raknarenPerRad: perRad(raknaren),
+        innehall: innehall.length,
+        belopp: belopp.length,
+      };
+    })()`,
+  });
+  kastaOmSidanKastade(svar);
+  return svar.result.value;
+}
+
+describe("landningssidan i alla bredder", () => {
+  it.each([320, 375, 640, 768, 900, 1024, 1180])("vid %i px", async (bredd) => {
+    const m = await matBredd(bredd);
+    expect(m.fonsterBredd).toBe(bredd);
+    // Forutsattningarna: det finns innehall att tacka och belopp att bryta.
+    expect(m.innehall).toBeGreaterThanOrEqual(13);
+    expect(m.belopp).toBeGreaterThanOrEqual(8);
+    expect({ sidled: m.sidled, utanfor: m.utanfor, krockar: m.krockar, brutnaBelopp: m.brutnaBelopp }).toEqual({
+      sidled: 0,
+      utanfor: [],
+      krockar: [],
+      brutnaBelopp: [],
+    });
+    expect(m.papperVisas, "kvittot visas från 640 px, inte under").toBe(bredd >= 640);
+    expect(m.rubrikRader).toBeLessThanOrEqual(bredd < 360 ? 5 : 4);
+    const flerISpalt = bredd >= 1024;
+    expect([m.stegPerRad, m.raknarenPerRad]).toEqual(flerISpalt ? [3, 2] : [1, 1]);
   }, 60_000);
 });
