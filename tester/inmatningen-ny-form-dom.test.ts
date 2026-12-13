@@ -6,9 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // sa snart hon andrar faltet – och Spara som leder tillbaka dit hon kom
 // ifran, med kvittots id for bekraftelseraden.
 //
-// Lydelserna "Avläst" och fragorna star i koden: avsnittet i docs/design.md
-// ar inte inskrivet an, och provet laser da konstanten (se rapporten
-// 2026-12-13). Nar avsnittet finns ska lydelsen lasas darifran.
+// Markeringen "Avläst" lases ur docs/design.md, "Kvittosidorna, ny form",
+// inne i provet (tester/_kvittosidorna-design.ts).
 
 const h = vi.hoisted(() => ({
   push: vi.fn(),
@@ -40,7 +39,8 @@ vi.mock("@/app/kostnad/nytt/actions", () => ({
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { AVLAST, NyKostnadForm, type Utkast } from "@/app/kostnad/nytt/form";
+import { NyKostnadForm, type Utkast } from "@/app/kostnad/nytt/form";
+import { avlastMarkering, leverantorExempel } from "./_kvittosidorna-design";
 import { jaNejFraga, jaNejValt, svara } from "./_ja-nej";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -180,23 +180,28 @@ describe("Avläst vid de fält avläsningen fyllde i", () => {
     };
     await rendera({ utkast: OAVLAST_UTKAST });
 
-    expect(markering("Totalbelopp")).toBe(AVLAST);
-    expect(markering("Betaldatum")).toBe(AVLAST);
-    expect(markering("Leverantör")).toBe(AVLAST);
+    expect(markering("Totalbelopp")).toBe(avlastMarkering());
+    expect(markering("Betaldatum")).toBe(avlastMarkering());
+    expect(markering("Leverantör")).toBe(avlastMarkering());
     expect(jaNejValt(jaNejFraga(behallare, ROT_FRAGA))).toBe("Ja");
-    expect(markering("ROT-avdrag")).toBe(AVLAST);
+    expect(markering("ROT-avdrag")).toBe(avlastMarkering());
 
     await skriv('input[name="leverantor"]', "Badrumsfixarna AB");
     expect(markering("Leverantör")).toBeNull();
     // De andra ar fortfarande avlasta.
-    expect(markering("Totalbelopp")).toBe(AVLAST);
-    expect(markering("Betaldatum")).toBe(AVLAST);
+    expect(markering("Totalbelopp")).toBe(avlastMarkering());
+    expect(markering("Betaldatum")).toBe(avlastMarkering());
   });
 
   it("utan avläsning finns ingen markering", async () => {
     await rendera({});
     expect(markering("Totalbelopp")).toBeNull();
     expect(markering("Leverantör")).toBeNull();
+  });
+
+  it("leverantörsfältets exempel är det i design.md", async () => {
+    await rendera({});
+    expect(falt('input[name="leverantor"]').placeholder).toBe(leverantorExempel());
   });
 });
 

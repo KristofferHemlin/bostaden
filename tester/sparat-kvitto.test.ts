@@ -105,7 +105,7 @@ function seeda() {
 
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittolistaSida from "@/app/kostnad/page";
-import { KVITTOT_AR_SPARAT } from "@/components/kvitto/sparat-kvitto-rad";
+import { kvittotArSparat } from "./_kvittosidorna-design";
 import { formateraKronor } from "@/lib/format";
 import { REGELPARAMETRAR } from "./_hjalp";
 
@@ -131,7 +131,7 @@ describe("bekräftelseraden efter Spara", () => {
     const rad = raden(await listan(MALNING));
     if (!rad) throw new Error("ingen bekraftelserad pa kvittolistan");
     expect(rad.querySelector("p")?.textContent).toBe(
-      `${KVITTOT_AR_SPARAT} Målade om sovrummet · ${formateraKronor(1_250_000)}. Visa kvittot`,
+      `${kvittotArSparat()} Målade om sovrummet · ${formateraKronor(1_250_000)}. Visa kvittot`,
     );
     expect(rad.querySelector("a")?.getAttribute("href")).toBe(`/kostnad/${MALNING}`);
     expect(rad.getAttribute("role")).toBe("status");

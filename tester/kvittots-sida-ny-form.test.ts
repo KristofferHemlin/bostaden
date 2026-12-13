@@ -48,6 +48,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: vi.fn() }));
 
 import { REGELPARAMETRAR } from "./_hjalp";
+import { leverantorExempel } from "./_kvittosidorna-design";
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import KostnadSida from "@/app/kostnad/[id]/page";
@@ -232,7 +233,7 @@ describe("kvittots ändringsläge", () => {
     const spara = lagret.querySelector<HTMLButtonElement>("[data-fast-fot] button");
     expect(spara?.textContent).toBe("Spara ändringarna");
     expect(spara?.getAttribute("form")).toBe(lagret.querySelector("form")?.id);
-    expect(lagret.querySelector<HTMLInputElement>('input[name="leverantor"]')?.placeholder).toBe("t.ex. Bygghandeln Bromma");
+    expect(lagret.querySelector<HTMLInputElement>('input[name="leverantor"]')?.placeholder).toBe(leverantorExempel());
 
     const avbryt = [...lagret.querySelectorAll("button")].find((b) => text(b) === "Avbryt");
     if (!avbryt) throw new Error("hittade ingen Avbryt i lagret");
