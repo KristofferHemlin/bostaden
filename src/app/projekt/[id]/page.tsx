@@ -328,7 +328,14 @@ export default async function ProjektSida({
               <p className="font-rubrik text-3xl tabular-nums text-text-primar" data-huvudsumma="">
                 {summa}
               </p>
-              <p className="mt-0.5 font-granssnitt text-sm text-text-klart">räknas med i underlaget</p>
+              {/* Ett projekt utan svar raknas inte med forran fragorna ar
+                  besvarade, och rutan under sager det (docs/design.md,
+                  "Projektsidorna, ny form"). */}
+              {oklassificerad ? (
+                <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">på kvittona</p>
+              ) : (
+                <p className="mt-0.5 font-granssnitt text-sm text-text-klart">räknas med i underlaget</p>
+              )}
               {/* Summan krymper inte for ett kvitto som inte ger avdrag – det
                   ar kvar i fordelningens bas – men den sager hur mycket av den
                   som inte raknas (docs/design.md, "Och summan säger vad den

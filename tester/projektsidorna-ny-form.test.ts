@@ -203,6 +203,16 @@ describe("projektets sida", () => {
     s.stang();
   });
 
+  it("ett projekt utan svar säger på kvittona under summan, aldrig räknas med i underlaget", async () => {
+    const s = await sidan(HOG);
+    const kortet = s.div.querySelector<HTMLElement>("[data-huvudkort]")!;
+    const summan = kortet.querySelector("[data-huvudsumma]");
+    expect(summan, "förutsättningen: projektet har en summa").not.toBeNull();
+    expect(summan!.nextElementSibling?.textContent).toBe(lydelse("på kvittona"));
+    expect(kortet.textContent).not.toContain("räknas med i underlaget");
+    s.stang();
+  });
+
   it("ett projekt utan kvitton har Inga kvitton än i summans plats och Inga kvitton i projektet än under Kvittona", async () => {
     const s = await sidan(TOMT);
     const kortet = s.div.querySelector<HTMLElement>("[data-huvudkort]")!;
