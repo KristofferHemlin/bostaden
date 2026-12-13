@@ -433,7 +433,7 @@ function LitenSkarm({ steg }: { steg: number }) {
       <>
         <div className={rad}>
           <span className="text-text-sekundar">Leverantör</span>
-          <b className="font-semibold">Byggmax</b>
+          <b className="font-semibold">Bygghandeln</b>
         </div>
         <div className={rad}>
           <span className="text-text-sekundar">Datum</span>

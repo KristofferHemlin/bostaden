@@ -97,7 +97,7 @@ export function Telefonen() {
               klar
               namn="Nytt golv i hallen"
               belopp="12 450 kr"
-              lev="Byggmax · 2026-11-03"
+              lev="Bygghandeln · 2026-11-03"
               fakta="12 450 kr räknas med"
             />
             {RADER.map((r) => (
@@ -141,7 +141,7 @@ export function Telefonen() {
             Datum <strong className="font-semibold text-text-primar">2026-11-03</strong>
           </span>
           <span className="text-text-sekundar">
-            Leverantör <strong className="font-semibold text-text-primar">Byggmax</strong>
+            Leverantör <strong className="font-semibold text-text-primar">Bygghandeln</strong>
           </span>
         </div>
       </div>
