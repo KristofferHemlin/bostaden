@@ -54,6 +54,7 @@ import { createRoot, type Root } from "react-dom/client";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import { inlagtForKostnad } from "@/doman/berakningar";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
+import { filstorlekText } from "@/lib/filstorlek";
 import { formateraKronor } from "@/lib/format";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
@@ -215,6 +216,53 @@ describe("kvittots lasläge", () => {
     rot = createRoot(behallare);
     await sidan();
     expect([...behallare.querySelectorAll("a")].filter((a) => a.getAttribute("href") === "/kostnad").map(text)).toContain("← Kvitton");
+  });
+});
+
+async function oppnaAndringslaget(): Promise<HTMLElement> {
+  const andra = [...behallare.querySelectorAll("button")].find((b) => text(b) === "Ändra uppgifterna");
+  if (!andra) throw new Error("hittade ingen knapp Ändra uppgifterna");
+  await act(async () => andra.click());
+  return ett("[data-andringslage]");
+}
+
+describe("bilagan i ändringsläget är som i Nytt kvitto", () => {
+  it("utan bilaga: knappen med kameraikon, och ingen ruta med Lägg till", async () => {
+    seeda({ bilagor: 0 });
+    await sidan();
+    const lagret = await oppnaAndringslaget();
+    const knapp = [...lagret.querySelectorAll("button")].find((b) => text(b) === "Välj kvitto eller ta ett foto");
+    if (!knapp) throw new Error("hittade ingen knapp Välj kvitto eller ta ett foto i ändringsläget");
+    expect(knapp.querySelector("svg"), "kameraikonen").not.toBeNull();
+    expect([...lagret.querySelectorAll("label, button")].map(text)).not.toContain("+ Lägg till");
+    expect([...lagret.querySelectorAll("label, button")].map(text)).not.toContain("Lägg till");
+  });
+
+  it("med bilagor: en rad per bilaga med filnamn och storlek, och Lägg till en bilaga till", async () => {
+    seeda({ bilagor: 2 });
+    await sidan();
+    const lagret = await oppnaAndringslaget();
+    const rader = [...lagret.querySelectorAll("[data-bilagerader] [data-bilagerad]")];
+    expect(rader).toHaveLength(2);
+    expect(rader.map((r) => [...r.querySelectorAll("p")].map((p) => p.textContent))).toEqual([
+      ["kvitto-0.jpg", filstorlekText(1000)],
+      ["kvitto-1.jpg", filstorlekText(1000)],
+    ]);
+    expect(rader.map((r) => r.querySelector('button[aria-label^="Ta bort"]')?.getAttribute("aria-label"))).toEqual([
+      "Ta bort kvitto-0.jpg",
+      "Ta bort kvitto-1.jpg",
+    ]);
+    // Plustecknet ar dolt for skarmlasaren; knappens text ar resten.
+    const utanDolt = (el: Element) => {
+      const k = el.cloneNode(true) as Element;
+      k.querySelectorAll("[aria-hidden]").forEach((d) => d.remove());
+      return text(k);
+    };
+    expect([...lagret.querySelectorAll("button")].map(utanDolt)).toContain("Lägg till en bilaga till");
+    // Krysset raderar inte direkt: fragan kommer forst, som forut.
+    await act(async () => (rader[1].querySelector('button[aria-label^="Ta bort"]') as HTMLButtonElement).click());
+    expect(rader[1].className).toContain("border-text-primar");
+    expect(rader[0].className).toContain("opacity-40");
   });
 });
 

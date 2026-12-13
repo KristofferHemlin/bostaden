@@ -230,7 +230,9 @@ function LasVy({
         <h1 className="mt-1 break-words font-rubrik text-xl text-text-primar">
           {varden.sammanfattningsnamn}
         </h1>
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        {/* "Räknas med" under beloppet, aldrig bredvid (docs/design.md,
+            "Kvittosidorna, ny form"). */}
+        <div className="mt-3 flex flex-col gap-1">
           <p className="whitespace-nowrap font-rubrik text-3xl tabular-nums text-text-primar" data-totalbelopp="">
             {varden.belopp}
           </p>

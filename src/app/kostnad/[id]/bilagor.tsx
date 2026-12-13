@@ -77,6 +77,9 @@ import { avvisningVidVal } from "@/lib/lagring/bilaga-regler";
 import { laddaUppKostnadsbilaga } from "@/lib/lagring/bilaga-klient";
 import type { Bilagevy } from "@/lib/lagring/bilagor";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
+import { KameraIkon } from "@/components/oversiktsikoner";
+import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
+import { filstorlekText } from "@/lib/filstorlek";
 import {
   Avdelningsrubrik,
   FALTFEL_KLASS,
@@ -349,7 +352,84 @@ export function Bilagor({
       {/* Luft mot den stora bilden: samma avstand som mellan tva falt (gap-5
           i formularen) – utan den klistrar raden i bildens underkant och de
           tva lases som ett block (docs/design.md, "Bilagor"). */}
-      {redigerbar || bilagor.length > 1 ? (
+      {/* Andringslaget: samma bilagerader och samma knapp med kameraikon som
+          inmatningen (docs/design.md, "Kvittosidorna, ny form"). Ingen Byt
+          har: att byta en sparad bilaga ar att radera bevisning, och det gar
+          bara via fragan efter krysset. */}
+      {redigerbar ? (
+        <div data-bilagor-redigerbara="">
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept={ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            disabled={sparar}
+            onChange={(e) => valjFiler(e.target.files)}
+          />
+          {bilagor.length === 0 ? (
+            <button
+              type="button"
+              disabled={sparar}
+              onClick={() => inputRef.current?.click()}
+              className={`${SEKUNDARKNAPP_KLASS} gap-2`}
+            >
+              <KameraIkon />
+              Välj kvitto eller ta ett foto
+            </button>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-2" data-bilagerader="">
+                {bilagor.map((b, i) => {
+                  const vald = bekraftaBilaga?.id === b.id;
+                  const dampad = bekraftaBilaga !== null && !vald;
+                  return (
+                    <li
+                      key={b.id}
+                      className={`flex items-center gap-3 rounded-lg border-2 bg-yta-nedsankt p-2 transition-opacity ${
+                        vald ? "border-text-primar" : "border-transparent"
+                      } ${dampad ? "opacity-40" : ""}`}
+                      data-bilagerad=""
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOppen(i)}
+                        aria-label={`Visa ${b.filnamn} i helskärm`}
+                        className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-md bg-yta-upphojd"
+                      >
+                        <Miniatyrinnehall bilaga={b} />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-granssnitt text-sm text-text-primar">{b.filnamn}</p>
+                        <p className="font-granssnitt text-sm text-text-sekundar">{filstorlekText(b.storlek)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setBekraftaBilaga(b)}
+                        aria-label={`Ta bort ${b.filnamn}`}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-sekundar hover:bg-yta-hover hover:text-text-primar"
+                      >
+                        <PapperskorgIkon />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button
+                type="button"
+                disabled={sparar}
+                onClick={() => inputRef.current?.click()}
+                className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 font-granssnitt text-sm text-text-primar underline underline-offset-2 hover:text-accent-mork"
+              >
+                <span aria-hidden className="text-base leading-none">+</span>
+                Lägg till en bilaga till
+              </button>
+            </>
+          )}
+        </div>
+      ) : bilagor.length > 1 ? (
         <div
           className={`flex flex-wrap gap-2 ${
             storForhandsvisning && bilagor.length > 0 ? "mt-5" : ""
@@ -435,27 +515,6 @@ export function Bilagor({
             );
           })}
 
-          {redigerbar ? (
-            <label
-              className={`${RUTA} cursor-pointer text-text-sekundar transition-colors hover:bg-sand`}
-            >
-              <input
-                ref={inputRef}
-                type="file"
-                multiple
-                accept={ACCEPT}
-                className="sr-only"
-                disabled={sparar}
-                onChange={(e) => valjFiler(e.target.files)}
-              />
-              <span aria-hidden className="text-xl leading-none">
-                +
-              </span>
-              <span className="mt-0.5 font-granssnitt text-sm">
-                Lägg till
-              </span>
-            </label>
-          ) : null}
         </div>
       ) : null}
 
