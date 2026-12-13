@@ -32,6 +32,7 @@
 // avsiktligt kort flode for att avhjalpa ett problem som uppstar langt
 // senare vore fel avvagning. Fältet finns kvar, oforandrat, i installningarna.
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { KOPESKILLING_SOM_BELOPP } from "@/app/bostaden/validering";
 import { idagISverige } from "@/lib/datum";
@@ -40,6 +41,7 @@ import { INGEN_KONTAKT_MED_INLOGGNINGEN } from "@/lib/inloggning";
 import { prisma } from "@/lib/prisma";
 import { hamtaAnvandare, sakerstallAnvandarrad } from "@/lib/session";
 import { skapaServerklient } from "@/lib/supabase/server";
+import { VALKOMST_KAKA, VALKOMST_KAKA_SEKUNDER } from "@/lib/valkomst";
 import {
   bostadsstegetsFel,
   kontostegetsFel,
@@ -155,7 +157,18 @@ export async function slutforRegistrering(
     },
   });
 
-  if (harSession) redirect("/");
+  if (harSession) {
+    // Valkomstrutan visas en gang, pa oversikten dit vi nu skickar henne
+    // (src/lib/valkomst.ts). Bara har – aldrig vid inloggning.
+    (await cookies()).set(VALKOMST_KAKA, "1", {
+      maxAge: VALKOMST_KAKA_SEKUNDER,
+      path: "/",
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+    });
+    redirect("/");
+  }
   return {
     meddelande:
       "Kontot är skapat och bostaden sparad. Bekräfta din e-postadress via länken vi skickat och logga sedan in.",

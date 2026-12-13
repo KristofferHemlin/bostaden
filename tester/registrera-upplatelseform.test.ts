@@ -32,6 +32,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "bostad.test" }),
+  // Valkomstkakan (src/lib/valkomst.ts) – provad i registrera-adress.test.ts.
+  cookies: async () => ({ set: () => {} }),
 }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({

@@ -37,6 +37,11 @@
   --bg-klart: #c9d1c6;
   --text-klart: #3d5e3a;
 
+  /* Inloggningens ruta for "Fel e-post eller lösenord." – och ENDAST den
+     (docs/design.md, Farger, 2026-12-13). Text i --accent-mork, 5,59 mot
+     ytan. En ljus ton av accenten, ingen signalrod. */
+  --fel-yta: #f3dccb;
+
   /* Bilagemarket i kvittolistan – och ENDAST det (docs/design.md, Farger och
      "Kvittoraden ska gå att skilja från nästa"). Dampade toner i palettens
      egen familj, aldrig signalfarger: gront betyder "bilaga finns", aldrig
@@ -99,4 +104,40 @@ body {
 @keyframes lp-ny {
   0%, 52% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; }
   60%, 100% { opacity: 1; max-height: 80px; }
+}
+
+/* Valkomstrutan efter registreringen (docs/design.md, "Välkomstrutan efter
+   registreringen"): pa telefon ett ark som glider upp nedifran, pa dator ett
+   kort som tonar fram. Vid prefers-reduced-motion ror sig ingenting. */
+@keyframes valkomst-upp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes valkomst-fram {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.valkomst-ark {
+  animation: valkomst-upp 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 640px) {
+  .valkomst-ark {
+    animation-name: valkomst-fram;
+    animation-duration: 200ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .valkomst-ark {
+    animation: none;
+  }
 }

@@ -100,10 +100,18 @@ async function tryck(el: Element) {
 const falt = (namn: string) =>
   behallare.querySelector<HTMLInputElement>(`input[name="${namn}"]`)!;
 
+/** Texten en uppläsare far: utan det som ar dolt med aria-hidden – pilen i
+ *  "← Tillbaka till inloggningen". */
+function lastText(el: Element): string {
+  const kopia = el.cloneNode(true) as Element;
+  kopia.querySelectorAll('[aria-hidden="true"]').forEach((d) => d.remove());
+  return (kopia.textContent ?? "").trim();
+}
+
 /** Lanken med exakt den har texten – aldrig en delstrang. */
 function lank(text: string): HTMLAnchorElement {
   const traffar = [...behallare.querySelectorAll("a")].filter(
-    (a) => a.textContent?.trim() === text,
+    (a) => lastText(a) === text,
   );
   expect(traffar, `lanken "${text}"`).toHaveLength(1);
   return traffar[0];
@@ -197,18 +205,29 @@ describe("adressen följer med mellan vägarna in", () => {
     expect(flikensTillstand()).not.toContain(LOSENORD);
   });
 
-  it("registrering → inloggning (Jag har redan ett konto)", async () => {
+  // Tre lankar "Logga in" sedan 2026-12-13 (docs/design.md, "Registreringen
+  // efter designförslaget 2026-12-13"): toppraden pa telefon, raden under
+  // kortet pa telefon, och "Har du redan ett konto?" uppe till hoger pa dator.
+  // CSS:en avgor vilken som syns; varje lank ska bara adressen.
+  it("registrering → inloggning (Logga in, alla tre vägarna)", async () => {
     await rendera(createElement(RegistreraFlode, {}));
-    await skriv(falt("epost"), ADRESS);
-    await skriv(falt("losenord"), LOSENORD);
-    const l = lank("Jag har redan ett konto");
-    expect(l.getAttribute("href")).toBe("/login");
-    await tryck(l);
+    const lankar = () =>
+      [...behallare.querySelectorAll("a")].filter((a) => lastText(a) === "Logga in");
+    expect(lankar()).toHaveLength(3);
+    for (let i = 0; i < 3; i++) {
+      sessionStorage.clear();
+      await skriv(falt("epost"), `${i}.${ADRESS}`);
+      await skriv(falt("losenord"), LOSENORD);
+      const l = lankar()[i];
+      expect(l.getAttribute("href")).toBe("/login");
+      await tryck(l);
+      expect(sessionStorage.getItem("kvittobo.epost"), `lank ${i}`).toBe(`${i}.${ADRESS}`);
+      expect(flikensTillstand()).not.toContain(LOSENORD);
+    }
 
     await byt(createElement(LoginSida));
-    expect(falt("epost").value).toBe(ADRESS);
+    expect(falt("epost").value).toBe(`2.${ADRESS}`);
     expect(falt("losenord").value).toBe("");
-    expect(flikensTillstand()).not.toContain(LOSENORD);
   });
 
   it("inloggning → Glömt lösenordet", async () => {
@@ -224,7 +243,7 @@ describe("adressen följer med mellan vägarna in", () => {
     expect(flikensTillstand()).not.toContain(LOSENORD);
   });
 
-  it("registrering → inloggning via Logga in i stället, när adressen redan har ett konto", async () => {
+  it("registrering → inloggning via rutan Du har redan ett konto", async () => {
     h.slutforRegistrering.mockResolvedValue({
       fel: "E-postadressen har redan ett konto. Logga in i stället.",
       falt: "epost",
@@ -237,14 +256,19 @@ describe("adressen följer med mellan vägarna in", () => {
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.slutforRegistrering).toHaveBeenCalledTimes(1);
 
-    const l = lank("Logga in i stället");
-    expect(l.getAttribute("href")).toBe("/login");
-    await tryck(l);
+    const ruta = behallare.querySelector('[role="alert"]')!;
+    expect(lastText(ruta.querySelector("p")!)).toBe("Du har redan ett konto");
+    const l = [...ruta.querySelectorAll("a")].filter((a) => lastText(a) === "Logga in");
+    expect(l).toHaveLength(1);
+    expect(l[0].getAttribute("href")).toBe("/login");
+    await tryck(l[0]);
 
     await byt(createElement(LoginSida));
     expect(falt("epost").value).toBe(ADRESS);
     expect(falt("losenord").value).toBe("");
     expect(flikensTillstand()).not.toContain(LOSENORD);
+    // Hon kommer fran rutan: inloggningen valkomnar henne tillbaka.
+    expect(behallare.querySelector("h1")!.textContent).toBe("Välkommen tillbaka");
   });
 
   it("Glömt lösenordet → tillbaka till inloggningen", async () => {
@@ -308,31 +332,47 @@ describe("Skicka igen vilar en minut", () => {
     expect(dampadRad()).toHaveLength(0);
   });
 
-  it("efter ett utskick är knappen overksam, med en dämpad rad och inget fel", async () => {
+  // Sedan 2026-12-13 ersatts formularet av bekraftelsen "Kolla mejlen", och
+  // knappen raknar sjalv ned (docs/design.md, Inloggningssidan).
+  it("efter ett utskick: bekräftelsen, en overksam knapp som räknar ned, och inget fel", async () => {
     await skickaEnGang();
-    expect(knapp("Skicka igen").disabled).toBe(true);
-    expect(dampadRad()).toHaveLength(1);
-    expect(dampadRad()[0].getAttribute("role")).toBeNull();
+    expect(behallare.querySelector("h2")!.textContent).toBe("Kolla mejlen");
+    expect(behallare.querySelector('input[type="email"]')).toBeNull();
+    expect(knapp("Skicka igen om 60 s").disabled).toBe(true);
     // Inget felmeddelande nagonstans.
     expect(behallare.querySelector('[role="alert"]')).toBeNull();
 
     // Ett tryck nar inte servern.
-    await tryck(knapp("Skicka igen"));
+    await tryck(knapp("Skicka igen om 60 s"));
     expect(h.begarAterstallning).toHaveBeenCalledTimes(1);
   });
 
+  it("nedräkningen följer klockan", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+    await skickaEnGang();
+    await act(async () => vi.advanceTimersByTime(18_000));
+    expect(knapp("Skicka igen om 42 s").disabled).toBe(true);
+  });
+
   it("efter en minut går det att be om en ny länk", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
     await skickaEnGang();
     await act(async () => vi.advanceTimersByTime(SKICKA_IGEN_EFTER_MS - 1));
-    expect(knapp("Skicka igen").disabled).toBe(true);
+    expect(knapp("Skicka igen om 1 s").disabled).toBe(true);
     await act(async () => vi.advanceTimersByTime(1));
     expect(knapp("Skicka igen").disabled).toBe(false);
-    expect(dampadRad()).toHaveLength(0);
+    await tryck(knapp("Skicka igen"));
+    expect(h.begarAterstallning).toHaveBeenCalledTimes(2);
+    expect(h.begarAterstallning.mock.calls[1][1].get("epost")).toBe(ADRESS);
   });
 
   it("en rättad adress går att skicka till direkt – vilan gäller den som fick mejlet", async () => {
     await skickaEnGang();
+    await tryck(knapp("Ändra adressen"));
+    expect(falt("epost").value).toBe(ADRESS);
+    // Samma adress: fortfarande vila, med den dampade raden.
+    expect(knapp("Skicka igen").disabled).toBe(true);
+    expect(dampadRad()).toHaveLength(1);
     await skriv(falt("epost"), "anna.svenson@exempel.se");
     expect(knapp("Skicka igen").disabled).toBe(false);
     expect(dampadRad()).toHaveLength(0);

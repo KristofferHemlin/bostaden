@@ -20,6 +20,14 @@ import {
 // registreringen 2026-10-28 och tillbaka 2026-10-30, och marginalen ska
 // matas om, inte raknas fram ur klasserna.
 //
+// Sedan 2026-12-13 ar orten inte ett falt under adressen i registreringen,
+// och listan nadde da 76 px ned over "Spara bostad" vid 390 × 844 (det har
+// provet, fore andringen nedan). Listan oppnas darfor UPPAT i registreringen,
+// over tilltradesdatum och upplatelseform. Provet mater nu att den varken nar
+// knappen under eller rubriken over – och over rubriken ligger "← Bakåt" och
+// toppradens lank till startsidan, kontrollerna som lamnar steget. Att
+// registreringen visar just den listan provas i tester/adressfalt-dom.test.ts.
+//
 // Det gar inte i jsdom, som inte raknar ut layout. Testet renderar
 // bostadssteget som det ar, lagger in den riktiga forslagslistan
 // (Forslagslista) med fem forslag pa tva rader – den hogsta listan kan bli,
@@ -66,7 +74,7 @@ beforeAll(async () => {
   ).css;
   const steg = renderToStaticMarkup(createElement(RegistreraFlode, { endastBostad: true }));
   const lista = renderToStaticMarkup(
-    createElement(Forslagslista, { forslag: FORSLAG, aktiv: -1, onValj: () => {}, onPeka: () => {} }),
+    createElement(Forslagslista, { uppat: true, forslag: FORSLAG, aktiv: -1, onValj: () => {}, onPeka: () => {} }),
   );
   // Listan pa sin plats: direkt efter adressfaltet, i samma relativa ruta.
   const falt = steg.match(/<input[^>]*id="adress-falt"[^>]*>/)![0];
@@ -89,11 +97,13 @@ afterAll(async () => {
 
 interface Matning {
   typsnittLaddade: boolean;
+  listaOverkant: number;
   listaUnderkant: number;
   listaHojd: number;
   listaSkrollar: boolean;
   knappOverkant: number;
-  ortOverkant: number;
+  rubrikUnderkant: number;
+  datumUnderkant: number;
 }
 
 async function mat(bredd: number, hojd: number): Promise<Matning> {
@@ -114,15 +124,18 @@ async function mat(bredd: number, hojd: number): Promise<Matning> {
       const lista = document.getElementById('adress-forslag');
       const l = lista.getBoundingClientRect();
       const knapp = [...document.querySelectorAll('button[type="submit"]')].find(b => b.textContent.trim() === 'Spara bostad');
-      const ort = document.querySelector('input[name="ort"]');
+      const rubrik = document.querySelector('h1');
+      const datum = document.querySelector('input[placeholder="DD"]');
       return {
         typsnittLaddade: ['Fraunces', 'Instrument Sans'].every(namn =>
           [...document.fonts].some(f => f.family.replace(/["']/g, '') === namn && f.status === 'loaded')),
+        listaOverkant: l.top + window.scrollY,
         listaUnderkant: l.bottom + window.scrollY,
         listaHojd: l.height,
         listaSkrollar: lista.scrollHeight > lista.clientHeight,
         knappOverkant: knapp.getBoundingClientRect().top + window.scrollY,
-        ortOverkant: ort.getBoundingClientRect().top + window.scrollY,
+        rubrikUnderkant: rubrik.getBoundingClientRect().bottom + window.scrollY,
+        datumUnderkant: datum.getBoundingClientRect().bottom + window.scrollY,
       };
     })()`,
   });
@@ -134,21 +147,25 @@ async function mat(bredd: number, hojd: number): Promise<Matning> {
   return m;
 }
 
-describe("adressförslagen täcker aldrig Spara bostad i registreringen", () => {
+describe("adressförslagen täcker aldrig Spara bostad eller vägen ut i registreringen", () => {
   it.each([
     [390, 844],
     [1280, 800],
   ])("vid %i × %i", async (bredd, hojd) => {
     const m = await mat(bredd, hojd);
     console.log(
-      `${bredd} × ${hojd}: listan ${m.listaHojd.toFixed(1)} px hög, slutar vid ${m.listaUnderkant.toFixed(1)} px; ` +
-        `Spara bostad börjar vid ${m.knappOverkant.toFixed(1)} px – ${(m.knappOverkant - m.listaUnderkant).toFixed(1)} px fritt`,
+      `${bredd} × ${hojd}: listan ${m.listaHojd.toFixed(1)} px hög, ${m.listaOverkant.toFixed(1)}–${m.listaUnderkant.toFixed(1)} px; ` +
+        `rubriken slutar vid ${m.rubrikUnderkant.toFixed(1)} px – ${(m.listaOverkant - m.rubrikUnderkant).toFixed(1)} px fritt; ` +
+        `Spara bostad börjar vid ${m.knappOverkant.toFixed(1)} px`,
     );
     // Fem forslag ryms inte – listan har natt sin hojdgrans och skrollar.
     expect(m.listaSkrollar).toBe(true);
-    // Den far tacka Ort, och gor det – annars mater testet inte en oppen lista.
-    expect(m.listaUnderkant).toBeGreaterThan(m.ortOverkant);
-    // Men aldrig knappen.
+    // Den far tacka tilltradesdatumet, och gor det – annars mater testet inte
+    // en oppen lista over faltet.
+    expect(m.listaOverkant).toBeLessThan(m.datumUnderkant);
+    // Men aldrig rubriken, och darmed inte det som star ovanfor den.
+    expect(m.listaOverkant).toBeGreaterThan(m.rubrikUnderkant);
+    // Och aldrig knappen.
     expect(m.listaUnderkant).toBeLessThan(m.knappOverkant);
   }, 60_000);
 });

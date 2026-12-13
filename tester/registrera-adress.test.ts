@@ -16,6 +16,8 @@ const h = await vi.hoisted(async () => {
     db: skapaFalskDatabas(),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
+    /** Kakorna actionen satt, i ordning. */
+    kakor: [] as { namn: string; varde: string; val: Record<string, unknown> }[],
   };
 });
 
@@ -27,6 +29,9 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "bostad.test" }),
+  cookies: async () => ({
+    set: (namn: string, varde: string, val: Record<string, unknown>) => h.kakor.push({ namn, varde, val }),
+  }),
 }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -38,6 +43,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { slutforRegistrering } from "@/app/registrera/actions";
 import { adressfel } from "@/app/registrera/validering";
+import { VALKOMST_KAKA, VALKOMST_KAKA_SEKUNDER } from "@/lib/valkomst";
 
 const ANVANDARE = "11111111-1111-4111-8111-111111111111";
 
@@ -72,6 +78,7 @@ describe("bostadssteget pa servern", () => {
     h.db.nollstall();
     h.inloggad = { id: ANVANDARE, email: "a@exempel.se" };
     h.db.lagg("anvandare", { id: ANVANDARE, epost: "a@exempel.se" });
+    h.kakor = [];
   });
 
   it("utan adress skapas ingen bostad", async () => {
@@ -87,5 +94,35 @@ describe("bostadssteget pa servern", () => {
     const [bostad] = await h.db.klient.bostad.findMany();
     expect(bostad.adress).toBe("Skogsstigen, torpet");
     expect(bostad.place_id).toBeNull();
+  });
+});
+
+// Valkomstrutan (docs/design.md, "Välkomstrutan efter registreringen"): en
+// gang, direkt efter att "Spara bostad" lyckats. Registreringen ar det enda
+// stallet som satter kakan – inloggningen gor det aldrig.
+describe("välkomstkakan sätts när bostaden sparats, och bara då", () => {
+  beforeEach(() => {
+    h.db.nollstall();
+    h.inloggad = { id: ANVANDARE, email: "a@exempel.se" };
+    h.db.lagg("anvandare", { id: ANVANDARE, epost: "a@exempel.se" });
+    h.kakor = [];
+  });
+
+  it("sparad bostad: kakan sätts, kortlivad och läsbar för webbläsaren, före omdirigeringen", async () => {
+    await expect(
+      slutforRegistrering({}, bostadssteg({ adress: "Kvarnvägen 12" })),
+    ).rejects.toThrow("NEXT_REDIRECT /");
+    expect(h.kakor).toEqual([
+      {
+        namn: VALKOMST_KAKA,
+        varde: "1",
+        val: expect.objectContaining({ maxAge: VALKOMST_KAKA_SEKUNDER, path: "/", httpOnly: false }),
+      },
+    ]);
+  });
+
+  it("ett avvisat bostadssteg sätter ingen kaka", async () => {
+    await slutforRegistrering({}, bostadssteg({ adress: "" }));
+    expect(h.kakor).toEqual([]);
   });
 });

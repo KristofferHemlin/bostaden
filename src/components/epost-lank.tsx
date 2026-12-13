@@ -10,7 +10,7 @@
 // foljer med, inte det som stod dar nar sidan laddades.
 
 import Link from "next/link";
-import type { ReactNode, RefObject } from "react";
+import type { ReactNode, Ref, RefObject } from "react";
 import { sparaEpostForFliken } from "@/lib/epost-for-fliken";
 
 export function EpostLank({
@@ -19,14 +19,21 @@ export function EpostLank({
   formular,
   className,
   children,
+  ref,
+  vidTryck,
 }: {
   href: string;
   epost?: string;
   formular?: RefObject<HTMLFormElement | null>;
   className?: string;
   children: ReactNode;
+  ref?: Ref<HTMLAnchorElement>;
+  /** Kors nar lanken trycks, efter att adressen sparats – t.ex. markeringen
+   *  att hon kommer fran rutan for en upptagen adress. */
+  vidTryck?: () => void;
 }) {
   function bar() {
+    vidTryck?.();
     if (epost !== undefined) {
       sparaEpostForFliken(epost);
       return;
@@ -36,7 +43,7 @@ export function EpostLank({
   }
 
   return (
-    <Link href={href} onClick={bar} className={className}>
+    <Link ref={ref} href={href} onClick={bar} className={className}>
       {children}
     </Link>
   );

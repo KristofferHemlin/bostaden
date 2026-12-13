@@ -66,7 +66,11 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "bostad.test" }),
+  // Startskarmen laser valkomstkakan (src/lib/valkomst.ts).
+  cookies: async () => ({ get: () => undefined }),
+}));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   supabaseKonfigurerad: () => true,

@@ -5,7 +5,7 @@
 
 import { useActionState } from "react";
 import { LosenordFalt } from "@/components/losenord-falt";
-import { PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { VAGEN_IN_INPUT_KLASS, VAGEN_IN_PRIMARKNAPP } from "@/components/vagen-in";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { nyttLosenordFel } from "@/lib/inloggningsfalt";
@@ -49,6 +49,7 @@ export function NyttLosenordFormular() {
         required
         {...markering("losenord")}
         onChange={rensa}
+        inputKlass={VAGEN_IN_INPUT_KLASS}
       />
 
       {formularfel ? (
@@ -62,7 +63,7 @@ export function NyttLosenordFormular() {
         </p>
       ) : null}
 
-      <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
+      <button type="submit" disabled={pagar} className={VAGEN_IN_PRIMARKNAPP}>
         {pagar ? "Sparar…" : "Spara och logga in"}
       </button>
     </form>

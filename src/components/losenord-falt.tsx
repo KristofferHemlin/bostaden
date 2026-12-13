@@ -34,26 +34,30 @@ export function LosenordFalt({
   hjalp,
   fel,
   obligatoriskt,
+  inputKlass = INPUT_KLASS,
   ...inmatning
 }: Inmatningsegenskaper & {
   etikett: string;
   hjalp?: string;
   fel?: string;
   obligatoriskt?: boolean;
+  /** Faltets klass. Vagen in har 48 px hoga falt (src/components/vagen-in.tsx). */
+  inputKlass?: string;
 }) {
   return (
     <Falt etikett={etikett} hjalp={hjalp} fel={fel} obligatoriskt={obligatoriskt}>
       {/* Falt binder sitt forsta barn till felmeningen (aria-invalid,
           aria-describedby); Losenordsinmatning skickar det vidare till faltet. */}
-      <Losenordsinmatning etikett={etikett} {...inmatning} />
+      <Losenordsinmatning etikett={etikett} inputKlass={inputKlass} {...inmatning} />
     </Falt>
   );
 }
 
 function Losenordsinmatning({
   etikett,
+  inputKlass,
   ...inmatning
-}: Inmatningsegenskaper & { etikett: string }) {
+}: Inmatningsegenskaper & { etikett: string; inputKlass: string }) {
   const [synligt, setSynligt] = useState(false);
   return (
     <div className="relative">
@@ -62,7 +66,7 @@ function Losenordsinmatning({
         type={synligt ? "text" : "password"}
         aria-label={etikett}
         // Plats for ogat, sa att texten aldrig hamnar under det.
-        className={`${INPUT_KLASS} pr-12`}
+        className={`${inputKlass} pr-12`}
       />
       {/* Ikonkontroll: 44 x 44 px (docs/design.md, "En ikonkontroll – ett
           tecken utan ord – har alltid 44 × 44 px"). */}

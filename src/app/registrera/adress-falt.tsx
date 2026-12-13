@@ -42,6 +42,13 @@ const MAX_FORSLAG = 5;
 // uppmattes i produktionen 2026-10-20. I installningarnas kort Bostaden ar avstandet flera
 // hundra pixlar. Marginalen bars av Ort och Köpeskilling under adressfaltet:
 // tas Köpeskilling bort tacker listan knappen med 70–80 px, och testet faller.
+//
+// Sedan 2026-12-13 ar orten inte ett falt under adressen i registreringen
+// (docs/design.md, Registreringsflodet), och da racker marginalen inte: matt i
+// Chrome slutade listan 76 px nedanfor overkanten pa "Spara bostad" vid
+// 390 × 844. I registreringen oppnas listan darfor UPPAT (`uppat`), over
+// tilltradesdatum och upplatelseform – falt i samma steg – och provet mater
+// att den varken nar "Spara bostad" eller "← Bakåt".
 const FORSLAG_MAX_HOJD = "max-h-[11.375rem]";
 const AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete";
 const DETALJ_URL = "https://places.googleapis.com/v1/places/";
@@ -67,7 +74,20 @@ export function AdressFalt({
   forval,
   obligatoriskt,
   fel,
+  inputKlass = INPUT_KLASS,
+  ortSomRad = false,
 }: {
+  /** Faltens klass. Registreringen har 48 px hoga falt
+   *  (src/components/vagen-in.tsx). */
+  inputKlass?: string;
+  /**
+   * Registreringen (docs/design.md, Registreringsflodet, 2026-12-13): orten ar
+   * inte ett eget falt pa skarmen. Valjs ett forslag star "Ort: Uppsala ·
+   * Ändra" under adressen, och Ändra oppnar faltet. Skrivs adressen fritt
+   * visas faltet nar hon lamnat adressfaltet. Innan adressen ar skriven visas
+   * ingenting om orten. Installningarnas kort Bostaden har kvar faltet.
+   */
+  ortSomRad?: boolean;
   /** Formularets mening om adressen, t.ex. nar den saknas (docs/design.md,
    *  "När ett formulär vägrar"): star direkt under faltet med role="alert",
    *  och faltet far aria-invalid och aria-describedby. */
@@ -96,6 +116,13 @@ export function AdressFalt({
   const ortRef = useRef(forval?.ort ?? "");
   const ortFranUppslagRef = useRef(false);
   const [platsId, setPlatsId] = useState(forval?.platsId ?? "");
+  // Registreringens ortrad (ortSomRad): om hon lamnat adressfaltet med
+  // fritext, om hon sjalv oppnat ortfaltet, och om uppslagningen efter ett
+  // valt forslag ar klar – innan dess vet raden inte vad den ska saga.
+  const [adressLamnad, setAdressLamnad] = useState(false);
+  const [ortOppnad, setOrtOppnad] = useState(false);
+  const [detaljerKlara, setDetaljerKlara] = useState(false);
+  const ortFaltRef = useRef<HTMLInputElement | null>(null);
   const [lat, setLat] = useState(forval?.lat ?? "");
   const [lng, setLng] = useState(forval?.lng ?? "");
 
@@ -128,6 +155,7 @@ export function AdressFalt({
   }, [aktiv]);
 
   function nollstallVal() {
+    setDetaljerKlara(false);
     setPlatsId("");
     setLat("");
     setLng("");
@@ -253,11 +281,14 @@ export function AdressFalt({
       }
     } catch {
       // Koordinater uteblir – adressen sparas anda som fritext.
+    } finally {
+      setDetaljerKlara(true);
     }
   }
 
   function valjForslag(f: Forslag) {
     avbrytSokning();
+    setDetaljerKlara(false);
     setAdress(f.primar);
     setPlatsId(f.placeId);
     setForslag([]);
@@ -285,6 +316,17 @@ export function AdressFalt({
       setOppen(false);
     }
   }
+
+  // Registreringens ortrad. Ett valt forslag ger raden nar uppslagningen
+  // hittat en ort; hittade den ingen visas faltet, sa att orten fortfarande
+  // gar att skriva (varje lage ska ha en vag ut). Fritext ger faltet nar hon
+  // lamnat adressfaltet – eller direkt, om orten redan har ett varde.
+  const valtForslag = platsId !== "";
+  const visaOrtrad = valtForslag && detaljerKlara && ort.trim() !== "";
+  const visaOrtfalt =
+    !ortSomRad ||
+    ortOppnad ||
+    (valtForslag ? detaljerKlara && ort.trim() === "" : adressLamnad || ort.trim() !== "");
 
   return (
     <>
@@ -319,13 +361,17 @@ export function AdressFalt({
             onFocus={() => {
               if (forslag.length > 0) setOppen(true);
             }}
-            onBlur={() => setOppen(false)}
-            className={INPUT_KLASS}
+            onBlur={() => {
+              setOppen(false);
+              if (adress.trim()) setAdressLamnad(true);
+            }}
+            className={inputKlass}
             placeholder="t.ex. Kvarnvägen 12 B"
           />
           {oppen && forslag.length > 0 ? (
             <Forslagslista
               ref={listaRef}
+              uppat={ortSomRad}
               forslag={forslag}
               aktiv={aktiv}
               onValj={valjForslag}
@@ -340,20 +386,47 @@ export function AdressFalt({
         ) : null}
       </div>
 
-      <Falt etikett="Ort">
-        <input
-          type="text"
-          name="ort"
-          autoComplete="address-level2"
-          value={ort}
-          onChange={(e) => {
-            ortRef.current = e.target.value;
-            ortFranUppslagRef.current = false;
-            setOrt(e.target.value);
-          }}
-          className={INPUT_KLASS}
-        />
-      </Falt>
+      {ortSomRad && !visaOrtfalt ? (
+        <>
+          {visaOrtrad ? (
+            <p className="-mt-2 flex items-center gap-1.5 font-granssnitt text-sm text-text-sekundar">
+              <span>
+                Ort: <span className="text-text-primar">{ort}</span>
+              </span>
+              <span aria-hidden>·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrtOppnad(true);
+                  // Faltet renderas forst i nasta varv.
+                  requestAnimationFrame(() => ortFaltRef.current?.focus());
+                }}
+                className="-my-3 inline-flex min-h-[44px] items-center px-1 underline underline-offset-2 hover:text-text-primar"
+              >
+                Ändra
+              </button>
+            </p>
+          ) : null}
+          {/* Orten foljer med formularet aven nar faltet inte visas. */}
+          <input type="hidden" name="ort" value={ort} />
+        </>
+      ) : (
+        <Falt etikett="Ort">
+          <input
+            ref={ortFaltRef}
+            type="text"
+            name="ort"
+            autoComplete="address-level2"
+            value={ort}
+            onChange={(e) => {
+              ortRef.current = e.target.value;
+              ortFranUppslagRef.current = false;
+              setOrt(e.target.value);
+            }}
+            className={inputKlass}
+          />
+        </Falt>
+      )}
 
       {/* Foljer med formularet; servern nollar trippeln om den inte ar komplett. */}
       <input type="hidden" name="place_id" value={platsId} />
@@ -370,12 +443,17 @@ export function AdressFalt({
  */
 export function Forslagslista({
   ref,
+  uppat = false,
   forslag,
   aktiv,
   onValj,
   onPeka,
 }: {
   ref?: Ref<HTMLUListElement>;
+  /** Oppnas uppat, over adressfaltet – registreringen, dar orten inte langre
+   *  ar ett falt under adressen och listan annars nar ned till "Spara
+   *  bostad" (se FORSLAG_MAX_HOJD). */
+  uppat?: boolean;
   forslag: Forslag[];
   aktiv: number;
   onValj: (f: Forslag) => void;
@@ -386,7 +464,7 @@ export function Forslagslista({
       ref={ref}
       id="adress-forslag"
       role="listbox"
-      className={`absolute left-0 right-0 top-full z-10 mt-1 ${FORSLAG_MAX_HOJD} overflow-y-auto rounded-lg border border-linje bg-yta-upphojd`}
+      className={`absolute left-0 right-0 z-10 ${uppat ? "bottom-full mb-1" : "top-full mt-1"} ${FORSLAG_MAX_HOJD} overflow-y-auto rounded-lg border border-linje bg-yta-upphojd`}
     >
       {forslag.map((f, i) => (
         <li key={f.placeId} role="option" aria-selected={i === aktiv}>

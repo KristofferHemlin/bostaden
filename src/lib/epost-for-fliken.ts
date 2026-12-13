@@ -95,8 +95,34 @@ export function glomAterstallningsvila(): void {
 export function glomEpostForFliken(): void {
   try {
     sessionStorage.removeItem(NYCKEL);
+    sessionStorage.removeItem(FRAN_UPPTAGEN);
   } catch {
     // Ingen lagring: inget att glomma.
   }
   glomAterstallningsvila();
+}
+
+// Markeringen att hon kommer fran rutan "Du har redan ett konto" i
+// registreringen (docs/design.md, "Adressen har redan ett konto"). Inloggningen
+// visar da laget "Välkommen tillbaka". I fliken, som adressen – aldrig i en
+// URL – och den lases en gang.
+const FRAN_UPPTAGEN = "kvittobo.fran-upptagen-adress";
+
+export function sparaFranUpptagenAdress(): void {
+  try {
+    sessionStorage.setItem(FRAN_UPPTAGEN, "1");
+  } catch {
+    // Ingen lagring: inloggningen visar sitt vanliga lage.
+  }
+}
+
+/** Om hon kommer fran rutan – och glommer markeringen, sa att den galler en gang. */
+export function lasOchGlomFranUpptagenAdress(): boolean {
+  try {
+    const finns = sessionStorage.getItem(FRAN_UPPTAGEN) === "1";
+    sessionStorage.removeItem(FRAN_UPPTAGEN);
+    return finns;
+  } catch {
+    return false;
+  }
 }

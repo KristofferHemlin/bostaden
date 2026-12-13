@@ -162,3 +162,92 @@ describe("uppslagningen och ortfaltet", () => {
     expect(ortfalt().value).toBe("Enköping");
   });
 });
+
+// Registreringens ortrad (docs/design.md, Registreringsflodet, 2026-12-13):
+// orten ar inte ett eget falt pa skarmen. Ett valt forslag ger raden "Ort:
+// Älta · Ändra", Ändra oppnar faltet, och fritext ger faltet nar hon lamnat
+// adressfaltet.
+describe("registreringens ortrad", () => {
+  async function renderaRegistreringen() {
+    await act(async () => rot.render(createElement(AdressFalt, { ortSomRad: true })));
+  }
+  const synligtOrtfalt = () =>
+    behallare.querySelector<HTMLInputElement>('input[name="ort"]:not([type="hidden"])');
+  const dolOrt = () => behallare.querySelector<HTMLInputElement>('input[type="hidden"][name="ort"]');
+  /** Raden, som den lases: utan punkten mellan, som ar dold for upplasare. */
+  function ortrad(): string | null {
+    const p = [...behallare.querySelectorAll("p")].find((x) => x.textContent?.startsWith("Ort:"));
+    if (!p) return null;
+    const kopia = p.cloneNode(true) as Element;
+    kopia.querySelectorAll('[aria-hidden="true"]').forEach((d) => d.replaceWith(" "));
+    return kopia.textContent!.replace(/\s+/g, " ").trim();
+  }
+  const andra = () =>
+    [...behallare.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Ändra");
+
+  it("innan adressen är skriven syns ingenting om orten, men värdet följer med formuläret", async () => {
+    await renderaRegistreringen();
+    expect(synligtOrtfalt()).toBeNull();
+    expect(ortrad()).toBeNull();
+    expect(dolOrt()!.value).toBe("");
+  });
+
+  it("ett valt förslag ger raden med orten, och Ändra öppnar fältet med markören i det", async () => {
+    await renderaRegistreringen();
+    await sokAdress("Storg");
+    await valjForslag("Älta");
+    expect(ortrad()).toBe("Ort: Älta Ändra");
+    expect(synligtOrtfalt()).toBeNull();
+    expect(dolOrt()!.value).toBe("Älta");
+
+    await act(async () => andra()!.click());
+    await act(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+    expect(ortrad()).toBeNull();
+    expect(synligtOrtfalt()!.value).toBe("Älta");
+    expect(document.activeElement).toBe(synligtOrtfalt());
+  });
+
+  it("fritext: fältet visas när hon lämnat adressfältet", async () => {
+    await renderaRegistreringen();
+    await skriv(adressfalt(), "Skogsstigen, torpet");
+    expect(synligtOrtfalt()).toBeNull();
+    await act(async () => adressfalt().dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+    expect(synligtOrtfalt()).not.toBeNull();
+    expect(ortrad()).toBeNull();
+  });
+
+  it("hittar uppslagningen ingen ort visas fältet, så att orten går att skriva", async () => {
+    h.orter = {};
+    await renderaRegistreringen();
+    await sokAdress("Storg");
+    await valjForslag("Älta");
+    expect(ortrad()).toBeNull();
+    expect(synligtOrtfalt()).not.toBeNull();
+  });
+
+  // Listan oppnas uppat i registreringen. Att den inte nar "Spara bostad"
+  // eller rubriken ar matt i Chrome (tester/adressforslag-layout.test.ts),
+  // pa listan Forslagslista ritar med `uppat`. Har provas att det ar just den
+  // listan registreringen visar – och att installningarnas inte ar det.
+  it("den öppna listan är den som layoutprovet mäter: uppåt i registreringen, nedåt annars", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { Forslagslista } = await import("@/app/registrera/adress-falt");
+    const klassFor = (uppat: boolean) =>
+      renderToStaticMarkup(
+        createElement(Forslagslista, { uppat, forslag: [], aktiv: -1, onValj: () => {}, onPeka: () => {} }),
+      ).match(/class="([^"]+)"/)![1];
+    expect(klassFor(true)).not.toBe(klassFor(false));
+
+    await renderaRegistreringen();
+    await sokAdress("Storg");
+    expect(behallare.querySelector("#adress-forslag")!.getAttribute("class")).toBe(klassFor(true));
+
+    act(() => rot.unmount());
+    rot = createRoot(behallare);
+    await rendera();
+    await sokAdress("Storg");
+    expect(behallare.querySelector("#adress-forslag")!.getAttribute("class")).toBe(klassFor(false));
+  });
+});

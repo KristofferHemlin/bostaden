@@ -58,6 +58,9 @@ import { TJANSTENS_NAMN } from "@/lib/kontakt";
 import { hamtaAnvandare, kravBostad } from "@/lib/session";
 import { utestaendeInbjudningar } from "@/lib/inbjudan";
 import { AnslutKnapp } from "@/app/inbjudan/anslut-knapp";
+import { cookies } from "next/headers";
+import { Valkomstruta } from "@/components/valkomstruta";
+import { VALKOMST_KAKA } from "@/lib/valkomst";
 import { Inbjudningskort } from "@/app/inbjudan/inbjudningskort";
 import { VantandeInbjudan } from "@/app/inbjudan/vantande-inbjudan";
 import { svarsvagFor } from "@/app/export/svarsvag";
@@ -209,6 +212,10 @@ export default async function Oversikt({
 
   const tomt = kostnader.length === 0;
 
+  // Registreringen satter kakan nar bostaden sparats; rutan tar bort den
+  // (docs/design.md, "Välkomstrutan efter registreringen").
+  const valkomst = (await cookies()).get(VALKOMST_KAKA)?.value === "1";
+
   // Projektkortet (docs/design.md, "Startskarmen med innehall"): det hon gjort
   // ska synas dar hon landar. Bara projekt vars fragor ar besvarade – kortet
   // visar vad de raknas som, och en hog som vantar pa fragor har inget svar
@@ -241,6 +248,9 @@ export default async function Oversikt({
     // Ingen sidrubrik: den aktiva fliken heter redan "Oversikt". Innehallet
     // borjar direkt under toppraden, dar adressen star som pa alla andra sidor.
     <Skarm bostadsnamn={bostadsnamn} egnaKort>
+      {/* Valkomstrutan, en gang, direkt efter registreringen
+          (src/lib/valkomst.ts). */}
+      {valkomst ? <Valkomstruta /> : null}
       {/* Ingen synlig sidrubrik (se ovan), men sidan har en: utan den har en
           skarmlasare ingen titel att meddela nar sidan oppnas. Forstaskarmen
           har en synlig rubrik i stallet. */}

@@ -124,15 +124,28 @@ describe("formuläret visar meningen vid fältet", () => {
     expect(rendera({})).toMatch(/<form[^>]*novalidate=""/i);
   });
 
-  it("e-post: bunden, med vägen till inloggningen intill", () => {
+  it("e-post: bunden", () => {
+    const mening = "Fyll i en giltig e-postadress, t.ex. du@exempel.se.";
+    const html = rendera({ fel: mening, falt: "epost" });
+    arBundet(html, input(html, "epost"), mening);
+  });
+
+  // Sedan 2026-12-13 (docs/design.md, "Adressen har redan ett konto"): en ruta
+  // under E-post i stallet for felraden. Det som hander i rutan provas i en
+  // DOM i tester/registrering-ny-design-dom.test.ts.
+  it("upptagen adress: rutan under e-postfältet, med vägen till inloggningen", () => {
     const mening = "E-postadressen har redan ett konto. Logga in i stället.";
     const html = rendera({ fel: mening, falt: "epost", epostUpptagen: true, epost: "a@exempel.se" });
-    arBundet(html, input(html, "epost"), mening);
+    // Ingen felrad vid faltet, och faltet ar inte markerat som fel.
+    expect(html).not.toContain(mening);
+    expect(input(html, "epost")).not.toContain("aria-invalid");
+    const ruta = html.indexOf("Du har redan ett konto");
+    expect(ruta).toBeGreaterThan(html.indexOf('name="epost"'));
     // Adressen foljer med i flikens tillstand, aldrig i lankens URL
-    // (tester/epost-mellan-vagarna-in.test.ts provar att den foljer med).
-    const lank = html.indexOf('href="/login"');
+    // (tester/vagen-in-dom.test.ts provar att den foljer med).
+    const lank = html.indexOf('href="/login"', ruta);
     expect(html).not.toMatch(/href="[^"]*(epost|@|%40)/);
-    expect(lank).toBeGreaterThan(html.indexOf(mening));
+    expect(lank).toBeGreaterThan(ruta);
     expect(lank).toBeLessThan(html.indexOf('name="losenord"'));
   });
 

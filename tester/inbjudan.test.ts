@@ -51,6 +51,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "bostad.test", "x-forwarded-proto": "https" }),
+  // Startskarmen laser valkomstkakan (src/lib/valkomst.ts); den finns aldrig
+  // har – ingen av vagarna i filen ar registreringens "Spara bostad".
+  cookies: async () => ({ get: () => undefined }),
 }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -481,7 +484,10 @@ describe("registreringen", () => {
     loggaIn(DORIS);
 
     const vy = await RegistreraSida({ searchParams: Promise.resolve({}) });
-    expect(propsFor([vy], "Ram")[0].rubrik).toBe("Du är inbjuden");
+    // Rubriken star i ramen sedan 2026-12-13 (docs/design.md,
+    // "Registreringen efter designförslaget 2026-12-13").
+    expect(propsFor([vy], "Ram")).toHaveLength(1);
+    expect(text(propsFor([vy], "Ram")[0].children)).toContain("Du är inbjuden");
     expect(propsFor(vy, "AnslutKnapp")[0].inbjudanId).toBe(id);
     expect(propsFor(vy, "RegistreraFlode")).toHaveLength(0);
 

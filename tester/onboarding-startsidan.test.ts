@@ -34,6 +34,8 @@ const h = await vi.hoisted(async () => {
     db: skapaFalskDatabas(),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
+    /** Kakorna begaran bar – valkomstkakan satts av registreringen. */
+    kakor: {} as Record<string, string>,
   };
 });
 
@@ -52,7 +54,11 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "bostad.test", "x-forwarded-proto": "https" }),
-  cookies: async () => ({ getAll: () => [], get: () => undefined, set: vi.fn() }),
+  cookies: async () => ({
+    getAll: () => Object.entries(h.kakor).map(([name, value]) => ({ name, value })),
+    get: (namn: string) => (namn in h.kakor ? { name: namn, value: h.kakor[namn] } : undefined),
+    set: vi.fn(),
+  }),
 }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -65,6 +71,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
+import { VALKOMST_KAKA } from "@/lib/valkomst";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
@@ -182,6 +189,42 @@ const andelsfragan = () => ur(/\*\*Kortet säger vad som är nästa, inte \*Fort
 // 1. Kortet blockerar aldrig "Lägg till kvitto"
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Valkomstrutan visas en gang, direkt efter registreringen (docs/design.md,
+// "Välkomstrutan efter registreringen"): oversikten visar den bara nar
+// registreringens kaka finns. Att rutan glommer kakan provas i
+// tester/vagen-in-ny-design-dom.test.ts.
+// ---------------------------------------------------------------------------
+
+describe("välkomstrutan på översikten", () => {
+  it("utan kakan: ingen ruta", async () => {
+    h.kakor = {};
+    seeda({});
+    const html = await startsidan();
+    expect(html).not.toContain("data-valkomst");
+    expect(html).not.toContain('role="dialog"');
+  });
+
+  it("med kakan från registreringen: rutan, med samma väg som översiktens knapp", async () => {
+    h.kakor = { [VALKOMST_KAKA]: "1" };
+    seeda({});
+    const html = await startsidan();
+    h.kakor = {};
+    const ruta = html.match(/<div[^>]*data-valkomst=""[^>]*>.*?<\/a>/)?.[0];
+    expect(ruta).toBeDefined();
+    expect(ruta).toContain('aria-modal="true"');
+    expect(kvittolankar(ruta!)).toEqual(["/kostnad/nytt"]);
+  });
+
+  it("en kaka med ett annat värde visar ingen ruta", async () => {
+    h.kakor = { [VALKOMST_KAKA]: "0" };
+    seeda({});
+    const html = await startsidan();
+    h.kakor = {};
+    expect(html).not.toContain("data-valkomst");
+  });
+});
+
 describe("kortet är inte en spärr", () => {
   it("med kvitton: kortet står överst och Lägg till kvitto finns kvar, utanför kortet", async () => {
     seeda({});
@@ -294,7 +337,12 @@ describe("bostadssteget har fem fält", () => {
     const synliga = new Set(
       [...steg.matchAll(/<(?:input|select|textarea)(?![^>]*type="hidden")[^>]*name="([^"]+)"/g)].map((m) => m[1]),
     );
-    expect([...synliga].sort()).toEqual(["adress", "kopeskilling", "ort"]);
+    // Orten ar inte ett eget falt pa skarmen sedan 2026-12-13 (docs/design.md,
+    // Registreringsflodet): innan adressen ar skriven visas ingenting om den,
+    // men vardet foljer med formularet i ett dolt falt. Raden och faltet som
+    // visas sedan provas i tester/registrering-ny-design-dom.test.ts.
+    expect([...synliga].sort()).toEqual(["adress", "kopeskilling"]);
+    expect(steg).toMatch(/<input type="hidden" name="ort"/);
     // Upplatelseformen ar tva knappar och tilltradet tre rutor – deras varden
     // foljer med i dolda falt.
     expect(steg).toContain('name="upplatelseform"');
@@ -579,7 +627,10 @@ describe("texterna läses ur design.md", () => {
     // Fältets etikett som helhet: etiketten, markeringen och fältet – ingen text till.
     const etikett = steg.match(/<label[^>]*>(?:(?!<label).)*?name="kopeskilling"(?:(?!<label).)*?<\/label>/)?.[0];
     expect(etikett, "köpeskillingens etikett i bostadssteget").toBeTruthy();
-    expect(text(etikett!).split("|").filter((t) => t.trim() !== "")).toEqual(["Köpeskilling"]);
+    // "kr" star fast inne i faltet sedan 2026-12-13 – en enhet, dold for
+    // upplasare, inte en hjalptext.
+    expect(text(etikett!).split("|").filter((t) => t.trim() !== "")).toEqual(["Köpeskilling", "kr"]);
+    expect(etikett).toMatch(/<span aria-hidden="true"[^>]*>kr<\/span>/);
     for (const d of hjalptextensDelar()) expect(steg, d.del).not.toContain(d.del);
     expect(steg).not.toContain("K5 eller K6");
     // Ingen stjärna vid etiketten sedan 2026-12-12 (förbättringslistan, punkt 1).

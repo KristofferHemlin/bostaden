@@ -45,21 +45,29 @@ export default async function RegistreraSida({
     const inbjudningar = egen ? [] : await utestaendeInbjudningar(anvandare.epost);
     if (inbjudningar.length > 0) {
       return (
-        <Ram rubrik="Du är inbjuden" underrad="Anslut till en bostad som redan finns i appen.">
-          {inbjudningar.map((vy) => (
-            <div key={vy.id} className="border-b border-linje p-5 last:border-b-0">
-              <Inbjudningskort vy={vy}>
-                <AnslutKnapp inbjudanId={vy.id} />
-              </Inbjudningskort>
+        <Ram sidofalt={null}>
+          <header className="mb-6 px-1">
+            <h1 className="font-rubrik text-2xl text-text-primar">Du är inbjuden</h1>
+            <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
+              Anslut till en bostad som redan finns i appen.
+            </p>
+          </header>
+          <div className="overflow-hidden rounded-xl border border-linje bg-yta-upphojd">
+            {inbjudningar.map((vy) => (
+              <div key={vy.id} className="border-b border-linje p-5 last:border-b-0">
+                <Inbjudningskort vy={vy}>
+                  <AnslutKnapp inbjudanId={vy.id} />
+                </Inbjudningskort>
+              </div>
+            ))}
+            <div className="p-5 pt-0">
+              <Link
+                href="/registrera?egen=1"
+                className="font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+              >
+                Lägg upp en egen bostad i stället
+              </Link>
             </div>
-          ))}
-          <div className="p-5 pt-0">
-            <Link
-              href="/registrera?egen=1"
-              className="font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
-            >
-              Lägg upp en egen bostad i stället
-            </Link>
           </div>
         </Ram>
       );

@@ -3,7 +3,8 @@
 // som inte kan fungera.
 
 import Link from "next/link";
-import { HJALPTEXT_KLASS, PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { HJALPTEXT_KLASS } from "@/components/skarm";
+import { VAGEN_IN_PRIMARKNAPP } from "@/components/vagen-in";
 
 export function OgiltigLank() {
   return (
@@ -15,7 +16,7 @@ export function OgiltigLank() {
         En länk för nytt lösenord fungerar en gång och bara en kort stund. Be om
         en ny, så kommer den till samma adress.
       </p>
-      <Link href="/losenord/glomt" className={PRIMARKNAPP_KLASS}>
+      <Link href="/losenord/glomt" className={VAGEN_IN_PRIMARKNAPP}>
         Skicka en ny länk
       </Link>
     </div>

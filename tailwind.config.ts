@@ -27,6 +27,7 @@ export default {
         linje: "var(--linje)",
         "bg-klart": "var(--bg-klart)",
         "text-klart": "var(--text-klart)",
+        "fel-yta": "var(--fel-yta)",
         "bilaga-finns": "var(--bilaga-finns)",
         "bilaga-saknas": "var(--bilaga-saknas)",
       },
