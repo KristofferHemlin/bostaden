@@ -6,8 +6,6 @@
 import { notFound } from "next/navigation";
 import { FRAN_KVITTONA } from "./fran";
 import { LaggTillKvittonFormular } from "./formular";
-import { Skarm } from "@/components/skarm";
-import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaProjektetsBelopp } from "@/lib/doman-fran-db";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
@@ -37,8 +35,7 @@ export default async function LaggTillKvittonSida({
   });
   if (!projekt) notFound();
 
-  const [bostad, kvitton, beloppFore, namn] = await Promise.all([
-    prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
+  const [kvitton, beloppFore, namn] = await Promise.all([
     hamtaValbaraKvitton(bostadId, id),
     hamtaProjektetsBelopp(bostadId, id),
     hamtaProjektnamn(bostadId, [projekt]),
@@ -54,11 +51,7 @@ export default async function LaggTillKvittonSida({
       : { href: `/projekt/${id}`, text: visningsnamn };
 
   return (
-    <Skarm
-      bostadsnamn={bostadHeader(bostad).bostadsnamn}
-      rubrik="Välj bland dina kvitton"
-      bakLank={tillbaka}
-    >
+    <div className="min-h-screen w-full bg-yta-bas">
       <LaggTillKvittonFormular
         projektId={id}
         tillbaka={tillbaka.href}
@@ -67,6 +60,6 @@ export default async function LaggTillKvittonSida({
         rotFore={beloppFore.harRot}
         kvitton={kvitton}
       />
-    </Skarm>
+    </div>
   );
 }

@@ -26,12 +26,13 @@
 // de skickar – via den gemensamma useFormularfel (src/lib/formularfel-klient.ts)
 // med fragetradetsValidering nedan.
 //
-// Varje fraga far en hjalpruta med konkreta exempel, UTFALLD SOM STANDARD och
-// mojlig att stanga (CLAUDE.md) – i motsats till en informationsknapp som
-// maste klickas fram. Svarsalternativ ar klickbara kort med kort text, inga
+// Varje fraga far en hjalpruta med konkreta exempel. I projektets fragor star
+// den sedan 2026-12-13 bakom lanken "Visa förklaringen" under fragan
+// (docs/design.md, "Projektsidorna, ny form"); i bostadsfragorna och
+// skickfragorna vid forsaljningen ar den utfalld och gar att stanga. Svarsalternativ ar klickbara kort med kort text, inga
 // underrubriker (docs/design.md).
 
-import { useState, type ReactNode } from "react";
+import { Fragment as Fragments, useState, type ReactNode } from "react";
 import {
   fraga3Relevant,
   fraga4Relevant,
@@ -42,6 +43,7 @@ import {
   motiveringRelevant,
   SKICK_FORSALJNING_FRAGA,
   SKICK_ORD,
+  skickForvarvEtikett,
   type BattreEllerLiknandeSvar,
   type FragetradetSvar,
   type JaNejSvar,
@@ -102,10 +104,14 @@ export function Kortval({
   vald,
   text,
   onClick,
+  stor = false,
 }: {
   vald: boolean;
   text: string;
   onClick: () => void;
+  /** En stor rad – skickfragans sex val i projektflodet (docs/design.md,
+   *  "Projektsidorna, ny form"). */
+  stor?: boolean;
 }) {
   return (
     <button
@@ -113,7 +119,8 @@ export function Kortval({
       aria-pressed={vald}
       onClick={onClick}
       className={[
-        "rounded-lg border-2 px-4 py-3 text-left font-granssnitt text-base text-text-primar transition-colors",
+        "rounded-lg border-2 px-4 text-left font-granssnitt text-base text-text-primar transition-colors",
+        stor ? "min-h-[56px] py-4" : "py-3",
         vald
           ? "border-text-primar bg-yta-nedsankt"
           : "border-linje hover:border-text-dampad",
@@ -136,6 +143,8 @@ export function Fraga({
   rubrik,
   hjalp,
   fel,
+  hjalpBakomLank = false,
+  stor = false,
   children,
 }: {
   rubrik: string;
@@ -145,18 +154,51 @@ export function Fraga({
   /** Varfor svaret avvisades. Star under alternativen, och gruppens forsta
    *  alternativ far fokus. */
   fel?: string;
+  /** Projektets fragor sedan 2026-12-13 (docs/design.md, "Projektsidorna, ny
+   *  form"): hjalptexten star bakom en lank under fragan och falls ut vid ett
+   *  tryck, med samma text. Utan: rutan ar utfalld och gar att stanga, som i
+   *  bostadsfragorna och skickfragorna vid forsaljningen. */
+  hjalpBakomLank?: boolean;
+  /** Fragan som rubrik i ett fragekort – en fraga per skarm. */
+  stor?: boolean;
   children: ReactNode;
 }) {
-  const [visaHjalp, setVisaHjalp] = useState(true);
+  const [visaHjalp, setVisaHjalp] = useState(!hjalpBakomLank);
+  const hjalpInnehall = typeof hjalp === "string" ? <p>{hjalp}</p> : hjalp;
   return (
     <fieldset {...(fel ? { [FALTFEL_ATTRIBUT]: "" } : {})}>
-      <legend className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
+      <legend
+        className={
+          stor
+            ? "mb-1 font-rubrik text-xl text-text-primar"
+            : "mb-1.5 font-granssnitt text-sm text-text-sekundar"
+        }
+      >
         {rubrik}
       </legend>
-      {visaHjalp ? (
+      {hjalpBakomLank ? (
+        <div className="mb-3">
+          <button
+            type="button"
+            aria-expanded={visaHjalp}
+            onClick={() => setVisaHjalp((v) => !v)}
+            className="-my-3 inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+          >
+            {visaHjalp ? HJALP_DOLJ : HJALP_VISA}
+          </button>
+          {visaHjalp ? (
+            <div
+              data-hjalpruta=""
+              className="mt-1 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar"
+            >
+              {hjalpInnehall}
+            </div>
+          ) : null}
+        </div>
+      ) : visaHjalp ? (
         <div className="mb-2 flex items-start gap-2 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
           <div data-hjalpruta="" className="flex-1">
-            {typeof hjalp === "string" ? <p>{hjalp}</p> : hjalp}
+            {hjalpInnehall}
           </div>
           <button
             type="button"
@@ -179,6 +221,11 @@ export function Fraga({
     </fieldset>
   );
 }
+
+/** Lanken som faller ut hjalptexten (docs/design.md, "Projektsidorna, ny
+ *  form"). */
+export const HJALP_VISA = "Visa förklaringen";
+export const HJALP_DOLJ = "Dölj förklaringen";
 
 /** Raden under ett svar som gor hela beloppet till grundforbattring. */
 export function helaBeloppetText(belopp: number): string {
@@ -301,8 +348,143 @@ export function MerkostnadFalt({
   );
 }
 
-/** Fraga 2-6, helt kontrollerade. Fraga 1 (namnet) hor till den
- *  omslutande sidan. */
+/** En av fragorna 2-6, med sina alternativ. Fragorna, alternativen och vad
+ *  ett svar nollstaller star bara har, sa att fragorna under varandra
+ *  (<Fragetradet>) och en fraga per skarm (projektflodet) inte kan glida
+ *  isar. */
+export interface Fragedef {
+  /** Faltnamnet – samma som serverns fel bar. */
+  falt: "byggde_nytt" | "andrade_planlosning" | "nytt_eller_bytt" | "battre_eller_liknande" | "skick_forvarv";
+  rubrik: string;
+  /** Det korta namnet i rutan med besvarade fragor (docs/design.md,
+   *  "Projektsidorna, ny form"). */
+  kort: string;
+  hjalp: ReactNode;
+  alternativ: {
+    text: string;
+    /** Svaret skrivet kort, i rutan med besvarade fragor. */
+    kortSvar: string;
+    vald: boolean;
+    /** Svaret, och allt som byggde pa ett annat svar nollstallt. */
+    andring: Partial<FragetradetUIState>;
+    /** Svaret gor hela beloppet till grundforbattring. */
+    helaBeloppet?: boolean;
+  }[];
+  /** Skickfragan: sex val som stora rader. */
+  stora?: boolean;
+}
+
+const NOLLA_EFTER_GRUNDFORBATTRING: Partial<FragetradetUIState> = {
+  battreEllerLiknande: "",
+  merkostnad: null,
+  likvardigtText: "",
+  skickForvarv: "",
+};
+
+/** Fragorna 2-6 som ar relevanta for svaren, i ordning. Fragor vars
+ *  foregangare inte besvarats an ar inte med. */
+export function fragetradetsFragor(varden: FragetradetUIState, flerAgare = false): Fragedef[] {
+  const ut: Fragedef[] = [
+    {
+      falt: "byggde_nytt",
+      rubrik: "Byggde du något nytt som inte fanns tidigare?",
+      kort: "Byggde nytt",
+      hjalp: HJALP_BYGGDE_NYTT,
+      alternativ: [
+        {
+          text: "Ja, det är helt nytt",
+          kortSvar: "Ja",
+          vald: varden.byggdeNytt === "ja",
+          andring: { byggdeNytt: "ja", andradePlanlosning: "", nyttEllerBytt: "", ...NOLLA_EFTER_GRUNDFORBATTRING },
+          helaBeloppet: true,
+        },
+        { text: "Nej", kortSvar: "Nej", vald: varden.byggdeNytt === "nej", andring: { byggdeNytt: "nej" } },
+      ],
+    },
+  ];
+  if (fraga3Relevant(varden)) {
+    ut.push({
+      falt: "andrade_planlosning",
+      rubrik: "Ändrade du planlösningen?",
+      kort: "Ändrad planlösning",
+      hjalp: HJALP_PLANLOSNING,
+      alternativ: [
+        {
+          text: "Ja",
+          kortSvar: "Ja",
+          vald: varden.andradePlanlosning === "ja",
+          andring: { andradePlanlosning: "ja", nyttEllerBytt: "", ...NOLLA_EFTER_GRUNDFORBATTRING },
+          helaBeloppet: true,
+        },
+        { text: "Nej", kortSvar: "Nej", vald: varden.andradePlanlosning === "nej", andring: { andradePlanlosning: "nej" } },
+      ],
+    });
+  }
+  if (fraga4Relevant(varden)) {
+    ut.push({
+      falt: "nytt_eller_bytt",
+      rubrik: "Satte du in något nytt, eller bytte du ut något som fanns?",
+      kort: "Nytt eller bytt",
+      hjalp: HJALP_NYTT_ELLER_BYTT,
+      alternativ: [
+        {
+          text: "Det är nytt",
+          kortSvar: "Nytt",
+          vald: varden.nyttEllerBytt === "nytt",
+          andring: { nyttEllerBytt: "nytt", ...NOLLA_EFTER_GRUNDFORBATTRING },
+          helaBeloppet: true,
+        },
+        {
+          text: "Jag bytte ut något som fanns",
+          kortSvar: "Bytt",
+          vald: varden.nyttEllerBytt === "bytt",
+          andring: { nyttEllerBytt: "bytt" },
+        },
+      ],
+    });
+  }
+  if (fraga5Relevant(varden)) {
+    ut.push({
+      falt: "battre_eller_liknande",
+      rubrik: "Är det nya av bättre kvalitet, eller liknande som tidigare?",
+      kort: "Kvalitet",
+      hjalp: HJALP_BATTRE_ELLER_LIKNANDE,
+      alternativ: [
+        {
+          text: "Bättre kvalitet",
+          kortSvar: "Bättre",
+          vald: varden.battreEllerLiknande === "battre",
+          andring: { battreEllerLiknande: "battre" },
+        },
+        {
+          text: "Liknande som tidigare",
+          kortSvar: "Liknande",
+          vald: varden.battreEllerLiknande === "liknande",
+          andring: { battreEllerLiknande: "liknande", merkostnad: null, likvardigtText: "" },
+        },
+      ],
+    });
+  }
+  if (harReparationsdel(varden)) {
+    ut.push({
+      falt: "skick_forvarv",
+      rubrik: "Hur var skicket vid förvärvet?",
+      kort: skickForvarvEtikett(flerAgare),
+      hjalp: flerAgare ? HJALP_SKICK_FORVARV_FLERA : HJALP_SKICK_FORVARV,
+      stora: true,
+      alternativ: SKICK_ORD.map((ord, siffra) => ({
+        text: `${siffra} – ${ord}`,
+        kortSvar: `${siffra} – ${ord}`,
+        vald: varden.skickForvarv === String(siffra),
+        andring: { skickForvarv: String(siffra) },
+      })),
+    });
+  }
+  return ut;
+}
+
+/** Fraga 2-6, helt kontrollerade och under varandra. Fraga 1 (namnet) hor
+ *  till den omslutande sidan. */
 export function Fragetradet({
   varden,
   onChange,
@@ -311,6 +493,7 @@ export function Fragetradet({
   merkostnadsfragan,
   motiveringsfragan,
   flerAgare = false,
+  hjalpBakomLank = false,
 }: {
   /** Bostaden har fler an en medlem: fraga 6:s hjalptext sager att svaret
    *  galler alla som agde bostaden da. */
@@ -328,169 +511,51 @@ export function Fragetradet({
   fel?: FragetradetFormFel | null;
   /** Projektets summa i oren, efter ROT – det som blir grundforbattring om
    *  svaret gor hela beloppet till det. Visas under det valda svaret.
-   *  Utelamnad nar summan inte ar kand an – i projektflodet valjs kvittona
-   *  efter fragorna, och "Hela beloppet, 0 kr" vore ett pastaende om ett
-   *  projekt som inte har sitt belopp an. Raden visas da inte. */
+   *  Utelamnad nar summan inte ar kand an. */
   helaBeloppet?: number;
+  /** Se <Fraga>. */
+  hjalpBakomLank?: boolean;
 }) {
   const felFor = (falt: FragetradetFaltnamn) =>
     fel?.falt === falt ? fel.fel : undefined;
   // Raden under ett svar som gor HELA beloppet till grundforbattring – fraga
-  // 2 och 3 "ja", fraga 4 "nytt". Den syns nar svaret smittar hela beloppet,
-  // med beloppet, sa att den som har luckor med pa samma faktura ser vad som
-  // hander. Ingen hanvisning till att dela upp kvittot: den vagen finns inte
-  // an, och en hanvisning till en utvag som inte finns ar varre an ingen.
+  // 2 och 3 "ja", fraga 4 "nytt". Ingen hanvisning till att dela upp
+  // kvittot: en hanvisning till en utvag som inte finns ar varre an ingen.
   const helaBeloppetRad =
     helaBeloppet === undefined ? null : (
       <p className={HJALPTEXT_KLASS}>{helaBeloppetText(helaBeloppet)}</p>
     );
+  const fragor = fragetradetsFragor(varden, flerAgare);
+  const merkostnad =
+    merkostnadsfragan && varden.battreEllerLiknande === "battre" ? (
+      <MerkostnadFalt
+        varde={varden.likvardigtText}
+        fel={felFor("merkostnad")}
+        belopp={merkostnadsfragan.belopp}
+        harRot={merkostnadsfragan.harRot}
+        onChange={onChange}
+      />
+    ) : null;
   return (
     <div className="flex flex-col gap-6">
-      {/* Fraga 2. */}
-      <Fraga
-        rubrik="Byggde du något nytt som inte fanns tidigare?"
-        hjalp={HJALP_BYGGDE_NYTT}
-        fel={felFor("byggde_nytt")}
-      >
-        <Kortval
-          vald={varden.byggdeNytt === "ja"}
-          text="Ja, det är helt nytt"
-          onClick={() =>
-            onChange({
-              byggdeNytt: "ja",
-              andradePlanlosning: "",
-              nyttEllerBytt: "",
-              battreEllerLiknande: "",
-              merkostnad: null,
-              likvardigtText: "",
-              skickForvarv: "",
-            })
-          }
-        />
-        {varden.byggdeNytt === "ja" ? helaBeloppetRad : null}
-        <Kortval
-          vald={varden.byggdeNytt === "nej"}
-          text="Nej"
-          onClick={() => onChange({ byggdeNytt: "nej" })}
-        />
-      </Fraga>
-
-      {/* Fraga 3 – bara nar fraga 2 ar "nej". */}
-      {fraga3Relevant(varden) ? (
-        <Fraga
-          rubrik="Ändrade du planlösningen?"
-          hjalp={HJALP_PLANLOSNING}
-          fel={felFor("andrade_planlosning")}
-        >
-          <Kortval
-            vald={varden.andradePlanlosning === "ja"}
-            text="Ja"
-            onClick={() =>
-              onChange({
-                andradePlanlosning: "ja",
-                nyttEllerBytt: "",
-                battreEllerLiknande: "",
-                merkostnad: null,
-                likvardigtText: "",
-                skickForvarv: "",
-              })
-            }
-          />
-          {varden.andradePlanlosning === "ja" ? helaBeloppetRad : null}
-          <Kortval
-            vald={varden.andradePlanlosning === "nej"}
-            text="Nej"
-            onClick={() => onChange({ andradePlanlosning: "nej" })}
-          />
-        </Fraga>
-      ) : null}
-
-      {/* Fraga 4 – bara nar fraga 2 och 3 bada ar "nej". */}
-      {fraga4Relevant(varden) ? (
-        <Fraga
-          rubrik="Satte du in något nytt, eller bytte du ut något som fanns?"
-          hjalp={HJALP_NYTT_ELLER_BYTT}
-          fel={felFor("nytt_eller_bytt")}
-        >
-          <Kortval
-            vald={varden.nyttEllerBytt === "nytt"}
-            text="Det är nytt"
-            onClick={() =>
-              onChange({
-                nyttEllerBytt: "nytt",
-                battreEllerLiknande: "",
-                merkostnad: null,
-                likvardigtText: "",
-                skickForvarv: "",
-              })
-            }
-          />
-          {varden.nyttEllerBytt === "nytt" ? helaBeloppetRad : null}
-          <Kortval
-            vald={varden.nyttEllerBytt === "bytt"}
-            text="Jag bytte ut något som fanns"
-            onClick={() => onChange({ nyttEllerBytt: "bytt" })}
-          />
-        </Fraga>
-      ) : null}
-
-      {/* Fraga 5 – bara nar fraga 4 ar "bytt". */}
-      {fraga5Relevant(varden) ? (
-        <Fraga
-          rubrik="Är det nya av bättre kvalitet, eller liknande som tidigare?"
-          hjalp={HJALP_BATTRE_ELLER_LIKNANDE}
-          fel={felFor("battre_eller_liknande")}
-        >
-          <Kortval
-            vald={varden.battreEllerLiknande === "battre"}
-            text="Bättre kvalitet"
-            onClick={() => onChange({ battreEllerLiknande: "battre" })}
-          />
-          <Kortval
-            vald={varden.battreEllerLiknande === "liknande"}
-            text="Liknande som tidigare"
-            onClick={() =>
-              onChange({
-                battreEllerLiknande: "liknande",
-                merkostnad: null,
-                likvardigtText: "",
-              })
-            }
-          />
-        </Fraga>
-      ) : null}
-
-      {/* Fraga 5:s foljd – merkostnaden, obligatorisk och > 0 nar "battre".
-          Bara nar det finns ett belopp att vaga den mot: utan skjuts fragan
-          upp (docs/design.md, "Att skapa ett projekt"). Projektflodet staller
-          den i kvittosteget i stallet, nar kvittona ar valda. */}
-      {merkostnadsfragan && varden.battreEllerLiknande === "battre" ? (
-        <MerkostnadFalt
-          varde={varden.likvardigtText}
-          fel={felFor("merkostnad")}
-          belopp={merkostnadsfragan.belopp}
-          harRot={merkostnadsfragan.harRot}
-          onChange={onChange}
-        />
-      ) : null}
-
-      {/* Fraga 6 – bara nar atgarden har en reparationsdel. */}
-      {harReparationsdel(varden) ? (
-        <Fraga
-          rubrik="Hur var skicket vid förvärvet?"
-          hjalp={flerAgare ? HJALP_SKICK_FORVARV_FLERA : HJALP_SKICK_FORVARV}
-          fel={felFor("skick_forvarv")}
-        >
-          {SKICK_ORD.map((ord, siffra) => (
-            <Kortval
-              key={siffra}
-              vald={varden.skickForvarv === String(siffra)}
-              text={`${siffra} – ${ord}`}
-              onClick={() => onChange({ skickForvarv: String(siffra) })}
-            />
-          ))}
-        </Fraga>
-      ) : null}
+      {fragor.map((f) => (
+        <Fragments key={f.falt}>
+          {/* Merkostnaden, fraga 5:s foljd, fore skicket – obligatorisk och
+              > 0 nar "battre". Bara nar det finns ett belopp att vaga den
+              mot: utan skjuts fragan upp (docs/design.md, "Att skapa ett
+              projekt"). */}
+          {f.falt === "skick_forvarv" ? merkostnad : null}
+          <Fraga rubrik={f.rubrik} hjalp={f.hjalp} fel={felFor(f.falt)} hjalpBakomLank={hjalpBakomLank}>
+            {f.alternativ.map((a) => (
+              <Fragments key={a.text}>
+                <Kortval vald={a.vald} text={a.text} onClick={() => onChange(a.andring)} />
+                {a.helaBeloppet && a.vald ? helaBeloppetRad : null}
+              </Fragments>
+            ))}
+          </Fraga>
+        </Fragments>
+      ))}
+      {harReparationsdel(varden) ? null : merkostnad}
 
       {/* Fraga 8 – bara i redigeringen, aldrig i flodet (docs/design.md,
           "Det hör hemma i Ändra projektet"). Direkt under skickfragan. */}
@@ -571,7 +636,10 @@ export function FragetradetFalt({
   motiveringsfragan,
   utanNamn,
   flerAgare,
+  hjalpBakomLank = false,
 }: {
+  /** Se <Fraga>. */
+  hjalpBakomLank?: boolean;
   /** Se <Fragetradet>. */
   flerAgare?: boolean;
   /** Namnet hor till projektsidans del *Vad och var* och andras dar
@@ -632,6 +700,7 @@ export function FragetradetFalt({
         merkostnadsfragan={merkostnadsfragan}
         motiveringsfragan={motiveringsfragan}
         flerAgare={flerAgare}
+        hjalpBakomLank={hjalpBakomLank}
         onChange={(delvis) => {
           setSvar((s) => ({ ...s, ...delvis }));
           onAndring?.();
@@ -642,6 +711,7 @@ export function FragetradetFalt({
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}
           hjalp={flerAgare ? HJALP_SKICK_FORSALJNING_FLERA : HJALP_SKICK_FORSALJNING}
+          hjalpBakomLank={hjalpBakomLank}
         >
           {SKICK_ORD.map((ord, siffra) => (
             <Kortval

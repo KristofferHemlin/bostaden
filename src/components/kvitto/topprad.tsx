@@ -23,9 +23,9 @@ export function Topprad({
   titelId?: string;
 }) {
   return (
-    <div className="sticky top-0 z-20 w-full border-b border-linje bg-yta-upphojd">
-      <div className={`${KOLUMN_KLASS} grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5`}>
-        <div className="justify-self-start">{avbryt}</div>
+    <div className="sticky top-0 z-20 w-full border-b border-linje bg-yta-upphojd" data-topprad="">
+      <div className={`${KOLUMN_KLASS} grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 py-1.5`}>
+        <div className="min-w-0 justify-self-start">{avbryt}</div>
         <h1 id={titelId} className="text-center font-rubrik text-lg text-text-primar">{titel}</h1>
         <div aria-hidden />
       </div>
@@ -50,12 +50,25 @@ export function ToppradInnehall({ children }: { children: ReactNode }) {
 
 export const STEGEN = ["Bilaga", "Uppgifter"] as const;
 
-/** Tva steg: bilagan och uppgifterna. Ett steg ar klart, aktuellt eller
- *  kommande. */
-export function Stegindikator({ aktuellt }: { aktuellt: 1 | 2 }) {
+/** Projektflodets tre steg (docs/design.md, "Projektsidorna, ny form"). */
+export const PROJEKTSTEGEN = ["Vad du gjorde", "Frågorna", "Kvittona"] as const;
+
+/** Stegen som tunna streck med namn under. Ett steg ar klart, aktuellt eller
+ *  kommande. Utan `steg`: inmatningens tva, bilagan och uppgifterna. */
+export function Stegindikator({
+  aktuellt,
+  steg = STEGEN,
+}: {
+  aktuellt: number;
+  steg?: readonly string[];
+}) {
   return (
-    <ol aria-label="Steg" className="grid grid-cols-2 gap-2" data-stegindikator="">
-      {STEGEN.map((namn, i) => {
+    <ol
+      aria-label="Steg"
+      className={`grid gap-2 ${steg.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+      data-stegindikator=""
+    >
+      {steg.map((namn, i) => {
         const nr = i + 1;
         const lage = nr < aktuellt ? "klart" : nr === aktuellt ? "aktuellt" : "kommande";
         return (

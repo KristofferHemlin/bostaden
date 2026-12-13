@@ -167,10 +167,15 @@ describe("redigeringen", () => {
     return kopia;
   }
 
-  it("heter Berätta vad du gjort när svaret saknas, och bakåt heter som kvittona", async () => {
+  // Bakåtlänken med projektets namn är sedan 2026-12-13 Avbryt i toppraden
+  // (docs/design.md, "Projektsidorna, ny form"); den leder dit hon kom
+  // ifrån. Namnet på ett projekt utan namn prövas på sidorna som visar det.
+  it("heter Berätta vad du gjort när svaret saknas, och Avbryt leder till projektet", async () => {
     const s = await rendera(HOG);
     expect([...s.querySelectorAll("h1")].map((x) => x.textContent)).toEqual([rubrikerna().utan]);
-    expect(lankar(s, `← ${NAMNET}`).concat(lankar(s, NAMNET))).toEqual([`/projekt/${HOG}`]);
+    expect(lankar(s, "Avbryt")).toEqual([`/projekt/${HOG}`]);
+    // Och inget tomt namn skrivs ut rakt av någonstans på skärmen.
+    expect(lankar(s, "← ")).toEqual([]);
   });
 
   it("heter Frågorna när svaret finns – som delen den ändrar", async () => {

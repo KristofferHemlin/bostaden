@@ -543,7 +543,12 @@ describe.each(["oversikt", "kostnad", "projekt"])("%s: ikonrutan visar bilagan",
     // Förutsättningen: tonerna och ytorna går att skilja åt.
     expect(toner.finns).not.toBe(toner.saknas);
     expect(ytor.finns).not.toBe(ytor.saknas);
-    const synliga = await utvardera<string[]>(`[...document.body.querySelectorAll('p')].map(p => p.textContent)`);
+    // Bara de rader som syns: projektsidan visar sedan 2026-12-13 högst fyra
+    // kvitton och resten bakom "Visa N till" (docs/design.md, "Projektsidorna,
+    // ny form"). Ett dolt kvitto har ingen ruta att mäta.
+    const synliga = await utvardera<string[]>(
+      `[...document.body.querySelectorAll('p')].filter(p => p.checkVisibility()).map(p => p.textContent)`,
+    );
     const pa = KVITTON.filter((k) => synliga.includes(k.anteckning));
     expect(pa.length, `${namn} ska visa några av kvittona`).toBeGreaterThan(0);
     expect(pa.some((k) => k.bilaga), "minst ett av dem ska ha bilaga").toBe(true);
@@ -579,7 +584,12 @@ describe.each(["oversikt", "kostnad", "projekt"])("%s: ikonrutan visar bilagan",
       await utvardera<boolean>(`matchMedia('(hover: hover) and (pointer: fine)').matches`),
       "förutsättningen: enheten kan hovra",
     ).toBe(true);
-    const synliga = await utvardera<string[]>(`[...document.body.querySelectorAll('p')].map(p => p.textContent)`);
+    // Bara de rader som syns: projektsidan visar sedan 2026-12-13 högst fyra
+    // kvitton och resten bakom "Visa N till" (docs/design.md, "Projektsidorna,
+    // ny form"). Ett dolt kvitto har ingen ruta att mäta.
+    const synliga = await utvardera<string[]>(
+      `[...document.body.querySelectorAll('p')].filter(p => p.checkVisibility()).map(p => p.textContent)`,
+    );
     const utan = KVITTON.find((k) => !k.bilaga && synliga.includes(k.anteckning));
     expect(utan, `ett kvitto utan bilaga ska stå på ${namn}`).toBeTruthy();
     await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });

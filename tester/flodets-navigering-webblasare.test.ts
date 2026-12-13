@@ -28,10 +28,12 @@ const { utkastNyckel } = await import("@/app/projekt/nytt/flode");
 // vinner .flex över [hidden] (CLAUDE.md, "Ett dolt element är dolt först när
 // appens riktiga CSS mäter det"), så attributet räcker inte. Utanför räkningen
 // står det som hör till en fråga och inte flyttar henne: svarsalternativen
-// (aria-pressed) och allt inne i en fieldset, som hjälprutans ✕. Och Börja om,
-// som river utkastet i stället för att flytta henne (docs/design.md,
-// "Och undantaget som inte är ett"). Huvudet ligger i sidan, inte i flödet,
-// och prövas inte här.
+// (aria-pressed), allt inne i en fieldset, som hjälprutans länk, fältet som
+// öppnar arket med delarna av bostaden och Ändra i rutan med det hon svarat.
+// Och Börja om, som river utkastet i stället för att flytta henne
+// (docs/design.md, "Och undantaget som inte är ett"). Huvudet – i
+// projektflödet toppraden med Avbryt (docs/design.md, "Projektsidorna, ny
+// form") – prövas inte här.
 //
 // Stegen nås med riktiga klick via CDP, som i
 // tester/projekt-nytt-steg4-webblasare.test.ts.
@@ -149,13 +151,20 @@ interface Lage {
 async function lage(): Promise<Lage> {
   return webblasare.utvardera<Lage>(`(() => {
     const rot = document.getElementById("rot");
-    const synliga = [...rot.querySelectorAll("a[href], button")].filter((e) => e.checkVisibility());
+    const synliga = [...rot.querySelectorAll("a[href], button")].filter(
+      (e) => e.checkVisibility() && e.closest("[data-topprad]") === null);
     const namn = (e) => e.getAttribute("aria-label") ?? e.textContent.trim();
-    const horTillFragan = (e) => e.hasAttribute("aria-pressed") || e.closest("fieldset") !== null;
-    const framsteg = [...rot.querySelectorAll("*")].find(
+    const horTillFragan = (e) =>
+      e.hasAttribute("aria-pressed") || e.closest("fieldset, [data-bostadsdel], [data-besvarade]") !== null;
+    // Framsteget: stegindikatorns aktuella steg av alla dess steg, eller den
+    // synliga raden "N av M" i flöden som har en sådan.
+    const indikator = rot.querySelector("[data-stegindikator]");
+    const rad = [...rot.querySelectorAll("*")].find(
       (e) => e.checkVisibility() && /^\\d+ av \\d+$/.test(e.textContent.trim()));
+    const stegen = indikator ? [...indikator.querySelectorAll("li")] : [];
+    const aktuellt = stegen.findIndex((li) => li.getAttribute("aria-current") === "step");
     return {
-      framsteg: framsteg ? framsteg.textContent.trim() : "",
+      framsteg: indikator ? (aktuellt < 0 ? "" : (aktuellt + 1) + " av " + stegen.length) : rad ? rad.textContent.trim() : "",
       navigering: synliga.filter((e) => !horTillFragan(e) && namn(e) !== ${JSON.stringify(BORJA_OM)}).map(namn),
       utanfor: synliga.filter((e) => horTillFragan(e) || namn(e) === ${JSON.stringify(BORJA_OM)}).map(namn),
     };
@@ -175,16 +184,30 @@ describe("flödenas navigeringskontroller, räknade i Chrome", () => {
     await webblasare.cdp("Input.insertText", { text: "Nytt avlopp i köket" });
     await tryck("Nästa");
     steg.push(await lage());
+    // Den enda frågan efter ett ja: valet går själv vidare till kvittona
+    // efter en kort stund. Tillbaka visar den sedan besvarad – utan en
+    // väntande övergång, så att mätningen inte hänger på tajming.
     await tryck("Ja, det är helt nytt");
-    await tryck("Nästa");
-    steg.push(await lage());
+    await vanta(800);
+    const kvittosteget = await lage();
+    await tryck("Tillbaka");
+    steg.push(await lage(), kvittosteget);
     logga("projekt", steg);
 
     // Forutsattningen: klicken tog flodet genom alla tre stegen.
-    expect(steg.map((s) => s.framsteg)).toEqual(["1 av 3", "2 av 3", "3 av 3"]);
-    // Och urvalet lamnade verkligen nagot utanfor – svarsalternativen.
-    expect(steg[0].utanfor.length, "steg 1: inga svarsalternativ utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
-    expect(steg.map((s) => s.navigering)).toEqual([["Nästa"], ["Nästa", "Tillbaka"], ["Spara projektet", "Tillbaka"]]);
+    expect(steg.map((s) => s.framsteg)).toEqual(["1 av 3", "2 av 3", "2 av 3", "3 av 3"]);
+    // Och urvalet lamnade verkligen nagot utanfor – faltet for delen och
+    // svarsalternativen.
+    expect(steg[0].utanfor.length, "steg 1: inget utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
+    expect(steg[1].utanfor.length, "steg 2: inga svarsalternativ utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
+    // Tillbaka och Nästa bredvid varandra i foten (docs/design.md,
+    // "Projektsidorna, ny form"); en obesvarad fråga har bara Tillbaka.
+    expect(steg.map((s) => s.navigering)).toEqual([
+      ["Nästa"],
+      ["Tillbaka"],
+      ["Tillbaka", "Nästa"],
+      ["Tillbaka", "Spara projektet"],
+    ]);
   }, 60_000);
 
   it("projektflödet från ett utkast: Börja om syns och räknas inte som navigering", async () => {
@@ -197,7 +220,7 @@ describe("flödenas navigeringskontroller, räknade i Chrome", () => {
     await webblasare.cdp("Input.insertText", { text: "Nytt avlopp i köket" });
     await tryck("Nästa");
     await tryck("Ja, det är helt nytt");
-    await tryck("Nästa");
+    await vanta(800);
     expect(await harUtkast(), "förutsättningen föll: inget utkast sparades i webbläsaren – Börja om kan inte prövas").toBe(true);
 
     // Samma adress igen laddar utkastet, med steget det stod pa. Tillbaka
@@ -215,7 +238,7 @@ describe("flödenas navigeringskontroller, räknade i Chrome", () => {
     // Utkastet ar laddat, sa Borja om ska synas i varje steg – annars provar
     // undantaget ingenting, och det ar da ett fel i flodet.
     for (const s of steg) expect(s.utanfor, `${s.framsteg}: utkastet är laddat men Börja om syns inte`).toContain(BORJA_OM);
-    expect(steg.map((s) => s.navigering)).toEqual([["Spara projektet", "Tillbaka"], ["Nästa", "Tillbaka"], ["Nästa"]]);
+    expect(steg.map((s) => s.navigering)).toEqual([["Tillbaka", "Spara projektet"], ["Tillbaka", "Nästa"], ["Nästa"]]);
   }, 60_000);
 
   it("skickflödet: Spara och nästa med Hoppa över, i varje steg – inget mer", async () => {

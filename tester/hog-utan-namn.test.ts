@@ -163,8 +163,10 @@ beforeEach(seeda);
 
 describe("en hog utan namn heter som i fas 1, overallt", () => {
   it("projektlistan", async () => {
-    const vy = await ProjektlistaSida();
-    const html = elementFor(vy, "Listrad").map(rendera).join("\n");
+    // Hela sidan renderad: raderna ar sedan 2026-12-13 inga Listrad
+    // (docs/design.md, "Projektsidorna, ny form"), och provet ska inte veta
+    // vilken komponent som ritar dem.
+    const html = rendera(await ProjektlistaSida());
     expect(html).toContain(NAMN_A);
     expect(html).toContain(NAMN_B);
     expect(html).toContain("Altanen");

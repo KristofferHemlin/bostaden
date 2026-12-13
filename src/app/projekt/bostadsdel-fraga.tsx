@@ -38,11 +38,21 @@ const BOSTADSDEL_VALFRITT = "Valfritt – du kan lägga till det senare.";
  *  hon valt. */
 const BOSTADSDEL_ANNAT_ETIKETT = "Annat som projektet rörde";
 
+/** Faltet som oppnar arket i projektflodet (docs/design.md, "Projektsidorna,
+ *  ny form"). */
+export const BOSTADSDEL_VALJ = "Välj del av bostaden";
+
 export function BostadsdelFraga({
   upplatelseform,
   initial = [],
   onAndring,
+  lage = "knappar",
 }: {
+  /** "ark": ett falt som oppnar ett ark nedifran med valen, som sma
+   *  valknappar; ett tryck valjer och stanger (projektflodets forsta steg,
+   *  docs/design.md, "Projektsidorna, ny form"). "knappar": valen direkt
+   *  under fragan (Vad och var). */
+  lage?: "knappar" | "ark";
   upplatelseform: Upplatelseform;
   initial?: BostadsdelSvar[];
   /** Anropas med hela svaret nar det andras – for projektflodet, som sparar
@@ -75,6 +85,17 @@ export function BostadsdelFraga({
     (g) => g.knappar.length > 0,
   );
 
+  const [arkOppet, setArkOppet] = useState(false);
+  const faltRef = useRef<HTMLButtonElement>(null);
+  function stangArk() {
+    setArkOppet(false);
+    faltRef.current?.focus();
+  }
+  function valjOchStang(del: Bostadsdel) {
+    vaxla(del);
+    stangArk();
+  }
+
   function vaxla(del: Bostadsdel) {
     setValda((f) => {
       const ny = new Set(f);
@@ -82,6 +103,107 @@ export function BostadsdelFraga({
       else ny.add(del);
       return ny;
     });
+  }
+
+  const doldaFalt = (
+    <>
+      <input type="hidden" name={BOSTADSDEL_FRAGAD_FALT} value="1" />
+      {[...valda].map((del) => (
+        <input key={del} type="hidden" name={BOSTADSDEL_FALT} value={del} />
+      ))}
+    </>
+  );
+  const annatFalt = valda.has("ANNAT") ? (
+    <input
+      type="text"
+      name={BOSTADSDEL_FRITEXT_FALT}
+      value={fritext}
+      onChange={(e) => setFritext(e.target.value)}
+      aria-label={BOSTADSDEL_ANNAT_ETIKETT}
+      placeholder="t.ex. trappan"
+      className={`${INPUT_KLASS} mt-2`}
+    />
+  ) : null;
+
+  if (lage === "ark") {
+    // Valen i den ordning arket visar dem.
+    const ordning = [...grupper.flatMap((g) => g.knappar), "ANNAT" as Bostadsdel];
+    const valdaText = ordning.filter((d) => valda.has(d)).map((d) => BOSTADSDEL_ETIKETT[d]).join(", ");
+    return (
+      <div data-bostadsdel="">
+        <p id="bostadsdel-fraga" className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
+          {BOSTADSDEL_FRAGA}
+        </p>
+        <button
+          ref={faltRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={arkOppet}
+          aria-labelledby="bostadsdel-fraga bostadsdel-varde"
+          onClick={() => setArkOppet(true)}
+          className={`${INPUT_KLASS} flex min-h-[44px] items-center justify-between gap-2 text-left`}
+          data-bostadsdel-falt=""
+        >
+          <span id="bostadsdel-varde" className={valdaText ? "min-w-0 break-words" : "text-text-dampad"}>
+            {valdaText || BOSTADSDEL_VALJ}
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-4 w-4 shrink-0 text-text-sekundar">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </button>
+        {annatFalt}
+        {/* Att den ar frivillig ska synas (docs/design.md, "Och att den är
+            frivillig måste synas"). */}
+        <p className={`mt-1 ${HJALPTEXT_KLASS}`}>{BOSTADSDEL_VALFRITT}</p>
+        {doldaFalt}
+
+        {arkOppet ? (
+          <>
+            <div
+              aria-hidden
+              onClick={() => stangArk()}
+              className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--text-primar)_20%,transparent)]"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bostadsdel-ark-rubrik"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") stangArk();
+              }}
+              data-bostadsdel-ark=""
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-[22px] border border-linje bg-yta-upphojd px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg sm:left-1/2 sm:max-w-[680px] sm:-translate-x-1/2"
+            >
+              <span aria-hidden className="mx-auto mt-2.5 block h-1 w-10 rounded-full bg-linje" />
+              <p id="bostadsdel-ark-rubrik" className="pb-1 pt-3 font-rubrik text-lg text-text-primar">
+                {BOSTADSDEL_FRAGA}
+              </p>
+              {grupper.map((g) => (
+                <div key={g.grupp} role="group" aria-labelledby={`bostadsdel-ark-${g.grupp}`} className="mt-3">
+                  <p id={`bostadsdel-ark-${g.grupp}`} className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
+                    {g.rubrik}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {g.knappar.map((del, i) => (
+                      <Valknapp
+                        key={del}
+                        forsta={g === grupper[0] && i === 0}
+                        vald={valda.has(del)}
+                        text={BOSTADSDEL_ETIKETT[del]}
+                        onClick={() => valjOchStang(del)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Valknapp vald={valda.has("ANNAT")} text={BOSTADSDEL_ETIKETT.ANNAT} onClick={() => valjOchStang("ANNAT")} />
+              </div>
+            </div>
+          </>
+        ) : null}
+      </div>
+    );
   }
 
   return (
@@ -121,26 +243,42 @@ export function BostadsdelFraga({
       <div className="mt-[calc(theme(spacing.3)+1lh+theme(spacing[1.5]))] grid grid-cols-2 gap-2 text-sm">
         <Kortval vald={valda.has("ANNAT")} text={BOSTADSDEL_ETIKETT.ANNAT} onClick={() => vaxla("ANNAT")} />
       </div>
-      {valda.has("ANNAT") ? (
-        <input
-          type="text"
-          name={BOSTADSDEL_FRITEXT_FALT}
-          value={fritext}
-          onChange={(e) => setFritext(e.target.value)}
-          aria-label={BOSTADSDEL_ANNAT_ETIKETT}
-          placeholder="t.ex. trappan"
-          className={`${INPUT_KLASS} mt-2`}
-        />
-      ) : null}
+      {annatFalt}
       {/* Att den ar frivillig ska synas: under ett falt med stjarna ser de
           tva annars ut som ett set (docs/design.md, "Och att den är frivillig
           måste synas"). Samma form som motiveringsfaltets hjalptext. */}
       <p className={`mt-1 ${HJALPTEXT_KLASS}`}>{BOSTADSDEL_VALFRITT}</p>
 
-      <input type="hidden" name={BOSTADSDEL_FRAGAD_FALT} value="1" />
-      {[...valda].map((del) => (
-        <input key={del} type="hidden" name={BOSTADSDEL_FALT} value={del} />
-      ))}
+      {doldaFalt}
     </fieldset>
+  );
+}
+
+/** En liten valknapp i arket: ett tryck valjer, eller tar bort ett val. */
+function Valknapp({
+  vald,
+  text,
+  onClick,
+  forsta = false,
+}: {
+  vald: boolean;
+  text: string;
+  onClick: () => void;
+  /** Far fokus nar arket oppnas. */
+  forsta?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={vald}
+      autoFocus={forsta}
+      onClick={onClick}
+      className={[
+        "min-h-[44px] rounded-full border px-4 py-2 font-granssnitt text-sm text-text-primar transition-colors",
+        vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
+      ].join(" ")}
+    >
+      {text}
+    </button>
   );
 }

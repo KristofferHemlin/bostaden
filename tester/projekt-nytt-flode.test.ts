@@ -10,9 +10,11 @@ import { designensHjalptexter, normalisera } from "./_merkostnadslydelser";
 // en DOM; bara server-actionen ar utbytt, sa att testet ser vad som skickas.
 //
 //   1. Ordningen: vad gjorde du och vilken del av bostaden → fragetradet →
-//      vilka kvitton hörde hit. Framsteget ar "N av 3", utan ordet fore, och
-//      ingenstans star hur manga fragorna ar. Delen ar frivillig och star
-//      under namnet; Nästa hoppar over den.
+//      vilka kvitton hörde hit. Framsteget ar stegindikatorns aktuella steg
+//      av tre (docs/design.md, "Projektsidorna, ny form"), och ingenstans
+//      star hur manga fragorna ar. Delen ar frivillig och ett falt under
+//      namnet; Nästa hoppar over den. Fragetradet stalls en fraga per skarm,
+//      och ett val gar vidare efter en kort stund.
 //   2. Varje steg provas innan nasta: ett tomt namn eller en obesvarad fraga
 //      stoppar vid sin fraga.
 //   3. Tillstandet mellan stegen (CLAUDE.md): ingenting skickas forran
@@ -66,7 +68,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Friskrivning } from "@/components/skarm";
 import { createRoot, type Root } from "react-dom/client";
 import NyttProjektSida from "@/app/projekt/nytt/page";
-import { utkastNyckel } from "@/app/projekt/nytt/flode";
+import { FORDROJNING_MS, utkastNyckel } from "@/app/projekt/nytt/flode";
 import { BOSTADSDEL_FRAGA } from "@/doman/bostadsdel";
 import { LIKVARDIGT_ETIKETT } from "@/app/projekt/fragetradet";
 import {
@@ -115,6 +117,8 @@ beforeEach(() => {
   h.ersatt.mockReset();
   window.localStorage.clear();
   vi.stubGlobal("scrollTo", () => {});
+  // Ett val gar vidare efter FORDROJNING_MS; provet styr klockan sjalvt.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   behallare = document.createElement("div");
   document.body.appendChild(behallare);
   rot = createRoot(behallare);
@@ -124,6 +128,7 @@ afterEach(() => {
   act(() => rot.unmount());
   behallare.remove();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 async function rendera() {
@@ -142,11 +147,15 @@ function synligText(): string {
   return kopia.textContent ?? "";
 }
 
-/** Framstegsraden – elementet vars hela text ar "N av M". */
+/** Framsteget som "N av M": stegindikatorns aktuella steg av alla dess
+ *  steg. Stannar om indikatorn saknas eller inte har exakt ett aktuellt. */
 function framsteg(): string {
-  const traff = [...behallare.querySelectorAll("p")].filter((p) => /^\d+ av \d+$/.test(p.textContent ?? ""));
-  expect(traff, "framstegsraden ska stå en gång").toHaveLength(1);
-  return traff[0].textContent!;
+  const indikatorer = behallare.querySelectorAll("[data-stegindikator]");
+  expect(indikatorer, "stegindikatorn ska stå en gång").toHaveLength(1);
+  const steg = [...indikatorer[0].querySelectorAll("li")];
+  const aktuella = steg.filter((li) => li.getAttribute("aria-current") === "step");
+  expect(aktuella, "ett aktuellt steg").toHaveLength(1);
+  return `${steg.indexOf(aktuella[0]) + 1} av ${steg.length}`;
 }
 
 function knapp(text: string): HTMLButtonElement {
@@ -157,6 +166,43 @@ function knapp(text: string): HTMLButtonElement {
 
 async function tryck(text: string) {
   await act(async () => knapp(text).click());
+}
+
+/** Ett svar pa en fraga i steg 2, och den korta stunden innan nasta fraga. */
+async function svara(text: string) {
+  await tryck(text);
+  await act(async () => {
+    vi.advanceTimersByTime(FORDROJNING_MS);
+  });
+}
+
+/** Faltet som oppnar arket med delarna av bostaden. */
+function delfaltet(): HTMLButtonElement {
+  const f = behallare.querySelector<HTMLButtonElement>("[data-bostadsdel-falt]");
+  if (!f) throw new Error("Inget fält för delen av bostaden");
+  return f;
+}
+
+/** Oppnar arket och valjer en del; arket stanger sig sjalvt. */
+async function valjDel(text: string) {
+  await act(async () => delfaltet().click());
+  const val = [...behallare.querySelectorAll<HTMLButtonElement>("[data-bostadsdel-ark] button")].find((b) => b.textContent === text);
+  if (!val) throw new Error(`Inget val "${text}" i arket`);
+  await act(async () => val.click());
+  expect(behallare.querySelector("[data-bostadsdel-ark]"), "arket stänger sig efter ett val").toBeNull();
+}
+
+/** Om en del ar vald, last i arket – som stangs igen efterat. */
+async function delVald(text: string): Promise<string | null> {
+  await act(async () => delfaltet().click());
+  const val = [...behallare.querySelectorAll("[data-bostadsdel-ark] button")].find((b) => b.textContent === text);
+  if (!val) throw new Error(`Inget val "${text}" i arket`);
+  const svar = val.getAttribute("aria-pressed");
+  await act(async () => {
+    behallare.querySelector("[data-bostadsdel-ark]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  expect(behallare.querySelector("[data-bostadsdel-ark]"), "arket stängs med Escape").toBeNull();
+  return svar;
 }
 
 async function skrivNamn(namn: string) {
@@ -172,14 +218,13 @@ function synligaLarm(): string[] {
   return [...behallare.querySelectorAll('[role="alert"]')].filter(synlig).map((e) => e.textContent!);
 }
 
-/** Svarar pa fragetradet: utbytt mot liknande, skick 1 vid forvarvet. */
+/** Svarar pa fragetradet: utbytt mot liknande, skick 1 vid forvarvet. Den
+ *  sista fragan star kvar, besvarad, tills provet trycker Nästa. */
 async function svaraUtbyttLiknande() {
-  await tryck("Nej");
-  // Fraga 3 har ocksa ett "Nej"; det forsta ar fraga 2:s, nu valt.
-  const nej = [...behallare.querySelectorAll("button")].filter((b) => synlig(b) && b.textContent === "Nej");
-  await act(async () => nej[1].click());
-  await tryck("Jag bytte ut något som fanns");
-  await tryck("Liknande som tidigare");
+  await svara("Nej");
+  await svara("Nej");
+  await svara("Jag bytte ut något som fanns");
+  await svara("Liknande som tidigare");
   await tryck("1 – Dåligt skick");
 }
 
@@ -221,13 +266,18 @@ describe("ordningen och framsteget", () => {
 
   // docs/design.md: "Att hoppa över den ska gå utan att först trycka sig
   // förbi den." Ett tryck på Nästa, med delen obesvarad, och frågeträdet
-  // står där.
+  // står där. Delen är ett fält som öppnar ett ark (docs/design.md,
+  // "Projektsidorna, ny form"), och fältet säger det designen säger.
   it("bostadsdelen står under namnet och hoppas över med samma Nästa", async () => {
+    const m = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8").match(
+      /Frågan om vad projektet rörde är ett fält \*\*"([^"]+)"\*\*/,
+    );
+    if (!m) throw new Error("design.md saknar fältets lydelse för delen av bostaden");
     await rendera();
     const namnfalt = behallare.querySelector<HTMLInputElement>('input[type="text"]')!;
-    const ytskikt = knapp("Ytskikt");
-    expect(namnfalt.compareDocumentPosition(ytskikt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(ytskikt.getAttribute("aria-pressed")).toBe("false");
+    expect(namnfalt.compareDocumentPosition(delfaltet()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(delfaltet().textContent).toBe(m[1]);
+    expect(await delVald("Ytskikt")).toBe("false");
     await skrivNamn("Måla sovrummet");
     await tryck("Nästa");
     expect(framsteg()).toBe("2 av 3");
@@ -245,8 +295,8 @@ describe("ordningen och framsteget", () => {
     await rendera();
     const rad = [...behallare.querySelectorAll("p")].filter((p) => synlig(p) && p.textContent === m[1]);
     expect(rad, "raden, synlig på första steget").toHaveLength(1);
-    const knappar = [...behallare.querySelectorAll("[data-bostadsdel] button")];
-    expect(knappar.at(-1)!.compareDocumentPosition(rad[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Under fältet som öppnar arket, sedan 2026-12-13.
+    expect(delfaltet().compareDocumentPosition(rad[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("skicket vid förvärvet ställs när något byttes ut, och inte när det byggdes nytt", async () => {
@@ -255,11 +305,17 @@ describe("ordningen och framsteget", () => {
     await tryck("Nästa");
     await tryck("Ja, det är helt nytt");
     expect(synligText()).not.toContain("Hur var skicket vid förvärvet?");
-    await tryck("Nej");
-    const nej = [...behallare.querySelectorAll("button")].filter((b) => synlig(b) && b.textContent === "Nej");
-    await act(async () => nej[1].click());
-    await tryck("Jag bytte ut något som fanns");
-    await tryck("Liknande som tidigare");
+    // Ja var den sista frågan; efter stunden är det kvittosteget.
+    await act(async () => {
+      vi.advanceTimersByTime(FORDROJNING_MS);
+    });
+    expect(framsteg()).toBe("3 av 3");
+    expect(synligText()).not.toContain("Hur var skicket vid förvärvet?");
+    await tryck("Tillbaka");
+    await svara("Nej");
+    await svara("Nej");
+    await svara("Jag bytte ut något som fanns");
+    await svara("Liknande som tidigare");
     expect(synligText()).toContain("Hur var skicket vid förvärvet?");
   });
 
@@ -293,13 +349,18 @@ describe("varje steg prövas innan nästa", () => {
     expect(framsteg()).toBe("1 av 3");
   });
 
-  it("en obesvarad fråga stoppar i frågeträdet", async () => {
+  // En obesvarad valfråga har bara Tillbaka (docs/design.md,
+  // "Projektsidorna, ny form"): den går inte att lämna framåt utan svar.
+  it("en obesvarad fråga har bara Tillbaka, och en besvarad också Nästa", async () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
     await tryck("Nästa");
-    await tryck("Nästa");
     expect(framsteg()).toBe("2 av 3");
-    expect(synligaLarm()).toEqual(["Svara på om du byggde något nytt."]);
+    expect(() => knapp("Nästa")).toThrow();
+    expect(knapp("Tillbaka")).toBeTruthy();
+    await tryck("Nej");
+    expect(knapp("Nästa").type).toBe("button");
+    expect(synligaLarm()).toEqual([]);
   });
 });
 
@@ -307,7 +368,7 @@ describe("tillståndet mellan stegen", () => {
   it("ingenting skickas förrän Spara, och då allt på en gång", async () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
-    await tryck("Ytskikt");
+    await valjDel("Ytskikt");
     await tryck("Nästa");
     await svaraUtbyttLiknande();
     await tryck("Nästa");
@@ -327,7 +388,7 @@ describe("tillståndet mellan stegen", () => {
   it("det som skrivits ligger kvar när hon går därifrån och kommer tillbaka", async () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
-    await tryck("Ytskikt");
+    await valjDel("Ytskikt");
     await tryck("Nästa");
     await tryck("Ja, det är helt nytt");
 
@@ -340,7 +401,7 @@ describe("tillståndet mellan stegen", () => {
     expect(knapp("Ja, det är helt nytt").getAttribute("aria-pressed")).toBe("true");
     await tryck("Tillbaka");
     expect(framsteg()).toBe("1 av 3");
-    expect(knapp("Ytskikt").getAttribute("aria-pressed")).toBe("true");
+    expect(await delVald("Ytskikt")).toBe("true");
     expect(behallare.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe("Måla sovrummet");
     // Första steget har inget att gå tillbaka till.
     expect(() => knapp("Tillbaka")).toThrow();
@@ -389,15 +450,15 @@ describe("tillståndet mellan stegen", () => {
   });
 });
 
-/** Svarar fram till fråga 5 = bättre kvalitet och skick 1, med namnet satt. */
+/** Svarar fram till fråga 5 = bättre kvalitet och skick 1, med namnet satt.
+ *  Skickfrågan står kvar, besvarad, tills provet trycker Nästa. */
 async function svaraBattre() {
   await skrivNamn("Måla sovrummet");
   await tryck("Nästa");
-  await tryck("Nej");
-  const nej = [...behallare.querySelectorAll("button")].filter((b) => synlig(b) && b.textContent === "Nej");
-  await act(async () => nej[1].click());
-  await tryck("Jag bytte ut något som fanns");
-  await tryck("Bättre kvalitet");
+  await svara("Nej");
+  await svara("Nej");
+  await svara("Jag bytte ut något som fanns");
+  await svara("Bättre kvalitet");
   await tryck("1 – Dåligt skick");
 }
 
@@ -520,7 +581,7 @@ describe("ett utkast går att kasta", () => {
   it("ett återupptaget utkast säger att det är ett, och Börja om tömmer allt", async () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
-    await tryck("Ytskikt");
+    await valjDel("Ytskikt");
     await tryck("Nästa");
     await tryck("Ja, det är helt nytt");
     await lamnaOchKomTillbaka();
@@ -534,7 +595,7 @@ describe("ett utkast går att kasta", () => {
     expect(synligText()).not.toContain(UTKASTET);
     expect(window.localStorage.getItem(utkastNyckel(X))).toBeNull();
     // Inget av de gamla svaren ligger kvar dolt.
-    expect(knapp("Ytskikt").getAttribute("aria-pressed")).toBe("false");
+    expect(await delVald("Ytskikt")).toBe("false");
     await skrivNamn("Ny altan");
     await tryck("Nästa");
     expect(knapp("Ja, det är helt nytt").getAttribute("aria-pressed")).toBe("false");
@@ -594,7 +655,7 @@ describe("sista steget sammanfattar innan det sparar", () => {
   it("utbytt mot liknande: allt hon svarat, och vad det räknas som", async () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
-    await tryck("Ytskikt");
+    await valjDel("Ytskikt");
     await tryck("Nästa");
     await svaraUtbyttLiknande();
     await tryck("Nästa");
@@ -666,11 +727,10 @@ describe("Hur vet du det? står inte i flödet", () => {
     await rendera();
     await skrivNamn("Måla sovrummet");
     await tryck("Nästa");
-    await tryck("Nej");
-    const nej = [...behallare.querySelectorAll("button")].filter((b) => synlig(b) && b.textContent === "Nej");
-    await act(async () => nej[1].click());
-    await tryck("Jag bytte ut något som fanns");
-    await tryck("Liknande som tidigare");
+    await svara("Nej");
+    await svara("Nej");
+    await svara("Jag bytte ut något som fanns");
+    await svara("Liknande som tidigare");
     // Förutsättningen: skickfrågan står där, och 0 är valt.
     await tryck("0 – Mycket dåligt skick");
     expect(knapp("0 – Mycket dåligt skick").getAttribute("aria-pressed")).toBe("true");
@@ -702,7 +762,6 @@ describe("Hur vet du det? står inte i flödet", () => {
   it("och ett flöde utan sådant svar skickar inget fält alls", async () => {
     await rendera();
     await skrivNamn("Ny altan");
-    await tryck("Nästa");
     await tryck("Nästa");
     await tryck("Ja, det är helt nytt");
     await tryck("Nästa");

@@ -90,13 +90,16 @@ interface Lage {
 async function lage(): Promise<Lage> {
   return webblasare.utvardera<Lage>(`(() => {
     const synliga = [...document.querySelectorAll("#rot *")].filter((e) => e.closest("[hidden]") === null);
-    const framsteg = synliga.find((e) => /^\\d+ av \\d+$/.test(e.textContent.trim()));
+    // Stegindikatorns aktuella steg av alla dess steg (docs/design.md,
+    // "Projektsidorna, ny form").
+    const stegen = [...document.querySelectorAll("#rot [data-stegindikator] li")];
+    const aktuellt = stegen.findIndex((li) => li.getAttribute("aria-current") === "step");
     const delar = [];
     const gang = document.createTreeWalker(document.getElementById("rot"), NodeFilter.SHOW_TEXT);
     for (let n = gang.nextNode(); n; n = gang.nextNode()) {
       if (n.parentElement.closest("[hidden]") === null && n.textContent.trim()) delar.push(n.textContent.trim());
     }
-    return { framsteg: framsteg ? framsteg.textContent.trim() : "", synligt: delar.join(" | "), inskickat: window.__inskickat.length };
+    return { framsteg: aktuellt < 0 ? "" : (aktuellt + 1) + " av " + stegen.length, synligt: delar.join(" | "), inskickat: window.__inskickat.length };
   })()`);
 }
 
@@ -121,7 +124,13 @@ async function tillKvittosteget(): Promise<Lage[]> {
   await webblasare.cdp("Input.insertText", { text: "Nytt avlopp i köket" });
   await tryck("Nästa");
   steg.push(await lage());
+  // Ett val går själv vidare efter en kort stund. Provet väntar ut det och
+  // går tillbaka, så att Nästa trycks på en besvarad fråga utan en väntande
+  // övergång – det är Nästa som byter plats med Spara som prövas, inte
+  // tajmingen.
   await tryck("Ja, det är helt nytt");
+  await vanta(800);
+  await tryck("Tillbaka");
   await tryck("Nästa");
   steg.push(await lage());
   return steg;

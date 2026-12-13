@@ -25,6 +25,7 @@ import {
   Meddelanderuta,
   PRIMARKNAPP_KLASS,
 } from "@/components/skarm";
+import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 
 const START: ProjektResultat = {};
@@ -41,7 +42,11 @@ export function RedigeraProjektForm({
   skickForsaljning,
   flerAgare,
   forsakring,
+  titel,
 }: {
+  /** Topradens titel: "Frågorna", eller "Berätta vad du gjort" for ett
+   *  projekt utan svar. */
+  titel: string;
   /** Forsakringsfragan, sist i Frågorna (docs/design.md,
    *  "Försäkringsärendet"). Utelamnad nar projektet inte har nagot hon
    *  betalat – da stalls den inte, och ett sparat svar ror ingen. */
@@ -86,82 +91,95 @@ export function RedigeraProjektForm({
   });
 
   return (
-    <form
-      ref={formRef}
-      action={spara}
-      onSubmit={hanteraSparaSubmit}
-      noValidate
-      className="flex flex-col gap-6 p-5"
-    >
-      <input type="hidden" name="projekt_id" value={projektId} />
-
-      {/* Omfragningen (CLAUDE.md, steg 2): det gamla svaret star forifyllt
-          nedan, och att spara det – andrat eller inte – ar svaret. */}
-      {merkostnadAndrad ? (
-        <Meddelanderuta>{merkostnadAndrad}</Meddelanderuta>
-      ) : null}
-      {/* Samma omfragning for forsakringsersattningen; fragan star nedanfor,
-          sa ingen lank (docs/design.md, "Försäkringsärendet"). */}
-      {forsakring?.andrad ? <Meddelanderuta>{forsakring.andrad}</Meddelanderuta> : null}
-
-      <FragetradetFalt
-        initial={varden}
-        fel={faltfel}
-        onAndring={rensaFel}
-        helaBeloppet={projektetsSumma}
-        // Utan belopp att vaga den mot skjuts merkostnadsfragan upp
-        // (docs/design.md, "Att skapa ett projekt"); ett givet svar star kvar.
-        merkostnadsfragan={
-          projektetsBelopp > 0
-            ? { belopp: projektetsBelopp, harRot: projektetHarRot }
-            : undefined
+    <>
+      {/* Topprad med Avbryt och titeln, Spara fast i foten (docs/design.md,
+          "Projektsidorna, ny form"). Avbryt lamnar henne dar hon stod. */}
+      <Topprad
+        titel={titel}
+        avbryt={
+          <Link href={tillbaka} className={AVBRYT_KLASS}>
+            Avbryt
+          </Link>
         }
-        skickForsaljning={skickForsaljning}
-        flerAgare={flerAgare}
-        utanNamn={!medNamn}
-        // Fraga 8 hor hemma har (docs/design.md, "Det hör hemma i Ändra
-        // projektet"); ett sparat svar visas alltid.
-        motiveringsfragan={{ harSparatSvar: varden.motivering.trim() !== "" }}
       />
-
-      {forsakring ? (
-        <>
-          <Forsakringsfragan
-            varde={forsakringSvar}
-            betalt={forsakring.betalt}
-            fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
-            onChange={(nytt) => {
-              setForsakringSvar(nytt);
-              rensaFel();
-            }}
-          />
-          <ForsakringDoldaFalt varde={forsakringSvar} />
-        </>
-      ) : null}
-
-      {/* Bara fel som inte hor till nagon fraga star har – resten star vid
-          sin fraga (docs/design.md, "Nar ett formular vagrar"). */}
-      {formularfel ? (
-        <p
-          role="alert"
-          tabIndex={-1}
-          {...{ [FORMULARFEL_ATTRIBUT]: "" }}
-          className={`${FALTFEL_KLASS} outline-none`}
+      <ToppradInnehall>
+        <form
+          ref={formRef}
+          action={spara}
+          onSubmit={hanteraSparaSubmit}
+          noValidate
+          className="flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5"
         >
-          {formularfel}
-        </p>
-      ) : null}
+          <input type="hidden" name="projekt_id" value={projektId} />
 
-      <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
-        {sparar ? "Sparar…" : "Spara ändringar"}
-      </button>
+          {/* Omfragningen (CLAUDE.md, steg 2): det gamla svaret star forifyllt
+              nedan, och att spara det – andrat eller inte – ar svaret. */}
+          {merkostnadAndrad ? <Meddelanderuta>{merkostnadAndrad}</Meddelanderuta> : null}
+          {/* Samma omfragning for forsakringsersattningen; fragan star
+              nedanfor, sa ingen lank (docs/design.md, "Försäkringsärendet"). */}
+          {forsakring?.andrad ? <Meddelanderuta>{forsakring.andrad}</Meddelanderuta> : null}
 
-      <Link
-        href={tillbaka}
-        className="text-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
-      >
-        Avbryt
-      </Link>
-    </form>
+          {/* Fragorna under varandra: hon andrar ett svar, och en fraga per
+              skarm hade tvingat henne att stega sig fram till det
+              (docs/design.md, "Projektsidorna, ny form"). Hjalptexterna bakom
+              lanken. */}
+          <FragetradetFalt
+            initial={varden}
+            fel={faltfel}
+            onAndring={rensaFel}
+            helaBeloppet={projektetsSumma}
+            // Utan belopp att vaga den mot skjuts merkostnadsfragan upp
+            // (docs/design.md, "Att skapa ett projekt"); ett givet svar star kvar.
+            merkostnadsfragan={
+              projektetsBelopp > 0
+                ? { belopp: projektetsBelopp, harRot: projektetHarRot }
+                : undefined
+            }
+            skickForsaljning={skickForsaljning}
+            flerAgare={flerAgare}
+            utanNamn={!medNamn}
+            hjalpBakomLank
+            // Fraga 8 hor hemma har (docs/design.md, "Det hör hemma i Ändra
+            // projektet"); ett sparat svar visas alltid.
+            motiveringsfragan={{ harSparatSvar: varden.motivering.trim() !== "" }}
+          />
+
+          {forsakring ? (
+            <>
+              <Forsakringsfragan
+                varde={forsakringSvar}
+                betalt={forsakring.betalt}
+                hjalpBakomLank
+                fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
+                onChange={(nytt) => {
+                  setForsakringSvar(nytt);
+                  rensaFel();
+                }}
+              />
+              <ForsakringDoldaFalt varde={forsakringSvar} />
+            </>
+          ) : null}
+
+          {/* Bara fel som inte hor till nagon fraga star har – resten star vid
+              sin fraga (docs/design.md, "Nar ett formular vagrar"). */}
+          {formularfel ? (
+            <p
+              role="alert"
+              tabIndex={-1}
+              {...{ [FORMULARFEL_ATTRIBUT]: "" }}
+              className={`${FALTFEL_KLASS} outline-none`}
+            >
+              {formularfel}
+            </p>
+          ) : null}
+
+          <FastFot>
+            <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
+              {sparar ? "Sparar…" : "Spara ändringar"}
+            </button>
+          </FastFot>
+        </form>
+      </ToppradInnehall>
+    </>
   );
 }

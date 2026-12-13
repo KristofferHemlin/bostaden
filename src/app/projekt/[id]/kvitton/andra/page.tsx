@@ -15,10 +15,9 @@ import { LyftUtKnapp } from "./lyft-ut";
 import { ProjektetsKvittorad } from "../../kvittorad";
 import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import { FRAN_KVITTONA } from "../fran";
-import { Skarm } from "@/components/skarm";
+import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import { projektSumma } from "@/doman/berakningar";
 import { projektnamnKarta } from "@/doman/genomgang";
-import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { fordelaForsakring } from "@/doman/forsakring";
 import { formateraKronor, sparadDag } from "@/lib/format";
@@ -87,11 +86,19 @@ export default async function KvittonaSida({
   const visningsnamn = projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn;
 
   return (
-    <Skarm
-      bostadsnamn={bostadHeader(bostad).bostadsnamn}
-      rubrik="Kvittona"
-      bakLank={{ href: `/projekt/${id}`, text: visningsnamn }}
-    >
+    <div className="min-h-screen w-full bg-yta-bas">
+      {/* Topprad med vagen tillbaka till projektet och titeln (docs/design.md,
+          "Projektsidorna, ny form"). Samma namn som lanken langst ned. */}
+      <Topprad
+        titel="Kvittona"
+        avbryt={
+          <Link href={`/projekt/${id}`} className={`${AVBRYT_KLASS} max-w-full`}>
+            <span className="truncate">← {visningsnamn}</span>
+          </Link>
+        }
+      />
+      <ToppradInnehall>
+      <div className="overflow-hidden rounded-xl border border-linje bg-yta-upphojd [--radens-yta:var(--yta-upphojd)]">
       <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
         <p className="font-granssnitt text-sm text-text-sekundar">
           Ett kvitto du lyfter ut raderas inte.
@@ -164,6 +171,8 @@ export default async function KvittonaSida({
           {visningsnamn}
         </Link>
       </div>
-    </Skarm>
+      </div>
+      </ToppradInnehall>
+    </div>
   );
 }

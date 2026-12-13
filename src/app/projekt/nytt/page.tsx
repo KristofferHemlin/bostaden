@@ -9,8 +9,6 @@
 // stalls vid forsaljningen (produktspec 4.1).
 
 import { NyttProjektFlode } from "./flode";
-import { Skarm } from "@/components/skarm";
-import { bostadHeader } from "@/lib/bostad-header";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
@@ -27,22 +25,17 @@ export default async function NyttProjektSida() {
     // Kvitton som annu inte hor till nagot projekt (src/lib/valbara-kvitton.ts).
     hamtaValbaraKvitton(bostadId),
   ]);
-  const { bostadsnamn } = bostadHeader(bostad);
-
+  // Topprad med Avbryt och titeln i stallet for flikraden (docs/design.md,
+  // "Projektsidorna, ny form"). Flodet ritar den, eftersom stegindikatorn
+  // foljer dess steg.
   return (
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik="Berätta vad du gjort"
-      bakLank={{ href: "/projekt", text: "Projekt" }}
-    >
+    <div className="min-h-screen w-full bg-yta-bas">
       <NyttProjektFlode
         bostadId={bostadId}
         upplatelseform={bostad.upplatelseform}
         kvitton={kvitton}
-        // Fraga 6:s hjalptext med fler an en medlem (docs/design.md,
-        // 2026-12-05).
         flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
       />
-    </Skarm>
+    </div>
   );
 }

@@ -12,7 +12,6 @@ import { notFound } from "next/navigation";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { FRAN_ATERSTAR } from "./fran";
 import { RedigeraProjektForm } from "./form";
-import { Skarm } from "@/components/skarm";
 import {
   merkostnadBehoverBekraftas,
   projektetsBelopp,
@@ -23,7 +22,6 @@ import {
   merkostnadUpplysning,
 } from "@/doman/regeltext";
 import { harledFragetradetSvar } from "@/doman/fragetradet";
-import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad, tillDomanProjekt } from "@/lib/doman-fran-db";
 import { formateraBeloppInmatning, orenTillFalt } from "@/lib/format";
 import { likvardigtFranMerkostnad } from "@/lib/fragetradet-formdata";
@@ -82,7 +80,6 @@ export default async function RedigeraProjektSida({
   ]);
   if (!projekt) notFound();
 
-  const { bostadsnamn } = bostadHeader(bostad);
   // Avbryt och bakåt lamnar henne dar hon stod: underlaget nar hon kom fran
   // dess Återstår, annars projektets sida. Ett sparande leder alltid till
   // projektet, dar svaret syns (docs/design.md, "Avbryt lämnar henne där hon
@@ -121,14 +118,9 @@ export default async function RedigeraProjektSida({
       : undefined;
 
   return (
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik={rubrikFor(projekt.atgardstyp)}
-      // Ett tomt namn skrivs aldrig ut rakt av (docs/design.md, "Projekt som
-      // skapades före omläggningen").
-      bakLank={tillbaka}
-    >
+    <div className="min-h-screen w-full bg-yta-bas">
       <RedigeraProjektForm
+        titel={rubrikFor(projekt.atgardstyp)}
         projektId={id}
         tillbaka={tillbaka.href}
         // Fraga 1 hor till Vad och var – utom for ett projekt utan svar, dar
@@ -163,6 +155,6 @@ export default async function RedigeraProjektSida({
           motivering: projekt.motivering ?? "",
         }}
       />
-    </Skarm>
+    </div>
   );
 }

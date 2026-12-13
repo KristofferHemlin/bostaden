@@ -27,7 +27,10 @@ export function Forsakringsfragan({
   onChange,
   betalt,
   fel,
+  hjalpBakomLank = false,
 }: {
+  /** Se <Fraga> – projektets fragor sedan 2026-12-13. */
+  hjalpBakomLank?: boolean;
   varde: ForsakringUIState;
   onChange: (nytt: ForsakringUIState) => void;
   /** Vad hon betalade for projektet, efter ROT, i oren – gransen. */
@@ -37,7 +40,7 @@ export function Forsakringsfragan({
   const ore = varde.arende === "ja" ? oreFranKronor(varde.text) : null;
   return (
     <div className="flex flex-col gap-4">
-      <Fraga rubrik={FORSAKRING_FRAGA} hjalp={FORSAKRING_HJALP}>
+      <Fraga rubrik={FORSAKRING_FRAGA} hjalp={FORSAKRING_HJALP} hjalpBakomLank={hjalpBakomLank}>
         <Kortval
           vald={varde.arende === "ja"}
           text={FORSAKRING_JA}

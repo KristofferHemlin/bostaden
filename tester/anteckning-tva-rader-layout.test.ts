@@ -129,6 +129,9 @@ const AV_LANG =
 const ANNA = "a0000000-0000-4000-8000-000000000001";
 const X = "b0000000-0000-4000-8000-00000000000a";
 const HOG = "c0000000-0000-4000-8000-00000000000a";
+// Ett besvarat projekt utan kvitton: projektsidan visar Frågorna bara nar
+// fragorna ar besvarade (docs/design.md, "Projektsidorna, ny form").
+const BESVARAT = "c0000000-0000-4000-8000-00000000000b";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 function seeda() {
@@ -145,6 +148,7 @@ function seeda() {
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Ett projekt utan svar, som de som skapades fore omlaggningen.
   db.lagg("projekt", { id: HOG, bostad_id: X, namn: "", ar: 2025, atgardstyp: null });
+  db.lagg("projekt", { id: BESVARAT, bostad_id: X, namn: "Ny altan", ar: 2025, atgardstyp: "nybyggnad", klassificerad_av: ANNA });
   for (const [anteckning, dag] of [
     [KORT, "2025-03-14"],
     [LANG, "2025-04-02"],
@@ -227,6 +231,7 @@ beforeAll(async () => {
     // Det femte stället (docs/design.md, "Anteckningen får två rader"):
     // samma rad som projektsidan, en skärm bort.
     kvittona: await KvittonaSida({ params: Promise.resolve({ id: HOG }) }),
+    "projekt-besvarat": await ProjektSida({ params: Promise.resolve({ id: BESVARAT }), searchParams: Promise.resolve({}) }),
   };
   const kroppar: Record<string, string> = Object.fromEntries(
     Object.entries(sidor).map(([namn, vy]) => [namn, renderToStaticMarkup(vy)]),
@@ -234,8 +239,11 @@ beforeAll(async () => {
   for (const steg of [1, 2, 3] as const) kroppar[`nytt-${steg}`] = await nyttProjektVidSteg(steg);
   for (const [namn, kropp] of Object.entries(kroppar)) {
     // Bada anteckningarna maste finnas pa sidan – annars mats ingenting.
+    // Det besvarade projektet har inga kvitton; det finns for delarnas rubriker.
     const vantade =
-      namn.startsWith("nytt-")
+      namn === "projekt-besvarat"
+        ? []
+        : namn.startsWith("nytt-")
           ? [NY_KORT, NY_LANG]
           : [KORT, LANG];
     for (const t of vantade) expect(kropp, `${namn}: "${t}" renderades inte`).toContain(t);
@@ -279,8 +287,11 @@ async function nyttProjektVidSteg(steg: 1 | 2 | 3): Promise<string> {
   document.body.appendChild(behallare);
   const rot = createRoot(behallare);
   await act(async () => rot.render(vy));
-  const framsteg = [...behallare.querySelectorAll("p")].find((p) => /^\d+ av \d+$/.test(p.textContent!));
-  expect(framsteg?.textContent, "utkastet ska ha ställt flödet på steget").toBe(`${steg} av 3`);
+  // Stegindikatorns aktuella steg (docs/design.md, "Projektsidorna, ny form").
+  const stegen = [...behallare.querySelectorAll("[data-stegindikator] li")];
+  const aktuellt = stegen.findIndex((li) => li.getAttribute("aria-current") === "step");
+  expect(stegen, "stegindikatorn med tre steg").toHaveLength(3);
+  expect(aktuellt + 1, "utkastet ska ha ställt flödet på steget").toBe(steg);
   // React satter en kontrollerad rutas `checked` som egenskap, inte som
   // attribut, och innerHTML bar bara attribut – utan det har ser Chrome
   // aldrig en ikryssad ruta, och orangemätningen nedan provar ingenting.
@@ -472,7 +483,9 @@ describe("projektflödet har ett orange element per steg, och det är knappen vi
 describe("projektsidans tre delar har rubriker av samma form", () => {
   it("Vad och var, Frågorna och Kvittona mäts likadant, och sektionsetiketten mäts annorlunda", async () => {
     await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await cdp("Page.navigate", { url: `${adress}projekt` });
+    // Ett besvarat projekt: utan svar har sidan ingen Frågorna-del, bara
+    // rutan som ber om svaren.
+    await cdp("Page.navigate", { url: `${adress}projekt-besvarat` });
     await vanta(500);
     const etikett = renderToStaticMarkup(createElement(Avdelningsrubrik, null, "Prov"));
     const svar = await cdp<{ result: { value: Record<string, string[] | null> } }>("Runtime.evaluate", {
@@ -550,7 +563,9 @@ describe("namnet och delen av bostaden syns på första steget och inget annat",
 
 // docs/design.md, "Sammanfattningen ligger på kortets egen yta, inte på
 // `--yta-nedsankt`": den nedsänkta ytan är årsrubrikernas band, och
-// sammanfattningen ska se ut som projektsidans faktaruta. Färgen mäts i
+// sammanfattningen ska se ut som projektsidans faktaruta. Faktarutan är
+// sedan 2026-12-13 projektsidans huvudkort (docs/design.md, "Projektsidorna,
+// ny form"), och det är den ytan som jämförs. Färgen mäts i
 // Chrome, inte ur ett klassnamn (CLAUDE.md, "En klass är inte en layout").
 //
 // Metoden: den yta som syns bakom ett element är dess egen bakgrund om den
@@ -593,9 +608,9 @@ describe("sammanfattningen ligger på kortets egen yta, som projektsidans faktar
     const sammanfattning = await ytor("nytt-3", `() => document.querySelector('[aria-label="Det du svarat"]')`);
     const faktaruta = await ytor(
       "projekt",
-      // Faktarutan är sektionen med raden År – den står alltid där, också
-      // för projektet i den här riggen, som saknar svar.
-      `() => [...document.querySelectorAll('section')].find(s => [...s.querySelectorAll('span')].some(e => e.textContent === 'År'))`,
+      // Huvudkortet, med projektets namn som rubrik – det står alltid där,
+      // också för projektet i den här riggen, som saknar svar.
+      `() => [...document.querySelectorAll('h1')].find(e => e.textContent.trim() !== '')?.parentElement ?? null`,
     );
     console.log(`sammanfattning: egen ${sammanfattning.egen}, synlig ${sammanfattning.synlig}; faktaruta: synlig ${faktaruta.synlig}; nedsänkt ${sammanfattning.nedsankt}`);
     expect(sammanfattning.hittad, "sammanfattningen på sista steget").toBe(true);

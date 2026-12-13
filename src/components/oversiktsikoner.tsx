@@ -33,6 +33,15 @@ export function KameraIkon({ className }: { className?: string }) {
   );
 }
 
+/** Skapa projekt. */
+export function PlusIkon({ className }: { className?: string }) {
+  return (
+    <Ikon className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Ikon>
+  );
+}
+
 /** Nästa steg: kvitton utan projekt. */
 export function MappPlusIkon({ className }: { className?: string }) {
   return (

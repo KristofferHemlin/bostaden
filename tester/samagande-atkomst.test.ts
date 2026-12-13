@@ -1398,8 +1398,11 @@ describe("vaxlaren", () => {
     // Försäljningsstegen skickar en osåld bostad till /forsaljning, och
     // inbjudan skickar till köpeskillingen när den saknas – de har ingen
     // topprad att visa i det läget. Detsamma gäller deklarationens sidor,
-    // som skickar en osåld bostad till listan på /export.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // som skickar en osåld bostad till listan på /export. Inmatningen och
+    // projektflödet har en topprad med Avbryt och titeln i stället för
+    // bostadens adress (docs/design.md, "Kvittosidorna, ny form" och
+    // "Projektsidorna, ny form").
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);

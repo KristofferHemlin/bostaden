@@ -1,29 +1,31 @@
-// Projektlistan (produktspec 7, docs/design.md "Projektlistan"). Varje rad ar
-// klickbar och blir anvandarens att-gora-lista.
+// Projektlistan (produktspec 7, docs/design.md "Projektlistan" och
+// "Projektsidorna, ny form"). Rubriken med antalet, den orange knappen,
+// forklaringen av kategorierna, kortet for kvitton utan projekt nar det
+// galler, och projekten i ett kort – en rad per projekt.
 //
 // Ingen arsgruppering: ett projekt hor inte till ett ar, det ar kvittona som
 // gor det (docs/design.md, "Listan grupperas inte på år"). Aret star pa
-// raden, ur kvittonas betaldatum, och spanner projektet over ett arsskifte
-// star bada. Ordningen ar nyast skapade forst – sparandet leder hit, och
-// raden overst ar bekraftelsen.
+// raden, ur kvittonas betaldatum. Ordningen ar nyast skapade forst –
+// sparandet leder hit, och raden overst ar bekraftelsen.
+//
+// Raden visar inga kvitton och inget antal kvitton (ny form 2026-12-13):
+// kvittona star pa projektets sida.
 
 import Link from "next/link";
 import { KategoriInfo } from "./kategori-info";
-import { Listrad, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
-import {
-  beloppForKostnad,
-  projektSumma,
-  rotForBelopp,
-} from "@/doman/berakningar";
+import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { PlusIkon } from "@/components/oversiktsikoner";
+import { KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
+import { projektSumma } from "@/doman/berakningar";
 import { atgardKategoriText } from "@/doman/fragetradet";
-import { projektnamnKarta } from "@/doman/genomgang";
+import { arOklassificerad, projektnamnKarta } from "@/doman/genomgang";
 import { slaUppRegelparameter } from "@/doman/regelparameter";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
 import { idagISverige } from "@/lib/datum";
 import { formateraKronor, sparadDag } from "@/lib/format";
-import { rotAvgarRad } from "@/lib/kvittolista";
 import { projektarTextKarta } from "@/lib/projektar";
+import { antalProjektText, obesvaratIProjektet, obesvaratKortText } from "@/lib/projektets-svar";
 import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from "@/lib/raknas-inte-i-underlaget";
 import { kravBostad } from "@/lib/session";
 
@@ -31,13 +33,9 @@ export const metadata = { title: "Projekt" };
 
 export const dynamic = "force-dynamic";
 
-// Fler an fem kvitton under ett projekt klipps, med en dampad rad om hur
-// manga som aterstar (docs/design.md, "Listrader").
-const MAX_KVITTON_VISADE = 5;
-
 export default async function ProjektlistaSida() {
   const { bostadId } = await kravBostad();
-  const { bostad, projektRader, kostnader, kostnadRader, regelparametrar } =
+  const { bostad, projekt, projektRader, kostnader, kostnadRader, regelparametrar } =
     await hamtaBostadsdata(bostadId);
   const { bostadsnamn } = bostadHeader(bostad);
 
@@ -51,14 +49,18 @@ export default async function ProjektlistaSida() {
       : idagISverige(),
   );
 
-  const domanKostnadPerId = new Map(kostnader.map((k) => [k.id, k]));
+  // Samma kort och samma villkor som i kvittolistan (docs/design.md,
+  // "Projektsidorna, ny form"): kvitton som varken ar arkiverade eller
+  // kopplade, tomma utkast oraknade (hamtaBostadsdata).
+  const antalUtanProjekt = kostnader.filter(arOklassificerad).length;
+
   // En hog utan namn heter som i fas 1 (src/doman/genomgang.ts).
   const projektnamn = projektnamnKarta(projektRader, kostnadRader);
+  const domanProjekt = new Map(projekt.map((p) => [p.id, p]));
 
   // Nyast skapade forst, med id som andra nyckel: tva projekt med samma
   // tidsstampel far aldrig en ordning som avgors av slumpen (CLAUDE.md,
-  // "Lika tidsstämplar är ingen ordning"). Fragan i hamtaBostadsdata ror vi
-  // inte – underlaget laser samma rader.
+  // "Lika tidsstämplar är ingen ordning").
   const iOrdning = [...projektRader].sort(
     (a, b) => b.skapad_at.getTime() - a.skapad_at.getTime() || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
   );
@@ -67,170 +69,112 @@ export default async function ProjektlistaSida() {
   const granser = innehavsgranser(bostad);
 
   const rader = iOrdning.map((p) => {
-    // Allt som kopplats hit, aven utan betaldatum – samma tal som projektets
-    // egen sida (projektSumma).
-    const belopp = projektSumma(kostnader, p);
+    const harKvitton = kostnadRader.some((k) =>
+      k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)),
+    );
     // Hur mycket av summan som aldrig kommer att raknas – samma tal och samma
-    // lydelse som projektsidan och skarmen Kvittona, ur samma funktioner
-    // (docs/design.md, "Och summan säger vad den innehåller"), sa att de tre
-    // inte kan glida isar.
+    // lydelse som projektsidan och skarmen Kvittona (docs/design.md, "Och
+    // summan säger vad den innehåller").
     const varav = projektSummaSomRaknasInte(kostnader, p.id, granser);
-
-    // Projektlistan visar sina kvitton (docs/design.md, "Listrader"): direkt
-    // under namnet, med leverantor, datum och belopp – annars ar raden ett
-    // belopp utan forklaring. Beloppet ar det PA PAPPRET (beloppForKostnad),
-    // inte den ROT-reducerade bidraget ovan (docs/design.md, "Samma belopp
-    // ska se likadant ut overallt") – annars star samma kvitto med tva olika
-    // summor pa samma skarm, precis den bugg regeln finns for att undvika.
-    const kvitton = kostnadRader
-      .filter((k) =>
-        k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)),
-      )
-      .sort((a, b) => {
-        const da = a.betaldatum ?? a.dokumentdatum;
-        const db = b.betaldatum ?? b.dokumentdatum;
-        return (da?.getTime() ?? 0) - (db?.getTime() ?? 0);
-      })
-      .map((k) => {
-        const domanKostnad = domanKostnadPerId.get(k.id)!;
-        const datum = k.betaldatum ?? k.dokumentdatum;
-        const belopp = beloppForKostnad(domanKostnad, p.id);
-        return {
-          id: k.id,
-          leverantor: k.leverantor,
-          datum: datum ? sparadDag(datum) : null,
-          belopp,
-          // ROT som avgar fran just den har delen av kvittot – raden minus
-          // ROT ar vad den bidrar med till projektets summa ovan
-          // (docs/design.md, Listrader: "ROT-raden hor till kvittoraden,
-          // overallt den visas").
-          rotRad: rotAvgarRad(rotForBelopp(domanKostnad, belopp)),
-        };
-      });
-
+    // Det forsta som vantar pa henne – listans enda signal (docs/design.md,
+    // "Projektsidorna, ny form"). Ersatter vad projektet raknas som pa raden.
+    const obesvarat = obesvaratIProjektet(domanProjekt.get(p.id)!, kostnader)[0];
+    const andra = obesvarat
+      ? obesvaratKortText(obesvarat, atgardKategoriText(null, null))
+      : atgardKategoriText(p.atgardstyp, p.battre_kvalitet);
     return {
       id: p.id,
       namn: projektnamn.get(p.id) ?? p.namn,
-      // Aren ur kvittonas betaldatum, samma harledning som varje annan
-      // skarm (projektarTextKarta): "2025–2026" over ett arsskifte.
-      // Inget ar utan betalt kvitto – aldrig etiketten projekt.ar.
-      arText: arText.get(p.id) ?? null,
-      harKvitton: kvitton.length > 0,
-      belopp,
-      varav: varav > 0 ? varavRaknasInteText(varav) : undefined,
-      // En hog fran klassificeringsgenomgangens fas 1 (atgardstyp = null) har
-      // annu inte gatt igenom fragetradet – prickas som en atgard.
-      status: atgardKategoriText(p.atgardstyp, p.battre_kvalitet),
-      atgard: p.atgardstyp === null,
-      kvitton,
+      // Aren ur kvittonas betaldatum (projektarTextKarta): "2025–2026" over
+      // ett arsskifte, och inget ar utan betalt kvitto.
+      status: [arText.get(p.id), andra].filter(Boolean).join(" · "),
+      vantar: obesvarat !== undefined,
+      belopp: harKvitton ? formateraKronor(projektSumma(kostnader, p)) : null,
+      varav: varav > 0 ? varavRaknasInteText(varav) : null,
     };
   });
 
+  const skapa = (
+    <Link href="/projekt/nytt" className={`${PRIMARKNAPP_KLASS} gap-2`}>
+      <PlusIkon />
+      Skapa projekt
+    </Link>
+  );
 
   return (
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik="Projekt"
-      rubrikExtra={
-        rader.length > 0 ? <KategoriInfo fonsterAr={fonsterAr} /> : undefined
-      }
-    >
+    <Skarm bostadsnamn={bostadsnamn} egnaKort>
+      {/* Rubriken med antalet till hoger, knappen under och forklaringen
+          under knappen (docs/design.md, "Projektsidorna, ny form"). */}
+      <div className="flex flex-col gap-3 px-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="font-rubrik text-xl text-text-primar sm:text-2xl">Projekt</h1>
+          {rader.length > 0 ? (
+            <span className="font-granssnitt text-sm text-text-sekundar" data-antal-projekt="">
+              {antalProjektText(rader.length)}
+            </span>
+          ) : null}
+        </div>
+        {rader.length > 0 ? (
+          <>
+            {skapa}
+            <KategoriInfo fonsterAr={fonsterAr} />
+          </>
+        ) : null}
+      </div>
+
+      <KvittonUtanProjektKort antal={antalUtanProjekt} />
+
       {rader.length === 0 ? (
-        // Tomlaget ar det vanliga (docs/design.md, "Projektlistan"): en
-        // rubrik som ar en uppmaning, en rad om varfor, och knappen i full
-        // bredd. Projektsidan ar vagen in – till 2026-11-13 hade den ingen
-        // knapp alls, eftersom projekt da uppstod ur grupperingen.
-        <div className="p-5">
-          <p className="font-rubrik text-lg text-text-primar">
-            Berätta vad du gjort
-          </p>
+        // Tomlaget i kvittolistans form: ett kort med rubriken, texten och
+        // den orange knappen, med dagens texter.
+        <Kort className="p-5">
+          <p className="font-rubrik text-lg text-text-primar">Berätta vad du gjort</p>
           <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
             Ett projekt samlar allt du gjort med en och samma sak – till exempel
             att måla sovrummet. Du beskriver vad du gjorde och väljer sedan
             vilka kvitton som hörde dit.
           </p>
-          <Link href="/projekt/nytt" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-            Skapa projekt
-          </Link>
-        </div>
+          <div className="mt-4">{skapa}</div>
+        </Kort>
       ) : (
-        <>
-          {/* Primarknappen fore listan, som pa kvittolistan: listan vaxer med
-              aren och knappen ska inte krava att man scrollar forbi den. */}
-          <div className="border-b border-linje p-4">
-            <Link href="/projekt/nytt" className={PRIMARKNAPP_KLASS}>
-              Skapa projekt
-            </Link>
-          </div>
-          <div className="divide-y divide-linje">
-                {rader.map((r) => (
-                  // Utstrackt lank (docs/design.md, "Listrader"): kortet – rad
-                  // OCH kvittolistan under – ska vara en enda klickyta, inte
-                  // bara den ovre halvan. `relative` har gor kortet till den
-                  // forfader som Listrads `::after` (via `strackt`) tacker.
-                  // Hovringen (`hover:bg-yta-hover`) sitter pa SAMMA element
-                  // – inte `group-hover` pa en inre rad, som bara skulle lysa
-                  // upp Listrads egen (mindre) box trots att hela kortet
-                  // svarar pa ett tryck (docs/design.md, "Listrader": "mark-
-                  // eringen hor pa samma element som bar group och relative").
-                  // Ingen `group`-klass behovs: har ar det elementet som
-                  // hovras som ocksa ska fargas, sa en vanlig `hover:`-variant
-                  // racker – `group-hover` pa sig sjalv skulle aldrig traffa,
-                  // eftersom Tailwind genererar den regeln som en efterkommare
-                  // (`.group:hover .group-hover\:x`), aldrig elementet sjalvt.
-                  <div key={r.id} className="relative hover:bg-yta-hover">
-                    <Listrad
-                      href={`/projekt/${r.id}`}
-                      strackt
-                      namn={r.namn}
-                      // Aret pa raden, fore vad det raknas som.
-                      status={[r.arText, r.status].filter(Boolean).join(" · ")}
-                      atgard={r.atgard}
-                      // Ett projekt utan kvitton har inget belopp – "0 kr"
-                      // vore ett matt tal (docs/design.md, Projektlistan).
-                      belopp={r.harKvitton ? formateraKronor(r.belopp) : undefined}
-                      beloppSaknas="Inga kvitton än"
-                      // Under namnet, bland de dampade raderna – aldrig i
-                      // beloppets spalt, som ar smal och delad med namnet
-                      // (docs/design.md, Projektlistan, "varav står under
-                      // namnet").
-                      underStatus={r.varav}
-                    />
-                    {r.kvitton.length > 0 ? (
-                      <ul className="flex flex-col gap-1 px-4 pb-3">
-                        {r.kvitton.slice(0, MAX_KVITTON_VISADE).map((k) => (
-                          <li
-                            key={k.id}
-                            className="font-granssnitt text-sm text-text-sekundar"
-                          >
-                            <div className="flex items-baseline justify-between gap-3">
-                              <span className="min-w-0 truncate">
-                                {[k.leverantor, k.datum]
-                                  .filter((d): d is string => !!d)
-                                  .join(" · ") || "Kvitto"}
-                              </span>
-                              <span className="shrink-0 tabular-nums">
-                                {formateraKronor(k.belopp)}
-                              </span>
-                            </div>
-                            {/* Under namnet, aldrig under beloppet
-                                (docs/design.md, Listrader). */}
-                            {k.rotRad ? (
-                              <p className="mt-0.5 text-sm">{k.rotRad}</p>
-                            ) : null}
-                          </li>
-                        ))}
-                        {r.kvitton.length > MAX_KVITTON_VISADE ? (
-                          <li className="font-granssnitt text-sm text-text-sekundar">
-                            +{r.kvitton.length - MAX_KVITTON_VISADE} till
-                          </li>
-                        ) : null}
-                      </ul>
+        <Kort>
+          <ul className="divide-y divide-linje">
+            {rader.map((r) => (
+              // Utstrackt lank (docs/design.md, "Listrader"): namnet ar
+              // lanken och dess ::after tacker hela raden, som bar relative
+              // och hovringen.
+              <li key={r.id} data-projektrad="">
+                <div className="relative flex items-baseline justify-between gap-3 p-4 transition-colors hover:bg-yta-hover">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-rubrik text-base text-text-primar">
+                      <Link href={`/projekt/${r.id}`} className="after:absolute after:inset-0 after:content-['']">
+                        {r.namn}
+                      </Link>
+                    </p>
+                    {/* Under namnet, aldrig i beloppets spalt (docs/design.md,
+                        Projektlistan, "varav står under namnet"). */}
+                    {r.varav ? (
+                      <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">{r.varav}</p>
                     ) : null}
+                    <p className="mt-0.5 flex items-center gap-1.5 font-granssnitt text-sm text-text-sekundar">
+                      {r.vantar ? (
+                        <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" data-atgardsprick="" />
+                      ) : null}
+                      <span>{r.status}</span>
+                    </p>
                   </div>
-                ))}
-          </div>
-        </>
+                  {/* Ett projekt utan kvitton har inget belopp – "0 kr" vore
+                      ett matt tal (docs/design.md, Projektlistan). */}
+                  {r.belopp ? (
+                    <span className="shrink-0 font-rubrik text-base tabular-nums text-text-primar">{r.belopp}</span>
+                  ) : (
+                    <span className="shrink-0 font-granssnitt text-sm text-text-sekundar">Inga kvitton än</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Kort>
       )}
     </Skarm>
   );

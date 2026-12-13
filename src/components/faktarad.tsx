@@ -15,17 +15,21 @@ export function Faktarad({
   varde,
   atgard,
   lank,
+  dampad = false,
 }: {
   etikett: string;
   varde: string;
   atgard?: boolean;
+  /** Vardet dampat – ett svar som inte kan ges an, t.ex. "Frågas när du
+   *  sålt" (docs/design.md, "Projektsidorna, ny form"). */
+  dampad?: boolean;
   /** En vag att andra svaret, direkt efter vardet. */
   lank?: { href: string; text: string };
 }) {
   return (
     <div className="flex justify-between gap-3">
       <span className="text-text-sekundar">{etikett}</span>
-      <span className="flex items-center gap-1.5 text-right text-text-primar">
+      <span className={`flex items-center gap-1.5 text-right ${dampad ? "text-text-sekundar" : "text-text-primar"}`}>
         {atgard ? (
           <span
             aria-hidden

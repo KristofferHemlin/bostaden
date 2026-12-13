@@ -159,6 +159,24 @@ function rader(e: HTMLElement): string[] {
     .map((d) => [...d.children].map((c) => c.textContent!.replace(/\u00a0/g, " ")).join(" | "));
 }
 
+/** Lydelser ur docs/design.md, "Projektsidorna, ny form" – lästa i provet. */
+function designen(): string {
+  const d = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+  const start = d.indexOf("### Projektsidorna, ny form");
+  if (start < 0) throw new Error('design.md saknar avsnittet "Projektsidorna, ny form"');
+  return d.slice(start, d.indexOf("\n### ", start + 10));
+}
+function fragasNarDuSalt(): string {
+  const m = designen().match(/\*\*"(Frågas när du sålt)"\*\*/);
+  if (!m) throw new Error("design.md saknar lydelsen Frågas när du sålt");
+  return m[1];
+}
+function laggTillEtt(): string {
+  const m = designen().match(/\*"(Lägg till 1 kvitto)"\*/);
+  if (!m) throw new Error("design.md saknar lydelsen Lägg till 1 kvitto");
+  return m[1];
+}
+
 const lankar = (e: HTMLElement, text: string) =>
   [...e.querySelectorAll("a")].filter((a) => a.textContent === text).map((a) => a.getAttribute("href"));
 
@@ -204,29 +222,33 @@ describe("läsvyn: tre delar med var sin Ändra", () => {
     s.stang();
   });
 
+  // Raden Namn är borta sedan 2026-12-13: namnet är huvudkortets rubrik
+  // (docs/design.md, "Projektsidorna, ny form").
   it("varje del innehåller sitt och inget annat", async () => {
     const s = await sidan();
-    expect(rader(del(s.div, "Vad och var"))).toEqual([
-      "Namn | Bytte fönster",
-      `${radensEtikett()} | Fönster`,
-    ]);
+    expect(rader(del(s.div, "Vad och var"))).toEqual([`${radensEtikett()} | Fönster`]);
+    expect([...s.div.querySelectorAll("h1")].map((e) => e.textContent)).toEqual(["Bytte fönster"]);
     expect(rader(del(s.div, "Frågorna"))).toEqual([
       "Vad gjordes | Bytte ut något som fanns",
       "Kvalitet | Bättre – merkostnad 12 000 kr",
       "Skick vid förvärvet | 1 – Dåligt skick",
       `Hur vet du det? | ${SVARET}`,
-      "Skick vid försäljningen | Inte bekräftat än",
+      `Skick vid försäljningen | ${fragasNarDuSalt()}`,
     ]);
     s.stang();
   });
 
+  // Sedan 2026-12-13 står Räknas som överst i huvudkortet, dämpad, utan
+  // Ändra (docs/design.md, "Projektsidorna, ny form").
   it("Räknas som står på läsvyn, utanför delarna och utan Ändra", async () => {
     const s = await sidan();
     const etikett = [...s.div.querySelectorAll("span")].find((e) => e.textContent === "Räknas som");
     expect(etikett, "raden Räknas som").toBeDefined();
-    const ruta = etikett!.closest("section")!;
-    expect(ruta.querySelector("h2"), "rutan är ingen del").toBeNull();
-    expect(lankar(ruta, "Ändra")).toEqual([]);
+    expect(etikett!.closest("section"), "inte i någon del").toBeNull();
+    const ruta = etikett!.closest<HTMLElement>("[data-huvudkort]");
+    expect(ruta, "i huvudkortet").not.toBeNull();
+    expect(ruta!.querySelector("h2"), "rutan är ingen del").toBeNull();
+    expect(lankar(ruta!, "Ändra")).toEqual([]);
     for (const t of ["Vad och var", "Frågorna", "Kvittona"]) {
       expect(rader(del(s.div, t)).some((r) => r.startsWith("Räknas som")), t).toBe(false);
     }
@@ -239,11 +261,20 @@ describe("läsvyn: tre delar med var sin Ändra", () => {
     s.stang();
   });
 
-  it("ett projekt utan svar: Frågorna har ingen Ändra men Svara på frågorna, och ett namnlöst säger det", async () => {
+  // Sedan 2026-12-13 står Svara på frågorna i rutan överst, och Frågorna
+  // har ingen del förrän det finns svar att visa (docs/design.md,
+  // "Projektsidorna, ny form"). Ett namnlöst projekt heter som sina kvitton.
+  it("ett projekt utan svar: Svara på frågorna i rutan, ingen Ändra till frågorna, och ett namnlöst har ändå en rubrik", async () => {
     const s = await sidan(GAMMALT);
-    expect(lankar(del(s.div, "Frågorna"), "Ändra")).toEqual([]);
-    expect(lankar(del(s.div, "Frågorna"), "Svara på frågorna")).toEqual([`/projekt/${GAMMALT}/redigera`]);
-    expect(rader(del(s.div, "Vad och var"))).toEqual(["Namn | Inte angivet"]);
+    expect(() => del(s.div, "Frågorna")).toThrow();
+    const ruta = s.div.querySelector<HTMLElement>("[data-vantar-pa-svar]");
+    expect(ruta, "rutan som ber om svaren").not.toBeNull();
+    expect(lankar(ruta!, "Svara på frågorna")).toEqual([`/projekt/${GAMMALT}/redigera`]);
+    expect(lankar(s.div, "Ändra")).not.toContain(`/projekt/${GAMMALT}/redigera`);
+    const rubriker = [...s.div.querySelectorAll("h1")].map((e) => e.textContent!.trim());
+    expect(rubriker).toHaveLength(1);
+    expect(rubriker[0], "ett tomt namn skrivs aldrig ut rakt av").not.toBe("");
+    expect(rader(del(s.div, "Vad och var"))).toEqual([]);
     expect(lankar(del(s.div, "Vad och var"), "Ändra")).toEqual([`/projekt/${GAMMALT}/vad-och-var`]);
     s.stang();
   });
@@ -295,10 +326,8 @@ describe("Vad och var", () => {
 
     // Och läsvyn efteråt: den ändrade delen visar det nya, Frågorna som förut.
     const v = await sidan();
-    expect(rader(del(v.div, "Vad och var"))).toEqual([
-      "Namn | Bytte fönster i vardagsrummet",
-      `${radensEtikett()} | Ytskikt, Fönster`,
-    ]);
+    expect([...v.div.querySelectorAll("h1")].map((e) => e.textContent)).toEqual(["Bytte fönster i vardagsrummet"]);
+    expect(rader(del(v.div, "Vad och var"))).toEqual([`${radensEtikett()} | Ytskikt, Fönster`]);
     expect(rader(del(v.div, "Frågorna"))).toContain("Kvalitet | Bättre – merkostnad 12 000 kr");
     expect(rader(del(v.div, "Frågorna"))).toContain(`Hur vet du det? | ${SVARET}`);
     v.stang();
@@ -368,10 +397,8 @@ describe("Frågorna", () => {
     expect(projektet().merkostnad).toBe(1_200_000);
 
     const v = await sidan();
-    expect(rader(del(v.div, "Vad och var"))).toEqual([
-      "Namn | Bytte fönster",
-      `${radensEtikett()} | Fönster`,
-    ]);
+    expect([...v.div.querySelectorAll("h1")].map((e) => e.textContent)).toEqual(["Bytte fönster"]);
+    expect(rader(del(v.div, "Vad och var"))).toEqual([`${radensEtikett()} | Fönster`]);
     expect(rader(del(v.div, "Frågorna"))).toContain("Skick vid förvärvet | 2 – Ganska bra skick");
     v.stang();
   });
@@ -480,14 +507,18 @@ describe("Kvittona: att lyfta ut ett kvitto", () => {
     expect(belopp).toBe(4_500_000);
     expect(merkostnadBehoverBekraftas(tillDomanProjekt(projektet() as never), belopp)).toBe("projektet_andrat");
 
-    // Mellanläget: Kvittona är ändrade, Frågorna inte. Läsvyn säger det där
-    // svaret står, och vägen att svara igen leder till Frågorna.
+    // Mellanläget: Kvittona är ändrade, Frågorna inte. Läsvyn säger det i
+    // rutan överst – sedan 2026-12-13 står allt som behöver ett svar där, och
+    // inte en gång till i Frågorna (docs/design.md, "Projektsidorna, ny
+    // form") – och vägen att svara igen leder till Frågorna.
     const v = await sidan();
-    const fragorna = del(v.div, "Frågorna");
+    const ruta = v.div.querySelector<HTMLElement>("[data-vantar-pa-svar]");
+    expect(ruta, "rutan som ber om svaret").not.toBeNull();
     const fragan = merkostnadUpplysning("projektet_andrat", projektet() as never, belopp, "fraga");
-    expect(fragorna.textContent).toContain(fragan);
-    expect(lankar(fragorna, "Svara igen")).toEqual([`/projekt/${P}/redigera`]);
-    expect(rader(del(v.div, "Vad och var"))).toEqual(["Namn | Bytte fönster", `${radensEtikett()} | Fönster`]);
+    expect(ruta!.textContent).toContain(fragan);
+    expect(lankar(ruta!, "Svara igen")).toEqual([`/projekt/${P}/redigera`]);
+    expect(del(v.div, "Frågorna").textContent).not.toContain(fragan);
+    expect(rader(del(v.div, "Vad och var"))).toEqual([`${radensEtikett()} | Fönster`]);
     v.stang();
   });
 
@@ -508,12 +539,14 @@ describe("Kvittona: att lyfta ut ett kvitto", () => {
 // docs/design.md, "Skärmen heter samma sak som delen den ändrar", och
 // Tryckytor: bakåt heter destinationen. Alla tre leder tillbaka till
 // projektets sida, som heter som projektet – aldrig som skärmen man står på.
+// Frågorna har sedan 2026-12-13 toppraden, där vägen tillbaka heter Avbryt
+// (docs/design.md, "Projektsidorna, ny form").
 describe("varje skärm heter som sin del, och bakåt heter projektet", () => {
   it.each([
-    ["Vad och var", () => VadOchVarSida({ params: Promise.resolve({ id: P }) })],
-    ["Frågorna", () => RedigeraSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })],
-    ["Kvittona", () => KvittonaSida({ params: Promise.resolve({ id: P }) })],
-  ] as const)("%s", async (titel, vy) => {
+    ["Vad och var", "Bytte fönster", () => VadOchVarSida({ params: Promise.resolve({ id: P }) })],
+    ["Frågorna", "Avbryt", () => RedigeraSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })],
+    ["Kvittona", "Bytte fönster", () => KvittonaSida({ params: Promise.resolve({ id: P }) })],
+  ] as const)("%s", async (titel, bakText, vy) => {
     const s = await rendera(vy());
     expect([...s.div.querySelectorAll("h1")].map((e) => e.textContent)).toEqual([titel]);
     // Delen på läsvyn har samma namn.
@@ -522,7 +555,7 @@ describe("varje skärm heter som sin del, och bakåt heter projektet", () => {
     v.stang();
     const bak = [...s.div.querySelectorAll("a")].filter((a) => a.getAttribute("href") === `/projekt/${P}`);
     const texter = bak.map((a) => a.textContent!.replace(/^←\s*/, ""));
-    expect(texter, "bakåtlänken").toContain("Bytte fönster");
+    expect(texter, "bakåtlänken").toContain(bakText);
     expect(texter).not.toContain(titel);
     s.stang();
   });
@@ -530,7 +563,9 @@ describe("varje skärm heter som sin del, och bakåt heter projektet", () => {
 
 // docs/design.md, "Att välja till kvitton slutar på projektsidan, men bara
 // när något sparats": ett avbrott lämnar henne där hon stod, ett sparande får
-// flytta henne dit resultatet syns. Bakåt i sidhuvudet är också ett avbrott.
+// flytta henne dit resultatet syns. Sedan 2026-12-13 är toppradens Avbryt den
+// enda vägen tillbaka, och sidhuvudets bakåt finns inte (docs/design.md,
+// "Projektsidorna, ny form").
 describe("Välj bland dina kvitton: tillbaka dit hon kom ifrån, efter ett sparande till projektet", () => {
   const valj = (fran?: string) =>
     rendera(ValjSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve(fran === undefined ? {} : { fran }) }));
@@ -553,7 +588,7 @@ describe("Välj bland dina kvitton: tillbaka dit hon kom ifrån, efter ett spara
     await lyftUtFonstret();
     const s = await valj("kvittona");
     expect(lankar(s.div, "Avbryt")).toEqual([`/projekt/${P}/kvitton/andra`]);
-    expect(bakat(s.div)).toEqual([["Kvittona", `/projekt/${P}/kvitton/andra`]]);
+    expect(bakat(s.div)).toEqual([]);
     s.stang();
   });
 
@@ -561,7 +596,7 @@ describe("Välj bland dina kvitton: tillbaka dit hon kom ifrån, efter ett spara
     await lyftUtFonstret();
     const s = await valj();
     expect(lankar(s.div, "Avbryt")).toEqual([`/projekt/${P}`]);
-    expect(bakat(s.div)).toEqual([["Bytte fönster", `/projekt/${P}`]]);
+    expect(bakat(s.div)).toEqual([]);
     s.stang();
   });
 
@@ -570,7 +605,7 @@ describe("Välj bland dina kvitton: tillbaka dit hon kom ifrån, efter ett spara
     for (const fran of ["https://exempel.se", "/kostnad", "Kvittona"]) {
       const s = await valj(fran);
       expect(lankar(s.div, "Avbryt"), fran).toEqual([`/projekt/${P}`]);
-      expect(bakat(s.div), fran).toEqual([["Bytte fönster", `/projekt/${P}`]]);
+      expect(bakat(s.div), fran).toEqual([]);
       s.stang();
     }
   });
@@ -589,7 +624,7 @@ describe("Välj bland dina kvitton: tillbaka dit hon kom ifrån, efter ett spara
     const ruta = [...s.div.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(ruta, "fönsterkvittot går att välja").toHaveLength(1);
     await act(async () => ruta[0].click());
-    const knappen = [...s.div.querySelectorAll("button")].find((b) => b.textContent === "Lägg till")!;
+    const knappen = [...s.div.querySelectorAll("button")].find((b) => b.textContent === laggTillEtt())!;
     const f = new FormData(knappen.closest("form")!);
     s.stang();
     // Projektet har ändrats sedan merkostnaden besvarades; svaret ges om på
@@ -614,7 +649,7 @@ describe("Frågorna från Återstår: Avbryt och bakåt till underlaget, sparand
   it("från Återstår: Avbryt och bakåt leder till underlaget", async () => {
     const s = await fragorna(GAMMALT, "aterstar");
     expect(lankar(s.div, "Avbryt")).toEqual(["/export"]);
-    expect(bakat(s.div)).toEqual([["Deklaration", "/export"]]);
+    expect(bakat(s.div)).toEqual([]);
     s.stang();
   });
 
@@ -622,7 +657,7 @@ describe("Frågorna från Återstår: Avbryt och bakåt till underlaget, sparand
     for (const fran of [undefined, "https://exempel.se", "/kostnad", "kvittona"]) {
       const s = await fragorna(P, fran);
       expect(lankar(s.div, "Avbryt"), String(fran)).toEqual([`/projekt/${P}`]);
-      expect(bakat(s.div), String(fran)).toEqual([["Bytte fönster", `/projekt/${P}`]]);
+      expect(bakat(s.div), String(fran)).toEqual([]);
       s.stang();
     }
   });

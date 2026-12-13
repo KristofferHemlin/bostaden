@@ -129,11 +129,16 @@ function synligText(): string {
   return kopia.textContent ?? "";
 }
 
-/** Framstegsraden – elementet vars hela text ar "N av M". */
+/** Framsteget som "N av M". */
 function framsteg(): string {
-  const traff = [...behallare.querySelectorAll("p")].filter((p) => /^\d+ av \d+$/.test(p.textContent ?? ""));
-  expect(traff, "framstegsraden ska stå en gång").toHaveLength(1);
-  return traff[0].textContent!;
+  // Stegindikatorns aktuella steg av alla dess steg (docs/design.md,
+  // "Projektsidorna, ny form"). Stannar om den saknas.
+  const indikatorer = behallare.querySelectorAll("[data-stegindikator]");
+  expect(indikatorer, "stegindikatorn ska stå en gång").toHaveLength(1);
+  const steg = [...indikatorer[0].querySelectorAll("li")];
+  const aktuella = steg.filter((li) => li.getAttribute("aria-current") === "step");
+  expect(aktuella, "ett aktuellt steg").toHaveLength(1);
+  return `${steg.indexOf(aktuella[0]) + 1} av ${steg.length}`;
 }
 
 function knapp(text: string): HTMLButtonElement {
