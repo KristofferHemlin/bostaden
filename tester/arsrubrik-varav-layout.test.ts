@@ -88,7 +88,7 @@ let w: Webblasare;
 beforeAll(async () => {
   expect(existsSync(CHROME), `Chrome behövs för att mäta layouten – sätt CHROME_SOKVAG (${CHROME})`).toBe(true);
   seeda();
-  const listan = renderToStaticMarkup((await KvittolistaSida()) as Parameters<typeof renderToStaticMarkup>[0]);
+  const listan = renderToStaticMarkup((await KvittolistaSida({ searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0]);
   const css = (
     await postcss([tailwindcss(tailwindKonfig)]).process(readFileSync(join(ROT, "src/app/globals.css"), "utf-8"), {
       from: join(ROT, "src/app/globals.css"),

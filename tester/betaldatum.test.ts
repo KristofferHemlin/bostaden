@@ -112,13 +112,17 @@ afterAll(() => {
 });
 
 /** Varje synligt datumfalt (det med en arsruta): etiketten, utan
- *  obligatoriskt-markeringen, och texten under faltet. */
+ *  obligatoriskt-markeringen och utan "Avläst" (en markering bredvid
+ *  etiketten sedan 2026-12-13, inte en del av den), och texten under
+ *  faltet. */
 function datumfaltMedNamn(beh: HTMLElement): { etikett: string; under: string }[] {
   return [...beh.querySelectorAll("label")]
     .filter((l) => l.querySelector('input[aria-label$=", år"]') && l.closest("[hidden]") === null)
     .map((l) => {
       const spans = [...l.children].filter((c) => c.tagName === "SPAN");
-      const etikett = (spans[0]?.textContent ?? "").replace(/\*$/, "").trim();
+      const forsta = spans[0]?.cloneNode(true) as Element | undefined;
+      forsta?.querySelector("[data-markering]")?.remove();
+      const etikett = (forsta?.textContent ?? "").replace(/\*$/, "").trim();
       const under = spans.length > 1 ? (spans[spans.length - 1].textContent ?? "").trim() : "";
       return { etikett, under };
     });
@@ -193,7 +197,7 @@ async function laggIn(modellsvar: string) {
   expect(rad.totalbelopp, "forutsattningen: fakturan sparades").toBe(850_000);
 
   const lista = document.createElement("div");
-  lista.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+  lista.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
   const rubriker = [...lista.querySelectorAll("summary")].map((r) => (r.textContent ?? "").replace(/\s/g, " "));
 
   for (const kr of db.tabell("kostnadsrad").filter((r) => r.kostnad_id === u.id)) {
@@ -206,19 +210,19 @@ async function laggIn(modellsvar: string) {
   };
 
   const kvittot = renderToStaticMarkup(
-    (await KostnadSida({ params: Promise.resolve({ id: u.id as string }) })) as ReactElement,
+    (await KostnadSida({ params: Promise.resolve({ id: u.id as string }), searchParams: Promise.resolve({}) })) as ReactElement,
   ).replace(/\s/g, " ");
 
   // Andringslaget: kvittots sida i webblasarens trad, och ett tryck pa
-  // "Ändra" som hon gor det.
+  // "Ändra uppgifterna" som hon gor det.
   const kort = document.createElement("div");
   document.body.appendChild(kort);
   const kortrot = createRoot(kort);
   await act(async () =>
-    kortrot.render((await KostnadSida({ params: Promise.resolve({ id: u.id as string }) })) as ReactElement),
+    kortrot.render((await KostnadSida({ params: Promise.resolve({ id: u.id as string }), searchParams: Promise.resolve({}) })) as ReactElement),
   );
-  const andra = [...kort.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "Ändra");
-  expect(andra, "knappen Ändra pa kvittots sida hittades inte").toBeDefined();
+  const andra = [...kort.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "Ändra uppgifterna");
+  expect(andra, "knappen Ändra uppgifterna pa kvittots sida hittades inte").toBeDefined();
   await act(async () => { andra!.click(); });
   const andringslagetsFalt = datumfaltMedNamn(kort);
   await act(async () => kortrot.unmount());

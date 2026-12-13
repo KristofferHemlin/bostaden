@@ -107,7 +107,7 @@ export function Valkomstruta() {
           {VALKOMST_RAD}
         </p>
         {/* Samma vag som oversiktens knapp. */}
-        <Link ref={primarRef} href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-6`}>
+        <Link ref={primarRef} href="/kostnad/nytt?fran=/" className={`${PRIMARKNAPP_KLASS} mt-6`}>
           Lägg till kvitto
         </Link>
         <button

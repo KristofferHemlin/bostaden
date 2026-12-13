@@ -16,6 +16,8 @@ import {
 } from "@/components/skarm";
 import { Faktarad as Rad, FAKTARUTA_KLASS } from "@/components/faktarad";
 import { ProjektetsKvittorad } from "./kvittorad";
+import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
+import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { projektSumma } from "@/doman/berakningar";
 import { projektarTextKarta } from "@/lib/projektar";
 import {
@@ -70,10 +72,13 @@ export async function generateMetadata({
 
 export default async function ProjektSida({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ sparat?: string }>;
 }) {
   const { id } = await params;
+  const { sparat } = await searchParams;
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
@@ -92,6 +97,7 @@ export default async function ProjektSida({
     where: { id: bostadId },
   });
   const { bostadsnamn } = bostadHeader(bostad);
+  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
   const flerAgare = (await antalMedlemmar(bostadId)) > 1;
 
   const kostnadRader = await prisma.kostnad.findMany({
@@ -152,6 +158,9 @@ export default async function ProjektSida({
       // skapades före omläggningen").
       rubrik={projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn}
       bakLank={{ href: "/projekt", text: "Projekt" }}
+      // Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
+      // "Kvittosidorna, ny form"): under rubriken, utanfor kortet.
+      rubrikExtra={sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : undefined}
     >
       {/* Det som ar harlett ur svaren och kvittona, och darfor inte en del
           med en egen Ändra (docs/design.md, "Räknas som står kvar på läsvyn
@@ -380,7 +389,7 @@ export default async function ProjektSida({
               projektet eller pa kvittots egen sida. Ändra projektet finns
               inte langre: varje del har sin egen Ändra. */}
           <Link
-            href="/kostnad/nytt"
+            href={`/kostnad/nytt?fran=/projekt/${id}`}
             className={oklassificerad ? SEKUNDARKNAPP_KLASS : PRIMARKNAPP_KLASS}
           >
             Lägg till kvitto

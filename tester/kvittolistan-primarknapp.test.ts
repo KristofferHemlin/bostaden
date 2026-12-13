@@ -92,8 +92,8 @@ describe("Lägg till kvitto pa kvittolistan", () => {
   // knappen sedan 2026-11-12 (docs/design.md, Kvittolistan).
   it("ligger fore varje arsrubrik och fore varje kvitto", async () => {
     seeda();
-    const html = renderToStaticMarkup(await KvittolistaSida());
-    const knapp = plats(html, /<a[^>]*href="\/kostnad\/nytt"[^>]*>Lägg till kvitto<\/a>/, "knappen Lägg till kvitto");
+    const html = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
+    const knapp = plats(html, /<a[^>]*href="\/kostnad\/nytt\?fran=\/kostnad"[^>]*>(?:<svg.*?<\/svg>)?Lägg till kvitto<\/a>/, "knappen Lägg till kvitto");
     // Rubriken bar antalet sedan 2026-11-11 (docs/design.md, Kvittolistan).
     const arsrubrik = plats(html, />2025 · 2 kvitton</, "arsrubriken 2025");
     const forstaKvitto = plats(html, /href="\/kostnad\/d0000000-/, "nagot kvitto i listan");
@@ -103,7 +103,7 @@ describe("Lägg till kvitto pa kvittolistan", () => {
 
   it("finns en gang, inte bade overst och under listan", async () => {
     seeda();
-    const html = renderToStaticMarkup(await KvittolistaSida());
+    const html = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     expect(html.match(/>Lägg till kvitto</g)?.length).toBe(1);
   });
 });

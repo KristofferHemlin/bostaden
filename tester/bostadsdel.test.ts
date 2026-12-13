@@ -128,7 +128,7 @@ const utanTaggar = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/
 
 async function projektsidan(): Promise<string> {
   return renderToStaticMarkup(
-    (await ProjektSida({ params: Promise.resolve({ id: PROJEKT }) })) as ReactElement,
+    (await ProjektSida({ params: Promise.resolve({ id: PROJEKT }), searchParams: Promise.resolve({}) })) as ReactElement,
   );
 }
 

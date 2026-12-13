@@ -151,7 +151,7 @@ afterAll(async () => {
 describe("projektlistans varav", () => {
   it("är samma text som projektsidans, och bara på projektet som har något som inte räknas", async () => {
     const sidan = renderToStaticMarkup(
-      (await ProjektSida({ params: Promise.resolve({ id: P }) })) as Parameters<typeof renderToStaticMarkup>[0],
+      (await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0],
     );
     const summa = /data-projektsumma=""[^>]*>(.*?)<\/p>/s.exec(sidan)?.[1]?.replace(/<[^>]+>/g, "");
     const pasidan = summa?.split(" · ")[1];

@@ -123,6 +123,8 @@ describe("Ta bort pa en sparad bilaga i ett nytt kvitto", () => {
     h.taBortBilaga.mockImplementation(async () => ({ ok: false, fel: "Bilagan hittades inte." }));
     await rendera(
       createElement(NyKostnadForm, {
+        fran: null,
+        avbrytTill: "/",
         utkast: {
           id: "d0000000-0000-4000-8000-000000000001",
           anteckning: null,
@@ -136,6 +138,7 @@ describe("Ta bort pa en sparad bilaga i ett nytt kvitto", () => {
               sidantal: null,
               bredd: null,
               hojd: null,
+              storlek: 120_000,
             },
           ],
         },

@@ -313,7 +313,7 @@ function formular(falt: Record<string, string | string[]>): FormData {
 }
 
 const START = {} as never;
-const params = (id: string) => ({ params: Promise.resolve({ id }) });
+const params = (id: string) => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
 
 type Utfall = { kastat: unknown } | { varde: unknown };
 async function kor(anrop: () => Promise<unknown>): Promise<Utfall> {
@@ -603,7 +603,7 @@ describe("en medlem i en annan bostad far avslag pa varje vag", () => {
 // via medlemskapet. Utan medlemskap finns ingen bostad att arbeta pa.
 const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /", anrop: () => OversiktSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
-  { vag: "sida /kostnad", anrop: () => KvittolistaSida(), avslag: "fel" },
+  { vag: "sida /kostnad", anrop: () => KvittolistaSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /kostnad/nytt", anrop: () => NyKostnadSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /projekt", anrop: () => ProjektlistaSida(), avslag: "fel" },
   { vag: "sida /projekt/nytt", anrop: () => NyttProjektSida(), avslag: "fel" },
@@ -1078,10 +1078,11 @@ describe.each([
     // svar, och samma tal som en felaktig skrivning till X hade kunnat ge.
     expect(medlemskap(BERTIL, X).agarandel).toBeNull();
 
+    // Ingen flikrad i inmatningen sedan 2026-12-13 (docs/design.md,
+    // "Kvittosidorna, ny form"): adressen star i formularet, "Sparas på …".
     const sida = (await NyKostnadSida({ searchParams: Promise.resolve({}) })) as {
-      props: { bostadsnamn: string; children: { props: { bostad: { id: string; namn: string | null } } } };
+      props: { children: { props: { bostad: { id: string; namn: string | null } } } };
     };
-    expect(sida.props.bostadsnamn).toBe("Lillgatan 2");
     expect(sida.props.children.props.bostad).toEqual({ id: Y, namn: "Lillgatan 2" });
   });
 
@@ -1398,13 +1399,30 @@ describe("vaxlaren", () => {
     // inbjudan skickar till köpeskillingen när den saknas – de har ingen
     // topprad att visa i det läget. Detsamma gäller deklarationens sidor,
     // som skickar en osåld bostad till listan på /export.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
     const utfall = await kor(v.anrop);
     expect("varde" in utfall, "kastat" in utfall ? String((utfall.kastat as Error)?.stack ?? JSON.stringify(utfall.kastat)) : "").toBe(true);
     expect(hittaProp((utfall as { varde: unknown }).varde, "bostadsnamn")).toBe("Lillgatan 2");
+  });
+
+  // Inmatningen har ingen flikrad sedan 2026-12-13 (docs/design.md,
+  // "Kvittosidorna, ny form"), alltsa ingen adress i toppraden. Bostaden
+  // kvittot sparas pa star i formularet – "Sparas på …" – och det ar den
+  // aktiva bostaden som ska sta dar.
+  it("inmatningen sparar pa den aktiva bostaden och sager dess adress", async () => {
+    bertilIBada();
+    loggaIn(BERTIL);
+    const v = VAGAR_UTAN_ID.find((x) => x.vag === "sida /kostnad/nytt");
+    if (!v) throw new Error("hittade inte sida /kostnad/nytt bland vagarna");
+    const utfall = await kor(v.anrop);
+    expect("varde" in utfall).toBe(true);
+    expect(hittaProp((utfall as { varde: unknown }).varde, "bostad")).toEqual({
+      id: Y,
+      namn: "Lillgatan 2",
+    });
   });
 });
 

@@ -1,40 +1,51 @@
-// En kvittorad pa oversikten (docs/design.md, "Översikten, ny form"):
+// Kvittoraden (docs/design.md, "Kvittosidorna, ny form"): samma rad i
+// kvittolistan, "Senaste kvitton" pa oversikten och projektets kvittolista.
+// En komponent, sa att de tre inte kan glida isar.
 //
-//   * Till vanster en ikon i en rundad ruta som visar bilagan – ett dokument i
-//     gron kontur pa --yta-nedsankt nar kvittot ar bifogat, ett dokument med
-//     snedstreck pa ljust tegel (--fel-yta) nar det saknas. Formen bar
-//     beskedet, fargen forstarker det (docs/design.md, bilagemarket).
-//   * Mitt: anteckningen (hogst tva rader) och under den "{leverantör} ·
-//     {datum}", dar datumet aldrig bryts.
-//   * Hoger: beloppet i Fraunces och under det, i --text-klart, "{x} räknas
-//     med" nar nagot dragits av. Avdragsraderna ("varav ROT … avgår" och deras
-//     slakt) visas inte har, bara i kvittolistan och pa kvittot.
-//   * Tillstandsraderna (fore tilltradet, efter forsaljningen) star kvar under
-//     raden och dampar beloppet.
-//   * Utkast: orange prick i ikonrutan, "Komplettera uppgifterna" och
-//     soptunnan.
-//
-// Egen komponent och inte Listrad: Listrad bar avdragsraderna i sig sjalv
-// (sa att ingen lista kan glomma dem), och oversikten ar det enda stallet dar
-// de med flit inte visas.
+//   * Till vanster en ikonruta som visar bilagan – ett dokument i gron kontur
+//     pa --yta-nedsankt nar kvittot ar bifogat, ett dokument med snedstreck pa
+//     ljust tegel (--fel-yta) nar det saknas, och en orange prick for ett
+//     utkast. Formen bar beskedet, fargen forstarker det.
+//   * Mitt: vad det gallde (hogst tva rader) och under det "{leverantör} ·
+//     {datum}", dar datumet aldrig bryts. Ingen kursiv.
+//   * Hoger: beloppet i Fraunces.
+//   * Avdragsraderna ("varav ROT … avgår" och deras slakt) under raden i
+//     kvittolistan och projektet, med "{x} räknas med" sist pa den sista av
+//     dem i --text-klart. Pa oversikten, som inte har avdragsrader, star
+//     "räknas med" i stallet under beloppet.
+//   * Tillstanden (fore tilltradet, efter forsaljningen, hor inte till
+//     bostaden) star under raden och dampar beloppet.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IKONRUTA_KLASS } from "@/components/oversiktsikoner";
+import { forsakringAvgarRad, privatAvgarRad, rotAvgarRad } from "@/lib/kvittolista";
 
 export const KOMPLETTERA = "Komplettera uppgifterna";
 
-export function OversiktensKvittorad({
+export interface Avdrag {
+  rot?: number | null;
+  forsakring?: number | null;
+  privat?: number | null;
+  /** "{x} räknas med", ur berakningen. Null ger ingen text. */
+  raknasMed?: string | null;
+}
+
+export function Kvittorad({
   href,
   namn,
   anteckning,
   leverantor,
   datum,
   utkast,
+  utkastText = KOMPLETTERA,
   bilaga,
   belopp,
-  raknasMed,
+  avdrag,
+  raknasMedUnderBelopp,
   tillstand,
+  underStatus,
+  atgard = false,
   slutknapp,
 }: {
   href: string;
@@ -45,20 +56,37 @@ export function OversiktensKvittorad({
   leverantor: string | null;
   datum: string | null;
   utkast: boolean;
+  /** Andra raden pa ett utkast. */
+  utkastText?: string;
   /** Utelamnad for ett utkast, som har pricken i stallet. */
   bilaga?: { finns: boolean; etikett: string };
   belopp?: string;
-  raknasMed?: string | null;
+  /** Avdragsraderna, med "räknas med" sist pa den sista (kvittolistan och
+   *  projektet). */
+  avdrag?: Avdrag;
+  /** "räknas med" under beloppet (oversikten, som inte har avdragsrader). */
+  raknasMedUnderBelopp?: string | null;
   tillstand?: string | null;
+  /** En dampad rad om posten, t.ex. "Obetald – räknas i underlaget när den
+   *  är betald". */
+  underStatus?: string | null;
+  /** En orange prick fore underStatus: nagot vantar pa henne. */
+  atgard?: boolean;
   slutknapp?: ReactNode;
 }) {
   // Leverantoren star pa andra raden bara nar anteckningen ar namnet – annars
   // ar leverantoren redan namnet.
   const visadLeverantor = anteckning ? leverantor : null;
+  const avdragsrader = avdrag
+    ? [rotAvgarRad(avdrag.rot ?? null), forsakringAvgarRad(avdrag.forsakring ?? null), privatAvgarRad(avdrag.privat ?? null)].filter(
+        (r): r is string => !!r,
+      )
+    : [];
+  const raknasMed = avdrag?.raknasMed && !tillstand ? avdrag.raknasMed : null;
   const rad = (
     <Link
       href={href}
-      data-oversiktens-kvitto=""
+      data-kvittorad=""
       className="flex min-w-0 flex-1 items-start gap-3 p-4 transition-colors hover:bg-yta-hover"
     >
       <Ikonen utkast={utkast} bilaga={bilaga} />
@@ -70,7 +98,7 @@ export function OversiktensKvittorad({
         </p>
         <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-andra-raden="">
           {utkast ? (
-            KOMPLETTERA
+            utkastText
           ) : (
             <>
               {visadLeverantor}
@@ -84,23 +112,47 @@ export function OversiktensKvittorad({
             {tillstand}
           </p>
         ) : null}
+        {underStatus ? (
+          <p className="mt-0.5 flex items-center gap-1.5 font-granssnitt text-sm text-text-sekundar">
+            {atgard ? <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /> : null}
+            {underStatus}
+          </p>
+        ) : null}
+        {avdragsrader.map((text, i) => (
+          <p key={text} className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-avdragsrad="">
+            {text}
+            {raknasMed && i === avdragsrader.length - 1 ? (
+              <>
+                {" · "}
+                <span className="text-text-klart" data-raknas-med="">
+                  <RaknasMed text={raknasMed} />
+                </span>
+              </>
+            ) : null}
+          </p>
+        ))}
+        {raknasMed && avdragsrader.length === 0 ? (
+          // Raknas med utan avdrag kan inte uppsta i dag, men talet ska inte
+          // forsvinna om det gor det.
+          <p className="mt-0.5 font-granssnitt text-sm text-text-klart" data-raknas-med="">
+            <RaknasMed text={raknasMed} />
+          </p>
+        ) : null}
       </div>
       {belopp ? (
         // w-min: spalten blir lika bred som beloppet, som aldrig bryts, och
-        // "{x} räknas med" bryts i stallet i tva delar under det – talet och
-        // "räknas med", var for sig hela. Utan det tog raden sin bredd fran
-        // anteckningen, som da bröts mitt i ord ("Badrumsrenover ing") –
-        // sett i skarmbilderna 2026-12-13. Minsta bredden ger "räknas med"
-        // plats under ett kort belopp. Från sm ryms raden hel.
-        <div className="w-min min-w-[6rem] shrink-0 text-right sm:w-auto">
+        // "{x} räknas med" under det bryts i tva delar i stallet. Utan det tog
+        // raden sin bredd fran anteckningen, som da bröts mitt i ord –
+        // sett i skarmbilderna 2026-12-13. Fran sm ryms raden hel.
+        <div className={`${raknasMedUnderBelopp ? "w-min min-w-[6rem] sm:w-auto" : ""} shrink-0 text-right`}>
           <p
             className={`whitespace-nowrap font-rubrik text-base tabular-nums ${tillstand ? "text-text-sekundar" : "text-text-primar"}`}
           >
             {belopp}
           </p>
-          {raknasMed && !tillstand ? (
+          {raknasMedUnderBelopp && !tillstand ? (
             <p className="mt-0.5 font-granssnitt text-sm text-text-klart" data-raknas-med="">
-              <RaknasMed text={raknasMed} />
+              <RaknasMed text={raknasMedUnderBelopp} />
             </p>
           ) : null}
         </div>

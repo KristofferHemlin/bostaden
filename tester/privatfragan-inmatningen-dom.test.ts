@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { jaNejFraga, svara } from "./_ja-nej";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Privatfaltet i inmatningen, matt och inte last (CLAUDE.md, "En rapport
@@ -65,6 +66,8 @@ beforeEach(async () => {
   await act(async () =>
     rot.render(
       createElement(NyKostnadForm, {
+        fran: null,
+        avbrytTill: "/",
         bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
         innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
       }),
@@ -107,7 +110,7 @@ async function fyllIKvittot() {
   await skriv('input[aria-label="Betaldatum, månad"]', "05");
   await skriv('input[aria-label="Betaldatum, dag"]', "01");
   await skriv('input[name="leverantor"]', "Bauhaus");
-  await act(async () => knapp("Var något på kvittot privat?").click());
+  await svara(jaNejFraga(document, "Var något på kvittot privat?"), "Ja");
   await skriv('input[name="privatbelopp"]', "1000");
 }
 

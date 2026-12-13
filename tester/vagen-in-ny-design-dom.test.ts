@@ -261,7 +261,9 @@ describe("välkomstrutan", () => {
     expect(document.getElementById(d.getAttribute("aria-labelledby")!)!.textContent).toBe(VALKOMST_RUBRIK);
     expect(document.getElementById(d.getAttribute("aria-describedby")!)!.textContent).toBe(VALKOMST_RAD);
     const primar = ett("a", "Lägg till kvitto", d);
-    expect(primar.getAttribute("href")).toBe("/kostnad/nytt");
+    // Fran oversikten, sa att Spara leder tillbaka dit (docs/design.md,
+    // "Kvittosidorna, ny form").
+    expect(primar.getAttribute("href")).toBe("/kostnad/nytt?fran=/");
     expect(document.activeElement).toBe(primar);
   });
 

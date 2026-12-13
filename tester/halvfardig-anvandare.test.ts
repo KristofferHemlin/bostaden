@@ -146,7 +146,7 @@ describe("vad en halvfärdig användare ser", () => {
   });
 
   it("kvittolistan: kortet om kvitton utan projekt räknar bara det fria kvittot, och det markerade har sitt tillstånd", async () => {
-    const s = await sida(KvittolistaSida());
+    const s = await sida(KvittolistaSida({ searchParams: Promise.resolve({}) }));
     inget(s, "kvittolistan");
     // Ett enda kvitto utan projekt – kortet visas inte då (docs/design.md).
     expect(s.textContent).not.toMatch(/kvitton utan projekt/);
@@ -155,7 +155,7 @@ describe("vad en halvfärdig användare ser", () => {
   });
 
   it("det markerade kvittots sida säger varför det inte räknas", async () => {
-    const s = await sida(KostnadSida({ params: Promise.resolve({ id: ids.markerat }) }));
+    const s = await sida(KostnadSida({ params: Promise.resolve({ id: ids.markerat }), searchParams: Promise.resolve({}) }));
     inget(s, "det markerade kvittot");
     expect(s.textContent).toContain("Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.");
   });
@@ -170,7 +170,7 @@ describe("vad en halvfärdig användare ser", () => {
   });
 
   it("projektet utan kvitton: säger att merkostnaden väntar, och att kvitton går att lägga till", async () => {
-    const s = await sida(ProjektSida({ params: Promise.resolve({ id: TOMT }) }));
+    const s = await sida(ProjektSida({ params: Promise.resolve({ id: TOMT }), searchParams: Promise.resolve({}) }));
     inget(s, "projektet utan kvitton");
     expect(s.textContent).toContain(MERKOSTNAD_SAKNAS_UTAN_BELOPP);
     expect(s.textContent).toContain("Inga kvitton i projektet än.");
@@ -192,7 +192,7 @@ describe("vad en halvfärdig användare ser", () => {
 // redigeringen – prövat, inte antaget.
 describe("det gamla projektet", () => {
   it("nås från sin sida, besvaras i redigeringen och får sitt namn", async () => {
-    const fore = await sida(ProjektSida({ params: Promise.resolve({ id: GAMMAL }) }));
+    const fore = await sida(ProjektSida({ params: Promise.resolve({ id: GAMMAL }), searchParams: Promise.resolve({}) }));
     const svara = [...fore.querySelectorAll("a")].find((a) => a.textContent === "Svara på frågorna");
     expect(svara?.getAttribute("href")).toBe(`/projekt/${GAMMAL}/redigera`);
 
@@ -209,7 +209,7 @@ describe("det gamla projektet", () => {
     f.set("skick_forvarv", "2");
     await expect(redigeraProjekt({}, f)).rejects.toThrow(`NEXT_REDIRECT /projekt/${GAMMAL}`);
 
-    const efter = await sida(ProjektSida({ params: Promise.resolve({ id: GAMMAL }) }));
+    const efter = await sida(ProjektSida({ params: Promise.resolve({ id: GAMMAL }), searchParams: Promise.resolve({}) }));
     expect([...efter.querySelectorAll("h1")].map((x) => x.textContent)).toEqual(["Kakel i hallen"]);
     expect([...efter.querySelectorAll("a")].some((a) => a.textContent === "Svara på frågorna")).toBe(false);
     const lista = await sida(ProjektlistaSida());

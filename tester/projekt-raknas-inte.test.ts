@@ -152,7 +152,7 @@ function citaten(): { exempel: string[]; rad: string; radKalla: string; summa: s
 
 async function sida(vilken: "projekt" | "kvittona"): Promise<HTMLDivElement> {
   const params = Promise.resolve({ id: P });
-  const el = vilken === "projekt" ? await ProjektSida({ params }) : await KvittonaSida({ params });
+  const el = vilken === "projekt" ? await ProjektSida({ params, searchParams: Promise.resolve({}) }) : await KvittonaSida({ params });
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(el as Parameters<typeof renderToStaticMarkup>[0]);
   return d;

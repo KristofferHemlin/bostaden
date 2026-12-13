@@ -171,7 +171,7 @@ export function Bilagor({
   const sparar = laddarUpp || uppdaterar;
 
   // Helskarmsvyn – bara for att titta, ingen radering dar.
-  const [oppen, setOppen] = useState<Bilagevy | null>(null);
+  const [oppen, setOppen] = useState<number | null>(null);
 
   // Vilken bilaga den stora forhandsvisningen visar (bara relevant nar
   // storForhandsvisning ar pa). Klampas mot bilagor.length sa en radering
@@ -304,7 +304,7 @@ export function Bilagor({
               filnamn={bilagor[sakerStorIndex].filnamn}
               naturligStorlek
               initialAspekt={bildAspekt(bilagor[sakerStorIndex])}
-              onSidaTryckt={() => setOppen(bilagor[sakerStorIndex])}
+              onSidaTryckt={() => setOppen(sakerStorIndex)}
               overlagg={sparar ? <Vantemarkering /> : null}
             />
           </div>
@@ -316,7 +316,7 @@ export function Bilagor({
           // format nar mattet saknas (aldre bilagor fore backfillen).
           <button
             type="button"
-            onClick={() => setOppen(bilagor[sakerStorIndex])}
+            onClick={() => setOppen(sakerStorIndex)}
             aria-label={`Öppna ${bilagor[sakerStorIndex].filnamn}`}
             style={forhandsramStil(
               laddadAspekt[bilagor[sakerStorIndex].id] ??
@@ -390,7 +390,7 @@ export function Bilagor({
                 <button
                   type="button"
                   onClick={() =>
-                    storForhandsvisning ? setStorIndex(i) : setOppen(b)
+                    storForhandsvisning ? setStorIndex(i) : setOppen(i)
                   }
                   className={`${RUTA} transition-colors hover:bg-sand ${
                     vald || valdForStor ? "ring-2 ring-text-primar" : ""
@@ -528,11 +528,61 @@ export function Bilagor({
         />
       ) : null}
 
-      {oppen ? (
-        <Helskarmsvy bilaga={oppen} onStang={() => setOppen(null)} />
+      {oppen !== null && bilagor.length > 0 ? (
+        <Helskarmsvy
+          bilagor={bilagor}
+          startIndex={Math.min(oppen, bilagor.length - 1)}
+          onStang={() => setOppen(null)}
+        />
       ) : null}
     </div>
   );
+}
+
+/**
+ * Bilagan i kvittots lasläge (docs/design.md, "Kvittosidorna, ny form"): en
+ * rad med miniatyr, "Kvittot" och antalet bilder. Ett tryck oppnar
+ * helskarmen pa mork bakgrund, som bladdrar mellan flera bilagor. Ingen stor
+ * forhandsvisning. Utan bilaga star dagens mening i radens stalle.
+ */
+export function Bilagerad({ bilagor }: { bilagor: Bilagevy[] }) {
+  const [oppen, setOppen] = useState(false);
+  if (bilagor.length === 0) {
+    return (
+      <p className="font-granssnitt text-sm text-text-sekundar" data-bilagerad="">
+        Inga bilagor än. Ett kvitto utan bild är inget fel – underlaget blir
+        bara svagare.
+      </p>
+    );
+  }
+  const forsta = bilagor[0];
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOppen(true)}
+        data-bilagerad=""
+        className="-m-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-yta-nedsankt"
+      >
+        <span className="relative flex h-16 w-12 flex-none items-center justify-center overflow-hidden rounded-md bg-yta-nedsankt">
+          <Miniatyrinnehall bilaga={forsta} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-granssnitt text-base text-text-primar">Kvittot</span>
+          <span className="block font-granssnitt text-sm text-text-sekundar">{antalBilderText(bilagor.length)}</span>
+        </span>
+        <span aria-hidden className="shrink-0 font-granssnitt text-text-sekundar">
+          →
+        </span>
+      </button>
+      {oppen ? <Helskarmsvy bilagor={bilagor} startIndex={0} onStang={() => setOppen(false)} /> : null}
+    </>
+  );
+}
+
+/** "1 bild", "3 bilder". */
+export function antalBilderText(antal: number): string {
+  return `${antal} ${antal === 1 ? "bild" : "bilder"}`;
 }
 
 /**
@@ -808,16 +858,30 @@ function Miniatyrbild({
  * sa krysset ar det som faktiskt fungerar med tummen.
  */
 function Helskarmsvy({
-  bilaga,
+  bilagor,
+  startIndex,
   onStang,
 }: {
-  bilaga: Bilagevy;
+  bilagor: Bilagevy[];
+  startIndex: number;
   onStang: () => void;
 }) {
-  // Escape stanger vyn; scroll bakom den lases medan den ar oppen.
+  const [index, setIndex] = useState(startIndex);
+  const antal = bilagor.length;
+  const bilaga = bilagor[Math.min(index, antal - 1)];
+  const forra = () => setIndex((i) => (i - 1 + antal) % antal);
+  const nasta = () => setIndex((i) => (i + 1) % antal);
+  // Svep i sidled bladdrar mellan bilagorna (docs/design.md, "Kvittosidorna,
+  // ny form"). Bara for fler an en bilaga, och bara for ett tydligt svep.
+  const svepStart = useRef<number | null>(null);
+
+  // Escape stanger vyn, pilarna bladdrar; scroll bakom den lases medan den
+  // ar oppen.
   useEffect(() => {
     function pahandelse(e: KeyboardEvent) {
       if (e.key === "Escape") onStang();
+      if (antal > 1 && e.key === "ArrowLeft") forra();
+      if (antal > 1 && e.key === "ArrowRight") nasta();
     }
     document.addEventListener("keydown", pahandelse);
     const tidigareOverflow = document.body.style.overflow;
@@ -829,63 +893,111 @@ function Helskarmsvy({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const pilKlass =
+    "flex h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--yta-upphojd)_15%,transparent)] text-yta-upphojd transition-colors hover:bg-[color-mix(in_srgb,var(--yta-upphojd)_25%,transparent)]";
+
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={bilaga.filnamn}
+      data-helskarm=""
       onClick={onStang}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,var(--text-primar)_90%,transparent)] p-4"
+      onTouchStart={(e) => {
+        svepStart.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const start = svepStart.current;
+        svepStart.current = null;
+        const slut = e.changedTouches[0]?.clientX;
+        if (antal < 2 || start === null || slut === undefined) return;
+        if (slut - start > 50) forra();
+        else if (start - slut > 50) nasta();
+      }}
+      className="fixed inset-0 z-50 flex flex-col bg-[color-mix(in_srgb,var(--text-primar)_95%,transparent)]"
     >
-      {/* Platta + kryss ar ETT block: klick pa plattan ska inte stanga vyn,
-          bara klick pa den morka ytan UTANFOR den. Krysset ligger pa plattans
-          horn (halvt utanpa, som en bricka) sa det aldrig tar av bildens egen
-          jamna marginal. */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-full max-w-full flex-col items-center gap-3 rounded-lg bg-yta-upphojd p-4 sm:p-5"
-      >
+      {/* Overst: antalet till vanster nar de ar flera, Stäng till hoger – i
+          text, sa att det syns vad knappen gor (docs/design.md,
+          "Kvittosidorna, ny form"). */}
+      <div className="flex items-center justify-between gap-3 px-4 py-2" onClick={(e) => e.stopPropagation()}>
+        <span className="font-granssnitt text-sm text-yta-upphojd tabular-nums">
+          {antal > 1 ? `${index + 1} / ${antal}` : null}
+        </span>
         <button
           type="button"
           onClick={onStang}
-          aria-label="Stäng"
-          className="absolute -right-2 -top-2 flex h-11 w-11 items-center justify-center rounded-full bg-text-primar text-yta-upphojd shadow-md transition-opacity hover:opacity-90 sm:-right-3 sm:-top-3"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-granssnitt text-base text-yta-upphojd hover:bg-[color-mix(in_srgb,var(--yta-upphojd)_15%,transparent)]"
         >
           <StangIkon />
+          Stäng
         </button>
+      </div>
 
-        {bilaga.sidantal != null ? (
-          <BilagaSidbladdrare
-            key={bilaga.id}
-            kalla={{ typ: "bilaga", bilagaId: bilaga.id }}
-            sidantal={bilaga.sidantal}
-            filnamn={bilaga.filnamn}
-            className="h-[75vh] max-h-[75vh] w-[min(90vw,600px)]"
-          />
-        ) : bilaga.arBild ? (
-          <img
-            src={`/bilaga/${bilaga.id}?variant=visning`}
-            alt={bilaga.filnamn}
-            className={`max-h-[75vh] max-w-full object-contain ${FORHANDSRAM}`}
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-3 px-2 py-6 text-text-sekundar">
-            {bilaga.arPdf ? <DokumentIkon stor /> : <FelIkon stor />}
-            <p className="font-granssnitt text-sm">
-              {bilaga.arPdf ? "PDF" : "Kunde inte visas"}
-            </p>
-            {bilaga.arPdf ? (
-              <a
-                href={`/bilaga/${bilaga.id}?variant=original`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-granssnitt text-sm text-text-primar underline"
-              >
-                Öppna PDF:en
-              </a>
-            ) : null}
-          </div>
-        )}
+      <div className="flex min-h-0 flex-1 items-center justify-center gap-2 px-2 pb-6 sm:px-4">
+        {antal > 1 ? (
+          <button
+            type="button"
+            aria-label="Föregående bilaga"
+            onClick={(e) => {
+              e.stopPropagation();
+              forra();
+            }}
+            className={`hidden shrink-0 sm:flex ${pilKlass}`}
+          >
+            <span aria-hidden>←</span>
+          </button>
+        ) : null}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="flex max-h-full min-w-0 max-w-full flex-col items-center rounded-lg bg-yta-upphojd p-3 sm:p-4"
+        >
+          {bilaga.sidantal != null ? (
+            <BilagaSidbladdrare
+              key={bilaga.id}
+              kalla={{ typ: "bilaga", bilagaId: bilaga.id }}
+              sidantal={bilaga.sidantal}
+              filnamn={bilaga.filnamn}
+              className="h-[75vh] max-h-[75vh] w-[min(86vw,600px)]"
+            />
+          ) : bilaga.arBild ? (
+            <img
+              key={bilaga.id}
+              src={`/bilaga/${bilaga.id}?variant=visning`}
+              alt={bilaga.filnamn}
+              className={`max-h-[75vh] max-w-full object-contain ${FORHANDSRAM}`}
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-3 px-2 py-6 text-text-sekundar">
+              {bilaga.arPdf ? <DokumentIkon stor /> : <FelIkon stor />}
+              <p className="font-granssnitt text-sm">
+                {bilaga.arPdf ? "PDF" : "Kunde inte visas"}
+              </p>
+              {bilaga.arPdf ? (
+                <a
+                  href={`/bilaga/${bilaga.id}?variant=original`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-granssnitt text-sm text-text-primar underline"
+                >
+                  Öppna PDF:en
+                </a>
+              ) : null}
+            </div>
+          )}
+        </div>
+        {antal > 1 ? (
+          <button
+            type="button"
+            aria-label="Nästa bilaga"
+            onClick={(e) => {
+              e.stopPropagation();
+              nasta();
+            }}
+            className={`hidden shrink-0 sm:flex ${pilKlass}`}
+          >
+            <span aria-hidden>→</span>
+          </button>
+        ) : null}
       </div>
     </div>,
     document.body,
@@ -903,7 +1015,7 @@ function StangIkon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className="h-6 w-6"
+      className="h-5 w-5"
     >
       <path d="M6 6l12 12" />
       <path d="M18 6L6 18" />

@@ -521,21 +521,21 @@ describe("efter anslutningen", () => {
   it("bada ser samma kvitton och bada kan lagga in nya", async () => {
     // Doris ser Annas kvitto.
     loggaIn(DORIS);
-    await expect(KostnadSida({ params: Promise.resolve({ id: KX }) })).resolves.toBeTruthy();
+    await expect(KostnadSida({ params: Promise.resolve({ id: KX }), searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
 
     // Doris lagger in ett, Anna ser det.
     const doris = (await sparaKostnad(
       formular({ leverantor: "Byggmax", totalbelopp: "1 249,00", dokumentdatum: "2025-06-10", betaldatum: "2025-06-10" }),
     )) as { kostnadId: string };
     loggaIn(ANNA);
-    await expect(KostnadSida({ params: Promise.resolve({ id: doris.kostnadId }) })).resolves.toBeTruthy();
+    await expect(KostnadSida({ params: Promise.resolve({ id: doris.kostnadId }), searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
 
     // Anna lagger in ett, Doris ser det.
     const anna = (await sparaKostnad(
       formular({ leverantor: "Hornbach", totalbelopp: "845,50", dokumentdatum: "2025-06-12", betaldatum: "2025-06-12" }),
     )) as { kostnadId: string };
     loggaIn(DORIS);
-    await expect(KostnadSida({ params: Promise.resolve({ id: anna.kostnadId }) })).resolves.toBeTruthy();
+    await expect(KostnadSida({ params: Promise.resolve({ id: anna.kostnadId }), searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
 
     const iX = h.db.tabell("kostnad").filter((k) => k.bostad_id === X);
     expect(iX.map((k) => k.skapad_av).sort()).toEqual([ANNA, ANNA, DORIS].sort());

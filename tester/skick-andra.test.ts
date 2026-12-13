@@ -209,7 +209,7 @@ describe("ingången från projektsidan", () => {
     // komponenten som ritar den (CLAUDE.md, "Koden formas inte efter ett
     // tests begränsning"); till 2026-11-18 letade den efter en funktion som
     // hette Rad, och foll nar raden flyttade till en delad komponent.
-    const vy = await ProjektSida({ params: Promise.resolve({ id: FASAD }) });
+    const vy = await ProjektSida({ params: Promise.resolve({ id: FASAD }), searchParams: Promise.resolve({}) });
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(vy);
     const etiketter = [...d.querySelectorAll("span")].filter((e) => e.textContent === "Skick vid försäljningen");

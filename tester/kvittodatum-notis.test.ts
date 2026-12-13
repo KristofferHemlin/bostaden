@@ -80,7 +80,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
     );
   });
 
-  it("texten hamnar i den reserverade raden, dampad och utan roll", () => {
+  it("texten star dampad och utan roll, och utan notis finns ingen rad alls", () => {
     const html = renderToStaticMarkup(
       createElement(KvittodatumNotis, {
         notis: kvittodatumNotis("2019-05-08", TILLTRADD_2022),
@@ -89,8 +89,10 @@ describe("kvittodatumNotis – uppmatt fall", () => {
     expect(html).toContain(
       "Före tillträdet 2022-02-02. Kontrollera året.",
     );
-    expect(html).toContain("min-h-[1.25rem]");
     expect(html).toContain("text-text-sekundar");
+    // Ingen reserverad yta sedan 2026-12-13 (docs/design.md, "Kvittosidorna,
+    // ny form"): utan notis ritas ingenting, sa att formularet saknar halet.
+    expect(renderToStaticMarkup(createElement(KvittodatumNotis, { notis: null }))).toBe("");
     // En upplysning, inte en varning – aldrig en spärr, aldrig en dialog.
     expect(html).not.toContain("role=");
   });

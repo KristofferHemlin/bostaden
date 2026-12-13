@@ -171,20 +171,20 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
   });
 
   it("kvittots sida: Hör till", async () => {
-    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }) });
+    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) });
     const [kort] = elementFor(vy, "KvittoKort");
     const html = rendera(kort);
     expect(html).toContain(`Hör till ${NAMN_A}`);
   });
 
   it("kvittots andringslage: Koppla till projekt", async () => {
-    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }) });
+    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) });
     const [kort] = elementFor(vy, "KvittoKort");
     const p = kort.props;
     const html = rendera(
       createElement(RedigeraVy, {
         // Som KvittoKort skickar det: kvittot hör till bostaden.
-        arkiverad: false,
+        bilageredigering: null,
         kostnadId: p.kostnadId as string,
         projekt: p.projekt as never,
         varden: p.redigeraVarden as never,
@@ -266,12 +266,12 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     expect(ar).toBe("2024–2025");
     expect(h.db.tabell("projekt").find((p) => p.id === FONSTER)!.ar).toBe(2026);
 
-    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }) });
+    const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) });
     const [kort] = elementFor(vy, "KvittoKort");
     const p = kort.props;
     const redigera = rendera(
       createElement(RedigeraVy, {
-        arkiverad: false,
+        bilageredigering: null,
         kostnadId: p.kostnadId as string,
         projekt: p.projekt as never,
         varden: p.redigeraVarden as never,
@@ -296,7 +296,7 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     expect(projektkort.match(/>(\d{4}(?:[–,] ?\d{4})*) · [^<]+</)?.[1]).toBe(ar);
 
     // Projektsidan: raden År, etikett och värde.
-    const sidan = renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: FONSTER }) })) as ReactElement);
+    const sidan = renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: FONSTER }), searchParams: Promise.resolve({}) })) as ReactElement);
     const raden = sidan.match(/>År<\/span><span[^>]*>([^<]+)</);
     expect(raden, "projektsidans rad År").not.toBeNull();
     expect(raden![1].trim()).toBe(ar);

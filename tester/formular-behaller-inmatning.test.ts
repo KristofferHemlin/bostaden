@@ -127,7 +127,7 @@ describe("redigera kvitto", () => {
     await rendera(
       createElement(RedigeraVy, {
         // Som KvittoKort skickar det: kvittot hör till bostaden.
-        arkiverad: false,
+        bilageredigering: null,
         kostnadId: "d0000000-0000-4000-8000-000000000001",
         projekt: [
           { id: "c0000000-0000-4000-8000-000000000001", namn: "Badrummet", arText: "2025" },
@@ -151,7 +151,7 @@ describe("redigera kvitto", () => {
     );
     await skriv("leverantor", "Byggmax Umeå");
     await valj("projekt_id", "c0000000-0000-4000-8000-000000000002");
-    await tryck("Spara");
+    await tryck("Spara ändringarna");
     expect(h.redigeraKostnad).toHaveBeenCalledTimes(1);
     await vantaPaFel("Fyll i betaldatum.");
     expect({

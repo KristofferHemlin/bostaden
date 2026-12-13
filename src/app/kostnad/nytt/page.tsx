@@ -12,8 +12,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { NyKostnadForm } from "./form";
-import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
+import { avbrytTill, tolkaUrsprung } from "@/lib/kvitto-ursprung";
 import { formateraBeloppInmatning, sparadDag, orenTillFalt } from "@/lib/format";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { prisma } from "@/lib/prisma";
@@ -34,9 +34,11 @@ export async function generateMetadata({
 export default async function NyKostnadSida({
   searchParams,
 }: {
-  searchParams: Promise<{ utkast?: string }>;
+  searchParams: Promise<{ utkast?: string; fran?: string }>;
 }) {
-  const { utkast: utkastId } = await searchParams;
+  const { utkast: utkastId, fran: franParam } = await searchParams;
+  // Varifran hon kom (src/lib/kvitto-ursprung.ts): dit Spara och Avbryt leder.
+  const fran = tolkaUrsprung(franParam);
   const { bostadId, antalBostader } = await kravBostad();
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
@@ -94,13 +96,15 @@ export default async function NyKostnadSida({
     };
   }
 
+  // Topprad med Avbryt och titeln i stallet for flikraden, och Spara fast i
+  // foten (docs/design.md, "Kvittosidorna, ny form"). Formularet ritar dem,
+  // eftersom stegindikatorn foljer dess bilagor.
   return (
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik={utkast ? "Komplettera kvittot" : "Nytt kvitto"}
-    >
+    <div className="min-h-screen w-full bg-yta-bas">
       <NyKostnadForm
         utkast={utkast}
+        fran={fran}
+        avbrytTill={avbrytTill(fran)}
         // Formularet bar bostaden det visas for, och namnger den nar det
         // finns fler an en (docs/design.md, "Att äga flera bostäder").
         bostad={{ id: bostadId, namn: antalBostader > 1 ? bostadsnamn : null }}
@@ -111,6 +115,6 @@ export default async function NyKostnadSida({
             : null,
         }}
       />
-    </Skarm>
+    </div>
   );
 }

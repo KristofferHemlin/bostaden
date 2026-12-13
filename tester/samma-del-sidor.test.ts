@@ -480,7 +480,7 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
 
 describe("projektsidan visar markeringen där talet står", () => {
   async function innehall(id: string): Promise<HTMLElement> {
-    const vy = await ProjektSida({ params: Promise.resolve({ id }) });
+    const vy = await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
     const [skarm] = elementFor(vy, "Skarm");
     return dom(renderToStaticMarkup(createElement("div", null, skarm.props.children as never)));
   }

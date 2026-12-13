@@ -100,7 +100,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { skapaUtkast, sparaKostnad, sparaUtkastfalten, type KostnadResultat } from "./actions";
 import type { Utkastfalt } from "@/lib/utkastfalt";
 import { ROT_AVRAKNING_OKLAR_BESKED } from "@/lib/dokumentavlasning/tolkning";
@@ -112,7 +112,6 @@ import {
   BilagaSidbladdrare,
   FORHANDSRAM,
   PdfMiniatyrbild,
-  Vantemarkering,
 } from "@/components/bilaga-sidbladdrare";
 import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
@@ -133,8 +132,18 @@ import {
   Meddelanderuta,
   PRIMARKNAPP_KLASS,
   SEKUNDARKNAPP_KLASS,
-  UtfallbarSektion,
 } from "@/components/skarm";
+import { JaNejSektion } from "@/components/kvitto/ja-nej";
+import {
+  AVBRYT_KLASS,
+  FastFot,
+  Stegindikator,
+  Topprad,
+  ToppradInnehall,
+} from "@/components/kvitto/topprad";
+import { KameraIkon } from "@/components/oversiktsikoner";
+import { efterSpara } from "@/lib/kvitto-ursprung";
+import { filstorlekText } from "@/lib/filstorlek";
 import { formateraBeloppInmatning, totalbeloppHjalptext } from "@/lib/format";
 import {
   FALTFEL_ATTRIBUT,
@@ -170,6 +179,10 @@ import {
 } from "@/lib/bilageborttagning";
 
 const START: KostnadResultat = {};
+
+/** Markeringen vid etiketten pa ett falt avlasningen fyllt i
+ *  (docs/design.md, "Kvittosidorna, ny form"). */
+export const AVLAST = "Avläst";
 
 /** Betaldatumets hjalptext (docs/design.md, "Det enda datumfältet i ett nytt
  *  kvitto är betaldatumet"). Exporterad for provet som laser lydelsen ur
@@ -281,8 +294,15 @@ export function NyKostnadForm({
   utkast,
   bostad,
   innehav,
+  fran,
+  avbrytTill,
 }: {
   utkast?: Utkast;
+  /** Sidan hon kom ifran (src/lib/kvitto-ursprung.ts): dit Spara leder, med
+   *  bekraftelseraden. Null ger oversikten. */
+  fran: string | null;
+  /** Dit Avbryt leder. */
+  avbrytTill: string;
   /** Bostaden kvittot sparas pa. `namn` ar null nar anvandaren bara har en. */
   bostad: { id: string; namn: string | null };
   innehav: Innehavsgranser;
@@ -458,6 +478,29 @@ export function NyKostnadForm({
     datum: false,
     leverantor: false,
   });
+  // Markeringen "Avläst" vid etiketten (docs/design.md, "Kvittosidorna, ny
+  // form"): de falt avlasningen fyllde i, sa att hon ser vad hon ska
+  // kontrollera. Ett falt tappar markeringen sa snart hon andrar det – da ar
+  // talet hennes. Skiljt fran autoFalt, som bar gruppmeddelandet och inte
+  // ska slockna for att hon rattar ett falt.
+  const [avlast, setAvlast] = useState({
+    belopp: false,
+    datum: false,
+    dokumentdatum: false,
+    leverantor: false,
+    rot: false,
+  });
+  function inteAvlast(namn: keyof typeof avlast) {
+    setAvlast((a) => (a[namn] ? { ...a, [namn]: false } : a));
+  }
+  // Bilagorna i helskarm, efter ett tryck pa en miniatyr. Den stora
+  // forhandsvisningen i formularet finns inte langre (docs/design.md,
+  // "Kvittosidorna, ny form").
+  const [storOppen, setStorOppen] = useState(false);
+  // "Byt" pa en bilagas rad: filvalet som foljer ersatter den.
+  const bytRef = useRef<
+    { kalla: "sparad"; bilagaId: string; filnamn: string } | { kalla: "nyvald"; fil: File; filnamn: string } | null
+  >(null);
 
   // "Vad gallde det?" – valfri fritext, sparas i kostnadens anteckning.
   const [anteckning, setAnteckning] = useState(utkast?.anteckning ?? "");
@@ -663,13 +706,14 @@ export function NyKostnadForm({
       id: utkastId,
       falt: {
         belopp: falt.belopp, datum: falt.datum, dokumentdatum, leverantor: falt.leverantor,
-        rot: rotUtnyttjat, anteckning,
+        // Nej pa ROT-fragan: inget belopp, som nar formularet sparas.
+        rot: rotOppen ? rotUtnyttjat : "", anteckning,
       },
     };
     if (utkastTimerRef.current) clearTimeout(utkastTimerRef.current);
     utkastTimerRef.current = setTimeout(skickaUtkastfalten, 600);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [utkastId, falt.belopp, falt.datum, dokumentdatum, falt.leverantor, rotUtnyttjat, anteckning]);
+  }, [utkastId, falt.belopp, falt.datum, dokumentdatum, falt.leverantor, rotUtnyttjat, rotOppen, anteckning]);
 
   // Det som vantar skickas nar formularet lamnas. skickaUtkastfalten laser bara
   // refar, sa den version effekten haller ar lika bra som den senaste.
@@ -744,6 +788,15 @@ export function NyKostnadForm({
         setFalt(nasta);
       }
       setAutoFalt(nyttAuto);
+      setAvlast((a) => ({
+        ...a,
+        belopp: a.belopp || nyttAuto.belopp,
+        datum: a.datum || nyttAuto.datum,
+        dokumentdatum:
+          a.dokumentdatum ||
+          Boolean(nyttAuto.datum && data.dokumentdatum && data.dokumentdatum !== data.betaldatum),
+        leverantor: a.leverantor || nyttAuto.leverantor,
+      }));
 
       // ROT-avdraget (docs/design.md, "ROT-avdrag"). Bara ett tomt falt fylls;
       // last avlasningen ett belopp ur fakturan ar det ingen gissning – raden
@@ -754,6 +807,7 @@ export function NyKostnadForm({
           formateraBeloppInmatning(orenTillFalt(data.rot_utnyttjat)),
         );
         setRotOppen(true);
+        setAvlast((a) => ({ ...a, rot: true }));
       }
     } catch {
       // Anropet till servern sjalvt gick inte – formularet ska anda fungera
@@ -1083,7 +1137,9 @@ export function NyKostnadForm({
       }));
     }
 
-    router.push("/");
+    // Tillbaka dit hon kom ifran, med bekraftelseraden (docs/design.md,
+    // "Kvittosidorna, ny form").
+    router.push(efterSpara(fran, sparad.kostnadId));
   }
 
   // Allt som ligger sparat pa utkastet raderas med det: bilagorna fran ett
@@ -1121,18 +1177,34 @@ export function NyKostnadForm({
   // Ligger alltid INUTI ramen: ramen ar centrerad och kan vara smalare an
   // kortet (docs/design.md, "Bilagor"), sa en markering mot en yttre
   // behallare hamnar utanfor dokumentet.
-  const avlasningsmarkering = vantesteg ? <Vantemarkering /> : null;
+  // Sedan 2026-12-13 visas statusen som text med en forloppslinje under
+  // bilagans rad (docs/design.md, "Kvittosidorna, ny form"), inte i
+  // forhandsvisningens horn.
+  const avlasningsmarkering = null;
 
   return (
     <>
     {/* noValidate: webblasarens egen kontroll av `required` flyttar bara
         fokus till faltet, utan ett ord pa de flesta telefoner. Formularet
         sager sjalvt varfor (docs/design.md, "Nar ett formular vagrar"). */}
+    <Topprad
+      titel={utkast ? "Komplettera kvittot" : "Nytt kvitto"}
+      avbryt={
+        // Avbryt gar tillbaka dit hon kom ifran (docs/design.md,
+        // "Kvittosidorna, ny form"). Ett utkast vars bilaga redan sparats
+        // ligger kvar, som forut.
+        <Link href={avbrytTill} className={AVBRYT_KLASS}>
+          Avbryt
+        </Link>
+      }
+      steg={<Stegindikator aktuellt={poster.length === 0 ? 1 : 2} />}
+    />
+    <ToppradInnehall>
     <form
       ref={formRef}
       onSubmit={hanteraSubmit}
       noValidate
-      className="flex flex-col gap-5 p-5"
+      className="flex flex-col gap-5 rounded-xl border border-linje bg-yta-upphojd p-5"
     >
       {/* Vilken bostad kvittot sparas pa, nar det finns fler an en
           (docs/design.md, "Att äga flera bostäder"). En dampad rad, inte en
@@ -1143,302 +1215,125 @@ export function NyKostnadForm({
         </p>
       ) : null}
 
-      {/* Bilagan forst. Ingen filknapp – sista rutan i raden ar hela kontrollen. */}
+      {/* Steg 1, bilagan. En knapp med kameraikon sa lange ingen bilaga
+          finns; telefonen erbjuder sjalv kamera, bibliotek och filer. Sedan
+          en rad per bilaga med miniatyr, filnamn, storlek och "Byt"
+          (docs/design.md, "Kvittosidorna, ny form"). Ett tryck pa
+          miniatyren oppnar helskarmen. */}
       <div>
-        {/* Etiketten sager vad man ska valja – nar valet ar gjort och syns
-            ar den brus (docs/design.md, "Bilagor"). */}
         {poster.length === 0 ? (
           <span className="mb-1.5 block font-granssnitt text-sm text-text-sekundar">
             Kvitto eller faktura
           </span>
         ) : null}
 
-        {/* En redan uppladdad bilaga (aterupptaget utkast) – visas via den
-            signerade visningslanken, ingen lokal rendering. Flersidig PDF
-            (docs/design.md, "Bilagor"): sidbladdraren i stallet for en enkel
-            bild – den galler aven "inmatningen" i listan over stora vyer.
-            Ramen foljer DOKUMENTETS proportioner i stallet for att fylla en fast
-            liggande ruta (docs/design.md, "Bilagor": "Förhandsvisningen följer
-            dokumentets proportioner, den fyller inte en fast låda") – annars
-            renderas ett staende kvitto eller en A4-faktura smalt i mitten med
-            tom bakgrund pa bada sidor. Mattet kommer fran bilagans LAGRADE
-            bredd/hojd (docs/produktspec.md, "PDF-sidor renderas i webbläsaren"),
-            sa ytan ar ratt reserverad redan innan filen hamtats. Taket ar 50vh
-            har, lagre an kvittots skarms 60vh (docs/design.md: "I inmatningen
-            skriver man av ett nyss valt kvitto in i tomma fält... taket är
-            därför lägre"). */}
-        {valdPost?.typ === "befintlig" ? (
-          valdPost.b.sidantal != null ? (
-            <BilagaSidbladdrare
-              key={valdPost.b.id}
-              kalla={{ typ: "bilaga", bilagaId: valdPost.b.id }}
-              sidantal={valdPost.b.sidantal}
-              filnamn={valdPost.b.filnamn}
-              naturligStorlek
-              naturligMaxHojd="50vh"
-              initialAspekt={bildAspekt(valdPost.b)}
-              overlagg={avlasningsmarkering}
-            />
-          ) : (
-            <div
-              style={forhandsramStil(
-                befintligAspekt[valdPost.b.id] ?? bildAspekt(valdPost.b),
-                "50vh",
-              )}
-              className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
-            >
-              {avlasningsmarkering}
-              {valdPost.b.arBild && !befintligBildFel[valdPost.b.id] ? (
-                <img
-                  key={valdPost.b.id}
-                  src={`/bilaga/${valdPost.b.id}?variant=visning`}
-                  alt={`Förhandsvisning av ${valdPost.b.filnamn}`}
-                  onLoad={(e) => {
-                    const { naturalWidth: b, naturalHeight: h } = e.currentTarget;
-                    if (h > 0) {
-                      setBefintligAspekt((a) => ({ ...a, [valdPost.b.id]: b / h }));
-                    }
-                  }}
-                  onError={() =>
-                    setBefintligBildFel((f) => ({ ...f, [valdPost.b.id]: true }))
-                  }
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <DokumentIkon namn={valdPost.b.filnamn} />
-              )}
-            </div>
-          )
-        ) : null}
-
-        {/* Den valda bilagan renderad i full bredd – att jamfora falten mot.
-            Flersidig PDF (docs/design.md, "Bilagor"): sidbladdraren direkt,
-            fodd av sidantalet lasLokaltPdfSidantal redan last ur den lokala
-            filen – ingen vantan pa uppladdningen. Ikonen ar sista utvag nar
-            rakningen misslyckas.
-            Ramen foljer DOKUMENTETS proportioner i stallet for att fylla en fast
-            liggande ruta (docs/design.md, "Bilagor": "Förhandsvisningen följer
-            dokumentets proportioner, den fyller inte en fast låda") – annars
-            renderas ett staende kvitto eller en A4-faktura smalt i mitten med
-            tom bakgrund pa bada sidor. Filen ar HAR redan lokal (ingen lagrad
-            matt finns annu), sa PDF:ens matt kommer fran sida 1:s FAKTISKA
-            rendering (BilagaSidbladdrare, ingen initialAspekt) och bildens fran
-            <img>:s egna naturalWidth/Height via onLoad – bagge faller pa
-            STAENDE_FALLBACK_ASPEKT tills dess. Taket ar 50vh, lagre an kvittots
-            skarms 60vh (docs/design.md: "I inmatningen... taket är därför
-            lägre"). */}
-        {forhandsFil && arForhandsPdf ? (
-          forhandsPdfSidantal != null && !renderFel ? (
-            <BilagaSidbladdrare
-              key={filnyckel(forhandsFil)}
-              kalla={{ typ: "lokal", fil: forhandsFil }}
-              sidantal={forhandsPdfSidantal}
-              filnamn={forhandsFil.name}
-              naturligStorlek
-              naturligMaxHojd="50vh"
-              overlagg={avlasningsmarkering}
-            />
-          ) : (
-            // Ikonen (rakningen misslyckades) och "Läser PDF…" ligger i samma
-            // centrerade, staende ram som sidan sedan far – ingen ram i full
-            // bredd som hoppar ihop nar sida 1 ritats.
-            <div
-              style={forhandsramStil(STAENDE_FALLBACK_ASPEKT, "50vh")}
-              className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
-            >
-              {avlasningsmarkering}
-              {renderFel ? (
-                <DokumentIkon namn={forhandsFil.name} />
-              ) : (
-                <p className="px-4 text-center font-granssnitt text-sm text-text-sekundar">
-                  Läser PDF…
-                </p>
-              )}
-            </div>
-          )
-        ) : forhandsFil && forhandsvisning ? (
-          // `forhandsFil &&`: forhandsvisning ar state och kan ligga kvar en
-          // rendering efter att en befintlig bilaga valts – utan villkoret
-          // monteras Vantemarkering dubbelt under den renderingen.
-          <div
-            style={forhandsramStil(
-              forhandsAspekt ?? STAENDE_FALLBACK_ASPEKT,
-              "50vh",
-            )}
-            className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
-          >
-            {avlasningsmarkering}
-            {renderFel ? (
-              <DokumentIkon namn={forhandsvisning.namn} />
-            ) : (
-              <img
-                src={forhandsvisning.bildUrl}
-                alt={`Förhandsvisning av ${forhandsvisning.namn}`}
-                onLoad={(e) =>
-                  setForhandsAspekt(
-                    e.currentTarget.naturalWidth / e.currentTarget.naturalHeight,
-                  )
-                }
-                onError={() => setRenderFel(true)}
-                className="h-full w-full object-contain"
-              />
-            )}
-          </div>
-        ) : null}
-
-        {/* Sa lange ingen bilaga alls ar vald ersatts raden av en knapp i full
-            bredd (docs/design.md, "Bilagor"): en tom streckad ruta las inte
-            som appens viktigaste handling nar nagon annan an den som byggt
-            appen provade. Samma hojd och form som primarknappen, men utan
-            orange – "Spara kvitto" langre ned ar sidans primara handling. Sa
-            snart en bilaga lagts till tar miniatyrraden med `+`-rutan over. */}
         {poster.length === 0 ? (
           <button
             type="button"
-            onClick={() => filInputRef.current?.click()}
-            className={SEKUNDARKNAPP_KLASS}
+            onClick={() => {
+              bytRef.current = null;
+              filInputRef.current?.click();
+            }}
+            className={`${SEKUNDARKNAPP_KLASS} gap-2`}
           >
+            <KameraIkon />
             Välj kvitto eller ta ett foto
           </button>
         ) : (
-        // mt-5: samma avstand som mellan tva falt (formularets gap-5) – raden
-        // ska inte klistra i forhandsvisningens underkant (docs/design.md,
-        // "Bilagor").
-        <div className="mt-5 flex flex-wrap items-start gap-2">
-          {/* Redan uppladdade bilagor (aterupptaget utkast). */}
-          {befintliga.map((b, i) => {
-            const flera = poster.length > 1;
-            const vald = i === sakerValdIndex;
-            return (
-              <div
-                key={b.id}
-                className={`${RUTA} ${
-                  flera && vald
-                    ? "ring-2 ring-inset ring-text-primar"
-                    : flera
-                      ? "opacity-60 transition-opacity hover:opacity-100"
-                      : ""
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setValdIndex(i)}
-                  aria-pressed={vald}
-                  aria-label={`Visa ${b.filnamn} i förhandsvisningen`}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  {b.sidantal != null ? (
-                    // Flersidig PDF (docs/design.md, "Bilagor"): sida 1, ingen
-                    // svepbar sidbladdrare i den har lilla rutan – bara den
-                    // stora forhandsvisningen ovanfor svarar pa svep.
-                    <PdfMiniatyrbild bilagaId={b.id} filnamn={b.filnamn} />
-                  ) : b.arBild ? (
-                    <img
-                      src={`/bilaga/${b.id}?variant=visning`}
-                      alt={b.filnamn}
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <span className="flex flex-col items-center gap-0.5">
-                      <DokumentGlyf />
-                      <span className="font-granssnitt text-sm font-medium leading-none text-text-sekundar">
-                        {b.arPdf ? "PDF" : "FIL"}
-                      </span>
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
+          <>
+            <ul className="flex flex-col gap-2" data-bilagerader="">
+              {befintliga.map((b, i) => (
+                <Bilagerad
+                  key={b.id}
+                  filnamn={b.filnamn}
+                  storlek={filstorlekText(b.storlek)}
+                  onVisa={() => {
+                    setValdIndex(i);
+                    setStorOppen(true);
+                  }}
+                  onByt={() => {
+                    bytRef.current = { kalla: "sparad", bilagaId: b.id, filnamn: b.filnamn };
+                    filInputRef.current?.click();
+                  }}
+                  onTaBort={() =>
                     void hanteraBorttagning(
                       tryckPaKryss({ kalla: "sparad", bilagaId: b.id, filnamn: b.filnamn }),
                     )
                   }
-                  aria-label={`Ta bort ${b.filnamn}`}
-                  className={KRYSS_YTA}
-                >
-                  <span className={KRYSS_CIRKEL}>
-                    <KryssGlyf />
-                  </span>
-                </button>
-              </div>
-            );
-          })}
-
-          {/* Filer valda nu – med uppladdningsstatus i hornet. Iterera over
-              `filer` (sanningen), inte `miniatyrer` (effekt-harledd och slapar
-              ett rendersteg efter): nar en fil tas bort krymper `filer` direkt
-              medan `miniatyrer` fortfarande har den gamla langden, och en
-              `filer[j]` skulle da vara undefined och krascha raden. */}
-          {filer.map((fil, j) => {
-            const m = miniatyrer[j];
-            const i = befintliga.length + j;
-            const flera = poster.length > 1;
-            const vald = i === sakerValdIndex;
-            const st = filstatus[filnyckel(fil)];
-            return (
-              <div
-                key={filnyckel(fil)}
-                className={`${RUTA} ${
-                  st?.fel ? "ring-2 ring-inset ring-accent" : ""
-                } ${
-                  flera && vald
-                    ? "ring-2 ring-inset ring-text-primar"
-                    : flera
-                      ? "opacity-60 transition-opacity hover:opacity-100"
-                      : ""
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setValdIndex(i)}
-                  aria-pressed={vald}
-                  aria-label={`Visa ${fil.name} i förhandsvisningen`}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  {m?.url ? (
-                    <img
-                      src={m.url}
-                      alt={fil.name}
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <span className="flex flex-col items-center gap-0.5">
-                      <DokumentGlyf />
-                      <span className="font-granssnitt text-sm font-medium leading-none text-text-sekundar">
-                        {m?.etikett ?? "FIL"}
+                  miniatyr={
+                    b.sidantal != null ? (
+                      <PdfMiniatyrbild bilagaId={b.id} filnamn={b.filnamn} />
+                    ) : b.arBild ? (
+                      <img
+                        src={`/bilaga/${b.id}?variant=visning`}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex flex-col items-center gap-0.5">
+                        <DokumentGlyf />
+                        <span className="font-granssnitt text-xs font-medium leading-none text-text-sekundar">
+                          {b.arPdf ? "PDF" : "FIL"}
+                        </span>
                       </span>
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void hanteraBorttagning(
-                      tryckPaKryss({ kalla: "nyvald", index: j, filnamn: fil.name }),
                     )
                   }
-                  aria-label={`Ta bort ${fil.name}`}
-                  className={KRYSS_YTA}
-                >
-                  <span className={KRYSS_CIRKEL}>
-                    <KryssGlyf />
-                  </span>
-                </button>
-              </div>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => filInputRef.current?.click()}
-            aria-label="Lägg till bilaga"
-            className={LAGG_TILL_RUTA}
-          >
-            <PlusGlyf />
-            <span>Lägg till</span>
-          </button>
-        </div>
+                />
+              ))}
+              {/* Filer valda nu. Iterera over `filer` (sanningen), inte
+                  `miniatyrer` (effekt-harledd och slapar ett rendersteg
+                  efter). */}
+              {filer.map((fil, j) => {
+                const m = miniatyrer[j];
+                const st = filstatus[filnyckel(fil)];
+                return (
+                  <Bilagerad
+                    key={filnyckel(fil)}
+                    filnamn={fil.name}
+                    storlek={filstorlekText(fil.size)}
+                    fel={Boolean(st?.fel)}
+                    onVisa={() => {
+                      setValdIndex(befintliga.length + j);
+                      setStorOppen(true);
+                    }}
+                    onByt={() => {
+                      bytRef.current = { kalla: "nyvald", fil, filnamn: fil.name };
+                      filInputRef.current?.click();
+                    }}
+                    onTaBort={() =>
+                      void hanteraBorttagning(
+                        tryckPaKryss({ kalla: "nyvald", index: j, filnamn: fil.name }),
+                      )
+                    }
+                    miniatyr={
+                      m?.url ? (
+                        <img src={m.url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="flex flex-col items-center gap-0.5">
+                          <DokumentGlyf />
+                          <span className="font-granssnitt text-xs font-medium leading-none text-text-sekundar">
+                            {m?.etikett ?? "FIL"}
+                          </span>
+                        </span>
+                      )
+                    }
+                  />
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              onClick={() => {
+                bytRef.current = null;
+                filInputRef.current?.click();
+              }}
+              aria-label="Lägg till bilaga"
+              className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 font-granssnitt text-sm text-text-primar underline underline-offset-2 hover:text-accent-mork"
+            >
+              <PlusGlyf />
+              Lägg till en bilaga till
+            </button>
+          </>
         )}
 
         {/* Formathjalpen hor till ogonblicket da valet gors – den star bara
@@ -1462,7 +1357,24 @@ export function NyKostnadForm({
           accept={BILAGA_ACCEPT}
           tabIndex={-1}
           onChange={(e) => {
-            void laggTillFiler(e.target.files);
+            const valda = e.target.files;
+            const byte = bytRef.current;
+            bytRef.current = null;
+            // "Byt": den gamla bilagan tas bort nar en ny valts. En sparad
+            // bilaga fragar forst, som krysset (src/lib/bilageborttagning.ts).
+            if (byte && valda && valda.length > 0) {
+              if (byte.kalla === "sparad") {
+                void hanteraBorttagning(tryckPaKryss(byte));
+              } else {
+                const index = filer.indexOf(byte.fil);
+                if (index >= 0) {
+                  void hanteraBorttagning(
+                    tryckPaKryss({ kalla: "nyvald", index, filnamn: byte.filnamn }),
+                  );
+                }
+              }
+            }
+            void laggTillFiler(valda);
             e.target.value = "";
           }}
           className="hidden"
@@ -1473,11 +1385,16 @@ export function NyKostnadForm({
           "Kostnadsformularets ordning") – gar att ignorera, falten ar
           redigerbara hela tiden, aven under uppladdningen. */}
       {vantesteg ? (
-        <p role="status" className="font-granssnitt text-sm text-text-sekundar">
-          {vantesteg === "laser"
-            ? "Läser av belopp och datum"
-            : "Sparar kvittot"}
-        </p>
+        <div className="-mt-2" data-forlopp="">
+          <p role="status" className="font-granssnitt text-sm text-text-sekundar">
+            {vantesteg === "laser"
+              ? "Läser av belopp och datum"
+              : "Sparar kvittot"}
+          </p>
+          <div aria-hidden className="mt-1.5 h-0.5 w-full overflow-hidden rounded-full bg-yta-nedsankt">
+            <div className="h-full w-1/3 rounded-full bg-text-sekundar animate-[forlopp_1.4s_ease-in-out_infinite] motion-reduce:animate-none" />
+          </div>
+        </div>
       ) : null}
 
       {/* Forsta/andra laget: nagot fylldes i. ETT meddelande over hela
@@ -1513,6 +1430,7 @@ export function NyKostnadForm({
       <Falt
         etikett="Totalbelopp"
         obligatoriskt
+        markering={avlast.belopp ? AVLAST : undefined}
         fel={faltfel.totalbelopp}
         hjalp={
           (rotAvrakningOklar && avlasningKord === true && falt.belopp.trim() === ""
@@ -1529,6 +1447,7 @@ export function NyKostnadForm({
           value={falt.belopp}
           onValueChange={(v) => {
             setFalt((f) => ({ ...f, belopp: v }));
+            inteAvlast("belopp");
             rensaFaltfel("totalbelopp", "rot_utnyttjat", "privatbelopp");
           }}
           className={INPUT_KLASS}
@@ -1539,13 +1458,14 @@ export function NyKostnadForm({
       {/* ROT-raden visas ALLTID (docs/design.md, "ROT-avdrag"): utfalld nar
           avlasningen last ett ROT-belopp ur fakturan (ingen gissning – det
           star dar), hopfalld annars. Ett enda falt – ROT-beloppet i kronor. */}
-      <UtfallbarSektion
+      <JaNejSektion
         etikett="Drogs ROT av på fakturan?"
-        oppen={rotOppen}
-        onToggle={() => setRotOppen((v) => !v)}
+        ja={rotOppen}
+        onSvar={setRotOppen}
       >
         <Falt
           etikett="ROT-avdrag"
+          markering={avlast.rot ? AVLAST : undefined}
           fel={faltfel.rot_utnyttjat}
           hjalp="Beloppet står på fakturan som det avdrag som redan dragits av. Anges i kronor, inte procent."
         >
@@ -1556,21 +1476,22 @@ export function NyKostnadForm({
             value={rotUtnyttjat}
             onValueChange={(v) => {
               setRotUtnyttjat(v);
+              inteAvlast("rot");
               rensaFaltfel("rot_utnyttjat");
             }}
             className={INPUT_KLASS}
             placeholder="0,00"
           />
         </Falt>
-      </UtfallbarSektion>
+      </JaNejSektion>
 
       {/* Privatfragan – samma form som ROT-raden, efter den och fore datum
           (docs/design.md, "Uppdelning av kvitto"). Samma lydelser som i
           andringslaget. */}
-      <UtfallbarSektion
+      <JaNejSektion
         etikett="Var något på kvittot privat?"
-        oppen={privatOppen}
-        onToggle={() => setPrivatOppen((v) => !v)}
+        ja={privatOppen}
+        onSvar={setPrivatOppen}
       >
         <Falt
           etikett="Privat del"
@@ -1590,7 +1511,7 @@ export function NyKostnadForm({
             placeholder="t.ex. 400"
           />
         </Falt>
-      </UtfallbarSektion>
+      </JaNejSektion>
 
       {/* Datumfaltet ar betaldatumet (docs/design.md, "Det enda datumfältet
           i ett nytt kvitto är betaldatumet"): etiketten och hjalptexten sager
@@ -1599,6 +1520,7 @@ export function NyKostnadForm({
       <Falt
         etikett="Betaldatum"
         obligatoriskt
+        markering={avlast.datum ? AVLAST : undefined}
         hjalp={faltStatus(falt.datum.trim() === "") ?? BETALDATUM_HJALPTEXT}
       >
         {/* Formularets meddelande gar till faltet, som sjalv avgor att
@@ -1611,6 +1533,9 @@ export function NyKostnadForm({
           tidigtFelmeddelande={fortidigtDatumFel("Datum")}
           fel={visaKvittodatum ? faltfel.betaldatum : (faltfel.dokumentdatum ?? faltfel.betaldatum)}
           onChange={(iso) => {
+            // Faltet tar over avlasningens datum genom att anropa onChange
+            // med samma varde – det ar ingen andring av hennes.
+            if (iso !== falt.datum) inteAvlast("datum");
             setFalt((f) => ({ ...f, datum: iso }));
             if (visaKvittodatum) rensaFaltfel("betaldatum");
             else rensaFaltfel("dokumentdatum", "betaldatum");
@@ -1622,12 +1547,18 @@ export function NyKostnadForm({
       {/* Kvittots datum, bara nar det skiljer sig fran betaldagen. Det ar det
           tilltradesgransen provar, och "Ändra datumet" landar har. */}
       {visaKvittodatum ? (
-        <Falt etikett={KVITTODATUM_ETIKETT} obligatoriskt hjalp={KVITTODATUM_HJALPTEXT}>
+        <Falt
+          etikett={KVITTODATUM_ETIKETT}
+          obligatoriskt
+          markering={avlast.dokumentdatum ? AVLAST : undefined}
+          hjalp={KVITTODATUM_HJALPTEXT}
+        >
           <div ref={kvittodatumfaltRef}>
             <DatumFalt
               defaultValue={dokumentdatum}
               fel={faltfel.dokumentdatum}
               onChange={(iso) => {
+                if (iso !== dokumentdatum) inteAvlast("dokumentdatum");
                 setDokumentdatum(iso);
                 rensaFaltfel("dokumentdatum");
               }}
@@ -1644,6 +1575,7 @@ export function NyKostnadForm({
       <Falt
         etikett="Leverantör"
         obligatoriskt
+        markering={avlast.leverantor ? AVLAST : undefined}
         fel={faltfel.leverantor}
         hjalp={
           faltStatus(falt.leverantor.trim() === "")
@@ -1658,10 +1590,11 @@ export function NyKostnadForm({
           value={falt.leverantor}
           onChange={(e) => {
             setFalt((f) => ({ ...f, leverantor: e.target.value }));
+            inteAvlast("leverantor");
             rensaFaltfel("leverantor");
           }}
           className={INPUT_KLASS}
-          placeholder="t.ex. Bauhaus Bromma"
+          placeholder="t.ex. Bygghandeln Bromma"
         />
       </Falt>
 
@@ -1729,16 +1662,19 @@ export function NyKostnadForm({
         </div>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pagar || uppladdningPagar}
-        className={PRIMARKNAPP_KLASS}
-      >
-        {/* Knappen ar otillganglig under uppladdningen men bar inget eget
-            besked – statusraden och Vantemarkering i forhandsvisningens horn
-            ar det enda (docs/design.md, "Kostnadsformularets ordning"). */}
-        {pagar ? "Sparar…" : utkast ? "Spara kvittot" : "Spara kvitto"}
-      </button>
+      {/* Spara ligger fast langst ned och syns alltid (docs/design.md,
+          "Kvittosidorna, ny form"). Knappen ar otillganglig under
+          uppladdningen men bar inget eget besked – statusraden under
+          bilagan ar det enda. */}
+      <FastFot>
+        <button
+          type="submit"
+          disabled={pagar || uppladdningPagar}
+          className={PRIMARKNAPP_KLASS}
+        >
+          {pagar ? "Sparar…" : utkast ? "Spara kvittot" : "Spara kvitto"}
+        </button>
+      </FastFot>
     </form>
 
     {/* Ta bort utkastet – langst ned, skilt fran spara-knappen. Fragar nar
@@ -1746,7 +1682,7 @@ export function NyKostnadForm({
         med bilagorna och gar samma vag som taBortKostnad. Visas bara nar ett
         utkast faktiskt aterupptas. */}
     {utkast ? (
-      <div className="border-t border-linje p-5">
+      <div className="px-1 pt-4">
         <UtkastRaderaKnapp
           kostnadId={utkast.id}
           lage="knapp"
@@ -1760,6 +1696,189 @@ export function NyKostnadForm({
             )
           }
         />
+      </div>
+    ) : null}
+
+    </ToppradInnehall>
+
+    {/* Bilagorna i helskarm (docs/design.md, "Kvittosidorna, ny form"): ett
+        tryck pa en miniatyr, mork bakgrund och "Stäng". Flera bilagor
+        bladdras med raden under. */}
+    {storOppen && valdPost ? (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bilagan"
+        className="fixed inset-0 z-50 flex flex-col bg-[#1d1a17]/95"
+        data-helskarm=""
+      >
+        <div className="flex items-center justify-end px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setStorOppen(false)}
+            className="min-h-[44px] rounded-full px-4 font-granssnitt text-base text-yta-upphojd hover:bg-white/10"
+          >
+            Stäng
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto px-4 pb-4">
+        {/* En redan uppladdad bilaga (aterupptaget utkast) – visas via den
+            signerade visningslanken, ingen lokal rendering. Flersidig PDF
+            (docs/design.md, "Bilagor"): sidbladdraren i stallet for en enkel
+            bild – den galler aven "inmatningen" i listan over stora vyer.
+            Ramen foljer DOKUMENTETS proportioner i stallet for att fylla en fast
+            liggande ruta (docs/design.md, "Bilagor": "Förhandsvisningen följer
+            dokumentets proportioner, den fyller inte en fast låda") – annars
+            renderas ett staende kvitto eller en A4-faktura smalt i mitten med
+            tom bakgrund pa bada sidor. Mattet kommer fran bilagans LAGRADE
+            bredd/hojd (docs/produktspec.md, "PDF-sidor renderas i webbläsaren"),
+            sa ytan ar ratt reserverad redan innan filen hamtats. Taket ar 50vh
+            har, lagre an kvittots skarms 60vh (docs/design.md: "I inmatningen
+            skriver man av ett nyss valt kvitto in i tomma fält... taket är
+            därför lägre"). */}
+        {valdPost?.typ === "befintlig" ? (
+          valdPost.b.sidantal != null ? (
+            <BilagaSidbladdrare
+              key={valdPost.b.id}
+              kalla={{ typ: "bilaga", bilagaId: valdPost.b.id }}
+              sidantal={valdPost.b.sidantal}
+              filnamn={valdPost.b.filnamn}
+              naturligStorlek
+              naturligMaxHojd="80vh"
+              initialAspekt={bildAspekt(valdPost.b)}
+              overlagg={avlasningsmarkering}
+            />
+          ) : (
+            <div
+              style={forhandsramStil(
+                befintligAspekt[valdPost.b.id] ?? bildAspekt(valdPost.b),
+                "80vh",
+              )}
+              className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
+            >
+              {avlasningsmarkering}
+              {valdPost.b.arBild && !befintligBildFel[valdPost.b.id] ? (
+                <img
+                  key={valdPost.b.id}
+                  src={`/bilaga/${valdPost.b.id}?variant=visning`}
+                  alt={`Förhandsvisning av ${valdPost.b.filnamn}`}
+                  onLoad={(e) => {
+                    const { naturalWidth: b, naturalHeight: h } = e.currentTarget;
+                    if (h > 0) {
+                      setBefintligAspekt((a) => ({ ...a, [valdPost.b.id]: b / h }));
+                    }
+                  }}
+                  onError={() =>
+                    setBefintligBildFel((f) => ({ ...f, [valdPost.b.id]: true }))
+                  }
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <DokumentIkon namn={valdPost.b.filnamn} />
+              )}
+            </div>
+          )
+        ) : null}
+
+        {/* Den valda bilagan renderad i full bredd – att jamfora falten mot.
+            Flersidig PDF (docs/design.md, "Bilagor"): sidbladdraren direkt,
+            fodd av sidantalet lasLokaltPdfSidantal redan last ur den lokala
+            filen – ingen vantan pa uppladdningen. Ikonen ar sista utvag nar
+            rakningen misslyckas.
+            Ramen foljer DOKUMENTETS proportioner i stallet for att fylla en fast
+            liggande ruta (docs/design.md, "Bilagor": "Förhandsvisningen följer
+            dokumentets proportioner, den fyller inte en fast låda") – annars
+            renderas ett staende kvitto eller en A4-faktura smalt i mitten med
+            tom bakgrund pa bada sidor. Filen ar HAR redan lokal (ingen lagrad
+            matt finns annu), sa PDF:ens matt kommer fran sida 1:s FAKTISKA
+            rendering (BilagaSidbladdrare, ingen initialAspekt) och bildens fran
+            <img>:s egna naturalWidth/Height via onLoad – bagge faller pa
+            STAENDE_FALLBACK_ASPEKT tills dess. Taket ar 50vh, lagre an kvittots
+            skarms 60vh (docs/design.md: "I inmatningen... taket är därför
+            lägre"). */}
+        {forhandsFil && arForhandsPdf ? (
+          forhandsPdfSidantal != null && !renderFel ? (
+            <BilagaSidbladdrare
+              key={filnyckel(forhandsFil)}
+              kalla={{ typ: "lokal", fil: forhandsFil }}
+              sidantal={forhandsPdfSidantal}
+              filnamn={forhandsFil.name}
+              naturligStorlek
+              naturligMaxHojd="80vh"
+              overlagg={avlasningsmarkering}
+            />
+          ) : (
+            // Ikonen (rakningen misslyckades) och "Läser PDF…" ligger i samma
+            // centrerade, staende ram som sidan sedan far – ingen ram i full
+            // bredd som hoppar ihop nar sida 1 ritats.
+            <div
+              style={forhandsramStil(STAENDE_FALLBACK_ASPEKT, "80vh")}
+              className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
+            >
+              {avlasningsmarkering}
+              {renderFel ? (
+                <DokumentIkon namn={forhandsFil.name} />
+              ) : (
+                <p className="px-4 text-center font-granssnitt text-sm text-text-sekundar">
+                  Läser PDF…
+                </p>
+              )}
+            </div>
+          )
+        ) : forhandsFil && forhandsvisning ? (
+          // `forhandsFil &&`: forhandsvisning ar state och kan ligga kvar en
+          // rendering efter att en befintlig bilaga valts – utan villkoret
+          // monteras Vantemarkering dubbelt under den renderingen.
+          <div
+            style={forhandsramStil(
+              forhandsAspekt ?? STAENDE_FALLBACK_ASPEKT,
+              "80vh",
+            )}
+            className={`relative mx-auto flex flex-col items-center justify-center ${FORHANDSRAM}`}
+          >
+            {avlasningsmarkering}
+            {renderFel ? (
+              <DokumentIkon namn={forhandsvisning.namn} />
+            ) : (
+              <img
+                src={forhandsvisning.bildUrl}
+                alt={`Förhandsvisning av ${forhandsvisning.namn}`}
+                onLoad={(e) =>
+                  setForhandsAspekt(
+                    e.currentTarget.naturalWidth / e.currentTarget.naturalHeight,
+                  )
+                }
+                onError={() => setRenderFel(true)}
+                className="h-full w-full object-contain"
+              />
+            )}
+          </div>
+        ) : null}
+
+        </div>
+        {poster.length > 1 ? (
+          <div className="flex items-center justify-center gap-4 px-4 pb-6 font-granssnitt text-sm text-yta-upphojd">
+            <button
+              type="button"
+              onClick={() => setValdIndex((i) => (i - 1 + poster.length) % poster.length)}
+              aria-label="Föregående bilaga"
+              className="min-h-[44px] min-w-[44px] rounded-full hover:bg-white/10"
+            >
+              ←
+            </button>
+            <span>
+              {sakerValdIndex + 1} / {poster.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setValdIndex((i) => (i + 1) % poster.length)}
+              aria-label="Nästa bilaga"
+              className="min-h-[44px] min-w-[44px] rounded-full hover:bg-white/10"
+            >
+              →
+            </button>
+          </div>
+        ) : null}
       </div>
     ) : null}
 
@@ -1864,6 +1983,67 @@ function BilagaSaknasDialog({
         gällde det?&quot; viktigare – skriv vad som gjordes och när.
       </p>
     </Sparfraga>
+  );
+}
+
+/**
+ * En bilagas rad i inmatningen (docs/design.md, "Kvittosidorna, ny form"):
+ * miniatyr, filnamn, storlek och "Byt". Miniatyren oppnar helskarmen. Krysset
+ * star kvar for att kunna ta bort en av flera bilagor utan att byta den.
+ */
+function Bilagerad({
+  filnamn,
+  storlek,
+  miniatyr,
+  fel = false,
+  onVisa,
+  onByt,
+  onTaBort,
+}: {
+  filnamn: string;
+  storlek: string;
+  miniatyr: ReactNode;
+  /** Uppladdningen misslyckades – raden far en kant i feltonen; meningen
+   *  som namnger filen star langre ned i formularet. */
+  fel?: boolean;
+  onVisa: () => void;
+  onByt: () => void;
+  onTaBort: () => void;
+}) {
+  return (
+    <li
+      className={`flex items-center gap-3 rounded-lg border-2 bg-yta-nedsankt p-2 ${fel ? "border-accent" : "border-transparent"}`}
+      data-bilagerad=""
+    >
+      <button
+        type="button"
+        onClick={onVisa}
+        aria-label={`Visa ${filnamn} i helskärm`}
+        className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-md bg-yta-upphojd"
+      >
+        {miniatyr}
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-granssnitt text-sm text-text-primar">{filnamn}</p>
+        <p className="font-granssnitt text-sm text-text-sekundar">{storlek}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onByt}
+        aria-label={`Byt ${filnamn}`}
+        className="min-h-[44px] shrink-0 rounded-full px-3 font-granssnitt text-sm text-text-primar underline underline-offset-2 hover:bg-yta-hover"
+      >
+        Byt
+      </button>
+      <button
+        type="button"
+        onClick={onTaBort}
+        aria-label={`Ta bort ${filnamn}`}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-sekundar hover:bg-yta-hover hover:text-text-primar"
+      >
+        <KryssGlyf />
+      </button>
+    </li>
   );
 }
 

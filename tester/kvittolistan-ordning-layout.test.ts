@@ -6,9 +6,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import tailwindKonfig from "../tailwind.config";
 import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 
-// docs/design.md, Kvittolistan: kortet "N kvitton utan projekt" star fore
-// knappen Lägg till kvitto nar det finns. Finns inget kort ligger knappen
-// overst som forut. Kortet var en rad med atgardsprick till 2026-11-13.
+// docs/design.md, "Kvittosidorna, ny form" (2026-12-13): knappen Lägg till
+// kvitto star overst, i rubrikraden, och kortet "N kvitton utan projekt"
+// foljer under den nar det finns. Till 2026-12-13 stod kortet fore knappen
+// (Kvittolistan, 2026-11-12), och provet kravde det. Kortet var en rad med
+// atgardsprick till 2026-11-13.
 //
 // Ett pastaende om vad som star forst ar ett pastaende om vad som syns, sa
 // ordningen mats pa det som renderas: kvittolistan renderas mot en falsk
@@ -37,10 +39,11 @@ import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 // ett kort, och lanken sjalv har ingen yta – att lasa fran lanken och uppat
 // gav sidans yta fast kortet syns.
 //
-// Arsrubriken byter inte yta nar sektionen oppnas. Testet trycker pa en
+// Arsrubriken: hopfalld pa --yta-upphojd, oppen pa --yta-nedsankt sedan
+// 2026-12-13 (docs/design.md, "Kvittosidorna, ny form"). Testet trycker pa en
 // hopfalld rubrik med emulerad pekskarm, som hon gor pa telefonen, och
-// jamfor samma rubriks yta fore och efter med varandra – inte med ett
-// inskrivet fargvarde, eftersom det som ska vaktas ar att lagena ar lika.
+// jamfor ytan fore och efter med sidans egna tokens – och efter trycket ska
+// det vara den oppna ytan, inte hovringsytan som ligger kvar pa en pekskarm.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -158,7 +161,7 @@ beforeAll(async () => {
     seeda(okopplade, fler);
     SIDOR[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>${css}</style></head><body class="font-granssnitt">${renderToStaticMarkup(await KvittolistaSida())}</body></html>`;
+<style>${css}</style></head><body class="font-granssnitt">${renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }))}</body></html>`;
   }
   // Kvittots egen sida och genomgangen behovs inte – bara att trycket leder
   // nagonstans det gar att ga tillbaka fran, och vart.
@@ -258,8 +261,10 @@ async function matBlock(sida: string): Promise<Blockmatning> {
     const main = document.querySelector('main');
     const tryckbara = [...main.querySelectorAll('a, summary')];
     const delar = [
-      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan projekt')))],
+      // I den ordning de star pa sidan sedan 2026-12-13: knappen i
+      // rubrikraden, kortet, listan.
       ['knappen', tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)})],
+      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan projekt')))],
       ['listan', main.querySelector('summary')],
     ].filter(([, e]) => e);
     // Den gemensamma forfadern, och varje dels block: forfadern narmast under den.
@@ -314,10 +319,10 @@ function provaBlocken(m: Blockmatning, delar: string[]) {
 }
 
 describe("kvittolistan är två kort och en knapp på sidans bakgrund, mätt i Chrome vid 393 px", () => {
-  it("med ingangen: kort, knapp, kort", async () => {
+  it("med ingangen: knapp, kort, kort", async () => {
     const m = await matBlock("med-rad");
     console.log(`med kortet: ${m.block.map((b) => `${b.namn} ${b.topp}–${b.botten} på ${b.yta}`).join(", ")}; glapp ${m.glapp.map((g) => `${g.hojd} px ${g.yta}`).join(", ")}; sidan ${m.sidansYta}; bakom knappen ${m.ytanBakomKnappen}`);
-    provaBlocken(m, ["kortet", "knappen", "listan"]);
+    provaBlocken(m, ["knappen", "kortet", "listan"]);
   }, 60_000);
 
   it("utan ingangen: knapp, kort", async () => {
@@ -382,8 +387,8 @@ describe("en kvittorad står inte kvar ljus efter ett tryck och en återgång, m
   }, 60_000);
 });
 
-describe("årsrubriken byter inte yta när sektionen öppnas, mätt i Chrome vid 393 px", () => {
-  it("samma rubrik har samma yta före och efter ett tryck med fingret", async () => {
+describe("årsrubriken: upphöjd hopfälld, nedsänkt öppen, mätt i Chrome vid 393 px", () => {
+  it("samma rubrik byter till den öppna ytan efter ett tryck med fingret, inte till hovringens", async () => {
     const w = webblasare;
     await w.cdp("Emulation.setDeviceMetricsOverride", { width: 393, height: 852, deviceScaleFactor: 3, mobile: true });
     await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -411,7 +416,14 @@ describe("årsrubriken byter inte yta när sektionen öppnas, mätt i Chrome vid
       console.log(`"${fore.text}": före ${fore.oppen ? "öppen" : "stängd"} ${fore.yta}, efter ${efter.oppen ? "öppen" : "stängd"} ${efter.yta}`);
       expect(efter.text, "samma rubrik").toBe(fore.text);
       expect(efter.oppen, "trycket ska öppna sektionen").toBe(true);
-      expect(efter.yta, "samma yta öppen som stängd").toBe(fore.yta);
+      const token = (t: string) => w.utvardera<string>(`(() => {
+        const e = document.createElement('span'); e.style.backgroundColor = 'var(${t})';
+        document.body.appendChild(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })()`);
+      const [upphojd, nedsankt, hover] = [await token("--yta-upphojd"), await token("--yta-nedsankt"), await token("--yta-hover")];
+      // Forutsattningen: de tre ytorna gar att skilja at.
+      expect(new Set([upphojd, nedsankt, hover]).size).toBe(3);
+      expect(fore.yta, "hopfälld").toBe(upphojd);
+      expect(efter.yta, "öppen, och inte hovringens yta").toBe(nedsankt);
     } finally {
       await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
     }
@@ -419,7 +431,7 @@ describe("årsrubriken byter inte yta när sektionen öppnas, mätt i Chrome vid
 });
 
 describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px", () => {
-  it("vid tre oklassificerade står kortet först, med rubriken och meningen ur design.md, sedan knappen, sedan listan", async () => {
+  it("vid tre oklassificerade står knappen först, sedan kortet med rubriken och meningen ur design.md, sedan listan", async () => {
     const ord = kortetsOrd(3);
     const m = await mat("med-rad", ord.rad);
     console.log(`tre kvar: kortet ${m.kort?.topp} px, knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
@@ -430,8 +442,8 @@ describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px",
     expect(m.kort!.href).toBe("/projekt/nytt");
     expect(m.knapp, "knappen ska synas").not.toBeNull();
     expect(m.ovriga.length, "listan ska ha något att trycka på").toBeGreaterThan(0);
-    expect(m.kort!.topp).toBeLessThan(m.knapp!);
-    for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
+    expect(m.knapp!).toBeLessThan(m.kort!.topp);
+    for (const o of m.ovriga) expect(m.kort!.topp, `kortet före "${o.text}"`).toBeLessThan(o.topp);
   }, 60_000);
 
   it("vid noll oklassificerade finns inget kort, och knappen står överst", async () => {

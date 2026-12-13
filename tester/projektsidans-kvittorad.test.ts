@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
+import { formateraKronor } from "@/lib/format";
 
 // Projektets egen kvittolista visar samma rad som kvittolistan och Senaste
 // kvitton (docs/design.md, "Anteckningen får två rader där den är radens
@@ -87,7 +88,9 @@ function rader(vy: unknown): Map<string, string[]> {
   const dok = new DOMParser().parseFromString(renderToStaticMarkup(vy as ReactElement), "text/html");
   const ut = new Map<string, string[]>();
   for (const a of dok.querySelectorAll<HTMLAnchorElement>("a[href^='/kostnad/']")) {
-    const id = a.getAttribute("href")!.match(/^\/kostnad\/([0-9a-f-]{36})$/)?.[1];
+    // Projektets rader bar ?fran= sedan 2026-12-13, sa att kvittots
+    // tillbakalank leder till projektet (docs/design.md, "Kvittosidorna, ny form").
+    const id = a.getAttribute("href")!.match(/^\/kostnad\/([0-9a-f-]{36})(?:\?fran=[^&]*)?$/)?.[1];
     if (id) ut.set(id, [...a.querySelectorAll("p")].map((p) => p.textContent ?? ""));
   }
   return ut;
@@ -97,26 +100,29 @@ beforeEach(seeda);
 
 describe("projektets kvittolista visar raden som kvittolistan", () => {
   it("anteckningen överst, leverantör och datum under – som i kvittolistan", async () => {
-    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }) }));
-    const lista = rader(await KvittolistaSida());
+    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
+    const lista = rader(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     // Förutsättningen: kvittolistan visar anteckningen och leverantör · datum.
     expect(lista.get(MED)!.slice(0, 2)).toEqual(["Kakel och fix till badrummet", "Bauhaus Bromma · 2025-03-18"]);
     expect(projekt.get(MED)!.slice(0, 2)).toEqual(lista.get(MED)!.slice(0, 2));
   });
 
   it("saknas anteckning är leverantören huvudtext och raden under datumet", async () => {
-    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }) }));
-    const lista = rader(await KvittolistaSida());
+    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
+    const lista = rader(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     expect(lista.get(UTAN)!.slice(0, 2)).toEqual(["Byggmax", "2025-04-02"]);
     expect(projekt.get(UTAN)!.slice(0, 2)).toEqual(lista.get(UTAN)!.slice(0, 2));
   });
 
   it("ett obetalt kvitto: samma två rader, och raden om underlaget under", async () => {
-    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+    const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     expect(projekt.get(OBETALD)).toEqual([
       "Fogmassa och silikon",
       "Beijer Bygg · 2025-05-10",
       "Obetald – räknas i underlaget när den är betald",
+      // Beloppet till höger, som på kvittolistan – den delade raden sedan
+      // 2026-12-13 (docs/design.md, "Kvittosidorna, ny form").
+      formateraKronor(740_000),
     ]);
   });
 });

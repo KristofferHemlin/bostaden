@@ -112,7 +112,7 @@ beforeAll(async () => {
   const params = Promise.resolve({ id: P });
   const sidor: Record<string, string> = {};
   for (const [namn, vy] of [
-    ["projekt", await ProjektSida({ params })],
+    ["projekt", await ProjektSida({ params, searchParams: Promise.resolve({}) })],
     ["kvittona", await KvittonaSida({ params })],
   ] as const) {
     const kropp = renderToStaticMarkup(vy as Parameters<typeof renderToStaticMarkup>[0]);

@@ -9,10 +9,10 @@
 // inte en spärr i sig – serverns tolkaUppdelning ar sanningen – men utan den ar
 // det nastan omojligt att fa raderna att ga ihop pa ett langt kvitto.
 //
-// Primarknappen ar det enda orange elementet. Summeringsraden anvander aldrig
-// orange; "gar ihop" visas som en bekraftelseruta i --bg-klart.
+// Primarknappen ar det enda orange elementet, fast i foten (docs/design.md,
+// "Kvittosidorna, ny form"). Summeringsraden anvander aldrig orange: gron
+// (--bg-klart) nar allt ar fordelat, sand nar nagot aterstar.
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { delaUppKostnad, type KostnadRedigeraResultat } from "../actions";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -31,6 +31,7 @@ import {
   oreFranKronor,
 } from "@/lib/format";
 import { Projektalternativ, type Projektval } from "@/components/projektval";
+import { FastFot } from "@/components/kvitto/topprad";
 
 const START: KostnadRedigeraResultat = {};
 
@@ -227,17 +228,22 @@ export function DelaUppForm({
         <button
           type="button"
           onClick={laggTillRad}
-          className="self-start font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+          className="-my-3 min-h-[44px] self-start font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
         >
           Lägg till rad
         </button>
 
         {garIhop ? (
-          <Bekraftelseruta>
-            Raderna går ihop med totalbeloppet.
-          </Bekraftelseruta>
+          <div data-summering="klart">
+            <Bekraftelseruta>
+              Raderna går ihop med totalbeloppet.
+            </Bekraftelseruta>
+          </div>
         ) : (
-          <p className="font-granssnitt text-sm text-text-sekundar">
+          <p
+            data-summering="kvar"
+            className="rounded-lg bg-sand px-3 py-3 font-granssnitt text-sm text-text-sekundar"
+          >
             Fördelat{" "}
             <span className="tabular-nums text-text-primar">
               {formateraKronor(summaOren)}
@@ -256,17 +262,14 @@ export function DelaUppForm({
           </p>
         ) : null}
 
+      </div>
+
+      {/* Avbryt ligger i topraden (dela/page.tsx). */}
+      <FastFot>
         <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
           {sparar ? "Sparar…" : "Spara uppdelningen"}
         </button>
-
-        <Link
-          href={`/kostnad/${kostnadId}`}
-          className="text-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
-        >
-          Avbryt
-        </Link>
-      </div>
+      </FastFot>
     </form>
   );
 }

@@ -488,6 +488,9 @@ export interface Bilagevy {
    */
   bredd: number | null;
   hojd: number | null;
+  /** Filens storlek i byte, som den sparades – visas pa bilagans rad i
+   *  inmatningen (docs/design.md, "Kvittosidorna, ny form"). */
+  storlek: number;
 }
 
 /** Bilagorna for en kostnad, i uppladdningsordning. */
@@ -506,6 +509,7 @@ export async function listaKostnadsbilagor(
       miniatyrnyckel: true,
       dokument_analyserad: true,
       sidantal: true,
+      storlek: true,
     },
   });
   return rader.map((b) => ({
@@ -517,5 +521,6 @@ export async function listaKostnadsbilagor(
     sidantal: b.sidantal,
     bredd: b.bredd,
     hojd: b.hojd,
+    storlek: b.storlek,
   }));
 }

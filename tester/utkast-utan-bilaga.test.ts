@@ -192,7 +192,7 @@ const text = () => (document.body.textContent ?? "").replace(/\s/g, " ");
 describe("soptunnan i kvittolistan", () => {
   it("ett utkast utan bilaga men med det hon skrev fragar, och raderar ingenting forran hon svarat", async () => {
     await skrivFalten();
-    await rendera(await KvittolistaSida());
+    await rendera(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     const knapp = behallare!.querySelector<HTMLButtonElement>('button[aria-label="Ta bort utkastet"]');
     expect(knapp, "soptunnan pa utkastraden hittades inte").not.toBeNull();
     expect(text()).not.toContain(FRAGAN);

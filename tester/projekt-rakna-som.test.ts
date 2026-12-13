@@ -66,7 +66,7 @@ function projektRad(over: Record<string, unknown>) {
 }
 
 async function rendera(): Promise<string> {
-  const element = await ProjektSida({ params: Promise.resolve({ id: PROJEKT }) });
+  const element = await ProjektSida({ params: Promise.resolve({ id: PROJEKT }), searchParams: Promise.resolve({}) });
   return renderToStaticMarkup(element);
 }
 

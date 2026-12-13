@@ -79,7 +79,7 @@ function seeda(projekt: { skick_forvarv: number | null; motivering: string | nul
 
 async function projektsidan(): Promise<HTMLDivElement> {
   const div = document.createElement("div");
-  div.innerHTML = renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }) })) as never);
+  div.innerHTML = renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })) as never);
   return div;
 }
 

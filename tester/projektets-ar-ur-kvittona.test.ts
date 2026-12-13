@@ -266,7 +266,7 @@ describe("startskärmen och projektsidan: inget år utan kvitton", () => {
   async function projektsidan(id: string): Promise<string[]> {
     const behallare = document.createElement("div");
     behallare.innerHTML = renderToStaticMarkup(
-      (await ProjektSida({ params: Promise.resolve({ id }) })) as ReactElement,
+      (await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) })) as ReactElement,
     );
     return texter(behallare);
   }

@@ -146,7 +146,7 @@ describe("ändras projektet ställs frågan igen", () => {
 
   it("projektsidan visar svaret och ingen upplysning när ingenting ändrats", async () => {
     const id = await medSvar();
-    const sida = await text(ProjektSida({ params: Promise.resolve({ id }) } as never));
+    const sida = await text(ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
     expect(sida).toContain(normalisera("Försäkringen Betalade 50 000 kr"));
     expect(sida).not.toContain(normalisera(FORSAKRING_ANDRAD));
   });
@@ -157,7 +157,7 @@ describe("ändras projektet ställs frågan igen", () => {
     kakel.totalbelopp = 3_800_000;
     h.db.tabell("kostnadsrad").find((r) => r.kostnad_id === ids.kakel)!.belopp = 3_800_000;
 
-    const sida = await text(ProjektSida({ params: Promise.resolve({ id }) } as never));
+    const sida = await text(ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
     expect(sida).toContain(normalisera(`${FORSAKRING_ANDRAD} Svara på frågan`));
     const fragorna = await text(RedigeraSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
     expect(fragorna).toContain(normalisera(FORSAKRING_ANDRAD));
@@ -169,7 +169,7 @@ describe("ändras projektet ställs frågan igen", () => {
     f.set("forsakringsersattning", "50 000");
     await expect(redigeraProjekt({}, f)).rejects.toThrow(/NEXT_REDIRECT/);
     expect(projektet().forsakringsersattning_bas).toBe(9_800_000);
-    const efter = await text(ProjektSida({ params: Promise.resolve({ id }) } as never));
+    const efter = await text(ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
     expect(efter).not.toContain(normalisera(FORSAKRING_ANDRAD));
   });
 
@@ -188,7 +188,13 @@ describe("under kvittoraden avgår ersättningen som ROT", () => {
   // och 22 222,22…, öret som blir över på den största.
   const RADER = ["varav försäkringen 27 777,78 kr, avgår", "varav försäkringen 22 222,22 kr, avgår"];
   const avgarRader = (html: string) =>
-    [...html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map((m) => normalisera(m[1])).filter((t) => t.startsWith("varav försäkringen"));
+    // I kvittolistan star "räknas med" sist pa den sista avdragsraden sedan
+    // 2026-12-13, efter " · " och i ett eget element (docs/design.md,
+    // "Kvittosidorna, ny form").
+    [...html.matchAll(/<p[^>]*>(.*?)<\/p>/g)]
+      .flatMap((m) => m[1].replace(/<[^>]+>/g, "").split(" · "))
+      .map(normalisera)
+      .filter((t) => t.startsWith("varav försäkringen"));
 
   async function medSvar() {
     await skapa({ forsakringsarende: "ja", forsakringsersattning: "50 000" });
@@ -197,7 +203,7 @@ describe("under kvittoraden avgår ersättningen som ROT", () => {
 
   it("på projektsidan, efter ROT-raden", async () => {
     const id = await medSvar();
-    const html = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id }) } as never));
+    const html = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
     expect(avgarRader(html).sort()).toEqual(RADER.map(normalisera).sort());
     const t = normalisera(html.replace(/<[^>]+>/g, "\n"));
     expect(t.indexOf("varav ROT 12 000 kr, avgår")).toBeLessThan(t.indexOf(normalisera(RADER[0])));
@@ -205,9 +211,9 @@ describe("under kvittoraden avgår ersättningen som ROT", () => {
 
   it("i kvittolistan och på kvittots sida", async () => {
     await medSvar();
-    const lista = renderToStaticMarkup(await KvittolistaSida());
+    const lista = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     expect(avgarRader(lista).sort()).toEqual(RADER.map(normalisera).sort());
-    const kvitto = renderToStaticMarkup(await KvittoSida({ params: Promise.resolve({ id: ids.kakel }) } as never));
+    const kvitto = renderToStaticMarkup(await KvittoSida({ params: Promise.resolve({ id: ids.kakel }), searchParams: Promise.resolve({}) }));
     expect(avgarRader(kvitto)).toEqual([normalisera(RADER[1])]);
   });
 });

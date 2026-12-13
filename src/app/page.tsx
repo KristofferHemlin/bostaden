@@ -81,7 +81,9 @@ import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-over
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
 import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
-import { OversiktensKvittorad } from "@/components/oversikt/kvittorad";
+import { Kvittorad } from "@/components/kvittorad";
+import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
+import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import {
   ChecklistaIkon,
   CirkeldiagramIkon,
@@ -126,7 +128,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Oversikt({
   searchParams,
 }: {
-  searchParams: Promise<{ ansluten?: string }>;
+  searchParams: Promise<{ ansluten?: string; sparat?: string }>;
 }) {
   // hamtaAnvandare ar cachad per begaran (rot-layouten har redan kallat den)
   // och gor inga databasanrop utan session.
@@ -137,7 +139,11 @@ export default async function Oversikt({
   // Efter en accepterad inbjudan (src/app/inbjudan/actions.ts): appen sager
   // vilken bostad man nu tittar pa, och var de andra finns (docs/design.md,
   // "Att äga flera bostäder"). Annars accepterar man och ingenting syns handa.
-  const nyssAnsluten = (await searchParams)?.ansluten === "1";
+  const sok = await searchParams;
+  const nyssAnsluten = sok?.ansluten === "1";
+  // Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
+  // "Kvittosidorna, ny form").
+  const sparatKvitto = await hamtaSparatKvitto(sok?.sparat, bostadId);
   // Inbjudningar till den inloggades adress (docs/design.md, "Att bjuda in en
   // delagare"): de visas har oavsett hur hen kom hit, med en knapp att
   // ansluta. Den som redan har en bostad behaller den – den nya blir aktiv
@@ -312,7 +318,7 @@ export default async function Oversikt({
   ];
 
   const laggTillKvitto = (
-    <Link href="/kostnad/nytt" className={`${klarSlut ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
+    <Link href="/kostnad/nytt?fran=/" className={`${klarSlut ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
       <KameraIkon />
       Lägg till kvitto
     </Link>
@@ -332,6 +338,9 @@ export default async function Oversikt({
       {!tomt ? <h1 className="sr-only">Översikt</h1> : null}
       {/* Bekraftelsen efter anslutning raknas inte bland korten overst: den
           ar tillfallig (docs/design.md, "Översikten, ny form"). */}
+      {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
+          "Kvittosidorna, ny form"). Tillfallig, som bekraftelsen nedan. */}
+      {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
       {nyssAnsluten ? (
         <Bekraftelseruta>
           Du tittar nu på {bostadsnamn}.
@@ -416,9 +425,9 @@ export default async function Oversikt({
                 const raknasAldrig = raknasInteText !== null;
                 const datumRad = k.betaldatum ?? k.dokumentdatum;
                 return (
-                  <OversiktensKvittorad
+                  <Kvittorad
                     key={k.id}
-                    href={utkast ? `/kostnad/nytt?utkast=${k.id}` : `/kostnad/${k.id}`}
+                    href={utkast ? `/kostnad/nytt?utkast=${k.id}&fran=/` : `/kostnad/${k.id}?fran=/`}
                     namn={notering || k.leverantor || "Utkast"}
                     anteckning={!!notering}
                     leverantor={k.leverantor}
@@ -428,7 +437,7 @@ export default async function Oversikt({
                     belopp={utkast ? undefined : formateraKronor(k.totalbelopp ?? 0)}
                     // Bara vad kvittot raknas med, ur berakningen – inte
                     // avdragsraderna (docs/design.md, "Översikten, ny form").
-                    raknasMed={domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig).raknasMed : null}
+                    raknasMedUnderBelopp={domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig).raknasMed : null}
                     tillstand={raknasInteText}
                     slutknapp={
                       utkast ? (
@@ -531,7 +540,7 @@ function Forstaskarmen() {
         säljs, och ett kvitto är det enklaste beviset som finns. Kvitton
         bleknar och mejl försvinner – lägg in dem medan de finns kvar.
       </p>
-      <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-5 gap-2`}>
+      <Link href="/kostnad/nytt?fran=/" className={`${PRIMARKNAPP_KLASS} mt-5 gap-2`}>
         <KameraIkon />
         Lägg till kvitto
       </Link>

@@ -8,11 +8,11 @@
 // overst pa tva rader, leverantor och datum dampat under. Saknas anteckning
 // ar leverantoren huvudtext och andraraden bara datumet.
 
-import { Listrad } from "@/components/skarm";
+import { Kvittorad } from "@/components/kvittorad";
 import { arUtkast, beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
 import type { Kostnad } from "@/doman/typer";
 import { formateraKronor, sparadDag } from "@/lib/format";
-import { bilagemarke } from "@/lib/kvittolista";
+import { BILAGA_FINNS, BILAGA_SAKNAS } from "@/lib/kvittolista";
 import {
   HOR_INTE_TILL_BOSTADEN,
   RAKNAS_INTE_EFTER_FORSALJNINGEN,
@@ -61,28 +61,31 @@ export function ProjektetsKvittorad({
   // att dra av fran.
   const tillstand = projektradensTillstand(k, granser);
   const arkiverad = tillstand === "hor_inte_till_bostaden";
-  const raknasInte = arkiverad || tillstand === "fore_tilltradet" || tillstand === "efter_forsaljningen";
   const notering = original.anteckning?.trim();
   const leverantor = original.leverantor?.trim();
   const datumRad = original.betaldatum ?? original.dokumentdatum;
   const datum = datumRad ? sparadDag(datumRad) : null;
+  const utkast = arUtkast(original);
   return (
-    <Listrad
+    <Kvittorad
+      // Till kvittot, som i kvittolistan – dar ratta man ett belopp utan att
+      // leta upp kvittot via Kvitton. Tillbaka hit efter Spara.
+      href={`/kostnad/${k.id}?fran=/projekt/${projektId}`}
       namn={notering || leverantor || "Kvitto"}
       anteckning={!!notering}
-      // Till kvittot, som i kvittolistan – dar ratta man ett belopp utan att
-      // leta upp kvittot via Kvitton.
-      href={`/kostnad/${k.id}`}
-      status={notering ? [leverantor, datum].filter(Boolean).join(" · ") : (datum ?? "")}
-      // Kursiv forsta rad och bilagemarket, som i kvittolistan och pa
-      // startskarmen (docs/design.md, Kvittolistan). Samma villkor som dar:
-      // utkast och kvitton som inte hor till bostaden bar inget marke.
-      kursivStatus
-      bilaga={bilagemarke({
-        arkiverad: original.arkiverad,
-        utkast: arUtkast(original),
-        antalBilagor: original._count.bilagor,
-      })}
+      leverantor={leverantor ?? null}
+      datum={datum}
+      utkast={utkast}
+      utkastText="Utkast · komplettera uppgifterna"
+      // Bilagan i ikonrutan, som i kvittolistan och pa oversikten
+      // (docs/design.md, "Kvittosidorna, ny form").
+      bilaga={
+        utkast
+          ? undefined
+          : original._count.bilagor > 0
+            ? { finns: true, etikett: BILAGA_FINNS }
+            : { finns: false, etikett: BILAGA_SAKNAS }
+      }
       // Projektets summa raknar kvittot; det ar underlaget (exporten,
       // troskeln) som vantar pa betaldatumet.
       tillstand={
@@ -97,15 +100,20 @@ export function ProjektetsKvittorad({
       underStatus={tillstand === "obetald" ? "Obetald – räknas i underlaget när den är betald" : undefined}
       atgard={!arkiverad && !k.betaldatum}
       // Beloppet pa pappret, inte det ROT-reducerade bidraget (docs/design.md,
-      // "Samma belopp ska se likadant ut overallt").
+      // "Samma belopp ska se likadant ut overallt"). Dampat via tillstandet.
       belopp={formateraKronor(beloppForKostnad(k, projektId))}
-      beloppDampat={raknasInte}
-      // ROT som avgar fran just den har delen av kvittot (docs/design.md,
-      // Listrader: "ROT-raden hor till kvittoraden, overallt den visas").
-      rot={arkiverad ? null : rotForBelopp(k, beloppForKostnad(k, projektId))}
-      // Kvittots del av just det har projektets forsakringsersattning
-      // (docs/design.md, "Försäkringsärendet").
-      forsakring={arkiverad ? null : (k.forsakring?.[projektId] ?? null)}
+      // ROT och forsakring som avgar fran just den har delen av kvittot
+      // (docs/design.md, Listrader och "Försäkringsärendet"). Ingen "räknas
+      // med": det talet finns bara for hela kvittot, och raden visar
+      // projektets del av det.
+      avdrag={
+        arkiverad
+          ? undefined
+          : {
+              rot: rotForBelopp(k, beloppForKostnad(k, projektId)),
+              forsakring: k.forsakring?.[projektId] ?? null,
+            }
+      }
     />
   );
 }

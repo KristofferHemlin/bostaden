@@ -136,7 +136,7 @@ describe("markeringen", () => {
   it("kvittolistan visar tillståndet", async () => {
     await sattHorInteTillBostaden(kvitto, true);
     const div = document.createElement("div");
-    div.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+    div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     const rad = [...div.querySelectorAll("a")].find((a) => a.getAttribute("href") === `/kostnad/${kvitto}`);
     expect(rad?.textContent).toContain("Hör inte till bostaden");
   });
@@ -147,11 +147,11 @@ describe("var kontrollen står", () => {
     const div = document.createElement("div");
     document.body.appendChild(div);
     const rot = createRoot(div);
-    await act(async () => rot.render(await KostnadSida({ params: Promise.resolve({ id: kvitto }) })));
+    await act(async () => rot.render(await KostnadSida({ params: Promise.resolve({ id: kvitto }), searchParams: Promise.resolve({}) })));
     return {
       div,
       andra: async () => {
-        const knapp = [...div.querySelectorAll("button")].find((b) => b.textContent === "Ändra")!;
+        const knapp = [...div.querySelectorAll("button")].find((b) => b.textContent === "Ändra uppgifterna")!;
         await act(async () => knapp.click());
       },
       stang: () => {
@@ -164,38 +164,34 @@ describe("var kontrollen står", () => {
   const kontrollen = (div: HTMLElement) =>
     [...div.querySelectorAll("button")].filter((b) => b.textContent === "Hör inte till bostaden" || b.textContent === "Hör till bostaden ändå");
 
-  it("aldrig i läsläget, och i ändringsläget direkt under privatfältet", async () => {
+  // Sedan 2026-12-13 (docs/design.md, "Kvittosidorna, ny form") står
+  // kontrollen i läslägets åtgärdskort, som tredje av fyra val, och inte
+  // längre i ändringsläget under privatfältet. Proven till dess krävde
+  // motsatsen och är omskrivna efter den nya platsen.
+  const atgarderna = (div: HTMLElement) =>
+    [...div.querySelectorAll("[data-atgarder] button, [data-atgarder] a")].map((e) => e.textContent);
+
+  it("i läslägets åtgärdskort, som tredje val, och aldrig i ändringsläget", async () => {
     const s = await kvittosidan();
-    expect(kontrollen(s.div), "läsläget").toEqual([]);
+    expect(atgarderna(s.div)).toEqual([
+      "Ändra uppgifterna",
+      "Dela upp kvittot",
+      "Hör inte till bostaden",
+      "Ta bort kvittot",
+    ]);
     await s.andra();
-    const [knapp] = kontrollen(s.div);
-    expect(knapp?.textContent).toBe("Hör inte till bostaden");
-    // Elementet närmast före kontrollens block är privatfältet – frågan om delen.
-    const block = knapp.closest("[data-hor-inte-till-bostaden]")!;
-    const fore = block.previousElementSibling!;
-    expect(fore.textContent).toContain("Var något på kvittot privat?");
-    expect(fore.querySelector('input[name="privatbelopp"]')).not.toBeNull();
+    const lagret = s.div.querySelector("[data-andringslage]")!;
+    expect(lagret, "förutsättningen: ändringsläget är öppet").not.toBeNull();
+    expect(kontrollen(lagret as HTMLElement)).toEqual([]);
     s.stang();
   });
 
-  // Läsläget visar tillståndet, det ändrar det inte (docs/design.md, "Den
-  // står bara i ändringsläget, också för att ta tillbaka"). Till 2026-11-13
-  // fanns vägen tillbaka kvar i läsläget; den är borta, tillståndstexten står.
-  it("läsläget på ett markerat kvitto säger varför, och har ingen väg tillbaka", async () => {
+  it("läsläget på ett markerat kvitto säger varför, och kontrollen tar tillbaka det", async () => {
     seeda({ arkiverad: true });
     const s = await kvittosidan();
-    expect(s.div.textContent, "förutsättningen: sidan är kvittots läsläge").toContain("Ändra");
     expect(s.div.textContent).toContain("Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.");
-    expect(kontrollen(s.div)).toEqual([]);
-    expect(s.div.querySelector("[data-hor-inte-till-bostaden]")).toBeNull();
-    s.stang();
-  });
-
-  it("på ett markerat kvitto heter samma kontroll Hör till bostaden ändå", async () => {
-    seeda({ arkiverad: true });
-    const s = await kvittosidan();
-    await s.andra();
     expect(kontrollen(s.div).map((b) => b.textContent)).toEqual(["Hör till bostaden ändå"]);
+    expect(atgarderna(s.div)[2]).toBe("Hör till bostaden ändå");
     s.stang();
   });
 });

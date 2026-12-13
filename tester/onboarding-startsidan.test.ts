@@ -217,7 +217,7 @@ describe("välkomstrutan på översikten", () => {
     const ruta = html.match(/<div[^>]*data-valkomst=""[^>]*>.*?<\/a>/)?.[0];
     expect(ruta).toBeDefined();
     expect(ruta).toContain('aria-modal="true"');
-    expect(kvittolankar(ruta!)).toEqual(["/kostnad/nytt"]);
+    expect(kvittolankar(ruta!)).toEqual(["/kostnad/nytt?fran=/"]);
   });
 
   it("en kaka med ett annat värde visar ingen ruta", async () => {
@@ -235,10 +235,10 @@ describe("kortet är inte en spärr", () => {
     ettKvitto();
     const html = await startsidan();
     expect(kortetsFraga(html)).toBe(kopeskillingsfragan());
-    expect(kvittolankar(html)).toEqual(["/kostnad/nytt"]);
+    expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
     expect(kortet(html)).not.toContain("/kostnad/nytt");
     // Kortet ligger ovanfor, inte i stallet for.
-    expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf('href="/kostnad/nytt"'));
+    expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf('href="/kostnad/nytt?fran=/"'));
   });
 
   // Till 2026-12-12 visades frågorna först när bostaden hade ett kvitto
@@ -256,7 +256,7 @@ describe("kortet är inte en spärr", () => {
       expect(kortetsFraga(html)).toBe(fragan());
       expect(html).toContain("Spara kvittona nu, dra av dem när du säljer");
       expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf("Spara kvittona nu"));
-      expect(kvittolankar(html)).toEqual(["/kostnad/nytt"]);
+      expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
     });
   }
 
@@ -277,7 +277,7 @@ describe("kortet är inte en spärr", () => {
       expect(k).toContain('href="/projekt/nytt"');
       expect(text(k!)).toContain("2 kvitton utan projekt");
       expect(kortetsFraga(html)).toBeNull();
-      expect(html.indexOf("data-kvitton-utan-projekt")).toBeLessThan(html.indexOf('href="/kostnad/nytt"'));
+      expect(html.indexOf("data-kvitton-utan-projekt")).toBeLessThan(html.indexOf('href="/kostnad/nytt?fran=/"'));
     });
 
     it("ett enda kvitto utan projekt: inget kvittokort, andelsfrågan står kvar", async () => {
@@ -483,7 +483,7 @@ describe("kortet försvinner när inget är obesvarat", () => {
     ettKvitto();
     const html = await startsidan();
     expect(kortet(html)).toBeNull();
-    expect(kvittolankar(html)).toEqual(["/kostnad/nytt"]);
+    expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
   });
 
   it("andelen 100 %: sista svaret leder hem, och kortet är borta", async () => {

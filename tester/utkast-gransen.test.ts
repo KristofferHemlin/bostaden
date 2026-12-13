@@ -128,7 +128,7 @@ const utkastet = () => h.db.tabell("kostnad").find((k) => k.id === utkastId)!;
 
 async function kvittoraden(): Promise<HTMLAnchorElement | undefined> {
   const div = document.createElement("div");
-  div.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+  div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
   return [...div.querySelectorAll("a")].find((a) => (a.getAttribute("href") ?? "").includes(utkastId));
 }
 
@@ -157,7 +157,7 @@ describe("ett utkast med sparade falt ar fortfarande ett utkast", () => {
 
   it("kvittolistan: utkastraden, med anteckningen, utan belopp och utan ROT-rad", async () => {
     const rad = await kvittoraden();
-    expect(rad?.getAttribute("href")).toBe(`/kostnad/nytt?utkast=${utkastId}`);
+    expect(rad?.getAttribute("href")).toBe(`/kostnad/nytt?utkast=${utkastId}&fran=/kostnad`);
     const text = (rad?.textContent ?? "").replace(/\s/g, " ");
     expect(text).toContain(ANTECKNINGEN);
     expect(text).toContain("Utkast · komplettera uppgifterna");
@@ -177,7 +177,7 @@ describe("ett utkast med sparade falt ar fortfarande ett utkast", () => {
 
   it("kvittolistan: utkastet ligger under 2026, raknas i antalet men inte i summan", async () => {
     const div = document.createElement("div");
-    div.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+    div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     const rubriker = [...div.querySelectorAll("summary")].map((r) => (r.textContent ?? "").replace(/\s/g, " "));
     expect(rubriker.some((r) => r.startsWith("Utan betaldatum")), "utkastet under Utan betaldatum").toBe(false);
     const ar2026 = rubriker.find((r) => r.startsWith("2026"));
@@ -204,7 +204,7 @@ describe("motprovet: samma rad med beloppet i totalbelopp ar ett kvitto", () => 
 
   it("kvittolistan: arsrubriken raknar med beloppet", async () => {
     const div = document.createElement("div");
-    div.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+    div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     const ar2026 = [...div.querySelectorAll("summary")]
       .map((r) => (r.textContent ?? "").replace(/\s/g, " "))
       .find((r) => r.startsWith("2026"));

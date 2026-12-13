@@ -27,6 +27,8 @@ const SKARMAR: Record<string, { fil: string; ingang: string }> = {
     ingang: `
 import { NyKostnadForm } from "@/app/kostnad/nytt/form";
 rendera(<NyKostnadForm
+  fran={null}
+  avbrytTill="/"
   bostad={{ id: "b0000000-0000-4000-8000-000000000096", namn: null }}
   innehav={{ tilltradesdatum: "2025-06-01", forsaljningsdatum: null }}
   utkast={{

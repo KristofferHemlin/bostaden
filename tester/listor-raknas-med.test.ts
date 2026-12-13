@@ -134,10 +134,25 @@ function raderPerKvitto(vy: unknown): Map<string, string[]> {
   const dok = new DOMParser().parseFromString(renderToStaticMarkup(vy as ReactElement), "text/html");
   const rader = new Map<string, string[]>();
   for (const a of dok.querySelectorAll<HTMLAnchorElement>("a[href^='/kostnad/']")) {
-    const id = a.getAttribute("href")!.match(/^\/kostnad\/([0-9a-f-]{36})$/)?.[1];
+    // Oversiktens rader bar ?fran=/ sedan 2026-12-13, sa att kvittots
+    // tillbakalank leder dit (docs/design.md, "Kvittosidorna, ny form").
+    const id = a.getAttribute("href")!.match(/^\/kostnad\/([0-9a-f-]{36})(?:\?fran=[^&]*)?$/)?.[1];
     // Radens textrader uppifran, var och en med sin hela text – ett
-    // pastaende om ett tal provar hela raden, aldrig en delstrang.
-    if (id) rader.set(id, [...a.querySelectorAll("p")].map((p) => p.textContent ?? ""));
+    // pastaende om ett tal provar hela raden, aldrig en delstrang. I
+    // kvittolistan star "räknas med" sedan 2026-12-13 sist pa den sista
+    // avdragsraden, efter " · ", i ett eget element: den delen raknas som en
+    // egen textrad, sa att talet fortfarande provas helt.
+    if (id) {
+      rader.set(
+        id,
+        [...a.querySelectorAll("p")].flatMap((p) => {
+          const raknas = p.querySelector("[data-raknas-med]");
+          if (!raknas) return [p.textContent ?? ""];
+          const fore = (p.textContent ?? "").slice(0, -(raknas.textContent ?? "").length).replace(/ · $/, "");
+          return [fore, raknas.textContent ?? ""];
+        }),
+      );
+    }
   }
   return rader;
 }
@@ -153,7 +168,7 @@ async function berakningensTal(id: string): Promise<string> {
 }
 
 const listor: [string, () => Promise<unknown>][] = [
-  ["kvittolistan", () => KvittolistaSida()],
+  ["kvittolistan", () => KvittolistaSida({ searchParams: Promise.resolve({}) })],
   ["startskarmens sex senaste", () => Oversikt({ searchParams: Promise.resolve({}) })],
 ];
 
@@ -219,7 +234,7 @@ describe.each(listor)("%s", (namn, sida) => {
 // i samma högerspalt, inte bland textraderna i mitten.
 describe("startskärmens sex senaste, ny form", () => {
   function raden(dok: Document, id: string): Element {
-    const a = dok.querySelector(`a[href="/kostnad/${id}"]`);
+    const a = dok.querySelector(`a[href="/kostnad/${id}?fran=/"]`);
     if (!a) throw new Error(`ingen rad för ${id} på översikten`);
     return a;
   }
@@ -257,14 +272,14 @@ describe("kvittolistans årsrubrik", () => {
   }
 
   it("säger varav … räknas inte för året med kvittot före tillträdet, och bara där", async () => {
-    const r = rubriker(await KvittolistaSida());
+    const r = rubriker(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     // 40 000 kr minus 9 000 kr ROT: årsrubrikens eget mått.
     expect(r.get("2019 · 1 kvitto")).toContain("varav\u00a031\u00a0000\u00a0kr räknas\u00a0inte");
     expect(r.get("2025 · 4 kvitton")?.some((t) => t.startsWith("varav"))).toBe(false);
   });
 
   it("tillståndet står före ROT-raden, som på projektsidan", async () => {
-    const rad = raderPerKvitto(await KvittolistaSida()).get(FORE)!;
+    const rad = raderPerKvitto(await KvittolistaSida({ searchParams: Promise.resolve({}) })).get(FORE)!;
     expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeGreaterThan(-1);
     expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeLessThan(rad.findIndex((t) => t.startsWith("varav ROT")));
   });

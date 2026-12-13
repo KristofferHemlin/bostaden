@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 const bilaga = (id: string, filnamn: string) => ({
-  id, filnamn, arPdf: false, arBild: true, analyserad: true, sidantal: null, bredd: null, hojd: null,
+  id, filnamn, arPdf: false, arBild: true, analyserad: true, sidantal: null, bredd: null, hojd: null, storlek: 120_000,
 });
 const BILAGOR = [
   bilaga("e0000000-0000-4000-8000-000000000001", "sida-1.jpg"),

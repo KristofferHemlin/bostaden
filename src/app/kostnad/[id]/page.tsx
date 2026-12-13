@@ -24,6 +24,7 @@
 
 import { notFound, redirect } from "next/navigation";
 import { KvittoKort } from "./kvitto-kort";
+import { kvittotsBakatlank, tolkaUrsprung } from "@/lib/kvitto-ursprung";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -75,10 +76,15 @@ export async function generateMetadata({
 
 export default async function KostnadSida({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  /** `fran`: varifran kvittot oppnades, sa att tillbakalanken leder dit
+   *  (src/lib/kvitto-ursprung.ts). */
+  searchParams: Promise<{ fran?: string | string[] }>;
 }) {
   const { id } = await params;
+  const { fran } = await searchParams;
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
@@ -161,7 +167,7 @@ export default async function KostnadSida({
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      bakLank={{ href: "/kostnad", text: "Kvitton" }}
+      bakLank={kvittotsBakatlank(tolkaUrsprung(Array.isArray(fran) ? fran[0] : fran))}
     >
       <KvittoKort
         kostnadId={kostnad.id}
@@ -169,6 +175,10 @@ export default async function KostnadSida({
         arkiverad={kostnad.arkiverad}
         projekt={projekt}
         lasVarden={{
+          huvudrad: {
+            leverantor: kostnad.leverantor?.trim() || null,
+            datum: betaldatum ?? dokumentdatum,
+          },
           sammanfattningsnamn,
           belopp: formateraKronor(kostnad.totalbelopp),
           rot: rotRadILaslage(kostnad.rot_utnyttjat),

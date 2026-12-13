@@ -139,7 +139,7 @@ beforeEach(() => seeda());
 
 describe("projektsidan", () => {
   it("heter som sina kvitton, och Svara på frågorna leder till redigeringen", async () => {
-    const s = await dom(ProjektSida({ params: Promise.resolve({ id: HOG }) }));
+    const s = await dom(ProjektSida({ params: Promise.resolve({ id: HOG }), searchParams: Promise.resolve({}) }));
     expect([...s.querySelectorAll("h1")].map((x) => x.textContent)).toEqual([NAMNET]);
     expect(lankar(s, "Svara på frågorna")).toEqual([`/projekt/${HOG}/redigera`]);
     expect(s.innerHTML).not.toContain("/genomgang");
@@ -149,7 +149,7 @@ describe("projektsidan", () => {
   // Ändra projektet är ersatt av en Ändra per del (docs/design.md,
   // "Projektsidan ändras i delar"); frågorna ändras under Frågorna.
   it("ett besvarat projekt har ingen Svara på frågorna, men en Ändra till frågorna", async () => {
-    const s = await dom(ProjektSida({ params: Promise.resolve({ id: KLAR }) }));
+    const s = await dom(ProjektSida({ params: Promise.resolve({ id: KLAR }), searchParams: Promise.resolve({}) }));
     expect(lankar(s, "Svara på frågorna")).toEqual([]);
     expect(lankar(s, "Ändra")).toContain(`/projekt/${KLAR}/redigera`);
   });

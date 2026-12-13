@@ -375,10 +375,16 @@ export function Falt({
   hjalp,
   fel,
   obligatoriskt,
+  markering,
 }: {
   etikett: string;
   children: ReactNode;
   hjalp?: string;
+  /**
+   * Ett kort ord efter etiketten i --text-sekundar, t.ex. "Avläst" pa ett
+   * falt avlasningen fyllt i (docs/design.md, "Kvittosidorna, ny form").
+   */
+  markering?: string;
   /**
    * Varfor faltet avvisades (docs/design.md, "Nar ett formular vagrar"). Tar
    * hjalptextens plats – samma storlek, samma rad – och bar role="alert" sa
@@ -405,6 +411,11 @@ export function Falt({
         {obligatoriskt ? (
           <span aria-hidden className="ml-0.5 text-text-sekundar">
             *
+          </span>
+        ) : null}
+        {markering ? (
+          <span className="ml-2 rounded-full bg-yta-nedsankt px-2 py-0.5 text-xs text-text-sekundar" data-markering="">
+            {markering}
           </span>
         ) : null}
       </span>

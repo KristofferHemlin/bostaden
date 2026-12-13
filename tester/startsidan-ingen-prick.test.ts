@@ -138,8 +138,8 @@ describe("startskärmens sex senaste", () => {
     const vy = await Oversikt({ searchParams: Promise.resolve({}) });
     const dok = new DOMParser().parseFromString(renderToStaticMarkup(vy as ReactElement), "text/html");
 
-    const oklassificerad = raden(dok, `/kostnad/${OKLASSIFICERAT}`);
-    const utkast = raden(dok, `/kostnad/nytt?utkast=${UTKAST}`);
+    const oklassificerad = raden(dok, `/kostnad/${OKLASSIFICERAT}?fran=/`);
+    const utkast = raden(dok, `/kostnad/nytt?utkast=${UTKAST}&fran=/`);
     // Raderna ar de ratta: anteckningen och utkastets tillstand, hela texten.
     expect([...oklassificerad.querySelectorAll("p")].map((p) => p.textContent)).toContain("Färg till sovrummet");
     expect([...utkast.querySelectorAll("p")].map((p) => p.textContent)).toContain(utkastetsRad());

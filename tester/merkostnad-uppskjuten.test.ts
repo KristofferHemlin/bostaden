@@ -155,7 +155,7 @@ describe("upplysningen", () => {
 
 describe("projektets sida", () => {
   it("utan kvitton: Bättre, inte 0 kr, och upplysningen utan någon länk att svara", async () => {
-    const sida = await dom(ProjektSida({ params: Promise.resolve({ id: P }) }));
+    const sida = await dom(ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const varden = [...sida.querySelectorAll("*")].map((e) => e.textContent);
     expect(varden).toContain("Bättre");
     expect(sida.textContent).not.toContain("merkostnad 0 kr");
@@ -166,7 +166,7 @@ describe("projektets sida", () => {
 
   it("med ett betalt kvitto: frågan är aktuell, och raden leder till den", async () => {
     seeda({ kvitto: true });
-    const sida = await dom(ProjektSida({ params: Promise.resolve({ id: P }) }));
+    const sida = await dom(ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const rad = [...sida.querySelectorAll("p")].find((p) => p.textContent?.startsWith("Hur mycket"));
     const l = designensLydelser();
     expect(rad?.textContent).toBe(`${l.medBelopp} ${l.lank}`);

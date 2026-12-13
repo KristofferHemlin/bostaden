@@ -69,6 +69,8 @@ async function oppnaUtkast() {
   await act(async () =>
     rot.render(
       createElement(NyKostnadForm, {
+        fran: null,
+        avbrytTill: "/",
         bostad: { id: "b0000000-0000-4000-8000-0000000000c7", namn: null },
         innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
         utkast: {

@@ -222,8 +222,8 @@ beforeAll(async () => {
   ).css;
   const sidor = {
     oversikt: await Oversikt({ searchParams: Promise.resolve({}) } as Parameters<typeof Oversikt>[0]),
-    kostnad: await KvittolistaSida(),
-    projekt: await ProjektSida({ params: Promise.resolve({ id: HOG }) }),
+    kostnad: await KvittolistaSida({ searchParams: Promise.resolve({}) }),
+    projekt: await ProjektSida({ params: Promise.resolve({ id: HOG }), searchParams: Promise.resolve({}) }),
     // Det femte stället (docs/design.md, "Anteckningen får två rader"):
     // samma rad som projektsidan, en skärm bort.
     kvittona: await KvittonaSida({ params: Promise.resolve({ id: HOG }) }),
@@ -379,7 +379,9 @@ describe("anteckningen får två rader där den är radens huvudtext, vid 390 px
     // "Översikten, ny form"): den korta texten behöver tre rader där redan
     // utan klippning, så översikten mäts med en kortare text (mätt i Chrome
     // 2026-12-13: två rader av två utan klippning vid 390 px).
-    const kort = sida === "oversikt" ? HOG_KORT : KORT;
+    // Sedan 2026-12-13 har alla fyra listorna samma rad, med ikonrutan
+    // (docs/design.md, "Kvittosidorna, ny form"), och samma kortare text.
+    const kort = HOG_KORT;
     provaParet(sida, await mat(sida, kort), await mat(sida, LANG));
   }, 60_000);
 

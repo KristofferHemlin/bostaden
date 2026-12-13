@@ -6,8 +6,9 @@
 
 import { notFound, redirect } from "next/navigation";
 import { DelaUppForm } from "./form";
-import { Skarm } from "@/components/skarm";
-import { bostadHeader } from "@/lib/bostad-header";
+import Link from "next/link";
+import { Kort } from "@/components/skarm";
+import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
@@ -38,12 +39,11 @@ export default async function DelaUppSida({
   if (!arGiltigtId(id)) notFound();
   const { bostadId } = await kravBostad();
 
-  const [kostnad, bostad, projektRader] = await Promise.all([
+  const [kostnad, projektRader] = await Promise.all([
     prisma.kostnad.findFirst({
       where: { id, bostad_id: bostadId },
       include: { rader: { include: { fordelningar: true } } },
     }),
-    prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     prisma.projekt.findMany({
       where: { bostad_id: bostadId },
       orderBy: [{ ar: "desc" }, { skapad_at: "asc" }],
@@ -59,8 +59,6 @@ export default async function DelaUppSida({
   const projekt = await hamtaProjektval(bostadId, projektRader);
   // Ett utkast har inga rader att dela – det kompletteras i inmatningsformularet.
   if (kostnad.totalbelopp === null) redirect(`/kostnad/nytt?utkast=${id}`);
-
-  const { bostadsnamn } = bostadHeader(bostad);
 
   // Utgangslaget: kostnadens befintliga rader. En kostnad har alltid minst en
   // rad; ar den odelad (en rad pa hela beloppet) far anvandaren en tom rad till
@@ -82,18 +80,28 @@ export default async function DelaUppSida({
       ? befintliga
       : [...befintliga, { artikel: "", belopp: "", mal: "", andel: "" }];
 
+  // Topprad med Avbryt och titeln, och Spara fast i foten (docs/design.md,
+  // "Kvittosidorna, ny form"). Avbryt leder tillbaka till kvittot.
   return (
-    <Skarm
-      bostadsnamn={bostadsnamn}
-      rubrik="Dela upp kvittot"
-      bakLank={{ href: `/kostnad/${id}`, text: kostnad.leverantor ?? "Kvitto" }}
-    >
-      <DelaUppForm
-        kostnadId={id}
-        totalbelopp={kostnad.totalbelopp}
-        projekt={projekt}
-        startRader={startRader}
+    <div className="min-h-screen w-full bg-yta-bas">
+      <Topprad
+        titel="Dela upp kvittot"
+        avbryt={
+          <Link href={`/kostnad/${id}`} className={AVBRYT_KLASS}>
+            Avbryt
+          </Link>
+        }
       />
-    </Skarm>
+      <ToppradInnehall>
+        <Kort>
+          <DelaUppForm
+            kostnadId={id}
+            totalbelopp={kostnad.totalbelopp}
+            projekt={projekt}
+            startRader={startRader}
+          />
+        </Kort>
+      </ToppradInnehall>
+    </div>
   );
 }

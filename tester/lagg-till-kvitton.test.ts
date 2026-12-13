@@ -190,13 +190,13 @@ describe("merkostnaden som väntade", () => {
     // Förutsättningen: svaret stämmer mot projektet innan något läggs till.
     h.db.lagg("radfordelning", { kostnadsrad_id: h.db.tabell("kostnadsrad").find((r) => r.kostnad_id === ids.parkett)!.id, projekt_id: P, andel: 1 });
     const foreSida = document.createElement("div");
-    foreSida.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+    foreSida.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     expect(foreSida.textContent).not.toContain(MERKOSTNAD_ANDRAD_FRAGA);
 
     await expect(laggTillKvitton({}, formular(["lister"], "999 999"))).rejects.toThrow("NEXT_REDIRECT");
     expect(projektet()).toMatchObject({ merkostnad: 100_000, merkostnad_bas: 1_200_000 });
     const sida = document.createElement("div");
-    sida.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+    sida.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     expect(sida.textContent).toContain(MERKOSTNAD_ANDRAD_FRAGA);
   });
 });
@@ -261,9 +261,11 @@ describe("sidan", () => {
 
     const avdrag = (t: string) => /, avgår$| räknas med$/.test(t);
     const lista = document.createElement("div");
-    lista.innerHTML = renderToStaticMarkup(await KvittolistaSida());
+    lista.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
+    // I kvittolistan star "räknas med" sist pa den sista avdragsraden sedan
+    // 2026-12-13 (docs/design.md, "Kvittosidorna, ny form"), atskilt med " · ".
     const iListan = [...lista.querySelector(`a[href="/kostnad/${id}"]`)!.querySelectorAll("p")]
-      .map((p) => p.textContent ?? "").filter(avdrag);
+      .flatMap((p) => (p.textContent ?? "").split(" · ")).filter(avdrag);
     // Förutsättningen: kvittolistan har alla tre raderna.
     expect(iListan).toHaveLength(3);
 
@@ -280,7 +282,7 @@ describe("sidan", () => {
   it("projektets sida har länken under Kvitton när det finns kvitton att välja, annars inte", async () => {
     const lankar = async () => {
       const div = document.createElement("div");
-      div.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+      div.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
       return [...div.querySelectorAll("a")].filter((a) => a.textContent === "Välj bland dina kvitton").map((a) => a.getAttribute("href"));
     };
     expect(await lankar()).toEqual([`/projekt/${P}/kvitton`]);

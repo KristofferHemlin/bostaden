@@ -121,7 +121,7 @@ function elementFor(nod: unknown, namn: string): ReactElement<Record<string, unk
 
 /** Kvittots sida, laslaget, renderat ur sidans eget trad. */
 async function kvittotsSida(): Promise<string> {
-  const vy = await KostnadSida({ params: Promise.resolve({ id: K }) });
+  const vy = await KostnadSida({ params: Promise.resolve({ id: K }), searchParams: Promise.resolve({}) });
   const [kort] = elementFor(vy, "KvittoKort");
   return renderToStaticMarkup(kort);
 }
@@ -162,15 +162,28 @@ describe("kvittots sida visar vad som raknas med nar nagot dragits av", () => {
     expect(html).toContain(">15 000 kr räknas med<");
   });
 
-  it("star efter avdragen, sa att talet lases som deras resultat", async () => {
+  // Sedan 2026-12-13 (docs/design.md, "Kvittosidorna, ny form") star talet i
+  // huvudkortet, till hoger om totalbeloppet och i text-klart, och avdragen
+  // star som dampade meningar under bilagan. Det forra provet kravde att
+  // raden kom efter avdragen i laslagets lista; den platsen finns inte langre.
+  it("star i huvudkortet, efter totalbeloppet och i text-klart, en gang", async () => {
     kvitto({ privat: true, rot: 1_199_900 });
     const html = await kvittotsSida();
-    const privat = html.indexOf("hörde inte till bostaden");
-    const rot = html.indexOf("ROT-avdrag");
-    const raknas = html.indexOf("räknas med");
-    expect(privat).toBeGreaterThan(-1);
-    expect(raknas).toBeGreaterThan(privat);
-    expect(raknas).toBeGreaterThan(rot);
+    const huvudkort = html.slice(html.indexOf("data-huvudkort"), html.indexOf("data-bilagerad"));
+    expect(huvudkort.indexOf("data-huvudkort")).toBe(0);
+    expect(html.indexOf("data-bilagerad")).toBeGreaterThan(-1);
+    const belopp = huvudkort.indexOf("data-totalbelopp");
+    const raknas = huvudkort.indexOf(`>${await berakningensTal()}<`);
+    expect(belopp).toBeGreaterThan(-1);
+    expect(raknas).toBeGreaterThan(belopp);
+    // Talet med sitt formaterade mellanslag, ur samma kalla som underlaget.
+    expect(huvudkort).toContain(
+      `class="font-granssnitt text-sm text-text-klart" data-raknas-med="">${await berakningensTal()}<`,
+    );
+    expect(html.split("räknas med").length - 1).toBe(1);
+    // Avdragen star kvar som meningar pa sidan.
+    expect(html).toContain("hörde inte till bostaden");
+    expect(html).toContain("ROT-avdrag");
   });
 });
 

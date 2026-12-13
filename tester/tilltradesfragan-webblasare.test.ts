@@ -30,6 +30,8 @@ import { NyKostnadForm } from "@/app/kostnad/nytt/form";
 window.__inskickat = [];
 createRoot(document.getElementById("rot")).render(
   <NyKostnadForm
+    fran={null}
+    avbrytTill="/"
     bostad={{ id: "b0000000-0000-4000-8000-000000000095", namn: null }}
     innehav={{ tilltradesdatum: "${TILLTRADE}", forsaljningsdatum: null }}
     utkast={{

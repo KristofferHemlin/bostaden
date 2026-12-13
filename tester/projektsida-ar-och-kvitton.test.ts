@@ -91,7 +91,7 @@ function seeda() {
  *  den efter en funktion som hette Rad i det orenderade tradet, och foll nar
  *  raden flyttade till en delad komponent. */
 async function arraden(): Promise<string> {
-  const vy = await ProjektSida({ params: Promise.resolve({ id: P }) });
+  const vy = await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) });
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(vy);
   const etiketter = [...d.querySelectorAll("span")].filter((e) => e.textContent === "År");
@@ -128,7 +128,7 @@ describe("projektsidans ar foljer kvittonas betaldatum", () => {
   it("inget betalt kvitto: ingen rad for aret – inte etiketten 2023", async () => {
     kvitto("Ekstrands", null);
     const d = document.createElement("div");
-    d.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+    d.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const texter = [...d.querySelectorAll("span")].map((e) => e.textContent);
     // Forutsattningen: rutan dar raden skulle sta finns, med vad det raknas som.
     expect(texter, "raden Räknas som").toContain("Räknas som");
@@ -146,10 +146,10 @@ describe("projektsidans kvitton lankar till kvittot", () => {
     // finns inte i det orenderade trädet (CLAUDE.md, "Koden formas inte
     // efter ett tests begränsning").
     const d = document.createElement("div");
-    d.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }) }));
+    d.innerHTML = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const lankFor = (leverantor: string) =>
       [...d.querySelectorAll("a")].filter((l) => l.textContent?.includes(leverantor)).map((l) => l.getAttribute("href"));
-    expect(lankFor("Ekstrands")).toEqual([`/kostnad/${a}`]);
-    expect(lankFor("Byggmax")).toEqual([`/kostnad/${b}`]);
+    expect(lankFor("Ekstrands")).toEqual([`/kostnad/${a}?fran=/projekt/${P}`]);
+    expect(lankFor("Byggmax")).toEqual([`/kostnad/${b}?fran=/projekt/${P}`]);
   });
 });

@@ -28,7 +28,11 @@
 
 import Link from "next/link";
 import { UtkastRaderaKnapp } from "./utkast-radera";
-import { ChevronNed, Kort, Listrad, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { ChevronNed, Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { Kvittorad } from "@/components/kvittorad";
+import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
+import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
+import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
 import { arOklassificerad } from "@/doman/genomgang";
 import { KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
@@ -48,7 +52,8 @@ import {
   antalKvittonText,
   arssektionerHopfallda,
   avgarForKvitto,
-  bilagemarke,
+  BILAGA_FINNS,
+  BILAGA_SAKNAS,
   grupperaPerAr,
 } from "@/lib/kvittolista";
 import { prisma } from "@/lib/prisma";
@@ -66,39 +71,40 @@ interface KvittoRad {
    *  inte da (src/lib/bilageborttagning.ts). Falskt for sparade kvitton. */
   tomtUtkast: boolean;
   namn: string;
-  /** Namnet ar anteckningen – far tva rader i Listrad. */
+  /** Namnet ar anteckningen – far tva rader. */
   anteckning: boolean;
-  status: string;
-  /** Bilagemarkets lage och etikett (produktspec 4.7), eller undefined pa en
-   * rad som visar ett tillstand. Ett faktum om posten, som belopp och datum –
-   * ingen bedomning av underlagsstyrka (den togs bort ur produkten, se
-   * docs/design.md). */
+  leverantor: string | null;
+  /** Bilagan i ikonrutan (docs/design.md, "Kvittosidorna, ny form"): ett
+   * faktum om posten, ocksa pa ett kvitto som inte hor till bostaden.
+   * Undefined pa ett utkast, som har pricken. */
   bilaga: { finns: boolean; etikett: string } | undefined;
-  /** Det som avgar och vad som blir kvar – ROT, privat del och "… räknas
-   * med" – sprids rakt in i Listrad, som pa startskarmen. Inga falt for sig:
-   * da kan ett nytt falt i avgarForKvitto inte tappas har i tysthet
-   * (docs/design.md, Listrader: inga undantag per skarm). */
+  /** Det som avgar och vad som blir kvar – ROT, forsakring, privat del och
+   * "… räknas med" – i ett objekt, sa att ett nytt falt i avgarForKvitto
+   * inte kan tappas har i tysthet. */
   avgar: ReturnType<typeof avgarForKvitto>;
   /** Tillstandet pa en egen rad, eller undefined: "Hör inte till
    *  bostaden" eller "Daterat före tillträdet · räknas inte i underlaget".
    *  Beloppet dampas da. */
   tillstand: string | undefined;
-  atgard: boolean;
   utkast: boolean;
   /** Bilagor sparade pa kostnaden – avgor om utkastets soptunna fragar. */
   antalBilagor: number;
   belopp: string | undefined;
   href: string;
-  bild: { src: string; alt: string } | undefined;
-  /** Kvittots eget datum (betaldatum, dokumentdatum som reserv) – ANVANDS
-   * BARA for sorteringen inom arsgruppen, aldrig for aret. */
+  /** Kvittots eget datum (betaldatum, dokumentdatum som reserv) – visas pa
+   * raden och ANVANDS for sorteringen inom arsgruppen, aldrig for aret. */
   datum: string | null;
   /** Domanens kostnad: avgor aret (kostnadensAr) och vad som raknas i
    * arsrubriken (summeraInlagt), via grupperaPerAr. */
   kostnad: Kostnad;
 }
 
-export default async function KvittolistaSida() {
+export default async function KvittolistaSida({
+  searchParams,
+}: {
+  searchParams: Promise<{ sparat?: string }>;
+}) {
+  const { sparat } = await searchParams;
   const { bostadId } = await kravBostad();
 
   const [bostad, kostnadRader] = await Promise.all([
@@ -123,6 +129,7 @@ export default async function KvittolistaSida() {
   ]);
   const { bostadsnamn } = bostadHeader(bostad);
   const granser = innehavsgranser(bostad);
+  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
 
   // Ingangen till genomgangen: antal kvitton som varken ar arkiverade eller
   // kopplade till en hog. Kortet visas forst nar de ar tva eller fler
@@ -143,48 +150,30 @@ export default async function KvittolistaSida() {
   const rader = kostnadRader.map((k): KvittoRad => {
     const utkast = arUtkast(k);
     const notering = k.anteckning?.trim();
-    const leverantor = k.leverantor?.trim();
+    const leverantor = k.leverantor?.trim() || null;
     const datumRad = k.betaldatum ?? k.dokumentdatum;
     const datum = datumRad ? sparadDag(datumRad) : null;
-
-    // Samma andrarad som pa startskarmen: leverantor och datum dampat under
-    // anteckningen. Saknas anteckning ar leverantoren huvudtext och andraraden
-    // bara datumet.
-    let status: string;
-    let atgard = false;
-    if (utkast) {
-      status = "Utkast · komplettera uppgifterna";
-      atgard = true;
-    } else if (notering) {
-      status = [leverantor, datum].filter(Boolean).join(" · ");
-    } else {
-      status = datum ?? "";
-    }
-
-    const forstaBilaga = k.bilagor[0];
     const kostnad = domanKostnader.get(k.id)!;
     return {
       id: k.id,
       namn: notering || leverantor || "Kvitto",
       anteckning: !!notering,
-      status,
-      bilaga: bilagemarke({ arkiverad: k.arkiverad, utkast, antalBilagor: k._count.bilagor }),
+      leverantor,
+      bilaga: utkast
+        ? undefined
+        : k._count.bilagor > 0
+          ? { finns: true, etikett: BILAGA_FINNS }
+          : { finns: false, etikett: BILAGA_SAKNAS },
       // Raden behaller fakturans totalbelopp – summan pa pappret – och visar
-      // ROT-avdraget under, sa att arsrubriken (efter ROT) gar att rakna ihop
-      // av raderna (docs/design.md, Listrader).
-      // Ett kvitto som inte hor till bostaden: ingenting raknas, sa ingen
-      // ROT-rad och ingen privatrad (docs/design.md, "Raden visar tillståndet
-      // i stället för talet"). Tillstandet star pa en egen rad under
-      // leverantor och datum.
-      // Ett kvitto daterat fore tilltradet raknas aldrig och bar sitt
-      // tillstand: samma rad som projektsidan, ROT-raden kvar (beloppet ingar
-      // i arsrubriken), ingen "räknas med" och ett dampat belopp
-      // (docs/design.md, "Ett kvitto före tillträdet räknas inte med någonstans").
+      // avdragen under, sa att arsrubriken (efter ROT) gar att rakna ihop av
+      // raderna (docs/design.md, Listrader). Ett kvitto som inte hor till
+      // bostaden: ingenting raknas, sa inga avdragsrader. Ett kvitto daterat
+      // fore tilltradet raknas aldrig: avdragsraderna star kvar (beloppet
+      // ingar i arsrubriken), men ingen "räknas med" och dampat belopp.
       avgar: k.arkiverad
         ? { rot: 0, forsakring: 0, privat: 0, raknasMed: null }
         : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, granser)),
       tillstand: k.arkiverad ? HOR_INTE_TILL_BOSTADEN : (raknasInteRad(kostnad, granser) ?? undefined),
-      atgard,
       utkast,
       antalBilagor: k._count.bilagor,
       // Soptunnans fraga hor till raden (src/lib/bilageborttagning.ts). Listan
@@ -192,11 +181,7 @@ export default async function KvittolistaSida() {
       // raden sjalv i stallet for att lita pa urvalet.
       tomtUtkast: utkast && arTomtUtkast({ ...k, antalBilagor: k._count.bilagor }),
       belopp: utkast ? undefined : formateraKronor(k.totalbelopp ?? 0),
-      href: utkast ? `/kostnad/nytt?utkast=${k.id}` : `/kostnad/${k.id}`,
-      bild:
-        utkast && forstaBilaga
-          ? { src: `/bilaga/${forstaBilaga.id}?variant=visning`, alt: "Kvittobild" }
-          : undefined,
+      href: utkast ? `/kostnad/nytt?utkast=${k.id}&fran=/kostnad` : `/kostnad/${k.id}`,
       datum,
       kostnad,
     };
@@ -214,12 +199,35 @@ export default async function KvittolistaSida() {
   // som ett ar (docs/design.md, "Avdelaren Utan betaldatum fälls som ett år").
   const hopfallda = arssektionerHopfallda(rader.length, sorterade.length);
 
+  const laggTill = (
+    <Link href="/kostnad/nytt?fran=/kostnad" className={`${PRIMARKNAPP_KLASS} gap-2 sm:w-auto`}>
+      <KameraIkon />
+      Lägg till kvitto
+    </Link>
+  );
+
   return (
-    // Tre block med sidans bakgrund emellan, inte ett kort (docs/design.md,
-    // Kvittolistan): kortet till fragorna, knappen och listan ar tre olika
-    // saker och sag ut som en nar de delade kort. Luft och ytbyte, inte
-    // linjer – samma grepp som landningssidans avsnitt.
-    <Skarm bostadsnamn={bostadsnamn} rubrik="Kvitton" egnaKort>
+    // Block med sidans bakgrund emellan, inte ett kort (docs/design.md,
+    // Kvittolistan): rubriken och knappen, kortet om kvitton utan projekt och
+    // listan ar olika saker och sag ut som en nar de delade kort.
+    <Skarm bostadsnamn={bostadsnamn} egnaKort>
+      {/* Rubriken med antalet till hoger, och den orange knappen under – pa
+          datorn till hoger om rubriken (docs/design.md, "Kvittosidorna, ny
+          form"). Knappen star direkt pa sidans bakgrund, inte i ett kort. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1">
+        <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 sm:justify-start">
+          <h1 className="font-rubrik text-xl text-text-primar sm:text-2xl">Kvitton</h1>
+          {kostnadRader.length > 0 ? (
+            <span className="font-granssnitt text-sm text-text-sekundar" data-antal-kvitton="">
+              {antalKvittonText(kostnadRader.length)}
+            </span>
+          ) : null}
+        </div>
+        {kostnadRader.length > 0 ? <div className="w-full sm:w-auto">{laggTill}</div> : null}
+      </div>
+      {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
+          "Kvittosidorna, ny form"). */}
+      {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
       {kostnadRader.length === 0 ? (
         <Kort className="p-5">
           <p className="font-rubrik text-lg text-text-primar">
@@ -229,40 +237,20 @@ export default async function KvittolistaSida() {
             Fånga kvittot medan det är färskt. Resten kan vänta – kvittot ligger
             kvar här tills du hinner berätta vad du gjort.
           </p>
-          <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-            Lägg till kvitto
-          </Link>
+          <div className="mt-4">{laggTill}</div>
         </Kort>
       ) : (
         <>
-          {/* Ingangen till projektet – ett kort i samma form som andelskortet
-              pa startskarmen, FORE knappen (docs/design.md, Kvittolistan).
-              Hela kortet leder till Skapa projekt och sager konsekvensen,
-              inte uppmaningen: rubriken namnger ett tillstand, inte en
-              uppgift. Faller bort vid noll och vid ett enda kvitto utan
-              projekt, och da ligger knappen overst. */}
+          {/* Ingangen till projektet: ett kompakt kort med ikon, utan
+              etiketten "Nästa steg" (docs/design.md, "Kvittosidorna, ny
+              form"). Faller bort vid noll och vid ett enda kvitto utan
+              projekt. */}
           <KvittonUtanProjektKort antal={antalOklassificerade} />
-          {/* Primarknappen fore listan – som pa startskarmen
-              (docs/design.md, Kvittolistan). Listan kan bli hundratals rader
-              och knappen ska inte krava att man scrollar forbi dem. Lag
-              under listan till 2026-11-09. Kortet ovan ar inte listan, sa
-              att det star forst bryter inte mot regeln. */}
-          {/* Knappen star direkt pa sidans bakgrund, inte i ett kort
-              (docs/design.md, Kvittolistan): ett kort runt en knapp ar en ram
-              runt nagot som redan har en egen form. */}
-          <div>
-            <Link href="/kostnad/nytt" className={PRIMARKNAPP_KLASS}>
-              Lägg till kvitto
-            </Link>
-          </div>
 
           {/* Varje ar ar en utfallbar sektion, och hela rubrikraden ar
-              kontrollen (docs/design.md, Kvittolistan och "Utfällbara
-              sektioner"). <details> haller laget i webblasaren utan att det
+              kontrollen. <details> haller laget i webblasaren utan att det
               sparas nagonstans – nasta besok borjar i serverns lage igen.
-              "Utan betaldatum" star sist och falls som ett ar sedan
-              2026-11-16 – till dess stod den alltid oppen och utan kontroll,
-              och lastes darfor som vald bland de hopfallda aren. */}
+              "Utan betaldatum" star sist och falls som ett ar. */}
           {/* Listblocket. Den sista sektionens nedre linje skulle ligga dikt an
               mot kortets egen ram och ge en dubbel linje; -mb-px lagger den
               under ramen, dar overflow-hidden klipper den. */}
@@ -276,14 +264,10 @@ export default async function KvittolistaSida() {
                   {formateraKronor(grupp.summa)}
                 </span>
               );
-              // Utan betaldatum falls som ett ar, med samma rubrikrad och pil:
-              // fyra avdelare dar tre beter sig lika och en inte gor det
-              // laste den fjarde som vald (uppmatt 2026-11-16).
               const etikett = grupp.ar === null ? `Utan betaldatum · ${antal}` : `${grupp.ar} · ${antal}`;
               // Det av summan som aldrig raknas: kvitton daterade fore
               // tilltradet, i summans eget matt (docs/design.md, "Årsrubriken
-              // säger vad som inte räknas"). Under etiketten, som projektlistans
-              // varav under namnet, och synligt aven hopfallt.
+              // säger vad som inte räknas"). Synligt aven hopfallt.
               const raknasInte =
                 grupp.ar === null
                   ? 0
@@ -293,15 +277,12 @@ export default async function KvittolistaSida() {
                     );
               return (
                 <details key={grupp.ar ?? "utan-betaldatum"} open={!hopfallda} className="group">
-                  {/* Arsrubrik: egen rad pa --yta-nedsankt med artalet och
-                      antalet kvitton till vanster, summan hogerstalld. En
-                      hopfalld rubrik ar allt hon har att ga pa, och antalet
-                      sager om aret ar vart att oppna.
-                      Samma yta oppen som stangd (docs/design.md,
-                      Kvittolistan): chevronen sager att den ar oppen.
-                      Hovringsytan galler bara enheter som kan hovra –
-                      future.hoverOnlyWhenSupported i tailwind.config.ts. */}
-                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 border-b border-linje bg-yta-nedsankt px-4 py-2 outline-none transition-colors hover:bg-yta-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text-primar [&::-webkit-details-marker]:hidden">
+                  {/* Arsrubrik: artalet och antalet till vanster, summan
+                      hogerstalld. Ett hopfallt ar ar en ljus rad pa
+                      --yta-upphojd, ett oppet har sin rubrik pa
+                      --yta-nedsankt (docs/design.md, "Kvittosidorna, ny
+                      form"). Hovringsytan galler bara enheter som kan hovra. */}
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 border-b border-linje bg-yta-upphojd px-4 py-2 outline-none transition-colors hover:bg-yta-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text-primar group-open:bg-yta-nedsankt [&::-webkit-details-marker]:hidden">
                     <span className="flex min-w-0 flex-col">
                       <span className="font-rubrik text-sm text-text-primar">{etikett}</span>
                       {raknasInte > 0 ? (
@@ -332,20 +313,19 @@ function Kvittorader({ poster }: { poster: KvittoRad[] }) {
   return (
     <div className="divide-y divide-linje border-b border-linje">
       {poster.map((r) => (
-        <Listrad
+        <Kvittorad
           key={r.id}
+          href={r.href}
           namn={r.namn}
           anteckning={r.anteckning}
-          status={r.status}
-          kursivStatus
+          leverantor={r.leverantor}
+          datum={r.datum}
+          utkast={r.utkast}
+          utkastText="Utkast · komplettera uppgifterna"
           bilaga={r.bilaga}
-          {...r.avgar}
-          tillstand={r.tillstand}
-          atgard={r.atgard}
           belopp={r.belopp}
-          beloppDampat={r.tillstand !== undefined}
-          href={r.href}
-          bild={r.bild}
+          avdrag={r.avgar}
+          tillstand={r.tillstand}
           slutknapp={
             r.utkast ? (
               <UtkastRaderaKnapp

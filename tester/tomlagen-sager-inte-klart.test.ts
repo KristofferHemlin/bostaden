@@ -135,7 +135,7 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     // Förutsättningarna: kvittolistans del är klar – inget kvitto utan projekt,
     // inget kort – och ett projekt väntar på skicket vid försäljningen.
     expect(h.db.tabell("projekt").filter((p) => behoverSkickForsaljning(p as never))).toHaveLength(1);
-    const s = await sida(KvittolistaSida());
+    const s = await sida(KvittolistaSida({ searchParams: Promise.resolve({}) }));
     expect(s.textContent).not.toMatch(/kvitton utan projekt/);
     expect(lasbarText(s)).not.toMatch(KLART);
   });

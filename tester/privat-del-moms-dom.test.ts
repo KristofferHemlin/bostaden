@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { jaNejFraga, svara } from "./_ja-nej";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -79,13 +80,13 @@ const SKARMAR: Record<string, { fil: string; oppna: () => Promise<void> }> = {
     oppna: async () => {
       await rendera(
         createElement(NyKostnadForm, {
+        fran: null,
+        avbrytTill: "/",
           bostad: { id: "b0000000-0000-4000-8000-0000000000e9", namn: null },
           innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
         }),
       );
-      const fraga = [...behallare.querySelectorAll("button")].find((b) => b.textContent === "Var något på kvittot privat?");
-      if (!fraga) throw new Error("hittade inte frågan om den privata delen");
-      await act(async () => fraga.click());
+      await svara(jaNejFraga(behallare, "Var något på kvittot privat?"), "Ja");
     },
   },
   andringslaget: {
@@ -106,6 +107,8 @@ const SKARMAR: Record<string, { fil: string; oppna: () => Promise<void> }> = {
           onSparat: () => {},
         } as never),
       );
+      // Ja/Nej med Nej forvalt sedan 2026-12-13: faltet finns forst vid Ja.
+      await svara(jaNejFraga(behallare, "Var något på kvittot privat?"), "Ja");
     },
   },
 };

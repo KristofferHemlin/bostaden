@@ -1,47 +1,39 @@
 "use client";
 
-// Kvittots sammanfattning och formular pa SAMMA skarm (docs/design.md, "Ett
-// kvitto ar en skarm, inte tva"). Lasläget ar alltid utgangspunkten – sidan
-// oppnas aldrig i redigerbart lage. En dampad "Ändra" i sammanfattningens
-// horn gor sammanfattningen till ett formular med Spara och Avbryt, PA
-// PLATS – ingen navigering, ingen egen /redigera-rutt.
+// Kvittots skarm (docs/design.md, "Kvittosidorna, ny form" och "Ett kvitto ar
+// en skarm, inte tva"). Lasläget ar alltid utgangspunkten – sidan oppnas
+// aldrig i redigerbart lage. Lasläget ar ett huvudkort ("{leverantör} ·
+// {datum}", vad det gallde som rubrik, totalbeloppet stort och "{x} räknas
+// med" till hoger), bilagan som en rad med miniatyr, uppgiftsraderna och sist
+// ett kort med atgarderna: Ändra uppgifterna, Dela upp kvittot, Hör inte till
+// bostaden och Ta bort kvittot.
+//
+// Andringslaget ar samma sida, ingen navigering, men det visas som ett lager
+// over hela skarmen med topprad (Avbryt och titeln) och Spara fast i foten.
 //
 // Byggd som TVA SKILDA komponenter (LasVy och RedigeraVy), aldrig samma
 // funktionskomponent med ett internt if – exakt monstret i
-// installningar/kort.tsx (BostadenKort/BostadenEditForm). Ett internt if
-// skulle lata RedigeraVy:s useState (totalbelopp, anteckning, m.fl.) OVERLEVA
-// en stangning utan att spara, sa "Avbryt" hade sett ut att fungera men
-// lamnat gamla, osparade varden kvar i falten nasta gang kortet oppnades.
-// Genom att lasa- och andringslaget vara tva skilda komponenter monterar
-// React av RedigeraVy:s tillstand helt nar `redigerar` blir false.
-//
-// Bilagan (<Bilagor>) ligger UTANFOR bade LasVy och RedigeraVy, som en
-// gemensam syskonkomponent hos <KvittoKort>: den ska ligga kvar ovanfor i
-// bagge lagena, och att lata den bo i bagge de vaxlande komponenterna skulle
-// bara duplicera den. `redigerbar={redigerar}` styr om dess miniatyrrad ar en
-// editor (papperskorg + plusruta, andringslaget) eller rent visande
-// (lasläget) – se den filens egen kommentar for hela regeln.
+// installningar/kort.tsx. Ett internt if skulle lata RedigeraVy:s useState
+// OVERLEVA en stangning utan att spara, sa "Avbryt" hade sett ut att fungera
+// men lamnat gamla, osparade varden kvar i falten nasta gang.
 //
 // redigeraKostnad REDIRECTAR ALDRIG (se actions.ts): en lyckad sparning bara
-// revalidatePath:ar, och `useNarKlar` (samma hjalp som installningar/kort.tsx
-// anvander) vaxlar tillbaka till lasläget nar useActionState:s pagar-flagga
-// gar fran sant till falskt utan fel.
+// revalidatePath:ar, och `useNarKlar` vaxlar tillbaka till lasläget nar
+// useActionState:s pagar-flagga gar fran sant till falskt utan fel.
 //
 // Privatfaltet ar ETT FALT I SAMMA FORMULAR som ovriga uppgifter, inte en
-// egen sparning (docs/design.md, "Ett kvitto ar en skarm, inte tva" –
-// "Privatfrågan är ett vanligt fält bland de andra"). redigeraKostnad tar
-// emot bade det och de ovriga falten och gor bagge skrivningarna i SAMMA
-// anrop – se kommentaren dar for varfor.
+// egen sparning. redigeraKostnad tar emot bade det och de ovriga falten och
+// gor bagge skrivningarna i SAMMA anrop – se kommentaren dar for varfor.
 
 import Link from "next/link";
-import { type FormEvent, useActionState, useState } from "react";
+import { type FormEvent, type ReactNode, useActionState, useEffect, useState } from "react";
 import {
   redigeraKostnad,
   taBortKostnad,
   type KostnadRedigeraResultat,
 } from "./actions";
 import { HorInteTillBostaden } from "./hor-inte-till-bostaden";
-import { Bilagor } from "./bilagor";
+import { Bilagerad, Bilagor } from "./bilagor";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { DatumFalt } from "@/components/datum-falt";
@@ -51,11 +43,13 @@ import {
   Falt,
   HJALPTEXT_KLASS,
   INPUT_KLASS,
+  Kort,
   Meddelanderuta,
   PRIMARKNAPP_KLASS,
   SEKUNDARKNAPP_KLASS,
-  UtfallbarSektion,
 } from "@/components/skarm";
+import { JaNejSektion } from "@/components/kvitto/ja-nej";
+import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
@@ -80,6 +74,9 @@ const START: KostnadRedigeraResultat = {};
 
 interface LasVarden {
   sammanfattningsnamn: string;
+  /** Huvudkortets oversta rad: leverantoren, och datumet (betaldatumet,
+   *  annars kvittots datum) som aldrig bryts. */
+  huvudrad: { leverantor: string | null; datum: string | null };
   belopp: string;
   /** Formaterat ROT-belopp, eller null nar det ar tomt eller noll – da star
    *  raden inte dar (docs/design.md, "ROT-avdrag"). */
@@ -151,38 +148,28 @@ export function KvittoKort({
 
   return (
     <>
-      <Bilagor
+      <LasVy
         kostnadId={kostnadId}
         bilagor={bilagor}
-        storForhandsvisning
-        dolgUppladdningshjalp={!redigerar}
-        redigerbar={redigerar}
+        varden={lasVarden}
+        arkiverad={arkiverad}
+        dold={redigerar}
+        onAndra={() => setRedigerar(true)}
       />
-
-      {/* I andringslaget syns inte lasvyns rubrik, men sidan behaller sitt
-          namn for den som inte ser skarmen. */}
-      {redigerar ? (
-        <h1 className="sr-only">{lasVarden.sammanfattningsnamn}</h1>
-      ) : null}
       {redigerar ? (
         <RedigeraVy
           kostnadId={kostnadId}
+          bilageredigering={
+            <Bilagor kostnadId={kostnadId} bilagor={bilagor} dolgUppladdningshjalp redigerbar />
+          }
           projekt={projekt}
           varden={redigeraVarden}
           innehav={innehav}
           privatDel={privatDel}
-          arkiverad={arkiverad}
           onAvbryt={() => setRedigerar(false)}
           onSparat={() => setRedigerar(false)}
         />
-      ) : (
-        <LasVy
-          kostnadId={kostnadId}
-          varden={lasVarden}
-          arkiverad={arkiverad}
-          onAndra={() => setRedigerar(true)}
-        />
-      )}
+      ) : null}
     </>
   );
 }
@@ -201,40 +188,72 @@ function Rad({ etikett, varde }: { etikett: string; varde: string }) {
 // visar aldrig ett tomt formular").
 // ---------------------------------------------------------------------------
 
+const ATGARD_KLASS =
+  "flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-3 text-left font-granssnitt text-base text-text-primar transition-colors hover:bg-yta-nedsankt";
+
 function LasVy({
   kostnadId,
+  bilagor,
   varden,
   arkiverad,
+  dold,
   onAndra,
 }: {
   kostnadId: string;
+  bilagor: Bilagevy[];
   varden: LasVarden;
   arkiverad: boolean;
+  /** Andringslaget ligger over skarmen: lasläget doljs for skarmlasaren och
+   *  stannar monterat, sa att det star kvar dar det var efter Avbryt. */
+  dold: boolean;
   onAndra: () => void;
 }) {
+  const [radera, raderaAction, raderar] = useActionState(taBortKostnad, START);
+  const [bekraftaRadera, setBekraftaRadera] = useState(false);
+  const hanteraRaderaSubmit = useForhindraDubbelinskick(raderar);
+  const { leverantor, datum } = varden.huvudrad;
+
   return (
-    <>
-      <section className="border-t border-linje p-4">
-        <div className="flex items-start justify-between gap-3">
-          {/* Kvittots namn ar sidans rubrik – det en skarmlasare meddelar
-              nar sidan oppnas. */}
-          <h1 className="font-rubrik text-lg text-text-primar">
-            {varden.sammanfattningsnamn}
-          </h1>
-          <button
-            type="button"
-            onClick={onAndra}
-            className="shrink-0 pt-0.5 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
-          >
-            Ändra
-          </button>
+    <div className="flex flex-col gap-4 sm:gap-5" aria-hidden={dold || undefined} inert={dold || undefined}>
+      {/* Huvudkortet: vad, var och nar, och vad det kostade. */}
+      <div data-huvudkort="">
+      <Kort className="p-5">
+        {leverantor || datum ? (
+          <p className="font-granssnitt text-sm text-text-sekundar" data-huvudrad="">
+            {leverantor}
+            {leverantor && datum ? " · " : null}
+            {datum ? <span className="whitespace-nowrap">{datum}</span> : null}
+          </p>
+        ) : null}
+        {/* Kvittots namn ar sidans rubrik – det en skarmlasare meddelar nar
+            sidan oppnas. */}
+        <h1 className="mt-1 break-words font-rubrik text-xl text-text-primar">
+          {varden.sammanfattningsnamn}
+        </h1>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="whitespace-nowrap font-rubrik text-3xl tabular-nums text-text-primar" data-totalbelopp="">
+            {varden.belopp}
+          </p>
+          {varden.raknasMed ? (
+            <p className="font-granssnitt text-sm text-text-klart" data-raknas-med="">
+              {varden.raknasMed}
+            </p>
+          ) : null}
         </div>
-        <div className="mt-2 space-y-2 font-granssnitt text-sm">
+      </Kort>
+      </div>
+
+      {/* Bilagan som en rad: miniatyr, "Kvittot" och antalet bilder. */}
+      <Kort className="p-4">
+        <Bilagerad bilagor={bilagor} />
+      </Kort>
+
+      <Kort className="p-4">
+        <div className="space-y-2 font-granssnitt text-sm">
           <Rad etikett="Belopp" varde={varden.belopp} />
           {varden.rot ? <Rad etikett="ROT-avdrag" varde={varden.rot} /> : null}
-          {/* Datumet som avgor aret (docs/design.md, "Det enda datumfältet i
-              ett nytt kvitto är betaldatumet"), och dokumentets eget dampat
-              under bara nar det ar en annan dag. */}
+          {/* Datumet som avgor aret, och dokumentets eget dampat under bara
+              nar det ar en annan dag. */}
           <div>
             <Rad etikett="Betaldatum" varde={varden.betaldatum} />
             {varden.avvikandeDokumentdatum ? (
@@ -262,20 +281,9 @@ function LasVy({
             {varden.forsakring}
           </p>
         ) : null}
-        {/* Ett eventuellt privat belopp – samma dampade behandling som
-            grupperingen ovan, ingen ikon och ingen farg (docs/design.md,
-            "Ett kvitto ar en skarm, inte tva"). Saknas det star ingenting. */}
         {varden.privatbelopp ? (
           <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
             {varden.privatbelopp} hörde inte till bostaden
-          </p>
-        ) : null}
-        {/* Resultatet av avdragen ovan, efter dem bada sa att det lases som
-            deras summa (docs/design.md, Listrader). Samma dampade form och
-            samma lydelse som i listorna. */}
-        {varden.raknasMed ? (
-          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
-            {varden.raknasMed}
           </p>
         ) : null}
         {varden.tillagtAv ? (
@@ -283,19 +291,47 @@ function LasVy({
             {varden.tillagtAv}
           </p>
         ) : null}
-      </section>
-
-      {/* Lasläget visar tillstandet, det andrar det inte (docs/design.md,
-          "Den står bara i ändringsläget, också för att ta tillbaka"). Vagen
-          tillbaka ar Ändra, ett tryck bort. */}
-      {arkiverad ? (
-        <section className="border-t border-linje p-4">
-          <p className="font-granssnitt text-sm text-text-sekundar">
+        {arkiverad ? (
+          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
             Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.
           </p>
-        </section>
-      ) : null}
-    </>
+        ) : null}
+      </Kort>
+
+      {/* Atgarderna samlade i ett kort (docs/design.md, "Kvittosidorna, ny
+          form"). Ta bort ar i accent-mork, aldrig orange. */}
+      <div data-atgarder="">
+      <Kort className="divide-y divide-linje">
+        <button type="button" onClick={onAndra} className={ATGARD_KLASS}>
+          Ändra uppgifterna
+        </button>
+        <Link href={`/kostnad/${kostnadId}/dela`} className={ATGARD_KLASS}>
+          Dela upp kvittot
+        </Link>
+        <HorInteTillBostaden kostnadId={kostnadId} arkiverad={arkiverad} knappKlass={ATGARD_KLASS} />
+        {bekraftaRadera ? (
+          <div className="p-4">
+            <RaderaKvittoFraga
+              kostnadId={kostnadId}
+              action={raderaAction}
+              onSubmit={hanteraRaderaSubmit}
+              raderar={raderar}
+              fel={radera.fel}
+              onAvbryt={() => setBekraftaRadera(false)}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setBekraftaRadera(true)}
+            className={`${ATGARD_KLASS} text-accent-mork`}
+          >
+            Ta bort kvittot
+          </button>
+        )}
+      </Kort>
+      </div>
+    </div>
   );
 }
 
@@ -308,22 +344,22 @@ function LasVy({
 
 export function RedigeraVy({
   kostnadId,
+  bilageredigering,
   projekt,
   varden,
   innehav,
   privatDel,
-  arkiverad,
   onAvbryt,
   onSparat,
 }: {
   kostnadId: string;
+  /** Bilagornas editor (Bilagor redigerbar), renderad av KvittoKort. Ett
+   *  eget element in, sa att lagret inte kraver en router for att visas. */
+  bilageredigering: ReactNode;
   projekt: Projektval[];
   varden: RedigeraVarden;
   innehav: Innehavsgranser;
   privatDel: { forvalt: string } | null;
-  /** Kvittot ar markerat som utanfor bostaden – styr kontrollen under
-   *  privatfaltet. */
-  arkiverad: boolean;
   onAvbryt: () => void;
   onSparat: () => void;
 }) {
@@ -355,10 +391,6 @@ export function RedigeraVy({
     resultat,
   });
 
-  const [radera, raderaAction, raderar] = useActionState(taBortKostnad, START);
-  const [bekraftaRadera, setBekraftaRadera] = useState(false);
-  const hanteraRaderaSubmit = useForhindraDubbelinskick(raderar);
-
   const [totalbelopp, setTotalbelopp] = useState(() =>
     formateraBeloppInmatning(varden.totalbelopp),
   );
@@ -385,14 +417,56 @@ export function RedigeraVy({
   const [privatbelopp, setPrivatbelopp] = useState(() =>
     formateraBeloppInmatning(privatDel?.forvalt ?? ""),
   );
+  // Ja/Nej-fragorna (docs/design.md, "Kvittosidorna, ny form"): Nej forvalt,
+  // Ja nar faltet redan har ett varde. Ett fel vid faltet haller det oppet.
+  const [privatJa, setPrivatJa] = useState(() => (privatDel?.forvalt ?? "") !== "");
+
+  // Lagret ligger over sidan: sidan bakom scrollar inte medan det ar oppet,
+  // och Escape gor samma sak som Avbryt.
+  useEffect(() => {
+    const tidigare = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function pahandelse(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("[data-helskarm]")) onAvbryt();
+    }
+    document.addEventListener("keydown", pahandelse);
+    return () => {
+      document.body.style.overflow = tidigare;
+      document.removeEventListener("keydown", pahandelse);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <>
+    // Ett lager over hela skarmen, med egen scroll (docs/design.md,
+    // "Kvittosidorna, ny form"): topprad med Avbryt och titeln, ingen
+    // flikrad, och Spara fast i foten. Samma sida – ingen navigering.
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="andra-kvittot-titel"
+      data-andringslage=""
+      className="fixed inset-0 z-40 overflow-y-auto bg-yta-bas"
+    >
+      <Topprad
+        titel="Ändra kvittot"
+        titelId="andra-kvittot-titel"
+        avbryt={
+          <button type="button" onClick={onAvbryt} disabled={sparar} className={AVBRYT_KLASS}>
+            Avbryt
+          </button>
+        }
+      />
+      <ToppradInnehall>
+      <Kort>
+      {/* Bilagorna hanteras har, som forut: lagg till och ta bort. */}
+      {bilageredigering}
       {/* Skickas fran onSubmit, inte via action-propen: React nollstaller
           annars formularet till startvardena nar servern avvisar, och det hon
           skrev forsvinner (src/lib/skicka-utan-nollstallning.ts). */}
       <form
         ref={formRef}
+        id="andra-kvittot"
         onSubmit={(e) => {
           hanteraSparaSubmit(e);
           skickaUtanNollstallning(e, spara);
@@ -436,10 +510,13 @@ export function RedigeraVy({
             "ROT-avdrag", ROT-beloppet i kronor (docs/design.md, "ROT-avdrag").
             Knapp med chevron, öppen från start när fältet redan har ett
             värde. */}
-        <UtfallbarSektion
+        <JaNejSektion
           etikett="Drogs ROT av på fakturan?"
-          oppen={rotOppen || felFor("rot_utnyttjat") !== undefined}
-          onToggle={() => setRotOppen((v) => !v)}
+          ja={rotOppen || felFor("rot_utnyttjat") !== undefined}
+          onSvar={(ja) => {
+            setRotOppen(ja);
+            rensa();
+          }}
         >
           <Falt
             etikett="ROT-avdrag"
@@ -458,7 +535,7 @@ export function RedigeraVy({
               placeholder="0,00"
             />
           </Falt>
-        </UtfallbarSektion>
+        </JaNejSektion>
 
         {/* De tva datumen star intill varandra, Betaldatum forst och Kvittots
             datum direkt under – samma ordning som inmatningen (docs/design.md,
@@ -503,7 +580,7 @@ export function RedigeraVy({
             onChange={rensa}
             defaultValue={varden.leverantor}
             className={INPUT_KLASS}
-            placeholder="t.ex. Bauhaus Bromma"
+            placeholder="t.ex. Bygghandeln Bromma"
           />
         </Falt>
 
@@ -569,8 +646,16 @@ export function RedigeraVy({
             radernas form; ett genuint flerprojektfall lanker i stallet till
             uppdelningsvyn (nedan, utanfor formuläret). */}
         {privatDel ? (
-          <Falt
+          <JaNejSektion
             etikett="Var något på kvittot privat?"
+            ja={privatJa || felFor("privatbelopp") !== undefined}
+            onSvar={(ja) => {
+              setPrivatJa(ja);
+              rensa();
+            }}
+          >
+          <Falt
+            etikett="Privat del"
             hjalp={PRIVAT_DEL_HJALPTEXT}
             fel={felFor("privatbelopp")}
           >
@@ -586,13 +671,8 @@ export function RedigeraVy({
               placeholder="t.ex. 400"
             />
           </Falt>
+          </JaNejSektion>
         ) : null}
-
-        {/* Handlingen for hela kvittot, direkt under privatfaltet
-            (docs/design.md): samma fraga i sin hela form. Utan privatfalt –
-            ett flerprojektfall – star den i stallet under lanken till
-            uppdelningen, nedan. */}
-        {privatDel ? <HorInteTillBostaden kostnadId={kostnadId} arkiverad={arkiverad} /> : null}
 
         {/* Bara ett fel som inte hor till nagot falt star har – ovriga star
             vid sitt falt. */}
@@ -607,25 +687,11 @@ export function RedigeraVy({
           </p>
         ) : null}
 
-        <div className="flex flex-col gap-2">
-          <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
-            {sparar ? "Sparar…" : "Spara"}
-          </button>
-          <button
-            type="button"
-            onClick={onAvbryt}
-            disabled={sparar}
-            className={SEKUNDARKNAPP_KLASS}
-          >
-            Avbryt
-          </button>
-        </div>
       </form>
 
       {/* Ett genuint flerprojektfall har ingen kanonisk uppdelning for
           privatfaltet ovan att kanna igen – enda vagen att markera nagot som
-          privat da ar uppdelningsvyn. Ren navigering, ingen <form>, sa den
-          stor sig inte mot formuläret ovan. */}
+          privat da ar uppdelningsvyn. Ren navigering, ingen <form>. */}
       {!privatDel ? (
         <div className="border-t border-linje p-4">
           <Link
@@ -634,35 +700,18 @@ export function RedigeraVy({
           >
             Var något på kvittot privat?
           </Link>
-          <div className="mt-3">
-            <HorInteTillBostaden kostnadId={kostnadId} arkiverad={arkiverad} />
-          </div>
         </div>
       ) : null}
+      </Kort>
+      </ToppradInnehall>
 
-      {/* Borttagning – uttrycklig begaran, tar med bilagorna. Skild fran
-          spara-knappen och bakom ett bekraftelsesteg. */}
-      <div className="border-t border-linje p-5">
-        {bekraftaRadera ? (
-          <RaderaKvittoFraga
-            kostnadId={kostnadId}
-            action={raderaAction}
-            onSubmit={hanteraRaderaSubmit}
-            raderar={raderar}
-            fel={radera.fel}
-            onAvbryt={() => setBekraftaRadera(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setBekraftaRadera(true)}
-            className="font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
-          >
-            Ta bort kvittot
-          </button>
-        )}
-      </div>
-    </>
+      {/* Spara fast i foten, synlig hela tiden – skarmens enda orange. */}
+      <FastFot>
+        <button type="submit" form="andra-kvittot" disabled={sparar} className={PRIMARKNAPP_KLASS}>
+          {sparar ? "Sparar…" : "Spara ändringarna"}
+        </button>
+      </FastFot>
+    </div>
   );
 }
 

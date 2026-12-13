@@ -170,14 +170,14 @@ beforeAll(async () => {
   ).css;
   for (const [i, fall] of FALL.entries()) {
     seeda(fall.dagar);
-    const kropp = renderToStaticMarkup(await KvittolistaSida());
+    const kropp = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
     for (const dag of fall.dagar) {
       expect(kropp, `${fall.namn}: kvittot ${dag} renderades inte`).toContain(anteckning(dag));
     }
     SIDOR[`fall${i}`] = sida(css, kropp);
   }
   seeda(ANTAL_DAGAR, ANTAL_ARKIVERADE);
-  SIDOR.antal = sida(css, renderToStaticMarkup(await KvittolistaSida()));
+  SIDOR.antal = sida(css, renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) })));
 
   webblasare = await startaWebblasare(SIDOR, "kvittobo-hopfallda-ar-");
   adress = webblasare.adress;

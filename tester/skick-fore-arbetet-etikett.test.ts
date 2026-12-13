@@ -107,7 +107,7 @@ describe.each([
 
   it("projektsidan", async () => {
     seeda(flera);
-    const t = text(renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }) })) as ReactElement));
+    const t = text(renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })) as ReactElement));
     expect(t).toContain(`|${lydelse(ska)}|1 – Dåligt skick|`);
     expect(t).not.toContain(`|${lydelse(inte)}|`);
   });

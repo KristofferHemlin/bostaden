@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { jaNejFraga, jaNejText, jaNejValt, svara } from "./_ja-nej";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -88,6 +89,8 @@ async function rendera(element: ReactElement) {
 
 function inmatningen() {
   return createElement(NyKostnadForm, {
+        fran: null,
+        avbrytTill: "/",
     bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
     innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
   });
@@ -95,8 +98,7 @@ function inmatningen() {
 
 function andringslaget() {
   return createElement(RedigeraVy, {
-    // Som KvittoKort skickar det: kvittot hör till bostaden.
-    arkiverad: false,
+    bilageredigering: null,
     kostnadId: "c0000000-0000-4000-8000-00000000000a",
     projekt: [],
     varden: {
@@ -130,6 +132,9 @@ function faltetikett(text: string): HTMLElement {
   return etikett as HTMLElement;
 }
 
+/** Ja/Nej-fragan med en viss lydelse (src/components/kvitto/ja-nej.tsx):
+ *  fragans text och dess Ja. Andringslaget fragar sa sedan 2026-12-13
+ *  (docs/design.md, "Kvittosidorna, ny form"). */
 /** Hjalptexten under privatbeloppets falt – hela texten, inte en delstrang. */
 function privatfaltetsHjalp(): string {
   const falt = behallare.querySelector('input[name="privatbelopp"]');
@@ -154,22 +159,23 @@ const fore = (a: Node, b: Node) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe("privatfrågan i inmatningen", () => {
-  it("står efter ROT-frågan och före datum, hopfälld, och fäller ut beloppsfältet", async () => {
+  it("står efter ROT-frågan och före datum, med Nej förvalt, och Ja visar beloppsfältet", async () => {
     const { fraga, hjalp } = lydelserna();
     await rendera(inmatningen());
 
-    const privat = knappMedText(fraga);
-    expect(fore(knappMedText("Drogs ROT av på fakturan?"), privat)).toBe(true);
+    const privat = jaNejFraga(behallare, fraga);
+    expect(fore(jaNejFraga(behallare, "Drogs ROT av på fakturan?"), privat)).toBe(true);
     // Datumfaltet heter Betaldatum sedan 2026-11-18 (docs/design.md, "Det enda
     // datumfältet i ett nytt kvitto är betaldatumet").
     expect(fore(privat, faltetikett("Betaldatum"))).toBe(true);
 
-    // Inget forval: hopfalld, och inget falt att passera.
-    expect(privat.getAttribute("aria-expanded")).toBe("false");
+    // Nej ar forvalt sedan 2026-12-13 (docs/design.md, "Kvittosidorna, ny
+    // form"), och inget falt att passera.
+    expect(jaNejValt(privat)).toBe("Nej");
     expect(behallare.querySelector('input[name="privatbelopp"]')).toBeNull();
 
-    await act(async () => privat.click());
-    expect(privat.getAttribute("aria-expanded")).toBe("true");
+    await svara(privat, "Ja");
+    expect(jaNejValt(privat)).toBe("Ja");
     expect(privatfaltetsHjalp()).toBe(hjalp);
     const etikett = faltetikett(faltetsEtikett());
     expect(etikett.closest("label")?.querySelector('input[name="privatbelopp"]')).not.toBeNull();
@@ -181,11 +187,15 @@ describe("samma fråga heter samma sak på båda ställena", () => {
     const { fraga, hjalp } = lydelserna();
 
     await rendera(inmatningen());
-    await act(async () => knappMedText(fraga).click());
-    const inmatning = { fraga: knappMedText(fraga).textContent, hjalp: privatfaltetsHjalp() };
+    await svara(jaNejFraga(behallare, fraga), "Ja");
+    const inmatning = { fraga: jaNejText(jaNejFraga(behallare, fraga)), hjalp: privatfaltetsHjalp() };
 
     await rendera(andringslaget());
-    const andring = { fraga: faltetikett(fraga).textContent, hjalp: privatfaltetsHjalp() };
+    // Nej ar forvalt utan sparat belopp, och faltet finns forst vid Ja.
+    expect(behallare.querySelector('input[name="privatbelopp"]')).toBeNull();
+    await svara(jaNejFraga(behallare, fraga), "Ja");
+    const andring = { fraga: jaNejText(jaNejFraga(behallare, fraga)), hjalp: privatfaltetsHjalp() };
+    expect(faltetikett(faltetsEtikett()).closest("label")?.querySelector('input[name="privatbelopp"]')).not.toBeNull();
 
     expect(inmatning).toEqual({ fraga, hjalp });
     expect(andring).toEqual({ fraga, hjalp });

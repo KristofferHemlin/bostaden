@@ -10,8 +10,8 @@
 // Visas forst vid tva eller fler: ett kort som fyller skarmens topp for en
 // enda post ar tyngre an vad posten ar vard.
 
-import Link from "next/link";
-import { Pilkort } from "@/components/pilkort";
+import { Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
+import { MappPlusIkon } from "@/components/oversiktsikoner";
 
 export const MINSTA_ANTAL_UTAN_PROJEKT = 2;
 
@@ -29,12 +29,19 @@ export const KVITTON_UTAN_PROJEKT_RAD = "Tills du berättat vad de gällde är t
 
 export function KvittonUtanProjektKort({ antal }: { antal: number }) {
   if (!visasKvittonUtanProjekt(antal)) return null;
+  // Kompakt kort med ikon, i samma form som oversiktens Nasta steg men utan
+  // etiketten (docs/design.md, "Kvittosidorna, ny form").
   return (
-    <Link href="/projekt/nytt" className="block" data-kvitton-utan-projekt="">
-      <Pilkort
-        rubrik={kvittonUtanProjektText(antal)}
-        rad={KVITTON_UTAN_PROJEKT_RAD}
-      />
-    </Link>
+    <KompaktKort
+      href="/projekt/nytt"
+      ikon={
+        <Ikonruta>
+          <MappPlusIkon />
+        </Ikonruta>
+      }
+      rubrik={kvittonUtanProjektText(antal)}
+      rad={KVITTON_UTAN_PROJEKT_RAD}
+      data={{ "data-kvitton-utan-projekt": "" }}
+    />
   );
 }

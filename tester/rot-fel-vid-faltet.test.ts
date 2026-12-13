@@ -37,8 +37,7 @@ function rendera(resultat: { fel?: string; falt?: string }): string {
   h.resultat = resultat;
   return renderToStaticMarkup(
     createElement(RedigeraVy, {
-      // Som KvittoKort skickar det: kvittot hör till bostaden.
-      arkiverad: false,
+      bilageredigering: null,
       kostnadId: "k1",
       projekt: [],
       varden: {
@@ -95,8 +94,16 @@ describe("ROT-avvisningen i kvittots ändringsläge", () => {
     expect(falt).toContain("data-faltfel");
   });
 
-  it("ROT-sektionen är utfälld, så att meningen syns", () => {
-    expect(html).toContain('aria-expanded="true"');
+  // ROT-frågan är en Ja/Nej-fråga sedan 2026-12-13 (docs/design.md,
+  // "Kvittosidorna, ny form"): ett fel vid fältet håller svaret på Ja.
+  it("ROT-frågan står på Ja, så att meningen syns", () => {
+    const start = html.indexOf("Drogs ROT av på fakturan?");
+    const slut = html.indexOf('name="rot_utnyttjat"');
+    expect(start).toBeGreaterThan(-1);
+    expect(slut).toBeGreaterThan(start);
+    const sektion = html.slice(start, slut);
+    expect(sektion).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/>Ja<\/label>/);
+    expect(sektion).not.toMatch(/<input type="radio"[^>]*checked=""[^>]*\/>Nej<\/label>/);
   });
 });
 

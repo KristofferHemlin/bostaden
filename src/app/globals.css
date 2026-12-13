@@ -141,3 +141,16 @@ body {
     animation: none;
   }
 }
+
+/* Forloppslinjen under bilagans rad i inmatningen (docs/design.md,
+   "Kvittosidorna, ny form"): en kort stapel som vandrar medan bilagan
+   sparas och lases av. Hur lang tid det tar vet ingen, sa linjen fylls
+   aldrig. Vid prefers-reduced-motion star den still. */
+@keyframes forlopp {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

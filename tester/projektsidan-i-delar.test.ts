@@ -140,7 +140,7 @@ async function rendera(vy: Promise<unknown>): Promise<{ div: HTMLDivElement; sta
   };
 }
 
-const sidan = (id = P) => rendera(ProjektSida({ params: Promise.resolve({ id }) }));
+const sidan = (id = P) => rendera(ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) }));
 
 /** Delen med rubriken hon läser – eller ett fel som säger vilken som saknades. */
 function del(div: HTMLElement, titel: string): HTMLElement {
@@ -640,7 +640,7 @@ describe("Frågorna från Återstår: Avbryt och bakåt till underlaget, sparand
 // HTML på båda skärmarna – och visar först att raden har något att tappa:
 // en anteckning, en andrarad och ett bilagemärke.
 describe("kvittoraden är samma rad på Kvittona som på projektsidan", () => {
-  it("samma kvitto ger samma rad, med anteckning, kursiv andrarad och bilagemärke", async () => {
+  it("samma kvitto ger samma rad, med anteckning, andrarad och bilagemärke", async () => {
     const k = h.db.tabell("kostnad").find((x) => x.id === fonster)!;
     k.anteckning = "Tre nya fönster mot gatan, karmarna var ruttna";
     h.db.lagg("bilaga", { kostnad_id: fonster, sokvag: `x/${fonster}.jpg`, filtyp: "image/jpeg" });
@@ -653,7 +653,7 @@ describe("kvittoraden är samma rad på Kvittona som på projektsidan", () => {
      *  annars: en mätning som klättrar till sidans rot jämför sidan med sig
      *  själv. Så var det först, eftersom beloppet skrivs med hårt mellanslag. */
     const pa = (div: HTMLElement) => {
-      const lank = [...div.querySelectorAll(`a[href="/kostnad/${fonster}"]`)];
+      const lank = [...div.querySelectorAll(`a[href="/kostnad/${fonster}?fran=/projekt/${P}"]`)];
       expect(lank, "kvittots rad, en länk till kvittot").toHaveLength(1);
       let rad: HTMLElement = lank[0] as HTMLElement;
       while (rad !== div && !rad.textContent!.includes(belopp)) rad = rad.parentElement!;
