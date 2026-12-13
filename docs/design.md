@@ -42,7 +42,11 @@ Paletten mättes 2026-09-29 och gjordes om till ett system. Alla tal nedan är k
 
 --bg-klart:       #C9D1C6;  /* bekräftelser – förklaringar bär --sand */
 --text-klart:     #3D5E3A;
+
+--fel-yta:        #F3DCCB;  /* endast inloggningens ruta för fel e-post eller lösenord */
 ```
+
+**`--fel-yta` infördes 2026-12-13**, med registrerings- och inloggningsflödet som Kristoffer godkände samma dag. Den bär en enda ruta: *"Fel e-post eller lösenord."* på inloggningen, med text i `--accent-mork` (5,59 mot ytan). Det är en ljus ton av accenten, ingen signalröd, och den används ingen annanstans.
 
 ### Ytstegen
 
@@ -786,6 +790,28 @@ Raderna är dämpad brödtext i samma kort, under knappen. Inget eget kort, inge
 
 Förstaskärmen har fortfarande exakt en sak att göra. Text som förklarar är inte en andra uppgift; en andra knapp vore det.
 
+#### Välkomstrutan efter registreringen
+
+**Beslutat av Kristoffer 2026-12-13.** Direkt efter att *Spara bostad* lyckats, när hon landar på översikten, visas en välkomstruta ovanpå skärmen – **en enda gång**. Aldrig vid inloggning, och aldrig igen efter att den stängts eller lämnats.
+
+Den har en mörk genomskinlig bakgrund. På telefon är den ett ark som glider upp nedifrån, på dator ett centrerat kort. Hörnradie 22 px, `--yta-upphojd`, allt centrerat:
+
+> ✓ (en rund grön bricka med en bock)
+>
+> **Välkommen till Kvittobo!**
+>
+> Bostaden är sparad. Börja med kvittot du har närmast till hands.
+>
+> [Lägg till kvitto]
+>
+> Inte nu
+
+*Lägg till kvitto* är primärknappen och leder dit översiktens knapp leder. *Inte nu* är en textknapp som stänger. Esc och ett tryck på bakgrunden stänger också. Rutan är en dialog med `aria-modal`, fokus står på primärknappen när den öppnas och stannar i rutan tills den stängs. Vid `prefers-reduced-motion` glider ingenting.
+
+**Den är inte en rundtur, och den bryter inte regeln om en sak per skärm.** Den säger att det hon just gjorde gick bra och pekar på samma enda handling som förstaskärmen – en knapp och en väg bort. Det den tillför är ögonblicket: registreringen slutar annars utan ett ord om att bostaden sparades.
+
+**Att den visats sparas inte i databasen.** Registreringen sätter en kortlivad kaka när bostaden sparats, och översikten tar bort den i samma stund rutan visas. Ingen ny kolumn behövs, och den som loggar in har aldrig kakan.
+
 ### Kvittots detaljvy
 
 **Bilagan ligger överst, i stor förhandsvisning.** Sedan sammanfattningen – anteckningen, belopp, datum och leverantör. Ingenting annat.
@@ -1319,7 +1345,7 @@ Två fall faller utanför av skäl som inte går att bygga bort: upplåtelseform
 
 **Ett serversvar som ska peka ut ett fält måste säga vilket.** En ensam text utan fältnamn kan bära `role="alert"`, så den läses upp, men `aria-invalid` och bindningen kräver att svaret namnger fältet.
 
-**Registreringen gör det sedan 2026-10-19.** Den var det första en ny användare möter, och att fastna där är samma sak som att inte komma in – enda posten av de fem som klarade testet *hindrar det här en vän från att använda appen på riktigt*. Klient och server prövar nu med samma regler och samma meningar, i stället för var sin kopia; formuläret har `noValidate`, eftersom e-postfältet förut lät webbläsaren göra en tyst formatkontroll; och *Logga in i stället* står intill meningen om adressen är upptagen, där den som läser meningen redan tittar.
+**Registreringen gör det sedan 2026-10-19.** Den var det första en ny användare möter, och att fastna där är samma sak som att inte komma in – enda posten av de fem som klarade testet *hindrar det här en vän från att använda appen på riktigt*. Klient och server prövar nu med samma regler och samma meningar, i stället för var sin kopia; formuläret har `noValidate`, eftersom e-postfältet förut lät webbläsaren göra en tyst formatkontroll; och vägen till inloggningen står intill beskedet om att adressen är upptagen, där den som läser det redan tittar – sedan 2026-12-13 som en egen ruta, se *Adressen har redan ett konto*.
 
 **Fyra återstår och får vänta:** markera som såld, bjud in en delägare, dela upp kvittot, skick vid försäljningen. De möter man efter att man redan är inne, med en mening som läses upp, och då är fältnamnet en förbättring snarare än en spärr.
 
@@ -2025,23 +2051,27 @@ Att skapa konto är ett eget flöde, inte samma formulär som inloggningen med e
 
 Ordningen är avgörande. Ligger lösenordet sist får den som anger en redan registrerad e-postadress veta det först efter att ha fyllt i hela bostaden – och det är precis den situation som uppstår när någon glömt att de redan har ett konto. Med kontot i steg 1 kommer felet på första knapptrycket, efter två fält.
 
-Vid upptaget konto visas ett tydligt meddelande och en knapp till inloggningen med e-posten förifylld.
+Vid upptaget konto visas en ruta som leder till inloggningen med e-posten förifylld – se *Adressen har redan ett konto* nedan.
 
 **Ett steg visas i taget.** Inaktiva steg döljs helt – att rendera båda under varandra gör flödet längre än ett vanligt formulär och får förloppsindikatorn att säga emot det användaren ser. Värden bevaras mellan stegen, men bara det aktiva steget är synligt.
 
-Förloppet visas som prickar över rubriken, med den aktiva i `--accent` och den andra i `--sand`. Under prickarna en rad som säger "Steg 2 av 2". Inga numrerade noder med linjer emellan – det tar plats utan att säga mer.
+Förloppet visas som prickar över rubriken: den aktiva är ett avlångt streck, 22 × 8 px i `--accent`, och den andra en prick på 8 px i `--sand`. Till höger om dem, på samma rad, står "Steg 1 av 2". Inga numrerade noder med linjer emellan – det tar plats utan att säga mer.
+
+**Strecket och raden bredvid ändrades 2026-12-13**, med designförslaget för registreringen som Kristoffer godkände samma dag. Till dess var båda prickarna lika stora och raden stod under dem. Ett streck skiljer den aktiva från den andra med formen och inte bara med färgen, och en rad i stället för två lämnar plats åt bostadssteget på telefonen.
 
 **Sidrubriken följer steget, och det finns ingen rubrik under den.** *Skapa konto* i steg 1, *Lägg upp din bostad* i steg 2 – samma rubrik som den som loggat in utan bostad möter, så att det bara finns ett namn på steget. En h1 som säger "Skapa konto" medan man står i steg 2 är inte bara brus, den är osann: kontot är redan skapat. Och en underrubrik som upprepar sidrubriken är två namn på samma sak på samma skärm.
 
-Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt stycke när den saknas. Bakåt ska alltid gå. Det aktuella stegets obligatoriska fält valideras innan man kommer vidare.
+Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt stycke när den saknas. I steg 1 lyder den *"Sedan lägger du upp bostaden, och efter det sparar du ditt första kvitto."* – den säger vad som kommer efter kontot utan att räkna steg, och slutar i det landningssidans knapp lovade. Steg 2 har ingen. Bakåt ska alltid gå. Det aktuella stegets obligatoriska fält valideras innan man kommer vidare.
 
 **Förloppet står på ett ställe.** Prickarna och "Steg 1 av 2" är den enda text som ändras mellan stegen, och därför den enda som behöver säga hur långt man kommit. En mening som lovar "två korta steg" säger samma sak en andra gång och står dessutom kvar i steg 2, där löftet redan är halverat.
 
 **Appen räknar bara upp sådant den vet antalet på.** Registreringens två steg är alltid två, och får därför sägas. Bostadsfrågorna var länge "två frågor" i både genomgången och exporten, men den andra frågan – ombildningen – ställs bara till den som svarat ja på den första, och inte alls för en fastighet. För de flesta användare var "två" alltså fel redan innan någon tänkte på saken; felet syntes först när fastighetsfallet gjorde det omöjligt att blunda för. Ett antal som inte går att verifiera innan man svarat är ett löfte appen inte kan hålla, och då sägs inget antal alls. Skärmen visar ändå hur kort det är: en fråga och en knapp.
 
-**En platshållare som visar format förtjänar sin plats. En som upprepar etiketten gör det inte.** `ÅÅÅÅ / MM / DD` visar ordningen i tre rutor, *t.ex. Kvarnvägen 12 B* visar att fritext med nummer duger, och *t.ex. 3 250 000* visar storleksordning och tusentalsformat. *du@exempel.se* i ett fält som heter E-post gör ingetdera.
+**En platshållare som visar format förtjänar sin plats. En som upprepar etiketten gör det inte.** `ÅÅÅÅ / MM / DD` visar ordningen i tre rutor, *t.ex. Kvarnvägen 12 B* visar att fritext med nummer duger, och *t.ex. 3 250 000* visar storleksordning och tusentalsformat. *du@exempel.se* i ett fält som heter E-post gör ingetdera, och **den är borttagen överallt sedan 2026-12-13** – registreringen, inloggningen och *Glömt lösenordet*. Den stod kvar i fältet trots att stycket här sa att den inte gör något.
 
 **Bostadssteget har fem fält:** upplåtelseform, tillträdesdatum, adress, ort och köpeskilling. Alla utom orten är obligatoriska – köpeskillingen sedan 2026-11-04, av skäl som står under *Ägarandelen frågas från startsidan*.
+
+**Orten är inte ett eget fält på skärmen sedan 2026-12-13, bara i formuläret.** Väljer hon ett adressförslag fylls orten i av uppslagningen, och under adressen står raden *"Ort: Uppsala · Ändra"*. *Ändra* öppnar fältet och sätter markören där. Skriver hon adressen fritt utan att välja ett förslag visas fältet, som förut, när hon lämnat adressfältet. Innan adressen är skriven visas ingenting om orten. Skälet är plats: steg 2 ska rymmas med *Spara bostad* på en telefon, och ett fält som oftast fylls i av sig självt är det som kan ge plats. I inställningarnas kort *Bostaden* är orten fortfarande ett fält.
 
 > **Adressen och köpeskillingen flyttade ut 2026-10-28 och tillbaka 2026-10-30.** Skälet att flytta ut dem var riktigt på papperet — varje fält i registreringen är ett fält mellan henne och det första kvittot — men prövat i produktionen blev det sämre, inte bättre. En registrering som säger *två steg*, tar slut, och sedan omedelbart ställer fler frågor känns längre än tre fält till i steg 2. Löftet infrias formellt och bryts i upplevelsen.
 >
@@ -2086,6 +2116,72 @@ Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt styc
 **Steget räknar inte upp vilka fält som är obligatoriska.** Markeringen vid varje fält säger det redan, och regeln finns sedan tidigare under *Undvik*: är obligatoriska fält markerade behövs ingen text om de andra. En rad som listade dem – *"Upplåtelseform, tillträdesdatum och adress behövs"* – prövades och togs bort 2026-10-05, eftersom den sa samma sak en andra gång.
 
 Att något går att hoppa över står där det betyder något: i hjälptexten under fältet, inte i en uppräkning. En rad som räknar upp fält måste dessutom hållas i synk med vilka som är märkta, och det är nu andra gången en sådan rad blivit osann när ett fält ändrades — senast när köpeskillingen blev obligatorisk.
+
+#### Registreringen efter designförslaget 2026-12-13
+
+**Beslutat av Kristoffer 2026-12-13**, efter designförslaget för registreringen, inloggningen och *Glömt lösenordet*. Stegen, ordningen, fälten, felmeddelandena och stoppet före 1974 är desamma. Det som ändrades är ramen runt dem.
+
+**Toppraden är landningssidans.** Husmärket och *Kvittobo* i rubriktypsnittet till vänster, som en länk till `/`, och i steg 1 textlänken *Logga in* till höger. Samma ordmärke står på registreringen, inloggningen och *Glömt lösenordet*, så att den som kommer från landningssidan ser att hon är kvar på samma ställe. Den orange fyrkanten som stod framför namnet på inloggningen är borta.
+
+**Knapparna är 50 px höga och fälten 48 px**, på de tre sidorna. Knapparna är helt rundade och fyller kortets bredd. Fälten har `--yta-nedsankt` i vila och `--yta-upphojd` med en ring på 2 px i `--text-primar` när de har fokus – det ljusaste appen har, eftersom bakgrunden aldrig är vit. Ett ogiltigt fält har fortfarande sin kant i `--accent` innanför ringen (se *Fokus är en plats, ett fel är en dom*).
+
+**Steg 1 på telefonen, uppifrån:**
+
+1. En rundad rad i `--bg-klart` med `--text-klart`: *"✓ Gratis. Inget kort, ingen bindning."* Samma tre påståenden som landningssidans prisrad, så att den som klickat sig hit ser att inget ändrats på vägen
+2. Förloppet och *Steg 1 av 2*
+3. Rubriken *Skapa konto* och förklaringsraden
+4. Kortet: *E-post*, *Lösenord* med ögat, kravraden, knappen *Skapa konto* och villkorsmeningen, centrerad
+5. Under kortet: *"Har du redan ett konto? Logga in"*, där *Logga in* är en fet länk som tar adressen med sig
+
+**Sekundärknappen *Jag har redan ett konto* är borttagen.** Vägen finns kvar i två former – i toppraden och i raden under kortet – och ingen av dem konkurrerar med *Skapa konto* om att se ut som en knapp.
+
+**Kravraden.** Under lösenordet står *"Minst 8 tecken"* med en liten rund bock framför. Bocken är en tom ring tills lösenordet har minst 8 tecken, och blir då en fylld bock i `--bg-klart` med `--text-klart` – formen bär beskedet, färgen förstärker det, och för uppläsare står det i ord om kravet är uppfyllt. Felmeddelandet vid fältet finns kvar som reserv när hon trycker med ett för kort lösenord. Kravraden ersätter hjälptexten *"Minst 8 tecken."*, och raden *"Kontot skapas när du går vidare."* över fälten är struken: kortet har bara det som behövs för att skapa kontot.
+
+**Steg 2 på telefonen** har förloppet med *Steg 2 av 2*, och till vänster på samma rad textknappen *← Bakåt*. Bakåtknappen under *Spara bostad* är borttagen. Rubriken är *Lägg upp din bostad*, utan förklaringsrad.
+
+**Korten för upplåtelseform** är 92 px höga och har egna ikoner i stället för emoji: ett flerbostadshus för *Bostadsrätt* – mörkt i `--text-primar`, med fönster i `--sand` och en dörr i `--accent-ljus` – och ett hus med sadeltak för *Villa eller radhus*, med kropp i `--sand`, taket som en tjock linje i `--text-primar` och en dörr i `--accent-ljus`. Ett valt kort har en ram på 2 px i `--text-primar` och `--yta-nedsankt`. Inget förval, som förut.
+
+**Köpeskillingen har *kr* fast till höger inne i fältet**, med den löpande formateringen som förut.
+
+**Under *Spara bostad*, efter en tunn linje**, en hopfälld utfällbar rad *"Varför frågar vi det här?"*, med en liten i-ikon framför. Utfälld:
+
+> Datumet avgör vilka kvitton som räknas med, och köpeskillingen behövs för att räkna fram vinsten när du säljer.
+
+**Steg 2 ska rymmas på en telefon.** Med *Spara bostad* inom de ungefär 700 px som syns på en 390 × 844-skärm, utan fel och utan att adressförslagen är öppna. Det mäts i Chrome, och talet med sin metod står i provet.
+
+##### Adressen har redan ett konto
+
+**Ersätter felraden under e-postfältet och knappen *Logga in i stället*, beslutat 2026-12-13.** Säger tjänsten att adressen redan har ett konto visas i stället en ruta i kortet, direkt under *E-post*: `--yta-bas`, en linje på 1 px, hörnradie 14 px, allt centrerat. I den står husmärket i en liten rund bricka, rubriken *"Du har redan ett konto"* i rubriktypsnittet och primärknappen *Logga in*. Ingen brödtext och ingen *Glömt lösenordet* – rutan har en enda sak att göra, och den som glömt sitt lösenord hittar länken på inloggningen.
+
+**Lösenordsfältet, *Skapa konto* och villkorsmeningen döljs medan rutan visas.** Att skapa konto är inte längre det hon gör, och en orange knapp till hade gett skärmen två ärenden. Under rutan står textknappen *"Det är inte min adress – ändra"*, som tar bort rutan, visar fälten igen och sätter markören i *E-post*. Ändrar hon adressen i fältet försvinner rutan på samma sätt, eftersom den gällde den gamla adressen.
+
+**Rutan säger ingenting tjänsten inte redan sagt.** Registreringen har alltid behövt säga att adressen är upptagen – annars går kontot inte att skapa – och det är samma uppgift som felraden gav förut. Återställningen säger fortfarande aldrig om en adress finns.
+
+***Logga in* går till inloggningen med adressen i flikens tillstand**, som alla vägar mellan sidorna, och med en markering att hon kommer härifrån. Inloggningen visar då läget *Välkommen tillbaka* (se *Inloggningssidan*).
+
+##### Registreringen på dator
+
+**Från `lg` delas skärmen i två lika halvor.** Vänster är ett mörkt fält i `--text-primar` med husmärket och *Kvittobo* i ljus text överst, en stor mjuk ljus form nere till höger, och i mitten ett innehåll som byter med steget. Nederst: *"Kvitton och bilder lagras i Stockholm."*
+
+Steg 1:
+
+> **Om några minuter sparar du ditt första kvitto.**
+>
+> ✓ **Fota, så läser appen av det** – Belopp, datum och leverantör.
+> ✓ **Inga skatteregler att kunna** – Frågorna kommer när det är dags.
+> ✓ **Gratis** – Inget kort, ingen bindning.
+
+Under raderna ett litet snett kvittokort: *Nytt golv i hallen*, *12 450 kr*, och *12 450 kr räknas med* i `--text-klart`. Det är en bild av appen och döljs för uppläsare.
+
+Steg 2:
+
+> **Därför frågar vi om bostaden.**
+>
+> ✓ **Nycklarna** – Datumet avgör vilka kvitton som räknas med.
+> ✓ **Köpeskillingen** – Behövs för att räkna fram vinsten när du säljer.
+> ✓ **Ingen skattefråga nu** – Ägarandelen och resten tar vi sedan, en sak i taget.
+
+**Höger halva är formuläret utan kort**, högst 400 px brett och centrerat, och i steg 1 uppe till höger *"Har du redan ett konto? Logga in"*. Raden under kortet och den gröna raden om att det är gratis visas inte på dator – fältet till vänster säger det redan.
 
 ### Ägarandelen frågas från startsidan
 
@@ -2307,6 +2403,12 @@ Upplåtelseform väljs med klickbara kort i rad, inte radioknappar. Korten är l
 
 ### Inloggningssidan
 
+**Ramen ändrades 2026-12-13**, beslutat av Kristoffer med designförslaget för registreringen. Inloggningen ser likadan ut på telefon och dator: ett centrerat kort, ingen delad skärm. Uppe till vänster textlänken *"← Till startsidan"*. Centrerat ovanför kortet husmärket i 52 px, rubriken *Kvittobo* i 28 px och raden om vad appen är. I kortet, uppifrån: *E-post*, *Lösenord* med ögat, primärknappen *Logga in*, den centrerade länken *Glömt lösenordet?*, en avdelare med texten *Ny här?* i mitten, och sandknappen *Skapa konto*. Den orange fyrkanten framför namnet är borta, och namnet har landningssidans husmärke i stället.
+
+**Läget *Välkommen tillbaka*.** Kommer hon från rutan *Du har redan ett konto* i registreringen blir rubriken *"Välkommen tillbaka"* och raden under *"Skriv ditt lösenord, så kommer du till dina kvitton."* E-posten står ifylld i ett vanligt fält som går att ändra, och markören står i lösenordsfältet. Avdelaren och *Skapa konto* visas inte i det läget – hon har just fått veta att hon har ett konto. Markeringen bärs i flikens tillstand, som adressen, och läses en gång.
+
+**Fel e-post eller lösenord står i en egen ruta ovanför knappen**, med bakgrund `--fel-yta` och text i `--accent-mork`, och med länken *Glömt lösenordet?* i samma ruta – det är i det ögonblicket hon behöver den. Rutan är fortfarande inte kopplad till något fält, av skälet längre ned. Övriga fel står som förut.
+
 Kortet ligger vertikalt centrerat i sidan. Klistrat mot överkanten med en halv skärm tomhet under ser sidan ut som en tom vy som inte hunnit ladda klart.
 
 **Raden under logotypen säger vad appen är**, inte "Logga in för att fortsätta". Den som landar här utan konto ska förstå vad Kvittobo gör innan hen bestämmer sig – en mening räcker: spara kvittona på det du gör med bostaden, dra av dem den dag du säljer.
@@ -2332,14 +2434,16 @@ Orsaken är *annat*, så lösenordet står kvar — hon har inte skrivit fel, ho
 | Väg | Utseende |
 |---|---|
 | Logga in | Primärknapp, orange, full bredd |
-| Skapa konto | Sekundärknapp i `--sand` med `--text-primar`, full bredd, under avdelaren |
-| Glömt lösenordet? | Textlänk i `--text-sekundar`, centrerad under de två knapparna |
+| Glömt lösenordet? | Textlänk i `--text-sekundar`, centrerad under *Logga in* |
+| Skapa konto | Sekundärknapp i `--sand` med `--text-primar`, full bredd, under avdelaren *Ny här?* |
+
+**Glömt lösenordet? flyttade upp över avdelaren 2026-12-13.** Till dess stod den under båda knapparna. Den hör till inloggningen – det är den som inte kommer in som behöver den – och avdelaren skiljer nu det som gäller ett konto hon har från vägen till ett nytt.
 
 **Textlänken är dämpad med storlek, inte med färg.** Den stod först i `--text-dampad`, vilket bröt mot regeln under *Färger*: den tonen bär bara text ingen behöver läsa. Den här är vägen ut ur ett låst läge och är precis den text som måste gå att läsa av den som redan är frustrerad.
 
 Sekundärknappen har samma form och höjd som primärknappen. Att skapa konto är en väg in i produkten, inte en fotnot – men den är inte handlingen den här sidan finns för, och därför bär den inte orange.
 
-**Den som glömt sitt lösenord måste se en väg som säger det.** Länken heter *Glömt lösenordet?* och ligger under de två knapparna. En app man loggar in i två gånger om året är den app där lösenordet oftast är borta.
+**Den som glömt sitt lösenord måste se en väg som säger det.** Länken heter *Glömt lösenordet?* och ligger under *Logga in*. En app man loggar in i två gånger om året är den app där lösenordet oftast är borta.
 
 **Inloggning med e-postlänk är borttagen ur gränssnittet 2026-10-01.** Den fungerade inte – utgående mejl var inte uppsatt då – och en väg in som inte fungerar är sämre än ingen väg alls: den ser ut som räddningen för den som inte kommer in, och lämnar hen sedan utan besked. Den var dessutom aldrig det rätta svaret på ett glömt lösenord; ingen som står och inte minns sitt lösenord läser "Logga in med e-postlänk i stället" som lösningen på just det. Den kan komma tillbaka senare, som en bekvämlighet och inte som en reservväg.
 
@@ -2350,6 +2454,10 @@ Sekundärknappen har samma form och höjd som primärknappen. Att skapa konto ä
 **Återställningen säger aldrig om adressen finns.** Oavsett vad som skrivs in står samma besked: att om adressen finns hos oss är ett mejl på väg. Att svara olika vore att låta vem som helst ta reda på om en viss person använder tjänsten, och det är en uppgift om någon annan som vi inte har rätt att lämna ut.
 
 Beskedet säger också vad man ska göra om inget kommer – titta i skräpposten, och kontrollera att adressen stavades rätt – eftersom det är den vanligaste orsaken och den enda användaren kan åtgärda.
+
+**Glömt lösenordet har samma ram som inloggningen sedan 2026-12-13**, med *"← Tillbaka till inloggningen"* uppe till vänster, rubriken *Glömt lösenordet* och raden *"Vi skickar en länk där du väljer ett nytt lösenord."* E-posten är ifylld om den finns i flikens tillstand. *Nytt lösenord* har samma ram.
+
+**När länken skickats ersätts formuläret av en bekräftelse**, centrerad: en rund grön bricka med en mejlikon, rubriken *"Kolla mejlen"*, beskedet ovan ordagrant, och sandknappen *"Skicka igen om 42 s"* som räknar ned de sextio sekunderna och sedan heter *Skicka igen*. Under den står textknappen *Ändra adressen*, som tar tillbaka formuläret med adressen ifylld – beskedet ber henne kontrollera stavningen, och det måste då gå att rätta den.
 
 **Länken i mejlet leder till en sida som bara sätter ett nytt lösenord**, och loggar in personen när det är gjort. Är länken använd eller för gammal säger sidan det i klartext och erbjuder att skicka en ny, i stället för att visa ett formulär som inte kan fungera.
 
@@ -2369,7 +2477,7 @@ Beskedet säger också vad man ska göra om inget kommer – titta i skräpposte
 
 **Lärdomen om `docs/`:** en regel om vad som *ska* gälla säger ingenting om vad som gäller. Den här stod i filen i ett dygn som ett krav på framtida arbete medan appen bröt mot den på två ställen — och det var en läsning av koden, inte regeln, som hittade dem.
 
-**Nedräkningen till en ny länk räknas i webbläsaren, inte efter serverns svar.** Supabases minutspärr slår bara till för adresser som **har** ett konto. Ett besked byggt på serversvaret skulle därför säga en sak för befintliga adresser och en annan för okända — och därmed avslöja vilka adresser som finns hos oss, vilket är precis det återställningssidan i övrigt vägrar göra. Knappen är i stället overksam i sextio sekunder efter ett utskick, med den dämpade raden *"Du kan be om en ny länk om en stund."* och inget felmeddelande: den som trycker igen har inte gjort fel, hon är otålig.
+**Nedräkningen till en ny länk räknas i webbläsaren, inte efter serverns svar.** Supabases minutspärr slår bara till för adresser som **har** ett konto. Ett besked byggt på serversvaret skulle därför säga en sak för befintliga adresser och en annan för okända — och därmed avslöja vilka adresser som finns hos oss, vilket är precis det återställningssidan i övrigt vägrar göra. Knappen är i stället overksam i sextio sekunder efter ett utskick, och inget felmeddelande: den som trycker igen har inte gjort fel, hon är otålig. I bekräftelsen räknar knappen själv ned. Står hon i formuläret medan spärren gäller – efter en omladdning, eller med samma adress efter *Ändra adressen* – är knappen overksam med den dämpade raden *"Du kan be om en ny länk om en stund."*
 
 **Ändras adressen i fältet går knappen att trycka direkt**, så att en felstavning kan rättas utan att vänta ut en spärr som inte gällde henne.
 
@@ -2393,9 +2501,9 @@ Växlingen är avstängd från början, är en egen knapp som aldrig skickar for
 
 ### Emoji
 
-Emoji används på exakt ett ställe: som symbol på korten för upplåtelseform i registreringen. De gör valet snabbare att avläsa och tillför värme i ett annars torrt formulär.
+**Emoji används inte någonstans sedan 2026-12-13.** Till dess var korten för upplåtelseform i registreringen det enda stället, för att valet skulle gå snabbare att avläsa och värma ett torrt formulär. Korten har nu egna ikoner ritade i appens tokens (se *Registreringsflödet*), som gör samma jobb och går att färgsätta – vilket var det skäl emojin aldrig klarade.
 
-Ingen annanstans. Inte i rubriker, knappar, meddelanderutor, tomma tillstånd eller notiser. Emoji renderas olika mellan plattformar, går inte att färgsätta och drar in ett uttryck som ligger utanför paletten – ett par stycken på ett ställe är en accent, spridda genom appen blir de brus.
+Inte heller någon annanstans. Inte i rubriker, knappar, meddelanderutor, tomma tillstånd eller notiser. Emoji renderas olika mellan plattformar, går inte att färgsätta och drar in ett uttryck som ligger utanför paletten – ett par stycken på ett ställe är en accent, spridda genom appen blir de brus.
 
 Behövs symboler någon annanstans används tunna ikoner i `--text-sekundar`.
 
