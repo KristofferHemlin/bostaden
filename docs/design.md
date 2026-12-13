@@ -430,6 +430,8 @@ Vad som eventuellt ska finnas i stället är obestämt och ligger i `vad-som-ate
 
 ### Kvittolistan
 
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
+
 Raderna visar **anteckningen som huvudtext**, med leverantör och datum dämpat under – samma presentation som på startskärmen. **Det gäller också kursiven och bilagemärket:** fick kvittolistans rader dem 2026-11-11 ska startskärmens sex senaste ha dem också *(historik för startskärmen, ersatt 2026-12-13: där visas bilagan i en ikonruta, se* Översikten, ny form*)*, **och projektets egen kvittolista likaså** – skrivet 2026-11-17 sedan agenten frågade, eftersom regeln bara räknade upp två av tre skärmar. En rad som ser ut på två sätt läses som två sorters innehåll, och bilagemärket betyder mest just där: projektet är det som förs in i underlaget, och ett kvitto utan bilaga är det som gör underlaget svagare. Saknas anteckning används leverantören. Att samma data presenteras olika på två skärmar får listan att se ut som en annan sorts innehåll än den är.
 
 **Primärknappen ligger överst här också, inte under listan.** Skälet är detsamma som på startskärmen – att lägga till ett kvitto är skälet att appen finns och ska inte kräva att man scrollar förbi listan – och det väger tyngre här, där listan kan vara hundratals rader och växer med åren. Regeln stod bara skriven för startskärmen och tillämpades därför inte på den här sidan. Uppmätt av den första riktiga användaren 2026-11-09.
@@ -536,6 +538,8 @@ Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad 
 **Ingången till frågorna står kvar överst, utanför alla sektioner.** Den hör inte till ett år, och den får aldrig hamna bakom en hopfällning.
 
 #### Kvittoraden ska gå att skilja från nästa
+
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
 **Uppmätt i produktionen 2026-11-11, på en lista med tretton kvitton i ett år.** En rad är tre till fem textrader beroende på om kvittot har ROT eller en privat del, och **fyra av de fem är dämpade i samma grå, samma storlek och samma vikt.** Ögat får ingen hjälp att se var en rad slutar och nästa börjar. Det var det den första användaren beskrev som att raderna *"flätar samman"*.
 
@@ -814,6 +818,8 @@ Den har en mörk genomskinlig bakgrund. På telefon är den ett ark som glider u
 
 ### Kvittots detaljvy
 
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
+
 **Bilagan ligger överst, i stor förhandsvisning.** Sedan sammanfattningen – anteckningen, belopp, datum och leverantör. Ingenting annat.
 
 Privatfrågan hör inte hit. Den står i inmatningen och i ändringsläget – se *Uppdelning av kvitto*.
@@ -839,6 +845,8 @@ Att läsa det finstilta är fortfarande helskärmsvyns uppgift – ett tryck på
 Är kvittot kopplat till ett projekt visas det som en dämpad rad med namnet. Är det inte kopplat visas ingen rad alls, inte "Inget". Är ett belopp markerat som privat visas det på samma sätt, som en dämpad rad. Saknas det står ingenting.
 
 ### Ett kvitto är en skärm, inte två
+
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
 **Kvittot visas, och ändras på plats.** En dämpad *Ändra* uppe till höger i kortet med uppgifterna gör sammanfattningen till ett formulär med *Spara* och *Avbryt*. Bilagan ligger kvar ovanför hela tiden. Ingen navigering, ingen egen redigeringsskärm.
 
@@ -878,7 +886,7 @@ Raden ska i stället bära leverantör och datum som varje annan rad, tillstånd
 
 I ändringsläget växer raden till sin fulla form: en ruta per bilaga med papperskorg, och `+`-rutan sist.
 
-**Efter att ett kvitto sparats går flödet till startskärmen**, inte till detaljvyn. Den som just sparat vill se att det kom fram och kunna lägga in nästa, inte betrakta en post. Det nyss tillagda kvittot ligger överst i listan, vilket är bekräftelse nog.
+*(Historik, ersatt 2026-12-13: hon kommer tillbaka dit hon kom ifrån, se* Kvittosidorna, ny form*.)* **Efter att ett kvitto sparats går flödet till startskärmen**, inte till detaljvyn. Den som just sparat vill se att det kom fram och kunna lägga in nästa, inte betrakta en post. Det nyss tillagda kvittot ligger överst i listan, vilket är bekräftelse nog.
 
 ### Startskärmen med innehåll
 
@@ -955,6 +963,8 @@ Anteckningen som huvudtext är avsiktligt. "Målade om sovrummet" säger vad rad
 **Kortet *N kvitton utan projekt* står överst här också, sedan 2026-12-12** – samma kort som i kvittolistan, samma gräns, se *Ett kort i taget överst på startskärmen*. Enskilda rader bland de sex senaste bär fortfarande ingen prick; vad som får visas på en rad står under *Kvittolistan*.
 
 ### Bilagor
+
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
 Den markerade bilagan visas stort, med miniatyrraden under för att byta dokument och en `+`-ruta sist för att lägga till fler. Tryck på den stora bilden öppnar filen i helskärm.
 
@@ -1164,6 +1174,8 @@ Kommentarerna *"ett utkast utan bilaga är ingenting"* och *"Ett utkast utan sin
 **Och misslyckas markeringen rapporteras det.** Det inre catchet sväljer felet innan det yttre ser något — uppmätt: noll rapporter till Sentry. Ett tyst fel som kostar ett modellanrop och visar ett förkastat tal är inte en nedgradering, det är ett fel.
 
 ### Kvittodatum utanför innehavet
+
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
 Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad upplysning. **Aldrig en spärr.** Användaren äger bedömningen; appen påpekar bara att datumet ligger utanför den tid hen ägde bostaden.
 
@@ -1401,6 +1413,8 @@ Tre tal och ett projektnamn i en mening, och sista satsen säger att det är til
 
 ### Utfällbara sektioner
 
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
+
 Mönstret gäller de valfria delarna där de förekommer: ROT-raden och privatfrågan i inmatningen, och betaldatum i kvittots ändringsläge.
 
 **De ser ut som knappar, inte som länkar.** En understruken textrad läses som navigation – tre sådana staplade ser ut som en meny. I stället: ingen understrykning, `--text-primar` i normal vikt, och en tunn chevron till höger om texten som pekar nedåt och roterar 180 grader när sektionen är öppen. Då syns både att raden gör något och vilket läge den är i.
@@ -1462,6 +1476,8 @@ Det är det enda stället i formuläret där en hjälptext byter lydelse, och de
 **ROT-raden syns i läsläget när den har ett värde.** Ett kvitto på 50 000 kronor med 10 000 i ROT ger 40 000 i underlaget, och de två talen står på olika skärmar. Utan raden finns ingenstans att gå för att förstå varför de skiljer sig, och skillnaden läses då som ett räknefel. Är beloppet noll eller tomt står raden inte där – den skulle bara vara brus på det stora flertalet kvitton.
 
 ### Uppdelning av kvitto
+
+*Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
 **Frågan "Var något på kvittot privat?" står på två ställen: i inmatningen och i kvittots ändringsläge.** Skälet är att säkerställa att uppgiften kommer med. En omarkerad privat del är ett tyst fel — den ger ett för högt underlag utan att något ser konstigt ut.
 
@@ -2231,6 +2247,62 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 **Bostadsväljaren** blir ett ark nedifrån på telefon med rubriken "Dina bostäder", husikonerna från registreringen (bostadsrätt och villa), adress och upplåtelseform och en grön bock på den aktiva. På dator som förut. "Lägg till en bostad" kommer med förbättringslistans punkt 40 och byggs inte nu.
 
 **Förstaskärmen** behåller sina texter ordagrant. Kortet får överst en liten bild (ett kvitto på yta-bas med en mjuk sandform) och raderna under "Så fungerar det" numreras med små sandfärgade cirklar.
+
+### Kvittosidorna, ny form (beslutat 2026-12-13)
+
+Beslutat av Kristoffer 2026-12-13, efter designförslaget för kvittosidorna. Avsnittet gäller kvittolistan, inmatningen, kvittots sida, ändringsläget och Dela upp. Där det säger något annat än de äldre avsnitten om samma skärmar gäller det här, och de äldre är märkta med historik.
+
+#### Kvittoraden är samma rad på tre skärmar
+
+Kvittolistan, översiktens sex senaste och projektets egen kvittolista visar ett kvitto med samma rad. Skälet är att samma kvitto ska se likadant ut var hon än möter det.
+
+- **Till vänster en rundad ikonruta** som visar bilagan: ett dokument i grön kontur på `--yta-nedsankt` när kvittot är bifogat, ett dokument med snedstreck på `--fel-yta` när det saknas. Ett utkast har en orange prick i rutan i stället. Ett kvitto som inte hör till bostaden visar sin bilaga som varje annat, eftersom att det inte hör till bostaden inte ändrar om det är bifogat.
+- **Första raden** är vad kvittot gällde – anteckningen, annars leverantören – på högst två rader.
+- **Andra raden** är leverantör och datum, skilda av en mittpunkt, i rak stil. Datumet bryts aldrig.
+- **Beloppet till höger.** På översikten står *räknas med* under beloppet. I kvittolistan och projektets lista står avdragsraderna kvar under andra raden, med dagens lydelse (*"varav ROT 6 000 kr, avgår"*), och *räknas med* står sist på den sista av dem, efter en mittpunkt, i `--text-klart`.
+- **Projektets lista har ingen *räknas med*.** Talet räknas för hela kvittot och inte för den del som hör till projektet, så det vore fel tal där.
+- Tillstånden och deras texter är oförändrade.
+
+Den kursiva andra raden och märket sist på den är borta: ikonrutan bär bilagan.
+
+#### Kvittolistan
+
+Rubriken *Kvitton* med antalet till höger, och under den den orange knappen *Lägg till kvitto* med kameraikon. Knappen står alltså först, före kortet för kvitton utan projekt – ordningen från 2026-11-12, kortet före knappen, är ersatt. Kortet för kvitton utan projekt har en ikon och ingen etikett *Nästa steg*. Årsavdelningarna fungerar som förut. **Ett hopfällt år har `--yta-upphojd` och en öppen årsrubrik `--yta-nedsankt`**, så att det öppna läget syns och inte förväxlas med hovringen. Det ersätter regeln att rubriken har samma yta öppen som stängd.
+
+Kolumnen har samma bredd som resten av appen, 680 px på dator – regeln om en bredd gäller också här.
+
+#### Tillbaka dit hon kom ifrån
+
+**Efter Spara kommer hon tillbaka till den sida hon kom ifrån**: översikten, kvittolistan eller projektets sida. Okänt ursprung ger översikten. Ursprunget följer med i adressen och godtas bara om det är en av de tre, eftersom det styr en omdirigering. Avbryt i inmatningen leder också dit, och ett utkast vars bilaga redan sparats ligger kvar.
+
+På sidan hon kommer till står en grön bekräftelserad: **"Kvittot är sparat."**, följt av vad kvittot gällde och beloppet, en länk *Visa kvittot* och ett kryss som stänger raden. Raden visas bara för ett kvitto i hennes egen bostad.
+
+Kvittots tillbakalänk leder dit hon kom ifrån – *Översikt*, *Projektet* eller *Kvitton*. Från Dela upp leder den till *Kvitton*.
+
+#### Inmatningen och ändringsläget
+
+- **Topprad** med *Avbryt* till vänster och titeln i mitten, ingen flikrad. Under den en stegindikator med två steg: *Bilaga* och *Uppgifter*.
+- **Spara står fast i foten** och syns alltid: *Spara kvitto* i inmatningen, *Spara ändringarna* i ändringsläget.
+- **En knapp med kameraikon** för bilagan; telefonen erbjuder själv kamera, bibliotek och filer.
+- **Bilagan visas som en rad**: miniatyr, filnamn, storlek och *Byt*. Krysset står kvar bredvid, så att en av flera bilagor går att ta bort. Ett tryck på miniatyren öppnar bilagan i helskärm på mörk bakgrund med *Stäng*.
+- **Avläsningen är oförändrad**, men statusen är text med en tunn förloppslinje under bilagans rad, inte en markering i en förhandsvisning. De fält avläsningen fyllt i märks vid etiketten med **"Avläst"**, och märkningen försvinner så snart hon ändrar fältet – då är talet hennes.
+- **ROT-frågan och privatfrågan är Ja/Nej-val med Nej förvalt.** Ja visar fältet direkt under. Har fältet redan ett värde är Ja valt. Nej skickar inget belopp, också när ett utkast sparas.
+- **Notisen om kvittodatum utanför innehavet har ingen reserverad yta.** Den skjuter ned fälten under bara när den visas.
+- Etiketter och hjälptexter är desamma som förut, utom exemplet i leverantörsfältet: *"t.ex. Bygghandeln Bromma"*. Frågorna i dialogerna är oförändrade.
+
+#### Kvittots sida
+
+- Ett huvudkort: leverantör och datum, rubriken, beloppet stort i Fraunces och under det *räknas med* i `--text-klart`. *Räknas med* står bara där, inte också bland raderna under.
+- En rad för bilagan: miniatyr, *Kvittot* och antalet bilder. Ett tryck öppnar helskärm på mörk bakgrund med *Stäng*, och flera bilder bläddras med svep.
+- Uppgiftsraderna och de dämpade meningarna som förut.
+- Ett åtgärdskort: *Ändra uppgifterna*, *Dela upp kvittot*, *Hör inte till bostaden* och *Ta bort kvittot*, den sista i `--accent-mork`.
+- Ingen stor bild, en kolumn.
+
+**Dela upp** får samma topprad och en fast fot med *Spara uppdelningen*, och en summarad som är grön när allt är fördelat och sand när något återstår.
+
+#### En orange knapp per skärm
+
+Varje skärm har högst en orange knapp: den som gör det skärmen är till för.
 
 ### Ett kort i taget överst på startskärmen
 
