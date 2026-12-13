@@ -638,6 +638,8 @@ Sätt en vanlig `hover:` direkt på samma element som bär `relative` och den ut
 
 De visas direkt, inte bakom en utfällning. Utfällbara sektioner är till för valfria delar; kvittona är vad raden faktiskt består av. Är de fler än fem klipps listan med en dämpad rad som säger hur många som återstår.
 
+**Ersatt 2026-12-13 (*Projektsidorna, ny form*):** projektlistan visar inga kvitton längre, och inget antal. Kvittona står på projektets sida. Stycket ovan gällde till dess.
+
 **Samma belopp ska se likadant ut överallt.** Kvittolistan visar en kostnad före ROT-avdrag, projektlistan efter. Samma kvitto står då som 34 425 kr på en skärm och 26 925 kr på en annan, utan att något säger vilket som är vilket.
 
 Visa beloppet före avräkning i listor över kvitton – det är summan på pappret, och det är den användaren känner igen. Där ett avräknat belopp visas ska skillnaden framgå, på samma sätt som PDF-paketets rad "varav ROT 7 500 kr, avgår".
@@ -1555,6 +1557,8 @@ Frågornas nummer följer frågeträdet i `CLAUDE.md`, där fråga 4 skiljer nyt
 
 **Varje fråga får en hjälpruta med konkreta exempel**, på samma sätt som Skatteverkets egen tjänst: vad som räknas som ändrad planlösning, vad bättre kvalitet betyder, hur merkostnaden uppskattas. Rutan är utfälld som standard och går att stänga. Det gör skärmen lång, och det är rätt pris – frågeträdet är produktens tyngsta moment och den enda plats där skatteterminologi hör hemma.
 
+**Ändrat 2026-12-13 för projektets frågor (*Projektsidorna, ny form*):** hjälptexten står bakom länken *Visa förklaringen* under frågan och fälls ut vid ett tryck. Texten är oförändrad. Rutan är fortfarande utfälld som standard i bostadsfrågorna och skickfrågorna vid försäljningen.
+
 **Hjälprutan till fråga 5 måste säga att nytt inte är samma sak som bättre.** Frågan skiljer bättre kvalitet från likvärdig, och hela skillnaden mellan grundförbättring och reparation hänger på svaret. Men den som bytt oljepanna mot värmepump, eller ett gammalt kylskåp mot ett nytt, svarar *bättre kvalitet* – det är det ärliga svaret på frågan som den låter – och får ett avdrag som är för högt. Felet går mot Skatteverket, inte mot oss, så rutan ska bära regeln i stället för att lita på att användaren känner den. Rutans tre delar är:
 
 > **Bättre:** du bytte till högre kvalitet och betalade mer för det – parkett för 8 000 kr i stället för plastmatta för 3 000 kr. Då är mellanskillnaden, 5 000 kr, grundförbättring och resten reparation.
@@ -2304,6 +2308,67 @@ Kvittots tillbakalänk leder dit hon kom ifrån – *Översikt*, *Projektet* ell
 
 Varje skärm har högst en orange knapp: den som gör det skärmen är till för.
 
+### Projektsidorna, ny form (beslutat 2026-12-13)
+
+Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. Avsnittet gäller projektlistan, projektets sida, *Berätta vad du gjort*, *Frågorna*, *Välj bland dina kvitton* och *Kvittona*. Där det säger något annat än de äldre avsnitten om samma skärmar gäller det här, och de äldre är märkta med historik. **Frågorna, svarsalternativen, hjälptexterna och när en fråga ställs är oförändrade** – det som ändras är hur de visas.
+
+#### Projektlistan
+
+- Rubriken *Projekt* med antalet projekt till höger, och under den den orange knappen *Skapa projekt* med ett plustecken. Under knappen *"Vad betyder grundförbättring och reparation?"* med informationsknappen, som fälls ut som förut.
+- **Kortet för kvitton utan projekt står överst när det gäller**, i samma form och med samma villkor som i kvittolistan.
+- Sedan projekten, nyast skapade först, i ett kort. **Varje projekt är en rad** som leder till projektet:
+  - namnet i Fraunces och summan till höger i Fraunces. Aldrig *0 kr*: utan kvitton står **"Inga kvitton än"** dämpat i beloppets plats
+  - under namnet *varav … räknas inte* när det gäller, dämpat
+  - sist *{år} · {räknas som}* som ren dämpad text, utan etikett, färg eller prick
+- **Listan visar inga kvitton under projekten, och inget antal kvitton.** Det ersätter regeln *Projektlistan visar sina kvitton* under *Listrader*. Kvittona står på projektets sida.
+- **Ett projekt som väntar på ett svar har den orange pricken och skälet på sin rad**, i stället för vad det räknas som: *Väntar på frågor* för ett projekt utan svar, **"Merkostnaden behöver ett svar"** när merkostnaden ska besvaras eller besvaras igen, och **"Försäkringen behöver ett svar"** när försäkringsfrågan ska besvaras igen. Det är listans enda signal. Projekt-fliken får ingen prick.
+- Ingen gruppering på år och inga ikoner för delen av bostaden – reglerna under *Projektlistan* står kvar.
+- **Tomläget** har dagens texter i kvittolistans form: ett kort med rubriken, texten och den orange knappen.
+
+#### Projektets sida
+
+- **← Projekt** överst, tillbaka dit hon kom ifrån som förut.
+- **Ett huvudkort** i stället för faktarutan: överst vad projektet räknas som, som dämpad text utan etikett och utan *Ändra*. Under det namnet som sidans rubrik, och under namnet *{delen av bostaden} · {år} · {antal kvitton}* – delen utelämnas när den inte är vald. Efter en linje summan stort i Fraunces med **"räknas med i underlaget"** under. *Varav … räknas inte* står på en egen rad under det när det gäller. Ett projekt utan kvitton har **"Inga kvitton än"** dämpat i summans plats.
+- **Behöver något ett svar står det i en enda ruta direkt under huvudkortet**, på ljust orange bakgrund med den orange pricken, med dagens text och dagens länk. Ett projekt utan svar har texten *"Frågorna om det här är inte besvarade än. Det tas med i underlaget när du svarat på dem."* och den orange knappen *Svara på frågorna* i rutan; knappen *Lägg till kvitto* är då sandfärgad. **Samma fråga märks bara där**, inte också med en prick under *Frågorna*.
+- Sedan delarna i ordningen **Frågorna, Kvittona, Vad och var**, var och en ett eget kort med rubrik och *Ändra* till höger. Det ersätter ordningen *Vad och var, Frågorna, Kvittona*.
+
+**Frågorna** visar tre svar: *Vad gjordes*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* när bostaden har fler än en medlem. Resten står bakom **"Visa alla svar"**, som fälls ut på plats och då heter **"Visa färre"**. *Skick vid försäljningen* före försäljningen står som dämpad text **"Frågas när du sålt"**, utan orange prick: frågan kan inte besvaras förrän då, och en prick ber om något hon inte kan göra. Efter försäljningen som förut.
+
+**Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i projektet än."**
+
+**Vad och var** har inte längre raden *Namn*: namnet är sidans rubrik. *Projektet rörde* står kvar. *Ändra* ändrar namn och del som förut, och *Ta bort projektet* står kvar sist där.
+
+En kolumn också på datorn, med samma bredd som andra sidor, 680 px.
+
+#### Berätta vad du gjort och Frågorna
+
+- **Topprad** med *Avbryt* till vänster och titeln i mitten, ingen flikrad. *Avbryt* leder dit hon kom ifrån, som tillbakalänken gjorde. Det ersätter, för de här skärmarna, regeln att utgången inuti ett flöde inte heter *Avbryt*: inmatningen av kvitton har haft *Avbryt* i toppraden sedan samma dag, och två flöden ska lämnas på samma sätt.
+- **Stegindikator** med tre streck: *Vad du gjorde*, *Frågorna* och *Kvittona*. Den ersätter räknaren *1 av 3*. Knapparna står **fast i foten**.
+
+**Steg 1** har *Vad gjorde du?* med dagens hjälptext. Frågan om vad projektet rörde är ett fält **"Välj del av bostaden"** som öppnar ett ark nedifrån med dagens val, i dagens två grupper och *Annat*, som små valknappar. Ett tryck väljer och stänger arket; ett tryck på ett valt val tar bort det. Valen visas sedan i fältet. Under fältet *"Valfritt – du kan lägga till det senare."*, och längst ned raden om Skatteverket. Foten har *Nästa*.
+
+**Steg 2 ställer en fråga per skärm**, i ett frågekort. Frågor hon redan svarat på samlas i en kompakt ruta överst, en rad per fråga: *{frågan kort}: {svaret} · Ändra*. De korta namnen är *Byggde nytt*, *Ändrad planlösning*, *Nytt eller bytt*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* med fler medlemmar. Svaren skrivs *Ja*, *Nej*, *Nytt*, *Bytt*, *Bättre*, *Liknande* och skicket som siffran och ordet.
+
+- **Hjälptexten står bakom en länk under frågan**, **"Visa förklaringen"**, och fälls ut vid ett tryck; utfälld heter länken **"Dölj förklaringen"**. Texten är ordagrant dagens. Det ersätter, för projektets frågor, regeln att hjälprutan är utfälld som standard.
+- **En valfråga går vidare av sig själv**: ett tryck markerar svaret, och efter ett kort ögonblick, så att markeringen hinner synas, kommer nästa fråga. Är det den sista frågan går flödet till steg 3. En obesvarad valfråga har bara *Tillbaka* i foten.
+- **Går hon tillbaka står svaret markerat**, och foten har *Tillbaka* och *Nästa*; *Nästa* går vidare utan att ändra något. Ett tryck på ett annat svar byter svaret och går vidare.
+- **Frågor där hon skriver något har alltid *Nästa*** – merkostnaden, *Hur vet du det?* och försäkringens belopp.
+- Skickfrågan visar sina sex val som stora rader.
+
+**Steg 3** har sammanfattningen, *Vilka kvitton hörde till ”{namn}”?* med dagens text, kvittona i den nya radformen med kryssrutor, och merkostnads- och försäkringsfrågan som förut. Foten har *Tillbaka* och *Spara projektet*. Utkastet, *Börja om* och vart hon kommer efter sparandet är som förut.
+
+**Frågorna** – att ändra svaren på ett befintligt projekt – får samma topprad med *Avbryt* och titeln, *Spara ändringar* fast i foten, och hjälptexterna bakom samma länk. Frågorna står där kvar under varandra: hon ändrar ett svar, och en fråga per skärm hade tvingat henne att stega sig fram till det.
+
+#### Välj bland dina kvitton och Kvittona
+
+**Välj bland dina kvitton** har toppraden med *Avbryt* och titeln, dagens text, kvittoraderna i den nya formen med kryssrutor och dagens rad för ett delvis kopplat kvitto. Foten har **"Lägg till {n} kvitton"** – *"Lägg till 1 kvitto"* för ett, och *"Lägg till"* när inget är valt.
+
+**Kvittona** har samma rad med dagens *Lyft ut…*-länkar under, och toppraden med en väg tillbaka till projektet.
+
+#### En orange knapp per skärm
+
+Regeln från kvittosidorna gäller också här: varje skärm har högst en orange knapp.
+
 ### Ett kort i taget överst på startskärmen
 
 **Historik, ersatt 2026-12-13 av *Översikten, ny form* ovan**, i det som gäller hur många kort som står överst och i vilken ordning: högst två kort ovanför bostadskortet, i den ordning som står där. Beslutet nedan och dess skäl står kvar som det skrevs. Det som följer längre ned om köpeskillingens och andelens texter gäller fortfarande.
@@ -2615,6 +2680,8 @@ Behövs symboler någon annanstans används tunna ikoner i `--text-sekundar`.
 
 Skärmens rubrik är **"Berätta vad du gjort"**. Flödet är **tre steg**: *vad gjorde du och vad det rörde* → frågeträdet → välj kvitton och spara. Det går att avbryta när som helst; det som skrivits ligger kvar.
 
+**Ny form 2026-12-13 (*Projektsidorna, ny form*):** topprad med *Avbryt*, en stegindikator med tre streck i stället för räknaren *1 av 3*, knapparna fast i foten, delen av bostaden i ett ark nedifrån och en fråga per skärm i steg 2. Där styckena nedan säger något annat om formen gäller det avsnittet; om frågornas innehåll och ordning gäller de som förut.
+
 **Namnet och delen av bostaden står på samma skärm.** Slaget ihop 2026-11-19. De var två steg med ett fält respektive en knapprad, och båda svarar på samma sak: *vad gjorde du, och var*. Ett eget steg för en enda rad knappar är ett steg som bara kostar ett tryck.
 
 **Frågan om vad projektet rörde är fortfarande frivillig**, och ligger under namnfältet. Att hoppa över den ska gå utan att först trycka sig förbi den.
@@ -2650,6 +2717,8 @@ Fältet står därför i projektets redigering, direkt under skickfrågan där d
 **Framsteget räknas i steg, inte i frågor och inte i kvitton.** *"1 av 3"* räcker, utan ordet före. Stegen är alltid tre; frågorna inuti steg två varierar med grenen, och **det antalet sägs aldrig** – regeln under *Frågeträdet* gäller oförändrad. Rättat 2026-11-13 efter att agenten såg att orden sa *frågor* medan räknaren räknade steg, och minskat från fyra till tre 2026-11-19.
 
 Här stod tidigare att skärmen också skulle säga *"N kvitton kvar"* och *"N projekt väntar på frågor"* — två räknare för två faser, från en modell som inte finns längre.
+
+**Ersatt 2026-12-13 (*Projektsidorna, ny form*):** räknaren *1 av 3* är en stegindikator med tre namngivna streck. Regeln att antalet frågor aldrig sägs står kvar.
 
 **Årtalet bredvid en åtgärd räknas ur dess kvitton, varje gång det visas.** Uppmätt 2026-11-19: skickflödet visade *Slipade golven · 2026* fast kvittot är från 2020, och *Målade om vardagsrummet · 2020* fast kvittot är från 2019. Projektlistan visade samtidigt rätt år för samma projekt. **Talet räknas alltså om på ett ställe och ligger lagrat på ett annat**, och det lagrade följer inte med när kvitton flyttas in eller ut.
 
@@ -3005,6 +3074,8 @@ Två rader, inte obegränsat: nästan varje anteckning ryms, och listan är fort
 
 Varje rad visar projektets namn, år, belopp och vad det räknas som. Etiketten heter **Räknas som**, inte *Kategori* – den säger följden i stället för taxonomin.
 
+**Ny form 2026-12-13 (*Projektsidorna, ny form*):** raden är namnet och summan i Fraunces, *varav … räknas inte* under namnet, och *{år} · {räknas som}* som ren dämpad text. Ett projekt som väntar på ett svar har pricken och skälet på raden. Rubriken har antalet projekt, och kortet för kvitton utan projekt står överst när det gäller.
+
 **Listan grupperas inte på år, och året står på raden.** Omlagt 2026-11-19. Rubrikerna sade emot raderna under sig: *Måla badrum* låg under **2025** med ett kvitto daterat **2026-09-12** synligt direkt under, och samma projekt ger två rader i underlaget, en per år. **Ett projekt hör inte till ett år** – det är kvittona som gör det.
 
 **Gruppera på år det som tillhör ett år.** Kvitton har ett betaldatum och hör till precis ett år, så kvittolistan grupperas. Ett projekt kan spänna över ett årsskifte, och då är varje rubrik ett påstående som raden motsäger. Spänner projektet över två år står båda på raden: *2025–2026*.
@@ -3053,6 +3124,8 @@ Förklaringen ligger bakom knappen, inte som brödtext ovanför listan. Den som 
 
 Tomläget är alltså det vanliga: en rubrik som är en uppmaning, en till två rader om varför, och knappen i full bredd.
 
+**Sedan 2026-12-13 (*Projektsidorna, ny form*)** står tomläget i ett kort i kvittolistans form, med samma texter.
+
 #### Projektsidan ändras i delar, inte i ett formulär
 
 **Att ändra ett projekt är i dag en enda lång skärm.** Namnet, delen av bostaden, hela frågeträdet, merkostnaden och kvittona ligger på rad, och den som vill rätta ett ord scrollar förbi allt annat. Uppmätt av Kristoffer på skärmen 2026-11-19: *"väldigt stökigt"*.
@@ -3060,6 +3133,8 @@ Tomläget är alltså det vanliga: en rubrik som är en uppmaning, en till två 
 **Projektsidan blir i stället en läsvy med tre delar, var och en med sin egen *Ändra*.** Det är samma form som inställningssidan redan har – *Bostaden* och *Förvärvet* med var sin länk – och den formen finns just för att en sida med många uppgifter inte ska bli ett formulär man måste ta sig igenom.
 
 **De tre delarnas rubriker ser likadana ut.** *KVITTONA* ritades 2026-11-19 som liten spärrad versal medan de andra två var vanliga rubriker — den gamla sektionsetiketten som överlevde delningen. Tre delar av samma rang har samma form.
+
+**Ändrat 2026-12-13 (*Projektsidorna, ny form*):** delarna står i ordningen *Frågorna, Kvittona, Vad och var*, var och en i ett eget kort. *Vad och var* har inte längre raden *Namn*, och faktarutan med *Räknas som* och *År* är ersatt av ett huvudkort överst. Tabellen nedan gäller fortfarande vad varje del innehåller och var den ändras.
 
 | Del | Innehåller | Ändras i |
 |---|---|---|
@@ -3095,6 +3170,8 @@ Tomläget är alltså det vanliga: en rubrik som är en uppmaning, en till två 
 
 **Inuti ett flöde heter utgången inte *Avbryt* alls.** Den ligger i huvudet och bär sin destination — *← Deklaration* ur försäljningens skickfråga, *← Projekt* ur projektflödet — och leder dit flödet startades, aldrig till föregående steg. Det är *Tillbaka* som flyttar ett steg.
 
+**Ändrat 2026-12-13:** inmatningen av kvitton (*Kvittosidorna, ny form*) och projektflödet, *Frågorna* och *Välj bland dina kvitton* (*Projektsidorna, ny form*) har *Avbryt* i en topprad. Den leder dit flödet startades, som huvudets länk gjorde. Övriga flöden har länken i huvudet som förut.
+
 Här stod till 2026-11-20 att *Avbryt* i ett flöde betyder att lämna det, med skickfrågan som exempel. **Den kontrollen finns inte längre där**: agenten tog bort den som en andra väg till samma ställe och sa till om att raden blivit inaktuell. Regeln är densamma, men ordet behövdes aldrig — huvudets länk gjorde redan det *Avbryt* skulle göra.
 
 **Och *Frågorna* nådd från underlagets *Återstår* ska återvända dit.** I dag leder *Avbryt* till projektsidan oavsett varifrån hon kom. Det är samma brist som *Välj bland dina kvitton* hade, och den rättas på samma sätt.
@@ -3110,6 +3187,8 @@ Här stod till 2026-11-20 att *Avbryt* i ett flöde betyder att lämna det, med 
 **Ett projekt är inte färdigt när det sparas.** Hon skapar *Badrum 2022*, hittar tre kvitton till en vecka senare, och ska kunna lägga dit dem i ett svep. Att göra det ett kvitto i taget från varje kvittos egen sida är tre besök för en handling.
 
 **Kontrollen heter "Välj bland dina kvitton" och står under rubriken *Kvittona* på projektets sida.** Den öppnar samma kryssrutelista som sista steget i projektskapandet, med samma två rader anteckning och samma urval: de kvitton som har något kvar att koppla, utom de som redan hör till just det här projektet (se *Ett delvis kopplat kvitto* nedan). **Sidan den leder till bär samma rubrik** – agentens val 2026-11-16, och rätt: en kontroll och dess destination som heter olika tvingar läsaren att kontrollera att hon hamnade rätt.
+
+**Ändrat 2026-12-13 (*Projektsidorna, ny form*):** kontrollen är en konturknapp sist i *Kvittona*, bredvid *Lägg till kvitto*, och heter där *Välj bland dina*. Sidan heter fortfarande *Välj bland dina kvitton*.
 
 Här stod till 2026-11-16 *Lägg till kvitton*, en bokstav från *Lägg till kvitto* på samma skärm. Jag skrev om namnet på ett ställe och lät det gamla stå kvar här.
 
