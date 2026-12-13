@@ -1723,7 +1723,7 @@ I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>
 >
 > Räkneexemplet förutsätter att bostaden säljs med vinst och att hela beloppet räknas som förbättringsutgift. Ett ROT-avdrag du fått räknas av, och reparationer räknas bara under försäljningsåret och de fem kalenderåren närmast före. Det är ett räkneexempel, inte skatterådgivning.
 
-**Räknaren** är ett reglage från 0 till 1,5 miljoner kronor i steg om 10 000, förvalt på 300 000, och fyra snabbval: *Målat om* 60 000, *Nytt badrum* 150 000, *Kök och badrum* 300 000 och *Totalrenovering* 700 000. Utfallet är beloppet gånger 22 procent – med steg om 10 000 kr alltid ett jämnt antal hundralappar – på ett mörkt kort till höger om reglaget, under det på telefon. Beloppen är exempel, inte uppgifter om någons bostad. Utan JavaScript står det förvalda beloppet och dess utfall som text.
+**Räknaren** är ett reglage från 0 till 1,5 miljoner kronor i steg om 10 000, förvalt på 300 000, och fyra snabbval: *Målat om* 60 000, *Nytt badrum* 150 000, *Kök och badrum* 300 000 och *Totalrenovering* 700 000. Utfallet är beloppet gånger 22 procent – med steg om 10 000 kr alltid ett jämnt antal hundralappar – på ett mörkt kort till höger om reglaget från 1024 px (`lg:`), och under det på smalare skärmar. **Till 2026-12-13 stod korten bredvid varandra från 768 px**, och vid 768 sträcktes det mörka kortet till reglagets höjd med ett stort tomrum. Beloppen är exempel, inte uppgifter om någons bostad. Utan JavaScript står det förvalda beloppet och dess utfall som text.
 
 **22 procent är vinstskatten på en privatbostad:** 30 procent på 22/30 av vinsten (se *Förlustens och vinstens del* i `CLAUDE.md`). Varje krona som dras av från vinsten sänker alltså skatten med 22 öre. Vid en förlust är det mindre, och därför står det *upp till*, också i den stora raden. Förslaget hade *sänker vinstskatten med 22 kronor*, utan *upp till*.
 
@@ -1745,7 +1745,7 @@ I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>
 >
 > Appen räknar fram talen du för in i deklarationen. Kvittona ligger kvar om Skatteverket frågar.
 
-**Tre steg i varsitt kort, med en liten skärm i appens eget formspråk under texten**: ett avläst kvitto, frågeträdets fråga *Satte du in något nytt, eller bytte du ut något som fanns?* med appens egna två svar, och en rad med förbättringsutgifterna markerad som klar. Stegens nummer står i en rund bricka i `--sand`. Till 2026-12-12 var avsnittet fyra punkter i en numrerad lista.
+**Tre steg i varsitt kort, med en liten skärm i appens eget formspråk under texten**: ett avläst kvitto, frågeträdets fråga *Satte du in något nytt, eller bytte du ut något som fanns?* med appens egna två svar, och en rad med förbättringsutgifterna markerad som klar. **En spalt upp till 1024 px och tre i bredd därifrån**; vid 768 px blev tre kort 226 px breda, rubrikerna fyra rader och knappen i den lilla skärmen fem, uppmätt 2026-12-12. **Ett belopp i en liten skärm bryts aldrig**, inte heller mellan talet och *kr*. Stegens nummer står i en rund bricka i `--sand`. Till 2026-12-12 var avsnittet fyra punkter i en numrerad lista.
 
 **3. Varför kvitton på renovering försvinner**
 
@@ -1897,11 +1897,15 @@ Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens må
 
 **Rörelsen:** ett kvitto glider in över telefonen, en linje i `--accent-ljus` läser av det uppifrån och ned, ett kort med *Avläst på 10 sekunder* och belopp, datum och leverantör tonar fram, och kvittot krymper ned i listan, där det står överst som en ny rad. Nio sekunder, och sedan om. Det svarar på *vad är det här?* utan text.
 
-**Ingen rörelse för den som valt reducerad rörelse.** Då står kvittot stilla, snett över telefonens hörn, kortet med avläsningen syns och raden står redan i listan: samma bild, frusen.
+**Ingen rörelse för den som valt reducerad rörelse.** Då står kvittot stilla, snett över telefonens övre hörn, kortet med avläsningen syns och raden står redan i listan: samma bild, frusen.
 
 **Telefonen är dold för uppläsare.** Allt den säger står i text bredvid den: knappen, prisraden och de tre raderna med bockar.
 
 **Innehållet är påhittat, och det syns.** Adressen är `Kvarnvägen 12 B`, samma text som adressfältets platshållare: ingen verklig bostad, varken Kristoffers eller någon annans. Beloppen är rimliga för en bostad, inte hämtade ur någons kvitton.
+
+**Kvittot och avläsningen sitter fast i telefonen, inte i spalten, och täcker aldrig appens innehåll.** Beslutat av Kristoffer 2026-12-13. Kvittot står snett över telefonens övre högra hörn och avläsningen hänger under dess nedre vänstra hörn. De får täcka telefonens ram, och kvittot telefonens översta rad med adressen, men aldrig rutorna, knappen eller kvittoraderna, och aldrig gå utanför fönstret. **Under 640 px visas inte kvittot alls**: telefonen är lika bred som spalten, och det finns ingen plats bredvid den. Rörelsen står kvar i den nya raden och i avläsningen.
+
+**Till 2026-12-13 satt de i spaltens kanter.** Uppmätt i Chrome mot produktionen 2026-12-12: på telefon täckte kvittot *Antal kvitton* och *Lägg till kvitto*, och avläsningen kvittoraderna; mellan 640 och 1023 px hamnade kvittot vid fönstrets högra kant, långt från telefonen, och avläsningen sköts 7 px utanför vänsterkanten; vid 1024 täckte båda telefonens innehåll. `tester/landningssida-layout.test.ts` mäter det i sex bredder.
 
 **På en telefon ligger den under knappen.** Aldrig över. Då kan den aldrig knuffa knappen nedanför de 700 pixlarna. **På en bred skärm står texten till vänster och telefonen till höger**, på en mjuk fläck i `--sand`.
 
@@ -1980,7 +1984,7 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 
 **Och hela primärknappen ska synas utan att rulla vid 1280 × 800 synlig yta.** Talet 800 är den synliga ytan, inte skärmen – ungefär en skärm på 1440 × 900 efter webbläsarens egna rader. Rubriken är den variabel som får ge vika: en rubrik som kostar knappen har tagit betalt för energi med sidans enda ärende. Uppmätt 2026-10-24: en rubrik på 54 px i en smal spalt flyttade knappen under vikningen på en vanlig laptop.
 
-**Rubriken växer med bredden.** 32 px på telefon, 40 px från `sm:` och 48 px från `lg:`. Ett nytt typsnittssteg är tillåtet, och bara här: landningssidans rubrik är den enda rubrik i produkten som har en display-uppgift.
+**Rubriken växer med bredden.** 32 px på telefon, 40 px från `sm:` och 48 px från `xl:`. **Till 2026-12-13 var steget till 48 px vid `lg:`**, där hjälten delas i två spalter: vid 1024 px bröts rubriken då på fem rader med *finns kvar.* ensamt sist, uppmätt i Chrome mot produktionen 2026-12-12. Beslutat av Kristoffer 2026-12-13. Ett nytt typsnittssteg är tillåtet, och bara här: landningssidans rubrik är den enda rubrik i produkten som har en display-uppgift.
 
 **Uppmätt 2026-12-12 i Chrome, med appens byggda CSS och typsnitt, som `tester/landningssida-layout.test.ts` mäter:** knappen ligger på 433–485 px vid 390 × 844 och på 498–550 px vid 1280 × 800, alltså 215 respektive 250 px under gränsen. Måttet är knappens `getBoundingClientRect()` plus sidans rullning, efter att typsnitten laddats, i en sida renderad på servern utan JavaScript. De tidigare mätningarna – 628–678 px 2026-10-02 och 310–360 px efter att hjältedelen kortades 2026-11-10 – gällde en hjälte med skärmbild och utan raden om vem sidan är för.
 
