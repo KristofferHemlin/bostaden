@@ -29,9 +29,9 @@ import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 //
 // Kursiven mats som Chromes beraknade font-style pa varje rad i kvittoraden,
 // inte som ett klassnamn: forsta raden under rubriken ska vara italic och
-// varje annan rad normal. Startskarmens sex senaste rors inte i den har
-// omgangen, sa samma matning gors dar och kraver rak stil och inget marke.
-// (Startskarmen har aldrig visat "Inget kvitto bifogat".)
+// varje annan rad normal. Startskarmens sex senaste visar sedan 2026-12-13
+// bilagan i en ikonruta i stallet (docs/design.md, "Översikten, ny form"),
+// och den mats for sig langre ned.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -497,36 +497,161 @@ describe("kvittoraden på /kostnad, mätt i Chrome vid 390 px", () => {
   }, 60_000);
 });
 
-describe("startskärmens sex senaste har samma rader", () => {
-  // docs/design.md, Kvittolistan: de tva skarmarna visar samma rader, sa
-  // kursiven och bilagemarket galler aven har sedan 2026-11-12. Fram till
-  // dess provade det har testet att startskarmen INTE hade dem.
-  it("kursiv första rad och märket i det läge bilagan säger", async () => {
+// Startskärmens sex senaste sedan 2026-12-13 (docs/design.md, "Översikten,
+// ny form"): bilagan visas i en rundad ikonruta till vänster – ett dokument i
+// grön kontur på --yta-nedsankt när kvittot är bifogat, ett dokument med
+// snedstreck på ljust tegel (--fel-yta) när det saknas – och raden under
+// anteckningen är "{leverantör} · {datum}" i rak stil. Till 2026-12-13 bar
+// översikten samma kursiva rad och samma märke som kvittolistan, och det här
+// provet krävde det.
+//
+// Ikonrutan mäts i Chrome: etiketten, synligheten (två mått som ska vara
+// överens), rutans yta och konturens ton mot sidans egna tokens, och
+// snedstrecket med sitt bredare streck under – i rutans egen yta, så att det
+// skär igenom konturen. Rutan behåller sin yta när raden hovras, så strecket
+// under följer rutan och inte raden.
+interface Ikonruta {
+  etikett: string | null;
+  title: string | null;
+  lage: string | null;
+  synlig: boolean;
+  oense: boolean;
+  yta: string;
+  farg: string;
+  snedstreck: { tjocklek: number; underTjocklek: number | null; underFarg: string | null }[];
+  /** Raderna under anteckningen, med sin stil. */
+  rader: { text: string; stil: string }[];
+  /** Radens egen yta (länken). */
+  radensYta: string;
+}
+
+async function matIkonrutor(anteckningar: string[]): Promise<Ikonruta[]> {
+  const svar = await utvardera<{ saknas: string[]; rutor: Ikonruta[] }>(`(() => {
+    const saknas = [], rutor = [];
+    const synlig = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true });
+    for (const anteckning of ${JSON.stringify(anteckningar)}) {
+      const namn = [...document.body.querySelectorAll('p')].find(p => p.textContent === anteckning);
+      const rad = namn && namn.closest('a');
+      const m = rad && rad.querySelector('[role="img"]');
+      if (!m) { saknas.push(anteckning); continue; }
+      const r = m.getBoundingClientRect();
+      const harRuta = r.width > 0 && r.height > 0;
+      const farg = getComputedStyle(m).color;
+      const streck = [...m.querySelectorAll('path')].map(p => ({
+        p, box: p.getBBox(), cs: getComputedStyle(p),
+      })).filter(x => x.box.width > 10 && Math.abs(x.box.width - x.box.height) < 0.5 && synlig(x.p));
+      const snedstreck = streck.filter(x => x.cs.stroke === farg).map(x => {
+        const under = streck.find(y => y !== x && y.cs.stroke !== farg
+          && Math.abs(y.box.x - x.box.x) < 0.5 && Math.abs(y.box.y - x.box.y) < 0.5
+          && (x.p.compareDocumentPosition(y.p) & Node.DOCUMENT_POSITION_PRECEDING));
+        return {
+          tjocklek: parseFloat(x.cs.strokeWidth),
+          underTjocklek: under ? parseFloat(under.cs.strokeWidth) : null,
+          underFarg: under ? under.cs.stroke : null,
+        };
+      });
+      rutor.push({
+        etikett: m.getAttribute('aria-label'),
+        title: m.getAttribute('title'),
+        lage: m.getAttribute('data-bilaga'),
+        synlig: synlig(m) && harRuta,
+        oense: synlig(m) !== harRuta,
+        yta: getComputedStyle(m).backgroundColor,
+        farg,
+        snedstreck,
+        rader: [...namn.parentElement.children].filter(e => e !== namn)
+          .map(e => ({ text: e.textContent, stil: getComputedStyle(e).fontStyle })),
+        radensYta: getComputedStyle(rad).backgroundColor,
+      });
+    }
+    return { saknas, rutor };
+  })()`);
+  expect(svar.saknas, "kvittoraderna och deras ikonrutor ska finnas på översikten").toEqual([]);
+  return svar.rutor;
+}
+
+/** En palettvariabel som bakgrund, i samma form som en beräknad bakgrund. */
+async function bakgrund(variabel: string): Promise<string> {
+  return utvardera<string>(`(() => {
+    const e = document.createElement('span');
+    e.style.backgroundColor = 'var(${variabel})';
+    document.body.appendChild(e);
+    const c = getComputedStyle(e).backgroundColor;
+    e.remove();
+    return c;
+  })()`);
+}
+
+describe("startskärmens sex senaste: ikonrutan visar bilagan", () => {
+  it("rutans läge, yta och ton följer bilagan, och raden under är rak", async () => {
     const etiketter = etiketterna();
     await oppna("oversikt");
     const toner = { finns: await palett("--bilaga-finns"), saknas: await palett("--bilaga-saknas") };
-    // Vilka sex som visas avgors av sidan, inte av testet: den falska
-    // databasen ger alla samma skapad_at. Testet tar de kvitton som star dar.
+    const ytor = { finns: await bakgrund("--yta-nedsankt"), saknas: await bakgrund("--fel-yta") };
+    // Förutsättningen: tonerna och ytorna går att skilja åt.
+    expect(toner.finns).not.toBe(toner.saknas);
+    expect(ytor.finns).not.toBe(ytor.saknas);
     const synliga = await utvardera<string[]>(`[...document.body.querySelectorAll('p')].map(p => p.textContent)`);
     const pa = KVITTON.filter((k) => synliga.includes(k.anteckning));
     expect(pa.length, "startskärmen ska visa några av kvittona").toBeGreaterThan(0);
-    // At bada hallen: bade rader med och utan bilaga.
     expect(pa.some((k) => k.bilaga), "minst ett av dem ska ha bilaga").toBe(true);
     expect(pa.some((k) => !k.bilaga), "minst ett av dem ska sakna bilaga").toBe(true);
-    const rader = await matRader(pa.map((k) => k.anteckning));
-    for (const [i, rad] of rader.entries()) {
+    const rutor = await matIkonrutor(pa.map((k) => k.anteckning));
+    for (const [i, r] of rutor.entries()) {
       const k = pa[i];
-      console.log(`startskärmen, ${k.bilaga ? "med bilaga " : "utan bilaga"} | ${rad.rader.map((r) => `${r.text} [${r.stil}]`).join(" / ")} | yta ${rad.yta}`);
-      expect(rad.rader.map((r) => r.stil), `${k.anteckning}: raderna under rubriken`).toEqual(
-        rad.rader.map((_, j) => (j === 0 ? "italic" : "normal")),
-      );
-      provaMarket(rad, k.bilaga, etiketter, toner);
+      console.log(`startskärmen, ${k.bilaga ? "med bilaga " : "utan bilaga"} | ${r.rader.map((x) => `${x.text} [${x.stil}]`).join(" / ")} | ruta ${r.yta}, kontur ${r.farg}`);
+      expect(r.oense, `${k.anteckning}: måtten är oense om rutan`).toBe(false);
+      expect(r.synlig, `${k.anteckning}: rutan ska synas`).toBe(true);
+      expect(r.title, `${k.anteckning}: beskrivningen vid hovring är etiketten`).toBe(r.etikett);
+      expect(r.rader[0], `${k.anteckning}: raden under anteckningen`).toEqual({ text: `${k.leverantor} · ${k.dag}`, stil: "normal" });
+      if (k.bilaga) {
+        expect(r).toMatchObject({ lage: "finns", etikett: etiketter.finns, yta: ytor.finns, farg: toner.finns, snedstreck: [] });
+      } else {
+        expect(r).toMatchObject({ lage: "saknas", etikett: etiketter.saknas, yta: ytor.saknas, farg: toner.saknas });
+        expect(r.snedstreck, `${k.anteckning}: ett snedstreck, med rutans yta under`).toEqual([
+          { tjocklek: 2, underTjocklek: r.snedstreck[0]?.underTjocklek ?? null, underFarg: r.yta },
+        ]);
+        expect(r.snedstreck[0].underTjocklek!).toBeGreaterThan(2);
+      }
     }
+  }, 60_000);
+
+  it("vid hovring byter raden yta men rutan inte, och strecket under följer rutan", async () => {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await cdp("Page.navigate", { url: `${adress}oversikt` });
+    await utvardera(`(async () => {
+      for (let i = 0; i < 100 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 50));
+    })()`);
+    expect(
+      await utvardera<boolean>(`matchMedia('(hover: hover) and (pointer: fine)').matches`),
+      "förutsättningen: enheten kan hovra",
+    ).toBe(true);
+    const synliga = await utvardera<string[]>(`[...document.body.querySelectorAll('p')].map(p => p.textContent)`);
+    const utan = KVITTON.find((k) => !k.bilaga && synliga.includes(k.anteckning));
+    expect(utan, "ett kvitto utan bilaga ska stå på översikten").toBeTruthy();
+    await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+    const [vila] = await matIkonrutor([utan!.anteckning]);
+    const punkt = await utvardera<{ x: number; y: number }>(`(() => {
+      const p = [...document.body.querySelectorAll('p')].find(p => p.textContent === ${JSON.stringify(utan!.anteckning)});
+      p.scrollIntoView({ block: 'center' });
+      const r = p.getBoundingClientRect();
+      return { x: r.left + 5, y: r.top + r.height / 2 };
+    })()`);
+    await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: punkt.x, y: punkt.y });
+    await new Promise((r) => setTimeout(r, 300));
+    const [hover] = await matIkonrutor([utan!.anteckning]);
+    console.log(`översikten: raden ${vila.radensYta} → ${hover.radensYta}; rutan ${vila.yta} → ${hover.yta}; strecket under ${vila.snedstreck[0]?.underFarg} → ${hover.snedstreck[0]?.underFarg}`);
+    // Förutsättningen: hovringen byter radens yta – annars prövas ingen söm.
+    expect(hover.radensYta, "hovringen ska byta radens yta").not.toBe(vila.radensYta);
+    expect(hover.yta).toBe(vila.yta);
+    expect(vila.snedstreck[0]?.underFarg, "i vila").toBe(vila.yta);
+    expect(hover.snedstreck[0]?.underFarg, "vid hovring").toBe(hover.yta);
+    await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
   }, 60_000);
 });
 
 // docs/design.md, Kvittolistan: kursiven och bilagemärket gäller på tre
-// skärmar – kvittolistan, startskärmens sex senaste och projektets egen
+// skärmar – kvittolistan, startskärmens sex senaste (till 2026-12-13) och projektets egen
 // kvittolista (den tredje skriven 2026-11-17). Varje kvitto ligger i
 // projektet, så alla tretton mäts, med och utan bilaga.
 describe("projektets egen kvittolista har samma rader", () => {
@@ -561,7 +686,8 @@ describe("projektets egen kvittolista har samma rader", () => {
 // förutsättningen mätt i sidan, och pekaren flyttas med en riktig
 // mushändelse. Övergångarna är avstängda i riggen, så färgen läses färdig.
 describe("bakgrundsstrecket följer radens yta, också vid hovring", () => {
-  it.each(["kostnad", "oversikt", "projekt"])("%s", async (namn) => {
+  // Översikten har sin ikonruta sedan 2026-12-13 och prövas ovan.
+  it.each(["kostnad", "projekt"])("%s", async (namn) => {
     await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     await cdp("Page.navigate", { url: `${adress}${namn}` });
     await utvardera(`(async () => {

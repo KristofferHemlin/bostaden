@@ -31,15 +31,10 @@ import {
   RESULTAT_VINST_BOSTADSRATT,
   UNDER_KORTET_BOSTADSRATT,
 } from "@/lib/foreningstal-text";
+import { resultatet as raknaResultatet, type Satt, type TvaTal } from "@/lib/slutforsaljningens-tal";
 import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
-/** Ett tal pa bada satten, i oren. Null nar det saknas. */
-export interface TvaTal {
-  gemensamt: number | null;
-  minAndel: number | null;
-}
-
-type Satt = "gemensamt" | "minAndel";
+export type { TvaTal } from "@/lib/slutforsaljningens-tal";
 
 /** Adressens satt=egen ar Bara min andel; allt annat ar det forvalda. */
 const PARAMETER = "satt";
@@ -148,7 +143,7 @@ export function Redovisningssatt({
     { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
     ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
   ];
-  const resultatet = forsaljning ? resultat(forsaljning, rutor.map((r) => r.ruta), satt) : null;
+  const resultatet = forsaljning ? raknaResultatet(forsaljning, rutor.map((r) => r.ruta), satt) : null;
   return (
     <>
     <Kort>
@@ -252,23 +247,6 @@ export function Redovisningssatt({
     )}
     </>
   );
-}
-
-/**
- * Resultatet som Skatteverket raknar (CLAUDE.md, "Slutförsäljningens kort har
- * resultatet sist", 2026-12-05): forsaljningspris − forsaljningsutgifter −
- * inkopspris − ruta 4 − ruta 5, med de tal kortet visar pa det valda sattet.
- * Null nar nagot av dem saknas.
- */
-function resultat(
-  f: { pris: TvaTal; utgifter: TvaTal; inkopspris: TvaTal },
-  rutor: (RutaPaTvaSatt | null | undefined)[],
-  satt: Satt,
-): number | null {
-  const delar = [f.pris[satt], f.utgifter[satt], f.inkopspris[satt], ...rutor.map((r) => (r ? r[satt].belopp : null))];
-  if (delar.some((d) => d === null)) return null;
-  const [pris, ...avdrag] = delar as number[];
-  return avdrag.reduce((s, d) => s - d, pris);
 }
 
 /** Sista raden: Vinst eller Forlust, som delforsaljningens. */

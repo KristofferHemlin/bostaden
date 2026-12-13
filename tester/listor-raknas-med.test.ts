@@ -159,7 +159,10 @@ const listor: [string, () => Promise<unknown>][] = [
 
 beforeEach(seeda);
 
-describe.each(listor)("%s", (_namn, sida) => {
+describe.each(listor)("%s", (namn, sida) => {
+  // Översikten visar inga avdragsrader sedan 2026-12-13 (docs/design.md,
+  // "Översikten, ny form"): "räknas med" står ensam under beloppet där.
+  const oversikten = namn === "startskarmens sex senaste";
   it("visar berakningens tal nar nagot dragits av", async () => {
     const rader = raderPerKvitto(await sida());
     for (const id of [BADA, PRIVAT, ROT]) {
@@ -172,7 +175,8 @@ describe.each(listor)("%s", (_namn, sida) => {
     expect(rader.get(ROT)).toContain("31 000 kr räknas med");
   });
 
-  it("raden star sist bland beloppen, efter bada avdragen", async () => {
+  it("raden star sist bland beloppen, efter bada avdragen", async (ctx) => {
+    if (oversikten) ctx.skip();
     const rad = raderPerKvitto(await sida()).get(BADA)!;
     const plats = (slutar: RegExp) => rad.findIndex((t) => slutar.test(t));
     const rot = plats(/^varav ROT .*, avgår$/);
@@ -203,8 +207,37 @@ describe.each(listor)("%s", (_namn, sida) => {
     expect(rad, "ingen rad för kvittot före tillträdet").toBeTruthy();
     expect(rad!.some((t) => t.endsWith("räknas med"))).toBe(false);
     expect(rad).toContain(RAKNAS_INTE_FORE_TILLTRADET);
-    // ROT-raden står kvar: beloppet ingår i årsrubrikens summa.
-    expect(rad).toContain("varav ROT 9\u00a0000\u00a0kr, avgår");
+    // ROT-raden står kvar i kvittolistan: beloppet ingår i årsrubrikens
+    // summa. På översikten visas inga avdragsrader.
+    if (oversikten) expect(rad!.some((t) => t.startsWith("varav"))).toBe(false);
+    else expect(rad).toContain("varav ROT 9\u00a0000\u00a0kr, avgår");
+  });
+});
+
+// Översiktens kvittorader sedan 2026-12-13 (docs/design.md, "Översikten, ny
+// form"): inga "varav …"-rader, och "{x} räknas med" står under beloppet –
+// i samma högerspalt, inte bland textraderna i mitten.
+describe("startskärmens sex senaste, ny form", () => {
+  function raden(dok: Document, id: string): Element {
+    const a = dok.querySelector(`a[href="/kostnad/${id}"]`);
+    if (!a) throw new Error(`ingen rad för ${id} på översikten`);
+    return a;
+  }
+
+  it("inga avdragsrader, och räknas med under beloppet", async () => {
+    const dok = new DOMParser().parseFromString(
+      renderToStaticMarkup((await Oversikt({ searchParams: Promise.resolve({}) })) as ReactElement),
+      "text/html",
+    );
+    for (const id of [BADA, PRIVAT, ROT]) {
+      const a = raden(dok, id);
+      expect([...a.querySelectorAll("p")].some((p) => (p.textContent ?? "").startsWith("varav"))).toBe(false);
+      const raknas = a.querySelector("[data-raknas-med]");
+      expect(raknas?.textContent).toBe(await berakningensTal(id));
+      // Beloppet står närmast ovanför, i samma spalt.
+      const belopp = raknas!.previousElementSibling;
+      expect(belopp?.textContent).toMatch(/^[\d\u00a0]+\u00a0kr$/);
+    }
   });
 });
 

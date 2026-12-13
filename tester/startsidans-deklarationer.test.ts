@@ -75,7 +75,8 @@ async function startsidan(): Promise<string> {
 
 // ---------------------------------------------------------------------------
 // Startsidans kort för en deklaration med frågor kvar (docs/design.md,
-// "Startsidans kort för deklarationer", 2026-12-10). Lydelserna läses ur design.md.
+// "Startsidans kort för deklarationer", 2026-12-10, och "Översikten, ny
+// form", 2026-12-13). Lydelserna läses ur design.md.
 // ---------------------------------------------------------------------------
 
 describe("startsidans kort för en deklaration med frågor kvar", () => {
@@ -124,17 +125,32 @@ describe("startsidans kort för en deklaration med frågor kvar", () => {
     // Samma rubrik som listan över deklarationer.
     expect(ren(k.querySelector("h2")?.textContent)).toBe(deklarationensRubrik({ slag: "slut", ar: 2026 }));
     expect(ren(k.querySelector("h2 + span")?.textContent)).toMatch(/^\d+ frågor kvar$/);
-    expect(ren(k.querySelector("p")?.textContent)).toBe(lydelse("Startsidans rad under rubriken"));
+    // Framstegsraden (docs/design.md, "Översikten, ny form", 2026-12-13):
+    // "{n} av {m} besvarade." före raden under rubriken.
+    const kvar = Number(ren(k.querySelector("h2 + span")?.textContent).match(/^(\d+)/)![1]);
+    const mall = ur(/visar det framstegslinjen, "([^"]+)"/);
+    expect(mall.endsWith(lydelse("Startsidans rad under rubriken"))).toBe(true);
+    const framsteg = ren(k.querySelector("p")?.textContent).match(
+      new RegExp(`^${esc(mall).replace("\\{n\\}", "(\\d+)").replace("\\{m\\}", "(\\d+)")}$`),
+    );
+    if (!framsteg) throw new Error(`framstegsraden följer inte mallen: ${ren(k.querySelector("p")?.textContent)}`);
+    expect(Number(framsteg[2]) - Number(framsteg[1])).toBe(kvar);
     const rader = [...k.querySelectorAll("[data-startsidans-fraga]")];
     expect(rader.length).toBe(3);
-    for (const r of rader) expect(ren(r.querySelector("a > span:last-child")?.textContent)).toBe("Svara");
+    const svara = ur(/högst tre frågor med "([^"]+)"/);
+    for (const r of rader) expect(ren(r.querySelector("a > span:last-child")?.textContent)).toBe(svara);
     const alla = k.querySelector<HTMLAnchorElement>("[data-startsidans-alla] a");
     expect(ren(alla?.textContent)).toBe(lydelse("Startsidans sista rad vid fler än tre"));
     expect(alla?.getAttribute("href")).toBe("/export/forsaljning");
     expect(k.textContent).not.toMatch(/\d kr/);
   });
 
-  it("står efter kortet om ägarandelen och före inbjudningskortet", async () => {
+  // Ordningen sedan 2026-12-13 (docs/design.md, "Översikten, ny form"):
+  // deklarationer med frågor kvar först, sedan nästa steg, sist mina
+  // väntande inbjudningar. Tre kort: de två första syns, kompakta, och den
+  // tredje står i den samlade raden. Till 2026-12-13 stod deklarationen efter
+  // kortet om ägarandelen.
+  it("står först, före nästa steg och före den väntande inbjudan", async () => {
     await saldBostadsratt(false);
     h.db.tabell("medlemskap")[0].agarandel = null;
     h.db.lagg("inbjudan", {
@@ -142,14 +158,14 @@ describe("startsidans kort för en deklaration med frågor kvar", () => {
       skapad_at: new Date("2026-12-01T10:00:00Z"), token: "t",
     });
     const html = await startsidan();
-    const fragekort = html.indexOf("data-fragekort");
     const dekl = html.indexOf("data-startsidans-deklaration");
-    const inbjudan = html.indexOf("doris@exempel.se");
-    for (const [namn, plats] of [["frågekortet", fragekort], ["deklarationskortet", dekl], ["inbjudningskortet", inbjudan]] as const) {
+    const fragekort = html.indexOf("data-fragekort");
+    const inbjudan = html.indexOf("Doris har inte svarat");
+    for (const [namn, plats] of [["deklarationskortet", dekl], ["frågekortet", fragekort], ["den samlade raden om inbjudan", inbjudan]] as const) {
       if (plats < 0) throw new Error(`${namn} hittades inte på startsidan`);
     }
-    expect(fragekort).toBeLessThan(dekl);
-    expect(dekl).toBeLessThan(inbjudan);
+    expect(dekl).toBeLessThan(fragekort);
+    expect(fragekort).toBeLessThan(inbjudan);
   });
 
   it("försvinner när deklarationen är klar", async () => {

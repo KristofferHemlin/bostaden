@@ -175,9 +175,13 @@ function kortetsFraga(html: string): string | null {
   return k ? (k.match(/<h2[^>]*>([^<]*)<\/h2>/)?.[1] ?? null) : null;
 }
 
-/** Varje lank med exakt texten "Lägg till kvitto", med sitt href. */
+/** Varje lank vars hela text är "Lägg till kvitto", med sitt href. Sedan
+ *  2026-12-13 bär knappen en kameraikon (docs/design.md, "Översikten, ny
+ *  form"), så texten läses utan taggar – men den ska fortfarande vara exakt. */
 function kvittolankar(html: string): string[] {
-  return [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>Lägg till kvitto<\/a>/g)].map((m) => m[1]);
+  return [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)]
+    .filter((m) => m[2].replace(/<[^>]+>/g, "").trim() === "Lägg till kvitto")
+    .map((m) => m[1]);
 }
 
 // Kortets fragor, ur design.md: "*Lägg till köpeskillingen*, *Hur stor del
@@ -304,9 +308,14 @@ describe("kortet är inte en spärr", () => {
     }
     // Två sedan 2026-11-22, då raden om tjugo år ströks.
     expect(vantade).toHaveLength(2);
-    const block = (await startsidan()).match(/<h2[^>]*>Så fungerar det<\/h2><div[^>]*>(.*?)<\/div>/)?.[1];
+    // Sedan 2026-12-13 en numrerad lista med sandfärgade cirklar
+    // (docs/design.md, "Översikten, ny form"); texterna är desamma.
+    const block = (await startsidan()).match(/<h2[^>]*>Så fungerar det<\/h2><ol[^>]*>(.*?)<\/ol>/)?.[1];
     expect(block, "ingen rubrik Så fungerar det med sina rader").toBeTruthy();
-    const rader = [...block!.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
+    const poster = [...block!.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) => m[1]);
+    const nummer = poster.map((p) => p.match(/<span[^>]*>(\d+)<\/span>/)?.[1]);
+    expect(nummer).toEqual(vantade.map((_, i) => String(i + 1)));
+    const rader = poster.map((p) => (p.match(/<p[^>]*>(.*?)<\/p>/)?.[1] ?? "").replace(/\s+/g, " ").trim());
     expect(rader).toEqual(vantade);
   });
 

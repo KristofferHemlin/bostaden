@@ -10,6 +10,9 @@ import { describe, expect, it, vi } from "vitest";
 // Bara den pricken: ett utkast pa samma lista bar fortfarande sin, eftersom
 // det ar ofullstandigt och raden sager vad som ska goras.
 //
+// Sedan 2026-12-13 star pricken i utkastets ikonruta och raden sager
+// "Komplettera uppgifterna" (docs/design.md, "Översikten, ny form").
+//
 // Utkastet ar ocksa testets kontroll. Pricken har ingen text och ingen roll –
 // den ar ett tomt, dolt element – sa testet letar efter just det: ett element
 // med aria-hidden, utan text och utan barn. Att utkastets rad har exakt ett
@@ -61,7 +64,18 @@ vi.mock("@/lib/lagring/klient", () => ({
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Oversikt from "@/app/page";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { REGELPARAMETRAR } from "./_hjalp";
+
+/** Utkastets rad, ordagrant ur docs/design.md ("Översikten, ny form",
+ *  2026-12-13). Läses inne i testet, aldrig på modulnivå. */
+function utkastetsRad(): string {
+  const text = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+  const m = text.match(/Utkast: orange prick i ikonrutan, "([^"]+)"/);
+  if (!m) throw new Error("design.md saknar utkastets rad i Översikten, ny form");
+  return m[1];
+}
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f1";
 const X = "b0000000-0000-4000-8000-0000000000f1";
@@ -128,7 +142,7 @@ describe("startskärmens sex senaste", () => {
     const utkast = raden(dok, `/kostnad/nytt?utkast=${UTKAST}`);
     // Raderna ar de ratta: anteckningen och utkastets tillstand, hela texten.
     expect([...oklassificerad.querySelectorAll("p")].map((p) => p.textContent)).toContain("Färg till sovrummet");
-    expect([...utkast.querySelectorAll("p")].map((p) => p.textContent)).toContain("Utkast · komplettera uppgifterna");
+    expect([...utkast.querySelectorAll("p")].map((p) => p.textContent)).toContain(utkastetsRad());
 
     expect(prickar(utkast), "kontrollen: utkastets prick ska hittas").toBe(1);
     expect(prickar(oklassificerad), "ingen prick på den oklassificerade raden").toBe(0);

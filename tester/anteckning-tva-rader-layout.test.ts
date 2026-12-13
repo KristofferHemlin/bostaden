@@ -112,7 +112,7 @@ const LANG =
 // tva som inte hor till bostaden. De mattes i genomgangens listor, som ar
 // rivna; de star kvar for att oversiktens sex senaste beror av hur manga
 // kvitton som finns (se tidsstampeln pa paret nedan).
-const HOG_KORT = "Nytt ekgolv i hallen, det gamla var uppsvallat";
+const HOG_KORT = "Nytt ekgolv i hallen och i köket";
 const OK_KORT = "Nytt ekgolv i sovrummet och hall, det gamla var uppsvallat";
 const OK_LANG =
   "Bytte tre fönster mot gården till treglas, de gamla var tvåglas från 70-talet och drog kallt hela vintern";
@@ -374,7 +374,13 @@ describe("anteckningen får två rader där den är radens huvudtext, vid 390 px
     ["projekt", "projektets egen kvittolista"],
     ["kvittona", "skärmen Kvittona"],
   ])("%s (%s)", async (sida) => {
-    provaParet(sida, await mat(sida, KORT), await mat(sida, LANG));
+    // Översiktens mittspalt är smalare sedan 2026-12-13 (ikonruta till
+    // vänster, belopp och "räknas med" till höger; docs/design.md,
+    // "Översikten, ny form"): den korta texten behöver tre rader där redan
+    // utan klippning, så översikten mäts med en kortare text (mätt i Chrome
+    // 2026-12-13: två rader av två utan klippning vid 390 px).
+    const kort = sida === "oversikt" ? HOG_KORT : KORT;
+    provaParet(sida, await mat(sida, kort), await mat(sida, LANG));
   }, 60_000);
 
   // Och raden under anteckningen är leverantör och datum, som i kvittolistan

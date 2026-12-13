@@ -49,6 +49,7 @@ import { useFormularfel } from "@/lib/formularfel-klient";
 import { idagISverige, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { LOSENORD_MINSTA_LANGD } from "@/lib/losenord";
 import { slutforRegistrering, type RegistreringResultat } from "./actions";
+import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { AdressFalt } from "./adress-falt";
 import { Ram } from "./ram";
 import {
@@ -569,40 +570,6 @@ function KronorFalt(props: React.ComponentProps<typeof BeloppFalt>) {
         kr
       </span>
     </div>
-  );
-}
-
-// Ikonerna for upplatelseform, ritade i appens tokens (docs/design.md,
-// Registreringsflodet och Emoji). Dekor – etiketten star bredvid.
-function Flerbostadshus() {
-  return (
-    <svg viewBox="0 0 40 40" width={36} height={36} aria-hidden>
-      <rect x="8" y="5" width="24" height="31" rx="2" fill="var(--text-primar)" />
-      {[10, 17, 24].map((y) => (
-        <g key={y}>
-          <rect x="12" y={y} width="5" height="4" rx="0.8" fill="var(--sand)" />
-          <rect x="23" y={y} width="5" height="4" rx="0.8" fill="var(--sand)" />
-        </g>
-      ))}
-      <rect x="17" y="29" width="6" height="7" rx="1" fill="var(--accent-ljus)" />
-    </svg>
-  );
-}
-
-function Villa() {
-  return (
-    <svg viewBox="0 0 40 40" width={36} height={36} aria-hidden>
-      <rect x="9" y="18" width="22" height="17" rx="1.5" fill="var(--sand)" />
-      <path
-        d="M5 20 L20 7 L35 20"
-        fill="none"
-        stroke="var(--text-primar)"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="17" y="25" width="6" height="10" rx="1" fill="var(--accent-ljus)" />
-    </svg>
   );
 }
 

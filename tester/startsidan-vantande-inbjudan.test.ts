@@ -7,7 +7,7 @@ import { REGELPARAMETRAR } from "./_hjalp";
 // (docs/design.md, "Startskärmen med innehåll"). Provat pa sidan som den
 // renderas, med den falska databasen:
 //
-//   1. Kortet star overst, fore nyckeltalen (och fore forstaskarmens kort),
+//   1. Kortet star overst, fore bostadskortet (och fore forstaskarmens kort),
 //      med rubriken ur design.md, medan inbjudan ar utestaende.
 //   2. Det ar borta – och ingenting ersatter det – nar inbjudan accepterats
 //      eller aterkallats.
@@ -64,6 +64,7 @@ import OversiktSida from "@/app/page";
 import InstallningarSida from "@/app/installningar/page";
 import { visaInbjudanAction } from "@/app/inbjudan/actions";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { initialerUrEpost } from "@/lib/initialer";
 
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
 
@@ -142,13 +143,15 @@ const inbjudanIder = (html: string) =>
   [...html.matchAll(/<input type="hidden" name="inbjudan_id" value="([^"]+)"/g)].map((m) => m[1]);
 
 describe("den utestaende inbjudan pa startskarmen", () => {
-  it("star overst, fore nyckeltalen och fore Lägg till kvitto", async () => {
+  // Sedan 2026-12-13 ersätter bostadskortet nyckeltalen (docs/design.md,
+  // "Översikten, ny form"); kortet står fortfarande ovanför.
+  it("star overst, fore bostadskortet och fore Lägg till kvitto", async () => {
     seeda({ kvitto: true, inbjudan: "utestaende" });
     const html = await startsidan();
     expect(kortet(html)).not.toBeNull();
-    const nyckeltal = html.indexOf(">Utgifter totalt</p>");
-    expect(nyckeltal).toBeGreaterThan(-1);
-    expect(kortetsPlats(html)).toBeLessThan(nyckeltal);
+    const bostadskortet = html.indexOf("data-bostadskort=");
+    expect(bostadskortet).toBeGreaterThan(-1);
+    expect(kortetsPlats(html)).toBeLessThan(bostadskortet);
     expect(kortetsPlats(html)).toBeLessThan(html.indexOf(">Lägg till kvitto</a>"));
   });
 
@@ -189,7 +192,10 @@ describe("den utestaende inbjudan pa startskarmen", () => {
     expect(knappar).toHaveLength(1);
     // Allt kortet visar ligger i knappen: texten i knappen ar kortets hela text.
     expect(utanTaggar(knappar[0]![1]!)).toBe(utanTaggar(kort));
-    expect(utanTaggar(kort)).toMatch(new RegExp(`^${rubrikFor(DORIS).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} .+ →$`));
+    // Sedan 2026-12-13 en kompakt rad med avatar och "Visa →" (docs/design.md,
+    // "Översikten, ny form"): initialerna först, rubriken, raden och pilen.
+    const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(utanTaggar(kort)).toMatch(new RegExp(`^${initialerUrEpost(DORIS)} ${esc(rubrikFor(DORIS))} .+ Visa →$`));
   });
 
   it("star efter fragekortet om agarandelen nar bada visas", async () => {

@@ -1,18 +1,15 @@
-// Startskarmen. Tva lagen (docs/design.md, "Forstaskarmen for en ny anvandare"
-// och "Startskarmen med innehall"):
+// Startskarmen (docs/design.md, "Översikten, ny form", beslutat 2026-12-13).
+// Tva lagen:
 //
-//   * Tom databas: rubrik som uppmaning, ett par meningar om varfor kvitton ska
-//     sparas, och en primarknapp "Lagg till kvitto". Ingen rundtur, inga
+//   * Tom databas: forstaskarmen – rubrik som uppmaning, ett par meningar om
+//     varfor kvitton ska sparas, och "Lägg till kvitto". Ingen rundtur, inga
 //     pahittade siffror.
-//   * Med innehall: tre sma nyckeltal pa rad (utgifter totalt, arets summa,
-//     antal kvitton), primarknappen, projektkortet nar det finns projekt, och
-//     till sist kvittolistan som eget kort.
-//     Ingen troskelruta (docs/design.md: borttagen 2026-10-16).
+//   * Med innehall: hogst tva kort ovanfor bostadskortet (fler fälls ihop i
+//     en samlad rad), bostadskortet med de tre talen, "Lägg till kvitto",
+//     projekten och de sex senaste kvittona.
 //
-// Startskarmen har ingen sidrubrik alls (docs/design.md, "Startskarmen med
-// innehall"): den aktiva fliken heter redan "Oversikt", och en rubrik som
-// upprepar den sager inget. Innehallet borjar direkt under toppraden, dar
-// adressen star precis som pa alla andra sidor.
+// Startskarmen har ingen synlig sidrubrik: den aktiva fliken heter redan
+// "Oversikt". Innehallet borjar direkt under toppraden.
 //
 // Ingen inmatning har – bara lasning. All berakning bor i src/doman.
 //
@@ -22,28 +19,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Avdelningsrubrik,
   Bekraftelseruta,
   Kort,
   Listrad,
   PRIMARKNAPP_KLASS,
+  SANDKNAPP_KLASS,
   Skarm,
 } from "@/components/skarm";
 import { UtkastRaderaKnapp } from "@/app/kostnad/utkast-radera";
-import {
-  inlagtArsbelopp,
-  samlatBelopp,
-} from "@/doman/berakningar";
+import { inlagtArsbelopp, samlatBelopp } from "@/doman/berakningar";
 import { atgardKategoriText } from "@/doman/fragetradet";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
 import { projektarTextKarta } from "@/lib/projektar";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
-import {
-  formateraAntal,
-  formateraKronor,
-  formateraKronorMetrikruta,
-  sparadDag,
-} from "@/lib/format";
+import { formateraKronor, sparadDag } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
 import { avgarForKvitto, bilagemarke } from "@/lib/kvittolista";
 import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
@@ -64,14 +55,40 @@ import { VALKOMST_KAKA } from "@/lib/valkomst";
 import { Inbjudningskort } from "@/app/inbjudan/inbjudningskort";
 import { VantandeInbjudan } from "@/app/inbjudan/vantande-inbjudan";
 import { svarsvagFor } from "@/app/export/svarsvag";
-import { StartsidansDeklarationer } from "@/app/startsidans-deklarationer";
+import {
+  StartsidansDeklaration,
+  besvaradeText,
+  deklarationerMedFragorKvar,
+} from "@/app/startsidans-deklarationer";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
-import { Fragekort } from "@/app/bostaden/fragekort";
+import { deklarationensRubrik, fragorKvar } from "@/lib/deklaration-text";
+import { deklarationensAdress } from "@/lib/tillbaka";
 import { arOklassificerad } from "@/doman/genomgang";
 import {
-  KvittonUtanProjektKort,
+  KVITTON_UTAN_PROJEKT_RAD,
+  kvittonUtanProjektText,
   visasKvittonUtanProjekt,
 } from "@/app/kostnad/kvitton-utan-projekt";
+import {
+  UPPGIFTENS_SOKVAG,
+  UPPGIFTENS_TEXT,
+  nastaUppgift,
+  type Bostadssvar,
+  type Bostadsuppgift,
+} from "@/lib/bostadsuppgifter";
+import { namnUrEpost } from "@/lib/initialer";
+import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
+import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
+import { Bostadskort } from "@/components/oversikt/bostadskort";
+import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
+import { OversiktensKvittorad } from "@/components/oversikt/kvittorad";
+import {
+  ChecklistaIkon,
+  CirkeldiagramIkon,
+  HusKronorIkon,
+  KameraIkon,
+  MappPlusIkon,
+} from "@/components/oversiktsikoner";
 
 export const dynamic = "force-dynamic";
 
@@ -130,10 +147,9 @@ export default async function Oversikt({
   const { bostad, kostnader, projektRader, kostnadRader } = await hamtaBostadsdata(bostadId);
   // Samma arstext som projektlistan och projektsidan (projektarTextKarta).
   const projektar = projektarTextKarta(projektRader, kostnadRader);
-  // Inbjudningar FRAN den har bostaden som annu inte besvarats (docs/design.md,
-  // "Startskärmen med innehåll"): ett kort overst, ett pastaende och ingen
-  // uppmaning. Besvarade inbjudningar visas inte – ingenting
-  // ersatter raden, vilka som har tillgang hor hemma i installningarna.
+  // Inbjudningar FRAN den har bostaden som annu inte besvarats: en kompakt
+  // rad hogt upp, ett pastaende och ingen uppmaning. Besvarade inbjudningar
+  // visas inte – vilka som har tillgang hor hemma i installningarna.
   const vantandeInbjudningar = await prisma.inbjudan.findMany({
     where: { bostad_id: bostadId, status: "utestaende" },
     orderBy: { skapad_at: "asc" },
@@ -142,9 +158,8 @@ export default async function Oversikt({
 
   const { bostadsnamn } = bostadHeader(bostad);
 
-  // Deklarationerna med fragor kvar far var sitt kort (docs/design.md,
-  // "Föreningens tal", 2026-12-10). Fore all forsaljning finns ingen
-  // deklaration, och inget kort.
+  // Deklarationerna (docs/design.md, "Deklarationsresan"). Fore all
+  // forsaljning finns ingen, och inget kort.
   const dekl = await hamtaDeklarationerna(bostadId, anvandare.id, agarandel);
 
   // De sex senast tillagda kvittona for listan – egen lasning eftersom domanens
@@ -154,6 +169,9 @@ export default async function Oversikt({
     prisma.kostnad.findMany({
       // Tomma utkast visas inte bland de sex senaste (src/lib/tomt-utkast.ts).
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
+      // Sorterad pa nar kvittot lades in, inte pa kvittots datum
+      // (docs/design.md, Listrader): jobbet ar att bekrafta att det just
+      // sparade kvittot kom med.
       orderBy: { skapad_at: "desc" },
       take: 6,
       select: {
@@ -178,37 +196,19 @@ export default async function Oversikt({
     }),
   ]);
 
-  // Startskarmens lista ar undantaget fran kvittolistans datumsortering
-  // (docs/design.md, Listrader): den sorteras pa nar kvittot lades in, inte
-  // pa kvittots eget datum. Listan har inga arsrubriker och lovar ingen
-  // tidsordning – jobbet ar att bekrafta att det just sparade kvittot kom
-  // med, och prisma-frageordningen ovan ar redan skapad_at fallande.
-  const senasteKvittonSorterade = senasteKvitton;
-
   // Aret i Stockholm, inte i UTC (CLAUDE.md, "Ett datum utan sin tidszon är
-  // inte en dag"): till 2026-11-23 visade rutan forra arets summa under forra
-  // arets rubrik fran midnatt till 01:00 pa nyarsnatten. Provat i
-  // tester/nyarsnatten-startskarmen.test.ts.
+  // inte en dag"). Provat i tester/nyarsnatten-startskarmen.test.ts.
   const VISAT_AR = aretISverige();
 
-  // "Inlagt {ar}" ar summan av allt som lagts in i ar, klassificerat eller ej
-  // (produktspec 2b, 7) – det som lagts in, inte ett avdrag. Ingen troskel
-  // visas bredvid (docs/design.md: troskelrutan ar borttagen).
+  // "Utgifter {ar}" ar summan av allt som lagts in i ar, klassificerat eller
+  // ej – det som lagts in, inte ett avdrag (docs/design.md, Metrikblock).
   const inlagt = inlagtArsbelopp({ kostnader }, VISAT_AR);
+  // "Utgifter totalt": allt som lagts in pa bostaden, oavsett ar, datum och
+  // klassificering (docs/design.md, Metrikblock).
+  const samlat = samlatBelopp({ kostnader });
 
-  // Kortet "N kvitton utan projekt" star overst ocksa har sedan 2026-12-12
-  // (docs/design.md, "Ett kort i taget överst på startskärmen"): ett sparat
-  // kvitto leder hit, och utan kortet syntes nasta steg bara i kvittolistan.
-  // En oklassificerad rad bland de sex senaste bar fortfarande ingen prick
-  // (togs bort 2026-11-13): den sa "ogjort" utan att saga vad man ska gora.
   const antalUtanProjekt = kostnader.filter(arOklassificerad).length;
   const domanKostnadPerId = new Map(kostnader.map((k) => [k.id, k]));
-
-  // "Totalt inlagt": allt som lagts in pa bostaden, oavsett ar, datum och
-  // klassificering (docs/design.md, Metrikblock). Arssumman nollstalls varje
-  // nyar – det har talet bara vaxer. Inget arstal i etiketten: summan raknar
-  // aven kostnader utan betaldatum och fore tilltradet.
-  const samlat = samlatBelopp({ kostnader });
 
   const tomt = kostnader.length === 0;
 
@@ -216,13 +216,16 @@ export default async function Oversikt({
   // (docs/design.md, "Välkomstrutan efter registreringen").
   const valkomst = (await cookies()).get(VALKOMST_KAKA)?.value === "1";
 
-  // Projektkortet (docs/design.md, "Startskarmen med innehall"): det hon gjort
-  // ska synas dar hon landar. Bara projekt vars fragor ar besvarade – kortet
-  // visar vad de raknas som, och en hog som vantar pa fragor har inget svar
-  // att visa. Den vore dessutom en paminnelse om nagot ogjort, och ingangen
-  // till fragorna ligger i kvittolistan, inte har. Inga belopp: summan pa
-  // sida 1 kan falla vid forsaljningen, och ett tal som sjunker ar vart an
-  // inget tal. Aret ar kvittonas betaldatum, som pa projektets sida.
+  // Slutforsaljningen: bostadskortet blir gront nar bostaden ar sald, och nar
+  // deklarationen ar klar star dess tal i ett eget kort med "Öppna
+  // underlaget" som skarmens orange element (docs/design.md, "Översikten, ny
+  // form").
+  const saldDatum = bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null;
+  const klarSlut = dekl.deklarationer.find((d) => d.slag === "slut" && d.lage === "klar") ?? null;
+
+  // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
+  // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa
+  // projektets sida (docs/design.md, "Startskärmen med innehåll").
   const senasteProjekt = projektRader
     .filter((p) => p.atgardstyp !== null)
     .sort((a, b) => b.skapad_at.getTime() - a.skapad_at.getTime())
@@ -230,23 +233,95 @@ export default async function Oversikt({
     .map((p) => ({
       id: p.id,
       namn: p.namn,
-      // Aret harleds som i projektlistan – tidigaste betaldatum bland
-      // kvittona (docs/design.md, "Året i kortet härleds som i
-      // projektlistan"). Samma uppgift som ser olika ut pa tva skarmar
-      // lases som tva uppgifter.
-      // Utan betalt kvitto inget ar, bara kategorin (docs/design.md, "Årtalet
-      // bredvid en åtgärd räknas ur dess kvitton").
       status: [projektar.get(p.id), atgardKategoriText(p.atgardstyp, p.battre_kvalitet)]
         .filter(Boolean)
         .join(" · "),
     }));
 
+  // Korten ovanfor bostadskortet (docs/design.md, "Översikten, ny form"), i
+  // ordningen som avgor vilka tva som syns: deklarationer med fragor kvar,
+  // den aldsta forsaljningen forst; inbjudan till mig; nasta steg; mina
+  // vantande inbjudningar. Ar de fler an ett blir alla kompakta.
+  const deklarationerKvar = deklarationerMedFragorKvar(dekl.deklarationer);
+  const nastaSteg = nastaStegFor(antalUtanProjekt, { kopeskilling: bostad.kopeskilling, agarandel });
+  const antalOverst =
+    deklarationerKvar.length + inbjudningar.length + (nastaSteg ? 1 : 0) + vantandeInbjudningar.length;
+  const kompakt = antalOverst > 1;
+
+  const poster: PostOverst[] = [
+    ...deklarationerKvar.map((d) => ({
+      nyckel: `deklaration-${d.id}`,
+      sammanfattning: `${deklarationensRubrik(d)}, ${fragorKvar(d.kvar)}`,
+      innehall: kompakt ? (
+        <KompaktKort
+          href={deklarationensAdress(d)}
+          ikon={
+            <Ikonruta>
+              <ChecklistaIkon />
+            </Ikonruta>
+          }
+          rubrik={deklarationensRubrik(d)}
+          rad={`${fragorKvar(d.kvar)} · ${besvaradeText(d)}`}
+          data={{ "data-startsidans-deklaration": d.slag }}
+        />
+      ) : (
+        <StartsidansDeklaration d={d} delad={dekl.fakta.delad} vag={svarsvagFor(d, dekl)} />
+      ),
+    })),
+    ...inbjudningar.map((vy) => ({
+      nyckel: `inbjudan-${vy.id}`,
+      sammanfattning: `Inbjudan från ${vy.inbjudarEpost ? namnUrEpost(vy.inbjudarEpost) : "en delägare"}`,
+      innehall: kompakt ? (
+        <KompaktKort
+          href={`/inbjudan/${vy.id}`}
+          ikon={<Avatar epost={vy.inbjudarEpost} />}
+          rubrik={`Inbjudan från ${vy.inbjudarEpost ? namnUrEpost(vy.inbjudarEpost) : "en delägare"}`}
+          rad={vy.bostadsnamn}
+          data={{ "data-inbjudan-till-mig": "" }}
+        />
+      ) : (
+        <div data-inbjudan-till-mig="">
+          <Kort className="p-5">
+            <div className="flex items-start gap-3">
+              <Avatar epost={vy.inbjudarEpost} />
+              <div className="min-w-0 flex-1">
+                <Inbjudningskort vy={vy}>
+                  {/* Sekundar: "Lägg till kvitto" behaller orange pa startskarmen. */}
+                  <AnslutKnapp inbjudanId={vy.id} sekundar />
+                </Inbjudningskort>
+              </div>
+            </div>
+          </Kort>
+        </div>
+      ),
+    })),
+    ...(nastaSteg
+      ? [
+          {
+            nyckel: `nasta-${nastaSteg.slag}`,
+            sammanfattning: nastaSteg.sammanfattning,
+            innehall: <NastaStegKort steg={nastaSteg} />,
+          },
+        ]
+      : []),
+    ...vantandeInbjudningar.map((i) => ({
+      nyckel: `vantande-${i.id}`,
+      sammanfattning: `${namnUrEpost(i.epost)} har inte svarat`,
+      innehall: <VantandeInbjudan id={i.id} epost={i.epost} />,
+    })),
+  ];
+
+  const laggTillKvitto = (
+    <Link href="/kostnad/nytt" className={`${klarSlut ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
+      <KameraIkon />
+      Lägg till kvitto
+    </Link>
+  );
+
   return (
-    // egnaKort: pa oversikten hor nyckeltal och kvittolista hemma i
-    // OLIKA kort med luft emellan (docs/design.md, "Genomgaende struktur" och
-    // "Startskarmen med innehall").
-    // Ingen sidrubrik: den aktiva fliken heter redan "Oversikt". Innehallet
-    // borjar direkt under toppraden, dar adressen star som pa alla andra sidor.
+    // egnaKort: pa oversikten hor bostadskortet och listorna hemma i OLIKA
+    // kort med luft emellan (docs/design.md, "Genomgaende struktur").
+    // Ingen sidrubrik: den aktiva fliken heter redan "Oversikt".
     <Skarm bostadsnamn={bostadsnamn} egnaKort>
       {/* Valkomstrutan, en gang, direkt efter registreringen
           (src/lib/valkomst.ts). */}
@@ -255,6 +330,8 @@ export default async function Oversikt({
           skarmlasare ingen titel att meddela nar sidan oppnas. Forstaskarmen
           har en synlig rubrik i stallet. */}
       {!tomt ? <h1 className="sr-only">Översikt</h1> : null}
+      {/* Bekraftelsen efter anslutning raknas inte bland korten overst: den
+          ar tillfallig (docs/design.md, "Översikten, ny form"). */}
       {nyssAnsluten ? (
         <Bekraftelseruta>
           Du tittar nu på {bostadsnamn}.
@@ -265,122 +342,24 @@ export default async function Oversikt({
             : null}
         </Bekraftelseruta>
       ) : null}
-      {inbjudningar.map((vy) => (
-        <Kort key={vy.id} className="p-5">
-          <Inbjudningskort vy={vy}>
-            {/* Sekundar: "Lägg till kvitto" behaller orange pa startskarmen. */}
-            <AnslutKnapp inbjudanId={vy.id} sekundar />
-          </Inbjudningskort>
-        </Kort>
-      ))}
-      {/* Overst, fore bade forstaskarmen och nyckeltalen – men aldrig i
-          stallet for "Lägg till kvitto", som star kvar dar den alltid star. */}
-      {/* Ett kort i taget overst (docs/design.md, "Ett kort i taget överst på
-          startskärmen", beslutat av Kristoffer 2026-12-12): kvitton utan
-          projekt gar fore, och forst nar de inte visas kommer fragan om
-          kopeskillingen och andelen. Pa en tom startskarm finns inga
-          kvitton, och da ar det andelsfragan hon moter, ovanfor
-          valkomstkortet. */}
-      {visasKvittonUtanProjekt(antalUtanProjekt) ? (
-        <KvittonUtanProjektKort antal={antalUtanProjekt} />
-      ) : (
-        <Fragekort svar={{ kopeskilling: bostad.kopeskilling, agarandel }} />
-      )}
-      {/* Efter fragekortet, med flit: hennes egen fraga gar fore nagon annans
-          svar (docs/design.md, "Kan båda visas samtidigt står ägarandelen
-          först"). Fore forstaskarmen och nyckeltalen. */}
-      {/* Efter kortet om agarandelen och fore inbjudningskortet. */}
-      <StartsidansDeklarationer
-        deklarationer={dekl.deklarationer}
-        delad={dekl.fakta.delad}
-        svarsvag={(d) => svarsvagFor(d, dekl)}
-      />
-      {vantandeInbjudningar.map((i) => (
-        <VantandeInbjudan key={i.id} id={i.id} epost={i.epost} />
-      ))}
+      {klarSlut ? <KlarDeklarationKort slut={klarSlut} vy={dekl} /> : null}
+      <KortenOverst poster={poster} />
       {tomt ? (
-        // Forstaskarmen: den som just skapat kontot vet inte varfor kvitton ska
-        // sparas. Skarmen ska saga det, inte forutsatta det.
-        <Kort className="p-5">
-          {/* Sidans rubrik for en ny anvandare – det en skarmlasare meddelar
-              nar sidan oppnas. Samma utseende som forut. */}
-          <h1 className="font-rubrik text-lg text-text-primar">
-            Spara kvittona nu, dra av dem när du säljer
-          </h1>
-          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
-            Renoveringar och förbättringar sänker vinstskatten den dag bostaden
-            säljs, och ett kvitto är det enklaste beviset som finns. Kvitton
-            bleknar och mejl försvinner – lägg in dem medan de finns kvar.
-          </p>
-          <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-5`}>
-            Lägg till kvitto
-          </Link>
-
-          {/* Tva rader om hur det gar till, i samma kort under knappen
-              (docs/design.md, "Forstaskarmen for en ny anvandare"). Ett kort
-              och en knapp lamnar tva tredjedelar av skarmen tom och sager
-              inget om vad appen gor at en. Dampad brodtext – ingen egen
-              rubrikniva som konkurrerar med kortets, och ingen andra knapp.
-
-              Avstanden (docs/design.md, "Avstanden avgor om det lases ratt"):
-              stort mellanrum upp till rubriken sa den inte lases som knappens
-              underrubrik, tatt mellan raderna sa de lases som steg i en
-              ordning i stallet for fristaende paastaenden. Tredje raden ("Allt
-              ligger kvar ... tjugo år.") ar struken 2026-11-22: den lovade
-              nagot i stallet for att beskriva nagot. */}
-          <div className="mt-8">
-            <h2 className="font-granssnitt text-sm font-medium text-text-sekundar">
-              Så fungerar det
-            </h2>
-            <div className="mt-2 space-y-1.5">
-              <p className="font-granssnitt text-sm text-text-sekundar">
-                Fota kvittot eller ladda upp fakturan. Appen läser av belopp,
-                datum och leverantör.
-              </p>
-              {/* Till 2026-11-16: "Skattefrågorna kommer senare, inte nu. Du
-                  svarar på dem när du vill, och senast när du säljer." Den gav
-                  henne lov att sluta, och var inte längre sann efter
-                  omläggningen (docs/design.md, "Förstaskärmen för en ny
-                  användare"). Den nya säger vänta, inte strunta i. */}
-              <p className="font-granssnitt text-sm text-text-sekundar">
-                Berätta vad du gjorde när du har tid. Kvitton som hörde ihop
-                samlas i ett projekt, och några frågor om det gör talen i
-                underlaget exakta.
-              </p>
-            </div>
-          </div>
-        </Kort>
-      ) : null}
-      {tomt ? null : (
+        <Forstaskarmen />
+      ) : (
         <>
-          {/* Tre sma nyckeltal pa rad, i egna kort. Pa mobil ligger de kvar i en
-              rad med mindre text, aldrig staplade (docs/design.md, "Startskarmen
-              med innehall"). Inga statusfarger. Alla tre ar klickbara och leder
-              till hela kvittolistan. Inget fjarde tal – tre rutor ar vad raden
-              rymmer pa 390 px (docs/design.md, Metrikblock). */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            <Nyckeltal
-              etikett="Utgifter totalt"
-              varde={formateraKronorMetrikruta(samlat)}
-              href="/kostnad"
-            />
-            <Nyckeltal
-              etikett={`Utgifter ${VISAT_AR}`}
-              varde={formateraKronorMetrikruta(inlagt)}
-              href="/kostnad"
-            />
-            <Nyckeltal
-              etikett="Antal kvitton"
-              varde={formateraAntal(antalKvitton)}
-              href="/kostnad"
-            />
-          </div>
+          <Bostadskort
+            samlat={samlat}
+            ar={VISAT_AR}
+            arsbelopp={inlagt}
+            antalKvitton={antalKvitton}
+            saldDatum={saldDatum}
+          />
 
-          {/* Primaratgarden – direkt under nyckeltalen, ovanfor kvittolistan
-              (docs/design.md, "Startskarmen med innehall"). */}
-          <Link href="/kostnad/nytt" className={PRIMARKNAPP_KLASS}>
-            Lägg till kvitto
-          </Link>
+          {/* Direkt under bostadskortet. Skarmens enda orange element, utom
+              nar deklarationen ar klar: da ar det "Öppna underlaget", och den
+              har blir en sandknapp. */}
+          {laggTillKvitto}
 
           {/* Projektkortet, mellan knappen och kvittolistan. Finns inga
               projekt visas det inte alls – ett tomt kort vore en paminnelse
@@ -404,11 +383,6 @@ export default async function Oversikt({
             </Kort>
           ) : null}
 
-          {/* Kvittolistan som eget kort: rubriken "Senaste kvitton" och en
-              hogerstalld lank "Visa alla" i samma rad.
-              En dampad underrad forklarar urvalet – utan den ser ett kvitto
-              fran ett annat ar ut som ett fel nar det dyker upp har men inte
-              paverkar "Inlagt"-nyckeltalet ovan, som bara raknar {VISAT_AR}. */}
           <Kort>
             <div className="flex items-start justify-between gap-3 border-b border-linje p-4">
               <div>
@@ -427,52 +401,35 @@ export default async function Oversikt({
               </Link>
             </div>
 
-            {/* De sex senast tillagda kvittona, senaste forst. Anteckningen ar
-                huvudtext ("Målade om sovrummet" sager vad raden ar, "BAUHAUS"
-                inte); saknas den anvands leverantoren. */}
+            {/* Tva rader per kvitto (docs/design.md, "Översikten, ny form"):
+                bilagan i en ikonruta, anteckningen och "leverantör · datum",
+                beloppet och vad det raknas med. Inga avdragsrader har. */}
             <div className="divide-y divide-linje">
-              {senasteKvittonSorterade.map((k) => {
+              {senasteKvitton.map((k) => {
                 const notering = k.anteckning?.trim();
                 // Ett utkast: kvittot valt men uppgifterna inte ifyllda an.
                 const utkast = k.totalbelopp === null;
                 const domanKostnad = domanKostnadPerId.get(k.id);
                 // Samma tillstand som kvittolistan: daterat fore tilltradet
-                // raknas aldrig, och raden sager det i stallet for "räknas med".
+                // eller efter forsaljningen raknas inte, och raden sager det.
                 const raknasInteText = domanKostnad ? raknasInteRad(domanKostnad, innehavsgranser(bostad)) : null;
                 const raknasAldrig = raknasInteText !== null;
                 const datumRad = k.betaldatum ?? k.dokumentdatum;
-                const datum = datumRad ? sparadDag(datumRad) : null;
                 return (
-                  <Listrad
+                  <OversiktensKvittorad
                     key={k.id}
                     href={utkast ? `/kostnad/nytt?utkast=${k.id}` : `/kostnad/${k.id}`}
                     namn={notering || k.leverantor || "Utkast"}
                     anteckning={!!notering}
-                    status={
-                      utkast
-                        ? "Utkast · komplettera uppgifterna"
-                        : notering
-                          ? `${k.leverantor} · ${datum ?? ""}`
-                          : (datum ?? "")
-                    }
-                    // Bara utkastet bar atgardsprick: det ar ofullstandigt.
-                    // Oklassificerad ar inget att atgarda har (docs/design.md,
-                    // Kvittolistan) – inbjudan till fragorna ligger pa
-                    // kvittolistan.
-                    atgard={utkast}
-                    // Samma rad som i kvittolistan (docs/design.md,
-                    // Kvittolistan): kursiv forsta rad och bilagemarket.
-                    // Fragan ovan hamtar inga kvitton som inte hor till
-                    // bostaden, darav arkiverad: false.
-                    kursivStatus
+                    leverantor={k.leverantor}
+                    datum={datumRad ? sparadDag(datumRad) : null}
+                    utkast={utkast}
                     bilaga={bilagemarke({ arkiverad: false, utkast, antalBilagor: k._count.bilagor })}
                     belopp={utkast ? undefined : formateraKronor(k.totalbelopp ?? 0)}
-                    // Hela kvittot visas: samma avgar-rader som i kvittolistan
-                    // (docs/design.md, Listrader: "ROT-raden hor till
-                    // kvittoraden, overallt den visas").
-                    {...(domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig) : {})}
-                    tillstand={raknasInteText ?? undefined}
-                    beloppDampat={raknasAldrig}
+                    // Bara vad kvittot raknas med, ur berakningen – inte
+                    // avdragsraderna (docs/design.md, "Översikten, ny form").
+                    raknasMed={domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig).raknasMed : null}
+                    tillstand={raknasInteText}
                     slutknapp={
                       utkast ? (
                         <UtkastRaderaKnapp
@@ -494,40 +451,149 @@ export default async function Oversikt({
   );
 }
 
-// Hur manga projekt kortet visar. design.md sager "de senaste" utan antal;
-// tre haller kortet kortare an kvittolistan under, som ar startskarmens
-// egentliga lista.
+// Hur manga projekt kortet visar (docs/design.md, "Startskärmen med
+// innehåll": de tre senast skapade).
 const ANTAL_PROJEKT_PA_STARTSIDAN = 3;
 
-// Ett nyckeltal: dampad etikett over ett varde i Fraunces med tabulara siffror.
-// Litet kort, ingen statusfarg (docs/design.md, "Startskarmen med innehall").
-// Alltid klickbart – ett tal man vill se narmare pa ska ga att trycka pa.
-//
-// Rutorna i raden ar lika hoga och vardet ligger i underkant (docs/design.md,
-// Metrikblock): etiketter och belopp over en miljon kan radbrytas vid 390 px,
-// och med vardet i overkant hamnar talen da pa olika hojd. Griden strackar
-// lanken till radens hojd; kortet fyller lanken och trycker ner vardet.
-// Beloppen formateras med formateraKronorMetrikruta, som later "kr" brytas ner
-// pa egen rad – annars svammar belopp over en miljon over kanten.
-function Nyckeltal({
-  etikett,
-  varde,
-  href,
-}: {
-  etikett: string;
-  varde: string;
-  href: string;
-}) {
+type NastaSteg =
+  | { slag: "kvitton"; antal: number; sammanfattning: string }
+  | { slag: Bostadsuppgift; sammanfattning: string };
+
+/** Nasta steg, ett i taget (docs/design.md, "Översikten, ny form"): N
+ *  kvitton utan projekt, annars kopeskillingen, annars agarandelen. */
+function nastaStegFor(antalUtanProjekt: number, svar: Bostadssvar): NastaSteg | null {
+  if (visasKvittonUtanProjekt(antalUtanProjekt)) {
+    return { slag: "kvitton", antal: antalUtanProjekt, sammanfattning: kvittonUtanProjektText(antalUtanProjekt) };
+  }
+  const uppgift = nastaUppgift(svar);
+  if (!uppgift) return null;
+  return { slag: uppgift, sammanfattning: NASTA_STEG_SAMMANFATTNING[uppgift] };
+}
+
+/** Vad nasta steg ar, i den samlade raden. */
+const NASTA_STEG_SAMMANFATTNING: Record<Bostadsuppgift, string> = {
+  kopeskilling: "Köpeskillingen saknas",
+  agarandel: "Din ägarandel saknas",
+};
+
+const NASTA_STEG = "Nästa steg";
+
+/** Etiketten "NÄSTA STEG" ovanfor kortet, och kortet med sin ikon. Kortets
+ *  texter ar desamma som forut (src/app/kostnad/kvitton-utan-projekt.tsx,
+ *  src/lib/bostadsuppgifter.ts). */
+function NastaStegKort({ steg }: { steg: NastaSteg }) {
+  const kort =
+    steg.slag === "kvitton" ? (
+      <KompaktKort
+        href="/projekt/nytt"
+        ikon={
+          <Ikonruta>
+            <MappPlusIkon />
+          </Ikonruta>
+        }
+        rubrik={kvittonUtanProjektText(steg.antal)}
+        rad={KVITTON_UTAN_PROJEKT_RAD}
+        data={{ "data-kvitton-utan-projekt": "" }}
+      />
+    ) : (
+      <KompaktKort
+        href={UPPGIFTENS_SOKVAG[steg.slag]}
+        ikon={<Ikonruta>{steg.slag === "kopeskilling" ? <HusKronorIkon /> : <CirkeldiagramIkon />}</Ikonruta>}
+        rubrik={UPPGIFTENS_TEXT[steg.slag].fraga}
+        rad={UPPGIFTENS_TEXT[steg.slag].rad}
+        data={{ "data-fragekort": "" }}
+      />
+    );
   return (
-    <Link href={href} className="block h-full">
-      <Kort className="flex h-full flex-col justify-between gap-1 p-3 transition-colors hover:bg-yta-nedsankt">
-        <p className="font-granssnitt text-sm leading-tight text-text-sekundar">
-          {etikett}
-        </p>
-        <p className="font-rubrik text-sm tabular-nums text-text-primar sm:text-base">
-          {varde}
-        </p>
-      </Kort>
-    </Link>
+    <div className="flex flex-col gap-2" data-nasta-steg="">
+      <Avdelningsrubrik className="px-1">{NASTA_STEG}</Avdelningsrubrik>
+      {kort}
+    </div>
+  );
+}
+
+/** Forstaskarmen (docs/design.md, "Förstaskärmen för en ny användare"):
+ *  texterna ordagrant, en liten bild overst och numrerade rader under "Så
+ *  fungerar det". */
+function Forstaskarmen() {
+  return (
+    // Forstaskarmen: den som just skapat kontot vet inte varfor kvitton ska
+    // sparas. Skarmen ska saga det, inte forutsatta det.
+    <Kort className="p-5">
+      <ForstaskarmensBild />
+      {/* Sidans rubrik for en ny anvandare – det en skarmlasare meddelar nar
+          sidan oppnas. */}
+      <h1 className="mt-4 font-rubrik text-lg text-text-primar">
+        Spara kvittona nu, dra av dem när du säljer
+      </h1>
+      <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
+        Renoveringar och förbättringar sänker vinstskatten den dag bostaden
+        säljs, och ett kvitto är det enklaste beviset som finns. Kvitton
+        bleknar och mejl försvinner – lägg in dem medan de finns kvar.
+      </p>
+      <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-5 gap-2`}>
+        <KameraIkon />
+        Lägg till kvitto
+      </Link>
+
+      {/* Tva rader om hur det gar till, i samma kort under knappen
+          (docs/design.md, "Forstaskarmen for en ny anvandare"). Stort
+          mellanrum upp till rubriken sa den inte lases som knappens
+          underrubrik, tatt mellan raderna sa de lases som steg i en ordning.
+          Numrerade med sma sandfargade cirklar sedan 2026-12-13. */}
+      <div className="mt-8">
+        <h2 className="font-granssnitt text-sm font-medium text-text-sekundar">
+          Så fungerar det
+        </h2>
+        <ol className="mt-2 space-y-1.5">
+          {SA_FUNGERAR_DET.map((rad, i) => (
+            <li key={i} className="flex gap-2.5">
+              <span
+                aria-hidden
+                className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sand font-granssnitt text-xs font-semibold text-text-primar"
+              >
+                {i + 1}
+              </span>
+              <p className="font-granssnitt text-sm text-text-sekundar">{rad}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Kort>
+  );
+}
+
+// Texterna ordagrant ur docs/design.md, "Förstaskärmen för en ny användare".
+// Mittenraden lod till 2026-11-16 "Skattefrågorna kommer senare, inte nu. Du
+// svarar på dem när du vill, och senast när du säljer." – den gav henne lov
+// att sluta.
+const SA_FUNGERAR_DET = [
+  "Fota kvittot eller ladda upp fakturan. Appen läser av belopp, datum och leverantör.",
+  "Berätta vad du gjorde när du har tid. Kvitton som hörde ihop samlas i ett projekt, och några frågor om det gör talen i underlaget exakta.",
+] as const;
+
+/** Den lilla bilden overst i forstaskarmens kort: ett kvitto pa --yta-bas med
+ *  en mjuk sandform. Dekor. */
+function ForstaskarmensBild() {
+  return (
+    <div aria-hidden className="relative h-24 overflow-hidden rounded-lg bg-yta-bas">
+      <span className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-sand opacity-60" />
+      <span className="absolute -bottom-12 left-6 h-24 w-24 rounded-full bg-sand opacity-30" />
+      <svg viewBox="0 0 64 80" className="absolute left-1/2 top-1/2 h-[72px] w-auto -translate-x-1/2 -translate-y-1/2 -rotate-6">
+        <path
+          d="M6 4h52v68l-6.5-4-6.5 4-6.5-4-6.5 4-6.5-4-6.5 4-6.5-4L6 72z"
+          fill="var(--yta-upphojd)"
+          stroke="var(--sand-mork)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <rect x="14" y="14" width="24" height="4" rx="2" fill="var(--text-primar)" />
+        <rect x="14" y="26" width="36" height="2.5" rx="1.25" fill="var(--linje)" />
+        <rect x="14" y="33" width="30" height="2.5" rx="1.25" fill="var(--linje)" />
+        <rect x="14" y="40" width="34" height="2.5" rx="1.25" fill="var(--linje)" />
+        <rect x="14" y="52" width="16" height="3" rx="1.5" fill="var(--text-sekundar)" />
+        <rect x="36" y="51" width="14" height="5" rx="2.5" fill="var(--accent-ljus)" />
+      </svg>
+    </div>
   );
 }

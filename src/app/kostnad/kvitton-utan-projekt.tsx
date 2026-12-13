@@ -19,13 +19,21 @@ export function visasKvittonUtanProjekt(antal: number): boolean {
   return antal >= MINSTA_ANTAL_UTAN_PROJEKT;
 }
 
+/** Kortets rubrik: "4 kvitton utan projekt". */
+export function kvittonUtanProjektText(antal: number): string {
+  return `${antal} kvitton utan projekt`;
+}
+
+/** Kortets rad: konsekvensen, inte uppmaningen. */
+export const KVITTON_UTAN_PROJEKT_RAD = "Tills du berättat vad de gällde är talen i ditt underlag ungefärliga.";
+
 export function KvittonUtanProjektKort({ antal }: { antal: number }) {
   if (!visasKvittonUtanProjekt(antal)) return null;
   return (
     <Link href="/projekt/nytt" className="block" data-kvitton-utan-projekt="">
       <Pilkort
-        rubrik={`${antal} kvitton utan projekt`}
-        rad="Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."
+        rubrik={kvittonUtanProjektText(antal)}
+        rad={KVITTON_UTAN_PROJEKT_RAD}
       />
     </Link>
   );

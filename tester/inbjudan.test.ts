@@ -189,7 +189,15 @@ function propsFor(nod: unknown, namn: string): Record<string, unknown>[] {
   if (Array.isArray(nod)) return nod.flatMap((n) => propsFor(n, namn));
   const el = nod as { type?: unknown; props?: Record<string, unknown> };
   const egen = typeof el.type === "function" && (el.type as { name: string }).name === namn ? [el.props!] : [];
-  return [...egen, ...propsFor(el.props?.children, namn)];
+  // Korten ovanfor bostadskortet lamnas till en klientkomponent som en lista
+  // (poster[].innehall), inte som children – sa varje prop som bar element
+  // gas igenom, inte bara children (2026-12-13).
+  const barn = el.props ? Object.values(el.props).filter((v) => v != null && typeof v === "object") : [];
+  if (!el.props && !Array.isArray(nod)) {
+    // Ett vanligt objekt, till exempel en post { nyckel, innehall }.
+    return [...egen, ...Object.values(nod as Record<string, unknown>).flatMap((v) => propsFor(v, namn))];
+  }
+  return [...egen, ...barn.flatMap((v) => propsFor(v, namn))];
 }
 
 // Elementen i tradet vars komponent heter `namn`, for att rendera just dem.
@@ -382,6 +390,12 @@ describe("att losa in", () => {
     loggaIn(BERTIL);
 
     // Kortet pa startskarmen har en knapp, inget besked om en bostad per person.
+    // Inbjudan ska sta ensam ovanfor bostadskortet: med fler kort blir alla
+    // kompakta och knappen ligger bakom kortet (docs/design.md, "Översikten,
+    // ny form", 2026-12-13). Y saknar annars köpeskilling och Bertils andel.
+    const y = h.db.tabell("bostad").find((b) => b.id === Y)!;
+    y.kopeskilling = 250_000_000n;
+    h.db.tabell("medlemskap").find((m) => m.anvandare_id === BERTIL && m.bostad_id === Y)!.agarandel = 100;
     const fore = await OversiktSida({ searchParams: Promise.resolve({}) });
     // Sekundar: "Lägg till kvitto" behaller orange (docs/design.md).
     expect(propsFor(fore, "AnslutKnapp")).toEqual([{ inbjudanId: id, sekundar: true }]);

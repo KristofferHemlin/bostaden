@@ -9,11 +9,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Friskrivning, Kort, Meddelanderuta, SEKUNDARKNAPP_KLASS, Skarm } from "@/components/skarm";
-import { bostadensAnskaffning } from "@/doman/agarperioder";
-import { andelForTvaSatt, rutaPaTvaSatt, rutorForLasaren } from "@/doman/blankett";
 import type { Deklaration } from "@/doman/deklarationer";
-import { byggK6aExport } from "@/doman/export-k6a";
-import { arPreliminart } from "@/lib/aterstar";
 import { bostadHeader } from "@/lib/bostad-header";
 import {
   ANDRA_SVAREN,
@@ -26,7 +22,8 @@ import {
 import { hamtaDeklarationerna, type Deklarationsvy } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../checklista";
-import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank, type TvaTal } from "../redovisningssatt";
+import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
+import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
 
 export const metadata = { title: "Deklaration" };
@@ -68,14 +65,12 @@ export default async function SlutforsaljningSida({
   );
 }
 
-/** En del av ett tal i oren, eller null. */
-const delAv = (oren: number | null, andel: number) => (oren === null ? null : Math.round((oren * andel) / 100));
-
 function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }) {
-  const { underlag, fakta, satt } = vy;
-  let ex;
+  // Talen raknas pa ett stalle (src/lib/slutforsaljningens-tal.ts), sa att
+  // oversiktens deklarationskort visar samma tal som det har kortet.
+  let t;
   try {
-    ex = byggK6aExport(underlag.indata);
+    t = slutforsaljningensTal(vy);
   } catch (fel) {
     return (
       <Kort>
@@ -85,14 +80,6 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
       </Kort>
     );
   }
-  const rutor = rutorForLasaren(ex, underlag.bostad.upplatelseform, underlag.andelarnaGarIhop);
-  const andel = ex.agarandel_procent ?? 100;
-  const olika = satt === "olika";
-  const anskaffning = bostadensAnskaffning(fakta.kopeskilling, fakta.kopkostnaderGaller === "bostaden" ? fakta.kopkostnader : null);
-  const tal = (hela: number | null, egen: number | null = delAv(hela, andel)): TvaTal => ({
-    gemensamt: hela,
-    minAndel: egen,
-  });
   return (
     <RedovisningssattVal>
       <div>
@@ -104,24 +91,14 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
         </span>
       </div>
       <Redovisningssatt
-        blankett={fakta.blankett}
-        andel={olika ? null : andelForTvaSatt(ex.agarandel_procent, underlag.andelarnaGarIhop)}
-        ruta4={rutaPaTvaSatt(rutor.ruta4, ex.ruta4_brutto)}
-        ruta5={rutaPaTvaSatt(rutor.ruta5, ex.ruta5_brutto)}
-        // Samma regel som underlaget bakom (kvittona): ett kvitto som kan
-        // andra talen gor dem preliminara ocksa har, sa att de tva skarmarna
-        // aldrig sager olika om samma tal.
-        preliminart={arPreliminart(ex)}
-        olikaTillfallen={olika ? { inkopspris: underlag.inkopspris } : undefined}
-        forsaljning={{
-          pris: tal(fakta.forsaljningspris),
-          utgifter: tal(fakta.forsaljningsutgifter),
-          // Kopkostnaderna inraknade (CLAUDE.md, "Köpkostnaderna"). Hela
-          // bostadens visas bara nar alla kopte samma dag, och da ar
-          // kopkostnaderna bostadens.
-          inkopspris: tal(anskaffning, olika ? underlag.inkopspris : delAv(anskaffning, andel)),
-        }}
-        bostadsratt={underlag.bostad.upplatelseform === "bostadsratt"}
+        blankett={t.blankett}
+        andel={t.andel}
+        ruta4={t.ruta4}
+        ruta5={t.ruta5}
+        preliminart={t.preliminart}
+        olikaTillfallen={t.olika ? { inkopspris: t.inkopsprisOlika } : undefined}
+        forsaljning={t.forsaljning}
+        bostadsratt={t.bostadsratt}
       />
       <Kort>
         <div className="space-y-4 p-4">

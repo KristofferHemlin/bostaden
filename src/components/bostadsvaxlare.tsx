@@ -19,6 +19,12 @@
 //
 // Toppraden spanner hela bredden pa skrivbord; listan ar fast bredd fran
 // adressens vanstra kant och arver inte innehallets 680px.
+//
+// Pa telefon ar listan ett ark nedifran sedan 2026-12-13 (docs/design.md,
+// "Översikten, ny form"): rubriken "Dina bostäder", husikonerna fran
+// registreringen, adress och upplatelseform och en gron bock pa den aktiva.
+// Samma element och samma tangentbordsstyrning – bara placeringen skiljer,
+// och den satts med brytpunkten sm, samma som toppradens flikar.
 
 import Link from "next/link";
 import {
@@ -34,6 +40,7 @@ import {
 } from "react";
 import { bytBostad, hamtaBostadsval, type BytBostadResultat } from "@/app/bostadsval/actions";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { LOGOTYP_SOKVAG } from "@/lib/kontakt";
 import type { Bostadsval } from "@/lib/session";
 
@@ -187,9 +194,14 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
           <div
             id={listId}
             onKeyDown={tangent}
-            className="absolute left-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-linje bg-yta-upphojd shadow-lg"
+            data-bostadsvaljare=""
+            className="fixed inset-x-0 bottom-0 z-50 overflow-hidden rounded-t-[22px] border border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)] shadow-lg sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(360px,calc(100vw-2rem))] sm:rounded-xl sm:pb-0"
           >
-            <p className="px-4 pb-1 pt-3 font-granssnitt text-sm text-text-sekundar">Dina bostäder</p>
+            {/* Arkets handtag, bara pa telefon. Dekor. */}
+            <span aria-hidden className="mx-auto mt-2.5 block h-1 w-10 rounded-full bg-linje sm:hidden" />
+            <p className="px-4 pb-1 pt-3 font-rubrik text-lg text-text-primar sm:font-granssnitt sm:text-sm sm:text-text-sekundar">
+              Dina bostäder
+            </p>
             <form action={action} onSubmit={hanteraSubmit}>
               <ul className="pb-2">
                 {aktuell.bostader.map((b, i) => {
@@ -209,6 +221,11 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
                         aria-current={aktiv ? "true" : undefined}
                         className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2 text-left outline-none transition-colors hover:bg-yta-hover focus-visible:bg-yta-hover disabled:opacity-60"
                       >
+                        {/* Husikonen, bara pa telefon (docs/design.md,
+                            "Översikten, ny form": "På dator som förut"). */}
+                        <span className="hidden shrink-0 max-sm:block">
+                          {b.upplatelseform === "bostadsratt" ? <Flerbostadshus storlek={32} /> : <Villa storlek={32} />}
+                        </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-granssnitt text-base text-text-primar">{b.namn}</span>
                           <span className="block font-granssnitt text-sm text-text-sekundar">
@@ -217,7 +234,7 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
                         </span>
                         {aktiv ? (
                           <>
-                            <Bock className="h-5 w-5 shrink-0 text-text-primar" />
+                            <Bock className="h-5 w-5 shrink-0 text-text-klart sm:text-text-primar" />
                             <span className="sr-only">(visas nu)</span>
                           </>
                         ) : null}

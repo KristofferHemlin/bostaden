@@ -1,9 +1,10 @@
 "use client";
 
 // En utestaende inbjudan pa startskarmen, som den som bjudit in ser den
-// (docs/design.md, "Startskärmen med innehåll"): ett kort overst, fore
-// nyckeltalen, med samma form som fragekortet om agarandelen – hela kortet
-// tryckbart, pil till hoger. Bakom pilen ligger lanken och QR-koden: samma
+// (docs/design.md, "Översikten, ny form", 2026-12-13): en kompakt rad med
+// streckad kant, avatar med initialer, rubriken och den sekundara raden, och
+// "Visa →". Den star kvar hogt upp sa att man minns att paminna. Hela raden
+// ar tryckytan. Till 2026-12-13 hade den fragekortets form. Bakom pilen ligger lanken och QR-koden: samma
 // vag som "Visa länken igen" i kortet Tillgang, och samma inbjudan –
 // visaInbjudanAction hamtar den befintliga posten, skapar aldrig en ny.
 //
@@ -13,7 +14,7 @@
 // utestaende, och ingenting ersatter det nar den besvarats.
 
 import { useActionState, useState } from "react";
-import { Pilkort } from "@/components/pilkort";
+import { Avatar } from "@/components/oversikt/kompakt";
 import { FALTFEL_KLASS, Kort } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { visaInbjudanAction, type InbjudanResultat } from "./actions";
@@ -25,6 +26,9 @@ export function vantandeInbjudanText(epost: string): string {
 }
 
 /** Den dampade raden under rubriken: appen skickar ingenting. */
+/** Raden till hoger, som oppnar koden och lanken. */
+export const VISA = "Visa";
+
 export const VANTANDE_INBJUDAN_RAD = "Appen skickar ingenting – visa koden eller skicka länken själv.";
 
 export function VantandeInbjudan({ id, epost }: { id: string; epost: string }) {
@@ -49,10 +53,22 @@ export function VantandeInbjudan({ id, epost }: { id: string; epost: string }) {
       }}
     >
       <input type="hidden" name="inbjudan_id" value={id} />
-      {/* Hela kortet ar knappen – klickytan ar det man ser (docs/design.md,
+      {/* Hela raden ar knappen – klickytan ar det man ser (docs/design.md,
           Listrader). */}
-      <button type="submit" disabled={hamtar} className="block w-full text-left">
-        <Pilkort iKnapp rubrik={vantandeInbjudanText(epost)} rad={hamtar ? "Hämtar…" : VANTANDE_INBJUDAN_RAD} />
+      <button
+        type="submit"
+        disabled={hamtar}
+        data-vantande-inbjudan=""
+        className="flex w-full items-center gap-3 rounded-xl border border-dashed border-sand-mork bg-yta-upphojd p-3.5 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
+      >
+        <Avatar epost={epost} />
+        <span className="block min-w-0 flex-1 font-granssnitt">
+          <span className="block break-words text-base font-medium text-text-primar">{vantandeInbjudanText(epost)}</span>
+          <span className="mt-0.5 block text-sm text-text-sekundar">{hamtar ? "Hämtar…" : VANTANDE_INBJUDAN_RAD}</span>
+        </span>
+        <span className="shrink-0 whitespace-nowrap font-granssnitt text-sm font-medium text-text-primar">
+          {VISA} <span aria-hidden>→</span>
+        </span>
       </button>
       {!kod.ok && kod.fel ? <p role="alert" className={`mt-1.5 ${FALTFEL_KLASS}`}>{kod.fel}</p> : null}
     </form>

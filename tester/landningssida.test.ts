@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -329,7 +329,13 @@ describe("telefonen i hjälten", () => {
 
   it("har appens egna etiketter – och de finns kvar i appens översikt", () => {
     const { dok } = sida();
-    const oversikten = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf-8");
+    // Översiktens texter bor sedan 2026-12-13 också i dess komponenter
+    // (src/components/oversikt/, bostadskortet bland dem).
+    const mapp = join(process.cwd(), "src/components/oversikt");
+    const oversikten = [
+      readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf-8"),
+      ...readdirSync(mapp).filter((f) => f.endsWith(".tsx")).map((f) => readFileSync(join(mapp, f), "utf-8")),
+    ].join("\n");
     const t = text(telefon(dok));
     for (const etikett of ["Utgifter totalt", "Antal kvitton", "Lägg till kvitto", "Senaste kvitton"]) {
       expect(t, `telefonen visar ${etikett}`).toContain(etikett);
