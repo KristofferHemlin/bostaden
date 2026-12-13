@@ -341,7 +341,7 @@ Innehållet ligger i kort på `--yta-upphojd` mot sidbakgrunden, med 1px `--linj
 
 ### Metrikblock
 
-Överst på översikten står en rad med tre tal, och alla tre växer: *Utgifter totalt*, *Utgifter 2026* och *Antal kvitton*. Etiketten i dämpad text, beloppet stort under.
+Överst på översikten står en rad med tre tal, och alla tre växer: *Utgifter totalt*, *Utgifter 2026* och *Antal kvitton*. Etiketten i dämpad text, beloppet stort under. Sedan 2026-12-13 står de i bostadskortet och inte i en rad, se *Översikten, ny form*.
 
 Etiketten säger "Utgifter", aldrig "Underlag" eller "Avdrag". Siffran är summan av allt som lagts in, berättat om eller inte, och appen kan inte påstå mer än så innan frågorna är besvarade.
 
@@ -355,9 +355,9 @@ Livstidssumman tillkom 2026-10-01 och ersatte *Senast tillagt*. Skälet till att
 
 Skälet till att *Senast tillagt* fick lämna: ett datum säger ingenting en vecka senare, och kvittolistan nedanför visar ändå vilket det senaste kvittot är och när det lades in.
 
-**Rutorna är lika höga och beloppen ligger i underkant.** En etikett kan radbrytas, och i de här rutorna får beloppet göra det också. Ligger beloppen i överkant hamnar de på olika höjd så fort en ruta blir högre, och raden ser trasig ut fast varje ruta är riktig. Med lika höjd och beloppen i underkant står de alltid i linje.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** Talen och etiketterna ovan gäller, men de står i bostadskortet och inte i tre rutor, och där bryts beloppet aldrig. **Rutorna är lika höga och beloppen ligger i underkant.** En etikett kan radbrytas, och i de här rutorna får beloppet göra det också. Ligger beloppen i överkant hamnar de på olika höjd så fort en ruta blir högre, och raden ser trasig ut fast varje ruta är riktig. Med lika höjd och beloppen i underkant står de alltid i linje.
 
-**Här, och bara här, får raden brytas före "kr".** Talet hålls ihop, enheten flyttar ner, och eftersom beloppen ligger i underkant hamnar "kr"-raderna i linje med varandra. Undantaget gäller metrikrutorna och ingenting annat; överallt annars hålls belopp och enhet ihop.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **Här, och bara här, får raden brytas före "kr".** Talet hålls ihop, enheten flyttar ner, och eftersom beloppen ligger i underkant hamnar "kr"-raderna i linje med varandra. Undantaget gäller metrikrutorna och ingenting annat; överallt annars hålls belopp och enhet ihop.
 
 Uppmätt 2026-10-01 vid 390 px: rutan är 114 px bred och har 88,9 px innanför sin padding. Det är ören som fyller den, inte miljonerna. `1 204 518,50 kr` är 98,9 px och svämmar över; samma belopp utan ören, `1 204 518 kr`, är 78,4 px och får gott och väl plats. Brytningen behövs alltså redan från `100 000,50 kr` (93,1 px), medan `99 999,50 kr` (83,2 px) klarar sig.
 
@@ -430,7 +430,7 @@ Vad som eventuellt ska finnas i stället är obestämt och ligger i `vad-som-ate
 
 ### Kvittolistan
 
-Raderna visar **anteckningen som huvudtext**, med leverantör och datum dämpat under – samma presentation som på startskärmen. **Det gäller också kursiven och bilagemärket:** fick kvittolistans rader dem 2026-11-11 ska startskärmens sex senaste ha dem också, **och projektets egen kvittolista likaså** – skrivet 2026-11-17 sedan agenten frågade, eftersom regeln bara räknade upp två av tre skärmar. En rad som ser ut på två sätt läses som två sorters innehåll, och bilagemärket betyder mest just där: projektet är det som förs in i underlaget, och ett kvitto utan bilaga är det som gör underlaget svagare. Saknas anteckning används leverantören. Att samma data presenteras olika på två skärmar får listan att se ut som en annan sorts innehåll än den är.
+Raderna visar **anteckningen som huvudtext**, med leverantör och datum dämpat under – samma presentation som på startskärmen. **Det gäller också kursiven och bilagemärket:** fick kvittolistans rader dem 2026-11-11 ska startskärmens sex senaste ha dem också *(historik för startskärmen, ersatt 2026-12-13: där visas bilagan i en ikonruta, se* Översikten, ny form*)*, **och projektets egen kvittolista likaså** – skrivet 2026-11-17 sedan agenten frågade, eftersom regeln bara räknade upp två av tre skärmar. En rad som ser ut på två sätt läses som två sorters innehåll, och bilagemärket betyder mest just där: projektet är det som förs in i underlaget, och ett kvitto utan bilaga är det som gör underlaget svagare. Saknas anteckning används leverantören. Att samma data presenteras olika på två skärmar får listan att se ut som en annan sorts innehåll än den är.
 
 **Primärknappen ligger överst här också, inte under listan.** Skälet är detsamma som på startskärmen – att lägga till ett kvitto är skälet att appen finns och ska inte kräva att man scrollar förbi listan – och det väger tyngre här, där listan kan vara hundratals rader och växer med åren. Regeln stod bara skriven för startskärmen och tillämpades därför inte på den här sidan. Uppmätt av den första riktiga användaren 2026-11-09.
 
@@ -660,7 +660,7 @@ Det sparar ingen höjd. Textkolumnen rymmer omkring trettio tecken på en telefo
 
 Och **den läses fel i precis det fall regeln skrevs för**: står resultatet intill ROT-avdraget räknar den som läser raden för sig 18 000 − 11 999 och tror att 6 001 är svaret. Att talet står **sist, efter båda avdragen**, är inte en layoutdetalj utan hela poängen.
 
-**Vilka listor som har raden:** kvittolistan och startskärmens sex senaste, som visar hela kvittot och samma avdrag. Projektlistan har den inte — raden är redan tät och är själv en länk. Underlaget har den inte, eftersom det inte listar kvitton med avdrag.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** Översikten visar bara *räknas med*-raden, under beloppet. **Vilka listor som har raden:** kvittolistan och startskärmens sex senaste, som visar hela kvittot och samma avdrag. Projektlistan har den inte — raden är redan tät och är själv en länk. Underlaget har den inte, eftersom det inte listar kvitton med avdrag.
 
 **Resultatet följer med avdragen, det hämtas inte separat.** Byggt så 2026-10-20: funktionen som ger en rad dess avdragsrader ger också resultatraden. **Därmed kan ingen lista som visar avdragen låta bli att visa vad som blir kvar** — regeln sitter i datan i stället för i varje skärms minne. Det är samma grepp som när bindningen flyttade in i `Falt` och när namnfunktionen blev obligatorisk i sin signatur.
 
@@ -676,7 +676,7 @@ En kortare lydelse – *varav 49 225 kr räknas*, ett tal i stället för en fö
 
 Uppmätt i appen 2026-10-01, innan regeln fanns: kvittolistans årsrubrik stod på 1 060 812,50 kr och *Totalt inlagt* på 1 049 225 kr för exakt samma två kvitton. Skillnaden var ROT-beloppet på den ena fakturan, och ingenting på någon av skärmarna sade det.
 
-**ROT-raden hör till kvittoraden, överallt den visas.** Kvittolistan, startskärmens sex senaste, projektlistans rader, projektets egen sida, exportvyn, PDF-paketet. Inga undantag per skärm: samma komponent med två beteenden är två sätt att göra fel, och den skärm som utelämnar raden är den där talen inte går att räkna ihop.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** Översikten visar inte avdragsraderna, bara vad kvittot räknas med. **ROT-raden hör till kvittoraden, överallt den visas.** Kvittolistan, startskärmens sex senaste, projektlistans rader, projektets egen sida, exportvyn, PDF-paketet. Inga undantag per skärm: samma komponent med två beteenden är två sätt att göra fel, och den skärm som utelämnar raden är den där talen inte går att räkna ihop.
 
 Att det inte finns någon summa på skärmen är inget skäl att utelämna den. Uppmätt samma dag på startskärmen: *Totalt inlagt* stod på 1 049 225 kr med två rader under sig på 1 000 000 kr och 60 812,50 kr, och ingenting förklarade de 11 587,50 kr som fattades. Det är den skärm användaren ser oftast.
 
@@ -890,19 +890,19 @@ På en tom startskärm bär kortets egen rubrik sidan. På en fylld gör metrikb
 
 En hälsning med namn vore varmare än båda, men appen samlar inte in något namn – registreringen har e-post, lösenord och bostaden, ingenting mer. Ett namnfält skulle vara ett fält till i ett flöde som medvetet är kort.
 
-**Tre små nyckeltal på rad**, inte en stor siffra med en lång förklaring under. Ett block som ska bära både beloppet, tröskeln och en brasklapp blir tungt att läsa; tre korta kort går att uppfatta på en blick.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **Tre små nyckeltal på rad**, inte en stor siffra med en lång förklaring under. Ett block som ska bära både beloppet, tröskeln och en brasklapp blir tungt att läsa; tre korta kort går att uppfatta på en blick.
 
 **Vilka tre talen är, och vad de heter, står under *Metrikblock*.** Upprepa dem inte här.
 
-Alla tre korten är klickbara. Ett tal som visar något man vill se närmare på ska gå att trycka på.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** Alla tre korten är klickbara. Ett tal som visar något man vill se närmare på ska gå att trycka på.
 
-Inget av talen heter "Totalt avdragsgillt" eller något i den stilen. Det är ett påstående appen inte kan stå för innan bostaden är såld, och att sätta det i grönt gör påståendet ännu starkare. Nyckeltalen bär inga statusfärger alls.
+Inget av talen heter "Totalt avdragsgillt" eller något i den stilen. Det är ett påstående appen inte kan stå för innan bostaden är såld, och att sätta det i grönt gör påståendet ännu starkare. Nyckeltalen bär inga statusfärger alls. *(Historik för färgen, ersatt 2026-12-13: efter en försäljning blir bostadskortet grönt, se* Översikten, ny form*. Etiketten är densamma.)*
 
-På mobil ligger de tre korten i en rad med mindre text, inte staplade – tre staplade kort tar över hela skärmen och skjuter ner kvittolistan.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** På mobil ligger de tre korten i en rad med mindre text, inte staplade – tre staplade kort tar över hela skärmen och skjuter ner kvittolistan.
 
 **Ingen tröskelrad under nyckeltalen.** Här stod till 2026-11-06 att den låg där, med progressfält och tröskelbelopp – trots att *Metrikblock* sedan 2026-10-27 säger att båda är borttagna. Två avsnitt i samma fil sa emot varandra i tre veckor. Skälen att den är borta står under *Kvittolistan*.
 
-**Primärknappen ligger ovanför kvittolistan, inte under.** Att lägga till ett kvitto är skälet att appen finns och den handling som utförs oftast – den ska inte kräva att man scrollar förbi sex rader för att nås. Knappen ligger direkt under nyckeltalen, i full bredd.
+**Primärknappen ligger ovanför kvittolistan, inte under.** Att lägga till ett kvitto är skälet att appen finns och den handling som utförs oftast – den ska inte kräva att man scrollar förbi sex rader för att nås. Knappen ligger direkt under nyckeltalen, i full bredd. Sedan 2026-12-13 direkt under bostadskortet, se *Översikten, ny form*.
 
 **Projektkortet ligger mellan knappen och kvittolistan.** Rubriken "Projekt", en länk "Visa alla" högerställd i samma rad, och **de tre senast skapade** projekten med namn, år och vad de räknas som – samma rader som projektlistan.
 
@@ -924,7 +924,7 @@ Skälet att kortet alls finns är att startskärmen annars ser likadan ut före 
 
 **Finns inga projekt visas kortet inte alls.** Ett tomt projektkort på startskärmen vore en påminnelse om något ogjort, och det är precis det regeln under *Kvittolistan* förbjuder.
 
-**En utestående inbjudan är ett kort överst, före nyckeltalen** – samma form, yta och färg som frågekortet om ägarandelen, hela kortet tryckbart med pil till höger, och bakom pilen ligger länken och QR-koden.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **En utestående inbjudan är ett kort överst, före nyckeltalen** – samma form, yta och färg som frågekortet om ägarandelen, hela kortet tryckbart med pil till höger, och bakom pilen ligger länken och QR-koden.
 
 Rubriken är **"Inbjudan till x@y.se väntar på svar"**, och under den en dämpad rad: *"Appen skickar ingenting – visa koden eller skicka länken själv."*
 
@@ -934,9 +934,9 @@ Att vi inte skickar något är det hon minst väntar sig och det som förklarar 
 
 Skrivs det inte ned glider de ihop: en gemensam komponent som heter något i stil med *frågekortet* drar inbjudan in i frågeton av sig själv. Samma sammanblandning som *kategori* och som *(inbjuden)* mot *Väntar på svar*.
 
-**Kan båda visas samtidigt står ägarandelen först.** I dag krockar de aldrig, eftersom inbjudningsflödet sätter hennes andel och därmed tar bort frågekortet – men ordningen står här för den dag det ändras. Hennes egen fråga går före någon annans svar.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **Kan båda visas samtidigt står ägarandelen först.** I dag krockar de aldrig, eftersom inbjudningsflödet sätter hennes andel och därmed tar bort frågekortet – men ordningen står här för den dag det ändras. Hennes egen fråga går före någon annans svar.
 
-**Ingen orange.** Nyckeltalskorten är tryckbara utan att vara orange, så mönstret finns redan, och orange är kvar för *Lägg till kvitto*.
+**Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **Ingen orange.** Nyckeltalskorten är tryckbara utan att vara orange, så mönstret finns redan, och orange är kvar för *Lägg till kvitto*.
 
 **Kortet försvinner helt när inbjudan accepteras eller återkallas**, och ingenting ersätter det – vilka som har tillgång hör hemma i inställningarna.
 
@@ -946,7 +946,7 @@ Skrivs det inte ned glider de ihop: en gemensam komponent som heter något i sti
 
 **Raden finns bara medan inbjudan är utestående.** Accepteras den eller återkallas den försvinner den, och **ingenting ersätter den** – vilka som har tillgång hör hemma i inställningarna. Annars blir startskärmen en statustavla.
 
-**Kvittolistan är ett eget kort** med rubriken "Senaste kvitton" och en länk "Visa alla" högerställd i samma rad. De sex senast tillagda, senaste först. Raderna ser ut som i kvittolistan, med beloppet högerställt.
+**Kvittolistan är ett eget kort** med rubriken "Senaste kvitton" och en länk "Visa alla" högerställd i samma rad. De sex senast tillagda, senaste först. Raderna ser ut som i kvittolistan, med beloppet högerställt. *(Historik för raderna, ersatt 2026-12-13: hur de ser ut står under* Översikten, ny form*.)*
 
 Anteckningen som huvudtext är avsiktligt. "Målade om sovrummet" säger vad raden är; "BAUHAUS" gör det inte.
 
@@ -2204,7 +2204,37 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Kortet behåller ändå sin fråga om köpeskillingen.** Den gäller konton som skapades före ändringen, och den gör att *Inte angiven*-kriteriet under *Inställningssidan* fortsatt stämmer: raden är en av dem appen väntar på svar om.
 
+### Översikten, ny form (beslutat 2026-12-13)
+
+**Bostadskortet ersätter de tre metrikrutorna.** Samma tre tal och samma etiketter, men i ett kort i text-primar med ljus text: "Utgifter totalt" som etikett och beloppet stort i Fraunces (omkring 34 px på telefon, får aldrig brytas), under en tunn linje "Utgifter {år}" och "Antal kvitton" bredvid varandra, och "Visa alla →" nere till höger. Hela kortet leder till /kostnad som förut. En mjuk ljus form i övre högra hörnet, som på landningssidans mörka band. Skälet: det stora talet är det man öppnar appen för att se, och tre lika rutor gjorde att "kr" bröts på egen rad.
+
+**Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto blir då en sandknapp.
+
+**Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element, utom i läget ovan.
+
+**Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
+
+**Finns fler än två visas en samlad rad** efter de två: en mörk rund bricka med antalet, "N saker till" i fetstil och under det vad de är, åtskilda med " · " (till exempel "Inbjudan från Sara · 4 kvitton utan projekt · Ali har inte svarat"), och en nedåtpil. Yta yta-nedsankt, rundad 14 px. Ett tryck fäller ut korten på plats i samma ordning, och raden blir "Visa färre". Ingenting försvinner, det fälls bara ihop.
+
+**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
+
+**Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
+
+**Inbjudan till mig** får en rund avatar med avsändarens initialer. Texten och sekundärknappen "Anslut till bostaden" är oförändrade. **Min väntande inbjudan** står kvar högt upp så att man minns att påminna, men som en kompakt rad med streckad kant, avatar med initialer, "Inbjudan till {epost} väntar på svar", den sekundära raden som förut och "Visa →". Ett tryck fäller ut koden och länken som i dag.
+
+**Kvittoraderna på översikten blir två rader.** Till vänster en ikon i en rundad ruta som visar bilagan: ett dokument i grön kontur på yta-nedsankt när kvittot är bifogat, ett dokument med snedstreck på ljust tegel (#F3DCCB) när det saknas. Mitt: anteckningen (högst två rader) och under den "{leverantör} · {datum}", där datumet aldrig bryts. Höger: beloppet i Fraunces och under det, i text-klart, "{x} räknas med" när något dragits av. Raderna "varav ROT … avgår", "varav försäkringen …" och "varav … hörde inte till bostaden …" visas inte på översikten, bara i kvittolistan och på kvittot. Tillståndsraderna (före tillträdet, efter försäljningen) står kvar under raden och dämpar beloppet. Utkast: orange prick i ikonrutan, "Komplettera uppgifterna" och soptunnan som förut.
+
+**Projekt står kvar som lista**, de tre senaste med år och åtgärdstyp, inga belopp. Svepbara kort prövas om listan inte fungerar.
+
+**En spalt på dator, som förut.**
+
+**Bostadsväljaren** blir ett ark nedifrån på telefon med rubriken "Dina bostäder", husikonerna från registreringen (bostadsrätt och villa), adress och upplåtelseform och en grön bock på den aktiva. På dator som förut. "Lägg till en bostad" kommer med förbättringslistans punkt 40 och byggs inte nu.
+
+**Förstaskärmen** behåller sina texter ordagrant. Kortet får överst en liten bild (ett kvitto på yta-bas med en mjuk sandform) och raderna under "Så fungerar det" numreras med små sandfärgade cirklar.
+
 ### Ett kort i taget överst på startskärmen
+
+**Historik, ersatt 2026-12-13 av *Översikten, ny form* ovan**, i det som gäller hur många kort som står överst och i vilken ordning: högst två kort ovanför bostadskortet, i den ordning som står där. Beslutet nedan och dess skäl står kvar som det skrevs. Det som följer längre ned om köpeskillingens och andelens texter gäller fortfarande.
 
 **Beslutat av Kristoffer 2026-12-12**, efter en genomgång av hur en ny användare vet vad hon ska göra härnäst. Ett sparat kvitto leder till översikten, och där nämndes projekt inte alls förrän hon själv skapat ett. Ingången fanns bara i kvittolistan. **Den första riktiga användaren la in tjugo kvitton, kände sig klar och gick aldrig vidare** – och den som bara rör sig mellan *Lägg till kvitto* och översikten möter aldrig kvittolistans kort.
 
@@ -3424,7 +3454,7 @@ Posten valdes framför en ren länk därför att den överlever ett glömt löse
 
 **Listan visar adress och upplåtelseform, den aktiva markerad. Inga belopp.** Ett tal per bostad inbjuder till en jämförelse som inte betyder något och gör växlaren till en instrumentpanel.
 
-**Kontrollens mekanik.** Tryckytan är minst 44px som alla andra, och varje rad i listan minst 56px. Listan är omkring 360px bred från adressens kant, läggs ovanpå med `absolute` och ärver alltså inte innehållets kolumn. Sidan bakom dämpas lätt, omkring 20 % – tillräckligt för att "klicka utanför" ska synas som en möjlighet, men inte så mycket att en liten lista känns som en helskärmsvy. Fokus hamnar på den aktiva raden när listan öppnas, piltangenterna flyttar mellan rader, och Escape stänger och lämnar tillbaka fokus. Listan går att nå med tangentbord, stängs med Escape och med ett klick utanför, och den får aldrig öppna en webbläsardialog. Den fäller inte heller ihop toppraden eller flyttar innehållet under sig – den läggs ovanpå, som helskärmsvyn gör, så att sidan bakom står still.
+**Kontrollens mekanik.** *(På telefon ett ark nedifrån sedan 2026-12-13, se* Översikten, ny form*.)* Tryckytan är minst 44px som alla andra, och varje rad i listan minst 56px. Listan är omkring 360px bred från adressens kant, läggs ovanpå med `absolute` och ärver alltså inte innehållets kolumn. Sidan bakom dämpas lätt, omkring 20 % – tillräckligt för att "klicka utanför" ska synas som en möjlighet, men inte så mycket att en liten lista känns som en helskärmsvy. Fokus hamnar på den aktiva raden när listan öppnas, piltangenterna flyttar mellan rader, och Escape stänger och lämnar tillbaka fokus. Listan går att nå med tangentbord, stängs med Escape och med ett klick utanför, och den får aldrig öppna en webbläsardialog. Den fäller inte heller ihop toppraden eller flyttar innehållet under sig – den läggs ovanpå, som helskärmsvyn gör, så att sidan bakom står still.
 
 **Bytet skriver valet och laddar om.** Det är en serveråtgärd som sätter användarens aktiva bostad och leder till översikten. Eftersom valet ligger på användaren och inte på fliken följer en öppen flik med vid nästa sidladdning – det är avsiktligt, och skälet står under *Att äga flera bostäder*.
 
@@ -3448,7 +3478,7 @@ Regeln som gäller är alltså: **sidor och åtgärder följer den aktiva bostad
 
 **Med en enda bostad ska ingenting vara annorlunda.** Det är den vanligaste användaren och hon ska inte märka någonting av det här.
 
-**Växlaren byggs utan "Lägg till bostad", och sålda bostäder behöver ingen särbehandling förrän någon sålt.** Att själv lägga till en bostad man äger kräver att registreringens spärr tas bort, och den ska inte tas bort förrän det finns en väg in i gränssnittet som leder dit – en halvöppen dörr, där `/registrera` går att nå men ingenting länkar till den, är sämre än en stängd.
+**Växlaren byggs utan "Lägg till bostad", och sålda bostäder behöver ingen särbehandling förrän någon sålt.** "Lägg till en bostad" är nästa byggsteg, förbättringslistans punkt 40. Att själv lägga till en bostad man äger kräver att registreringens spärr tas bort, och den ska inte tas bort förrän det finns en väg in i gränssnittet som leder dit – en halvöppen dörr, där `/registrera` går att nå men ingenting länkar till den, är sämre än en stängd.
 
 **Ordningen det byggs i, och skälet.** Först allt som inte syns: den aktiva bostaden, det deterministiska återfallet, och att varje sida och åtgärd går mot den aktiva bostaden. Spärrarna står kvar under den omgången, så ingen användare kan nå det nya läget och ingenting ändras för den som har en bostad – riktigheten bevisas av tester som skapar två medlemskap direkt i testdatabasen.
 
@@ -3628,7 +3658,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 #### Startsidans kort för deklarationer
 
-**Startsidan har ett kort överst för varje deklaration med frågor kvar.** Vit yta, tunn kant i `--linje`, ingen orange yta. Rubriken är deklarationens rubrik och läget står till höger i `--accent`, som i listan över deklarationer. Under rubriken en rad i sekundär ton, och sedan en rad per obesvarad fråga med *Svara* till höger, högst tre; finns fler leder en sista rad till checklistan. Varje rad leder dit frågan besvaras. Kortet visar inga belopp och försvinner när deklarationen är klar. Det står efter kortet om ägarandelen och före inbjudningskortet.
+**Startsidan har ett kort överst för varje deklaration med frågor kvar.** Vit yta, tunn kant i `--linje`, ingen orange yta. Rubriken är deklarationens rubrik och läget står till höger i `--accent`, som i listan över deklarationer. Under rubriken en rad i sekundär ton, och sedan en rad per obesvarad fråga med *Svara* till höger, högst tre; finns fler leder en sista rad till checklistan. Varje rad leder dit frågan besvaras. Kortet visar inga belopp och försvinner när deklarationen är klar. Det står efter kortet om ägarandelen och före inbjudningskortet. *(Historik för ordningen och formen, ersatt 2026-12-13: se* Översikten, ny form*.)*
 
 | Var | Text |
 |---|---|
