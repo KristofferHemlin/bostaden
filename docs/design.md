@@ -2253,7 +2253,7 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **En spalt på dator, som förut.**
 
-**Bostadsväljaren** blir ett ark nedifrån på telefon med rubriken "Dina bostäder", husikonerna från registreringen (bostadsrätt och villa), adress och upplåtelseform och en grön bock på den aktiva. På dator som förut. "Lägg till en bostad" kommer med förbättringslistans punkt 40 och byggs inte nu.
+**Bostadsväljaren** blir ett ark nedifrån på telefon med rubriken "Dina bostäder", husikonerna från registreringen (bostadsrätt och villa), adress och upplåtelseform och en grön bock på den aktiva. På dator som förut. "Lägg till en bostad" kommer med förbättringslistans punkt 40 och byggs inte nu. *(Byggd 2026-12-14, se* Att lägga till en bostad*.)*
 
 **Förstaskärmen** behåller sina texter ordagrant. Kortet får överst en liten bild (ett kvitto på yta-bas med en mjuk sandform) och raderna under "Så fungerar det" numreras med små sandfärgade cirklar.
 
@@ -3644,7 +3644,7 @@ Posten valdes framför en ren länk därför att den överlever ett glömt löse
 
 **Den som bjuder in får ändå veta.** När adressen angetts kan appen säga att personen redan har ett konto och att inbjudan dyker upp på hennes startsida nästa gång hon loggar in. Uppslagningen sker på servern och informerar bara – den förgrenar ingenting.
 
-**Den som redan har en bostad kan ansluta.** Växlaren finns sedan 2026-10-02 och anslutningen fungerar; se *Att äga flera bostäder* nedan. **Ingen bostad tas bort**, inte ens en tom. Den vanliga vägen berörs inte: en partner som aldrig använt appen registrerar sig och ansluts till den befintliga bostaden i stället för att skapa en egen.
+**Den som redan har en bostad kan ansluta.** Växlaren finns sedan 2026-10-02 och anslutningen fungerar; se *Att äga flera bostäder* nedan. **Ingen bostad tas bort**, inte ens en tom. *(Sedan 2026-12-14 kan hon själv ta bort en bostad utan kvitton som bara hon har tillgång till, se* Att lägga till en bostad*. Anslutningen tar fortfarande inte bort någon.)* Den vanliga vägen berörs inte: en partner som aldrig använt appen registrerar sig och ansluts till den befintliga bostaden i stället för att skapa en egen.
 
 **Fel adress ger ett begripligt besked.** Försöker någon lösa in en inbjudan som inloggad med en annan adress ska det stå varför det inte går, inte ett generiskt fel.
 
@@ -3654,7 +3654,7 @@ Posten valdes framför en ren länk därför att den överlever ett glömt löse
 
 **En bostad är aktiv i taget. Ingen sammanslagen vy.** Tröskeln gäller per kalenderår **per bostad** och underlaget är per bostad, så en summa över flera bostäder är inte bara meningslös – den antyder att tröskeln räknas på summan, vilket är fel åt det farliga hållet.
 
-**Adressen i toppraden är växlaren.** Finns fler än en bostad blir den tryckbar och får en liten nedåtpil; finns bara en är den oförändrad. Växlaren bor alltså inuti adressen i stället för bredvid den, så att regeln under *Skrivbordsvyn* fortsätter gälla: toppraden bär adressen och kugghjulet, ingenting mer. Inget nytt orange – orange hör till primärknappen.
+**Adressen i toppraden är växlaren.** *(Sedan 2026-12-14 är den tryckbar och har pilen också med en enda bostad, se* Att lägga till en bostad*.)* Finns fler än en bostad blir den tryckbar och får en liten nedåtpil; finns bara en är den oförändrad. Växlaren bor alltså inuti adressen i stället för bredvid den, så att regeln under *Skrivbordsvyn* fortsätter gälla: toppraden bär adressen och kugghjulet, ingenting mer. Inget nytt orange – orange hör till primärknappen.
 
 **Listan visar adress och upplåtelseform, den aktiva markerad. Inga belopp.** Ett tal per bostad inbjuder till en jämförelse som inte betyder något och gör växlaren till en instrumentpanel.
 
@@ -3680,9 +3680,9 @@ Regeln som gäller är alltså: **sidor och åtgärder följer den aktiva bostad
 
 **Knappen som ansluter är sekundär, inte orange.** Väntar en inbjudan står den på startskärmen tillsammans med "Lägg till kvitto", och bara en av dem får bära orange. Den som behåller den är den som alltid finns där: att lägga till ett kvitto är skälet att appen finns, och en skärm vars primärhandling byter plats beroende på tillstånd är svårare att lita på än en som står still. Inbjudningskortet har en egen rubrik och egen text och syns utan färg – och inbjudan går inte förlorad av att man väntar, den ligger kvar på startskärmen.
 
-**Med en enda bostad ska ingenting vara annorlunda.** Det är den vanligaste användaren och hon ska inte märka någonting av det här.
+**Med en enda bostad ska ingenting vara annorlunda.** Det är den vanligaste användaren och hon ska inte märka någonting av det här. *(Ersatt 2026-12-14: adressen öppnar väljaren också med en bostad, så att* Lägg till en bostad *går att hitta. Allt annat i det här avsnittet gäller henne som förut. Se* Att lägga till en bostad*.)*
 
-**Växlaren byggs utan "Lägg till bostad", och sålda bostäder behöver ingen särbehandling förrän någon sålt.** "Lägg till en bostad" är nästa byggsteg, förbättringslistans punkt 40. Att själv lägga till en bostad man äger kräver att registreringens spärr tas bort, och den ska inte tas bort förrän det finns en väg in i gränssnittet som leder dit – en halvöppen dörr, där `/registrera` går att nå men ingenting länkar till den, är sämre än en stängd.
+**Växlaren byggs utan "Lägg till bostad", och sålda bostäder behöver ingen särbehandling förrän någon sålt.** *(Ersatt 2026-12-14 av* Att lägga till en bostad*: raden finns, sålda bostäder står sist med sitt datum, och vägen in är en egen adress, `/bostader/ny`. Registreringens spärr står kvar – stycket nedan om den halvöppna dörren gällde att ta bort den, och det behövdes inte.)* "Lägg till en bostad" är nästa byggsteg, förbättringslistans punkt 40. Att själv lägga till en bostad man äger kräver att registreringens spärr tas bort, och den ska inte tas bort förrän det finns en väg in i gränssnittet som leder dit – en halvöppen dörr, där `/registrera` går att nå men ingenting länkar till den, är sämre än en stängd.
 
 **Ordningen det byggs i, och skälet.** Först allt som inte syns: den aktiva bostaden, det deterministiska återfallet, och att varje sida och åtgärd går mot den aktiva bostaden. Spärrarna står kvar under den omgången, så ingen användare kan nå det nya läget och ingenting ändras för den som har en bostad – riktigheten bevisas av tester som skapar två medlemskap direkt i testdatabasen.
 
@@ -3690,13 +3690,84 @@ Sedan allt som syns: växlaren, att inbjudningsspärren tas bort, och att en acc
 
 Skälet till uppdelningen är inte försiktighet för sin egen skull. Den första omgången rör varje väg som läser eller skriver bostadens data, och det är där ett fel visar en bostads kvitton under en annan bostads adress. Ligger den i samma omgång som spärrarna tas bort dyker ett sådant fel upp i samma stund som läget blir nåbart, och då går det inte att säga vilken ändring som orsakade det. Samma uppdelning som samägandet gjordes i, två gånger – och andra gången hittades en lucka i den första delen som hade varit osynlig om allt kommit samtidigt.
 
+### Att lägga till en bostad (beslutat 2026-12-14)
+
+**Beslutat av Kristoffer 2026-12-14**, efter designförslaget för förbättringslistans punkt 40. Avsnittet ersätter två stycken under *Att äga flera bostäder* – det om att växlaren byggs utan *Lägg till bostad* och det om att en enda bostad inte märker något – och det står vid dem. **Ingenting i det här avsnittet ändrar hur något räknas.** En ny bostad är en bostad som vilken annan: egna kvitton, egen tröskel, egna deklarationer. Uppskov ingår inte, och ingen bostad kopplas till en annan.
+
+**Adressen i toppraden öppnar alltid väljaren**, också med en enda bostad. Den har alltid nedåtpilen, och listan ser ut som förut: ett ark *Dina bostäder* på telefon, listan under adressen på dator. Skälet är att *Lägg till en bostad* ska gå att hitta för den som har en, och det är just hon som köper en ny.
+
+**Sist i listan står raden *Lägg till en bostad*** med underraden *Till exempel om du har köpt en ny* och en ikonruta med streckad kant och ett plus. Raden leder till formuläret. Den är ingen knapp och inte orange.
+
+**Sålda bostäder står sist bland bostäderna**, före raden *Lägg till en bostad*, och har *Såld {datum}* i stället för upplåtelseformen. De osålda står i samma ordning som förut, äldsta medlemskapet först. Inga belopp, som förut.
+
+**Inställningarna har ett kort överst, *Dina bostäder*.** Det har ingen *Ändra*. En rad per bostad med husikonen, adressen och en dämpad underrad: upplåtelseformen och *visas nu* för den aktiva, *Såld {datum}* för en såld, och båda för en såld som är aktiv. Ett tryck på en annan bostad byter som väljaren gör, och landar på översikten. Den aktiva raden är ingen knapp. Sist står samma rad *Lägg till en bostad* som i väljaren. Raden *Gäller {adress}* under rubriken står kvar.
+
+**Formuläret är registreringens steg för bostaden**, med samma fyra frågor, samma fält och husikoner, samma hjälptexter, samma fel och samma *Spara bostad* i kortet, och *Varför frågar vi det här?* under det. Det har en egen adress, `/bostader/ny`, och spärren för en inloggad på `/registrera` står kvar. Tre saker skiljer:
+
+- **Ramen har *Avbryt* i stället för ordmärket.** På telefon står den till vänster i en topprad utan flikrad, på dator överst i den högra halvan. Den leder tillbaka till fliken hon kom från, till inställningarna om hon kom därifrån, och annars till översikten. Det mörka fältet på datorn har samma texter som i registreringen.
+- **Rubriken och raden under den är andra**, se tabellen. Raden nämner den bostad som är aktiv när formuläret öppnas.
+- **Under adressfältet står en hjälptext** om att den som bor med någon som redan lagt upp bostaden ska be om en inbjudan. Registreringen har den inte: där nämns inte inbjudan, och skälet står under *Två personer, ett hus*.
+
+**Är adressen redan en av hennes bostäder säger formuläret det under fältet**, i en ruta med en länk som byter till den. *Spara bostad* är då avstängd, och servern vägrar samma sak med samma ord. Adressen räknas som densamma när båda har samma Google-id, eller när delen före första kommatecknet är lika sedan versaler, kommatecken och mellanslag räknats bort. Det jämförs bara med hennes egna bostäder, aldrig med andras – appen vet inte om andra och ska inte låta någon pröva vilka adresser som finns.
+
+**Det som sparas är detsamma som i registreringen**: adress, ort, Google-id och koordinater, upplåtelseform, tillträdesdatum och köpeskilling, och ett medlemskap utan ägarandel. **Den nya bostaden blir aktiv**, som efter en accepterad inbjudan, och sparandet leder till översikten. **Välkomstrutan visas inte** – den är skriven för den som just skapat sitt konto.
+
+**Översikten säger vad som hände**, i en grön rad med ett kryss överst, i samma form som raden efter ett sparat kvitto. Den nämner den bostad som var aktiv innan. Under den visas förstaskärmen och kortet *Nästa steg* som för vilken ny bostad som helst – ägarandelen frågas där.
+
+**En bostad kan tas bort för alltid**, men bara när ingenting kan gå förlorat för någon annan än henne själv och ingenting av värde i den. Raden står sist i kortet *Bostaden* i inställningarna, och den visas bara när alla fyra villkoren gäller:
+
+- bostaden har inga kvitton, i något tillstånd – inte utkast och inte arkiverade
+- ingen annan är medlem
+- ingen inbjudan väntar på svar
+- hon har minst en bostad till, så att ett konto aldrig blir utan bostad
+
+**Raden är ingen knapp i orange.** Den har texten i `--accent-mork` och en dämpad underrad om villkoren. Ett tryck öppnar en bekräftelse med rubrik, en text som säger att det inte går att ångra och vilken bostad hon kommer tillbaka till, och två svar som delar raden: *Ta bort för alltid* i `--accent-mork` och *Avbryt*. **Servern prövar alla fyra villkoren igen** innan något tas bort, och en annan användares bostad kan aldrig tas bort. Bostaden tas bort med allt som hör till den – projekt, ägarperioder och besvarade inbjudningar – och en annan av hennes bostäder blir aktiv, varefter hon landar på översikten.
+
+**Varför villkoren är så snäva:** en bostad med kvitton är ett arkiv, och ett arkiv som försvinner tar bevisningen med sig. Den som vill bli av med en bostad med kvitton har en annan väg, radering av kontot på begäran. **En bostad någon annan har tillgång till är inte hennes att ta bort**, och att lämna en sådan är en annan funktion som inte är byggd.
+
+**På översikten för en såld bostad står frågan om en ny bostad** – en rad med streckad kant i den samlade radens form, utan orange knapp, med en pil och ett kryss. Den står under deklarationskortet och räknas inte till de högst två korten ovanför bostadskortet. Den visas bara när allt detta gäller:
+
+- deklarationen för slutförsäljningen är klar, alltså varje fråga besvarad – före det har översikten nog att visa
+- hon har ingen annan bostad som inte är såld
+- hon har inte stängt raden för just den här bostaden
+
+**Krysset gäller den bostaden och henne**, och sparas på hennes medlemskap (`medlemskap.ny_bostad_raden_stangd`). Säljer hon nästa bostad kommer frågan där. **Raden försvinner av sig själv när en ny bostad läggs till**, eftersom hon då har en bostad som inte är såld.
+
+**En orange knapp per skärm.** Formuläret har *Spara bostad*. Väljaren, kortet *Dina bostäder*, raden efter försäljningen och bekräftelsen att ta bort har ingen.
+
+| Var | Text |
+|---|---|
+| Väljarens rad för en ny bostad | *"Lägg till en bostad"* |
+| Väljarens rad för en ny bostad, underrad | *"Till exempel om du har köpt en ny"* |
+| En såld bostad i väljaren och i Dina bostäder | *"Såld {datum}"* |
+| Den aktiva bostaden i Dina bostäder, efter upplåtelseformen | *"visas nu"* |
+| Inställningarnas kort med bostäderna | *"Dina bostäder"* |
+| Den nya bostadens rubrik | *"Lägg upp din nya bostad"* |
+| Den nya bostadens rad under rubriken | *"Den får egna kvitton och ett eget underlag. {adress} ligger kvar, och du byter mellan dem genom att trycka på adressen högst upp."* |
+| Hjälptexten under adressen för en ny bostad | *"Bor du med någon som redan lagt upp bostaden? Be dem bjuda in dig i stället, så delar ni samma arkiv."* |
+| Rutan när adressen redan är hennes, rubrik | *"Du har redan {adress}"* |
+| Rutan när adressen redan är hennes, text | *"Den finns i dina bostäder. Vill du byta till den i stället?"* |
+| Rutan när adressen redan är hennes, länken | *"Byt till {adress} →"* |
+| Den nya bostadens sidtitel | *"Ny bostad"* |
+| Bekräftelsen på översikten | *"{ny adress} är tillagd. {adress} når du genom att trycka på adressen högst upp."* |
+| Raden som tar bort en bostad | *"Ta bort bostaden för alltid"* |
+| Raden som tar bort en bostad, underrad | *"Går bara medan den saknar kvitton och ingen annan har tillgång."* |
+| Bekräftelsen att ta bort, rubrik | *"Ta bort {adress} för alltid?"* |
+| Bekräftelsen att ta bort, text | *"Det går inte att ångra. Bostaden och allt du fyllt i om den försvinner för alltid, och den går inte att få tillbaka. Du kommer tillbaka till {adress}."* |
+| Bekräftelsen att ta bort, svaret | *"Ta bort för alltid"* |
+| När servern vägrar ta bort | *"Bostaden går inte att ta bort: den har kvitton, någon annan har tillgång eller den är din enda bostad."* |
+| Raden efter försäljningen | *"Har du köpt en ny bostad?"* |
+| Raden efter försäljningen, underrad | *"Lägg till den, så får den ett eget arkiv."* |
+
+**Agentens val, som ska ändras här om de inte håller:** att *Avbryt* leder till fliken hon kom från, hur adressen jämförs, att en såld aktiv bostad har både *Såld* och *visas nu*, sidtiteln, att bekräftelsen efter sparandet har ett kryss och nämner den bostad som var aktiv innan, och meningen när servern vägrar ta bort. Det mörka fältet på datorn behåller registreringens texter, eftersom *Ingen skattefråga nu* stämmer också här: ägarandelen frågas efteråt.
+
 ### Två personer, ett hus
 
 **Fallet:** båda delägarna får länken till tjänsten samma dag, båda registrerar sig, och båda skapar huset. Nu finns två bostäder för ett hus och kvittona hamnar i två arkiv.
 
 **Växlaren löser det inte.** Den visar samma adress två gånger, och vad paret vill är inte att växla mellan sina kopior – det är att ha en enda.
 
-**Beslutat 2026-10-02 att leva med det, med en känd väg ut.** Dubbletten är synlig, ingenting är förlorat och ingenting är fel – det är två arkiv där ett hade räckt. Tre funktioner löser det ordentligt när de finns: att slå ihop två arkiv, att sätta en bostad i säljläge, och att radera eller lämna en bostad man inte vill ha kvar. Ingen av dem är en nödåtgärd, och ingen av dem hör i samma omgång som växlaren.
+**Beslutat 2026-10-02 att leva med det, med en känd väg ut.** Dubbletten är synlig, ingenting är förlorat och ingenting är fel – det är två arkiv där ett hade räckt. Tre funktioner löser det ordentligt när de finns: att slå ihop två arkiv, att sätta en bostad i säljläge, och att radera eller lämna en bostad man inte vill ha kvar. *(Sedan 2026-12-14 går en dubblett utan kvitton att ta bort, och formuläret för en ny bostad säger till när adressen redan är hennes. Att slå ihop och att lämna finns inte, se* Att lägga till en bostad*.)* Ingen av dem är en nödåtgärd, och ingen av dem hör i samma omgång som växlaren.
 
 **Registreringen nämner ingenting om att bjuda in.** Beslutat 2026-10-05. Onboardingens enda uppgift är att få användaren in i produkten, och en möjlighet hon inte kan använda än är brus. En rad om att dela bostaden prövades i bostadssteget och togs bort.
 
