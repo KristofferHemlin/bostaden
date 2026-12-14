@@ -2263,7 +2263,7 @@ Kvittolistan, översiktens sex senaste och projektets egen kvittolista visar ett
 - **Till vänster en rundad ikonruta** som visar bilagan: ett dokument i grön kontur på `--yta-nedsankt` när kvittot är bifogat, ett dokument med snedstreck på `--fel-yta` när det saknas. Ett utkast har en orange prick i rutan i stället. Ett kvitto som inte hör till bostaden visar sin bilaga som varje annat, eftersom att det inte hör till bostaden inte ändrar om det är bifogat.
 - **Första raden** är vad kvittot gällde – anteckningen, annars leverantören – på högst två rader.
 - **Andra raden** är leverantör och datum, skilda av en mittpunkt, i rak stil. Datumet bryts aldrig.
-- **Beloppet till höger.** På översikten står *räknas med* under beloppet. I kvittolistan och projektets lista står avdragsraderna kvar under andra raden, med dagens lydelse (*"varav ROT 6 000 kr, avgår"*), och *räknas med* står sist på den sista av dem, efter en mittpunkt, i `--text-klart`.
+- **Beloppet till höger.** På översikten står *räknas med* under beloppet. I kvittolistan och projektets lista står avdragsraderna kvar under andra raden, med dagens lydelse (*"varav ROT 6 000 kr, avgår"*), och *räknas med* står sist på den sista av dem, efter en mittpunkt, i `--text-klart`. **Mittpunkten följer avdraget, och *{belopp} räknas med* bryts aldrig från sitt belopp**: ryms det inte flyttar det helt till nästa rad, så att *räknas med* aldrig står ensamt och ingen rad börjar med mittpunkten. Beslutat 2026-12-14, efter att raden setts bruten vid 375 px.
 - **Projektets lista har ingen *räknas med*.** Talet räknas för hela kvittot och inte för den del som hör till projektet, så det vore fel tal där.
 - Tillstånden och deras texter är oförändrade.
 
@@ -2335,6 +2335,8 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 **Frågorna** visar tre svar: *Vad gjordes*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* när bostaden har fler än en medlem. Resten står bakom **"Visa alla svar"**, som fälls ut på plats och då heter **"Visa färre"**. *Skick vid försäljningen* före försäljningen står som dämpad text **"Frågas när du sålt"**, utan orange prick: frågan kan inte besvaras förrän då, och en prick ber om något hon inte kan göra. Efter försäljningen som förut.
 
 **Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i projektet än."**
+
+**En svarsrad som inte ryms på en rad har etiketten överst och svaret under, med *Ändra* efter svaret.** Varken etiketten eller svaret bryts mitt i, och *Ändra* står aldrig mellan dem. Det gäller varje svarsrad, också i sammanfattningen när ett projekt skapas. Beslutat 2026-12-14, efter att *Skick vid försäljningen* setts hopträngd vid 375 px.
 
 **Vad och var** har inte längre raden *Namn*: namnet är sidans rubrik. *Projektet rörde* står kvar. *Ändra* ändrar namn och del som förut, och *Ta bort projektet* står kvar sist där.
 
