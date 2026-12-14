@@ -44,9 +44,14 @@ Paletten mättes 2026-09-29 och gjordes om till ett system. Alla tal nedan är k
 --text-klart:     #3D5E3A;
 
 --fel-yta:        #F3DCCB;  /* endast inloggningens ruta för fel e-post eller lösenord */
+
+--andel-yta:      #F6E6D8;  /* endast rutan för andelar över 100 % i inställningarna */
+--andel-kant:     #E7C9AF;
 ```
 
 **`--fel-yta` infördes 2026-12-13**, med registrerings- och inloggningsflödet som Kristoffer godkände samma dag. Den bär en enda ruta: *"Fel e-post eller lösenord."* på inloggningen, med text i `--accent-mork` (5,59 mot ytan). Det är en ljus ton av accenten, ingen signalröd, och den används ingen annanstans.
+
+**`--andel-yta` och `--andel-kant` infördes 2026-12-14**, med inställningssidans nya form. De bär en enda ruta: meningen om att andelarna inte går ihop i kortet *Tillgång*. Texten i rutan är `--text-primar`.
 
 ### Ytstegen
 
@@ -3246,11 +3251,57 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 
 **Och *Väntar på frågor* finns kvar i projektlistan, bara för dem.** Jag skrev 2026-11-13 att tillståndet inte finns längre, och det var sant om nya projekt och osant om de gamla. Raden behåller sin text och sin åtgärdsprick så länge någon rad faktiskt väntar — det är så man ser vilka som återstår. Det är ett tillstånd på väg ut, inte ett tillstånd som ska byggas vidare på.
 
+### Inställningssidan, ny form (beslutat 2026-12-14)
+
+**Beslutat av Kristoffer 2026-12-14**, efter designförslaget för inställningssidan. Avsnittet ersätter det som står om utseendet under *Inställningssidan* nedan; där ett äldre stycke ersätts står det vid stycket. **Ingenting i det här avsnittet ändrar vad som sparas, vad som räknas eller vem som får ändra vad.** Fälten, hjälptexterna, felen, spärrarna och beskeden om underlaget är desamma, bara deras plats och form är ny.
+
+**Rubriken säger vilken bostad sidan gäller.** Under *Inställningar* står en dämpad rad med den aktiva bostadens adress, så att den som har flera bostäder ser vilken hon ändrar utan att läsa toppraden. Tillbakalänken ovanför rubriken är densamma som förut.
+
+**En såld bostad säger det överst.** Ovanför korten står en grön rad i `--bg-klart` med text i `--text-klart`, och hela raden leder till *Deklaration*. Det är det andra stället `--bg-klart` får stå utanför en bekräftelseruta, och skälet är detsamma som för bostadskortet på översikten: sålt är ett avslutat läge, inte en händelse. I kortet *Bostaden* står under upplåtelseformen en dämpad rad om att den är låst. Låsningen i ändringsläget och dess hjälptext är som förut.
+
+**Ett värde appen väntar på syns som en fråga.** *Inte angiven* står i `--accent-mork`, halvfet, med samma orange prick före som en åtgärdsrad. *Inte ifyllt* är dämpat som förut. Kriteriet för vilket av de två en tom rad får är detsamma som under *Inställningssidan*, och det är härlett, inte en lista. Regeln *Två ord som ser likadana ut i småtext får inte stå för två så olika tillstånd* gäller nu också formen, inte bara orden.
+
+**Andelar som inte går ihop står i en ruta.** När summan är över 100 % står kortet *Tillgång*s mening om det under *Summa*, i en ruta i `--andel-yta` med kant i `--andel-kant` och en orange prick, med den första meningen i fetstil. Raden *Ägarandel* i *Förvärvet* får då prickformen ovan, eftersom det är där var och en ändrar sin egen andel. Under 100 % är meningen en dämpad rad som förut – det är inget fel.
+
+**Varje person i *Tillgång* har en rund ruta med initialer och en dämpad rad om hur hon fick sin andel.** Raden räknas fram ur ägarperioderna och inbjudningarna, aldrig ur något nytt svar. Den som fick sin andel vid tillträdet, på annat sätt än genom köp eller saknar ägarperiod står som *från tillträdet*. Den som köpt in sig står med vem som sålde och året. **En väntande inbjudan har en streckad ruta**, och under adressen står *Väntar på svar* och, på en egen rad, de två länkarna som förut med en punkt mellan. Länkarna står på egen rad för att raden inte ryms vid 390 px, och en bruten rad skulle börja med punkten. *Summa* och knappen *Bjud in någon till bostaden* är som förut.
+
+**Förvärvets ingress visas bara när bostaden delas**, alltså när den har fler än en medlem eller en väntande inbjudan. Ensam ägare har ingen annan att dela uppgifterna med, och meningen sa ingenting. Ingressen för den som köpt in sig är som förut. Ägarandelen står kvar i *Förvärvet*.
+
+**Ändra öppnar kortet som en egen skärm.** Den har samma form som *Nytt kvitto*: en topprad med *Avbryt* till vänster och kortets namn som titel, ingen flikrad på telefon, fälten med sina etiketter, hjälptexter och fel, och en fast fot med en orange *Spara*. Spara leder tillbaka till inställningarna, och *Avbryt* gör det utan att spara. Har hon ändrat något frågar rutan *Osparade ändringar* först. Rutan om att ändringen påverkar underlaget och frågan innan upplåtelseformen byts står kvar i skärmen som förut. Att bara ett kort kan vara öppet i taget följer av att skärmen täcker de andra.
+
+**Skärmen är ett lager över sidan, inte en egen adress.** Det rubbar minst: tillbakaparametern och sidans data ligger kvar, och det som sparas går samma väg som förut. Webbläsarens bakåtknapp lämnar därför inställningarna, inte bara lagret.
+
+**Ditt konto är två rader, inte två knappar.** Varje rad har en ikonruta i samma form som kvittoradens och en pil till höger. Zip-raden har en dämpad underrad som säger vilken bostad arkivet gäller, och förloppet och felen står på raden som förut. Under raderna står integritetspolicyn och texten om att radera kontot.
+
+**Att bjuda in är en egen skärm i samma form**, med en stegindikator över två steg och en fast fot. Steg 1 är vad som delas och andelarna: inledningstexten, e-postadressen, de två andelarna och raden *Tillsammans*. Foten har *Nästa*, och den är avstängd när summan är över 100 % eller e-postadressen inte är giltig, med samma fel som förut. Steg 2 är frågan om nycklarna med alla följdfrågor, och meningen om att andelen avgör underlaget. Foten har *Tillbaka* och en orange *Skapa inbjudan*. Därefter kommer koden och länken som förut, och foten har *Klar*, som leder tillbaka till inställningarna. **Erbjudandet på startsidan är inte ändrat**: där står formuläret på en skärm som förut.
+
+**På datorn står etiketten i en fast kolumn.** Spalten är 680 px som förut. Läsraderna har etiketten i en kolumn på 210 px och värdet direkt bredvid, vänsterställt, i stället för etiketten längst till vänster och värdet längst till höger. På telefon är raderna som förut.
+
+**En orange knapp per skärm.** Inställningssidan har ingen orange knapp alls. Kortets skärm har *Spara*, och inbjudans skärm har *Skapa inbjudan*.
+
+| Var | Text |
+|---|---|
+| Raden under rubriken | *"Gäller {adress}"* |
+| Den gröna raden, fetstil | *"Såld {datum}"* |
+| Den gröna raden, efter datumet | *"Försäljningen och underlaget finns under Deklaration."* |
+| Under upplåtelseformen efter försäljningen | *"Låst efter försäljningen"* |
+| Personens rad, andelen sedan tillträdet | *"Från tillträdet"* |
+| Personens rad, köpt av läsaren | *"Köpte av dig {år}"* |
+| Personens rad, köpt av någon annan | *"Köpte av {e-postadress} {år}"* |
+| Personens rad, köpt av den som inte går att veta | *"Köpte {år}"* |
+| Zip-raden | *"Ladda ner bilagorna (zip)"* |
+| Zip-radens underrad | *"Alla kvitton och fakturor för {adress} – ditt eget exemplar."* |
+| Inbjudans steg 1 | *"Andelarna"* |
+| Inbjudans steg 2 | *"Tillträdet"* |
+| Foten efter koden | *"Klar"* |
+
+**Stegens namn är agentens val**, inte en del av förslaget, och ska ändras här om de inte håller.
+
 ### Inställningssidan
 
 Här ligger allt som beskriver bostaden. Sidan ska aldrig kännas som ett formulär man måste fylla i, men tre uppgifter är obligatoriska och valideras: adressen, tillträdesdatumet och ägarandelen. De två första är grunden för alla tidsberäkningar, den tredje multiplicerar hela underlaget. Resten är valfritt.
 
-**Sidan visar värden, inte fält.** Den besöks oftast för att kontrollera en enda uppgift, och en lång rad öppna inmatningsfält med hjälptext under vart och ett gör den övermäktig. Uppgifterna visas därför i läsläge – etikett till vänster, värde till höger, samma form som kvittots detaljvy. Ett tomt värde står som ett dämpat *Inte ifyllt*.
+**Ändrat 2026-12-14** (*Inställningssidan, ny form*): på datorn står etiketten i en fast kolumn och värdet direkt bredvid, och *Inte angiven* har en egen form. **Sidan visar värden, inte fält.** Den besöks oftast för att kontrollera en enda uppgift, och en lång rad öppna inmatningsfält med hjälptext under vart och ett gör den övermäktig. Uppgifterna visas därför i läsläge – etikett till vänster, värde till höger, samma form som kvittots detaljvy. Ett tomt värde står som ett dämpat *Inte ifyllt*.
 
 **Utom där appen väntar på ett svar. Då står det *Inte angiven*.**
 
@@ -3316,7 +3367,7 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 **Gränsen mellan korten är vem uppgiften handlar om, inte vad den beskriver.** *Bostaden* beskriver objektet och är samma för alla som delar det. *Förvärvet* beskriver hur bostaden blev någons, och det är där två delägare i princip kan ha olika svar.
 
-**I princip, inte i praktiken – ännu.** Fyra av fälten under *Förvärvet* ligger på bostaden och delas av båda: tillträdesdatum, köpeskilling, köpkostnader och första ägaren. Bara ägarandelen ligger på medlemskapet och är personlig. Kortet heter därför *Förvärvet* och inte *Ditt förvärv*, och det säger i klartext att uppgifterna gäller bostaden och att var och en bekräftar sina egna när bostaden säljs.
+**Ändrat 2026-12-14** (*Inställningssidan, ny form*): meningen om att uppgifterna gäller bostaden står bara när bostaden delas. **I princip, inte i praktiken – ännu.** Fyra av fälten under *Förvärvet* ligger på bostaden och delas av båda: tillträdesdatum, köpeskilling, köpkostnader och första ägaren. Bara ägarandelen ligger på medlemskapet och är personlig. Kortet heter därför *Förvärvet* och inte *Ditt förvärv*, och det säger i klartext att uppgifterna gäller bostaden och att var och en bekräftar sina egna när bostaden säljs.
 
 **Delägare som fick sina andelar vid olika tillfällen har sitt datum och pris i ägarperioden** (CLAUDE.md, *Delägare som fick sina andelar vid olika tillfällen*, 2026-12-03). Fälten på bostaden gäller den som tillträdde först.
 
@@ -3348,11 +3399,11 @@ Att sätta första ägaren till nej nollställer inte ombildningen. Ett kvarläm
 
 **Första ägaren måste gå att rätta.** Den nollar reparationsavdrag, alltså kan ett felaktigt svar tyst kosta tiotusentals kronor. Samma skäl som gör att tillträdesdatum är obligatoriskt och ändringsbart här.
 
-**Varje kort ändras för sig.** En dämpad *Ändra* i kortets hörn öppnar just det kortet som formulär, med fält och hjälptexter, och med *Spara* och *Avbryt*. Övriga kort ligger kvar i läsläge. Ett öppet kort i taget; öppnas ett annat medan det första har osparade ändringar ska användaren få frågan om de ska sparas eller kastas.
+**Ersatt 2026-12-14** (*Inställningssidan, ny form*): kortet öppnas som en egen skärm med *Avbryt* i toppraden och *Spara* i en fast fot, och rutan *Osparade ändringar* frågar när hon lämnar den. Stycket nedan är historik. **Varje kort ändras för sig.** En dämpad *Ändra* i kortets hörn öppnar just det kortet som formulär, med fält och hjälptexter, och med *Spara* och *Avbryt*. Övriga kort ligger kvar i läsläge. Ett öppet kort i taget; öppnas ett annat medan det första har osparade ändringar ska användaren få frågan om de ska sparas eller kastas.
 
 Hjälptexterna syns bara i redigeringsläget. Det är där de behövs, och det är där sidans mesta text försvinner.
 
-**Ditt konto har inget läsläge** – det är handlingar, inte uppgifter. Zip-exporten och utloggningen som sekundärknappar. Sist, på en egen dämpad rad, integritetspolicyn som länk och under den en kort text om hur man begär att kontot raderas. Ingen raderingsknapp – skälet står under *Samägande – medlemskapet*.
+**Ersatt 2026-12-14** (*Inställningssidan, ny form*): zip-exporten och utloggningen är rader med ikonruta och pil, inte sekundärknappar. Stycket nedan är historik. **Ditt konto har inget läsläge** – det är handlingar, inte uppgifter. Zip-exporten och utloggningen som sekundärknappar. Sist, på en egen dämpad rad, integritetspolicyn som länk och under den en kort text om hur man begär att kontot raderas. Ingen raderingsknapp – skälet står under *Samägande – medlemskapet*.
 
 Mönstret är detsamma som för kvitton: först visas det, sedan ändras det. Sidan behöver ingen egen logik för det.
 
@@ -3366,7 +3417,7 @@ Mönstret är detsamma som för kvitton: först visas det, sedan ändras det. Si
 
 **Storlek används inte i någon beräkning i dag**, men ligger kvar avsiktligt: den behövs för en framtida värdering av bostaden, och den är lätt att svara på. Ta inte bort den som ett oanvänt fält.
 
-**Utloggningen ligger i kortet Ditt konto**, som en sekundärknapp. Inte en primärknapp – utloggning är ingen huvudhandling och ska inte dra blicken från det man kom hit för. Den hör inte hemma på startskärmen.
+**Ändrat 2026-12-14** (*Inställningssidan, ny form*): utloggningen är en rad, inte en knapp, och skälet nedan gäller fortfarande. **Utloggningen ligger i kortet Ditt konto**, som en sekundärknapp. Inte en primärknapp – utloggning är ingen huvudhandling och ska inte dra blicken från det man kom hit för. Den hör inte hemma på startskärmen.
 
 Sidan ska gå att lämna halvfylld i allt utom de tre obligatoriska uppgifterna ovan. I övrigt valideras bara att angivna belopp är tolkbara.
 
