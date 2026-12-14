@@ -70,10 +70,12 @@ const knapp = (text: string) => [...behallare.querySelectorAll("button")].find((
 const texter = () => [...behallare.querySelectorAll("span, p")].map((e) => e.textContent);
 
 /** Raden "Väntar på svar" och texten narmast ovanfor den. */
+// Sedan 2026-12-14 (docs/design.md, "Inställningssidan, ny form") star
+// "Väntar på svar" forst pa raden under adressen, med lankarna efter.
 function vantarUnder(): string[] {
-  return [...behallare.querySelectorAll("p")]
+  return [...behallare.querySelectorAll("p, span")]
     .filter((p) => p.textContent === vantar())
-    .map((p) => p.previousElementSibling?.textContent ?? "");
+    .map((p) => p.closest("[data-person]")?.querySelector(":scope > div > div:first-child")?.textContent ?? "");
 }
 
 describe("en utestaende inbjudan i kortet Tillgang", () => {

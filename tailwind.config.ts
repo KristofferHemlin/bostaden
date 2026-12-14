@@ -28,6 +28,8 @@ export default {
         "bg-klart": "var(--bg-klart)",
         "text-klart": "var(--text-klart)",
         "fel-yta": "var(--fel-yta)",
+        "andel-yta": "var(--andel-yta)",
+        "andel-kant": "var(--andel-kant)",
         "bilaga-finns": "var(--bilaga-finns)",
         "bilaga-saknas": "var(--bilaga-saknas)",
       },

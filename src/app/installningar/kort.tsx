@@ -7,8 +7,12 @@
 // visar VARDEN, inte falt: etikett till vanster, varde till hoger, samma form
 // som kvittots detaljvy (src/app/kostnad/[id]/page.tsx). Ett tomt varde star
 // som ett dampat "Inte ifyllt" – utom dar tomheten har en foljd, se Rad. En
-// dampad "Ändra" i kortets horn oppnar just det kortet som formular med falt,
-// hjalptexter och Spara/Avbryt – hjalptexterna syns bara dar. Ovriga kort ligger kvar i lasläge.
+// dampad "Ändra" i kortets horn oppnar just det kortet som en egen skarm
+// (docs/design.md, "Inställningssidan, ny form"): Avbryt i toppraden, kortets
+// namn som titel, falten med hjalptexter och Spara i en fast fot.
+// Hjalptexterna syns bara dar. Skarmen ar ett lager over sidan (Helskarm),
+// inte en egen route, sa att tillbakaparametern och tillstandet star kvar.
+// Avbryt med osparade andringar fragar forst (samma BytKortDialog).
 //
 // VARJE KORT SPARAR BARA SINA EGNA FALT (den viktigaste punkten – se
 // installningar/actions.ts): tva helt fristaende server actions, en per
@@ -31,6 +35,9 @@
 
 import Link from "next/link";
 import { createPortal } from "react-dom";
+import { Helskarm } from "@/components/helskarm";
+import { AVBRYT_KLASS, FastFot } from "@/components/kvitto/topprad";
+import { IKONRUTA_KLASS } from "@/components/oversiktsikoner";
 import { useActionState, useRef, useState } from "react";
 import { LoggaUtKnapp } from "@/components/logga-ut-knapp";
 import { Kortval } from "@/app/projekt/fragetradet";
@@ -52,7 +59,6 @@ import {
   INPUT_KLASS,
   Kort,
   PRIMARKNAPP_KLASS,
-  SEKUNDARKNAPP_KLASS,
 } from "@/components/skarm";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
@@ -113,6 +119,13 @@ export interface ForvarvetData {
      *  2026-12-05). Null nar det inte gar att veta. */
     saljare: string | null;
   } | null;
+  /** Bostaden har fler an en medlem eller en vantande inbjudan: da star
+   *  ingressen om att uppgifterna delas (docs/design.md, "Inställningssidan,
+   *  ny form"). Utelamnat ar en ensam agare. */
+  delad?: boolean;
+  /** Andelarna ar tillsammans over 100 %: raden Agarandel far fragans form,
+   *  eftersom det ar dar var och en andrar sin egen. */
+  andelarGarInteIhop?: boolean;
 }
 
 export function InstallningarKort({
@@ -120,6 +133,7 @@ export function InstallningarKort({
   forvarvet,
   tillgang,
   bostadsnamn,
+  saldDatum = null,
 }: {
   bostaden: BostadenData;
   forvarvet: ForvarvetData;
@@ -127,7 +141,10 @@ export function InstallningarKort({
   tillgang: TillgangData;
   /** Toppradens namn pa bostaden – zip-exporten sager vilken bostad den galler. */
   bostadsnamn: string;
+  /** "YYYY-MM-DD" nar bostaden ar sald: den grona raden overst. */
+  saldDatum?: string | null;
 }) {
+  const [lamnar, setLamnar] = useState(false);
   const [oppetKort, setOppetKort] = useState<KortNamn | null>(null);
   const [dirty, setDirty] = useState(false);
   const [byteTill, setByteTill] = useState<KortNamn | null>(null);
@@ -143,9 +160,21 @@ export function InstallningarKort({
     setOppetKort(kort);
   }
 
+  // Avbryt i kortets skarm: utan andringar tillbaka direkt, annars fragar
+  // rutan "Osparade ändringar" forst (docs/design.md, "Inställningssidan, ny
+  // form").
+  function begarStang() {
+    if (dirty) {
+      setLamnar(true);
+      return;
+    }
+    stangUtanAtSpara();
+  }
+
   function stangUtanAtSpara() {
     setOppetKort(null);
     setDirty(false);
+    setLamnar(false);
   }
 
   function kastaOchByt() {
@@ -159,6 +188,11 @@ export function InstallningarKort({
     formRef.current?.requestSubmit();
   }
 
+  function sparaOchStang() {
+    setDialogSparar(true);
+    formRef.current?.requestSubmit();
+  }
+
   // Kallas av det oppna kortets EditForm nar dess sparning ar klar, lyckad
   // eller inte. Lyckas den och nagon bytesbegaran vantar (satt via dialogen)
   // fullfoljs bytet; annars stannar anvandaren kvar pa samma kort och ser
@@ -168,9 +202,11 @@ export function InstallningarKort({
     setDialogSparar(false);
     if (fel) {
       setByteTill(null);
+      setLamnar(false);
       return;
     }
     setDirty(false);
+    setLamnar(false);
     if (byteTill) {
       setOppetKort(byteTill);
       setByteTill(null);
@@ -181,13 +217,14 @@ export function InstallningarKort({
 
   return (
     <>
+      {saldDatum ? <SaldRad datum={saldDatum} /> : null}
       <Kort>
         <BostadenKort
           data={bostaden}
           oppen={oppetKort === "bostaden"}
           formRef={formRef}
           onAndra={() => begarOppna("bostaden")}
-          onAvbryt={stangUtanAtSpara}
+          onAvbryt={begarStang}
           onDirty={() => setDirty(true)}
           onKlar={narKlar}
         />
@@ -199,7 +236,7 @@ export function InstallningarKort({
           oppen={oppetKort === "forvarvet"}
           formRef={formRef}
           onAndra={() => begarOppna("forvarvet")}
-          onAvbryt={stangUtanAtSpara}
+          onAvbryt={begarStang}
           onDirty={() => setDirty(true)}
           onKlar={narKlar}
         />
@@ -222,7 +259,39 @@ export function InstallningarKort({
           onAvbryt={() => setByteTill(null)}
         />
       ) : null}
+
+      {lamnar && oppetKort ? (
+        <BytKortDialog
+          franKort={KORT_TITEL[oppetKort]}
+          pagar={dialogSparar}
+          onSpara={sparaOchStang}
+          onKasta={stangUtanAtSpara}
+          onAvbryt={() => setLamnar(false)}
+        />
+      ) : null}
     </>
+  );
+}
+
+/** Den grona raden overst nar bostaden ar sald (docs/design.md,
+ *  "Inställningssidan, ny form"). Hela raden leder till Deklaration. */
+export const SALD_RAD_TEXT = "Försäljningen och underlaget finns under Deklaration.";
+export const LAST_EFTER_FORSALJNINGEN = "Låst efter försäljningen";
+
+function SaldRad({ datum }: { datum: string }) {
+  return (
+    <Link
+      href="/export"
+      data-sald-rad=""
+      className="flex items-center gap-3 rounded-xl bg-bg-klart px-4 py-3 font-granssnitt text-sm text-text-klart transition-opacity hover:opacity-90"
+    >
+      <span className="min-w-0 flex-1">
+        <b className="font-semibold">{`Såld ${datum}`}</b> {SALD_RAD_TEXT}
+      </span>
+      <span aria-hidden className="shrink-0 text-base">
+        →
+      </span>
+    </Link>
   );
 }
 
@@ -234,6 +303,8 @@ function Rad({
   etikett,
   varde,
   tomtText = "Inte ifyllt",
+  fraga = false,
+  under,
 }: {
   etikett: string;
   varde: string | null;
@@ -242,17 +313,67 @@ function Rad({
    *  forsta agaren och ombildningen (docs/design.md, "Inställningssidan").
    *  Samma dampade ord som storlek placerar dem i fel klass. */
   tomtText?: string;
+  /** Vardet ar en fraga som vantar, ocksa nar det finns – agarandelen nar
+   *  andelarna inte gar ihop. */
+  fraga?: boolean;
+  /** En dampad rad under vardet, t.ex. att upplatelseformen ar last. */
+  under?: string;
 }) {
   const tomt = varde == null || varde.trim() === "";
+  // "Inte angiven" ar en fraga appen vantar pa och har fragans form: orange
+  // prick, --accent-mork, halvfet. "Inte ifyllt" ar dampat (docs/design.md,
+  // "Inställningssidan, ny form"). Kriteriet ar detsamma som forut: raden
+  // anger tomtText.
+  const vantar = (tomt && tomtText === ANDEL_INTE_ANGIVEN) || (fraga && !tomt);
+  const ton = vantar
+    ? // Pricken ar ett ::before, sa att vardet star ensamt i sitt element.
+      "font-medium text-accent-mork before:mr-1.5 before:inline-block before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent before:align-middle before:content-['']"
+    : tomt
+      ? "text-text-sekundar"
+      : "text-text-primar";
   return (
-    <div className="flex justify-between gap-3 py-1.5">
+    // Pa datorn star etiketten i en fast kolumn och vardet direkt bredvid,
+    // vansterstallt; pa telefon som forut.
+    <div
+      className="flex flex-wrap justify-between gap-x-3 py-1.5 sm:justify-start sm:[&>span:first-child]:w-[210px] sm:[&>span:first-child]:shrink-0"
+      data-rad=""
+      {...(vantar ? { "data-vantar": "" } : {})}
+    >
       <span className="text-text-sekundar">{etikett}</span>
-      <span
-        className={`text-right ${tomt ? "text-text-sekundar" : "text-text-primar"}`}
-      >
-        {tomt ? tomtText : varde}
-      </span>
+      <span className={`text-right sm:text-left ${ton}`}>{tomt ? tomtText : varde}</span>
+      {under ? (
+        <span className="basis-full text-right text-text-sekundar sm:pl-[calc(210px+0.75rem)] sm:text-left">{under}</span>
+      ) : null}
     </div>
+  );
+}
+
+/** Kortets skarm (docs/design.md, "Inställningssidan, ny form"): Avbryt i
+ *  toppraden, kortets namn som titel och formularet i ett kort. */
+function KortSkarm({ titel, onAvbryt, children }: { titel: string; onAvbryt: () => void; children: React.ReactNode }) {
+  return (
+    <Helskarm
+      titel={titel}
+      avbryt={
+        <button type="button" onClick={onAvbryt} className={AVBRYT_KLASS}>
+          Avbryt
+        </button>
+      }
+    >
+      <div className="rounded-xl border border-linje bg-yta-upphojd">{children}</div>
+    </Helskarm>
+  );
+}
+
+/** Spara i den fasta foten – den enda orange knappen pa kortets skarm. Ligger
+ *  i formularet, sa att den skickar det. */
+function SparaFot({ pagar }: { pagar: boolean }) {
+  return (
+    <FastFot>
+      <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
+        {pagar ? "Sparar…" : "Spara"}
+      </button>
+    </FastFot>
   );
 }
 
@@ -330,9 +451,8 @@ export function BostadenKort({
   onDirty: () => void;
   onKlar: (fel: boolean) => void;
 }) {
-  if (!oppen) {
-    return (
-      <>
+  return (
+    <>
         <KortHuvud titel="Bostaden" visaAndra onAndra={onAndra} />
         <div className="p-4 font-granssnitt text-sm">
           <Rad etikett="Adress" varde={data.adress} />
@@ -343,6 +463,7 @@ export function BostadenKort({
               UPPLATELSEFORMER.find((o) => o.varde === data.upplatelseform)
                 ?.etikett ?? null
             }
+            under={data.sald ? LAST_EFTER_FORSALJNINGEN : undefined}
           />
           <Rad
             etikett={identifieringEtikett(data.upplatelseform === "bostadsratt")}
@@ -350,20 +471,16 @@ export function BostadenKort({
           />
           <Rad etikett="Storlek" varde={data.storlek ? `${data.storlek} m²` : null} />
         </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <KortHuvud titel="Bostaden" visaAndra={false} onAndra={onAndra} />
-      <BostadenEditForm
-        data={data}
-        formRef={formRef}
-        onAvbryt={onAvbryt}
-        onDirty={onDirty}
-        onKlar={onKlar}
-      />
+      {oppen ? (
+        <KortSkarm titel="Bostaden" onAvbryt={onAvbryt}>
+          <BostadenEditForm
+            data={data}
+            formRef={formRef}
+            onDirty={onDirty}
+            onKlar={onKlar}
+          />
+        </KortSkarm>
+      ) : null}
     </>
   );
 }
@@ -371,13 +488,11 @@ export function BostadenKort({
 function BostadenEditForm({
   data,
   formRef,
-  onAvbryt,
   onDirty,
   onKlar,
 }: {
   data: BostadenData;
   formRef: React.RefObject<HTMLFormElement | null>;
-  onAvbryt: () => void;
   onDirty: () => void;
   onKlar: (fel: boolean) => void;
 }) {
@@ -523,19 +638,7 @@ function BostadenEditForm({
         {underlagsfraga.falt}
         {underlagsfraga.dialog}
 
-        <div className="flex flex-col gap-2">
-          <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
-            {pagar ? "Sparar…" : "Spara"}
-          </button>
-          <button
-            type="button"
-            onClick={onAvbryt}
-            disabled={pagar}
-            className={SEKUNDARKNAPP_KLASS}
-          >
-            Avbryt
-          </button>
-        </div>
+        <SparaFot pagar={pagar} />
       </form>
     </>
   );
@@ -551,19 +654,6 @@ function orenTillKronsträng(oren: bigint | null): string {
 
 function beloppTillFalt(oren: bigint | null): string {
   return formateraBeloppInmatning(oren != null ? String(oren / 100n) : "");
-}
-
-function Spara({ pagar, onAvbryt }: { pagar: boolean; onAvbryt: () => void }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
-        {pagar ? "Sparar…" : "Spara"}
-      </button>
-      <button type="button" onClick={onAvbryt} disabled={pagar} className={SEKUNDARKNAPP_KLASS}>
-        Avbryt
-      </button>
-    </div>
-  );
 }
 
 interface KortProps<T> {
@@ -589,7 +679,10 @@ interface KortProps<T> {
 const HJALP_OMBILDNING =
   "Den som köpte sin hyresrätt vid ombildningen är formellt första ägare av bostadsrätten, men lägenheten fanns och var använd sedan tidigare – då gäller vanliga regler för reparationer.";
 
-function ForvarvetIntro({ koptIn }: { koptIn: boolean }) {
+function ForvarvetIntro({ koptIn, delad }: { koptIn: boolean; delad: boolean }) {
+  // Ensam agare har ingen att dela uppgifterna med, och meningen sa
+  // ingenting (docs/design.md, "Inställningssidan, ny form").
+  if (!koptIn && !delad) return null;
   return (
     <p className={`px-4 pt-2 ${HJALPTEXT_KLASS}`}>
       {koptIn ? (
@@ -625,11 +718,10 @@ function tillJaNej(varde: boolean | null): "" | "ja" | "nej" {
 }
 
 export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty, onKlar }: KortProps<ForvarvetData>) {
-  if (!oppen) {
-    return (
-      <>
+  return (
+    <>
         <KortHuvud titel="Förvärvet" visaAndra onAndra={onAndra} />
-        <ForvarvetIntro koptIn={data.kop !== null} />
+        <ForvarvetIntro koptIn={data.kop !== null} delad={data.delad ?? false} />
         <div className="p-4 font-granssnitt text-sm">
           {data.kop ? (
             <>
@@ -665,6 +757,7 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
             etikett="Ägarandel"
             varde={data.agarandelProcent === null ? null : formateraAndel(data.agarandelProcent)}
             tomtText={ANDEL_INTE_ANGIVEN}
+            fraga={data.andelarGarInteIhop ?? false}
           />
           {/* Samma ord som agarandelen, av samma skal: obesvarad blockerar den
               genomgangen och styr hela reparationsgrenen, och "Inte ifyllt"
@@ -689,14 +782,12 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
             />
           ) : null}
         </div>
-      </>
-    );
-  }
-  return (
-    <>
-      <KortHuvud titel="Förvärvet" visaAndra={false} onAndra={onAndra} />
-      <ForvarvetIntro koptIn={data.kop !== null} />
-      <ForvarvetEditForm data={data} formRef={formRef} onAvbryt={onAvbryt} onDirty={onDirty} onKlar={onKlar} />
+      {oppen ? (
+        <KortSkarm titel="Förvärvet" onAvbryt={onAvbryt}>
+          <ForvarvetIntro koptIn={data.kop !== null} delad={data.delad ?? false} />
+          <ForvarvetEditForm data={data} formRef={formRef} onDirty={onDirty} onKlar={onKlar} />
+        </KortSkarm>
+      ) : null}
     </>
   );
 }
@@ -704,10 +795,9 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
 function ForvarvetEditForm({
   data,
   formRef,
-  onAvbryt,
   onDirty,
   onKlar,
-}: Omit<KortProps<ForvarvetData>, "oppen" | "onAndra">) {
+}: Omit<KortProps<ForvarvetData>, "oppen" | "onAndra" | "onAvbryt">) {
   const [resultat, action, pagar] = useActionState(sparaForvarvet, START);
   // Meningen vid sitt falt, inte langst ned i kortet (docs/design.md).
   const { hanteraSubmit, felFor, markering, formularfel, rensa } =
@@ -882,7 +972,7 @@ function ForvarvetEditForm({
       <Formularfel fel={formularfel} />
       {underlagsfraga.falt}
       {underlagsfraga.dialog}
-      <Spara pagar={pagar} onAvbryt={onAvbryt} />
+      <SparaFot pagar={pagar} />
     </form>
   );
 }
@@ -905,13 +995,12 @@ function DittKontoKort({ bostadsnamn }: { bostadsnamn: string }) {
         <h2 className="font-rubrik text-base text-text-primar">Ditt konto</h2>
       </div>
       <div className="flex flex-col gap-3 p-4">
-        <p className="font-granssnitt text-sm text-text-sekundar">
-          Alla kvitton och fakturor som ett zip-arkiv – ditt eget exemplar, att
-          spara var du vill eller ta med dig om du slutar använda tjänsten.
-        </p>
-        <ArkivexportKnapp bostadsnamn={bostadsnamn} />
-
-        <LoggaUtKnapp />
+        {/* Tva rader med ikonruta och pil, inte tva knappar (docs/design.md,
+            "Inställningssidan, ny form"). */}
+        <div className="flex flex-col">
+          <ArkivexportKnapp bostadsnamn={bostadsnamn} />
+          <LoggaUtKnapp som="rad" />
+        </div>
 
         <div className="flex flex-col items-start gap-3 border-t border-linje pt-3">
           <Link

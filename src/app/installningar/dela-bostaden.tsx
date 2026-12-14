@@ -17,7 +17,9 @@
 // (src/lib/inbjudan.ts); har visas den bara. Den far garna vara under 100 % –
 // kortet namner det utan att kalla det ett fel.
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
+import { Helskarm } from "@/components/helskarm";
+import { AVBRYT_KLASS, FastFot, Stegindikator } from "@/components/kvitto/topprad";
 import { AgarandelFalt } from "@/components/agarandel-falt";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -40,6 +42,7 @@ import {
   Falt,
   HJALPTEXT_KLASS,
   INPUT_KLASS,
+  PRIMARKNAPP_KLASS,
   SEKUNDARKNAPP_KLASS,
 } from "@/components/skarm";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
@@ -65,6 +68,9 @@ import {
 export interface TillgangData {
   /** Alla medlemmar, den inloggade forst. `andel` ar null nar den inte ar angiven. */
   medlemmar: { epost: string; du: boolean; andel: number | null }[];
+  /** Raden under varje medlem, per e-postadress: hur hon fick sin andel
+   *  (hurAndelenKomText). Saknas en post star ingen rad. */
+  hur?: Record<string, string>;
   /** Utestaende inbjudningar. `andel` ar null for inbjudningar fran innan
    *  andelen fragades. `franDig`: den inloggade bjod in – hennes andel
    *  sanktes da, och forslaget vid en aterkallelse lagger tillbaka inbjudans. */
@@ -105,14 +111,13 @@ export function TillgangKort({ data }: { data: TillgangData }) {
         {delad ? (
           <div>
             {data.medlemmar.map((m) => (
-              <div key={m.epost} className="flex justify-between gap-3 py-1.5">
-                <span className="min-w-0 break-words text-text-primar">
-                  {m.du ? `${m.epost} (du)` : m.epost}
-                </span>
-                <span className="shrink-0 tabular-nums text-text-primar">
-                  {formateraAndelEllerInteAngiven(m.andel)}
-                </span>
-              </div>
+              <PersonRad
+                key={m.epost}
+                epost={m.epost}
+                namn={m.du ? `${m.epost} (du)` : m.epost}
+                andel={m.andel}
+                under={data.hur?.[m.epost] ? <p className="text-text-sekundar">{data.hur[m.epost]}</p> : null}
+              />
             ))}
             {data.inbjudningar.map((i) => (
               <UtestaendeInbjudan
@@ -135,16 +140,22 @@ export function TillgangKort({ data }: { data: TillgangData }) {
               <span className="text-text-sekundar">Summa</span>
               <span className="tabular-nums text-text-primar">{formateraAndel(summa)}</span>
             </div>
-            {notis ? <p className={HJALPTEXT_KLASS}>{notis}</p> : null}
+            {notis && summa > HOGSTA_ANDELSSUMMA ? (
+              <AndelarGarInteIhop text={notis} />
+            ) : notis ? (
+              <p className={HJALPTEXT_KLASS}>{notis}</p>
+            ) : null}
           </div>
         ) : null}
 
-        {steg === "vila" ? (
-          <button type="button" onClick={() => setSteg("formular")} className={SEKUNDARKNAPP_KLASS}>
-            Bjud in någon till bostaden
-          </button>
-        ) : (
+        <button type="button" onClick={() => setSteg("formular")} className={SEKUNDARKNAPP_KLASS}>
+          Bjud in någon till bostaden
+        </button>
+        {/* Inbjudan ar en egen skarm i samma form som Nytt kvitto
+            (docs/design.md, "Inställningssidan, ny form"). */}
+        {steg === "formular" ? (
           <SkapaInbjudan
+            somSkarm
             egenAndel={egen}
             ovriga={[
               ...data.medlemmar.filter((m) => !m.du).map((m) => m.andel),
@@ -152,16 +163,23 @@ export function TillgangKort({ data }: { data: TillgangData }) {
             ]}
             onKlar={() => setSteg("vila")}
           />
-        )}
+        ) : null}
       </div>
     </>
   );
 }
 
+/** Inbjudans tva steg i installningarna (docs/design.md, "Inställningssidan,
+ *  ny form"). */
+export const INBJUDAN_STEGEN = ["Andelarna", "Tillträdet"] as const;
+
+const EPOST_MONSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function SkapaInbjudan({
   egenAndel,
   ovriga,
   avbrytText = "Avbryt",
+  somSkarm = false,
   onKlar,
 }: {
   /** null nar den inte ar angiven – faltet borjar da tomt. */
@@ -171,8 +189,13 @@ export function SkapaInbjudan({
   ovriga: (number | null)[];
   /** Erbjudandet efter andelsfragan sager "Hoppa över" – det avbryter inget. */
   avbrytText?: string;
+  /** Installningarna: en egen skarm med tva steg och fast fot. Startsidans
+   *  erbjudande har formularet pa en skarm som forut. */
+  somSkarm?: boolean;
   onKlar: () => void;
 }) {
+  const [steg, setSteg] = useState<1 | 2>(1);
+  const [epost, setEpost] = useState("");
   const [resultat, action, pagar] = useActionState<InbjudanResultat, FormData>(
     skapaInbjudanAction,
     {},
@@ -190,7 +213,23 @@ export function SkapaInbjudan({
   const [kopdatum, setKopdatum] = useState("");
   const [kopPris, setKopPris] = useState("");
 
-  if (resultat.ok) return <Inbjudningskod resultat={resultat} onKlar={onKlar} />;
+  if (resultat.ok) {
+    if (!somSkarm) return <Inbjudningskod resultat={resultat} onKlar={onKlar} />;
+    // Koden och lanken som forut, och foten "Klar" tillbaka till
+    // installningarna.
+    return (
+      <Helskarm titel="Bjud in" avbryt={<span aria-hidden />}>
+        <div className="rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm">
+          <Inbjudningskod resultat={resultat} onKlar={onKlar} utanKlar />
+        </div>
+        <FastFot>
+          <button type="button" onClick={onKlar} className={PRIMARKNAPP_KLASS}>
+            Klar
+          </button>
+        </FastFot>
+      </Helskarm>
+    );
+  }
 
   // Summan medan man skriver. Ett tomt eller ogiltigt falt raknas inte – det
   // har sitt eget felmeddelande under faltet.
@@ -204,37 +243,27 @@ export function SkapaInbjudan({
   // skapa. Meningen och regeln ar serverns egna (andelssummaVidInbjudan), sa att
   // de tva sidorna inte kan vagra olika. Under 100 % ar tillatet.
   const overSumma = andelssummaVidInbjudan(summa);
+  // Nasta i forsta steget: en giltig adress, andelar utan fel och summan
+  // under taket. Felen ar desamma som forut och star vid sina falt.
+  const egenOgiltig = egenText.trim() !== "" && agarandelFel(egenText) !== null;
+  const inbjudenOgiltig = inbjudenText.trim() !== "" && agarandelFel(inbjudenText) !== null;
+  const kanGaVidare = EPOST_MONSTER.test(epost.trim()) && overSumma === null && !egenOgiltig && !inbjudenOgiltig;
 
-  return (
-    // Skickas fran onSubmit, inte via action-propen: React nollstaller annars
-    // formularet nar servern avvisar, och e-postadressen forsvinner
-    // (src/lib/skicka-utan-nollstallning.ts).
-    <form
-      onSubmit={(e) => {
-        // Knappen ar avstangd over taket; det har stoppar ocksa Enter i ett
-        // falt. Servern vagrar anda (src/lib/inbjudan.ts).
-        if (overSumma) {
-          e.preventDefault();
-          return;
-        }
-        hanteraSubmit(e);
-        skickaUtanNollstallning(e, action);
-      }}
-      onChange={svar.glom}
-      className="flex flex-col gap-4"
-    >
-      {/* Upplysningen fore beslutet, ovanfor falten pa samma skarm – inte ett
-          eget steg med Fortsätt. Den hor till formularet och forsvinner med
-          det nar inbjudan ar skapad: nar QR-koden visas ar beslutet fattat
-          (docs/design.md, "Att bjuda in en delägare"). Galler bade kortet
-          Tillgang och erbjudandet pa startsidan, som bada visar det har
-          formularet. */}
+  const steg1 = (
+    <>
       <p className="text-text-primar">{INBJUDAN_SER_ALLT}</p>
       <Falt
         etikett="E-postadress"
         hjalp="Adressen personen loggar in med. Bara den adressen kan använda inbjudan."
       >
-        <input type="email" name="epost" autoComplete="off" className={INPUT_KLASS} placeholder="namn@exempel.se" />
+        <input
+          type="email"
+          name="epost"
+          autoComplete="off"
+          className={INPUT_KLASS}
+          placeholder="namn@exempel.se"
+          onChange={(e) => setEpost(e.currentTarget.value)}
+        />
       </Falt>
       <Falt etikett="Din ägarandel" hjalp="Ändra den om ni delar på ägandet.">
         <AgarandelFalt name="egen_andel" defaultValue={egenText} onVarde={setEgenText} />
@@ -251,6 +280,11 @@ export function SkapaInbjudan({
           {formateraAndel(summa)}
         </span>
       </div>
+    </>
+  );
+
+  const steg2 = (
+    <>
       <ValKnappar
         fraga={FRAGA_NYCKLAR}
         name="nycklar"
@@ -307,6 +341,99 @@ export function SkapaInbjudan({
       {svar.aktuellt && !svar.aktuellt.ok && svar.aktuellt.fel ? (
         <p role="alert" className={FALTFEL_KLASS}>{svar.aktuellt.fel}</p>
       ) : null}
+    </>
+  );
+
+  if (somSkarm) {
+    return (
+      <Helskarm
+        titel="Bjud in"
+        avbryt={
+          <button type="button" onClick={onKlar} className={AVBRYT_KLASS}>
+            Avbryt
+          </button>
+        }
+        steg={<Stegindikator aktuellt={steg} steg={INBJUDAN_STEGEN} />}
+      >
+        <form
+          onSubmit={(e) => {
+            // Enter i forsta steget gar vidare, det skickar inte.
+            if (steg === 1) {
+              e.preventDefault();
+              if (kanGaVidare) setSteg(2);
+              return;
+            }
+            if (overSumma) {
+              e.preventDefault();
+              return;
+            }
+            hanteraSubmit(e);
+            skickaUtanNollstallning(e, action);
+          }}
+          onChange={svar.glom}
+          className="rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm"
+        >
+          {/* Bada stegen ligger kvar i formularet, sa att allt skickas med.
+              Det doljda skalet har ingen layoutklass: en display-klass pa
+              samma element skulle vinna over hidden. */}
+          <div hidden={steg !== 1} data-inbjudan-steg="1">
+            <div className="flex flex-col gap-4">{steg1}</div>
+          </div>
+          <div hidden={steg !== 2} data-inbjudan-steg="2">
+            <div className="flex flex-col gap-4">{steg2}</div>
+          </div>
+          <FastFot>
+            {steg === 1 ? (
+              <button
+                key="nasta"
+                type="button"
+                disabled={!kanGaVidare}
+                onClick={() => setSteg(2)}
+                className={PRIMARKNAPP_KLASS}
+              >
+                Nästa
+              </button>
+            ) : (
+              <div key="skapa" className="flex gap-3">
+                <button type="button" onClick={() => setSteg(1)} className={SEKUNDARKNAPP_KLASS}>
+                  Tillbaka
+                </button>
+                <button type="submit" disabled={pagar || overSumma !== null} className={PRIMARKNAPP_KLASS}>
+                  {pagar ? "Skapar…" : "Skapa inbjudan"}
+                </button>
+              </div>
+            )}
+          </FastFot>
+        </form>
+      </Helskarm>
+    );
+  }
+
+  return (
+    // Skickas fran onSubmit, inte via action-propen: React nollstaller annars
+    // formularet nar servern avvisar, och e-postadressen forsvinner
+    // (src/lib/skicka-utan-nollstallning.ts).
+    <form
+      onSubmit={(e) => {
+        // Knappen ar avstangd over taket; det har stoppar ocksa Enter i ett
+        // falt. Servern vagrar anda (src/lib/inbjudan.ts).
+        if (overSumma) {
+          e.preventDefault();
+          return;
+        }
+        hanteraSubmit(e);
+        skickaUtanNollstallning(e, action);
+      }}
+      onChange={svar.glom}
+      className="flex flex-col gap-4"
+    >
+      {/* Upplysningen fore beslutet, ovanfor falten pa samma skarm – inte ett
+          eget steg med Fortsätt. Den hor till formularet och forsvinner med
+          det nar inbjudan ar skapad: nar QR-koden visas ar beslutet fattat
+          (docs/design.md, "Att bjuda in en delägare"). Startsidans erbjudande
+          visar formularet sa har; installningarna i tva steg ovan. */}
+      {steg1}
+      {steg2}
       {/* Sekundarknappen har ingen egen stil for avstangt lage; samma
           nedtoning som primarknappen, sa att en spärrad knapp inte ser tand ut. */}
       <button
@@ -326,9 +453,12 @@ export function SkapaInbjudan({
 export function Inbjudningskod({
   resultat,
   onKlar,
+  utanKlar = false,
 }: {
   resultat: Extract<InbjudanResultat, { ok: true }>;
   onKlar: () => void;
+  /** Skarmen har "Klar" i sin fasta fot. */
+  utanKlar?: boolean;
 }) {
   const [kopierad, setKopierad] = useState<"ja" | "fel" | null>(null);
 
@@ -372,9 +502,84 @@ export function Inbjudningskod({
           ? `${resultat.epost} har redan ett konto. Inbjudan dyker upp på startsidan nästa gång någon loggar in med adressen.`
           : `Inbjudan dyker också upp på startsidan när någon loggar in med ${resultat.epost}.`}
       </p>
-      <button type="button" onClick={onKlar} className={`${TEXTLANK_KLASS} self-start`}>
-        Klar
-      </button>
+      {utanKlar ? null : (
+        <button type="button" onClick={onKlar} className={`${TEXTLANK_KLASS} self-start`}>
+          Klar
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Initialerna i personens ruta: forsta bokstaven i upp till tva delar av
+ *  adressens namn – anna.berg@ ger AB, sara@ ger S. */
+export function initialer(epost: string): string {
+  const delar = epost.split("@")[0].split(/[._-]+/).filter(Boolean);
+  return delar
+    .slice(0, 2)
+    .map((d) => d[0]!.toUpperCase())
+    .join("");
+}
+
+function Avatar({ epost, streckad = false }: { epost: string; streckad?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-avatar={streckad ? "streckad" : ""}
+      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-granssnitt text-sm font-medium text-text-primar ${
+        streckad ? "border border-dashed border-sand-mork" : "bg-yta-nedsankt"
+      }`}
+    >
+      {initialer(epost)}
+    </span>
+  );
+}
+
+// En person i kortet Tillgang (docs/design.md, "Inställningssidan, ny form"):
+// rutan med initialer, adressen och andelen, och en dampad rad under.
+function PersonRad({
+  epost,
+  namn,
+  andel,
+  streckad = false,
+  under,
+}: {
+  epost: string;
+  namn: string;
+  andel: number | null;
+  streckad?: boolean;
+  under: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-3 py-2" data-person="">
+      <Avatar epost={epost} streckad={streckad} />
+      <div className="min-w-0 flex-1">
+        <div className="flex justify-between gap-3">
+          <span className="min-w-0 break-words text-text-primar">{namn}</span>
+          <span className="shrink-0 tabular-nums text-text-primar">{formateraAndelEllerInteAngiven(andel)}</span>
+        </div>
+        {under}
+      </div>
+    </div>
+  );
+}
+
+/** Andelar over 100 %: dagens mening i en ruta, med den forsta meningen i
+ *  fetstil (docs/design.md, "Inställningssidan, ny form"). */
+function AndelarGarInteIhop({ text }: { text: string }) {
+  const slut = text.indexOf(". ");
+  const forsta = slut === -1 ? text : text.slice(0, slut + 1);
+  const resten = slut === -1 ? "" : text.slice(slut + 2);
+  return (
+    <div
+      className="mt-2 flex gap-2.5 rounded-lg border border-andel-kant bg-andel-yta px-3 py-3 text-text-primar"
+      data-andelar-gar-inte-ihop=""
+    >
+      <span aria-hidden className="mt-[0.45em] inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+      <p>
+        <b className="font-semibold">{forsta}</b>
+        {resten ? ` ${resten}` : null}
+      </p>
     </div>
   );
 }
@@ -435,38 +640,49 @@ function UtestaendeInbjudan({
   const svar = useGlomtSvar(resultat);
 
   return (
-    <div className="flex flex-col gap-1 py-1.5">
-      <div className="flex justify-between gap-3">
-        <span className="min-w-0 break-words text-text-primar">{epost}</span>
-        <span className="shrink-0 tabular-nums text-text-primar">
-          {formateraAndelEllerInteAngiven(andel)}
-        </span>
-      </div>
-      <p className="text-text-sekundar">{INBJUDAN_VANTAR}</p>
+    <div className="flex flex-col gap-1">
+      {/* Streckad ruta, och raden under adressen bar "Väntar på svar" och de
+          tva lankarna (docs/design.md, "Inställningssidan, ny form"). */}
+      <PersonRad
+        epost={epost}
+        namn={epost}
+        andel={andel}
+        streckad
+        under={
+          <div className="flex flex-col items-start text-text-sekundar">
+            <span>{INBJUDAN_VANTAR}</span>
+            {kod.ok && !dold ? null : fragar ? null : (
+              // Länkarna står på en egen rad, så att ingen rad börjar med en
+              // punkt när raden inte ryms (uppmätt vid 390 px). De har 44 px
+              // tryckyta, och -my-2.5 hindrar att den gör raden 44 px hög.
+              <span className="-my-2.5 inline-flex items-center gap-x-1.5 whitespace-nowrap">
+                <form
+                  action={visaKod}
+                  onSubmit={(e) => {
+                    hanteraVisa(e);
+                    setDold(false);
+                  }}
+                >
+                  <input type="hidden" name="inbjudan_id" value={id} />
+                  <button type="submit" disabled={hamtar} className={TEXTLANK_KLASS}>
+                    {hamtar ? "Hämtar…" : VISA_LANKEN_IGEN}
+                  </button>
+                </form>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => setFragar(true)} className={TEXTLANK_KLASS}>
+                  Återkalla
+                </button>
+              </span>
+            )}
+          </div>
+        }
+      />
 
       {kod.ok && !dold ? (
         <div className="py-2">
           <Inbjudningskod resultat={kod} onKlar={() => setDold(true)} />
         </div>
-      ) : fragar ? null : (
-        <div className="flex flex-wrap gap-x-4">
-          <form
-            action={visaKod}
-            onSubmit={(e) => {
-              hanteraVisa(e);
-              setDold(false);
-            }}
-          >
-            <input type="hidden" name="inbjudan_id" value={id} />
-            <button type="submit" disabled={hamtar} className={TEXTLANK_KLASS}>
-              {hamtar ? "Hämtar…" : VISA_LANKEN_IGEN}
-            </button>
-          </form>
-          <button type="button" onClick={() => setFragar(true)} className={TEXTLANK_KLASS}>
-            Återkalla
-          </button>
-        </div>
-      )}
+      ) : null}
       {fragar ? (
         <Bekraftelsefraga
           id={`bekrafta-aterkalla-${id}`}

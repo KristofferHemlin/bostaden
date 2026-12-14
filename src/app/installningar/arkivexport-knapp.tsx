@@ -18,6 +18,8 @@
 import { useState } from "react";
 import { downloadZip } from "client-zip";
 import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
+import { KONTORAD_KLASS, KontoradInnehall } from "@/components/kontorad";
+import { NedladdningIkon } from "@/components/oversiktsikoner";
 import { hamtaArkivexportlista } from "./arkivexport-actions";
 
 type Steg =
@@ -70,6 +72,12 @@ function laddaNerBlob(blob: Blob, filnamn: string) {
   lank.download = filnamn;
   lank.click();
   URL.revokeObjectURL(url);
+}
+
+/** Radens titel och underrad (docs/design.md, "Inställningssidan, ny form"). */
+export const ZIP_TITEL = "Ladda ner bilagorna (zip)";
+export function zipUnderrad(adress: string): string {
+  return `Alla kvitton och fakturor för ${adress} – ditt eget exemplar.`;
 }
 
 export function ArkivexportKnapp({ bostadsnamn }: { bostadsnamn: string }) {
@@ -135,13 +143,15 @@ export function ArkivexportKnapp({ bostadsnamn }: { bostadsnamn: string }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* En rad, inte en knapp: titeln blir forloppet medan arkivet tas fram,
+          och underraden sager vilken bostad det galler. */}
       <button
         type="button"
         onClick={korExport}
         disabled={pagar}
-        className={SEKUNDARKNAPP_KLASS}
+        className={KONTORAD_KLASS}
       >
-        {etikett(steg, bostadsnamn)}
+        <KontoradInnehall ikon={<NedladdningIkon />} titel={etikett(steg)} under={zipUnderrad(bostadsnamn)} />
       </button>
 
       {steg.fas === "tom" ? (
@@ -171,7 +181,7 @@ export function ArkivexportKnapp({ bostadsnamn }: { bostadsnamn: string }) {
   );
 }
 
-function etikett(steg: Steg, bostadsnamn: string): string {
+function etikett(steg: Steg): string {
   switch (steg.fas) {
     case "forbereder":
       return "Förbereder…";
@@ -180,6 +190,6 @@ function etikett(steg: Steg, bostadsnamn: string): string {
     case "packar":
       return "Packar arkivet…";
     default:
-      return `Ladda ner bilagorna för ${bostadsnamn} (zip)`;
+      return ZIP_TITEL;
   }
 }

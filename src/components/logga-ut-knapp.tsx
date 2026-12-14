@@ -8,13 +8,23 @@
 import { loggaUt } from "@/app/login/actions";
 import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { glomEpostForFliken } from "@/lib/epost-for-fliken";
+import { KONTORAD_KLASS, KontoradInnehall } from "@/components/kontorad";
+import { UtgangIkon } from "@/components/oversiktsikoner";
 
-export function LoggaUtKnapp() {
+/** `som="rad"` i installningarnas kort Ditt konto (docs/design.md,
+ *  "Inställningssidan, ny form"); annars en sekundarknapp. */
+export function LoggaUtKnapp({ som = "knapp" }: { som?: "knapp" | "rad" }) {
   return (
     <form action={loggaUt} onSubmit={() => glomEpostForFliken()}>
-      <button type="submit" className={SEKUNDARKNAPP_KLASS}>
-        Logga ut
-      </button>
+      {som === "rad" ? (
+        <button type="submit" className={KONTORAD_KLASS}>
+          <KontoradInnehall ikon={<UtgangIkon />} titel="Logga ut" />
+        </button>
+      ) : (
+        <button type="submit" className={SEKUNDARKNAPP_KLASS}>
+          Logga ut
+        </button>
+      )}
     </form>
   );
 }

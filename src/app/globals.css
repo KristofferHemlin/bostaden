@@ -42,6 +42,12 @@
      ytan. En ljus ton av accenten, ingen signalrod. */
   --fel-yta: #f3dccb;
 
+  /* Rutan for andelar over 100 % i installningarnas kort Tillgang – och
+     ENDAST den (docs/design.md, Farger och "Inställningssidan, ny form",
+     2026-12-14). Texten ar --text-primar. */
+  --andel-yta: #f6e6d8;
+  --andel-kant: #e7c9af;
+
   /* Bilagemarket i kvittolistan – och ENDAST det (docs/design.md, Farger och
      "Kvittoraden ska gå att skilja från nästa"). Dampade toner i palettens
      egen familj, aldrig signalfarger: gront betyder "bilaga finns", aldrig

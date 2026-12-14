@@ -78,3 +78,16 @@ export function delforsSkickHjalp(ar: number): string {
 }
 
 export const DELFORS_SAKNAS = "saknas";
+
+/** Raden under en person i kortet Tillgang (docs/design.md, "Inställningssidan,
+ *  ny form"): hur hon fick sin andel, ur agarperioderna. `kop` ar null nar
+ *  hennes forsta period inte ar ett kop – vid tilltradet, pa annat satt eller
+ *  utan agarperiod. `saljare` ar "du" nar lasaren salde, e-posten annars, och
+ *  null nar det inte gar att veta. */
+export const FRAN_TILLTRADET = "Från tillträdet";
+export function hurAndelenKomText(kop: { ar: number; saljare: "du" | string | null } | null): string {
+  if (!kop) return FRAN_TILLTRADET;
+  if (kop.saljare === "du") return `Köpte av dig ${kop.ar}`;
+  if (kop.saljare) return `Köpte av ${kop.saljare} ${kop.ar}`;
+  return `Köpte ${kop.ar}`;
+}

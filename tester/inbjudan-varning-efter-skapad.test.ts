@@ -75,7 +75,20 @@ const STALLEN: [string, () => ReactElement, () => Promise<void>][] = [
       createElement(TillgangKort, {
         data: { medlemmar: [{ epost: "anna@exempel.se", du: true, andel: 50 }], inbjudningar: [] },
       }),
-    async () => act(async () => knapp("Bjud in någon till bostaden").click()),
+    // Inbjudan har tva steg sedan 2026-12-14 (docs/design.md,
+    // "Inställningssidan, ny form"): adressen i det forsta, Skapa inbjudan i
+    // det andra. Varningen star i det forsta och finns kvar i formularet.
+    async () => {
+      await act(async () => knapp("Bjud in någon till bostaden").click());
+      const epost = behallare.querySelector<HTMLInputElement>('input[name="epost"]');
+      if (!epost) throw new Error("hittade inget falt epost");
+      const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      await act(async () => {
+        satt.call(epost, "bertil@exempel.se");
+        epost.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await act(async () => knapp("Nästa").click());
+    },
   ],
   [
     "erbjudandet pa startsidan",

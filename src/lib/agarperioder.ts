@@ -324,3 +324,36 @@ export async function skrivPerioderForInbjudan(
     ],
   });
 }
+
+/** Varje medlems kop, nar hennes forsta period ar ett: aret och vem som salde.
+ *  Medlemmar utan kop saknas i kartan. For raden under personen i kortet
+ *  Tillgang – bara data som redan finns (docs/design.md, "Inställningssidan,
+ *  ny form"). */
+export async function hamtaMedlemmarnasKop(
+  bostadId: string,
+  db: Klient = prisma,
+): Promise<Map<string, { ar: number; saljareId: string | null; saljareEpost: string | null }>> {
+  const rader = await db.agarperiod.findMany({
+    where: { bostad_id: bostadId },
+    orderBy: { fran: "asc" },
+    select: {
+      anvandare_id: true,
+      fran: true,
+      forvarvssatt: true,
+      inbjudan: { select: { inbjuden_av: true, inbjudare: { select: { epost: true } } } },
+    },
+  });
+  const sedda = new Set<string>();
+  const ut = new Map<string, { ar: number; saljareId: string | null; saljareEpost: string | null }>();
+  for (const r of rader) {
+    if (r.anvandare_id === null || sedda.has(r.anvandare_id)) continue;
+    sedda.add(r.anvandare_id);
+    if (r.forvarvssatt !== "kop") continue;
+    ut.set(r.anvandare_id, {
+      ar: Number(sparadDag(r.fran).slice(0, 4)),
+      saljareId: r.inbjudan?.inbjuden_av ?? null,
+      saljareEpost: r.inbjudan?.inbjudare?.epost ?? null,
+    });
+  }
+  return ut;
+}

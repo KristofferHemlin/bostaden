@@ -117,3 +117,34 @@ export function PersonIkon({ className }: { className?: string }) {
 /** Ikonens rundade ruta i ett kompakt kort och pa en kvittorad. */
 export const IKONRUTA_KLASS =
   "relative grid h-10 w-10 shrink-0 place-items-center rounded-[10px]";
+
+/** Ladda ner (installningarnas kort Ditt konto). */
+export function NedladdningIkon({ className }: { className?: string }) {
+  return (
+    <Ikon className={className}>
+      <path d="M12 4v11" />
+      <path d="M7.5 10.5L12 15l4.5-4.5" />
+      <path d="M5 19.5h14" />
+    </Ikon>
+  );
+}
+
+/** Logga ut (installningarnas kort Ditt konto). */
+export function UtgangIkon({ className }: { className?: string }) {
+  return (
+    <Ikon className={className}>
+      <path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10" />
+      <path d="M14.5 8l4 4-4 4" />
+      <path d="M18.5 12H9.5" />
+    </Ikon>
+  );
+}
+
+/** Pilen sist pa en rad som leder vidare. */
+export function HogerpilIkon({ className }: { className?: string }) {
+  return (
+    <Ikon className={className}>
+      <path d="M9 6l6 6-6 6" />
+    </Ikon>
+  );
+}
