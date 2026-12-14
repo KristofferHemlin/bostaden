@@ -75,6 +75,8 @@ import {
   type InstallningarResultat,
 } from "./actions";
 import { TillgangKort, type TillgangData } from "./dela-bostaden";
+import { DinaBostaderKort, TaBortBostad, type TaBortData } from "./dina-bostader";
+import type { Bostadsval } from "@/lib/bostader";
 
 type KortNamn = "bostaden" | "forvarvet";
 
@@ -134,6 +136,8 @@ export function InstallningarKort({
   tillgang,
   bostadsnamn,
   saldDatum = null,
+  bostader,
+  taBort = null,
 }: {
   bostaden: BostadenData;
   forvarvet: ForvarvetData;
@@ -143,6 +147,11 @@ export function InstallningarKort({
   bostadsnamn: string;
   /** "YYYY-MM-DD" nar bostaden ar sald: den grona raden overst. */
   saldDatum?: string | null;
+  /** Hennes bostader for kortet "Dina bostäder" (docs/design.md, "Att lägga
+   *  till en bostad"). */
+  bostader: { lista: Bostadsval[]; aktivId: string };
+  /** Satt nar bostaden kan tas bort; raden sist i kortet Bostaden. */
+  taBort?: TaBortData | null;
 }) {
   const [lamnar, setLamnar] = useState(false);
   const [oppetKort, setOppetKort] = useState<KortNamn | null>(null);
@@ -217,6 +226,9 @@ export function InstallningarKort({
 
   return (
     <>
+      <Kort>
+        <DinaBostaderKort bostader={bostader.lista} aktivId={bostader.aktivId} />
+      </Kort>
       {saldDatum ? <SaldRad datum={saldDatum} /> : null}
       <Kort>
         <BostadenKort
@@ -228,6 +240,7 @@ export function InstallningarKort({
           onDirty={() => setDirty(true)}
           onKlar={narKlar}
         />
+        {taBort ? <TaBortBostad data={taBort} /> : null}
       </Kort>
 
       <Kort>

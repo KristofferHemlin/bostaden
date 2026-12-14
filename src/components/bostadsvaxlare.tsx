@@ -1,14 +1,16 @@
 "use client";
 
-// Adressen i toppraden, och vaxlaren nar det finns fler an en bostad
-// (docs/design.md, "Att äga flera bostäder").
+// Adressen i toppraden, och vaxlaren (docs/design.md, "Att äga flera
+// bostäder" och "Att lägga till en bostad").
 //
-// Med en bostad – aven en som delas med nagon – ar adressen exakt som forut:
-// logotyp och adress i en lank till oversikten. Ingen pil, ingenting tryckbart
-// som inte fanns innan.
+// Sedan 2026-12-14 ar adressen en knapp med en liten nedatpil ocksa med en
+// enda bostad: sist i listan star "Lägg till en bostad", och den ska ga att
+// hitta for den som har en. Utan lista (ingen bostad, eller utanfor appen)
+// ar adressen en lank till oversikten som forut.
 //
-// Med fler blir adressen en knapp med en liten nedatpil. Listan visar adress
-// och upplatelseform, den aktiva markerad, inga belopp. Den lags ovanpa sidan
+// Listan visar adress och upplatelseform, den aktiva markerad, inga belopp.
+// Salda bostader star sist bland bostaderna med "Såld {datum}" i stallet for
+// upplatelseformen. Den lags ovanpa sidan
 // (position absolute under adressen, med ett tackande lager bakom) – toppraden
 // fälls inte ihop och innehallet under flyttar sig inte. Escape och ett klick
 // utanfor stanger; piltangenterna gar mellan raderna. Ingen webblasardialog.
@@ -27,6 +29,7 @@
 // och den satts med brytpunkten sm, samma som toppradens flikar.
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -42,7 +45,7 @@ import { bytBostad, hamtaBostadsval, type BytBostadResultat } from "@/app/bostad
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { LOGOTYP_SOKVAG } from "@/lib/kontakt";
-import type { Bostadsval } from "@/lib/session";
+import { nyBostadHref, ordnaBostader, type Bostadsval } from "@/lib/bostader";
 
 export interface Bostadslista {
   aktivId: string;
@@ -51,7 +54,7 @@ export interface Bostadslista {
 
 const Kontext = createContext<Bostadslista | null>(null);
 
-/** Satts i rot-layouten. `varde` ar null for den som har en bostad eller ingen. */
+/** Satts i rot-layouten. `varde` ar null for den som inte har nagon bostad. */
 export function BostadsvalProvider({
   varde,
   children,
@@ -62,10 +65,35 @@ export function BostadsvalProvider({
   return <Kontext.Provider value={varde}>{children}</Kontext.Provider>;
 }
 
-const UPPLATELSEFORM: Record<Bostadsval["upplatelseform"], string> = {
+export const UPPLATELSEFORM: Record<Bostadsval["upplatelseform"], string> = {
   bostadsratt: "Bostadsrätt",
   fastighet: "Villa eller radhus",
 };
+
+/** Raden sist i vaxlaren och i installningarnas kort (docs/design.md, "Att
+ *  lägga till en bostad"). */
+export const LAGG_TILL_BOSTAD = "Lägg till en bostad";
+export const LAGG_TILL_BOSTAD_UNDERRAD = "Till exempel om du har köpt en ny";
+
+/** Underraden for en sald bostad, i stallet for upplatelseformen. */
+export function saldText(datum: string): string {
+  return `Såld ${datum}`;
+}
+
+/** Ikonrutan for "Lägg till en bostad": streckad kant och ett plus. Samma
+ *  storlek som husikonerna. Dekor. */
+export function LaggTillIkon() {
+  return (
+    <span
+      aria-hidden
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-[1.5px] border-dashed border-sand-mork text-text-sekundar"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="h-4 w-4">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </span>
+  );
+}
 
 function Logotyp() {
   return <img src={LOGOTYP_SOKVAG} alt="" aria-hidden className="h-6 w-auto shrink-0 sm:h-7" />;
@@ -80,7 +108,7 @@ function Adresstext({ children }: { children: ReactNode }) {
 export function ToppradAdress({ bostadsnamn }: { bostadsnamn: string }) {
   const lista = useContext(Kontext);
 
-  if (!lista || lista.bostader.length < 2) {
+  if (!lista || lista.bostader.length < 1) {
     return (
       <Link
         href="/"
@@ -105,8 +133,11 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
   const [resultat, action, pagar] = useActionState(bytBostad, START);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   const knappRef = useRef<HTMLButtonElement>(null);
-  const radRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const radRefs = useRef<(HTMLElement | null)[]>([]);
   const listId = useId();
+  const sokvag = usePathname();
+  // Osalda forst, salda sist (src/lib/bostader.ts).
+  const ordnade = ordnaBostader(aktuell.bostader);
 
   // Layoutens lista kan ha andrats (en accepterad inbjudan revaliderar den).
   useEffect(() => setAktuell(lista), [lista]);
@@ -132,7 +163,7 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
   useEffect(() => {
     if (!oppen) return;
     const { bostader, aktivId } = aktuellRef.current;
-    radRefs.current[Math.max(0, bostader.findIndex((b) => b.id === aktivId))]?.focus();
+    radRefs.current[Math.max(0, ordnaBostader(bostader).findIndex((b) => b.id === aktivId))]?.focus();
   }, [oppen]);
 
   function stang({ fokusTillbaka }: { fokusTillbaka: boolean }) {
@@ -141,8 +172,8 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
   }
 
   function tangent(e: KeyboardEvent) {
-    const rader = radRefs.current.filter((r): r is HTMLButtonElement => r !== null);
-    const nu = rader.indexOf(document.activeElement as HTMLButtonElement);
+    const rader = radRefs.current.filter((r): r is HTMLElement => r !== null);
+    const nu = rader.indexOf(document.activeElement as HTMLElement);
     if (e.key === "Escape") {
       e.preventDefault();
       stang({ fokusTillbaka: true });
@@ -203,8 +234,8 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
               Dina bostäder
             </p>
             <form action={action} onSubmit={hanteraSubmit}>
-              <ul className="pb-2">
-                {aktuell.bostader.map((b, i) => {
+              <ul>
+                {ordnade.map((b, i) => {
                   const aktiv = b.id === aktuell.aktivId;
                   return (
                     <li key={b.id}>
@@ -229,7 +260,7 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-granssnitt text-base text-text-primar">{b.namn}</span>
                           <span className="block font-granssnitt text-sm text-text-sekundar">
-                            {UPPLATELSEFORM[b.upplatelseform]}
+                            {b.saldDatum ? saldText(b.saldDatum) : UPPLATELSEFORM[b.upplatelseform]}
                           </span>
                         </span>
                         {aktiv ? (
@@ -244,6 +275,24 @@ function Vaxlare({ bostadsnamn, lista }: { bostadsnamn: string; lista: Bostadsli
                 })}
               </ul>
             </form>
+            {/* Sist: vagen till formularet for en ny bostad (docs/design.md,
+                "Att lägga till en bostad"). En lank, inte en knapp i orange. */}
+            <div className="pb-2">
+              <Link
+                ref={(el) => {
+                  radRefs.current[ordnade.length] = el;
+                }}
+                href={nyBostadHref(sokvag)}
+                data-lagg-till-bostad=""
+                className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2 text-left outline-none transition-colors hover:bg-yta-hover focus-visible:bg-yta-hover"
+              >
+                <LaggTillIkon />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-granssnitt text-base text-text-primar">{LAGG_TILL_BOSTAD}</span>
+                  <span className="block font-granssnitt text-sm text-text-sekundar">{LAGG_TILL_BOSTAD_UNDERRAD}</span>
+                </span>
+              </Link>
+            </div>
             {resultat.fel ? (
               <p role="alert" className="px-4 pb-3 font-granssnitt text-sm text-accent">{resultat.fel}</p>
             ) : null}

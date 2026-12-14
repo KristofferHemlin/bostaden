@@ -78,6 +78,8 @@ import {
 } from "@/lib/bostadsuppgifter";
 import { namnUrEpost } from "@/lib/initialer";
 import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
+import { NyBostadRad, TillagdRad } from "@/components/oversikt/ny-bostad";
+import { harOsaldBostadUtom } from "@/lib/bostader";
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
 import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
@@ -128,14 +130,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Oversikt({
   searchParams,
 }: {
-  searchParams: Promise<{ ansluten?: string; sparat?: string }>;
+  searchParams: Promise<{ ansluten?: string; sparat?: string; tillagd?: string; ny?: string }>;
 }) {
   // hamtaAnvandare ar cachad per begaran (rot-layouten har redan kallat den)
   // och gor inga databasanrop utan session.
   const anvandare = await hamtaAnvandare();
   if (!anvandare) return <Landningssida />;
 
-  const { bostadId, agarandel, antalBostader } = await kravBostad();
+  const { anvandareId, bostadId, agarandel, antalBostader, bostader } = await kravBostad();
   // Efter en accepterad inbjudan (src/app/inbjudan/actions.ts): appen sager
   // vilken bostad man nu tittar pa, och var de andra finns (docs/design.md,
   // "Att äga flera bostäder"). Annars accepterar man och ingenting syns handa.
@@ -144,6 +146,13 @@ export default async function Oversikt({
   // Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
   // "Kvittosidorna, ny form").
   const sparatKvitto = await hamtaSparatKvitto(sok?.sparat, bostadId);
+  // Efter en tillagd bostad (src/app/bostader/actions.ts, docs/design.md "Att
+  // lägga till en bostad"): den nya ar aktiv, och raden namnger den som var
+  // aktiv innan. Bada id:na maste vara hennes bostader – annars ingen rad.
+  const tidigareBostad =
+    sok?.ny === bostadId && sok?.tillagd !== bostadId
+      ? (bostader.find((b) => b.id === sok?.tillagd) ?? null)
+      : null;
   // Inbjudningar till den inloggades adress (docs/design.md, "Att bjuda in en
   // delagare"): de visas har oavsett hur hen kom hit, med en knapp att
   // ansluta. Den som redan har en bostad behaller den – den nya blir aktiv
@@ -228,6 +237,20 @@ export default async function Oversikt({
   // form").
   const saldDatum = bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null;
   const klarSlut = dekl.deklarationer.find((d) => d.slag === "slut" && d.lage === "klar") ?? null;
+
+  // Fragan om en ny bostad (docs/design.md, "Att lägga till en bostad"): bara
+  // nar slutforsaljningens deklaration ar klar, hon inte har nagon annan
+  // bostad som inte ar sald och hon inte stangt raden for den har bostaden.
+  const visaNyBostadRad =
+    bostad.forsaljningsdatum !== null &&
+    klarSlut !== null &&
+    !harOsaldBostadUtom(bostader, bostadId) &&
+    (
+      await prisma.medlemskap.findUnique({
+        where: { anvandare_id_bostad_id: { anvandare_id: anvandareId, bostad_id: bostadId } },
+        select: { ny_bostad_raden_stangd: true },
+      })
+    )?.ny_bostad_raden_stangd === null;
 
   // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
   // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa
@@ -341,6 +364,7 @@ export default async function Oversikt({
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
           "Kvittosidorna, ny form"). Tillfallig, som bekraftelsen nedan. */}
       {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
+      {tidigareBostad ? <TillagdRad ny={bostadsnamn} tidigare={tidigareBostad.namn} /> : null}
       {nyssAnsluten ? (
         <Bekraftelseruta>
           Du tittar nu på {bostadsnamn}.
@@ -352,6 +376,9 @@ export default async function Oversikt({
         </Bekraftelseruta>
       ) : null}
       {klarSlut ? <KlarDeklarationKort slut={klarSlut} vy={dekl} /> : null}
+      {/* Under deklarationskortet, och utanfor de hogst tva korten ovanfor
+          bostadskortet. */}
+      {visaNyBostadRad ? <NyBostadRad bostadId={bostadId} /> : null}
       <KortenOverst poster={poster} />
       {tomt ? (
         <Forstaskarmen />

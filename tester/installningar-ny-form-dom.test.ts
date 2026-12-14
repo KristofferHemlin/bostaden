@@ -84,6 +84,10 @@ async function rendera(andelar: { egen: number; annan: number } = { egen: 50, an
           inbjudningar: [],
         },
         bostadsnamn: "Kvarnvägen 3",
+        bostader: {
+          lista: [{ id: "b0000000-0000-4000-8000-0000000001a1", namn: "Kvarnvägen 3", upplatelseform: "fastighet", saldDatum: null }],
+          aktivId: "b0000000-0000-4000-8000-0000000001a1",
+        },
       }),
     ),
   );

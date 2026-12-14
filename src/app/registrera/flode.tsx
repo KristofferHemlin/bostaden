@@ -24,12 +24,29 @@
 //
 // I lage `endastBostad` (inloggad utan bostad) visas bara bostadssteget.
 //
+// Med `nyBostad` ar det formularet for en bostad till (docs/design.md, "Att
+// lägga till en bostad", 2026-12-14): bara bostadssteget, med en egen rubrik,
+// "Avbryt" i ramen, hjalptexten om inbjudan under adressen och en ruta nar
+// adressen redan ar en av hennes bostader. Det sparas av en egen action
+// (src/app/bostader/actions.ts), inte av registreringens.
+//
 // Med `inbjudan` (via koden, docs/design.md "Att bjuda in en delagare") visas
 // bara kontosteget, med adressen inbjudan galler ifylld och last – bostaden
 // finns redan. Servern skickar vidare till inbjudan nar kontot ar skapat.
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { bytBostad } from "@/app/bostadsval/actions";
+import { laggTillBostad } from "@/app/bostader/actions";
+import {
+  bytTillText,
+  NY_BOSTAD_HJALP,
+  NY_BOSTAD_RUBRIK,
+  REDAN_DIN_RAD,
+  redanDinText,
+  redanEgenBostad,
+  type EgenBostad,
+} from "@/lib/bostader";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { EpostLank } from "@/components/epost-lank";
 import { LosenordFalt } from "@/components/losenord-falt";
@@ -76,15 +93,23 @@ const UPPLATELSEFORMER = [
 ] as const;
 
 export function RegistreraFlode({
-  endastBostad = false,
+  endastBostad: baraBostaden = false,
   inbjudan,
   underrad,
+  nyBostad,
 }: {
   endastBostad?: boolean;
   inbjudan?: { id: string; epost: string };
   underrad?: string;
+  /** En bostad till: hennes egna bostader, och dit Avbryt leder. */
+  nyBostad?: { egna: EgenBostad[]; avbryt: string };
 }) {
-  const [resultat, action, pagar] = useActionState(slutforRegistrering, START);
+  const endastBostad = baraBostaden || Boolean(nyBostad);
+  const [resultat, action, pagar] = useActionState(nyBostad ? laggTillBostad : slutforRegistrering, START);
+  // Adressen som den star, for att kanna igen en som redan ar hennes.
+  const [adressNu, setAdressNu] = useState({ adress: "", platsId: "" });
+  const redan = nyBostad ? redanEgenBostad(adressNu, nyBostad.egna) : null;
+  const [byter, startaByte] = useTransition();
   const pagarRef = useDubbelinskickRef(pagar);
 
   const forstaSteg = endastBostad ? 2 : 1;
@@ -156,7 +181,7 @@ export function RegistreraFlode({
     // Medan rutan for en upptagen adress visas finns ingen knapp att skicka
     // med – men Enter i e-postfaltet skickar anda. Det ska inte forsoka skapa
     // samma konto igen.
-    if (upptagen) {
+    if (upptagen || redan) {
       e.preventDefault();
       return;
     }
@@ -201,7 +226,7 @@ export function RegistreraFlode({
   const synligKlass = "flex flex-col gap-5";
   const losenordetRacker = losenord.length >= LOSENORD_MINSTA_LANGD;
   // Sidrubriken foljer steget (docs/design.md, Registreringsflodet).
-  const rubrik = steg === 1 ? "Skapa konto" : "Lägg upp din bostad";
+  const rubrik = steg === 1 ? "Skapa konto" : nyBostad ? NY_BOSTAD_RUBRIK : "Lägg upp din bostad";
   // Raden under rubriken: anroparens (inbjudan, endastBostad) gar fore; i
   // tvastegsflodet har bara steg 1 en.
   const raden = underrad ?? (steg === 1 ? KONTOSTEGETS_UNDERRAD : undefined);
@@ -210,6 +235,7 @@ export function RegistreraFlode({
     <Ram
       sidofalt={steg === 1 ? "konto" : "bostad"}
       loggaIn={steg === 1 && !kontoRedan && !inbjudan ? { epost } : undefined}
+      avbryt={nyBostad?.avbryt}
     >
       <form
         ref={formRef}
@@ -396,7 +422,49 @@ export function RegistreraFlode({
               />
             </Falt>
 
-            <AdressFalt fel={felFor("adress")} inputKlass={VAGEN_IN_INPUT_KLASS} ortSomRad />
+            <AdressFalt
+              fel={felFor("adress")}
+              inputKlass={VAGEN_IN_INPUT_KLASS}
+              ortSomRad
+              narAdressenAndras={nyBostad ? setAdressNu : undefined}
+              underFaltet={
+                nyBostad ? (
+                  <>
+                    <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar" data-ny-bostad-hjalp="">
+                      {NY_BOSTAD_HJALP}
+                    </p>
+                    {redan ? (
+                      // Adressen ar redan hennes (docs/design.md, "Att lägga
+                      // till en bostad"): rutan sager det med ord, och "Spara
+                      // bostad" ar avstangd sa lange den star. Lanken byter
+                      // till den bostaden, som vaxlaren gor.
+                      <div
+                        role="status"
+                        data-redan-din=""
+                        className="mt-3 rounded-[14px] border border-linje bg-yta-bas px-4 py-3"
+                      >
+                        <p className="font-granssnitt text-sm font-semibold text-text-primar">{redanDinText(redan.namn)}</p>
+                        <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">{REDAN_DIN_RAD}</p>
+                        <button
+                          type="button"
+                          disabled={byter}
+                          onClick={() =>
+                            startaByte(async () => {
+                              const fd = new FormData();
+                              fd.set("bostad_id", redan.id);
+                              await bytBostad({}, fd);
+                            })
+                          }
+                          className="-my-1.5 mt-0 inline-flex min-h-[44px] items-center font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 disabled:opacity-60"
+                        >
+                          {bytTillText(redan.namn)}
+                        </button>
+                      </div>
+                    ) : null}
+                  </>
+                ) : undefined
+              }
+            />
 
             {/* Obligatorisk sedan 2026-11-04 – inget konto skapas utan ett tal
                 (docs/design.md, "Ägarandelen frågas från startsidan"). "kr"
@@ -431,7 +499,7 @@ export function RegistreraFlode({
               adress visas – det finns inget att skapa. */}
           {upptagen && steg === 1 ? null : (
           <div className="flex flex-col gap-3">
-            <button type="submit" disabled={pagar} className={VAGEN_IN_PRIMARKNAPP}>
+            <button type="submit" disabled={pagar || redan !== null} className={VAGEN_IN_PRIMARKNAPP}>
               {steg === 1 && !kontoRedan
                 ? pagar
                   ? "Skapar konto…"

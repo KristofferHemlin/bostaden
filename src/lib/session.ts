@@ -8,6 +8,8 @@ import * as Sentry from "@sentry/nextjs";
 import { redirect } from "next/navigation";
 import { valjAktivtMedlemskap } from "@/lib/aktiv-bostad";
 import { lasAndel } from "@/lib/andelar";
+import type { Bostadsval } from "@/lib/bostader";
+import { sparadDag } from "@/lib/format";
 import { bostadHeader } from "@/lib/bostad-header";
 import { kastaVanligtDatabasfel } from "@/lib/databas-fel";
 import { arGiltigtId } from "@/lib/giltigt-id";
@@ -121,12 +123,10 @@ export interface AktivBostad {
   bostader: Bostadsval[];
 }
 
-/** En rad i vaxlaren (docs/design.md, "Att äga flera bostäder"): adress och upplatelseform, inga belopp. */
-export interface Bostadsval {
-  id: string;
-  namn: string;
-  upplatelseform: "bostadsratt" | "fastighet";
-}
+/** En rad i vaxlaren (docs/design.md, "Att äga flera bostäder" och "Att
+ *  lägga till en bostad"): adress, upplatelseform och forsaljningsdatum, inga
+ *  belopp. */
+export type { Bostadsval } from "@/lib/bostader";
 
 /**
  * Den aktiva bostaden, eller null (ingen bostad annu). Valet ligger pa
@@ -153,7 +153,7 @@ export const hamtaAktivBostad = cache(async (): Promise<AktivBostad | null> => {
             bostad_id: true,
             skapad_at: true,
             agarandel: true,
-            bostad: { select: { adress: true, upplatelseform: true } },
+            bostad: { select: { adress: true, upplatelseform: true, forsaljningsdatum: true } },
           },
           orderBy: [{ skapad_at: "asc" }, { id: "asc" }],
         },
@@ -178,6 +178,7 @@ export const hamtaAktivBostad = cache(async (): Promise<AktivBostad | null> => {
       id: m.bostad_id,
       namn: bostadHeader(m.bostad).bostadsnamn,
       upplatelseform: m.bostad.upplatelseform,
+      saldDatum: m.bostad.forsaljningsdatum ? sparadDag(m.bostad.forsaljningsdatum) : null,
     })),
   };
 });

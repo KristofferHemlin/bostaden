@@ -36,12 +36,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const anvandare = await hamtaAnvandare();
-  // Vaxlarens lista (docs/design.md, "Att äga flera bostäder"). Bara nar det
-  // finns fler an en bostad – annars ar toppraden oforandrad. hamtaAktivBostad
-  // ar cachad per begaran, sa sidan som foljer gor ingen fraga till for den.
+  // Vaxlarens lista (docs/design.md, "Att äga flera bostäder"). Sedan
+  // 2026-12-14 aven med en enda bostad: vaxlaren har raden "Lägg till en
+  // bostad" ("Att lägga till en bostad"). Null bara utan bostad.
+  // hamtaAktivBostad ar cachad per begaran, sa sidan som foljer gor ingen
+  // fraga till for den.
   const aktiv = anvandare ? await hamtaAktivBostad() : null;
-  const bostadslista: Bostadslista | null =
-    aktiv && aktiv.bostader.length > 1 ? { aktivId: aktiv.bostadId, bostader: aktiv.bostader } : null;
+  const bostadslista: Bostadslista | null = aktiv
+    ? { aktivId: aktiv.bostadId, bostader: aktiv.bostader }
+    : null;
 
   return (
     <html lang="sv">

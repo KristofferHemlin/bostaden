@@ -13,7 +13,9 @@
 // Lankarna till inloggningen tar adressen med sig i flikens tillstand, aldrig i
 // URL:en (src/components/epost-lank.tsx).
 
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { AVBRYT_KLASS } from "@/components/kvitto/topprad";
 import { EpostLank } from "@/components/epost-lank";
 import { Ordmarke } from "@/components/vagen-in";
 
@@ -24,9 +26,14 @@ export type Sidofalt = "konto" | "bostad" | null;
 export function Ram({
   sidofalt,
   loggaIn,
+  avbryt,
   children,
 }: {
   sidofalt: Sidofalt;
+  /** Formularet for en ny bostad (docs/design.md, "Att lägga till en
+   *  bostad"): "Avbryt" i stallet for ordmarket, till adressen har. Pa
+   *  telefon i en topprad, pa dator overst i den hogra halvan. */
+  avbryt?: string;
   /** Visar vagarna till inloggningen, med adressen att bara. Utelamnad:
    *  ingen vag dit (kontot finns redan). */
   loggaIn?: { epost: string };
@@ -36,6 +43,15 @@ export function Ram({
     <div className="min-h-screen w-full bg-yta-bas lg:grid lg:grid-cols-2">
       <MorktFalt sidofalt={sidofalt} />
       <div className="flex min-h-screen flex-col lg:bg-yta-upphojd">
+        {avbryt ? (
+          <header className="w-full border-b border-linje bg-yta-upphojd lg:border-0 lg:bg-transparent" data-topprad="">
+            <div className="mx-auto flex w-full max-w-[430px] items-center px-4 py-1.5 lg:max-w-none lg:px-10 lg:py-6">
+              <Link href={avbryt} className={AVBRYT_KLASS}>
+                Avbryt
+              </Link>
+            </div>
+          </header>
+        ) : (
         <header className="mx-auto flex w-full max-w-[430px] items-center justify-between px-4 py-3 lg:max-w-none lg:justify-end lg:px-10 lg:py-6">
           <div className="lg:hidden">
             <Ordmarke />
@@ -62,7 +78,8 @@ export function Ram({
             </>
           ) : null}
         </header>
-        <main className="mx-auto w-full max-w-[430px] px-4 pb-12 pt-1 lg:my-auto lg:max-w-[400px] lg:px-0 lg:pb-20 lg:pt-0">
+        )}
+        <main className={`mx-auto w-full max-w-[430px] px-4 pb-12 ${avbryt ? "pt-5" : "pt-1"} lg:my-auto lg:max-w-[400px] lg:px-0 lg:pb-20 lg:pt-0`}>
           {children}
         </main>
       </div>

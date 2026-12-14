@@ -380,8 +380,8 @@ describe("bostadsväljaren", () => {
     const lista = {
       aktivId: X,
       bostader: [
-        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet" as const },
-        { id: Z, namn: "Lillgatan 2", upplatelseform: "bostadsratt" as const },
+        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet" as const, saldDatum: null },
+        { id: Z, namn: "Lillgatan 2", upplatelseform: "bostadsratt" as const, saldDatum: null },
       ],
     };
     const behallare = document.createElement("div");

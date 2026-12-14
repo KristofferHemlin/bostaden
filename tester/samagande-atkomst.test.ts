@@ -49,6 +49,9 @@ const h = await vi.hoisted(async () => {
     },
     deleteUser: vi.fn(),
     analysera: vi.fn(),
+    // Valkomstkakan: en ny bostad ska aldrig satta den (docs/design.md, "Att
+    // lägga till en bostad").
+    kakaSatt: vi.fn(),
   };
 });
 
@@ -69,7 +72,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "bostad.test" }),
   // Startskarmen laser valkomstkakan (src/lib/valkomst.ts).
-  cookies: async () => ({ get: () => undefined }),
+  cookies: async () => ({ get: () => undefined, set: h.kakaSatt }),
 }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -162,6 +165,9 @@ import { skapaBilagepaket } from "@/app/export/paket/actions";
 import { aterkallaInbjudanAction, skapaInbjudanAction, visaInbjudanAction } from "@/app/inbjudan/actions";
 import { raderaKonto } from "@/lib/konto/radera";
 import { bytBostad, hamtaBostadsval } from "@/app/bostadsval/actions";
+import { laggTillBostad, stangNyBostadRaden, taBortBostad } from "@/app/bostader/actions";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
+import NyBostadSida from "@/app/bostader/ny/page";
 import RootLayout from "@/app/layout";
 import { kravBostad } from "@/lib/session";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
@@ -537,6 +543,23 @@ const VAGAR_MED_ID: Vag[] = [
   {
     vag: "bytBostad",
     anrop: () => bytBostad({}, formular({ bostad_id: X })),
+    avslag: "fel",
+    foljer: "egen",
+  },
+  // Att ta bort en bostad och att stanga raden om en ny bostad (docs/design.md,
+  // "Att lägga till en bostad"). Bada foljer sitt eget medlemskap: id:t ar
+  // bostaden de galler, inte den aktiva. Att ta bort provas ocksa med X:s
+  // egna villkor uppfyllda nedan, sa att avslaget har inte bara beror pa
+  // kvittona.
+  {
+    vag: "taBortBostad",
+    anrop: () => taBortBostad({}, formular({ bostad_id: X })),
+    avslag: "fel",
+    foljer: "egen",
+  },
+  {
+    vag: "stangNyBostadRaden",
+    anrop: () => stangNyBostadRaden({}, formular({ bostad_id: X })),
     avslag: "fel",
     foljer: "egen",
   },
@@ -1323,18 +1346,34 @@ function hittaProp(nod: unknown, namn: string): unknown {
 describe("vaxlaren", () => {
   const layoutLista = async () =>
     hittaProp(await RootLayout({ children: null }), "varde") as
-      | { aktivId: string; bostader: { id: string; namn: string; upplatelseform: string }[] }
+      | { aktivId: string; bostader: { id: string; namn: string; upplatelseform: string; saldDatum: string | null }[] }
       | null;
 
-  it("en bostad: rot-layouten ger ingen lista – toppraden ar oforandrad", async () => {
+  // Sedan 2026-12-14 ger aven en bostad en lista: vaxlaren har raden "Lägg
+  // till en bostad" (docs/design.md, "Att lägga till en bostad"). Till dess
+  // gav en bostad ingen lista och toppraden var en lank.
+  it("en bostad: rot-layouten ger en lista med den enda bostaden", async () => {
     loggaIn(ANNA);
-    expect(await layoutLista()).toBeNull();
+    expect(await layoutLista()).toEqual({
+      aktivId: X,
+      bostader: [{ id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null }],
+    });
   });
 
   it("en delad bostad raknas som en", async () => {
     h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X });
     loggaIn(DORIS);
-    expect(await layoutLista()).toBeNull();
+    expect((await layoutLista())?.bostader.map((b) => b.id)).toEqual([X]);
+  });
+
+  it("en sald bostad bar sitt forsaljningsdatum", async () => {
+    bertilIBada();
+    h.db.tabell("bostad").find((b) => b.id === Y)!.forsaljningsdatum = datum("2026-09-01");
+    loggaIn(BERTIL);
+    expect((await layoutLista())?.bostader).toEqual([
+      { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: "2026-09-01" },
+      { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null },
+    ]);
   });
 
   it("utan inloggning: ingen lista", async () => {
@@ -1348,8 +1387,8 @@ describe("vaxlaren", () => {
     expect(await layoutLista()).toEqual({
       aktivId: Y,
       bostader: [
-        { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt" },
-        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet" },
+        { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: null },
+        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null },
       ],
     });
   });
@@ -1445,6 +1484,8 @@ describe("vaxlaren", () => {
 /** Vägar som prövas i egna fall i den här filen, inte genom listorna. */
 const EGNA_PROV: Record<string, string> = {
   "action hamtaBostadsval": "växlarens lista – 'listan visar bara bostäder hon är medlem i'",
+  "action laggTillBostad": "skapar en ny bostad åt den inloggade och tar inget id – 'att lägga till en bostad'",
+  "sida /bostader/ny": "läser bara hennes egna bostäder – 'att lägga till en bostad'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
   "sida /export/delforsaljning/[id]/datum-pris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
   "action sparaDelforsaljningensDatumOchPris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
@@ -1536,5 +1577,315 @@ describe("åtkomsttestets underlag är komplett", () => {
     for (const [vag, skal] of Object.entries({ ...UNDANTAG, ...EGNA_PROV })) {
       expect(skal.trim().length, vag).toBeGreaterThan(10);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Att lägga till och ta bort en bostad (docs/design.md, "Att lägga till en
+// bostad", beslutat 2026-12-14). Ingen av vagarna far skapa, andra eller ta
+// bort nagot i en bostad hon inte ar medlem i. Att ta bort ska vagras i varje
+// lage dar nagot gar forlorat eller nagon annan berors.
+// ---------------------------------------------------------------------------
+
+/** Den citerade lydelsen i en tabellrad i design.md, utan *"…"*. Las i provet. */
+function lydelse(rad: string): string {
+  const m = lydelseITabellrad(lasDesign(), rad).match(/^\*"(.+)"\*$/);
+  if (!m) throw new Error(`tabellraden "${rad}" är inget citat`);
+  return m[1];
+}
+
+const PZ = "c0000000-0000-4000-8000-0000000000c1";
+
+/** Allt utom en bostad: dess rad, dess medlemskap, projekt, kvitton och inbjudningar. */
+function utom(t: ReturnType<typeof h.db.ogonblick>, bostad: string) {
+  return {
+    bostad: t.bostad.filter((b) => b.id !== bostad),
+    medlemskap: t.medlemskap.filter((m) => m.bostad_id !== bostad),
+    projekt: t.projekt.filter((p) => p.bostad_id !== bostad),
+    kostnad: t.kostnad.filter((k) => k.bostad_id !== bostad),
+    kostnadsrad: t.kostnadsrad,
+    radfordelning: t.radfordelning,
+    bilaga: t.bilaga,
+    inbjudan: t.inbjudan.filter((i) => i.bostad_id !== bostad),
+    agarperiod: t.agarperiod.filter((a) => a.bostad_id !== bostad),
+  };
+}
+
+describe("att lägga till en bostad", () => {
+  const ny = (over: Record<string, string> = {}) =>
+    formular({
+      adress: "Hamngatan 5",
+      ort: "Gävle",
+      place_id: "",
+      latitud: "",
+      longitud: "",
+      kopeskilling: "2 100 000",
+      upplatelseform: "bostadsratt",
+      tilltradesdatum: "2026-11-01",
+      ...over,
+    });
+
+  it("utan inloggning: till inloggningen, ingenting skrivs", async () => {
+    h.inloggad = null;
+    const fore = h.db.ogonblick();
+    const utfall = await kor(() => laggTillBostad(START, ny()));
+    expect((utfall as { kastat: { url: string } }).kastat.url).toBe("/login");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("utan bostad: till registreringen, ingenting skrivs", async () => {
+    loggaIn(CECILIA);
+    const fore = h.db.ogonblick();
+    const utfall = await kor(() => laggTillBostad(START, ny()));
+    expect((utfall as { kastat: { url: string } }).kastat.url).toBe("/registrera");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("skapar bostaden och hennes medlemskap utan andel, gor den aktiv och satter ingen valkomstkaka", async () => {
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    const utfall = await kor(() => laggTillBostad(START, ny()));
+
+    const nya = h.db.tabell("bostad").filter((b) => !fore.bostad.some((f) => f.id === b.id));
+    expect(nya).toHaveLength(1);
+    const id = nya[0].id as string;
+    expect(nya[0]).toMatchObject({ adress: "Hamngatan 5", ort: "Gävle", upplatelseform: "bostadsratt", kopeskilling: 210_000_000n });
+    expect(h.db.tabell("medlemskap").filter((m) => m.bostad_id === id)).toEqual([
+      expect.objectContaining({ anvandare_id: ANNA, agarandel: null }),
+    ]);
+    expect(anvandarrad(ANNA).aktiv_bostad_id).toBe(id);
+    expect((utfall as { kastat: { url: string } }).kastat.url).toBe(`/?tillagd=${X}&ny=${id}`);
+    expect(h.kakaSatt).not.toHaveBeenCalled();
+    // Ingenting annat rors – inte X, inte nagon annans bostad.
+    expect(utom(h.db.ogonblick(), id)).toEqual(utom(fore, id));
+  });
+
+  it("en adress som redan ar hennes avvisas, och ingenting skrivs", async () => {
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    const svar = await laggTillBostad(START, ny({ adress: "storgatan 1, Söderhamn" }));
+    expect(svar).toEqual({ fel: "Du har redan Storgatan 1", falt: "adress" });
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("samma plats-id ar samma bostad, ocksa med en annan stavning", async () => {
+    h.db.tabell("bostad").find((b) => b.id === X)!.place_id = "ChIJ-storgatan";
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    expect(await laggTillBostad(START, ny({ adress: "Storg. 1", place_id: "ChIJ-storgatan" }))).toHaveProperty("falt", "adress");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("jamfors bara med hennes egna bostader – nagon annans adress sags aldrig", async () => {
+    loggaIn(BERTIL);
+    const utfall = await kor(() => laggTillBostad(START, ny({ adress: "Storgatan 1" })));
+    expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.Omdirigering);
+    expect(h.db.tabell("bostad").filter((b) => b.adress === "Storgatan 1")).toHaveLength(2);
+    expect(medlemskap(ANNA, X)).toBeDefined();
+    expect(h.db.tabell("medlemskap").filter((m) => m.bostad_id === X).map((m) => m.anvandare_id)).toEqual([ANNA]);
+  });
+
+  it("ett fel i formularet skriver ingenting", async () => {
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    expect(await laggTillBostad(START, ny({ kopeskilling: "" }))).toHaveProperty("falt", "kopeskilling");
+    expect(await laggTillBostad(START, ny({ tilltradesdatum: "2099-01-01" }))).toHaveProperty("falt", "tilltradesdatum");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("sidan: bara hennes egna bostader, och den aktiva i raden under rubriken", async () => {
+    bertilIBada();
+    loggaIn(BERTIL);
+    const sida = await NyBostadSida({ searchParams: Promise.resolve({ fran: "installningar" }) });
+    const nyBostad = hittaProp(sida, "nyBostad") as { egna: { id: string }[]; avbryt: string };
+    expect(nyBostad.egna.map((b) => b.id)).toEqual([Y, X]);
+    expect(nyBostad.avbryt).toBe("/installningar");
+    expect(hittaProp(sida, "underrad")).toBe(
+      lydelse("Den nya bostadens rad under rubriken").replace("{adress}", "Lillgatan 2"),
+    );
+  });
+
+  it("sidan: Bertil med en bostad far inte se Annas", async () => {
+    loggaIn(BERTIL);
+    const sida = await NyBostadSida({ searchParams: Promise.resolve({}) });
+    const nyBostad = hittaProp(sida, "nyBostad") as { egna: { id: string }[]; avbryt: string };
+    expect(nyBostad.egna.map((b) => b.id)).toEqual([Y]);
+    expect(nyBostad.avbryt).toBe("/");
+  });
+
+  it("sidan: utan bostad till registreringen", async () => {
+    loggaIn(CECILIA);
+    const utfall = await kor(() => NyBostadSida({ searchParams: Promise.resolve({}) }));
+    expect((utfall as { kastat: { url: string } }).kastat.url).toBe("/registrera");
+  });
+});
+
+describe("att ta bort en bostad", () => {
+  // Anna har X med kvitton, och en tom bostad Z med ett projekt, en
+  // agarperiod och en besvarad inbjudan – allt som ska folja med.
+  beforeEach(() => {
+    h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+    h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Z, skapad_at: datum("2026-12-14") });
+    medlemskap(ANNA, X).skapad_at = datum("2019-06-01");
+    h.db.lagg("projekt", { id: PZ, bostad_id: Z, namn: "Altanen", ar: 2025 });
+    h.db.lagg("agarperiod", { bostad_id: Z, anvandare_id: ANNA, fran: datum("2020-01-01"), andel: 100, forvarvssatt: "samma_dag" });
+    h.db.lagg("inbjudan", { bostad_id: Z, epost: "gammal@exempel.se", inbjuden_av: ANNA, status: "aterkallad" });
+    anvandarrad(ANNA).aktiv_bostad_id = Z;
+  });
+
+  const vagrar = () => lydelse("När servern vägrar ta bort");
+
+  it("tar bort bostaden med det som hor till den, gor en annan aktiv och leder till oversikten", async () => {
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    const utfall = await kor(() => taBortBostad({}, formular({ bostad_id: Z })));
+
+    expect((utfall as { kastat: { url: string } }).kastat.url).toBe("/");
+    expect(h.db.tabell("bostad").some((b) => b.id === Z)).toBe(false);
+    expect(h.db.tabell("projekt").some((p) => p.id === PZ)).toBe(false);
+    expect(h.db.tabell("medlemskap").some((m) => m.bostad_id === Z)).toBe(false);
+    expect(h.db.tabell("inbjudan").some((i) => i.bostad_id === Z)).toBe(false);
+    expect(h.db.tabell("agarperiod").some((a) => a.bostad_id === Z)).toBe(false);
+    expect(anvandarrad(ANNA).aktiv_bostad_id).toBe(X);
+    expect(utom(h.db.ogonblick(), Z)).toEqual(utom(fore, Z));
+  });
+
+  it("tas en bostad bort som inte ar aktiv star den aktiva kvar", async () => {
+    bertilIBada();
+    h.db.lagg("bostad", { id: "b0000000-0000-4000-8000-00000000000d", adress: "Fjarde", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+    h.db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: "b0000000-0000-4000-8000-00000000000d" });
+    anvandarrad(BERTIL).aktiv_bostad_id = X;
+    loggaIn(BERTIL);
+    await kor(() => taBortBostad({}, formular({ bostad_id: "b0000000-0000-4000-8000-00000000000d" })));
+    expect(h.db.tabell("bostad").some((b) => b.id === "b0000000-0000-4000-8000-00000000000d")).toBe(false);
+    expect(anvandarrad(BERTIL).aktiv_bostad_id).toBe(X);
+  });
+
+  const lagen: [string, () => void][] = [
+    ["ett kvitto", () => h.db.lagg("kostnad", { bostad_id: Z, leverantor: "Byggmax", totalbelopp: 10_000, betaldatum: datum("2025-01-01") })],
+    ["ett utkast", () => h.db.lagg("kostnad", { bostad_id: Z, skapad_av: ANNA })],
+    ["ett arkiverat kvitto", () => h.db.lagg("kostnad", { bostad_id: Z, leverantor: "IKEA", totalbelopp: 500, arkiverad: true })],
+    ["en annan medlem", () => h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: Z })],
+    ["en inbjudan som vantar", () => h.db.lagg("inbjudan", { bostad_id: Z, epost: "erik@exempel.se", inbjuden_av: ANNA })],
+    [
+      "den ar hennes enda bostad",
+      () => {
+        const m = medlemskap(ANNA, X);
+        h.db.tabell("medlemskap").splice(h.db.tabell("medlemskap").indexOf(m), 1);
+      },
+    ],
+  ];
+
+  it.each(lagen)("vagras nar bostaden har %s, och ingenting rors", async (_namn, forbered) => {
+    forbered();
+    loggaIn(ANNA);
+    const fore = h.db.ogonblick();
+    const utfall = await kor(() => taBortBostad({}, formular({ bostad_id: Z })));
+    expect(utfall).toEqual({ varde: { fel: vagrar() } });
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("en annans bostad gar aldrig att ta bort – inte heller nar den uppfyller villkoren", async () => {
+    bertilIBada();
+    loggaIn(BERTIL);
+    const fore = h.db.ogonblick();
+    const svar = await taBortBostad({}, formular({ bostad_id: Z }));
+    expect(svar.fel).toBe("Bostaden hittades inte.");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("en medlem kan inte ta bort en bostad som delas, och ett ogiltigt id ger fel", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X });
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: Y });
+    loggaIn(DORIS);
+    const fore = h.db.ogonblick();
+    expect(await taBortBostad({}, formular({ bostad_id: X }))).toEqual({ fel: vagrar() });
+    expect(await taBortBostad({}, formular({ bostad_id: "inte-ett-id" }))).toHaveProperty("fel");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("installningarna erbjuder raden bara nar villkoren haller", async () => {
+    loggaIn(ANNA);
+    const taBortProp = async () =>
+      hittaProp(await InstallningarSida({ searchParams: Promise.resolve({}) }), "taBort");
+    expect(await taBortProp()).toEqual({ bostadId: Z, adress: "Tredje gatan 3", annan: "Storgatan 1" });
+
+    for (const [namn, forbered] of lagen) {
+      seeda();
+      h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+      h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Z, skapad_at: datum("2026-12-14") });
+      medlemskap(ANNA, X).skapad_at = datum("2019-06-01");
+      anvandarrad(ANNA).aktiv_bostad_id = Z;
+      forbered();
+      expect(await taBortProp(), namn).toBeNull();
+    }
+  });
+});
+
+describe("raden om en ny bostad efter forsaljningen", () => {
+  // Cecilia har en sald bostad Z vars deklaration ar klar: alla obligatoriska
+  // fragor besvarade och inga kvitton.
+  beforeEach(() => {
+    h.db.lagg("bostad", {
+      id: Z,
+      adress: "Tredje gatan 3",
+      upplatelseform: "fastighet",
+      tilltradesdatum: datum("2020-01-01"),
+      kopeskilling: 200_000_000n,
+      kopkostnader: 0n,
+      nybyggd_vid_forvarv: false,
+      forsaljningsdatum: datum("2026-09-01"),
+      forsaljningspris: 250_000_000n,
+      forsaljningsutgifter: 0n,
+    });
+    h.db.lagg("medlemskap", { anvandare_id: CECILIA, bostad_id: Z, agarandel: 100 });
+    // Z ar vald uttryckligen: ett medlemskap till i samma ogonblick ger annars
+    // ingen bestamd aldsta bostad (CLAUDE.md, "Lika tidsstämplar är ingen ordning").
+    anvandarrad(CECILIA).aktiv_bostad_id = Z;
+    loggaIn(CECILIA);
+  });
+
+  const rad = async () =>
+    hittaProp(await OversiktSida({ searchParams: Promise.resolve({}) }), "bostadId") === Z;
+
+  it("visas nar deklarationen ar klar och hon inte har nagon annan osald bostad", async () => {
+    expect(await rad()).toBe(true);
+  });
+
+  it("visas inte nar deklarationen inte ar klar", async () => {
+    h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsutgifter = null;
+    expect(await rad()).toBe(false);
+  });
+
+  it("visas inte nar hon har en annan bostad som inte ar sald – men nar den andra ocksa ar sald", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: CECILIA, bostad_id: Y });
+    expect(await rad()).toBe(false);
+    h.db.tabell("bostad").find((b) => b.id === Y)!.forsaljningsdatum = datum("2025-01-01");
+    expect(await rad()).toBe(true);
+  });
+
+  it("krysset sparas pa hennes medlemskap i just den bostaden, och raden visas inte igen", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: Z, agarandel: 100 });
+    expect(await stangNyBostadRaden({}, formular({ bostad_id: Z }))).toEqual({ klar: true });
+    expect(medlemskap(CECILIA, Z).ny_bostad_raden_stangd).toBeInstanceOf(Date);
+    expect(medlemskap(DORIS, Z).ny_bostad_raden_stangd).toBeNull();
+    expect(await rad()).toBe(false);
+  });
+
+  it("krysset for en bostad hon inte ar medlem i andrar ingenting", async () => {
+    const fore = h.db.ogonblick();
+    expect(await stangNyBostadRaden({}, formular({ bostad_id: X }))).toHaveProperty("fel");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("bekraftelsen namnger den tidigare bostaden – bara om bada ar hennes", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: CECILIA, bostad_id: Y });
+    anvandarrad(CECILIA).aktiv_bostad_id = Y;
+    const sida = await OversiktSida({ searchParams: Promise.resolve({ tillagd: Z, ny: Y }) });
+    expect(hittaProp(sida, "tidigare")).toBe("Tredje gatan 3");
+    expect(hittaProp(sida, "ny")).toBe("Lillgatan 2");
+
+    const annans = await OversiktSida({ searchParams: Promise.resolve({ tillagd: X, ny: Y }) });
+    expect(hittaProp(annans, "tidigare")).toBeUndefined();
   });
 });

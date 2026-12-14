@@ -1,5 +1,6 @@
-// Installningssidan (docs/design.md, "Installningssidan"): fyra kort i
-// lasläge – Bostaden, Förvärvet, Tillgång, Ditt konto. Sjalva kort- och
+// Installningssidan (docs/design.md, "Installningssidan"): fem kort i
+// lasläge – Dina bostäder (sedan 2026-12-14, "Att lägga till en bostad"),
+// Bostaden, Förvärvet, Tillgång, Ditt konto. Sjalva kort- och
 // redigeringslogiken ligger i ./kort.tsx (klientkomponent); den har filen
 // laser bara ihop data fran databasen. Nas via kugghjulet i navigationen.
 
@@ -29,12 +30,15 @@ export default async function InstallningarSida({
   // oversikten, eller utan ?fran=, visas ingen (src/lib/installningar-fran.ts).
   const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
-  const { bostadId, agarandel } = await kravBostad();
-  const [bostad, andelar, perioder, medlemmarnasKop] = await Promise.all([
+  const { bostadId, agarandel, bostader } = await kravBostad();
+  const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),
     hamtaAgarperioder(bostadId, anvandare.id),
     hamtaMedlemmarnasKop(bostadId),
+    // Alla tillstand – utkast och arkiverade raknas (docs/design.md, "Att
+    // lägga till en bostad").
+    prisma.kostnad.count({ where: { bostad_id: bostadId } }),
   ]);
   // Den som kopt in sig: hennes kop ar den forsta perioden, och den enda
   // kopperiod en inbjudan ger (docs/design.md, "Den som köpt in sig ser sitt
@@ -50,6 +54,14 @@ export default async function InstallningarSida({
         }
       : null;
   const { bostadsnamn } = bostadHeader(bostad);
+  // Raden "Ta bort bostaden för alltid" visas bara nar alla fyra villkoren
+  // haller. Den andra bostaden ar den aldsta av hennes ovriga – samma som
+  // servern gor aktiv (src/app/bostader/actions.ts).
+  const annan = bostader.find((b) => b.id !== bostadId) ?? null;
+  const taBort =
+    antalKvitton === 0 && andelar.medlemmar.length === 1 && andelar.inbjudningar.length === 0 && annan
+      ? { bostadId, adress: bostadsnamn, annan: annan.namn }
+      : null;
   const arBostadsratt = bostad.upplatelseform === "bostadsratt";
   // Samma tva tal som kortet Tillgang visar (dela-bostaden.tsx): delad nar
   // nagon mer har bostaden, och summan over taket nar andelarna inte gar ihop.
@@ -117,6 +129,8 @@ export default async function InstallningarSida({
         }}
         bostadsnamn={bostadsnamn}
         saldDatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}
+        bostader={{ lista: bostader, aktivId: bostadId }}
+        taBort={taBort}
       />
     </Skarm>
   );

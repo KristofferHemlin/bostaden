@@ -15,7 +15,7 @@
 // FORDROJNING_MS fordrojning mellan tangenttryckningar. En pagaende sokning
 // avbryts nar en ny tangent trycks.
 
-import { type Ref, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from "react";
 import { Falt, FALTFEL_KLASS, INPUT_KLASS } from "@/components/skarm";
 import { FALTFEL_ATTRIBUT } from "@/lib/formularfel";
 import { ortEfterUppslag } from "@/lib/ort-fran-uppslag";
@@ -76,7 +76,16 @@ export function AdressFalt({
   fel,
   inputKlass = INPUT_KLASS,
   ortSomRad = false,
+  narAdressenAndras,
+  underFaltet,
 }: {
+  /** Anropas nar adressen eller det valda forslaget andras – formularet for
+   *  en ny bostad kanner igen hennes egna adresser (docs/design.md, "Att
+   *  lägga till en bostad"). */
+  narAdressenAndras?: (v: { adress: string; platsId: string }) => void;
+  /** Det som star direkt under adressfaltet, efter felet: hjalptexten och
+   *  rutan om en adress som redan ar hennes. */
+  underFaltet?: ReactNode;
   /** Faltens klass. Registreringen har 48 px hoga falt
    *  (src/components/vagen-in.tsx). */
   inputKlass?: string;
@@ -125,6 +134,13 @@ export function AdressFalt({
   const ortFaltRef = useRef<HTMLInputElement | null>(null);
   const [lat, setLat] = useState(forval?.lat ?? "");
   const [lng, setLng] = useState(forval?.lng ?? "");
+
+  // Den som lyssnar far adressen som den star, och forslagets id nar ett valts.
+  const narAdressenAndrasRef = useRef(narAdressenAndras);
+  narAdressenAndrasRef.current = narAdressenAndras;
+  useEffect(() => {
+    narAdressenAndrasRef.current?.({ adress, platsId });
+  }, [adress, platsId]);
 
   const [forslag, setForslag] = useState<Forslag[]>([]);
   const [oppen, setOppen] = useState(false);
@@ -384,6 +400,7 @@ export function AdressFalt({
             {fel}
           </p>
         ) : null}
+        {underFaltet}
       </div>
 
       {ortSomRad && !visaOrtfalt ? (
