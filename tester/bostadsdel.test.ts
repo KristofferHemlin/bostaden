@@ -273,7 +273,9 @@ describe("projektets sida", () => {
   it("visar svaret som en rad, med fritexten dar Annat star", async () => {
     await sparat(sparaVadOchVar({}, svar(["KOK", "EL", "ANNAT"], "Trappan")));
     const rad = (await projektsidan()).match(
-      new RegExp(`<div class="flex justify-between gap-3"><span[^>]*>${radensEtikett()}<\\/span><span[^>]*>(.*?)<\\/span><\\/div>`),
+      // Raden hittas på sin etikett, inte på radens klasser (CLAUDE.md: ett
+      // test hittar sitt element på texten användaren läser).
+      new RegExp(`<div[^>]*><span[^>]*>${radensEtikett()}<\\/span><span[^>]*>(.*?)<\\/span><\\/div>`),
     );
     expect(utanTaggar(rad![1])).toBe("Kök, El, Trappan");
   });

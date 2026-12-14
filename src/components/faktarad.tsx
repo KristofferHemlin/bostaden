@@ -26,21 +26,28 @@ export function Faktarad({
   /** En vag att andra svaret, direkt efter vardet. */
   lank?: { href: string; text: string };
 }) {
+  // Ryms inte etiketten och svaret bredvid varandra flyttar svaret till en
+  // egen rad under etiketten, i stallet for att bada bryts mitt i. Andra-lanken
+  // ar en egen enhet efter svaret, och hamnar under det om den inte ryms –
+  // aldrig inklamd mellan tva brutna rader (live 2026-12-14, 375 px:
+  // "Skick vid försäljningen" med "4 – Nästan nytt skick" och Ändra).
   return (
-    <div className="flex justify-between gap-3">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
       <span className="text-text-sekundar">{etikett}</span>
-      <span className={`flex items-center gap-1.5 text-right ${dampad ? "text-text-sekundar" : "text-text-primar"}`}>
+      <span
+        className={`ml-auto flex flex-wrap items-baseline justify-end gap-x-1.5 text-right ${dampad ? "text-text-sekundar" : "text-text-primar"}`}
+      >
         {atgard ? (
           <span
             aria-hidden
-            className="inline-block h-1.5 w-1.5 rounded-full bg-accent"
+            className="inline-block h-1.5 w-1.5 self-center rounded-full bg-accent"
           />
         ) : null}
-        {varde}
+        <span>{varde}</span>
         {lank ? (
           <Link
             href={lank.href}
-            className="ml-1 text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+            className="whitespace-nowrap text-text-sekundar underline underline-offset-2 hover:text-text-primar"
           >
             {lank.text}
           </Link>

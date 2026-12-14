@@ -118,19 +118,34 @@ export function Kvittorad({
             {underStatus}
           </p>
         ) : null}
-        {avdragsrader.map((text, i) => (
-          <p key={text} className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-avdragsrad="">
-            {text}
-            {raknasMed && i === avdragsrader.length - 1 ? (
-              <>
-                {" · "}
-                <span className="text-text-klart" data-raknas-med="">
-                  <RaknasMed text={raknasMed} />
-                </span>
-              </>
-            ) : null}
-          </p>
-        ))}
+        {avdragsrader.map((text, i) => {
+          const sist = Boolean(raknasMed) && i === avdragsrader.length - 1;
+          // Punkten hör till avdraget: dess sista ord och " ·" hålls ihop med
+          // ett vanligt mellanslag i en enhet som inte bryts, och "{x} räknas
+          // med" är en egen enhet efter det. Ryms den inte flyttar den hel
+          // till nästa rad, så att "räknas med" aldrig står ensamt och ingen
+          // rad börjar med en punkt (live 2026-12-14, 375 px). Texten är
+          // densamma som förut, " · " med vanliga mellanslag.
+          const delning = sist ? text.lastIndexOf(" ") : -1;
+          return (
+            <p key={text} className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-avdragsrad="">
+              {sist ? (
+                <>
+                  {delning > 0 ? `${text.slice(0, delning)} ` : null}
+                  <span className="whitespace-nowrap">{`${text.slice(delning + 1)} ·`}</span>{" "}
+                  {/* Inline-block flyttar enheten hel, och bryter inuti –
+                      mellan beloppet och "räknas med", aldrig i beloppet –
+                      bara när den är bredare än raden, som vid 320 px. */}
+                  <span className="inline-block max-w-full text-text-klart" data-raknas-med="">
+                    <RaknasMed text={raknasMed!} />
+                  </span>
+                </>
+              ) : (
+                text
+              )}
+            </p>
+          );
+        })}
         {raknasMed && avdragsrader.length === 0 ? (
           // Raknas med utan avdrag kan inte uppsta i dag, men talet ska inte
           // forsvinna om det gor det.
