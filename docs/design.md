@@ -2239,7 +2239,20 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto blir då en sandknapp.
 
-**Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element, utom i läget ovan.
+**Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element, utom när bostaden är såld (nedan). Till 2026-12-15 stod här *utom i läget ovan*, alltså först när deklarationen var klar.
+
+**En såld bostad – beslutat av Kristoffer 2026-12-15.** Efter försäljningen är det hon ska göra att deklarera, inte att samla kvitton. Därför:
+
+- **Lägg till kvitto är en sandknapp så fort bostaden är såld**, inte först när deklarationen är klar. Den finns kvar, eftersom en faktura kan komma efter försäljningen.
+- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp, och kvittoknappen ska inte ta platsen. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
+- **En såld bostad visar aldrig förstaskärmen.** Den är skriven för den som ska börja samla kvitton, och *"Spara kvittona nu, dra av dem när du säljer"* är fel besked till den som redan har sålt. Saknar en såld bostad kvitton står i stället ett kort med rubriken i rubrikstil, en rad i dämpad text och *Lägg till kvitto* som sandknapp:
+
+| Del | Text |
+|---|---|
+| Rubrik | Inga kvitton på {adress} |
+| Rad | Har du inte gjort något med bostaden är 0 kr i förbättringar rätt, och deklarationen kan bli klar ändå. |
+
+**Skälet är den som köpt, inte gjort något och sålt.** Hon har inga kvitton och behöver inga, och appen ska säga att det är rätt i stället för att be henne om något hon inte har.
 
 **Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
 
@@ -3858,6 +3871,12 @@ Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat.
 #### Den klara deklarationen
 
 **Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
+
+**Utan kvitton säger den klara deklarationen att 0 kr är rätt – beslutat av Kristoffer 2026-12-15.** Har bostaden inga kvitton står en rad i dämpad text under förbättringstalen, i kortet *Det här förs till* och i översiktens deklarationskort:
+
+> Inga förbättringar registrerade, så 0 kr är rätt.
+
+Raden står bara när bostaden saknar kvitton helt, inte när kvitton finns men inget räknas med: då vore *inga registrerade* osant. **Knappen *Visa kvittona bakom beloppen* visas inte heller då**, eftersom den bara leder till två sidor med 0 kr. Sidan finns kvar för den som har kvitton.
 
 **Kortet har resultatet sist, efter rutorna och andelen**, beslutat av Kristoffer 2026-12-05: *Vinst* eller *Förlust* med etiketten i primär ton och beloppet i rubrikstil, som delförsäljningens sista rad. Det följer växeln som raderna ovanför, och saknas ett av talen står strecket. Hur det räknas står i `CLAUDE.md` under *Deklarationerna*.
 
