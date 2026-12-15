@@ -3725,13 +3725,14 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Varför villkoren är så snäva:** en bostad med kvitton är ett arkiv, och ett arkiv som försvinner tar bevisningen med sig. Den som vill bli av med en bostad med kvitton har en annan väg, radering av kontot på begäran. **En bostad någon annan har tillgång till är inte hennes att ta bort**, och att lämna en sådan är en annan funktion som inte är byggd.
 
-**På översikten för en såld bostad står frågan om en ny bostad** – en rad med streckad kant i den samlade radens form, utan orange knapp, med en pil och ett kryss. Den står under deklarationskortet och räknas inte till de högst två korten ovanför bostadskortet. Den visas bara när allt detta gäller:
+**På översikten för en såld bostad står frågan om en ny bostad** – en rad med streckad kant i den samlade radens form, utan orange knapp, med en pil och **utan kryss**. Den står under deklarationskortet och räknas inte till de högst två korten ovanför bostadskortet. Den visas bara när allt detta gäller:
 
 - deklarationen för slutförsäljningen är klar, alltså varje fråga besvarad – före det har översikten nog att visa
 - hon har ingen annan bostad som inte är såld
-- hon har inte stängt raden för just den här bostaden
 
-**Krysset gäller den bostaden och henne**, och sparas på hennes medlemskap (`medlemskap.ny_bostad_raden_stangd`). Säljer hon nästa bostad kommer frågan där. **Raden försvinner av sig själv när en ny bostad läggs till**, eftersom hon då har en bostad som inte är såld.
+**Raden försvinner av sig själv när en ny bostad läggs till**, eftersom hon då har en bostad som inte är såld. Säljer hon nästa bostad kommer frågan där.
+
+**Raden har inget kryss, för nu – beslutat av Kristoffer 2026-12-15.** Beslutet 2026-12-14 gav den ett kryss som sparades per bostad och person, i en ny kolumn på medlemskapet. Ett kryss som ska hålla mellan enheter kräver en kolumn i databasen, och ett kryss som sparas i webbläsaren kommer tillbaka på nästa enhet. Raden står därför kvar tills en ny bostad läggs till. Ingen kolumn finns för den.
 
 **En orange knapp per skärm.** Formuläret har *Spara bostad*. Väljaren, kortet *Dina bostäder*, raden efter försäljningen och bekräftelsen att ta bort har ingen.
 
