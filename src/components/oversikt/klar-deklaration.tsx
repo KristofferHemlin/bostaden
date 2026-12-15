@@ -15,6 +15,7 @@ import type { Deklarationsvy } from "@/lib/deklarationer";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { RESULTAT_FORLUST_BOSTADSRATT, RESULTAT_VINST_BOSTADSRATT } from "@/lib/foreningstal-text";
 import { formateraAndel } from "@/lib/samagande";
+import { INGA_FORBATTRINGAR } from "@/lib/sald-bostad-text";
 import { forvaltSatt, resultatet, slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 
 export const OPPNA_UNDERLAGET = "Öppna underlaget";
@@ -83,6 +84,13 @@ export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Dekla
               </div>
             ))}
           </div>
+        ) : null}
+        {/* Bostaden saknar kvitton: 0 kr ar ratt (docs/design.md, "Utan
+            kvitton säger den klara deklarationen att 0 kr är rätt"). */}
+        {rader.length > 0 && vy.fakta.antalKvitton === 0 ? (
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-inga-forbattringar="">
+            {INGA_FORBATTRINGAR}
+          </p>
         ) : null}
         {sattRad ? <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{sattRad}</p> : null}
         {varfor.length > 0 ? (

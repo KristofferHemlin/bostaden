@@ -99,11 +99,16 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
         olikaTillfallen={t.olika ? { inkopspris: t.inkopsprisOlika } : undefined}
         forsaljning={t.forsaljning}
         bostadsratt={t.bostadsratt}
+        utanKvitton={vy.fakta.antalKvitton === 0}
       />
       <Kort>
         <div className="space-y-4 p-4">
           <p className="font-granssnitt text-sm text-text-primar">{deklarerasNar(slut.ar)}</p>
-          <VisaKvittonaLank className={SEKUNDARKNAPP_KLASS}>{VISA_KVITTONA}</VisaKvittonaLank>
+          {/* Utan kvitton leder knappen bara till tva sidor med 0 kr
+              (docs/design.md, 2026-12-15). */}
+          {vy.fakta.antalKvitton > 0 ? (
+            <VisaKvittonaLank className={SEKUNDARKNAPP_KLASS}>{VISA_KVITTONA}</VisaKvittonaLank>
+          ) : null}
           <Link
             href="/export/forsaljning?fragor=1"
             className="flex min-h-[44px] items-center font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"

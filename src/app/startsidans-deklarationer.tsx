@@ -10,7 +10,8 @@
 // leder till checklistan.
 
 import Link from "next/link";
-import { Kort } from "@/components/skarm";
+import { Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { SVARA_PA_FRAGORNA } from "@/lib/sald-bostad-text";
 import type { Deklaration } from "@/doman/deklarationer";
 import { SVARA, deklarationensRubrik, fragansRadtext, lageText } from "@/lib/deklaration-text";
 import { STARTSIDAN_ALLA, STARTSIDAN_UNDERRAD } from "@/lib/foreningstal-text";
@@ -41,10 +42,14 @@ export function StartsidansDeklaration({
   d,
   delad,
   vag,
+  primar = false,
 }: {
   d: Deklaration;
   delad: boolean;
   vag: (f: Deklaration["fragor"][number]) => Svarsvag;
+  /** Skarmens orange element: slutforsaljningens kort nar bostaden ar sald
+   *  (docs/design.md, "En såld bostad", 2026-12-15). */
+  primar?: boolean;
 }) {
   const obesvarade = d.fragor.filter((f) => !f.besvarad);
   const checklistan = deklarationensAdress(d);
@@ -87,6 +92,11 @@ export function StartsidansDeklaration({
             </li>
           ) : null}
         </ul>
+        {primar ? (
+          <Link href={checklistan} className={`${PRIMARKNAPP_KLASS} mt-4`} data-svara-pa-fragorna="">
+            {SVARA_PA_FRAGORNA}
+          </Link>
+        ) : null}
       </section>
     </Kort>
   );

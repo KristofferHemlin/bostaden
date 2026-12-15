@@ -16,6 +16,7 @@
 // fore rutorna. De foljer vaxeln. Utan andel att vaxla med – en ensam agare –
 // finns ingen vaxel och ett tal per rad.
 
+import { INGA_FORBATTRINGAR } from "@/lib/sald-bostad-text";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -103,6 +104,7 @@ export function Redovisningssatt({
   olikaTillfallen,
   forsaljning,
   bostadsratt = false,
+  utanKvitton = false,
 }: {
   blankett: Blankettnamn;
   /** Andelen i procent, mer an 0 och under 100. Null: ingen vaxel – ett tal
@@ -125,6 +127,10 @@ export function Redovisningssatt({
    *  kontrolluppgift. Raden sager det, meningen under kortet forklarar, och
    *  forklaringen av resultatet visas inte – talet ar inte det hon ska fora in. */
   bostadsratt?: boolean;
+  /** Bostaden saknar kvitton: raden om att 0 kr ar ratt under talen
+   *  (docs/design.md, "Utan kvitton säger den klara deklarationen att 0 kr
+   *  är rätt", 2026-12-15). */
+  utanKvitton?: boolean;
 }) {
   const sok = useSearchParams();
   const delat = useContext(Valet);
@@ -218,8 +224,15 @@ export function Redovisningssatt({
           ) : null}
           {forsaljning ? <Resultatrad belopp={resultatet} bostadsratt={bostadsratt} /> : null}
         </div>
+        {utanKvitton ? (
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-inga-forbattringar="">
+            {INGA_FORBATTRINGAR}
+          </p>
+        ) : null}
         {forsaljning && bostadsratt ? (
-          <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-foreningens-tal="">
+          // Egen luft efter raden om 0 kr, av samma skal som efter
+          // meningen om foreningens tal nedan: annars lases de som ett stycke.
+          <p className={`${utanKvitton ? "mt-3" : "mt-1"} font-granssnitt text-sm text-text-sekundar`} data-foreningens-tal="">
             {UNDER_KORTET_BOSTADSRATT}
           </p>
         ) : null}

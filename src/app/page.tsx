@@ -16,6 +16,7 @@
 // Utan session visas i stallet landningssidan (docs/design.md, Landningssidan).
 // Ingen inloggad ser den nagonsin; ingen utloggad nar startskarmen.
 
+import { INGA_KVITTON_RAD, ingaKvittonRubrik } from "@/lib/sald-bostad-text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -252,6 +253,9 @@ export default async function Oversikt({
   // form").
   const saldDatum = bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null;
   const klarSlut = dekl.deklarationer.find((d) => d.slag === "slut" && d.lage === "klar") ?? null;
+  // En sald bostad (docs/design.md, "En såld bostad", 2026-12-15): Lägg till
+  // kvitto blir sand, och det orange elementet ar deklarationens.
+  const sald = bostad.forsaljningsdatum !== null;
 
   // Fragan om en ny bostad (docs/design.md, "Att lägga till en bostad"): bara
   // nar slutforsaljningens deklaration ar klar, hon inte har nagon annan
@@ -306,7 +310,12 @@ export default async function Oversikt({
           data={{ "data-startsidans-deklaration": d.slag }}
         />
       ) : (
-        <StartsidansDeklaration d={d} delad={dekl.fakta.delad} vag={svarsvagFor(d, dekl)} />
+        <StartsidansDeklaration
+          d={d}
+          delad={dekl.fakta.delad}
+          vag={svarsvagFor(d, dekl)}
+          primar={sald && d.slag === "slut"}
+        />
       ),
     })),
     ...inbjudningar.map((vy) => ({
@@ -353,7 +362,7 @@ export default async function Oversikt({
   ];
 
   const laggTillKvitto = (
-    <Link href="/kostnad/nytt?fran=/" className={`${klarSlut ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
+    <Link href="/kostnad/nytt?fran=/" className={`${sald ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
       <KameraIkon />
       Lägg till kvitto
     </Link>
@@ -370,7 +379,7 @@ export default async function Oversikt({
       {/* Ingen synlig sidrubrik (se ovan), men sidan har en: utan den har en
           skarmlasare ingen titel att meddela nar sidan oppnas. Forstaskarmen
           har en synlig rubrik i stallet. */}
-      {!tomt ? <h1 className="sr-only">Översikt</h1> : null}
+      {!tomt || sald ? <h1 className="sr-only">Översikt</h1> : null}
       {/* Bekraftelsen efter anslutning raknas inte bland korten overst: den
           ar tillfallig (docs/design.md, "Översikten, ny form"). */}
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
@@ -392,7 +401,17 @@ export default async function Oversikt({
           bostadskortet. */}
       {visaNyBostadRad ? <NyBostadRad /> : null}
       <KortenOverst poster={poster} />
-      {tomt ? (
+      {tomt && sald ? (
+        // Forstaskarmen ar for den som ska borja samla kvitton, inte for den
+        // som redan har salt (docs/design.md, "En såld bostad", 2026-12-15).
+        <Kort>
+          <section className="p-5" data-sald-utan-kvitton="">
+            <h2 className="font-rubrik text-lg text-text-primar">{ingaKvittonRubrik(bostadsnamn)}</h2>
+            <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{INGA_KVITTON_RAD}</p>
+            <div className="mt-4">{laggTillKvitto}</div>
+          </section>
+        </Kort>
+      ) : tomt ? (
         <Forstaskarmen />
       ) : (
         <>
@@ -405,8 +424,9 @@ export default async function Oversikt({
           />
 
           {/* Direkt under bostadskortet. Skarmens enda orange element, utom
-              nar deklarationen ar klar: da ar det "Öppna underlaget", och den
-              har blir en sandknapp. */}
+              nar bostaden ar sald: da ar det deklarationens ("Svara på
+              frågorna" eller "Öppna underlaget"), och den har blir en
+              sandknapp (docs/design.md, "En såld bostad"). */}
           {laggTillKvitto}
 
           {/* Projektkortet, mellan knappen och kvittolistan. Finns inga
