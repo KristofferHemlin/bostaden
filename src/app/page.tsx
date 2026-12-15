@@ -83,12 +83,19 @@ import { harOsaldBostadUtom } from "@/lib/bostader";
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
 import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
+import {
+  kvittonUtanBeloppRad,
+  kvittonUtanBeloppRubrik,
+  kvittonUtanBeloppSokvag,
+  visasKvittonUtanBelopp,
+} from "@/lib/kvitton-utan-belopp";
 import { Kvittorad } from "@/components/kvittorad";
 import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import {
   ChecklistaIkon,
   CirkeldiagramIkon,
+  DokumentIkon,
   HusKronorIkon,
   KameraIkon,
   MappPlusIkon,
@@ -180,7 +187,7 @@ export default async function Oversikt({
   // De sex senast tillagda kvittona for listan – egen lasning eftersom domanens
   // kostnadstyp inte bar leverantor, anteckning eller dokumentdatum. Antal
   // kvitton lases separat: listan ar kapad till sex.
-  const [senasteKvitton, antalKvitton] = await Promise.all([
+  const [senasteKvitton, antalKvitton, utanBelopp] = await Promise.all([
     prisma.kostnad.findMany({
       // Tomma utkast visas inte bland de sex senaste (src/lib/tomt-utkast.ts).
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
@@ -208,6 +215,14 @@ export default async function Oversikt({
     }),
     prisma.kostnad.count({
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
+    }),
+    // Kvitton som saknar belopp: utkast som inte ar tomma, samma urval som
+    // Återstår (docs/design.md, "Kvitton som saknar belopp går först i nästa
+    // steg"). Senast tillagda forst, och id:t racker for lanken.
+    prisma.kostnad.findMany({
+      where: { bostad_id: bostadId, arkiverad: false, totalbelopp: null, ...INTE_TOMT_UTKAST },
+      orderBy: [{ skapad_at: "desc" }, { id: "asc" }],
+      select: { id: true },
     }),
   ]);
 
@@ -265,7 +280,11 @@ export default async function Oversikt({
   // den aldsta forsaljningen forst; inbjudan till mig; nasta steg; mina
   // vantande inbjudningar. Ar de fler an ett blir alla kompakta.
   const deklarationerKvar = deklarationerMedFragorKvar(dekl.deklarationer);
-  const nastaSteg = nastaStegFor(antalUtanProjekt, { kopeskilling: bostad.kopeskilling, agarandel });
+  const nastaSteg = nastaStegFor(
+    utanBelopp.map((k) => k.id),
+    antalUtanProjekt,
+    { kopeskilling: bostad.kopeskilling, agarandel },
+  );
   const antalOverst =
     deklarationerKvar.length + inbjudningar.length + (nastaSteg ? 1 : 0) + vantandeInbjudningar.length;
   const kompakt = antalOverst > 1;
@@ -485,12 +504,18 @@ export default async function Oversikt({
 const ANTAL_PROJEKT_PA_STARTSIDAN = 3;
 
 type NastaSteg =
+  | { slag: "utan_belopp"; ider: string[]; sammanfattning: string }
   | { slag: "kvitton"; antal: number; sammanfattning: string }
   | { slag: Bostadsuppgift; sammanfattning: string };
 
-/** Nasta steg, ett i taget (docs/design.md, "Översikten, ny form"): N
+/** Nasta steg, ett i taget (docs/design.md, "Översikten, ny form"): N kvitton
+ *  som saknar belopp, annars N
  *  kvitton utan projekt, annars kopeskillingen, annars agarandelen. */
-function nastaStegFor(antalUtanProjekt: number, svar: Bostadssvar): NastaSteg | null {
+function nastaStegFor(utanBelopp: string[], antalUtanProjekt: number, svar: Bostadssvar): NastaSteg | null {
+  // Kvitton som saknar belopp gar forst, fran ett (docs/design.md, 2026-12-15).
+  if (visasKvittonUtanBelopp(utanBelopp.length)) {
+    return { slag: "utan_belopp", ider: utanBelopp, sammanfattning: kvittonUtanBeloppRubrik(utanBelopp.length) };
+  }
   if (visasKvittonUtanProjekt(antalUtanProjekt)) {
     return { slag: "kvitton", antal: antalUtanProjekt, sammanfattning: kvittonUtanProjektText(antalUtanProjekt) };
   }
@@ -512,7 +537,19 @@ const NASTA_STEG = "Nästa steg";
  *  src/lib/bostadsuppgifter.ts). */
 function NastaStegKort({ steg }: { steg: NastaSteg }) {
   const kort =
-    steg.slag === "kvitton" ? (
+    steg.slag === "utan_belopp" ? (
+      <KompaktKort
+        href={kvittonUtanBeloppSokvag(steg.ider)}
+        ikon={
+          <Ikonruta>
+            <DokumentIkon />
+          </Ikonruta>
+        }
+        rubrik={kvittonUtanBeloppRubrik(steg.ider.length)}
+        rad={kvittonUtanBeloppRad(steg.ider.length)}
+        data={{ "data-kvitton-utan-belopp": "" }}
+      />
+    ) : steg.slag === "kvitton" ? (
       <KompaktKort
         href="/projekt/nytt"
         ikon={

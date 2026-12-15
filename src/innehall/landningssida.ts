@@ -25,7 +25,7 @@ export const HJALTEN = {
   bevis: [
     "Fota kvittot, appen läser av belopp, datum och leverantör",
     "Du behöver inte kunna en enda skatteregel",
-    "Kvitton och bilder lagras i Stockholm",
+    "Kvitton och bilder lagras inom EU",
   ],
 };
 
@@ -147,7 +147,7 @@ export const VEM_STAR_BAKOM = {
   text: "Kvittobo byggs av några få personer som själva tappat bort kvitton på sådant de gjort hemma. Appen ger ingen skatterådgivning och ersätter inte Skatteverkets information – den hjälper dig att ha underlaget i ordning.",
   trygghet: [
     { rubrik: "Gratis", text: "Inget kort, ingen bindning." },
-    { rubrik: "Lagras i Stockholm", text: "Kvitton, bilder och konto ligger inom EU." },
+    { rubrik: "Lagras inom EU", text: "Kvitton, bilder och konto lagras inom EU." },
     { rubrik: "Dina uppgifter", text: "Säljs aldrig vidare. Du kan be om att kontot raderas." },
     { rubrik: "Inga annonser", text: "Ingen reklam i appen, och inget som säljs på dina kvitton." },
   ],

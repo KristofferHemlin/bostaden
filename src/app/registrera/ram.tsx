@@ -149,7 +149,7 @@ function MorktFalt({ sidofalt }: { sidofalt: Sidofalt }) {
         ) : null}
       </div>
       <p className="relative font-granssnitt text-sm text-linje">
-        Kvitton och bilder lagras i Stockholm.
+        Kvitton och bilder lagras inom EU.
       </p>
     </aside>
   );

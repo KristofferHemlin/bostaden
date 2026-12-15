@@ -12,7 +12,7 @@
 import { bostadensAnskaffning } from "@/doman/agarperioder";
 import { andelForTvaSatt, rutaPaTvaSatt, rutorForLasaren, type Blankettnamn, type RutaPaTvaSatt } from "@/doman/blankett";
 import { byggK6aExport } from "@/doman/export-k6a";
-import { arPreliminart } from "@/lib/aterstar";
+import { arPreliminart, paminnelser, type Paminnelse } from "@/lib/aterstar";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 
 /** Ett tal pa bada satten, i oren. Null nar det saknas. */
@@ -40,6 +40,8 @@ export interface Slutforsaljningstal {
   ruta4: RutaPaTvaSatt;
   ruta5: RutaPaTvaSatt;
   preliminart: boolean;
+  /** Varfor talen ar preliminara, ett skal i taget – tom nar de inte ar det. */
+  paminnelser: Paminnelse[];
   forsaljning: Forsaljningstal;
   bostadsratt: boolean;
 }
@@ -72,6 +74,7 @@ export function slutforsaljningensTal(vy: Deklarationsvy): Slutforsaljningstal {
     // Samma regel som underlaget bakom (kvittona): ett kvitto som kan andra
     // talen gor dem preliminara.
     preliminart: arPreliminart(ex),
+    paminnelser: paminnelser(ex),
     forsaljning: {
       pris: tal(fakta.forsaljningspris),
       utgifter: tal(fakta.forsaljningsutgifter),

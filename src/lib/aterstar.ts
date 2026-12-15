@@ -104,6 +104,88 @@ export function arPreliminart(
   return ex.oklassificerade_hogar.length > 0 || ex.aterstaende_kvitton.some((k) => KAN_ANDRA_TALEN[k.orsak]);
 }
 
+/** Ett skal som kan andra talen, med antalet kvitton eller projekt. */
+export interface Paminnelse {
+  skal: "vantar_pa_fragor" | AterstaendeKvitto["orsak"];
+  antal: number;
+}
+
+/** Ordningen pa raderna (docs/design.md, "På översikten säger kortet också
+ *  varför", tabellen). */
+export const PAMINNELSE_ORDNING: Paminnelse["skal"][] = [
+  "vantar_pa_fragor",
+  "utan_belopp",
+  "utan_betaldatum",
+  "utan_hog",
+  "efter_forsaljningen_obesvarad",
+];
+
+/**
+ * Varfor talen ar preliminara, ett skal i taget (docs/design.md, "På
+ * översikten säger kortet också varför", 2026-12-15). Samma villkor som
+ * arPreliminart: listan ar tom precis nar ordet inte star. Antalet ar
+ * kvitton – eller projekt for en hog – inte rader under Återstår, eftersom
+ * ett kvitto kan sta dar med flera delar.
+ */
+export function paminnelser(
+  ex: Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton">,
+): Paminnelse[] {
+  const kvitton = new Map<Paminnelse["skal"], Set<string>>();
+  for (const k of ex.aterstaende_kvitton) {
+    if (!KAN_ANDRA_TALEN[k.orsak]) continue;
+    const mangd = kvitton.get(k.orsak) ?? new Set<string>();
+    mangd.add(k.kostnad_id);
+    kvitton.set(k.orsak, mangd);
+  }
+  const antal = (skal: Paminnelse["skal"]) =>
+    skal === "vantar_pa_fragor"
+      ? new Set(ex.oklassificerade_hogar.map((h) => h.projekt_id)).size
+      : (kvitton.get(skal)?.size ?? 0);
+  const ut = PAMINNELSE_ORDNING.map((skal) => ({ skal, antal: antal(skal) })).filter((p) => p.antal > 0);
+  // Ett nytt skal som kan andra talen men saknar plats i ordningen vore ett
+  // ord utan rad – stoppas har i stallet for att tiga.
+  for (const orsak of kvitton.keys()) {
+    if (!PAMINNELSE_ORDNING.includes(orsak)) throw new Error(`Skälet ${orsak} saknar en påminnelse`);
+  }
+  return ut;
+}
+
+/** Radens lydelse, ordagrant ur docs/design.md. */
+export const PAMINNELSE_TEXT: Record<Paminnelse["skal"], { ett: string; flera: string } | null> = {
+  vantar_pa_fragor: {
+    ett: "1 projekt väntar på frågor och räknas inte",
+    flera: "{n} projekt väntar på frågor och räknas inte",
+  },
+  utan_belopp: {
+    ett: "1 kvitto saknar belopp och räknas inte",
+    flera: "{n} kvitton saknar belopp och räknas inte",
+  },
+  utan_betaldatum: {
+    ett: "1 kvitto saknar betaldatum och räknas inte",
+    flera: "{n} kvitton saknar betaldatum och räknas inte",
+  },
+  utan_hog: {
+    ett: "1 kvitto hör inte till något projekt och räknas inte",
+    flera: "{n} kvitton hör inte till något projekt och räknas inte",
+  },
+  efter_forsaljningen_obesvarad: {
+    ett: "1 kvitto daterat efter försäljningen väntar på ditt svar",
+    flera: "{n} kvitton daterade efter försäljningen väntar på ditt svar",
+  },
+  // Kan inte andra talen (KAN_ANDRA_TALEN) och far darfor ingen rad.
+  fore_tilltradet: null,
+  efter_forsaljningen: null,
+};
+
+export function paminnelseText(p: Paminnelse): string {
+  const text = PAMINNELSE_TEXT[p.skal];
+  if (!text) throw new Error(`Skälet ${p.skal} har ingen påminnelse`);
+  return p.antal === 1 ? text.ett : text.flera.replace("{n}", String(p.antal));
+}
+
+/** Lanken efter raderna. */
+export const PAMINNELSE_VISA = "Visa";
+
 /**
  * Bandet overst i underlaget nar bostadsfragorna ar obesvarade (docs/design.md,
  * Exportvyn: "Beskedet står i ett band överst, inte under Återstår") –

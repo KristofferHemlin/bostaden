@@ -118,9 +118,11 @@ function seeda() {
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
 
-/** Kvittoraden som lanken hon trycker pa, eller fel om den inte renderades. */
+/** Kvittoraden som lanken hon trycker pa, eller fel om den inte renderades.
+ *  Kortet "1 kvitto saknar belopp" leder till samma utkast (docs/design.md,
+ *  2026-12-15) och ar inte en kvittorad. */
 function raden(dok: Document, href: string): Element {
-  const a = dok.querySelector(`main a[href="${href}"]`);
+  const a = dok.querySelector(`main a[href="${href}"]:not([data-kvitton-utan-belopp])`);
   if (!a) throw new Error(`hittade ingen rad som leder till ${href} pa startskarmen`);
   return a;
 }

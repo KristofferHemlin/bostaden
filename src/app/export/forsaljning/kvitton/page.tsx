@@ -349,7 +349,9 @@ export default async function ExportSida() {
               konsekvensen sagd en gang ovanfor. Sida 1, sida 2 och den har
               listan ar tillsammans Totalt inlagt. */}
           {harAterstaende ? (
-            <section className="p-4">
+            // id: overiktens deklarationskort lankar hit (docs/design.md,
+            // "På översikten säger kortet också varför").
+            <section id="aterstar" className="scroll-mt-4 p-4">
               <p className="font-granssnitt text-sm font-medium text-text-primar">
                 {ATERSTAR_RUBRIK}
               </p>

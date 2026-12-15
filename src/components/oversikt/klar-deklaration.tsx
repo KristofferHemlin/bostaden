@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration } from "@/doman/deklarationer";
 import { DELFORS_FORLUST, DELFORS_VINST } from "@/lib/agarperioder-text";
-import { PRELIMINART } from "@/lib/aterstar";
+import { PAMINNELSE_VISA, PRELIMINART, paminnelseText } from "@/lib/aterstar";
 import { MARKET_KLAR, deklarationensRubrik } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
@@ -27,6 +27,7 @@ export function gemensammaBeloppRad(andel: number): string {
 export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }) {
   let rader: { namn: string; varde: string; dampat: boolean }[] = [];
   let sattRad: string | null = null;
+  let varfor: string[] = [];
   try {
     const t = slutforsaljningensTal(vy);
     const satt = forvaltSatt(t);
@@ -50,6 +51,9 @@ export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Dekla
       },
     ];
     sattRad = satt === "gemensamt" && t.andel !== null ? gemensammaBeloppRad(t.andel) : null;
+    // Varfor talen ar preliminara (docs/design.md, "På översikten säger kortet
+    // också varför", 2026-12-15): en rad per skal, samma villkor som ordet.
+    varfor = t.preliminart ? t.paminnelser.map(paminnelseText) : [];
   } catch {
     // Gar underlaget inte att rakna visar kortet bara vagen dit, dar felet
     // star utskrivet (src/app/export/forsaljning/page.tsx).
@@ -81,6 +85,21 @@ export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Dekla
           </div>
         ) : null}
         {sattRad ? <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{sattRad}</p> : null}
+        {varfor.length > 0 ? (
+          <div className="mt-2 font-granssnitt text-sm text-text-sekundar" data-paminnelser="">
+            <ul>
+              {varfor.map((rad) => (
+                <li key={rad}>{rad}</li>
+              ))}
+            </ul>
+            <Link
+              href="/export/forsaljning/kvitton#aterstar"
+              className="mt-1 inline-block font-medium text-text-primar underline underline-offset-2"
+            >
+              {PAMINNELSE_VISA}
+            </Link>
+          </div>
+        ) : null}
         <Link href="/export/forsaljning" className={`${PRIMARKNAPP_KLASS} mt-4`}>
           {OPPNA_UNDERLAGET}
         </Link>
