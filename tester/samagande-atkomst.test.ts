@@ -165,7 +165,8 @@ import { skapaBilagepaket } from "@/app/export/paket/actions";
 import { aterkallaInbjudanAction, skapaInbjudanAction, visaInbjudanAction } from "@/app/inbjudan/actions";
 import { raderaKonto } from "@/lib/konto/radera";
 import { bytBostad, hamtaBostadsval } from "@/app/bostadsval/actions";
-import { laggTillBostad, stangNyBostadRaden, taBortBostad } from "@/app/bostader/actions";
+import { laggTillBostad, taBortBostad } from "@/app/bostader/actions";
+import { NyBostadRad } from "@/components/oversikt/ny-bostad";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import NyBostadSida from "@/app/bostader/ny/page";
 import RootLayout from "@/app/layout";
@@ -546,9 +547,8 @@ const VAGAR_MED_ID: Vag[] = [
     avslag: "fel",
     foljer: "egen",
   },
-  // Att ta bort en bostad och att stanga raden om en ny bostad (docs/design.md,
-  // "Att lägga till en bostad"). Bada foljer sitt eget medlemskap: id:t ar
-  // bostaden de galler, inte den aktiva. Att ta bort provas ocksa med X:s
+  // Att ta bort en bostad (docs/design.md, "Att lägga till en bostad"). Den
+  // foljer sitt eget medlemskap: id:t ar bostaden den galler, inte den aktiva. Att ta bort provas ocksa med X:s
   // egna villkor uppfyllda nedan, sa att avslaget har inte bara beror pa
   // kvittona.
   {
@@ -557,12 +557,7 @@ const VAGAR_MED_ID: Vag[] = [
     avslag: "fel",
     foljer: "egen",
   },
-  {
-    vag: "stangNyBostadRaden",
-    anrop: () => stangNyBostadRaden({}, formular({ bostad_id: X })),
-    avslag: "fel",
-    foljer: "egen",
-  },
+
 
   // Inbjudan. Inlosen provas mot adressen i tester/inbjudan.test.ts.
   {
@@ -1845,8 +1840,15 @@ describe("raden om en ny bostad efter forsaljningen", () => {
     loggaIn(CECILIA);
   });
 
-  const rad = async () =>
-    hittaProp(await OversiktSida({ searchParams: Promise.resolve({}) }), "bostadId") === Z;
+  /** Finns raden i oversiktens trad? Letar efter komponenten, inte en prop. */
+  const harKomponent = (nod: unknown): boolean => {
+    if (!nod || typeof nod !== "object") return false;
+    if (Array.isArray(nod)) return nod.some(harKomponent);
+    const n = nod as { type?: unknown; props?: { children?: unknown } };
+    if (n.type === NyBostadRad) return true;
+    return n.props ? harKomponent(n.props.children) : false;
+  };
+  const rad = async () => harKomponent(await OversiktSida({ searchParams: Promise.resolve({}) }));
 
   it("visas nar deklarationen ar klar och hon inte har nagon annan osald bostad", async () => {
     expect(await rad()).toBe(true);
@@ -1864,18 +1866,19 @@ describe("raden om en ny bostad efter forsaljningen", () => {
     expect(await rad()).toBe(true);
   });
 
-  it("krysset sparas pa hennes medlemskap i just den bostaden, och raden visas inte igen", async () => {
-    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: Z, agarandel: 100 });
-    expect(await stangNyBostadRaden({}, formular({ bostad_id: Z }))).toEqual({ klar: true });
-    expect(medlemskap(CECILIA, Z).ny_bostad_raden_stangd).toBeInstanceOf(Date);
-    expect(medlemskap(DORIS, Z).ny_bostad_raden_stangd).toBeNull();
+  // Raden har inget kryss (beslutat 2026-12-15): det enda som tar bort den
+  // ar att en ny bostad laggs till. Provat genom den riktiga vagen.
+  it("forsvinner nar hon lagt till en ny bostad, ocksa nar hon byter tillbaka till den salda", async () => {
+    expect(await rad()).toBe(true);
+    const utfall = await kor(() =>
+      laggTillBostad(START, formular({
+        adress: "Hamngatan 5", ort: "Gävle", place_id: "", latitud: "", longitud: "",
+        kopeskilling: "2 100 000", upplatelseform: "bostadsratt", tilltradesdatum: "2026-11-01",
+      })),
+    );
+    expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.Omdirigering);
+    anvandarrad(CECILIA).aktiv_bostad_id = Z;
     expect(await rad()).toBe(false);
-  });
-
-  it("krysset for en bostad hon inte ar medlem i andrar ingenting", async () => {
-    const fore = h.db.ogonblick();
-    expect(await stangNyBostadRaden({}, formular({ bostad_id: X }))).toHaveProperty("fel");
-    expect(h.db.ogonblick()).toEqual(fore);
   });
 
   it("bekraftelsen namnger den tidigare bostaden – bara om bada ar hennes", async () => {

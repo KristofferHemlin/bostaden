@@ -137,7 +137,7 @@ export default async function Oversikt({
   const anvandare = await hamtaAnvandare();
   if (!anvandare) return <Landningssida />;
 
-  const { anvandareId, bostadId, agarandel, antalBostader, bostader } = await kravBostad();
+  const { bostadId, agarandel, antalBostader, bostader } = await kravBostad();
   // Efter en accepterad inbjudan (src/app/inbjudan/actions.ts): appen sager
   // vilken bostad man nu tittar pa, och var de andra finns (docs/design.md,
   // "Att äga flera bostäder"). Annars accepterar man och ingenting syns handa.
@@ -240,17 +240,10 @@ export default async function Oversikt({
 
   // Fragan om en ny bostad (docs/design.md, "Att lägga till en bostad"): bara
   // nar slutforsaljningens deklaration ar klar, hon inte har nagon annan
-  // bostad som inte ar sald och hon inte stangt raden for den har bostaden.
+  // bostad som inte ar sald. Raden har inget kryss (beslutat 2026-12-15) och
+  // forsvinner nar en ny bostad lagts till.
   const visaNyBostadRad =
-    bostad.forsaljningsdatum !== null &&
-    klarSlut !== null &&
-    !harOsaldBostadUtom(bostader, bostadId) &&
-    (
-      await prisma.medlemskap.findUnique({
-        where: { anvandare_id_bostad_id: { anvandare_id: anvandareId, bostad_id: bostadId } },
-        select: { ny_bostad_raden_stangd: true },
-      })
-    )?.ny_bostad_raden_stangd === null;
+    bostad.forsaljningsdatum !== null && klarSlut !== null && !harOsaldBostadUtom(bostader, bostadId);
 
   // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
   // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa
@@ -378,7 +371,7 @@ export default async function Oversikt({
       {klarSlut ? <KlarDeklarationKort slut={klarSlut} vy={dekl} /> : null}
       {/* Under deklarationskortet, och utanfor de hogst tva korten ovanfor
           bostadskortet. */}
-      {visaNyBostadRad ? <NyBostadRad bostadId={bostadId} /> : null}
+      {visaNyBostadRad ? <NyBostadRad /> : null}
       <KortenOverst poster={poster} />
       {tomt ? (
         <Forstaskarmen />

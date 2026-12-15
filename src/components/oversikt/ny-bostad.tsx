@@ -9,18 +9,15 @@
 //     omladdning.
 //   * NyBostadRad – fragan om en ny bostad pa en sald bostads oversikt: en
 //     rad med streckad kant i den samlade radens form, utan orange knapp, med
-//     en pil och ett kryss. Raden leder till formularet; krysset sparas pa
-//     hennes medlemskap i den har bostaden.
+//     en pil och utan kryss (beslutat 2026-12-15). Raden leder till
+//     formularet och forsvinner nar en ny bostad lagts till.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useState } from "react";
-import { stangNyBostadRaden, type TaBortBostadResultat } from "@/app/bostader/actions";
+import { useState } from "react";
 import { LaggTillIkon } from "@/components/bostadsvaxlare";
 import { HogerpilIkon } from "@/components/oversiktsikoner";
-import { FALTFEL_KLASS } from "@/components/skarm";
 import { NY_BOSTAD_FRAGA, NY_BOSTAD_FRAGA_RAD, tillagdText } from "@/lib/bostader";
-import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 
 function Kryss() {
   return (
@@ -57,44 +54,21 @@ export function TillagdRad({ ny, tidigare }: { ny: string; tidigare: string }) {
   );
 }
 
-const START: TaBortBostadResultat = {};
-
-export function NyBostadRad({ bostadId }: { bostadId: string }) {
-  const [resultat, stang, pagar] = useActionState(stangNyBostadRaden, START);
-  const hanteraSubmit = useForhindraDubbelinskick(pagar);
-  // Sparat: raden gar bort har direkt, och oversikten revalideras utan den.
-  if (resultat.klar) return null;
+/** Raden har inget kryss (docs/design.md, beslutat 2026-12-15): den star kvar
+ *  tills en ny bostad lagts till. Hela raden ar lanken. */
+export function NyBostadRad() {
   return (
-    <div data-ny-bostad-rad="">
-      <div className="flex items-center gap-1 rounded-[14px] border border-dashed border-sand-mork">
-        <Link
-          href="/bostader/ny"
-          className="flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded-[14px] p-3.5 pr-1 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
-        >
-          <LaggTillIkon />
-          <span className="min-w-0 flex-1 font-granssnitt">
-            <span className="block text-base font-semibold text-text-primar">{NY_BOSTAD_FRAGA}</span>
-            <span className="mt-0.5 block text-sm text-text-sekundar">{NY_BOSTAD_FRAGA_RAD}</span>
-          </span>
-          <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
-        </Link>
-        <form
-          action={stang}
-          onSubmit={hanteraSubmit}
-          className="shrink-0 pr-2"
-        >
-          <input type="hidden" name="bostad_id" value={bostadId} />
-          <button
-            type="submit"
-            disabled={pagar}
-            aria-label="Stäng"
-            className="grid h-11 w-11 place-items-center rounded-full text-text-sekundar hover:bg-yta-nedsankt hover:text-text-primar disabled:opacity-60"
-          >
-            <Kryss />
-          </button>
-        </form>
-      </div>
-      {resultat.fel ? <p role="alert" className={`mt-1.5 ${FALTFEL_KLASS}`}>{resultat.fel}</p> : null}
-    </div>
+    <Link
+      href="/bostader/ny"
+      data-ny-bostad-rad=""
+      className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-dashed border-sand-mork p-3.5 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
+    >
+      <LaggTillIkon />
+      <span className="min-w-0 flex-1 font-granssnitt">
+        <span className="block text-base font-semibold text-text-primar">{NY_BOSTAD_FRAGA}</span>
+        <span className="mt-0.5 block text-sm text-text-sekundar">{NY_BOSTAD_FRAGA_RAD}</span>
+      </span>
+      <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
+    </Link>
   );
 }

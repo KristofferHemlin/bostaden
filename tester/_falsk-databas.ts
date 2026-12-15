@@ -122,7 +122,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   }),
   // Inget forval for andelen (CLAUDE.md, "Andelen ar null tills den
   // besvarats"). Ett test som behover en andel satter den uttryckligen.
-  medlemskap: () => ({ agarandel: null, bekraftad_andel: null, samma_del_besvarad_for: [], ny_bostad_raden_stangd: null }),
+  medlemskap: () => ({ agarandel: null, bekraftad_andel: null, samma_del_besvarad_for: [] }),
   projekt: () => ({
     atgardstyp: null, battre_kvalitet: null, merkostnad: null, skick_forvarv: null,
     skick_forsaljning: null, motivering: null, klassificerad_av: null,

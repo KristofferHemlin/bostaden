@@ -1,8 +1,7 @@
 "use server";
 
-// Att lagga till och ta bort en bostad, och att stanga raden om en ny bostad
-// efter en forsaljning (docs/design.md, "Att lägga till en bostad", beslutat
-// 2026-12-14).
+// Att lagga till och ta bort en bostad (docs/design.md, "Att lägga till en
+// bostad", beslutat 2026-12-14).
 //
 // Ingen av dem raknar nagot. laggTillBostad sparar samma sak som
 // registreringens bostadssteg (src/app/registrera/actions.ts) men ar en egen
@@ -111,8 +110,6 @@ export async function laggTillBostad(
 
 export interface TaBortBostadResultat {
   fel?: string;
-  /** Sparat – raden efter forsaljningen gar bort. */
-  klar?: boolean;
 }
 
 const VAGRAR = TA_BORT_VAGRAR;
@@ -171,28 +168,4 @@ export async function taBortBostad(
 
   revalidatePath("/", "layout");
   redirect("/");
-}
-
-/**
- * Krysset pa raden "Har du köpt en ny bostad?": sparas pa hennes medlemskap i
- * just den bostaden, sa att det galler bostaden och henne.
- */
-export async function stangNyBostadRaden(
-  _foreg: TaBortBostadResultat,
-  formData: FormData,
-): Promise<TaBortBostadResultat> {
-  const { anvandareId } = await kravBostad();
-  const bostadId = String(formData.get("bostad_id") ?? "");
-  if (!arGiltigtId(bostadId)) return { fel: HITTADES_INTE };
-  try {
-    const { count } = await prisma.medlemskap.updateMany({
-      where: { anvandare_id: anvandareId, bostad_id: bostadId },
-      data: { ny_bostad_raden_stangd: new Date() },
-    });
-    if (count === 0) return { fel: HITTADES_INTE };
-  } catch (fel) {
-    return { fel: serverfelMeddelande(fel, { sida: "oversikt", anrop: "stangNyBostadRaden", anvandareId }) };
-  }
-  revalidatePath("/");
-  return { klar: true };
 }

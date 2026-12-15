@@ -204,7 +204,6 @@ describe.each(ZONER)("processens tidszon %s", (zon) => {
 const KLOCKAN_LASES: Record<string, string> = {
   "src/lib/datum.ts": "idagISverige och aretISverige – de enda som gör en dag av klockan",
   "src/lib/inbjudan.ts": "besvarad_at, en tidsstämpel – ett ögonblick, ingen dag",
-  "src/app/bostader/actions.ts": "ny_bostad_raden_stangd, en tidsstämpel – ett ögonblick, ingen dag",
   "src/app/registrera/adress-falt.tsx": "en sessionsnyckel för adressförslagen – ingen tid alls",
   "src/app/losenord/glomt/page.tsx":
     "när vilan efter ett återställningsutskick tar slut, i millisekunder – ett ögonblick, ingen dag",

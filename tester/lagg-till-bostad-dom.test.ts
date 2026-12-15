@@ -14,7 +14,6 @@ const h = vi.hoisted(() => ({
   bytBostad: vi.fn(async () => ({})),
   laggTillBostad: vi.fn(async () => ({})),
   taBortBostad: vi.fn(async () => ({})),
-  stangNyBostadRaden: vi.fn(async () => ({})),
   ersatt: vi.fn(),
 }));
 
@@ -28,7 +27,6 @@ vi.mock("@/app/bostadsval/actions", () => ({ bytBostad: h.bytBostad, hamtaBostad
 vi.mock("@/app/bostader/actions", () => ({
   laggTillBostad: h.laggTillBostad,
   taBortBostad: h.taBortBostad,
-  stangNyBostadRaden: h.stangNyBostadRaden,
 }));
 vi.mock("@/app/registrera/actions", () => ({ slutforRegistrering: vi.fn() }));
 
@@ -278,14 +276,16 @@ describe("raderna på översikten", () => {
     expect(h.ersatt).toHaveBeenCalledWith("/", { scroll: false });
   });
 
-  it("frågan efter försäljningen leder till formuläret, har ett kryss och ingen orange", async () => {
-    await rendera(createElement(NyBostadRad, { bostadId: Z }));
-    const rad = behallare.querySelector("[data-ny-bostad-rad]")!;
-    const lank = rad.querySelector("a")!;
-    expect(lank.getAttribute("href")).toBe("/bostader/ny");
-    expect(las(lank)).toBe(`${lydelse("Raden efter försäljningen")} ${lydelse("Raden efter försäljningen, underrad")}`);
-    expect((rad.querySelector('input[name="bostad_id"]') as HTMLInputElement).value).toBe(Z);
-    expect(rad.querySelector('button[aria-label="Stäng"]')).not.toBeNull();
-    expect(orangeKnappar(rad)).toEqual([]);
+  // Inget kryss sedan 2026-12-15: hela raden är länken, och ingenting i den
+  // är en knapp.
+  it("frågan efter försäljningen leder till formuläret, utan kryss och utan orange", async () => {
+    await rendera(createElement(NyBostadRad));
+    const rad = behallare.querySelector("[data-ny-bostad-rad]");
+    if (!rad) throw new Error("raden efter försäljningen renderas inte");
+    expect(rad.tagName).toBe("A");
+    expect(rad.getAttribute("href")).toBe("/bostader/ny");
+    expect(las(rad)).toBe(`${lydelse("Raden efter försäljningen")} ${lydelse("Raden efter försäljningen, underrad")}`);
+    expect(behallare.querySelectorAll("button, form, [aria-label='Stäng']")).toHaveLength(0);
+    expect(orangeKnappar(behallare)).toEqual([]);
   });
 });

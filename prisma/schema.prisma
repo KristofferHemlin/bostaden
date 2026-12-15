@@ -165,10 +165,6 @@ model medlemskap {
   // Tom nar hon aldrig svarat, och nar nagon annans svar andrat en markering
   // pa en av dem. Markeringarna sjalva ligger pa projektet.
   samma_del_besvarad_for String[] @default([]) @db.Uuid
-  // Nar hon stangde raden "Har du köpt en ny bostad?" pa oversikten for den
-  // har salda bostaden (docs/design.md, "Att lägga till en bostad"). Null ar
-  // att den inte stangts. Galler bostaden och henne, darfor pa medlemskapet.
-  ny_bostad_raden_stangd DateTime?
   skapad_at       DateTime @default(now())
 
   anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
