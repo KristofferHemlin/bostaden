@@ -1712,7 +1712,11 @@ Under prisraden tre rader med en bock i `--bg-klart`:
 >
 > Du behöver inte kunna en enda skatteregel
 >
-> Kvitton och bilder lagras i Stockholm
+> Kvitton och bilder lagras inom EU
+
+**De korta löftena säger *inom EU*, inte *Stockholm* – beslutat av Kristoffer 2026-12-15.** Gäller den här raden, rutan *Lagras inom EU* under *Vem står bakom Kvittobo* och raden nederst i registreringens mörka fält. Till dess stod det *Stockholm* på alla tre. Det var sant, men ett löfte om en stad låser regionen: byter databasen eller filerna till en annan region inom EU blir löftet osant utan att något annat ändrats. **Integritetspolicyn säger fortfarande Stockholm**, eftersom den ska säga var uppgifterna faktiskt ligger och skrivs om den dag de flyttar.
+
+**Ordet är *lagras*, aldrig *ligger*, *stannar* eller *lämnar aldrig EU*.** Avläsningen skickar bilden till Anthropic i USA, adressökningen går till Google och mejlloggarna hos Resend ligger i USA. Det står i integritetspolicyn. Ett kort löfte om att ingenting lämnar EU vore därför osant; att kvitton, bilder och konto lagras inom EU är sant.
 
 **Meningen om beviset lovar inte för mycket.** En tidigare lydelse sa att avdraget *kräver* att du kan visa vad du gjort. Det motsägs av appens egen hållning: fri bevisning gäller, och ett kvitto som saknas är inget fel – det står under *Bilagor*. Att sälja in produkten med ett påstående man tillbakavisar inne i den är ett trovärdighetsfel, inte ett stavfel. Kvittot är det enklaste beviset, inte det enda.
 
@@ -1878,9 +1882,9 @@ Att låta testet räkna tankstreck som meningsgräns prövades och förkastades:
 >
 > Inget kort, ingen bindning.
 >
-> Lagras i Stockholm
+> Lagras inom EU
 >
-> Kvitton, bilder och konto ligger inom EU.
+> Kvitton, bilder och konto lagras inom EU.
 >
 > Dina uppgifter
 >
@@ -2186,7 +2190,7 @@ Att något går att hoppa över står där det betyder något: i hjälptexten un
 
 ##### Registreringen på dator
 
-**Från `lg` delas skärmen i två lika halvor.** Vänster är ett mörkt fält i `--text-primar` med husmärket och *Kvittobo* i ljus text överst, en stor mjuk ljus form nere till höger, och i mitten ett innehåll som byter med steget. Nederst: *"Kvitton och bilder lagras i Stockholm."*
+**Från `lg` delas skärmen i två lika halvor.** Vänster är ett mörkt fält i `--text-primar` med husmärket och *Kvittobo* i ljus text överst, en stor mjuk ljus form nere till höger, och i mitten ett innehåll som byter med steget. Nederst: *"Kvitton och bilder lagras inom EU."*
 
 Steg 1:
 
@@ -2237,13 +2241,26 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element, utom i läget ovan.
 
-**Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
+**Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
 
 **Finns fler än två visas en samlad rad** efter de två: en mörk rund bricka med antalet, "N saker till" i fetstil och under det vad de är, åtskilda med " · " (till exempel "Inbjudan från Sara · 4 kvitton utan projekt · Ali har inte svarat"), och en nedåtpil. Yta yta-nedsankt, rundad 14 px. Ett tryck fäller ut korten på plats i samma ordning, och raden blir "Visa färre". Ingenting försvinner, det fälls bara ihop.
 
 **Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
 
-**Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
+**Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: ett dokument för kvitton som saknar belopp, en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
+
+**Kvitton som saknar belopp går först i nästa steg – beslutat av Kristoffer 2026-12-15.** Det är fotade kvitton som aldrig fyllts i, och entreprenörsfakturor där avläsningen lämnade beloppet tomt för att talen inte gick ihop. De räknas inte med i någonting, och en sådan faktura kan vara det största avdraget hon har. Kortet visas **från ett kvitto**, inte från två som kvitton utan projekt, av just det skälet. Ett tomt utkast räknas inte, samma regel som överallt annars.
+
+Rubriken och raden, ordagrant:
+
+| Antal | Rubrik | Rad |
+|---|---|---|
+| Ett | 1 kvitto saknar belopp | Det räknas inte med förrän beloppet är ifyllt. |
+| Flera | {n} kvitton saknar belopp | De räknas inte med förrän beloppen är ifyllda. |
+
+**Ett kvitto leder direkt till det**, där uppgifterna fylls i. Flera leder till kvittolistan, där varje sådant kvitto har sin rad. I den samlade raden heter kortet som sin rubrik.
+
+**Det är en påminnelse, ingen spärr.** Ingen deklaration väntar på ett belopp, och kvittot kan också tas bort om det inte hör till bostaden. Kristoffer övervägde 2026-12-15 att göra beloppet till en fråga i deklarationen och valde påminnelsen.
 
 **Inbjudan till mig** får en rund avatar med avsändarens initialer. Texten och sekundärknappen "Anslut till bostaden" är oförändrade. **Min väntande inbjudan** står kvar högt upp så att man minns att påminna, men som en kompakt rad med streckad kant, avatar med initialer, "Inbjudan till {epost} väntar på svar", den sekundära raden som förut och "Visa →". Ett tryck fäller ut koden och länken som i dag.
 
@@ -3845,6 +3862,20 @@ Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat.
 **Kortet har resultatet sist, efter rutorna och andelen**, beslutat av Kristoffer 2026-12-05: *Vinst* eller *Förlust* med etiketten i primär ton och beloppet i rubrikstil, som delförsäljningens sista rad. Det följer växeln som raderna ovanför, och saknas ett av talen står strecket. Hur det räknas står i `CLAUDE.md` under *Deklarationerna*.
 
 **En klar deklaration bär *Preliminärt* när något under *Återstår* kan ändra talen**, på samma villkor som underlaget (se *Exportvyn*). Frågorna är besvarade, men kvitton är aldrig ett krav, och ett kvitto utan projekt eller betaldatum kan ändra ett tal. Stycket sa till 2026-12-03 *"Ingen Preliminärt och ingen dämpning i en klar deklaration"*; koden byggdes som nu, och skälet är att ett tal som kan ändras inte ska se färdigt ut.
+
+**På översikten säger kortet också varför – beslutat av Kristoffer 2026-12-15.** Översiktens deklarationskort visade *Klar* och *Preliminärt* bredvid varandra utan att säga vad som fattades, och det som fattades stod bara under *Återstår* i underlaget. När talen bär *Preliminärt* står nu under dem en rad per skäl, i dämpad text, följd av länken *Visa* till *Återstår*. *Preliminärt* och dämpningen står kvar, på samma villkor som förut. **Raderna är samma villkor i ord:** ett skäl som inte kan ändra talen ger ingen rad, och utan rader står inte ordet.
+
+Raderna, ordagrant, i den här ordningen:
+
+| Skäl | Ett | Flera |
+|---|---|---|
+| Väntar på frågor | 1 projekt väntar på frågor och räknas inte | {n} projekt väntar på frågor och räknas inte |
+| Saknar belopp | 1 kvitto saknar belopp och räknas inte | {n} kvitton saknar belopp och räknas inte |
+| Saknar betaldatum | 1 kvitto saknar betaldatum och räknas inte | {n} kvitton saknar betaldatum och räknas inte |
+| Hör inte till något projekt än | 1 kvitto hör inte till något projekt och räknas inte | {n} kvitton hör inte till något projekt och räknas inte |
+| Daterat efter försäljningen, obesvarat | 1 kvitto daterat efter försäljningen väntar på ditt svar | {n} kvitton daterade efter försäljningen väntar på ditt svar |
+
+Antalet är antalet kvitton, eller projekt, inte antalet rader under *Återstår*. Det sista skälet kan inte stå i en klar deklaration, eftersom frågan är obligatorisk, men raden finns så att varje skäl som ger ordet också har ord.
 
 **Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. **En redan deklarerad delförsäljning visar inga belopp och inga andra frågor:** raden i listan leder bara till frågan om den redan är deklarerad, så att svaret går att ändra.
 
