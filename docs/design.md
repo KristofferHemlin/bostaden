@@ -3859,7 +3859,7 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | När svaren inte gick att spara | *"Svaren kunde inte sparas. Försök igen."* |
 | Förslagssidans rubrik | *"Din sökning"* |
 | Knapparna | *"Sök på Hemnet"*, *"Sök på Booli"*, *"Sök på Boneo"* |
-| Raden under knapparna | *"Öppnas hos sajten. Inget om dig följer med."* |
+| Raden under knapparna | *"Öppnas hos sajten."* |
 | Raden på översikten när svaren finns | *"Dina sökförslag"* |
 | Raden på översikten när svaren finns, underrad | *"Din sökning hos Hemnet, Booli och Boneo."* |
 | Raden i Ditt konto | *"Radera mina bostadstips"* |
