@@ -150,7 +150,7 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     expect(lasbarText(s)).not.toMatch(KLART);
   });
 
-  it("underlaget, när sida 1 är komplett men Återstår inte är tom – och summan är dämpad", async () => {
+  it("underlaget, när sida 1 är komplett men Återstår inte är tom", async () => {
     seeda({ projekt: "nybyggnad", friaKvitton: 2 });
     const s = await sida(ExportSida());
     // Förutsättningarna: sida 1 har sin rad med belopp och avdragsgill del,
@@ -160,7 +160,11 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     expect([...s.querySelectorAll("p")].some((p) => p.textContent === "Återstår")).toBe(true);
     expect(lasbarText(s)).not.toMatch(KLART);
     const summa = [...s.querySelectorAll("section")].find((e) => e.textContent?.startsWith("Förs till"))!;
-    expect(summa.querySelector(".font-rubrik")!.className, "summan ska dämpas när något återstår").toContain("text-text-sekundar");
+    // Kvittona under Återstår har svaret "Räkna inte med det" – en klar
+    // deklaration har det – och sedan 2026-12-16 ar talen da fardiga och
+    // odampade (docs/design.md, "Kvittona efter försäljningen").
+    expect(h.db.tabell("kostnad").filter((k) => k.raknas_inte_med === true).length, "förutsättningen: svaret är givet").toBeGreaterThanOrEqual(2);
+    expect(summa.querySelector(".font-rubrik")!.className, "färdiga tal dämpas inte").not.toContain("text-text-sekundar");
   });
 
   it("förutsättningen för mönstret: det känner igen ett påstående om att allt är klart", () => {

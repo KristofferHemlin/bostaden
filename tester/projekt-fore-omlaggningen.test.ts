@@ -61,13 +61,18 @@ import { redigeraProjekt } from "@/app/projekt/actions";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import ProjektlistaSida from "@/app/projekt/page";
-import KvittoSida from "@/app/export/forsaljning/kvitton/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 
-// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
-// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
-async function ExportSida() {
+// Efter forsaljningen ar ett projekt som vantar pa sina fragor en fraga i
+// deklarationen (CLAUDE.md, "Kvittona efter försäljningen", 2026-12-16). Till
+// dess stod det under Återstår i underlaget bakom en klar deklaration, en rad
+// per ar.
+async function Fragan(fraga: string) {
   await gorDeklarationenKlar(h.db);
-  return KvittoSida();
+  return SvaraSida({
+    params: Promise.resolve({ deklaration: "forsaljning" }),
+    searchParams: Promise.resolve({ fraga }),
+  });
 }
 
 
@@ -213,13 +218,18 @@ describe("listan och underlaget", () => {
     expect(rad("Ny altan")).not.toContain("Väntar på frågor");
   });
 
-  it("underlagets Återstår leder från det gamla projektet till redigeringen", async () => {
-    const s = await dom(ExportSida());
-    // En rad per år, som allt i underlaget: kvittona är betalda 2024 och 2025.
-    // Med ursprunget, så att Avbryt och bakåt leder hit igen (docs/design.md,
-    // "Avbryt lämnar henne där hon stod").
-    const dit = `/projekt/${HOG}/redigera?fran=aterstar`;
-    expect(lankar(s, NAMNET)).toEqual([dit, dit]);
+  it("deklarationens fråga leder från det gamla projektet till redigeringen", async () => {
+    const s = await dom(Fragan(`projekt-${HOG}`));
+    // En fråga för projektet, fast kvittona är betalda 2024 och 2025. Med
+    // ursprunget, så att Avbryt och bakåt leder till deklarationen
+    // (docs/design.md, "Avbryt lämnar henne där hon stod").
+    expect(s.querySelector("h1")?.textContent).toBe(`${NAMNET}: projektet väntar på sina frågor`);
+    // Med vägen tillbaka till frågan, sedan 2026-12-16 (CLAUDE.md, "Kvittona
+    // efter försäljningen"): sparandet leder dit och inte till projektet.
+    const svara = lankar(s, "Svara på projektets frågor").map((href) => new URL(href ?? "", "https://bostad.test"));
+    expect(svara.map((u) => u.pathname)).toEqual([`/projekt/${HOG}/redigera`]);
+    expect(svara[0].searchParams.get("fran")).toBe("aterstar");
+    expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
     expect(s.innerHTML).not.toContain('href="/genomgang');
   });
 });

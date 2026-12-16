@@ -217,7 +217,7 @@ describe("sidan", () => {
       svar: { byggdeNytt: "ja", andradePlanlosning: "", nyttEllerBytt: "", battreEllerLiknande: "", merkostnad: null, likvardigtText: "", skickForvarv: "", motivering: "" },
       valda: [],
     }));
-    const nytt = await rendera(NyttProjektSida());
+    const nytt = await rendera(NyttProjektSida({ searchParams: Promise.resolve({}) }));
     const lista = (div: HTMLElement) => div.querySelector('ul:has(input[type="checkbox"])')!.outerHTML;
     // Förutsättningen: listan har rader, och samma rader som urvalet säger.
     expect(lagg.div.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);

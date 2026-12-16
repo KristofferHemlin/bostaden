@@ -33,6 +33,7 @@ const START: ProjektResultat = {};
 export function RedigeraProjektForm({
   projektId,
   tillbaka,
+  aterTill = null,
   varden,
   medNamn,
   projektetsBelopp,
@@ -56,6 +57,9 @@ export function RedigeraProjektForm({
   projektId: string;
   /** Dit Avbryt leder: dar hon kom ifran. Sparandet leder till projektet. */
   tillbaka: string;
+  /** En deklarations adress nar hon kom fran dess fraga: sparandet leder
+   *  dit i stallet (CLAUDE.md, "Kvittona efter försäljningen"). */
+  aterTill?: string | null;
   varden: FragetradetVarden;
   /** Namnfragan, bara for ett projekt utan svar – se ovan. */
   medNamn: boolean;
@@ -111,6 +115,7 @@ export function RedigeraProjektForm({
           className="flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5"
         >
           <input type="hidden" name="projekt_id" value={projektId} />
+          {aterTill ? <input type="hidden" name="tillbaka" value={aterTill} /> : null}
 
           {/* Omfragningen (CLAUDE.md, steg 2): det gamla svaret star forifyllt
               nedan, och att spara det – andrat eller inte – ar svaret. */}

@@ -17,8 +17,22 @@ import { BeloppFalt } from "@/components/belopp-falt";
 import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { formateraBeloppInmatning } from "@/lib/format";
-import { ARBETE_FORE_FORSALJNINGEN_HJALP, UTGIFTER_FALT, UTGIFTER_HJALP } from "@/lib/deklaration-text";
 import {
+  ARBETE_FORE_FORSALJNINGEN_HJALP,
+  ETT_NYTT_PROJEKT,
+  FYLL_I_KVITTOT,
+  KVITTOFRAGANS_HJALP,
+  RAKNA_INTE_MED,
+  RAKNA_INTE_MED_HJALP,
+  SVARA_PA_PROJEKTETS_FRAGOR,
+  UTGIFTER_FALT,
+  UTGIFTER_HJALP,
+} from "@/lib/deklaration-text";
+import type { Kvittofraga } from "@/doman/deklarationer";
+import Link from "next/link";
+import {
+  kopplaKvittotTillProjektet,
+  sparaRaknasInteMed,
   sparaKopkostnader,
   sparaForsaljningsutgifter,
   sparaArbeteForeForsaljningen,
@@ -221,5 +235,124 @@ export function ArbeteForeForsaljningenSvar({
         </button>
       )}
     </form>
+  );
+}
+
+/** Ett val med en rad under, i samma form som Kortval. */
+function Valrad({
+  vald,
+  text,
+  under,
+  onClick,
+  streckad = false,
+}: {
+  vald: boolean;
+  text: string;
+  under?: string;
+  onClick?: () => void;
+  streckad?: boolean;
+}) {
+  return (
+    <button
+      type={onClick ? "button" : "submit"}
+      aria-pressed={vald}
+      onClick={onClick}
+      className={[
+        "rounded-lg border-2 px-4 py-3 text-left font-granssnitt text-base text-text-primar transition-colors",
+        streckad ? "border-dashed" : "",
+        vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
+      ].join(" ")}
+    >
+      <span className="block">{text}</span>
+      {under ? <span className="mt-0.5 block text-sm text-text-sekundar">{under}</span> : null}
+    </button>
+  );
+}
+
+/**
+ * Kvittofragan (CLAUDE.md, "Kvittona efter försäljningen"; docs/design.md,
+ * "Kvittona efter försäljningen", 2026-12-16). Ett kvitto utan projekt laggs
+ * i ett projekt som finns, i ett nytt, eller raknas inte med. Ett kvitto utan
+ * belopp eller betaldatum fylls i pa sin egen skarm, eller raknas inte med.
+ * Ett projekt som vantar pa sina fragor besvarar dem. Ett val sparas och gar
+ * vidare av sig sjalv.
+ */
+export function KvittofragaSvar({
+  kvitto,
+  projekt,
+  href,
+  fraga,
+  vidare,
+}: {
+  kvitto: Kvittofraga;
+  projekt: { id: string; namn: string; underrad: string }[];
+  href: string;
+  fraga: string;
+  vidare?: Vidare;
+}) {
+  const [koppling, kopplaAction, kopplar] = useActionState(useMedVidare(kopplaKvittotTillProjektet, vidare), START);
+  const [inte, inteAction, sparar] = useActionState(useMedVidare(sparaRaknasInteMed, vidare), START);
+  const [valtProjekt, setValtProjekt] = useState("");
+  const [valtInte, setValtInte] = useState(kvitto.raknasInte ? "ja" : "");
+  const projektVal = useValSomSparas(vidare ?? { efter: "nasta", knapp: "" }, setValtProjekt);
+  const inteVal = useValSomSparas(vidare ?? { efter: "nasta", knapp: "" }, setValtInte);
+  const kopplaSubmit = useForhindraDubbelinskick(kopplar || sparar);
+  const inteSubmit = useForhindraDubbelinskick(kopplar || sparar);
+  const fel = koppling.fel ?? inte.fel;
+
+  if (kvitto.skal === "vantar_pa_fragor") {
+    return (
+      <div className="mt-2 flex flex-col gap-3" data-svar="kvitto">
+        <p className="font-granssnitt text-sm text-text-sekundar">{KVITTOFRAGANS_HJALP.vantar_pa_fragor}</p>
+        <Link href={href} className={PRIMARKNAPP_KLASS}>
+          {SVARA_PA_PROJEKTETS_FRAGOR}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 flex flex-col gap-2" data-svar="kvitto">
+      <p className="font-granssnitt text-sm text-text-sekundar">{KVITTOFRAGANS_HJALP[kvitto.skal]}</p>
+      {kvitto.skal === "utan_hog" ? (
+        <form
+          ref={projektVal.form}
+          action={kopplaAction}
+          onSubmit={kopplaSubmit}
+          role="group"
+          aria-label={fraga}
+          className="flex flex-col gap-2"
+          data-kvitto-projekt=""
+        >
+          <input type="hidden" name="kostnad" value={kvitto.id} />
+          <input type="hidden" name="projekt" value={valtProjekt} />
+          {projekt.map((p) => (
+            <Valrad key={p.id} vald={valtProjekt === p.id} text={p.namn} under={p.underrad} onClick={() => projektVal.valj(p.id)} />
+          ))}
+          <Link
+            href={href}
+            className="rounded-lg border-2 border-dashed border-linje px-4 py-3 font-granssnitt text-base text-text-primar hover:border-text-dampad"
+            data-nytt-projekt=""
+          >
+            + {ETT_NYTT_PROJEKT}
+          </Link>
+        </form>
+      ) : (
+        <Link href={href} className={PRIMARKNAPP_KLASS} data-fyll-i="">
+          {FYLL_I_KVITTOT}
+        </Link>
+      )}
+      <p className="mt-1 font-granssnitt text-sm text-text-sekundar">eller</p>
+      <form ref={inteVal.form} action={inteAction} onSubmit={inteSubmit} className="flex flex-col gap-2" data-raknas-inte="">
+        <input type="hidden" name="kostnad" value={kvitto.id} />
+        <input type="hidden" name="raknas_inte_med" value={valtInte === "ja" ? "ja" : "angra"} />
+        <Valrad vald={valtInte === "ja"} text={RAKNA_INTE_MED} under={RAKNA_INTE_MED_HJALP} onClick={() => inteVal.valj("ja")} />
+      </form>
+      {fel ? (
+        <p role="alert" className="font-granssnitt text-sm text-accent">
+          {fel}
+        </p>
+      ) : null}
+    </div>
   );
 }

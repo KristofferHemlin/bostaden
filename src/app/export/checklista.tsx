@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import type { Deklaration, Deklarationsfraga, Fragegrupp } from "@/doman/deklarationer";
+import type { Deklaration, Deklarationsfraga, Fragegrupp, Kvittofraga } from "@/doman/deklarationer";
 import {
   ANDRA,
   ATT_SVARA_PA,
@@ -39,11 +39,20 @@ export type Svarsvag =
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }
   | { slag: "arbete_fore_forsaljning"; kvitto: Deklarationsfraga["kvitto"] | null }
+  | {
+      slag: "kvitto";
+      kvitto: Kvittofraga;
+      /** Projekten kvittot kan laggas i, i projektlistans ordning. */
+      projekt: { id: string; namn: string; underrad: string }[];
+      /** Ett nytt projekt med kvittot valt, eller kvittots egen sida dar
+       *  det kompletteras – och for ett projekt dess fragor. */
+      href: string;
+    }
   | { slag: "inget" };
 
 /** Gruppernas ordning, och darmed fragornas – i rutan, i listan och i en
  *  fraga i taget. */
-export const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "skicket"];
+export const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "kvittona", "skicket"];
 
 /** Fragorna i den ordning de visas. */
 export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {
@@ -52,8 +61,9 @@ export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {
 
 /** En fragas identitet i deklarationen: nyckeln, och for skicket och kvittona
  *  efter forsaljningen vilket projekt eller kvitto den galler. */
-export function fragansId(f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto">): string {
+export function fragansId(f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga">): string {
   if (f.nyckel === "skick") return `skick-${f.projekt?.id ?? ""}`;
+  if (f.nyckel === "kvitto") return `${f.kvittofraga?.skal === "vantar_pa_fragor" ? "projekt" : "kvitto"}-${f.kvittofraga?.id ?? ""}`;
   if (f.nyckel === "arbete_fore_forsaljning") return `efter-${f.kvitto?.id ?? ""}`;
   return f.nyckel;
 }

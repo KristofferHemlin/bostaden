@@ -28,6 +28,11 @@ import { sparadDag } from "@/lib/format";
 import { arDeladBostad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
+import { byggK6aExport, OgiltigAgarandel, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "@/doman/export-k6a";
+import { kvittofragor, type KvittotsFakta, type Kvittourval } from "@/doman/kvittofragor";
+import { medSvar } from "@/doman/vantande-underlag";
+import { atgardKategoriText } from "@/doman/fragetradet";
+import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 
 export type Underlaget = Awaited<ReturnType<typeof hamtaUnderlagetsIndata>>;
 
@@ -45,6 +50,12 @@ export interface Deklarationsvy {
   /** Fragan om samma del for lasaren, null fore forsaljningen eller utan
    *  bostadsfragorna (src/lib/samma-del-vy.ts). */
   sammaDelStatus: SammaDelStatus | null;
+  /** Projekten ett kvitto kan laggas i fran kvittofragan, med namnet och
+   *  raden under som projektlistan visar dem (src/lib/projektar.ts). */
+  projektval: { id: string; namn: string; underrad: string }[];
+  /** Kvittona med svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter
+   *  försäljningen"), per kostnad-id. De gor inte talen preliminara. */
+  raknasInteMed: ReadonlySet<string>;
 }
 
 /** Vad hon betalat per ar, efter betaldatum: samma tal som kvittolistan och
@@ -87,6 +98,44 @@ export function efterForsaljningenFakta(
     }));
 }
 
+/** Underlagets Återstår, ocksa nar bostadsfragorna ar obesvarade: da som om
+ *  bostaden inte var nybyggd, som skickfragan (src/doman/skickfragan.ts).
+ *  Vilka kvitton som saknar projekt, belopp eller betaldatum beror inte pa
+ *  svaret. */
+function aterstarUr(indata: K6aIndata): Pick<K6aExport, "aterstaende_kvitton" | "oklassificerade_hogar"> {
+  try {
+    return byggK6aExport(indata);
+  } catch (fel) {
+    if (fel instanceof VantarPaBostadsfragor) return medSvar(indata, false);
+    // En ogiltig andel ar en egen fraga i deklarationen; kvittofragorna
+    // vantar tills den ar besvarad.
+    if (fel instanceof OgiltigAgarandel) return { aterstaende_kvitton: [], oklassificerade_hogar: [] };
+    throw fel;
+  }
+}
+
+interface KvittoForKvittofragan {
+  id: string;
+  totalbelopp: number | null;
+  dokumentdatum: Date | null;
+  betaldatum: Date | null;
+  anteckning: string | null;
+  leverantor: string | null;
+  /** Saknas i prov som bygger raderna for hand. */
+  raknas_inte_med?: boolean | null;
+}
+
+/** Kvittots fakta for kvittofragan (src/doman/kvittofragor.ts). */
+export function kvittotsFakta(k: KvittoForKvittofragan): KvittotsFakta {
+  const datum = k.dokumentdatum ?? k.betaldatum;
+  return {
+    namn: k.leverantor?.trim() || kvittonamn(k),
+    belopp: k.totalbelopp,
+    datum: datum ? sparadDag(datum) : null,
+    raknasInte: k.raknas_inte_med === true,
+  };
+}
+
 interface KostnadsradForFragan {
   id: string;
   arkiverad: boolean;
@@ -120,6 +169,7 @@ export async function hamtaDeklarationerna(
   ]);
 
   const namn = projektnamnKarta(projektRader, kostnadRader);
+  const arTextKarta = projektarTextKarta(projekt, kostnadRader);
   const skickSlut: Skickfraga[] = sald
     ? utbytta
         .filter((p) => galler === null || galler.has(p.id))
@@ -142,6 +192,21 @@ export async function hamtaDeklarationerna(
         ? ("besvarad" as const)
         : ("obesvarad" as const);
 
+  // Kvittona efter forsaljningen (CLAUDE.md, "Kvittona efter
+  // försäljningen"): bara nar det finns en deklaration att stalla dem i.
+  const delarMedId = delar.filter((d) => d.id !== null);
+  const aterstar = sald || delarMedId.length > 0 ? aterstarUr(indata) : null;
+  const kvittoUppslag = new Map(kostnadRader.map((k) => [k.id, kvittotsFakta(k)]));
+  // Den som kopt in sig svarar inte for kvitton fran fore sin andel, av
+  // samma skal som skickfragan (CLAUDE.md, "Skicket gäller alla som ägde
+  // bostaden när arbetet gjordes").
+  const forstaPeriod = [...underlag.agarperioder].sort((a, b) => (a.fran < b.fran ? -1 : 1))[0];
+  const fran = kopte && forstaPeriod ? forstaPeriod.fran : undefined;
+  const kvittofragorFor = (urval: Kvittourval) =>
+    aterstar === null
+      ? []
+      : kvittofragor(aterstar, (id) => kvittoUppslag.get(id), (id) => namn.get(id) ?? "Projekt", { ...urval, fran });
+
   const fakta: Deklarationsfakta = {
     blankett: blankettnamn(bostad.upplatelseform),
     forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
@@ -161,8 +226,8 @@ export async function hamtaDeklarationerna(
     skickSlut,
     antalKvitton: kostnadRader.length,
     efterForsaljningen: efterForsaljningenFakta(kostnadRader, fakta_forsaljningsdatum(bostad.forsaljningsdatum)),
-    delforsaljningar: delar
-      .filter((d) => d.id !== null)
+    kvittofragor: sald ? kvittofragorFor({}) : [],
+    delforsaljningar: delarMedId
       .map((d) => ({
         id: d.id as string,
         datum: d.datum,
@@ -170,6 +235,7 @@ export async function hamtaDeklarationerna(
         forsaljningsutgifter: d.forsaljningsutgifter,
         redan_deklarerad: d.redan_deklarerad,
         skick: d.skickfragor.map((f) => ({ projekt_id: f.projekt_id, namn: f.atgard, skick: f.skick })),
+        kvittofragor: kvittofragorFor({ till: d.datum }),
       })),
   };
 
@@ -183,5 +249,13 @@ export async function hamtaDeklarationerna(
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
     kopare,
     sammaDelStatus: sammaDelVy?.status ?? null,
+    raknasInteMed: new Set(kostnadRader.filter((k) => k.raknas_inte_med === true).map((k) => k.id)),
+    projektval: iKvittonasArsordning(projekt, kostnadRader)
+      .reverse()
+      .map((p) => {
+        const arText = arTextKarta.get(p.id) ?? null;
+        const kategori = atgardKategoriText(p.atgardstyp, p.battre_kvalitet);
+        return { id: p.id, namn: namn.get(p.id) ?? p.namn, underrad: arText ? `${arText} · ${kategori}` : kategori };
+      }),
   };
 }

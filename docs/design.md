@@ -1192,7 +1192,7 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Men beloppet räknas inte längre med utan vidare, ändrat 2026-12-07.** Till dess stod här att det räknades *som vanligt*, och det gjorde också arbete utfört efter försäljningen – färgen till nästa bostad, inlagd på fel ställe, gick rakt in i underlaget. Beslutat av Kristoffer: **frågan ställs i slutförsäljningens checklista**, en gång per kvitto daterat efter försäljningsdatumet, och kvittot räknas med när hon svarat ja. Regeln och skälen står i `CLAUDE.md`, *Försäljningsgränsen*. Frågan kommer i deklarationen och inte vid sparandet, så att inmatningen inte får en ruta till, och så att den ställs också när det är försäljningsdatumet som flyttats förbi kvittot.
 
-**Frågan på raden i checklistan.** Raden heter efter kvittots leverantör, belopp och datum, med frågan efter – aldrig efter kvittots anteckning, som kan bli tre rader på en telefon. Saknas leverantören står kvittots namn i dess ställe. Beslutat av Kristoffer 2026-12-09. Under frågan står en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning – sedan 2026-12-16 i en fråga i taget, se *Checklistan*, och till dess utfällt under raden. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
+**Frågan på raden i checklistan.** Raden heter efter kvittots leverantör, belopp och datum, med frågan efter – aldrig efter kvittots anteckning, som kan bli tre rader på en telefon. Saknas leverantören står kvittots namn i dess ställe. Beslutat av Kristoffer 2026-12-09. Under frågan står en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning – sedan 2026-12-16 i en fråga i taget, se *Checklistan*, och till dess utfällt under raden. Raderna står i gruppen *Kvittona* – till 2026-12-16 *Försäljningen*, se *Kvittona efter försäljningen* – i kvittonas datumordning.
 
 | Var | Lydelse |
 |---|---|
@@ -3968,6 +3968,53 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **Den klara deklarationen har en länk *Ändra svaren***, som visar checklistan med alla rader bockade. Ett svar ska alltid gå att ändra.
 
+#### Kvittona efter försäljningen
+
+**Beslutat av Kristoffer 2026-12-16.** Regeln står i `CLAUDE.md`, *Kvittona efter försäljningen*: efter en försäljning är varje kvitto som saknar projekt, belopp eller betaldatum, och varje projekt som väntar på sina frågor, en fråga i deklarationen. Här står hur det ser ut.
+
+**En egen grupp, *Kvittona*, mellan *Försäljningen* och *Skicket*.** Frågan om arbetet före försäljningen flyttade dit från *Försäljningen*, så att allt om ett kvitto står på ett ställe. Kvittofrågorna kommer före skicket, så att ett nytt projekt får sin skickfråga i samma svep.
+
+| Läge | Frågans rad |
+|---|---|
+| Utan projekt | *"{leverantör}, {belopp}: vad gällde kvittot?"* |
+| Utan belopp, eller ett utkast | *"{leverantör}, {datum}: vad kostade det?"* |
+| Utan betaldatum | *"{leverantör}, {belopp}, {datum}: när betalade du?"* |
+| Projektet väntar på sina frågor | *"{projekt}: projektet väntar på sina frågor"* |
+
+**I en fråga i taget** står hjälptexten under frågan, och sedan valen:
+
+- **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt projekt"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
+- **Utan belopp eller betaldatum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
+- **Projektet väntar på sina frågor:** primärknappen *Svara på projektets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
+- Under de tre första ett dämpat *eller* och valraden *Räkna inte med det*, med sin hjälptext under
+
+| Text | Lydelse |
+|---|---|
+| Hjälptext, utan projekt | *"Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation."* |
+| Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
+| Hjälptext, utan betaldatum | *"Året bestäms av när du betalade, och utan betaldatum räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
+| Hjälptext, projektet väntar | *"Projektet räknas när du har svarat på dess frågor."* |
+| Valet | *"Räkna inte med det"* |
+| Valets hjälptext | *"Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra."* |
+| Svaret under frågan i checklistan | *"Räknas inte med"* |
+| Projektet väntar på merkostnaden | *"Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där."* |
+
+**Väljer hon ett projekt vars merkostnad ändras av kvittot kopplas ingenting**, och meningen om merkostnaden står under valen. Frågan om merkostnaden ställs på projektets sida, mot projektets nya belopp, som när ett kvitto läggs till där.
+
+**Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Hör inte till något projekt än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
+
+**På kvittots sida**, men inte i kvittolistan – beslutat av Kristoffer 2026-12-16, listan ändras inte. Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Hör inte till något projekt"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
+
+| Text | Lydelse |
+|---|---|
+| Rubrik | *"Vad gällde kvittot?"* |
+| Primärknapp | *"Lägg i ett projekt"* – visar projekten som valrader och *"+ Ett nytt projekt"* |
+| Länk | *"Räkna inte med det"*, med valets hjälptext under |
+
+***Ett nytt projekt* från kvittots sida leder tillbaka till kvittot**, efter sparandet och vid *Avbryt* – beslutat av Kristoffer 2026-12-16, till dess ledde sparandet till projektlistan. Hon började vid kvittot och ska se det i sitt projekt. Går sparandet till frågorna om bostaden går de först, som efter varje byte.
+
+**Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka."*, primärknappen *Lägg i ett projekt* och länken *"Räkna med det igen"*.
+
 #### Den klara deklarationen
 
 **Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
@@ -4526,6 +4573,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Obesvarade bostadsfrågor | **ja** – svaret avgör om reparationer räknas med |
 | Kvitto daterat före tillträdet | **nej** – det kommer aldrig att räknas |
 | Projekt som väntar på frågor | **ja** – svaret ändrar talet |
+| Kvitto utan projekt, utan betaldatum eller utkast, med svaret *Räkna inte med det* | **nej** – hon har valt bort det, och talet är färdigt. Beslutat av Kristoffer 2026-12-16, se *Kvittona efter försäljningen* |
 | ~~Kvitto markerat *Hör inte till bostaden*~~ | **finns inte** – ett sådant kvitto är arkiverat och ligger inte under *Återstår* alls. Raden stod här på min gissning; agenten visade med ett prov att läget inte går att nå |
 
 **Skälet är att ordet är ett löfte om rörelse.** *Preliminärt* säger *det här kan bli ett annat tal*. Står det vid ett tal som är färdigt lär det henne att ordet inte betyder något, och då är det borta den dag talet verkligen är preliminärt. **En varning som står där för ofta slutar bli läst** — samma regel som spärren som fäller det normala fallet.

@@ -33,6 +33,8 @@ import {
   type KostnadRedigeraResultat,
 } from "./actions";
 import { HorInteTillBostaden } from "./hor-inte-till-bostaden";
+import { VadGalldeKvittot } from "./vad-gallde-kvittot";
+import { HOR_INTE_TILL_NAGOT_PROJEKT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { Bilagerad, Bilagor } from "./bilagor";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
@@ -97,6 +99,13 @@ interface LasVarden {
   privatbelopp: string | null;
   /** "1 kr räknas med" nar nagot dragits av, annars null (raknasMedRad). */
   raknasMed: string | null;
+  /** Ett kvitto utan projekt, som kan rakna (CLAUDE.md, "Kvittona efter
+   *  försäljningen"): market star i stallet for raknasMed, och kortet
+   *  "Vad gällde kvittot?" under huvudkortet. Null for alla andra. */
+  utanProjekt: {
+    raknasInte: boolean;
+    projekt: { id: string; namn: string; underrad: string | null }[];
+  } | null;
   /** "Tillagt av …" (src/lib/samagande.ts), eller null – ensam agare, eller
    *  ett aldre kvitto utan uppgift. Da star ingenting. */
   tillagtAv: string | null;
@@ -236,7 +245,11 @@ function LasVy({
           <p className="whitespace-nowrap font-rubrik text-3xl tabular-nums text-text-primar" data-totalbelopp="">
             {varden.belopp}
           </p>
-          {varden.raknasMed ? (
+          {varden.utanProjekt ? (
+            <p className="font-granssnitt text-sm text-text-sekundar" data-utan-projekt="">
+              {varden.utanProjekt.raknasInte ? RAKNAS_INTE_MED : HOR_INTE_TILL_NAGOT_PROJEKT}
+            </p>
+          ) : varden.raknasMed ? (
             <p className="font-granssnitt text-sm text-text-klart" data-raknas-med="">
               {varden.raknasMed}
             </p>
@@ -244,6 +257,14 @@ function LasVy({
         </div>
       </Kort>
       </div>
+
+      {varden.utanProjekt && !arkiverad ? (
+        <VadGalldeKvittot
+          kostnadId={kostnadId}
+          raknasInte={varden.utanProjekt.raknasInte}
+          projekt={varden.utanProjekt.projekt}
+        />
+      ) : null}
 
       {/* Bilagan som en rad: miniatyr, "Kvittot" och antalet bilder. */}
       <Kort className="p-4">

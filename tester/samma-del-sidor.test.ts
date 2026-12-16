@@ -435,7 +435,7 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
   // av Kristoffer 2026-12-05); komponenten prövas i skick-forvarv-hjalp.test.ts.
   it("sidorna där fråga 6 ställs säger till frågeträdet att bostaden har flera ägare", async () => {
     const flerAgare = async () => [
-      elementFor(await NyttProjektSida(), "NyttProjektFlode")[0]?.props.flerAgare,
+      elementFor(await NyttProjektSida({ searchParams: Promise.resolve({}) }), "NyttProjektFlode")[0]?.props.flerAgare,
       elementFor(
         await RedigeraProjektSida({ params: Promise.resolve({ id: FASAD }), searchParams: Promise.resolve({}) } as never),
         "RedigeraProjektForm",

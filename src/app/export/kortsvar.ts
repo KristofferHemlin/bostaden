@@ -8,6 +8,7 @@
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { SKICK_ORD } from "@/doman/fragetradet";
 import type { Deklarationsvy } from "@/lib/deklarationer";
+import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { formateraKronor } from "@/lib/format";
 
 const jaNej = (v: boolean | null | undefined): string | null => (v === true ? "Ja" : v === false ? "Nej" : null);
@@ -43,6 +44,8 @@ export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsv
       return jaNej(del?.redan_deklarerad);
     case "arbete_fore_forsaljning":
       return jaNej(f.kvitto?.svar);
+    case "kvitto":
+      return f.kvittofraga?.raknasInte ? RAKNAS_INTE_MED : null;
     case "skick": {
       const id = f.projekt?.id;
       if (d.slag === "del") return skick(del?.skick.find((s) => s.projekt_id === id)?.skick);

@@ -8,6 +8,7 @@ import { kopkostnadernasHjalp } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
 import type { Svarsvag } from "./checklista";
+import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 
 const INSTALLNINGARNA = "/installningar?fran=deklaration";
 
@@ -56,6 +57,22 @@ export function svarsvagFor(
         return { slag: "redan_deklarerad", svar: del?.redan_deklarerad ?? null };
       case "arbete_fore_forsaljning":
         return { slag: "arbete_fore_forsaljning", kvitto: f.kvitto ?? null };
+      case "kvitto": {
+        const k = f.kvittofraga;
+        if (!k) return { slag: "inget" };
+        // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
+        // betaldatum kompletteras pa sin egen skarm, som fran Återstår; ett
+        // projekt som vantar pa fragor besvarar dem i sin redigering.
+        const href =
+          k.skal === "vantar_pa_fragor"
+            ? `/projekt/${k.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${encodeURIComponent(tillbaka)}`
+            : k.skal === "utan_belopp"
+              ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`
+              : k.skal === "utan_betaldatum"
+                ? `/kostnad/${k.id}?fran=${encodeURIComponent(deklarationensAdress(d))}`
+                : `/projekt/nytt?kvitto=${k.id}&tillbaka=${encodeURIComponent(tillbaka)}`;
+        return { slag: "kvitto", kvitto: k, projekt: vy.projektval, href };
+      }
       case "samma_del":
         return { slag: "sida", href: tb("/forsaljning/samma-del") };
       case "skick": {
