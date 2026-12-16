@@ -222,3 +222,59 @@ describe("sidan efter ett projekt", () => {
     expect(nastaI(await sida({ fran: "projekt", projekt: "inte-ett-id" }))).toBe("projekt");
   });
 });
+
+// Vägen tillbaka efter sparandet (CLAUDE.md, "Kvittona efter försäljningen";
+// beslutat av Kristoffer 2026-12-16: "vi måste hålla detta enkelt för
+// användaren"). Ett nytt projekt från kvittots sida leder tillbaka till
+// kvittot, och från deklarationens fråga tillbaka till frågan – både ett nytt
+// projekt och ett som väntade på sina frågor. Värdet kommer ur adressfältet
+// och styr en omdirigering, så bara appens egna sidor godtas
+// (src/lib/tillbaka.ts).
+describe("vägen tillbaka efter sparandet", () => {
+  const KVITTOT = "/kostnad/d0000000-0000-4000-8000-0000000000f1";
+  const FRAGAN = "/export/svara/forsaljning?av=3";
+  const FRAMMANDE = [
+    "https://exempel.se/kostnad/d0000000-0000-4000-8000-0000000000f1",
+    "//exempel.se",
+    "/kostnad/d0000000-0000-4000-8000-0000000000f1/../../projekt",
+    "/kostnad/inte-ett-id",
+    "/kostnad/d0000000-0000-4000-8000-0000000000f1?x=1",
+    "/projekt",
+    "javascript:alert(1)",
+  ];
+
+  it("ett nytt projekt från kvittots sida eller från frågan leder tillbaka dit", async () => {
+    seeda({ nybyggd: false });
+    for (const tillbaka of [KVITTOT, FRAGAN, "/export/forsaljning"]) {
+      expect((await skapaProjekt({}, formular({ ...NYTT, tillbaka }))).nasta, tillbaka).toBe(tillbaka);
+    }
+  });
+
+  it("en främmande adress styr ingenting – sparandet leder till projektlistan", async () => {
+    seeda({ nybyggd: false });
+    for (const tillbaka of FRAMMANDE) {
+      expect((await skapaProjekt({}, formular({ ...NYTT, tillbaka }))).nasta, tillbaka).toBe("/projekt");
+    }
+  });
+
+  it("bostadsfrågorna går före vägen tillbaka", async () => {
+    expect((await skapaProjekt({}, formular({ ...BYTE, tillbaka: KVITTOT }))).nasta).toBe(FRAGORNA);
+  });
+
+  it("ett projekt som väntade, sparat från deklarationens fråga, leder tillbaka till frågan", async () => {
+    seeda({ nybyggd: false });
+    await expect(redigeraProjekt({}, formular({ ...NYTT, projekt_id: GOLVET, tillbaka: FRAGAN }))).rejects.toThrow(
+      `NEXT_REDIRECT ${FRAGAN}`,
+    );
+  });
+
+  it("redigeringen godtar bara en deklarations adress – kvittots sida och främmande adresser leder till projektet", async () => {
+    seeda({ nybyggd: false });
+    for (const tillbaka of [KVITTOT, ...FRAMMANDE]) {
+      await expect(
+        redigeraProjekt({}, formular({ ...NYTT, projekt_id: GOLVET, tillbaka })),
+        tillbaka,
+      ).rejects.toThrow(new RegExp(`^NEXT_REDIRECT /projekt/${GOLVET}$`));
+    }
+  });
+});

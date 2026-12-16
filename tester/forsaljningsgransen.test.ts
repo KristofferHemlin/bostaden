@@ -121,8 +121,8 @@ describe("försäljningsgränsen ligger före tröskeln", () => {
 
 describe("Preliminärt följer bara det som kan ändras", () => {
   it("ett obesvarat kvitto kan ändra talen, ett nej kan inte", () => {
-    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", null)])))).toBe(true);
-    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", false)])))).toBe(false);
+    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", null)])), new Set())).toBe(true);
+    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", false)])), new Set())).toBe(false);
   });
 });
 
@@ -160,6 +160,7 @@ describe("frågan i slutförsäljningens checklista", () => {
     antalKvitton: 1,
     delforsaljningar: [],
     efterForsaljningen: efter,
+    kvittofragor: [],
   });
 
   it("en fråga per kvitto, obesvarad tills den har ett svar", () => {
@@ -171,8 +172,8 @@ describe("frågan i slutförsäljningens checklista", () => {
     )!;
     const fragor = d.fragor.filter((f) => f.nyckel === "arbete_fore_forsaljning");
     expect(fragor.map((f) => [f.kvitto?.id, f.besvarad, f.grupp])).toEqual([
-      ["a", false, "forsaljningen"],
-      ["b", true, "forsaljningen"],
+      ["a", false, "kvittona"],
+      ["b", true, "kvittona"],
     ]);
     expect(d.lage).toBe("fragor_kvar");
     expect(d.kvar).toBe(1);

@@ -393,11 +393,19 @@ describe("ett tal som inte är färdigt säger det vid talet", () => {
   const SIDA1 = "Summa sida 1 – grundförbättringar";
   const SIDA2 = "Summa sida 2 – avdragsgill del efter förslitning";
 
-  it("något under Återstår: ordet står framför beloppet, på båda summorna", async () => {
+  // Sedan 2026-12-16 har en klar deklaration ett svar pa varje kvitto som
+  // kan andra talen, och svaret "Räkna inte med det" slacker ordet
+  // (docs/design.md, "Kvittona efter försäljningen", beslutat av
+  // Kristoffer). Till dess stod ordet har framfor beloppet. Ordet vid ett
+  // kvitto som kan andra talen provas renderat i kvittofragor-sidan.test.ts.
+  it("något under Återstår med svaret Räkna inte med det: beloppet står ensamt, och raden bär svaret", async () => {
     seeda({ nybyggd: false });
     const s = await sidan();
-    expect(s.textContent, "förutsättningen: Återstår finns").toContain("Färg till hallen");
-    for (const u of [SIDA1, SIDA2]) expect(summan(s, u)).toMatch(new RegExp(`^${ordet()} \\d`));
+    const rad = [...s.querySelectorAll("li")].find((l) => l.textContent?.includes("Färg till hallen"));
+    if (!rad) throw new Error("förutsättningen: Färg till hallen står under Återstår");
+    expect(rad.textContent).toContain("Hör inte till något projekt än · räknas inte med");
+    for (const u of [SIDA1, SIDA2]) expect(summan(s, u)).toMatch(/^\d[\d ]* kr$/);
+    expect(s.textContent).not.toContain(ordet());
   });
 
   it("båda borta: beloppet står ensamt, och ordet finns inte på sidan", async () => {
@@ -447,16 +455,26 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   const MED_ORDET: [string, Tillagg, string, string][] = [
     ["kvitto utan betaldatum", "utan_betaldatum", "Skruv utan betaldag", "Saknar betaldatum"],
     ["utkast", "utkast", "Fotat kvitto att fylla i", "Saknar belopp"],
-    ["projekt som väntar på frågor", "oklassificerad", "Nytt golv", "Väntar på frågor"],
   ];
+  // Ett projekt som vantar pa sina fragor ar sedan 2026-12-16 en fraga i
+  // deklarationen, och underlaget bakom en klar deklaration har inget sadant
+  // (CLAUDE.md, "Kvittona efter försäljningen"). Till dess stod det har med
+  // ordet och dampningen.
+  it("projekt som väntar på frågor: deklarationen är inte klar, och underlaget visas inte", async () => {
+    seeda({ nybyggd: false, fri: false, till: ["oklassificerad"] });
+    await expect(sidan()).rejects.toThrow("/export/forsaljning");
+  });
+  // Med svaret "Räkna inte med det" – som en klar deklaration har – ar
+  // talen fardiga sedan 2026-12-16 (se ovan). Till dess stod ordet vid
+  // talet och talet var dampat.
   for (const [namn, till, rad, skal] of MED_ORDET) {
-    it(`${namn}: ordet står vid talet, och talet är dämpat`, async () => {
+    it(`${namn} med svaret Räkna inte med det: inget ord, odämpat, och raden står kvar med svaret`, async () => {
       seeda({ nybyggd: false, fri: false, till: [till] });
       const s = await sidan();
-      expect(aterstarSkal(s, rad), "förutsättningen: raden står under Återstår med sitt skäl").toContain(skal);
+      expect(aterstarSkal(s, rad), "förutsättningen: raden står under Återstår med sitt skäl").toContain(`${skal} · räknas inte med`);
       const t = summan(s);
-      expect(t.text).toMatch(new RegExp(`^${ordet()} \\d`));
-      expect(t.dampad).toBe(true);
+      expect(t.text).toMatch(/^\d[\d ]* kr$/);
+      expect(t.dampad).toBe(false);
     });
   }
   // Kvitto utan projekt prövas ensamt i blocket ovan ("något under
@@ -485,19 +503,23 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   });
 
   // Fallet en naiv lösning tappar: ett skäl som inte ger ordet får inte
-  // släcka ett som gör det, oavsett ordningen under Återstår.
+  // släcka ett som gör det, oavsett ordningen under Återstår. Sedan
+  // 2026-12-16 har varje sadant kvitto svaret "Räkna inte med det" i en
+  // klar deklaration, och da ar talen fardiga i alla tre blandningarna.
+  // Ordningen provas utan svaret i kvittofragor.test.ts (arPreliminart).
   for (const [namn, till, fri] of [
     ["före tillträdet och utan projekt", ["fore_tilltradet"], true],
     ["före tillträdet och utan betaldatum", ["fore_tilltradet", "utan_betaldatum"], false],
     ["utan betaldatum och före tillträdet", ["utan_betaldatum", "fore_tilltradet"], false],
   ] as [string, Tillagg[], boolean][]) {
-    it(`blandningen ${namn}: både ordet och dämpningen`, async () => {
+    it(`blandningen ${namn}, med svaret Räkna inte med det: varken ordet eller dämpningen`, async () => {
       seeda({ nybyggd: false, fri, till });
       const s = await sidan();
       expect(aterstarSkal(s, "Virke före tillträdet"), "förutsättningen").toContain("Daterat före tillträdet");
+      expect(s.textContent, "förutsättningen: det andra kvittot bär svaret").toContain("· räknas inte med");
       const t = summan(s);
-      expect(t.text).toMatch(new RegExp(`^${ordet()} \\d`));
-      expect(t.dampad).toBe(true);
+      expect(t.text).toMatch(/^\d[\d ]* kr$/);
+      expect(t.dampad).toBe(false);
     });
   }
 

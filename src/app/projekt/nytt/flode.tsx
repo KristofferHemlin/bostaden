@@ -210,9 +210,18 @@ export function NyttProjektFlode({
   upplatelseform,
   kvitton,
   flerAgare,
+  forvalt = null,
+  aterTill = null,
 }: {
   /** Fler an en medlem – se <Fragetradet>. */
   flerAgare: boolean;
+  /** Ett kvitto som ar valt fran borjan – fran deklarationens kvittofraga
+   *  (CLAUDE.md, "Kvittona efter försäljningen"). Flodet borjar da utan
+   *  utkast och sparar inget, sa att det utkast som finns ligger kvar. */
+  forvalt?: string | null;
+  /** Deklarationen eller kvittots sida, dit Avbryt och sparandet leder
+   *  (src/lib/tillbaka.ts). */
+  aterTill?: string | null;
   bostadId: string;
   /** Avgor vilka knappar bostadsdelsfragan visar – inget annat. */
   upplatelseform: Upplatelseform;
@@ -228,7 +237,7 @@ export function NyttProjektFlode({
   const [namn, setNamn] = useState("");
   const [bostadsdelar, setBostadsdelar] = useState<BostadsdelSvar[]>([]);
   const [svar, setSvar] = useState<FragetradetUIState>(TOMMA_SVAR);
-  const [valda, setValda] = useState<Set<string>>(new Set());
+  const [valda, setValda] = useState<Set<string>>(new Set(forvalt ? [forvalt] : []));
   const [forsakring, setForsakring] = useState<ForsakringUIState>(TOM_FORSAKRING);
   // Fragan som visas i steg 2 – en fraga per skarm.
   const [fragaNr, setFragaNr] = useState(0);
@@ -281,6 +290,7 @@ export function NyttProjektFlode({
   // Utkastet lases efter forsta renderingen – localStorage finns inte pa
   // servern, och sidan ska se likadan ut dar som i webblasarens forsta bild.
   useEffect(() => {
+    if (forvalt) return;
     const u = lasUtkast(nyckel, new Set(kvitton.map((k) => k.id)));
     if (u) {
       setSteg(u.steg);
@@ -299,7 +309,7 @@ export function NyttProjektFlode({
   }, []);
 
   useEffect(() => {
-    if (!utkastLast || klar) return;
+    if (!utkastLast || klar || forvalt) return;
     sparaUtkast(nyckel, { version: 2, steg, namn, bostadsdelar, svar, valda: [...valda], forsakring });
   }, [utkastLast, klar, nyckel, steg, namn, bostadsdelar, svar, valda, forsakring]);
 
@@ -308,7 +318,7 @@ export function NyttProjektFlode({
   // till (docs/design.md, "Och sparandet leder till projektlistan").
   useEffect(() => {
     if (!resultat.skapat) return;
-    glomUtkast(nyckel);
+    if (!forvalt) glomUtkast(nyckel);
     // Ett byte med obesvarade bostadsfragor leder till dem (CLAUDE.md,
     // Skickskalan, beslutat 2026-12-03); annars listan.
     router.replace(resultat.nasta ?? "/projekt");
@@ -454,7 +464,7 @@ export function NyttProjektFlode({
         // Avbryt leder dit flodet startades, som tillbakalanken gjorde. Det
         // som skrivits ligger kvar som utkast.
         avbryt={
-          <Link href="/projekt" className={AVBRYT_KLASS}>
+          <Link href={aterTill ?? "/projekt"} className={AVBRYT_KLASS}>
             Avbryt
           </Link>
         }
@@ -647,6 +657,7 @@ export function NyttProjektFlode({
           {[...valda].map((id) => (
             <input key={id} type="hidden" name="kostnad_ider" value={id} />
           ))}
+          {aterTill ? <input type="hidden" name="tillbaka" value={aterTill} /> : null}
 
           {formularfel ? (
             <p

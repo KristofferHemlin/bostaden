@@ -208,22 +208,23 @@ describe("det klara deklarationskortet säger varför talen är preliminära", (
   const ruta4 = (kort: Element) =>
     ren([...kort.querySelectorAll(".divide-y > div")].find((r) => /Ruta.4/.test(r.textContent ?? ""))?.lastElementChild?.textContent);
 
-  it("ett kvitto utan belopp: Preliminärt står kvar, raden ur design.md och Visa till Återstår", async () => {
+  it("ett kvitto utan belopp: en fråga, och med svaret Räkna inte med det inget ord och ingen rad", async () => {
     await klar();
     const fore = kortet(await sidan());
     expect(fore.querySelector("[data-paminnelser]"), "utan kvittot: ingen rad").toBeNull();
     expect(ruta4(fore)).toBe("58 000 kr");
-    utkast();
+    const id = utkast();
+    // Sedan 2026-12-16 oppnar ett nytt utkast efter forsaljningen
+    // deklarationen igen (CLAUDE.md, "Kvittona efter försäljningen"): utan
+    // svar finns inget klart kort. Med svaret "Räkna inte med det" ar den
+    // klar, och talen ar fardiga: inget ord och ingen rad om varfor (beslutat
+    // av Kristoffer 2026-12-16). Raderna vid ett kvitto som kan andra talen
+    // provas renderade i kvittofragor-sidan.test.ts.
+    expect((await sidan()).querySelector("[data-klar-deklaration]"), "obesvarat: inget klart kort").toBeNull();
+    h.db.tabell("kostnad").find((k) => k.id === id)!.raknas_inte_med = true;
     const kort = kortet(await sidan());
-    const raderna = kort.querySelector("[data-paminnelser]");
-    if (!raderna) throw new Error("raderna om varför renderas inte");
-    const [, ett] = skalensRader().find(([skal]) => skal === "Saknar belopp")!;
-    expect([...raderna.querySelectorAll("li")].map((li) => ren(li.textContent))).toEqual([ett]);
-    const visa = raderna.querySelector("a");
-    expect(ren(visa?.textContent)).toBe("Visa");
-    expect(visa?.getAttribute("href")).toBe("/export/forsaljning/kvitton#aterstar");
-    // Talet är detsamma; bara ordet framför det är nytt.
-    expect(ruta4(kort)).toBe("Preliminärt 58 000 kr");
+    expect(kort.querySelector("[data-paminnelser]"), "med svaret: ingen rad").toBeNull();
+    expect(ruta4(kort)).toBe("58 000 kr");
   });
 
   it("ett kvitto före tillträdet ger varken ordet eller en rad", async () => {

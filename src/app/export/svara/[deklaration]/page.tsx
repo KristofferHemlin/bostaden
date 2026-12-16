@@ -23,7 +23,7 @@ import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
 import { fragansId, ordnadeFragor } from "../../checklista";
-import { ArbeteForeForsaljningenSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
+import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
 import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
 import { svarsvagFor } from "../../svarsvag";
 
@@ -90,6 +90,15 @@ export default async function SvaraSida({
               key={nyckel}
               kostnadId={vag.kvitto.id}
               svar={vag.kvitto.svar}
+              fraga={fraga}
+              vidare={vidare}
+            />
+          ) : vag.slag === "kvitto" ? (
+            <KvittofragaSvar
+              key={nyckel}
+              kvitto={vag.kvitto}
+              projekt={vag.projekt}
+              href={vag.href}
               fraga={fraga}
               vidare={vidare}
             />

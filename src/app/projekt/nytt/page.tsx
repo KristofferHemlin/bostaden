@@ -12,13 +12,22 @@ import { NyttProjektFlode } from "./flode";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
+import { tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
 
 export const metadata = { title: "Berätta vad du gjort" };
 
 export const dynamic = "force-dynamic";
 
-export default async function NyttProjektSida() {
+export default async function NyttProjektSida({
+  searchParams,
+}: {
+  /** `kvitto` och `tillbaka`: fran deklarationens kvittofraga eller kvittots
+   *  sida (CLAUDE.md, "Kvittona efter försäljningen"). */
+  searchParams: Promise<{ kvitto?: string; tillbaka?: string }>;
+}) {
   const { bostadId } = await kravBostad();
+  const sok = await searchParams;
+  const tillbaka = tolkaTillbakaFranProjekt(sok.tillbaka);
 
   const [bostad, kvitton] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
@@ -34,6 +43,10 @@ export default async function NyttProjektSida() {
         bostadId={bostadId}
         upplatelseform={bostad.upplatelseform}
         kvitton={kvitton}
+        // Bara ett kvitto som gar att valja – ett id fran en annan bostad
+        // finns inte i listan och valjs inte.
+        forvalt={kvitton.some((k) => k.id === sok.kvitto) ? (sok.kvitto as string) : null}
+        aterTill={tillbaka}
         flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
       />
     </div>

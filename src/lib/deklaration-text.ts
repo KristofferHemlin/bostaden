@@ -3,7 +3,7 @@
 // med designfilen.
 
 import type { Blankettnamn } from "@/doman/blankett";
-import type { Agarsatt, Deklaration, Deklarationsfraga, Fragegrupp, Fragenyckel } from "@/doman/deklarationer";
+import type { Agarsatt, Deklaration, Deklarationsfraga, Fragegrupp, Fragenyckel, Kvittofraga } from "@/doman/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
 
@@ -118,11 +118,12 @@ export function checklistansIngress(blankett: Blankettnamn): string {
 export function gruppRubrik(grupp: Fragegrupp, slag: Deklaration["slag"]): string {
   if (grupp === "bostaden") return "Bostaden";
   if (grupp === "forsaljningen") return "Försäljningen";
+  if (grupp === "kvittona") return "Kvittona";
   return slag === "slut" ? "Skicket när bostaden såldes" : "Skicket när du sålde andelen";
 }
 
 export function fragansText(
-  nyckel: Exclude<Fragenyckel, "skick" | "arbete_fore_forsaljning">,
+  nyckel: Exclude<Fragenyckel, "skick" | "arbete_fore_forsaljning" | "kvitto">,
   delad: boolean,
 ): string {
   switch (nyckel) {
@@ -151,10 +152,11 @@ export function fragansText(
 // på en telefon (design.md, "Frågan på raden i checklistan").
 /** Radens text for en fraga – samma i checklistan och pa startsidan. */
 export function fragansRadtext(
-  f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto">,
+  f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga">,
   delad: boolean,
 ): string {
   if (f.nyckel === "skick") return f.projekt?.namn ?? "";
+  if (f.nyckel === "kvitto") return f.kvittofraga ? kvittofragansText(f.kvittofraga) : "";
   if (f.nyckel === "arbete_fore_forsaljning") {
     return arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "");
   }
@@ -164,6 +166,47 @@ export function fragansRadtext(
 export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum: string): string {
   return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;
 }
+// Kvittona efter forsaljningen (CLAUDE.md, "Kvittona efter försäljningen";
+// docs/design.md, "Kvittona efter försäljningen", 2026-12-16). Leverantor,
+// belopp och datum, som fragan om arbetet efter forsaljningen.
+export function kvittofragansText(k: Kvittofraga): string {
+  const om = [k.namn, k.belopp === null ? null : formateraKronor(k.belopp), k.skal === "utan_hog" ? null : k.datum]
+    .filter((x) => x !== null)
+    .join(", ");
+  switch (k.skal) {
+    case "utan_hog":
+      return `${om}: vad gällde kvittot?`;
+    case "utan_belopp":
+      return `${om}: vad kostade det?`;
+    case "utan_betaldatum":
+      return `${om}: när betalade du?`;
+    case "vantar_pa_fragor":
+      return `${k.namn}: projektet väntar på sina frågor`;
+  }
+}
+export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
+  utan_hog: "Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation.",
+  utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
+  utan_betaldatum: "Året bestäms av när du betalade, och utan betaldatum räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
+  vantar_pa_fragor: "Projektet räknas när du har svarat på dess frågor.",
+};
+export const ETT_NYTT_PROJEKT = "Ett nytt projekt";
+export const RAKNA_INTE_MED = "Räkna inte med det";
+export const RAKNA_INTE_MED_HJALP =
+  "Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.";
+export const RAKNAS_INTE_MED = "Räknas inte med";
+/** Kvittots sida (docs/design.md, "Kvittona efter försäljningen"). */
+export const HOR_INTE_TILL_NAGOT_PROJEKT = "Hör inte till något projekt";
+export const VAD_GALLDE_KVITTOT = "Vad gällde kvittot?";
+export const LAGG_I_ETT_PROJEKT = "Lägg i ett projekt";
+export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
+export const RAKNAS_INTE_MED_HJALP =
+  "Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka.";
+export const FYLL_I_KVITTOT = "Fyll i kvittot";
+export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på projektets frågor";
+export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =
+  "Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där.";
+
 export const ARBETE_FORE_FORSALJNINGEN_HJALP =
   "Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte.";
 

@@ -270,16 +270,23 @@ describe("kortet följer talens övriga regler", () => {
   // "före försäljningen" och "bostadsfrågorna obesvarade" stod här till
   // 2026-12-03: underlaget visas bara efter försäljningen, med frågorna
   // besvarade (CLAUDE.md, "Deklarationerna").
-  it("ett kvitto utan projekt: Preliminärt vid båda talen, och dämpade", async () => {
+  // Sedan 2026-12-16 slacker svaret "Räkna inte med det" ordet (docs/design.md,
+  // "Kvittona efter försäljningen", beslutat av Kristoffer). En klar
+  // deklaration har svaret pa varje sadant kvitto – gorDeklarationenKlar ger
+  // det – sa talen ar fardiga. Ordet vid ett kvitto som kan andra talen provas
+  // renderat i kvittofragor-sidan.test.ts, dar den som kopt in sig inte fragas
+  // om ett kvitto fran fore sin andel.
+  it("ett kvitto utan projekt med svaret Räkna inte med det: samma tal, utan ordet och odämpade", async () => {
     seeda({ lost: true });
     const kort = kortet(await sidan())!;
+    expect(h.db.tabell("kostnad").some((k) => k.raknas_inte_med === true), "förutsättningen: svaret är givet").toBe(true);
     expect(rader(kort).slice(0, 2)).toEqual([
-      [RUTA4, "Preliminärt 45 334 kr"],
-      [RUTA5, "Preliminärt 44 800 kr"],
+      [RUTA4, "45 334 kr"],
+      [RUTA5, "44 800 kr"],
     ]);
     // Dämpningen läses på klassen, alltså i koden och inte mätt.
     const tal = [...kort.querySelectorAll("[data-blankettruta]")].map((e) => e.nextElementSibling!.className);
-    expect(tal.map((k) => /\btext-text-sekundar\b/.test(k))).toEqual([true, true]);
+    expect(tal.map((k) => /\btext-text-sekundar\b/.test(k))).toEqual([false, false]);
   });
 });
 

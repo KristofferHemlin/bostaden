@@ -1,0 +1,48 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+
+// Kortet Vad gällde kvittot? på kvittots sida (docs/design.md, "Kvittona
+// efter försäljningen"): "+ Ett nytt projekt" leder tillbaka till kvittot
+// efter sparandet (beslutat av Kristoffer 2026-12-16). Länken syns först
+// efter trycket på Lägg i ett projekt, så kortet renderas och trycks på.
+
+vi.mock("@/app/export/deklaration-actions", () => ({
+  kopplaKvittotTillProjektet: vi.fn(async () => ({})),
+  sparaRaknasInteMed: vi.fn(async () => ({})),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: () => {}, refresh: () => {}, replace: () => {}, prefetch: () => {} }),
+  usePathname: () => "/kostnad/x",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const { act, createElement } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { VadGalldeKvittot } = await import("@/app/kostnad/[id]/vad-gallde-kvittot");
+const { LAGG_I_ETT_PROJEKT, ETT_NYTT_PROJEKT } = await import("@/lib/deklaration-text");
+
+const ID = "d0000000-0000-4000-8000-0000000000a1";
+
+describe("Vad gällde kvittot?", () => {
+  it("+ Ett nytt projekt väljer kvittot och leder tillbaka till kvittots sida", async () => {
+    const rot = document.createElement("div");
+    document.body.append(rot);
+    const r = createRoot(rot);
+    await act(async () => {
+      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: false, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
+    });
+    expect(rot.querySelector("[data-nytt-projekt]"), "förutsättningen: länken syns inte före trycket").toBeNull();
+    const knapp = [...rot.querySelectorAll("button")].find((b) => b.textContent === LAGG_I_ETT_PROJEKT);
+    if (!knapp) throw new Error("Lägg i ett projekt finns inte");
+    await act(async () => knapp.click());
+    const lank = rot.querySelector("[data-nytt-projekt]");
+    if (!lank) throw new Error("+ Ett nytt projekt finns inte");
+    expect(lank.textContent).toBe(`+ ${ETT_NYTT_PROJEKT}`);
+    const url = new URL(lank.getAttribute("href")!, "https://bostad.test");
+    expect(url.pathname).toBe("/projekt/nytt");
+    expect(url.searchParams.get("kvitto")).toBe(ID);
+    expect(url.searchParams.get("tillbaka")).toBe(`/kostnad/${ID}`);
+    await act(async () => r.unmount());
+  });
+});

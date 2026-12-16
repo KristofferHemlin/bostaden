@@ -123,6 +123,8 @@ import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import DatumPrisSida from "@/app/export/delforsaljning/[id]/datum-pris/page";
 import {
   sparaArbeteForeForsaljningen,
+  sparaRaknasInteMed,
+  kopplaKvittotTillProjektet,
   sparaForsaljningsutgifter,
   sparaKopkostnader,
   sparaRedanDeklarerad,
@@ -536,6 +538,34 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => sparaArbeteForeForsaljningen({}, formular({ kostnad: KX, arbete_fore_forsaljning: "ja" })),
     avslag: "fel",
   },
+  // Kvittona efter forsaljningen (CLAUDE.md, "Kvittona efter
+  // försäljningen", 2026-12-16): svaret ligger pa kvittot, och kopplingen
+  // provar bade kvittot och projektet mot bostaden.
+  {
+    vag: "sparaRaknasInteMed (svara)",
+    anrop: () => sparaRaknasInteMed({}, formular({ kostnad: K3X, raknas_inte_med: "ja" })),
+    avslag: "fel",
+  },
+  {
+    vag: "sparaRaknasInteMed (ångra)",
+    anrop: () => sparaRaknasInteMed({}, formular({ kostnad: K3X, raknas_inte_med: "angra" })),
+    avslag: "fel",
+  },
+  {
+    vag: "kopplaKvittotTillProjektet (annans kvitto, annans projekt)",
+    anrop: () => kopplaKvittotTillProjektet({}, formular({ kostnad: K3X, projekt: PX })),
+    avslag: "fel",
+  },
+  {
+    vag: "kopplaKvittotTillProjektet (annans kvitto, eget projekt)",
+    anrop: () => kopplaKvittotTillProjektet({}, formular({ kostnad: K3X, projekt: HY })),
+    avslag: "fel",
+  },
+  {
+    vag: "kopplaKvittotTillProjektet (eget kvitto, annans projekt)",
+    anrop: () => kopplaKvittotTillProjektet({}, formular({ kostnad: KY, projekt: PX })),
+    avslag: "fel",
+  },
   {
     vag: "sparaSkickVidDelforsaljning",
     // Bertil har en egen delforsaljning den dagen i Y (seeda), sa att det
@@ -629,7 +659,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /kostnad", anrop: () => KvittolistaSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /kostnad/nytt", anrop: () => NyKostnadSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /projekt", anrop: () => ProjektlistaSida(), avslag: "fel" },
-  { vag: "sida /projekt/nytt", anrop: () => NyttProjektSida(), avslag: "fel" },
+  { vag: "sida /projekt/nytt", anrop: () => NyttProjektSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /bostaden/fragor", anrop: () => FragorOmBostadenSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   // Bostadstipsen (docs/design.md, "Bostadstips efter försäljningen",
   // 2026-12-16): läser bara den aktiva bostadens adress och försäljningspris.
@@ -865,6 +895,10 @@ describe("exportvyn", () => {
   // "Deklarationerna", 2026-12-03).
   it("en ensam agare ser ingen rad om hela bostaden", async () => {
     loggaIn(ANNA);
+    // Hogen som vantar pa sina fragor ar en obesvarad fraga i deklarationen
+    // sedan 2026-12-16 (CLAUDE.md, "Kvittona efter försäljningen"); den
+    // besvaras, sa att underlaget visas.
+    h.db.tabell("projekt").find((p) => p.id === HX)!.atgardstyp = "nybyggnad";
     await gorDeklarationenKlar(h.db, X);
     expect(text(await ExportSida())).not.toContain("hela bostaden");
   });

@@ -72,9 +72,9 @@ export function slutforsaljningensTal(vy: Deklarationsvy): Slutforsaljningstal {
     ruta4: rutaPaTvaSatt(rutor.ruta4, ex.ruta4_brutto),
     ruta5: rutaPaTvaSatt(rutor.ruta5, ex.ruta5_brutto),
     // Samma regel som underlaget bakom (kvittona): ett kvitto som kan andra
-    // talen gor dem preliminara.
-    preliminart: arPreliminart(ex),
-    paminnelser: paminnelser(ex),
+    // talen gor dem preliminara – utom ett med svaret "Räkna inte med det".
+    preliminart: arPreliminart(ex, vy.raknasInteMed),
+    paminnelser: paminnelser(ex, vy.raknasInteMed),
     forsaljning: {
       pris: tal(fakta.forsaljningspris),
       utgifter: tal(fakta.forsaljningsutgifter),

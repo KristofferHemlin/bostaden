@@ -15,7 +15,10 @@ import { serverfelMeddelande } from "@/lib/databas-fel";
 import { oreFranKronor } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { KOPKOSTNADER_SAKNAS, UTGIFTER_SAKNAS } from "@/lib/deklaration-text";
+import { KOPKOSTNADER_SAKNAS, PROJEKTET_VANTAR_PA_MERKOSTNADEN, UTGIFTER_SAKNAS } from "@/lib/deklaration-text";
+import { beloppOmKopplade, merkostnadFragasVid } from "@/doman/kvittokoppling";
+import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
+import { kopplaKvittonTillProjekt } from "@/lib/kvittokoppling";
 
 export interface DeklarationssvarResultat {
   fel?: string;
@@ -150,3 +153,79 @@ export async function sparaArbeteForeForsaljningen(
 }
 
 const KVITTOT_OKANT = "Kvittot hittades inte.";
+
+/** "Räkna inte med det", eller att det svaret angras, for ett kvitto som
+ *  efter forsaljningen saknar projekt, belopp eller betaldatum (CLAUDE.md,
+ *  "Kvittona efter försäljningen"). Svaret ligger pa kvittot och ar
+ *  gemensamt for bostaden. Ingen berakning laser det. */
+export async function sparaRaknasInteMed(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId } = await kravBostad();
+  const kostnadId = String(formData.get("kostnad") ?? "");
+  const svar = String(formData.get("raknas_inte_med") ?? "");
+  if (svar !== "ja" && svar !== "angra") return { fel: "Välj ett svar." };
+  if (!arGiltigtId(kostnadId)) return { fel: KVITTOT_OKANT };
+  try {
+    const { count } = await prisma.kostnad.updateMany({
+      where: { id: kostnadId, bostad_id: bostadId, arkiverad: false },
+      data: { raknas_inte_med: svar === "ja" ? true : null },
+    });
+    if (count !== 1) return { fel: KVITTOT_OKANT };
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaRaknasInteMed", anvandareId }) };
+  }
+  omladdaKvittot(kostnadId);
+  return { sparat: true };
+}
+
+/** Kvittot i ett projekt som redan finns, fran kvittofragan. Samma koppling
+ *  som "Välj bland dina kvitton" (src/lib/kvittokoppling.ts). Vantar
+ *  projektet pa merkostnaden kopplas ingenting: den fragan stalls dar, mot
+ *  projektets nya belopp (src/app/projekt/[id]/kvitton/actions.ts). */
+export async function kopplaKvittotTillProjektet(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId } = await kravBostad();
+  const kostnadId = String(formData.get("kostnad") ?? "");
+  const projektId = String(formData.get("projekt") ?? "");
+  if (!arGiltigtId(kostnadId)) return { fel: KVITTOT_OKANT };
+  if (!arGiltigtId(projektId)) return { fel: PROJEKTET_OKANT };
+  const [projekt, kostnad] = await Promise.all([
+    prisma.projekt.findFirst({
+      where: { id: projektId, bostad_id: bostadId },
+      select: { id: true, atgardstyp: true, battre_kvalitet: true, merkostnad: true },
+    }),
+    prisma.kostnad.findFirst({
+      where: { id: kostnadId, bostad_id: bostadId },
+      include: { rader: { include: { fordelningar: true } } },
+    }),
+  ]);
+  if (!projekt) return { fel: PROJEKTET_OKANT };
+  if (!kostnad) return { fel: KVITTOT_OKANT };
+  const fore = await hamtaProjektetsBelopp(bostadId, projektId);
+  if (merkostnadFragasVid(projekt, fore.belopp + beloppOmKopplade([tillDomanKostnad(kostnad)]))) {
+    return { fel: PROJEKTET_VANTAR_PA_MERKOSTNADEN };
+  }
+  try {
+    const kopplade = await prisma.$transaction((tx) => kopplaKvittonTillProjekt(tx, bostadId, projektId, [kostnadId]));
+    if (kopplade.length !== 1) return { fel: "Kvittot ligger redan i det projektet." };
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "kopplaKvittotTillProjektet", anvandareId }) };
+  }
+  omladdaKvittot(kostnadId);
+  revalidatePath("/projekt");
+  revalidatePath(`/projekt/${projektId}`);
+  return { sparat: true };
+}
+
+const PROJEKTET_OKANT = "Projektet hittades inte.";
+
+function omladdaKvittot(kostnadId: string) {
+  revalidatePath("/");
+  revalidatePath("/export", "layout");
+  revalidatePath(`/kostnad/${kostnadId}`);
+  revalidatePath("/kostnad");
+}

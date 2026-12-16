@@ -98,10 +98,32 @@ const KAN_ANDRA_TALEN: Record<AterstaendeKvitto["orsak"], boolean> = {
   efter_forsaljningen: false,
 };
 
+/**
+ * Skalen som svaret "Räkna inte med det" besvarar (CLAUDE.md, "Kvittona
+ * efter försäljningen"). Ett kvitto med det svaret gor inte talen
+ * preliminara – det ar ett aktivt val, och talen ar fardiga (docs/design.md,
+ * beslutat av Kristoffer 2026-12-16). Fragan om arbetet gjordes fore
+ * forsaljningen besvaras inte av det och star kvar.
+ */
+export const BESVARAS_AV_RAKNAS_INTE: ReadonlySet<AterstaendeKvitto["orsak"]> = new Set([
+  "utan_hog",
+  "utan_betaldatum",
+  "utan_belopp",
+]);
+
+/** Ett kvitto under Återstår som kan andra talen: inte ett skal som inte
+ *  andrar dem, och inte ett som hon svarat "Räkna inte med det" pa. */
+function kanAndraTalen(k: AterstaendeKvitto, raknasInte: ReadonlySet<string>): boolean {
+  if (!KAN_ANDRA_TALEN[k.orsak]) return false;
+  return !(BESVARAS_AV_RAKNAS_INTE.has(k.orsak) && raknasInte.has(k.kostnad_id));
+}
+
+/** raknasInte: kvittona med svaret "Räkna inte med det", per kostnad-id. */
 export function arPreliminart(
   ex: Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton">,
+  raknasInte: ReadonlySet<string>,
 ): boolean {
-  return ex.oklassificerade_hogar.length > 0 || ex.aterstaende_kvitton.some((k) => KAN_ANDRA_TALEN[k.orsak]);
+  return ex.oklassificerade_hogar.length > 0 || ex.aterstaende_kvitton.some((k) => kanAndraTalen(k, raknasInte));
 }
 
 /** Ett skal som kan andra talen, med antalet kvitton eller projekt. */
@@ -129,10 +151,11 @@ export const PAMINNELSE_ORDNING: Paminnelse["skal"][] = [
  */
 export function paminnelser(
   ex: Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton">,
+  raknasInte: ReadonlySet<string>,
 ): Paminnelse[] {
   const kvitton = new Map<Paminnelse["skal"], Set<string>>();
   for (const k of ex.aterstaende_kvitton) {
-    if (!KAN_ANDRA_TALEN[k.orsak]) continue;
+    if (!kanAndraTalen(k, raknasInte)) continue;
     const mangd = kvitton.get(k.orsak) ?? new Set<string>();
     mangd.add(k.kostnad_id);
     kvitton.set(k.orsak, mangd);

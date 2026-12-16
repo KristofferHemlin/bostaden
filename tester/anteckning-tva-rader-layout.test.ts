@@ -282,7 +282,7 @@ async function nyttProjektVidSteg(steg: 1 | 2 | 3): Promise<string> {
       valda: [valt],
     }),
   );
-  const vy = await NyttProjektSida();
+  const vy = await NyttProjektSida({ searchParams: Promise.resolve({}) });
   const behallare = document.createElement("div");
   document.body.appendChild(behallare);
   const rot = createRoot(behallare);

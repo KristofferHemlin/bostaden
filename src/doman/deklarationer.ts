@@ -6,7 +6,9 @@
 //
 //   * Slutforsaljningen finns nar bostaden ar sald.
 //   * En delforsaljning finns for varje andel lasaren salt till en delagare.
-//   * Kvitton och projekt ar aldrig ett krav.
+//   * Kvitton och projekt ar aldrig ett krav, men efter forsaljningen maste
+//     varje kvitto som kan andra talen ha ett svar (CLAUDE.md, "Kvittona
+//     efter försäljningen").
 //   * En redan deklarerad delforsaljning har inga fragor.
 //
 // Ren: fakta hamtas av src/lib/deklarationer.ts.
@@ -16,7 +18,7 @@ import type { Blankettnamn } from "./blankett";
 /** Hur delagarna fick sina andelar. */
 export type Agarsatt = "ensam" | "samma_dag" | "olika";
 
-export type Fragegrupp = "bostaden" | "forsaljningen" | "skicket";
+export type Fragegrupp = "bostaden" | "forsaljningen" | "kvittona" | "skicket";
 
 export type Fragenyckel =
   | "tilltrade"
@@ -28,6 +30,7 @@ export type Fragenyckel =
   | "samma_del"
   | "redan_deklarerad"
   | "arbete_fore_forsaljning"
+  | "kvitto"
   | "skick";
 
 export interface Deklarationsfraga {
@@ -38,6 +41,35 @@ export interface Deklarationsfraga {
   projekt?: { id: string; namn: string };
   /** Bara for "arbete_fore_forsaljning": kvittot fragan galler, och svaret. */
   kvitto?: { id: string; namn: string; belopp: number; datum: string; svar: boolean | null };
+  /** Bara for "kvitto": kvittot eller projektet fragan galler. */
+  kvittofraga?: Kvittofraga;
+}
+
+/** Varfor ett kvitto inte raknas an (CLAUDE.md, "Kvittona efter
+ *  försäljningen"): samma skal som under Återstår som kan andra talen. */
+export type Kvittoskal = "utan_hog" | "utan_betaldatum" | "utan_belopp" | "vantar_pa_fragor";
+
+/** Ett kvitto, eller ett projekt som vantar pa sina fragor, som maste ha ett
+ *  svar innan deklarationen ar klar. */
+export interface Kvittofraga {
+  /** Kvittots id, eller projektets for "vantar_pa_fragor". */
+  id: string;
+  skal: Kvittoskal;
+  /** Leverantoren, kvittots namn eller projektets namn. */
+  namn: string;
+  /** Oren, kvittots totalbelopp, eller projektets belopp. Null for ett
+   *  utkast. */
+  belopp: number | null;
+  /** Kvittots datum, "YYYY-MM-DD", eller null. */
+  datum: string | null;
+  /** Svaret "Räkna inte med det". Alltid falskt for ett projekt. */
+  raknasInte: boolean;
+}
+
+/** En kvittofraga ar besvarad bara av "Räkna inte med det": ett kvitto som
+ *  kompletteras eller laggs i ett projekt har ingen fraga langre. */
+export function kvittofraganBesvarad(k: Kvittofraga): boolean {
+  return k.skal !== "vantar_pa_fragor" && k.raknasInte;
 }
 
 /** Ett kvitto daterat efter forsaljningsdatumet (CLAUDE.md,
@@ -91,6 +123,9 @@ export interface DelforsaljningsFakta {
   /** Atgarderna med en reparation fore delforsaljningen och skicket den dag
    *  andelen salde (src/doman/delforsaljning.ts, skickfragor). */
   skick: Skickfraga[];
+  /** Kvittona fram till och med delforsaljningen som saknar ett svar
+   *  (CLAUDE.md, "Kvittona efter försäljningen"). */
+  kvittofragor: Kvittofraga[];
 }
 
 export interface Deklarationsfakta {
@@ -137,6 +172,9 @@ export interface Deklarationsfakta {
   /** Kvitton daterade efter forsaljningsdatumet, i datumordning. Tom fore
    *  forsaljningen. */
   efterForsaljningen: EfterForsaljningenFakta[];
+  /** Slutforsaljningens kvittofragor (CLAUDE.md, "Kvittona efter
+   *  försäljningen"). Tom fore forsaljningen. */
+  kvittofragor: Kvittofraga[];
 }
 
 const ar = (datum: string) => Number(datum.slice(0, 4));
@@ -166,6 +204,15 @@ function skickfragor(lista: readonly Skickfraga[], slackt: boolean): Deklaration
   }));
 }
 
+function kvittofragorna(lista: readonly Kvittofraga[]): Deklarationsfraga[] {
+  return lista.map((k) => ({
+    nyckel: "kvitto" as const,
+    grupp: "kvittona" as const,
+    besvarad: kvittofraganBesvarad(k),
+    kvittofraga: k,
+  }));
+}
+
 function medLage(d: Omit<Deklaration, "lage" | "kvar">, redan = false): Deklaration {
   const kvar = d.fragor.filter((q) => !q.besvarad).length;
   return { ...d, kvar, lage: redan ? "redan_deklarerad" : kvar > 0 ? "fragor_kvar" : "klar" };
@@ -186,10 +233,11 @@ export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
     // visas forran den ar besvarad.
     ...f.efterForsaljningen.map((k) => ({
       nyckel: "arbete_fore_forsaljning" as const,
-      grupp: "forsaljningen" as const,
+      grupp: "kvittona" as const,
       besvarad: k.svar !== null,
       kvitto: { id: k.kostnad_id, namn: k.namn, belopp: k.belopp, datum: k.datum, svar: k.svar },
     })),
+    ...kvittofragorna(f.kvittofragor),
     ...skickfragor(f.skickSlut, f.reparationsgrenenSlackt),
   ];
   return medLage({
@@ -212,6 +260,7 @@ export function delforsaljningen(f: Deklarationsfakta, d: DelforsaljningsFakta):
     { nyckel: "datum_pris", grupp: "forsaljningen", besvarad: d.forsaljningspris !== null },
     { nyckel: "utgifter", grupp: "forsaljningen", besvarad: d.forsaljningsutgifter !== null },
     { nyckel: "redan_deklarerad", grupp: "forsaljningen", besvarad: d.redan_deklarerad !== null },
+    ...kvittofragorna(d.kvittofragor),
     ...skickfragor(d.skick, f.reparationsgrenenSlackt),
   ];
   return medLage({ ...bas, fragor });

@@ -70,15 +70,23 @@ import ProjektlistaSida from "@/app/projekt/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import DelaUppSida from "@/app/kostnad/[id]/dela/page";
-import KvittoSida from "@/app/export/forsaljning/kvitton/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import Oversikt from "@/app/page";
 import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
 
-// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
-// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
-async function ExportSida() {
+// Efter forsaljningen ar en hog som vantar pa sina fragor en fraga i
+// deklarationen (CLAUDE.md, "Kvittona efter försäljningen", 2026-12-16), och
+// deklarationen blir inte klar forran den ar besvarad. Till dess stod hogen
+// under Återstår i underlaget bakom en klar deklaration; provet av namnet och
+// nyckeln galler nu fragans rad i rutan Att svara på.
+async function attSvaraPa(): Promise<string[]> {
   await gorDeklarationenKlar(h.db);
-  return KvittoSida();
+  const html = renderToStaticMarkup(
+    (await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as Parameters<typeof renderToStaticMarkup>[0],
+  );
+  const ruta = html.match(/<section[^>]*data-att-svara-pa[^>]*>([\s\S]*?)<\/section>/);
+  if (!ruta) throw new Error("rutan Att svara på renderas inte");
+  return [...ruta[1].matchAll(/<li[^>]*data-fraga="kvitto"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
 }
 
 
@@ -212,21 +220,18 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
     aretForst(html);
   });
 
-  it("Återstår i underlaget", async () => {
-    const vy = await ExportSida();
-    const rader = elementFor(vy, "AterstarRad");
-    const html = rader.map(rendera).join("\n");
-    expect(html).toContain(NAMN_A);
-    expect(html).toContain(NAMN_B);
+  it("frågan i deklarationen efter försäljningen", async () => {
+    const html = (await attSvaraPa()).join("\n");
+    expect(html).toContain(`${NAMN_A}: projektet väntar på sina frågor`);
+    expect(html).toContain(`${NAMN_B}: projektet väntar på sina frågor`);
   });
 });
 
-describe("Återstår ger varje hog en egen nyckel", () => {
-  it("tva namnlosa hogar fran samma ar krockar inte", async () => {
-    const vy = await ExportSida();
-    const nycklar = elementFor(vy, "AterstarRad").map((e) => e.key);
-    expect(nycklar.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(nycklar).size).toBe(nycklar.length);
+describe("deklarationen ger varje hog en egen fråga", () => {
+  it("tva namnlosa hogar fran samma ar blir två frågor", async () => {
+    const rader = (await attSvaraPa()).filter((r) => r.includes("projektet väntar på sina frågor"));
+    expect(rader).toHaveLength(2);
+    expect(new Set(rader).size).toBe(2);
   });
 });
 
