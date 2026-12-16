@@ -82,8 +82,33 @@ export function samlatAntal(projekt: number, kvitton: number): string {
   return `${projekt} projekt · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
 }
 
+/** "11 av 12 besvarade" – samma rakning som oversiktens deklarationskort
+ *  (docs/design.md, "Checklistan", 2026-12-16). */
 export function checklistansRaknare(kvar: number, totalt: number): string {
-  return `${kvar} av ${totalt} kvar`;
+  return `${totalt - kvar} av ${totalt} besvarade`;
+}
+
+/** Rutan med det som aterstar (docs/design.md, "Checklistan", 2026-12-16). */
+export const ATT_SVARA_PA = "Att svara på";
+export function antalFragor(n: number): string {
+  return n === 1 ? "1 fråga" : `${n} frågor`;
+}
+/** Sist i checklistan nar nagot aterstar, i stallet for en avstangd knapp. */
+export function beloppenRaknasFram(kvar: number): string {
+  return kvar === 1
+    ? "Beloppen räknas fram när 1 fråga till är besvarad."
+    : `Beloppen räknas fram när ${kvar} frågor till är besvarade.`;
+}
+/** En fraga i taget. */
+export function fragaNavAv(nr: number, av: number): string {
+  return `Fråga ${nr} av ${av}`;
+}
+export const NASTA = "Nästa";
+export const UNDERLAGET_BYGGER_PA = "Underlaget bygger på";
+export const KVITTON_OCH_PROJEKT = "Kvitton och projekt";
+export const VISA = "Visa";
+export function ingaKvittonUnderRaden(rad: string): string {
+  return `0 kvitton. ${rad}`;
 }
 
 export function checklistansIngress(blankett: Blankettnamn): string {
@@ -167,13 +192,8 @@ export const UTGIFTER_FALT = "Belopp i kronor";
 export const UTGIFTER_HJALP = "Till exempel mäklararvode och styling. Hade du inga, skriv 0.";
 export const UTGIFTER_SAKNAS = "Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0.";
 
-export function kvittoraden(antal: number): string {
-  return `Kvitton och projekt (${antal} st)`;
-}
-
 export const SVARA = "Svara";
 export const ANDRA = "Ändra";
-export const BELOPPEN_VISAS_NAR = "Beloppen visas när allt är besvarat";
 /** I "Ändra svaren", nar allt ar besvarat: en lank tillbaka till beloppen. */
 export const VISA_BELOPPEN = "Visa beloppen";
 export const MARKET_KLAR = "Klar";

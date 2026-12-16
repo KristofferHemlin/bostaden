@@ -1,30 +1,37 @@
 // Checklistan: en deklaration med obesvarade fragor visar bara fragorna
-// (docs/design.md, "Deklarationsresan", "Checklistan"; CLAUDE.md,
-// "Deklarationerna"). Fragor med en egen sida leder dit; forsaljnings-
-// utgifterna, kopkostnaderna, om delforsaljningen redan ar deklarerad och
-// skicket nar andelen salde besvaras pa raden.
+// (docs/design.md, "Deklarationsresan", "Checklistan", ny form 2026-12-16;
+// CLAUDE.md, "Deklarationerna"). Det som aterstar star overst, i en ruta med
+// "Svara på frågorna", som oppnar fragorna en i taget (src/app/export/svara).
+// Under rutan det som ar besvarat, med svaret och "Ändra". Kvittona ar ingen
+// fraga och star sist, utan bock.
 //
-// Markeringen bar aldrig beskedet ensam: "Svara" sager det i ord.
+// Fragorna, nar de stalls och nar deklarationen ar klar avgors i
+// src/doman/deklarationer.ts; har bestams bara hur de visas.
 
 import Link from "next/link";
 import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration, Deklarationsfraga, Fragegrupp } from "@/doman/deklarationer";
 import {
   ANDRA,
-  BELOPPEN_VISAS_NAR,
+  ATT_SVARA_PA,
+  KVITTON_OCH_PROJEKT,
+  UNDERLAGET_BYGGER_PA,
+  VISA,
   VISA_BELOPPEN,
-  SVARA,
+  antalFragor,
+  beloppenRaknasFram,
   checklistansIngress,
   checklistansRaknare,
-  deklarationensRubrik,
   fragansRadtext,
   gruppRubrik,
-  kvittoraden,
+  ingaKvittonUnderRaden,
+  samlatAntal,
 } from "@/lib/deklaration-text";
-import { ArbeteForeForsaljningenSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar } from "./deklaration-svar";
-import { SkickVidDelforsaljning } from "./delforsaljning-skick";
+import { INGA_KVITTON_RAD, SVARA_PA_FRAGORNA } from "@/lib/sald-bostad-text";
+import { svaraAdress } from "@/lib/tillbaka";
 
-/** Vad en fraga leder till: en sida, eller ett svar pa raden. */
+/** Vad en fraga leder till: en sida, eller ett svar som bara deklarationen
+ *  fragar om och som besvaras i en fraga i taget. */
 export type Svarsvag =
   | { slag: "sida"; href: string }
   | { slag: "utgifter"; utgifter: number | null }
@@ -34,164 +41,178 @@ export type Svarsvag =
   | { slag: "arbete_fore_forsaljning"; kvitto: Deklarationsfraga["kvitto"] | null }
   | { slag: "inget" };
 
-const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "skicket"];
+/** Gruppernas ordning, och darmed fragornas – i rutan, i listan och i en
+ *  fraga i taget. */
+export const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "skicket"];
 
-function Markering({ besvarad }: { besvarad: boolean }) {
-  return besvarad ? (
+/** Fragorna i den ordning de visas. */
+export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {
+  return GRUPPER.flatMap((g) => d.fragor.filter((f) => f.grupp === g));
+}
+
+/** En fragas identitet i deklarationen: nyckeln, och for skicket och kvittona
+ *  efter forsaljningen vilket projekt eller kvitto den galler. */
+export function fragansId(f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto">): string {
+  if (f.nyckel === "skick") return `skick-${f.projekt?.id ?? ""}`;
+  if (f.nyckel === "arbete_fore_forsaljning") return `efter-${f.kvitto?.id ?? ""}`;
+  return f.nyckel;
+}
+
+/** Vart "Ändra" leder: fragans egen sida, eller fragan i taget. */
+export function andraHref(d: Deklaration, f: Deklarationsfraga, vag: Svarsvag): string {
+  return vag.slag === "sida" ? vag.href : `${svaraAdress(d)}?fraga=${encodeURIComponent(fragansId(f))}`;
+}
+
+function Ring() {
+  return <span aria-hidden className="mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-sand-mork" />;
+}
+
+function Bock() {
+  return (
     <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-granssnitt text-base text-text-klart">
       ✓
     </span>
-  ) : (
-    <span aria-hidden className="mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-sand-mork" />
   );
 }
+
+function KvittoIkon() {
+  return (
+    <svg aria-hidden viewBox="0 0 17 20" className="mt-1 h-5 w-[17px] shrink-0 text-text-sekundar" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M2 1.5h13v17l-2.2-1.4-2.1 1.4-2.2-1.4-2.1 1.4-2.2-1.4L2 18.5z" />
+      <path d="M5 6h7M5 9.5h7M5 13h4" />
+    </svg>
+  );
+}
+
+const LANK_KLASS =
+  // 44 px hojd inom radens egen padding (docs/design.md, "Vad 44 px-regeln
+  // gäller"): -my-3 tar tillbaka det py-3 lagger till.
+  "-my-3 whitespace-nowrap py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork";
 
 export function Checklista({
   deklaration: d,
   delad,
   antalKvitton,
+  antalProjekt,
   svarsvag,
+  svar,
   beloppen,
 }: {
   deklaration: Deklaration;
   delad: boolean;
   antalKvitton: number;
+  antalProjekt: number;
   svarsvag: (f: Deklarationsfraga) => Svarsvag;
+  /** Svaret under en besvarad fraga (src/app/export/kortsvar.ts). */
+  svar: (f: Deklarationsfraga) => string | null;
   /** Den klara deklarationens adress, dit knappen leder nar allt ar besvarat. */
   beloppen: string;
 }) {
   const totalt = d.fragor.length;
   const besvarade = totalt - d.kvar;
+  const fragor = ordnadeFragor(d);
+  const obesvarade = fragor.filter((f) => !f.besvarad);
   return (
-    <Kort>
-      <section className="p-4" data-checklista={d.id}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-rubrik text-xl text-text-primar">{deklarationensRubrik(d)}</h2>
+    <>
+      <div className="px-1" data-checklista={d.id}>
+        <div className="flex items-center gap-3">
           <span className="whitespace-nowrap font-granssnitt text-sm text-text-sekundar" data-raknare="">
             {checklistansRaknare(d.kvar, totalt)}
           </span>
-        </div>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-yta-nedsankt"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={totalt}
-          aria-valuenow={besvarade}
-          aria-label={checklistansRaknare(d.kvar, totalt)}
-        >
-          <div className="h-full bg-sand-mork" style={{ width: `${totalt === 0 ? 100 : (besvarade / totalt) * 100}%` }} />
+          <div
+            className="h-2 flex-1 overflow-hidden rounded-full bg-yta-nedsankt"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={totalt}
+            aria-valuenow={besvarade}
+            aria-label={checklistansRaknare(d.kvar, totalt)}
+          >
+            <div className="h-full bg-sand-mork" style={{ width: `${totalt === 0 ? 100 : (besvarade / totalt) * 100}%` }} />
+          </div>
         </div>
         <p className="mt-3 font-granssnitt text-sm text-text-sekundar">{checklistansIngress(d.blankett)}</p>
-
-        {GRUPPER.map((grupp) => {
-          const fragor = d.fragor.filter((f) => f.grupp === grupp);
-          if (fragor.length === 0) return null;
-          return (
-            <div key={grupp} className="mt-5">
-              <Avdelningsrubrik>{gruppRubrik(grupp, d.slag)}</Avdelningsrubrik>
-              <ul className="mt-1 divide-y divide-linje border-t border-linje">
-                {fragor.map((f) => (
-                  <FragaRad
-                    key={
-                      f.nyckel === "skick"
-                        ? `skick-${f.projekt?.id}`
-                        : f.nyckel === "arbete_fore_forsaljning"
-                          ? `efter-${f.kvitto?.id}`
-                          : f.nyckel
-                    }
-                    fraga={f}
-                    text={fragansRadtext(f, delad)}
-                    vag={svarsvag(f)}
-                    deklaration={d}
-                  />
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-
-        <ul className="mt-5 border-y border-linje">
-          <li className="flex items-start gap-3 py-3" data-fraga="kvitton" data-besvarad="">
-            <Markering besvarad />
-            <span className="font-granssnitt text-base text-text-primar">{kvittoraden(antalKvitton)}</span>
-          </li>
-        </ul>
-
-        {d.kvar === 0 ? (
-          // "Ändra svaren": allt ar besvarat, sa knappen leder till beloppen
-          // (docs/design.md, "Checklistan", 2026-12-07).
-          <Link href={beloppen} className={`${PRIMARKNAPP_KLASS} mt-5`}>
-            {VISA_BELOPPEN}
-          </Link>
-        ) : (
-          <span aria-disabled className={`${PRIMARKNAPP_KLASS} pointer-events-none mt-5 opacity-60`}>
-            {BELOPPEN_VISAS_NAR}
-          </span>
-        )}
-      </section>
-    </Kort>
-  );
-}
-
-function FragaRad({
-  fraga: f,
-  text,
-  vag,
-  deklaration: d,
-}: {
-  fraga: Deklarationsfraga;
-  text: string;
-  vag: Svarsvag;
-  deklaration: Deklaration;
-}) {
-  const lank = f.besvarad ? ANDRA : SVARA;
-  const svarPaRaden =
-    vag.slag === "utgifter" ? (
-      <UtgifterSvar deklaration={d.id} utgifter={vag.utgifter} />
-    ) : vag.slag === "kopkostnader" ? (
-      <KopkostnaderSvar deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} />
-    ) : vag.slag === "redan_deklarerad" ? (
-      <RedanDeklareradSvar deklaration={d.id} svar={vag.svar} />
-    ) : vag.slag === "arbete_fore_forsaljning" && vag.kvitto ? (
-      <ArbeteForeForsaljningenSvar kostnadId={vag.kvitto.id} svar={vag.kvitto.svar} fraga={text} />
-    ) : vag.slag === "skick_del" && f.projekt ? (
-      <SkickVidDelforsaljning
-        projektId={f.projekt.id}
-        atgard={f.projekt.namn}
-        datum={d.datum}
-        ar={d.ar}
-        skick={vag.skick}
-      />
-    ) : null;
-  return (
-    <li className="py-3" data-fraga={f.nyckel} {...(f.besvarad ? { "data-besvarad": "" } : {})}>
-      <div className="flex items-start gap-3">
-        <Markering besvarad={f.besvarad} />
-        <span className="flex-1 font-granssnitt text-base text-text-primar">{text}</span>
-        {vag.slag === "sida" ? (
-          <Link
-            href={vag.href}
-            // 44 px hojd inom radens egen padding (docs/design.md, "Vad 44
-            // px-regeln gäller"): -my-3 tar tillbaka det py-3 lagger till.
-            className="-my-3 whitespace-nowrap py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
-          >
-            {lank}
-          </Link>
-        ) : svarPaRaden !== null && !f.besvarad ? (
-          <span className="whitespace-nowrap font-granssnitt text-sm font-medium text-text-primar">{SVARA}</span>
-        ) : null}
       </div>
-      {svarPaRaden === null ? null : f.besvarad ? (
-        // Ett besvarat svar pa raden gar att andra, men star inte uppslaget.
-        <details className="ml-8 mt-1">
-          <summary className="-my-3 cursor-pointer py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2">
-            {ANDRA}
-          </summary>
-          {svarPaRaden}
-        </details>
+
+      {obesvarade.length > 0 ? (
+        <section className="rounded-xl border border-sand-mork bg-yta-upphojd p-4" data-att-svara-pa="">
+          <h2 className="font-rubrik text-lg text-text-primar">{ATT_SVARA_PA}</h2>
+          <p className="font-granssnitt text-sm text-text-sekundar">{antalFragor(obesvarade.length)}</p>
+          <ul className="mt-2 divide-y divide-linje">
+            {obesvarade.map((f) => (
+              <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel}>
+                <Ring />
+                <span className="flex-1 font-granssnitt text-base text-text-primar">{fragansRadtext(f, delad)}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={svaraAdress(d, obesvarade.length)} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
+            {SVARA_PA_FRAGORNA}
+          </Link>
+        </section>
+      ) : null}
+
+      <Kort>
+        <section className="p-4">
+          {GRUPPER.map((grupp) => {
+            const besv = fragor.filter((f) => f.grupp === grupp && f.besvarad);
+            if (besv.length === 0) return null;
+            return (
+              <div key={grupp} className="mb-5">
+                <Avdelningsrubrik>{gruppRubrik(grupp, d.slag)}</Avdelningsrubrik>
+                <ul className="mt-1 divide-y divide-linje border-t border-linje">
+                  {besv.map((f) => {
+                    const s = svar(f);
+                    return (
+                      <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel} data-besvarad="">
+                        <Bock />
+                        <span className="flex-1 font-granssnitt text-base text-text-primar">
+                          {fragansRadtext(f, delad)}
+                          {s === null ? null : (
+                            <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
+                              {s}
+                            </span>
+                          )}
+                        </span>
+                        <Link href={andraHref(d, f, svarsvag(f))} className={LANK_KLASS}>
+                          {ANDRA}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+
+          <Avdelningsrubrik>{UNDERLAGET_BYGGER_PA}</Avdelningsrubrik>
+          <div className="mt-1 flex items-start gap-3 border-t border-linje py-3" data-fraga="kvitton">
+            <KvittoIkon />
+            <span className="flex-1 font-granssnitt text-base text-text-primar">
+              {KVITTON_OCH_PROJEKT}
+              <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
+                {antalKvitton === 0 ? ingaKvittonUnderRaden(INGA_KVITTON_RAD) : samlatAntal(antalProjekt, antalKvitton)}
+              </span>
+            </span>
+            {antalKvitton === 0 ? null : (
+              <Link href="/kostnad" className={LANK_KLASS}>
+                {VISA}
+              </Link>
+            )}
+          </div>
+        </section>
+      </Kort>
+
+      {d.kvar === 0 ? (
+        // "Ändra svaren": allt ar besvarat, sa knappen leder till beloppen
+        // (docs/design.md, "Checklistan", 2026-12-07).
+        <Link href={beloppen} className={PRIMARKNAPP_KLASS}>
+          {VISA_BELOPPEN}
+        </Link>
       ) : (
-        <div className="ml-8">{svarPaRaden}</div>
+        <p className="px-1 text-center font-granssnitt text-sm text-text-sekundar" data-beloppen-raknas="">
+          {beloppenRaknasFram(d.kvar)}
+        </p>
       )}
-    </li>
+    </>
   );
 }

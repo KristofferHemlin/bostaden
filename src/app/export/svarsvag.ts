@@ -11,12 +11,18 @@ import type { Svarsvag } from "./checklista";
 
 const INSTALLNINGARNA = "/installningar?fran=deklaration";
 
-export function svarsvagFor(d: Deklaration, vy: Deklarationsvy): (f: Deklarationsfraga) => Svarsvag {
+export function svarsvagFor(
+  d: Deklaration,
+  vy: Deklarationsvy,
+  /** Dit sidan leder efter svaret: checklistan, eller en fraga i taget
+   *  (src/lib/tillbaka.ts). */
+  tillbaka: string = deklarationensAdress(d),
+): (f: Deklarationsfraga) => Svarsvag {
   const { fakta } = vy;
   const del = d.slag === "del" ? fakta.delforsaljningar.find((x) => x.id === d.id) : undefined;
   // Efter svaret tillbaka till den har checklistan, inte vidare i
   // forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
-  const tb = (href: string) => medTillbaka(href, deklarationensAdress(d));
+  const tb = (href: string) => medTillbaka(href, tillbaka);
   return (f) => {
     switch (f.nyckel) {
       case "tilltrade":

@@ -9,7 +9,12 @@
 // bara en deklarations egen adress godtas. Allt annat ar null, och sidan gor
 // som forut.
 
-const MONSTER = /^\/export\/(forsaljning|delforsaljning\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+// Deklarationens adress, eller dess fraga i taget (docs/design.md,
+// "Checklistan", 2026-12-16) med antalet fragor nar hon borjade.
+const MONSTER = new RegExp(
+  `^/export/(forsaljning|delforsaljning/${UUID}|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?)$`,
+);
 
 /** En deklarations adress, eller null for allt annat. */
 export function tolkaTillbaka(varde: unknown): string | null {
@@ -19,6 +24,13 @@ export function tolkaTillbaka(varde: unknown): string | null {
 /** Deklarationens adress: slutforsaljningen, eller en delforsaljning. */
 export function deklarationensAdress(d: { slag: "slut" | "del"; id?: string }): string {
   return d.slag === "slut" ? "/export/forsaljning" : `/export/delforsaljning/${d.id}`;
+}
+
+/** En fraga i taget for deklarationen: den forsta obesvarade. `av` ar antalet
+ *  som aterstod nar hon borjade, for "Fråga N av M". */
+export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: number): string {
+  const bas = `/export/svara/${d.slag === "slut" ? "forsaljning" : d.id}`;
+  return av === undefined ? bas : `${bas}?av=${av}`;
 }
 
 /** `href` med `tillbaka` som sokparameter, eller `href` som den ar utan. */

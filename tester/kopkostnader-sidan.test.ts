@@ -42,6 +42,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000c1";
 const DORIS = "a0000000-0000-4000-8000-0000000000c2";
@@ -97,6 +98,16 @@ async function sidan(): Promise<{ html: string; text: string }> {
   return { html, text };
 }
 
+/** En fraga i taget (docs/design.md, "Checklistan", 2026-12-16), dar fragan
+ *  besvaras sedan 2026-12-16. */
+async function svaraSidan(): Promise<{ html: string; text: string }> {
+  const html = renderToStaticMarkup(
+    (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
+  );
+  const text = html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
+  return { html, text };
+}
+
 /** Lydelsen i design.md:s tabellrad, utan citattecknen kring den. */
 function lydelse(rad: string): string {
   const cell = lydelseITabellrad(lasDesign(), rad);
@@ -141,9 +152,12 @@ describe("obesvarade köpkostnader är en fråga i checklistan", () => {
     const { html, text } = await sidan();
     expect(html).toMatch(/<li[^>]*data-fraga="kopkostnader"(?![^>]*data-besvarad)[^>]*>/);
     expect(text).toContain(`|${lydelse("Frågan om köpkostnaderna")}|`);
-    expect(text).toContain(`|${lydelse(vad)} ${lydelse(vems)}|`);
-    expect(html).toContain('data-svar="kopkostnader"');
     expect(text, "inga belopp").not.toContain("Inköpspris");
+    const fragan = await svaraSidan();
+    expect(fragan.html).toContain('data-en-fraga="kopkostnader"');
+    expect(fragan.text).toContain(`|${lydelse("Frågan om köpkostnaderna")}|`);
+    expect(fragan.text).toContain(`|${lydelse(vad)} ${lydelse(vems)}|`);
+    expect(fragan.html).toContain('data-svar="kopkostnader"');
   }
 });
 

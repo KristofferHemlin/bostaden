@@ -188,7 +188,8 @@ describe("hjälptexten i skickflödet", () => {
 
 // "Ändra svaren" (docs/design.md, "Checklistan", beslutat av Kristoffer
 // 2026-12-07): allt är besvarat, så knappen längst ned är en länk tillbaka
-// till beloppen, inte en avstängd knapp som lovar dem när allt är besvarat.
+// till beloppen. Med frågor kvar står en lugn rad i stället, sedan 2026-12-16
+// (design.md, "Ingen avstängd knapp").
 describe("knappen längst ned i checklistan", () => {
   function lydelse(rad: string): string {
     const cell = lydelseITabellrad(lasDesign(), rad);
@@ -196,7 +197,7 @@ describe("knappen längst ned i checklistan", () => {
     if (!m) throw new Error(`tabellraden "${rad}" är inget citat: ${cell}`);
     return m[1];
   }
-  const AVSTANGD = "Knappen till beloppen, avstängd";
+  const AVSTANGD = "Raden när en fråga återstår";
   const BESVARAT = "Knappen till beloppen, allt besvarat";
 
   it("i Ändra svaren: en länk till beloppen", async () => {
@@ -211,7 +212,7 @@ describe("knappen längst ned i checklistan", () => {
     expect(text(html)).not.toContain(lydelse(AVSTANGD));
   });
 
-  it("med frågor kvar: den avstängda knappen, som förut", async () => {
+  it("med en fråga kvar: raden om när beloppen räknas fram, ingen knapp", async () => {
     seeda();
     await gorDeklarationenKlar(h.db, X);
     for (const p of h.db.tabell("projekt")) if (p.namn === "Nya fönster") p.skick_forsaljning = null;

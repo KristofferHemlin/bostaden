@@ -25,6 +25,7 @@ import { Checklista } from "../checklista";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
+import { kortSvar } from "../kortsvar";
 
 export const metadata = { title: "Deklaration" };
 
@@ -55,7 +56,9 @@ export default async function SlutforsaljningSida({
           deklaration={slut}
           delad={vy.fakta.delad}
           antalKvitton={vy.fakta.antalKvitton}
+          antalProjekt={vy.underlag.projektRader.length}
           svarsvag={svarsvagFor(slut, vy)}
+          svar={(f) => kortSvar(f, slut, vy)}
           beloppen="/export/forsaljning"
         />
       ) : (

@@ -37,6 +37,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sparaArbeteForeForsaljningen } from "@/app/export/deklaration-actions";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import { ARBETE_FORE_FORSALJNINGEN_HJALP, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000d1";
@@ -82,6 +83,16 @@ async function sidan(): Promise<{ html: string; text: string }> {
   return { html, text };
 }
 
+/** En fraga i taget (docs/design.md, "Checklistan", 2026-12-16): fragan
+ *  besvaras dar sedan 2026-12-16, inte pa checklistans rad. */
+async function svaraSidan(): Promise<{ html: string; text: string }> {
+  const html = renderToStaticMarkup(
+    (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
+  );
+  const text = html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/[  ]/g, " ").replace(/\|+/g, "|");
+  return { html, text };
+}
+
 const fd = (v: Record<string, string>) => {
   const f = new FormData();
   for (const [k, x] of Object.entries(v)) f.set(k, x);
@@ -89,18 +100,22 @@ const fd = (v: Record<string, string>) => {
 };
 
 describe("kvittot efter försäljningen i checklistan", () => {
-  it("obesvarat: frågan på raden, med meningen och Ja och Nej, och inga belopp", async () => {
+  it("obesvarat: frågan i checklistan och i en fråga i taget, med meningen och Ja och Nej, och inga belopp", async () => {
     await seeda(null);
     const { html, text } = await sidan();
     expect(html).toMatch(/<li[^>]*data-fraga="arbete_fore_forsaljning"(?![^>]*data-besvarad)[^>]*>/);
     // Leverantör, belopp och datum – aldrig anteckningen (design.md, "Frågan på raden i checklistan").
     expect(text).toContain("|Målarfirman, 10 000 kr, 2026-09-10: gjordes arbetet innan du sålde?|");
     expect(text).not.toContain("Målade om hela fasaden");
-    expect(text).toContain(`|${ARBETE_FORE_FORSALJNINGEN_HJALP}|`);
-    expect(html).toContain('data-svar="arbete_fore_forsaljning"');
-    expect(text).toContain("|Ja|");
-    expect(text).toContain("|Nej|");
     expect(text, "inga belopp").not.toContain(RAD_INKOPSPRIS);
+    const fragan = await svaraSidan();
+    expect(fragan.html).toContain('data-en-fraga="efter-');
+    expect(fragan.text).toContain("|Målarfirman, 10 000 kr, 2026-09-10: gjordes arbetet innan du sålde?|");
+    expect(fragan.text).not.toContain("Målade om hela fasaden");
+    expect(fragan.text).toContain(`|${ARBETE_FORE_FORSALJNINGEN_HJALP}|`);
+    expect(fragan.html).toContain('data-svar="arbete_fore_forsaljning"');
+    expect(fragan.text).toContain("|Ja|");
+    expect(fragan.text).toContain("|Nej|");
   });
 
   it("svaret ja sparas, frågan är besvarad och fasaden räknas: 10 000 kr på sida 1", async () => {
