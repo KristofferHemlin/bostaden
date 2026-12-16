@@ -1192,7 +1192,7 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Men beloppet räknas inte längre med utan vidare, ändrat 2026-12-07.** Till dess stod här att det räknades *som vanligt*, och det gjorde också arbete utfört efter försäljningen – färgen till nästa bostad, inlagd på fel ställe, gick rakt in i underlaget. Beslutat av Kristoffer: **frågan ställs i slutförsäljningens checklista**, en gång per kvitto daterat efter försäljningsdatumet, och kvittot räknas med när hon svarat ja. Regeln och skälen står i `CLAUDE.md`, *Försäljningsgränsen*. Frågan kommer i deklarationen och inte vid sparandet, så att inmatningen inte får en ruta till, och så att den ställs också när det är försäljningsdatumet som flyttats förbi kvittot.
 
-**Frågan på raden i checklistan.** Raden heter efter kvittots leverantör, belopp och datum, med frågan efter – aldrig efter kvittots anteckning, som kan bli tre rader på en telefon. Saknas leverantören står kvittots namn i dess ställe. Beslutat av Kristoffer 2026-12-09. Under raden står en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
+**Frågan på raden i checklistan.** Raden heter efter kvittots leverantör, belopp och datum, med frågan efter – aldrig efter kvittots anteckning, som kan bli tre rader på en telefon. Saknas leverantören står kvittots namn i dess ställe. Beslutat av Kristoffer 2026-12-09. Under frågan står en mening om varför den ställs och två val, *Ja* och *Nej*, som frågan om en redan deklarerad delförsäljning – sedan 2026-12-16 i en fråga i taget, se *Checklistan*, och till dess utfällt under raden. Raderna står i gruppen *Försäljningen*, i kvittonas datumordning.
 
 | Var | Lydelse |
 |---|---|
@@ -3854,15 +3854,37 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 
 #### Checklistan
 
-**En deklaration med obesvarade frågor visar bara frågorna.** Överst deklarationens rubrik och *N av M kvar* med en mätare under: spåret i `--yta-nedsankt`, fyllningen i `--sand-mork` för det som är besvarat. Under det ingressen.
+**En deklaration med obesvarade frågor visar bara frågorna – ny form, beslutat av Kristoffer 2026-12-16.** Frågorna, när de ställs, vad de sparar och när deklarationen är klar är oförändrade; det som ändrades är hur de visas och besvaras. Skälet var testet på Villagatan samma dag: den enda öppna frågan låg utfälld mitt bland elva besvarade, tre rader öppnades med en triangel och de andra med en länk, kortet upprepade sidans rubrik, och sist stod en blek orange knapp som inte gick att trycka på.
 
-Frågorna står i grupper med `Avdelningsrubrik`. En rad per fråga: en markering till vänster, frågan, och till höger *Svara* när den är obesvarad. Den besvarade har en bock i `--text-klart` och kan ändras med *Ändra*; den obesvarade har en tom ring med kant i `--sand-mork`. **Markeringen bär aldrig beskedet ensam** – *Svara* säger det i ord.
+**En rubrik.** Sidans rubrik är deklarationens; kortet har ingen egen. Under rubriken räknaren *N av M besvarade*, samma räkning som översiktens deklarationskort, med en mätare bredvid: spåret i `--yta-nedsankt`, fyllningen i `--sand-mork` för det som är besvarat. Under det ingressen.
 
-Frågor som redan har en egen sida leder dit. Försäljningsutgifterna, köpkostnaderna och frågan om delförsäljningen redan är deklarerad besvaras på raden, eftersom ingen annan sida frågar om dem: ett beloppsfält med *Spara*, och två kortval *Ja* och *Nej*. Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – den som köpt in sig ändrar där sina egna, sedan 2026-12-05. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är. Skicket när andelen såldes besvaras också på raden, med samma sex kortval som i skickflödet.
+**Det som återstår står överst**, i en ruta med kant i `--sand-mork`: rubriken *Att svara på* i rubrikstil, antalet frågor under i sekundär ton, en rad per obesvarad fråga med en tom ring med kant i `--sand-mork`, och sist primärknappen *Svara på frågorna*, skärmens enda orange element. Raderna i rutan är inga länkar; knappen är vägen in. Ordningen är listans: gruppernas ordning och frågornas ordning inom gruppen. **Är allt besvarat finns ingen ruta.**
 
-**Sista raden är alltid bockad**, också vid 0 st: kvitton och projekt är aldrig ett krav, och raden står där för att säga det.
+**Under rutan det som är besvarat**, i grupper med `Avdelningsrubrik`. En rad per fråga: en bock i `--text-klart`, frågan, svaret under i sekundär ton, och *Ändra* som länk till höger. **Varje rad har samma form**; ingen fälls ut och ingen har en triangel. En grupp utan besvarade frågor visas inte.
 
-Längst ned en avstängd primärknapp med texten nedan, tills allt är besvarat. Då visas den klara deklarationen i stället för checklistan.
+**Svaret under frågan** är det som sparats, kort:
+
+- Tillträde och köpeskilling: *"{datum} · {belopp}"*
+- Köpkostnaderna, försäljningsutgifterna: beloppet
+- Första ägaren, samma del, redan deklarerad, arbetet före försäljningen: *Ja* eller *Nej*
+- Ägarandelen: läsarens andel, *"{andel} %"*
+- Datum och försäljningspris: *"{datum} · {belopp}"*
+- Skicket vid slutförsäljningen: *"{före} {ord} → {efter} {ord}"*, med skalans ord, till exempel *1 Dåligt skick → 4 Nästan nytt skick*; saknas skicket före arbetet bara det efter
+- Skicket när andelen såldes: *"{skick} {ord}"*
+
+Finns inget att visa står bara frågan.
+
+**En fråga i taget.** *Svara på frågorna* öppnar de obesvarade frågorna en i taget, i rutans ordning, på en egen sida med deklarationens rubrik som tillbakalänk. Överst *Fråga N av M*, där M är antalet som återstod när hon började. Frågan står i rubrikstil, och under den samma fält, hjälptexter och svar som förut, sparade med samma serveråtgärder. **En valfråga går vidare av sig själv**: ett tryck på *Ja* eller *Nej* sparar och visar nästa fråga, som i projektets frågeflöde. **En beloppsfråga har *Nästa*** som primärknapp. En fråga med en egen sida – tillträdet, första ägaren, andelen, datum och pris, samma del och skicket vid slutförsäljningen – står som de andra, med primärknappen *Svara* under, som öppnar den sidan. De sidor som redan leder tillbaka till checklistan leder då vidare i flödet; tillträdet och en obesvarad andel sparas i inställningarna, som förut. **Flödet hoppar inte själv till en annan sida**: sidans tillbakalänk leder till flödet, och ett flöde som skickade henne vidare direkt skulle skicka henne tillbaka dit igen. Skicket när andelen såldes har sex kortval och går vidare av sig själv. När ingen fråga återstår leder flödet till deklarationen.
+
+**Ändra öppnar samma vy för just den frågan**, med svaret ifyllt eller markerat, och sparandet leder tillbaka till deklarationen. En fråga med en egen sida öppnar den sidan, som förut.
+
+**Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
+
+**Ingen avstängd knapp.** Återstår något står sist en rad i sekundär ton, centrerad: *"Beloppen räknas fram när N fråga till är besvarad."* När allt är besvarat visas den klara deklarationen i stället för checklistan. Till 2026-12-16 stod här en avstängd primärknapp, *"Beloppen visas när allt är besvarat"*, som såg trasig ut.
+
+Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – den som köpt in sig ändrar där sina egna, sedan 2026-12-05. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är.
+
+*Historik:* till 2026-12-16 besvarades försäljningsutgifterna, köpkostnaderna, frågan om delförsäljningen redan är deklarerad, arbetet före försäljningen och skicket när andelen såldes på checklistans rad, utfällda när de var obesvarade och bakom en triangel när de var besvarade, och räknaren sa *N av M kvar*.
 
 **I *Ändra svaren* är allt redan besvarat, och då är knappen en länk tillbaka till beloppen.** Beslutat av Kristoffer 2026-12-07, efter testet på Hammartallen: listan sa *0 av 11 kvar* med bock vid varje rad, och knappen under sa ändå att beloppen visas när allt är besvarat. **En avstängd knapp som lovar något som redan är uppfyllt är ett löfte som bryts.** Länken leder till samma deklaration utan checklistan.
 
@@ -3924,7 +3946,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Kolumnen per år | *"Betalt"* |
 | Raden utan betaldatum | *"Utan betaldatum"* |
 | Raden om försäljningen | *"När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram."* |
-| Checklistans räknare, exempel | *"3 av 7 kvar"* |
+| Checklistans räknare, exempel | *"4 av 7 besvarade"* |
+| Rutan med det som återstår | *"Att svara på"* |
+| Antalet i rutan, en | *"1 fråga"* |
+| Antalet i rutan, flera, exempel | *"3 frågor"* |
+| En fråga i taget, räknaren, exempel | *"Fråga 1 av 3"* |
+| En fråga i taget, beloppsfrågans knapp | *"Nästa"* |
 | Checklistans ingress | *"Svara på frågorna, så räknar appen fram det du ska föra in på K5."* |
 | Gruppen om bostaden | *"Bostaden"* |
 | Gruppen om försäljningen | *"Försäljningen"* |
@@ -3949,10 +3976,15 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Köpkostnaderna, vems, köpte samma dag | *"Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0."* |
 | Köpkostnaderna, vems, köpte in sig | *"Det du betalade när du köpte din andel. Hade du inga, skriv 0."* |
 | När köpkostnaderna saknas | *"Ange köpkostnaderna i kronor. Hade du inga, skriv 0."* |
-| Raden om kvitton, exempel | *"Kvitton och projekt (5 st)"* |
+| Rubriken över kvittona | *"Underlaget bygger på"* |
+| Raden om kvitton | *"Kvitton och projekt"* |
+| Under raden, exempel | *"3 projekt · 6 kvitton"* |
+| Under raden, ett kvitto, exempel | *"1 projekt · 1 kvitto"* |
+| Länken på kvittoraden | *"Visa"* |
 | Länken på en obesvarad rad | *"Svara"* |
 | Länken på en besvarad rad | *"Ändra"* |
-| Knappen till beloppen, avstängd | *"Beloppen visas när allt är besvarat"* |
+| Raden när en fråga återstår | *"Beloppen räknas fram när 1 fråga till är besvarad."* |
+| Raden när flera återstår, exempel | *"Beloppen räknas fram när 3 frågor till är besvarade."* |
 | Knappen till beloppen, allt besvarat | *"Visa beloppen"* |
 | Märket på en klar deklaration | *"Klar"* |
 | Raden om försäljningspriset | *"Försäljningspris"* |
