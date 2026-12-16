@@ -2237,15 +2237,15 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Bostadskortet ersätter de tre metrikrutorna.** Samma tre tal och samma etiketter, men i ett kort i text-primar med ljus text: "Utgifter totalt" som etikett och beloppet stort i Fraunces (omkring 34 px på telefon, får aldrig brytas), under en tunn linje "Utgifter {år}" och "Antal kvitton" bredvid varandra, och "Visa alla →" nere till höger. Hela kortet leder till /kostnad som förut. En mjuk ljus form i övre högra hörnet, som på landningssidans mörka band. Skälet: det stora talet är det man öppnar appen för att se, och tre lika rutor gjorde att "kr" bröts på egen rad.
 
-**Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto blir då en sandknapp.
+**Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto står då inte på översikten (se *En såld bostad* nedan).
 
-**Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element, utom när bostaden är såld (nedan). Till 2026-12-15 stod här *utom i läget ovan*, alltså först när deklarationen var klar.
+**Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element. **En såld bostad har ingen sådan knapp på översikten** (nedan). Till 2026-12-15 stod här *utom i läget ovan*, alltså först när deklarationen var klar, och 2026-12-15–16 blev knappen en sandknapp efter försäljningen.
 
 **En såld bostad – beslutat av Kristoffer 2026-12-15.** Efter försäljningen är det hon ska göra att deklarera, inte att samla kvitton. Därför:
 
-- **Lägg till kvitto är en sandknapp så fort bostaden är såld**, inte först när deklarationen är klar. Den finns kvar, eftersom en faktura kan komma efter försäljningen.
-- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp, och kvittoknappen ska inte ta platsen. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
-- **En såld bostad visar aldrig förstaskärmen.** Den är skriven för den som ska börja samla kvitton, och *"Spara kvittona nu, dra av dem när du säljer"* är fel besked till den som redan har sålt. Saknar en såld bostad kvitton står i stället ett kort med rubriken i rubrikstil, en rad i dämpad text och *Lägg till kvitto* som sandknapp:
+- **Översikten har ingen Lägg till kvitto när bostaden är såld – beslutat av Kristoffer 2026-12-16.** Knappen är borta under bostadskortet och i kortet nedan; bostadskortet, projekten och kvittolistan står kvar. En faktura som kommer efter försäljningen läggs in från fliken *Kvitton*, som behåller sin knapp, och checklistan frågar om kvitton daterade efter försäljningen. Från 2026-12-15 till 2026-12-16 var knappen en sandknapp efter försäljningen, och dessförinnan först när deklarationen var klar.
+- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
+- **En såld bostad visar aldrig förstaskärmen.** Den är skriven för den som ska börja samla kvitton, och *"Spara kvittona nu, dra av dem när du säljer"* är fel besked till den som redan har sålt. Saknar en såld bostad kvitton, och har slutförsäljningens deklaration frågor kvar, står i stället ett kort med rubriken i rubrikstil och en rad i dämpad text, utan knapp:
 
 | Del | Text |
 |---|---|
@@ -2253,6 +2253,8 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 | Rad | Har du inte gjort något med bostaden är 0 kr i förbättringar rätt, och deklarationen kan bli klar ändå. |
 
 **Skälet är den som köpt, inte gjort något och sålt.** Hon har inga kvitton och behöver inga, och appen ska säga att det är rätt i stället för att be henne om något hon inte har.
+
+**När deklarationen är klar visas kortet inte – beslutat av Kristoffer 2026-12-16.** Då säger deklarationskortet samma sak under talen (se *Den klara deklarationen*), och två kort med samma besked under varandra är ett för mycket. Kortet hade till dess *Lägg till kvitto* som sandknapp och stod kvar också när deklarationen var klar.
 
 **Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
 
