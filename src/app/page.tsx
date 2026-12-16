@@ -78,7 +78,7 @@ import {
 } from "@/lib/bostadsuppgifter";
 import { namnUrEpost } from "@/lib/initialer";
 import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
-import { NyBostadRad, TillagdRad } from "@/components/oversikt/ny-bostad";
+import { LetarRad, NyBostadRad, TillagdRad } from "@/components/oversikt/ny-bostad";
 import { harOsaldBostadUtom } from "@/lib/bostader";
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
@@ -400,6 +400,9 @@ export default async function Oversikt({
       {/* Under deklarationskortet, och utanfor de hogst tva korten ovanfor
           bostadskortet. */}
       {visaNyBostadRad ? <NyBostadRad /> : null}
+      {/* Raden for den som letar visas och forsvinner med raden ovanfor
+          (docs/design.md, "Bostadstips efter försäljningen"). */}
+      {visaNyBostadRad ? <LetarRad /> : null}
       <KortenOverst poster={poster} />
       {tomt && sald ? (
         // Forstaskarmen ar for den som ska borja samla kvitton, inte for den

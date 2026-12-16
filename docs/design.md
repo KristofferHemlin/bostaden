@@ -3794,9 +3794,9 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Agentens val, som ska ändras här om de inte håller:** att *Avbryt* leder till fliken hon kom från, hur adressen jämförs, att en såld aktiv bostad har både *Såld* och *visas nu*, sidtiteln, att bekräftelsen efter sparandet har ett kryss och nämner den bostad som var aktiv innan, och meningen när servern vägrar ta bort. Det mörka fältet på datorn behåller registreringens texter, eftersom *Ingen skattefråga nu* stämmer också här: ägarandelen frågas efteråt.
 
-### Bostadstips efter försäljningen (utkast 2026-12-16, väntar på Kristoffers godkännande)
+### Bostadstips efter försäljningen (beslutat 2026-12-16)
 
-**Utkastet är skrivet av agenten på Kristoffers uppdrag 2026-12-16**, efter designförslaget *Efter försäljningen: köpt nytt eller letar* och beslutet att fråga efter kommun. Inget här gäller förrän Kristoffer godkänt det. **Ingenting i avsnittet ändrar hur något räknas.**
+**Skrivet av agenten på Kristoffers uppdrag och godkänt av Kristoffer 2026-12-16**, efter designförslaget *Efter försäljningen: köpt nytt eller letar* och beslutet att fråga efter kommun. **Ingenting i avsnittet ändrar hur något räknas.**
 
 **Den som sålt och letar efter nästa bostad får en sökning förifylld hos Hemnet, Booli och Boneo.** Appen visar inga bostäder och inga bilder från sajterna. Den räknar fram tre länkar ur fyra svar och öppnar dem hos sajten när hon trycker.
 
@@ -3811,13 +3811,13 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Visa sökningen** är sidans primärknapp och dess enda orange element. Utan kommun avvisas sändningen vid fältet, med en mening i ord.
 
-**Förslagssidan** har *← Översikt* överst, en rubrik och ett kort som sammanfattar sökningen: kommunerna och, på raden under, typ, rum och pris åtskilda med " · ". Under kortet står tre sekundärknappar i en kolumn, en per sajt, med en pil som visar att länken lämnar appen. Sist står *Ändra svaren*, som leder tillbaka till frågorna med svaren ifyllda. **Sidan har ingen orange knapp**, eftersom ingen av sajterna är den rätta.
+**Förslagssidan** har *← Översikt* överst, en rubrik och ett kort som sammanfattar sökningen: kommunerna i rubrikstil, åtskilda med komma och *och* före den sista, och på raden under typ, rum och pris åtskilda med " · ". Utan typ, rum och pris står raden *Alla bostäder till salu*. Under kortet står tre sekundärknappar i en kolumn, en per sajt, med en pil som visar att länken lämnar appen. Sist står *Ändra svaren*, som leder tillbaka till frågorna med svaren ifyllda. **Sidan har ingen orange knapp**, eftersom ingen av sajterna är den rätta.
 
 **Inget sparas, och inget skickas.** Svaren ligger bara i adressen till förslagssidan, i hennes egen webbläsare. Appen skriver dem inte till databasen, räknar inga klick och skickar ingenting om henne till sajterna. Länkarna öppnas med `rel="noopener noreferrer"`, så att adressen med svaren inte följer med som hänvisning. **Därför behövs inget samtycke**: appen behandlar inga nya uppgifter om henne. Samtyckesarket i designförslaget hörde till ett läge där svaren sparades, och det läget byggs inte nu. Raden heter därför alltid *Letar du efter nästa bostad?*, aldrig *Dina sökförslag*.
 
 **Länkarna räknas fram, de frågar aldrig sajterna.** Kommunernas id ligger i en tabell i koden, inläst 2026-12-16 ur sajternas publika sitemaps. Hur varje svar blir en parameter står i `soklankar-hemnet-booli.md` i projektets filer och i `src/lib/bostadstips/lankar.ts`. Booli har ingen typ för bostadsrätt, så där söks *Lägenhet*.
 
-**Agentens val, som ska ändras här om de inte håller:** knappens text *Visa sökningen*, att förslagssidan har en enda sökning och inte tre som i designförslaget, att sajterna står i ordningen Hemnet, Booli, Boneo, och att sökfältet visar högst åtta träffar.
+**Agentens val, som ska ändras här om de inte håller:** knappens text *Visa sökningen*, att förslagssidan har en enda sökning och inte tre som i designförslaget, att sajterna står i ordningen Hemnet, Booli, Boneo, att sökfältet visar högst åtta träffar och hittar *Lulea* för *Luleå*, sammanfattningens form, och att förslagssidan har flikarna som andra undersidor medan frågorna saknar dem.
 
 | Var | Text |
 |---|---|
@@ -3842,6 +3842,11 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | Knapparna | *"Sök på Hemnet"*, *"Sök på Booli"*, *"Sök på Boneo"* |
 | Raden under knapparna | *"Öppnas hos sajten. Inget om dig följer med."* |
 | Länken tillbaka | *"Ändra svaren"* |
+| Sökningens rad, rum | *"minst {n} rum"* |
+| Sökningens rad, pris med båda gränserna | *"{från}–{till}"* |
+| Sökningens rad, bara pris från | *"från {från}"* |
+| Sökningens rad, bara pris till | *"upp till {till}"* |
+| Sökningens rad utan typ, rum och pris | *"Alla bostäder till salu"* |
 
 ### Två personer, ett hus
 

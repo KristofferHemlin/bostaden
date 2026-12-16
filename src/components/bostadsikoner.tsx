@@ -33,3 +33,24 @@ export function Villa({ storlek = 36 }: { storlek?: number }) {
     </svg>
   );
 }
+
+/** Tva hus som sitter ihop – radhus, parhus och kedjehus (docs/design.md,
+ *  "Bostadstips efter försäljningen"). Samma tokens som Villa. */
+export function Radhus({ storlek = 36 }: { storlek?: number }) {
+  return (
+    <svg viewBox="0 0 40 40" width={storlek} height={storlek} aria-hidden>
+      <rect x="5" y="19" width="30" height="16" rx="1.5" fill="var(--sand)" />
+      <path
+        d="M3 21 L11.5 12 L20 21 L28.5 12 L37 21"
+        fill="none"
+        stroke="var(--text-primar)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M20 21 V35" stroke="var(--text-primar)" strokeWidth="1.5" />
+      <rect x="9" y="26" width="5" height="9" rx="1" fill="var(--accent-ljus)" />
+      <rect x="26" y="26" width="5" height="9" rx="1" fill="var(--accent-ljus)" />
+    </svg>
+  );
+}

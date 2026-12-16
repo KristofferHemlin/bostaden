@@ -11,6 +11,10 @@
 //     rad med streckad kant i den samlade radens form, utan orange knapp, med
 //     en pil och utan kryss (beslutat 2026-12-15). Raden leder till
 //     formularet och forsvinner nar en ny bostad lagts till.
+//   * LetarRad – raden under den, for den som letar efter nasta bostad
+//     (docs/design.md, "Bostadstips efter försäljningen", beslutat
+//     2026-12-16): samma form, ett forstoringsglas i stallet for plustecknet,
+//     och den leder till fragorna. Visas och forsvinner med NyBostadRad.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,6 +22,7 @@ import { useState } from "react";
 import { LaggTillIkon } from "@/components/bostadsvaxlare";
 import { HogerpilIkon } from "@/components/oversiktsikoner";
 import { NY_BOSTAD_FRAGA, NY_BOSTAD_FRAGA_RAD, tillagdText } from "@/lib/bostader";
+import { LETAR_FRAGA, LETAR_FRAGA_RAD } from "@/lib/bostadstips/sokning";
 
 function Kryss() {
   return (
@@ -67,6 +72,41 @@ export function NyBostadRad() {
       <span className="min-w-0 flex-1 font-granssnitt">
         <span className="block text-base font-semibold text-text-primar">{NY_BOSTAD_FRAGA}</span>
         <span className="mt-0.5 block text-sm text-text-sekundar">{NY_BOSTAD_FRAGA_RAD}</span>
+      </span>
+      <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
+    </Link>
+  );
+}
+
+/** Ikonrutan i LaggTillIkons form, med ett forstoringsglas. Dekor. */
+function LuppIkon() {
+  return (
+    <span
+      aria-hidden
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-[1.5px] border-dashed border-sand-mork text-text-sekundar"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="h-4 w-4">
+        <circle cx="10.5" cy="10.5" r="5.5" />
+        <path d="M15 15l4.5 4.5" />
+      </svg>
+    </span>
+  );
+}
+
+/** Raden for den som letar (docs/design.md, "Bostadstips efter
+ *  försäljningen"): samma form som NyBostadRad, utan kryss och utan orange.
+ *  Hela raden ar lanken till fragorna. */
+export function LetarRad() {
+  return (
+    <Link
+      href="/bostadstips"
+      data-letar-rad=""
+      className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-dashed border-sand-mork p-3.5 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
+    >
+      <LuppIkon />
+      <span className="min-w-0 flex-1 font-granssnitt">
+        <span className="block text-base font-semibold text-text-primar">{LETAR_FRAGA}</span>
+        <span className="mt-0.5 block text-sm text-text-sekundar">{LETAR_FRAGA_RAD}</span>
       </span>
       <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
     </Link>

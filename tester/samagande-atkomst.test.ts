@@ -169,6 +169,8 @@ import { laggTillBostad, taBortBostad } from "@/app/bostader/actions";
 import { NyBostadRad } from "@/components/oversikt/ny-bostad";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import NyBostadSida from "@/app/bostader/ny/page";
+import BostadstipsSida from "@/app/bostadstips/page";
+import BostadstipsForslagSida from "@/app/bostadstips/forslag/page";
 import RootLayout from "@/app/layout";
 import { kravBostad } from "@/lib/session";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
@@ -626,6 +628,14 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /projekt", anrop: () => ProjektlistaSida(), avslag: "fel" },
   { vag: "sida /projekt/nytt", anrop: () => NyttProjektSida(), avslag: "fel" },
   { vag: "sida /bostaden/fragor", anrop: () => FragorOmBostadenSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
+  // Bostadstipsen (docs/design.md, "Bostadstips efter försäljningen",
+  // 2026-12-16): läser bara den aktiva bostadens adress och försäljningspris.
+  { vag: "sida /bostadstips", anrop: () => BostadstipsSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
+  {
+    vag: "sida /bostadstips/forslag",
+    anrop: () => BostadstipsForslagSida({ searchParams: Promise.resolve({ k: "0184" }) }),
+    avslag: "fel",
+  },
   // Hittade 2026-11-13 när underlaget började räknas upp ur koden: de här
   // vägarna fanns före omläggningen och stod aldrig i listan.
   { vag: "sida /bostaden/andel", anrop: () => BostadenAndelSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
@@ -1435,8 +1445,10 @@ describe("vaxlaren", () => {
     // som skickar en osåld bostad till listan på /export. Inmatningen och
     // projektflödet har en topprad med Avbryt och titeln i stället för
     // bostadens adress (docs/design.md, "Kvittosidorna, ny form" och
-    // "Projektsidorna, ny form").
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // "Projektsidorna, ny form"). Bostadstipsens frågor har samma ram som en
+    // ny bostad, med Avbryt i stället för adressen (docs/design.md,
+    // "Bostadstips efter försäljningen").
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
