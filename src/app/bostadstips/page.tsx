@@ -4,13 +4,16 @@
 // leder till oversikten.
 //
 // Nas fran raden pa oversikten och fran "Ändra svaren" pa forslagssidan, som
-// skickar med svaren i adressen. Sidan laser bara den aktiva bostadens adress
-// och forsaljningspris, till hjalptexten under priset.
+// skickar med svaren i adressen. Utan svar i adressen ar fragorna forifyllda
+// med hennes sparade svar for bostaden, om hon har nagra. Sidan laser
+// dessutom den aktiva bostadens adress och forsaljningspris, till hjalptexten
+// under priset.
 
 import { Ram } from "@/app/registrera/ram";
 import { Fragor } from "./fragor";
 import { bostadHeader } from "@/lib/bostad-header";
 import { FRAGOR_RUBRIK, FRAGOR_SIDTITEL, FRAGOR_UNDERRAD, prisHjalp, tolkaParametrar } from "@/lib/bostadstips/sokning";
+import { lasSparadSokning } from "@/lib/bostadstips/lagring";
 import { kastaVanligtDatabasfel } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
@@ -39,8 +42,9 @@ export default async function BostadstipsSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const hjalp = bostad.forsaljningspris !== null ? prisHjalp(bostadsnamn, Number(bostad.forsaljningspris)) : null;
 
-  // Svaren fran forslagssidan, nar hon vill andra dem. Utan dem ar allt tomt.
-  const forifyllt = tolkaParametrar(parametrar) ?? {
+  // Svaren fran forslagssidan, nar hon vill andra dem, annars de sparade.
+  // Utan nagot av dem ar allt tomt.
+  const forifyllt = tolkaParametrar(parametrar) ?? (await lasSparadSokning(anvandareId, bostadId)) ?? {
     kommunkoder: [],
     typ: null,
     rumMin: null,

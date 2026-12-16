@@ -14,7 +14,9 @@
 //   * LetarRad – raden under den, for den som letar efter nasta bostad
 //     (docs/design.md, "Bostadstips efter försäljningen", beslutat
 //     2026-12-16): samma form, ett forstoringsglas i stallet for plustecknet,
-//     och den leder till fragorna. Visas och forsvinner med NyBostadRad.
+//     och den leder till fragorna. Visas och forsvinner med NyBostadRad. Har
+//     hon sparade svar for bostaden heter den "Dina sökförslag" och leder
+//     direkt till forslagen.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,7 +24,7 @@ import { useState } from "react";
 import { LaggTillIkon } from "@/components/bostadsvaxlare";
 import { HogerpilIkon } from "@/components/oversiktsikoner";
 import { NY_BOSTAD_FRAGA, NY_BOSTAD_FRAGA_RAD, tillagdText } from "@/lib/bostader";
-import { LETAR_FRAGA, LETAR_FRAGA_RAD } from "@/lib/bostadstips/sokning";
+import { LETAR_FRAGA, LETAR_FRAGA_RAD, SPARADE_FRAGA, SPARADE_FRAGA_RAD } from "@/lib/bostadstips/sokning";
 
 function Kryss() {
   return (
@@ -96,17 +98,17 @@ function LuppIkon() {
 /** Raden for den som letar (docs/design.md, "Bostadstips efter
  *  försäljningen"): samma form som NyBostadRad, utan kryss och utan orange.
  *  Hela raden ar lanken till fragorna. */
-export function LetarRad() {
+export function LetarRad({ sparad }: { sparad: boolean }) {
   return (
     <Link
-      href="/bostadstips"
+      href={sparad ? "/bostadstips/forslag" : "/bostadstips"}
       data-letar-rad=""
       className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-dashed border-sand-mork p-3.5 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
     >
       <LuppIkon />
       <span className="min-w-0 flex-1 font-granssnitt">
-        <span className="block text-base font-semibold text-text-primar">{LETAR_FRAGA}</span>
-        <span className="mt-0.5 block text-sm text-text-sekundar">{LETAR_FRAGA_RAD}</span>
+        <span className="block text-base font-semibold text-text-primar">{sparad ? SPARADE_FRAGA : LETAR_FRAGA}</span>
+        <span className="mt-0.5 block text-sm text-text-sekundar">{sparad ? SPARADE_FRAGA_RAD : LETAR_FRAGA_RAD}</span>
       </span>
       <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
     </Link>

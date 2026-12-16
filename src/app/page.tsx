@@ -80,6 +80,7 @@ import { namnUrEpost } from "@/lib/initialer";
 import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
 import { LetarRad, NyBostadRad, TillagdRad } from "@/components/oversikt/ny-bostad";
 import { harOsaldBostadUtom } from "@/lib/bostader";
+import { lasSparadSokning } from "@/lib/bostadstips/lagring";
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
 import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
@@ -144,7 +145,7 @@ export default async function Oversikt({
   const anvandare = await hamtaAnvandare();
   if (!anvandare) return <Landningssida />;
 
-  const { bostadId, agarandel, antalBostader, bostader } = await kravBostad();
+  const { anvandareId, bostadId, agarandel, antalBostader, bostader } = await kravBostad();
   // Efter en accepterad inbjudan (src/app/inbjudan/actions.ts): appen sager
   // vilken bostad man nu tittar pa, och var de andra finns (docs/design.md,
   // "Att äga flera bostäder"). Annars accepterar man och ingenting syns handa.
@@ -263,6 +264,9 @@ export default async function Oversikt({
   // forsvinner nar en ny bostad lagts till.
   const visaNyBostadRad =
     bostad.forsaljningsdatum !== null && klarSlut !== null && !harOsaldBostadUtom(bostader, bostadId);
+  // Raden for den som letar heter "Dina sökförslag" nar hon har sparade svar
+  // for bostaden (docs/design.md, "Bostadstips efter försäljningen").
+  const harSparadSokning = visaNyBostadRad ? (await lasSparadSokning(anvandareId, bostadId)) !== null : false;
 
   // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
   // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa
@@ -402,7 +406,7 @@ export default async function Oversikt({
       {visaNyBostadRad ? <NyBostadRad /> : null}
       {/* Raden for den som letar visas och forsvinner med raden ovanfor
           (docs/design.md, "Bostadstips efter försäljningen"). */}
-      {visaNyBostadRad ? <LetarRad /> : null}
+      {visaNyBostadRad ? <LetarRad sparad={harSparadSokning} /> : null}
       <KortenOverst poster={poster} />
       {tomt && sald ? (
         // Forstaskarmen ar for den som ska borja samla kvitton, inte for den

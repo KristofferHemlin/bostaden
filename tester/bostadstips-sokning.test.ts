@@ -49,6 +49,14 @@ describe("lydelserna star i design.md", () => {
     ["Raden under knapparna", T.KNAPPARNAS_RAD],
     ["Länken tillbaka", T.ANDRA_SVAREN],
     ["Sökningens rad utan typ, rum och pris", T.ALLA_TILL_SALU],
+    ["När svaren inte gick att spara", T.SPARFEL],
+    ["Raden på översikten när svaren finns", T.SPARADE_FRAGA],
+    ["Raden på översikten när svaren finns, underrad", T.SPARADE_FRAGA_RAD],
+    ["Raden i Ditt konto", T.RADERA_TITEL],
+    ["Raden i Ditt konto, underrad", T.RADERA_UNDERRAD],
+    ["Frågan i raden", T.RADERA_FRAGA],
+    ["När det är raderat", T.RADERAT],
+    ["När raderingen inte gick", T.RADERAFEL],
   ];
   for (const [rad, kod] of enkla) {
     it(rad, () => expect(citat(rad)).toEqual([kod]));
@@ -56,6 +64,7 @@ describe("lydelserna star i design.md", () => {
 
   it("Rutorna", () => expect(citat("Rutorna")).toEqual(T.TYPER.map((t) => t.text)));
   it("Prisfältens etiketter", () => expect(citat("Prisfältens etiketter")).toEqual([T.PRIS_FRAN, T.PRIS_TILL]));
+  it("Knapparna i raden", () => expect(citat("Knapparna i raden")).toEqual([T.RADERA_JA, T.RADERA_AVBRYT]));
   it("Knapparna", () =>
     expect(citat("Knapparna")).toEqual([T.KNAPP_HEMNET, T.KNAPP_BOOLI, T.KNAPP_BONEO]));
 

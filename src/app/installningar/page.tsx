@@ -9,6 +9,7 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { sparadDag } from "@/lib/format";
 import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { prisma } from "@/lib/prisma";
+import { harBostadstips } from "@/lib/bostadstips/lagring";
 import { kravAnvandare, kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
 import { tillbakaFranInstallningar } from "@/lib/installningar-fran";
@@ -31,7 +32,7 @@ export default async function InstallningarSida({
   const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
   const { bostadId, agarandel, bostader } = await kravBostad();
-  const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton] = await Promise.all([
+  const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton, harTips] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),
     hamtaAgarperioder(bostadId, anvandare.id),
@@ -39,6 +40,9 @@ export default async function InstallningarSida({
     // Alla tillstand – utkast och arkiverade raknas (docs/design.md, "Att
     // lägga till en bostad").
     prisma.kostnad.count({ where: { bostad_id: bostadId } }),
+    // Raden som raderar bostadstipsen visas bara nar det finns nagot att
+    // radera (docs/design.md, "Bostadstips efter försäljningen").
+    harBostadstips(anvandare.id),
   ]);
   // Den som kopt in sig: hennes kop ar den forsta perioden, och den enda
   // kopperiod en inbjudan ger (docs/design.md, "Den som köpt in sig ser sitt
@@ -131,6 +135,7 @@ export default async function InstallningarSida({
         saldDatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}
         bostader={{ lista: bostader, aktivId: bostadId }}
         taBort={taBort}
+        harBostadstips={harTips}
       />
     </Skarm>
   );

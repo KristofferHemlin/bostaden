@@ -94,6 +94,8 @@ vi.mock("@/lib/dokumentavlasning/analysera", () => ({
 }));
 
 import { GET as bilagaGET } from "@/app/bilaga/[id]/route";
+import { GET as bostadstipsKlickGET } from "@/app/bostadstips/till/[sajt]/route";
+import { raderaMinaBostadstips, sparaSokning } from "@/app/bostadstips/actions";
 import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
@@ -635,6 +637,18 @@ const VAGAR_UTAN_ID: Vag[] = [
   {
     vag: "sida /bostadstips/forslag",
     anrop: () => BostadstipsForslagSida({ searchParams: Promise.resolve({ k: "0184" }) }),
+    avslag: "fel",
+  },
+  // Sparar svaren och klicken pa den inloggade och den bostad kravBostad()
+  // hittar; raderingen tar bara hennes egna rader (tester/bostadstips-lagring.test.ts).
+  { vag: "sparaSokning", anrop: () => sparaSokning("k=0184"), avslag: "fel" },
+  { vag: "raderaMinaBostadstips", anrop: () => raderaMinaBostadstips(), avslag: "fel" },
+  {
+    vag: "GET /bostadstips/till/[sajt]",
+    anrop: () =>
+      bostadstipsKlickGET(new NextRequest("http://localhost/bostadstips/till/hemnet?k=0184"), {
+        params: Promise.resolve({ sajt: "hemnet" }),
+      }),
     avslag: "fel",
   },
   // Hittade 2026-11-13 när underlaget började räknas upp ur koden: de här

@@ -1,7 +1,7 @@
 // Bostadstipsens svar, lydelser och sammanfattning (docs/design.md,
 // "Bostadstips efter försäljningen", beslutat 2026-12-16). Ren modul utan
-// databas: svaren sparas aldrig, de ligger bara i adressen till
-// forslagssidan, och bade sidan och formularet laser dem harifran.
+// databas: svaren gar mellan sidorna i adressen, och bade sidan och
+// formularet laser dem harifran. Det som sparas ligger i lagring.ts.
 
 import { formateraAntal, formateraKronor } from "@/lib/format";
 import { KOMMUNER, kommunForKod, type Kommun } from "@/lib/bostadstips/kommuner";
@@ -11,7 +11,7 @@ export const LETAR_FRAGA = "Letar du efter nästa bostad?";
 export const LETAR_FRAGA_RAD = "Få en sökning förifylld hos Hemnet, Booli och Boneo.";
 export const FRAGOR_SIDTITEL = "Nästa bostad";
 export const FRAGOR_RUBRIK = "Vad letar du efter?";
-export const FRAGOR_UNDERRAD = "Vi fyller i sökningen åt dig. Inget av det du svarar sparas.";
+export const FRAGOR_UNDERRAD = "Vi fyller i sökningen åt dig och sparar svaren till nästa gång.";
 export const FRAGA_KOMMUN = "Var vill du bo?";
 export const KOMMUN_SOKFALT = "Lägg till kommun";
 export const KOMMUN_HJALP = "Du kan välja upp till tre kommuner.";
@@ -30,6 +30,32 @@ export const KNAPP_BONEO = "Sök på Boneo";
 export const KNAPPARNAS_RAD = "Öppnas hos sajten. Inget om dig följer med.";
 export const ANDRA_SVAREN = "Ändra svaren";
 export const ALLA_TILL_SALU = "Alla bostäder till salu";
+export const SPARADE_FRAGA = "Dina sökförslag";
+export const SPARADE_FRAGA_RAD = "Din sökning hos Hemnet, Booli och Boneo.";
+export const RADERA_TITEL = "Radera mina bostadstips";
+export const RADERA_UNDERRAD = "Dina svar och vilka sökningar du har öppnat.";
+export const RADERA_FRAGA = "Radera dina svar och klick? Det går inte att ångra.";
+export const RADERA_JA = "Radera";
+export const RADERA_AVBRYT = "Avbryt";
+export const RADERAT = "Dina bostadstips är raderade.";
+export const SPARFEL = "Svaren kunde inte sparas. Försök igen.";
+export const RADERAFEL = "Det gick inte att radera. Försök igen.";
+
+/** Sajterna, i knapparnas ordning. Namnet ar ocksa vagen till klicket. */
+export const SAJTER = ["hemnet", "booli", "boneo"] as const;
+export type Sajt = (typeof SAJTER)[number];
+
+export function arSajt(text: string): text is Sajt {
+  return (SAJTER as readonly string[]).includes(text);
+}
+
+/**
+ * Knappens adress: en vag i appen som sparar klicket och skickar vidare till
+ * sajten (docs/design.md, "Bostadstips efter försäljningen").
+ */
+export function klickLank(sajt: Sajt, sokning: Sokning): string {
+  return `/bostadstips/till/${sajt}?${tillParametrar(sokning)}`;
+}
 
 export const TYPER: readonly { varde: Bostadstyp; text: string }[] = [
   { varde: "bostadsratt", text: "Bostadsrätt" },

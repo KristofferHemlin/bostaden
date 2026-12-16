@@ -3,16 +3,17 @@
 // per sajt – och "Ändra svaren". Ingen orange knapp: ingen av sajterna ar den
 // ratta.
 //
-// Svaren kommer ur adressen och sparas aldrig. Lankarna raknas fram i
-// src/lib/bostadstips/lankar.ts och oppnas hos sajten med
-// rel="noopener noreferrer", sa att adressen med svaren inte foljer med som
-// hanvisning. Saknas en giltig sokning hor hon hemma i fragorna.
+// Sokningen kommer ur adressen, och utan den ur hennes sparade svar. Knapparna
+// leder till /bostadstips/till/[sajt], som sparar klicket och skickar vidare
+// till lanken som raknas fram i src/lib/bostadstips/lankar.ts. De oppnas med
+// rel="noopener noreferrer", sa att ingen hanvisning foljer med. Saknas en
+// sokning hor hon hemma i fragorna.
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Kort, SEKUNDARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { booliLank, boneoLank, hemnetLank } from "@/lib/bostadstips/lankar";
+import { lasSparadSokning } from "@/lib/bostadstips/lagring";
 import {
   ANDRA_SVAREN,
   FORSLAG_RUBRIK,
@@ -20,6 +21,7 @@ import {
   KNAPP_BOOLI,
   KNAPP_HEMNET,
   KNAPPARNAS_RAD,
+  klickLank,
   sammanfattning,
   tillParametrar,
   tolkaParametrar,
@@ -47,7 +49,7 @@ export default async function ForslagSida({
 }) {
   const parametrar = await searchParams;
   const { anvandareId, bostadId } = await kravBostad();
-  const sokning = tolkaParametrar(parametrar);
+  const sokning = tolkaParametrar(parametrar) ?? (await lasSparadSokning(anvandareId, bostadId));
   if (!sokning) redirect("/bostadstips");
 
   let bostad;
@@ -62,9 +64,9 @@ export default async function ForslagSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const { kommuner, rad } = sammanfattning(sokning);
   const knappar = [
-    { text: KNAPP_HEMNET, href: hemnetLank(sokning) },
-    { text: KNAPP_BOOLI, href: booliLank(sokning) },
-    { text: KNAPP_BONEO, href: boneoLank(sokning) },
+    { text: KNAPP_HEMNET, href: klickLank("hemnet", sokning) },
+    { text: KNAPP_BOOLI, href: klickLank("booli", sokning) },
+    { text: KNAPP_BONEO, href: klickLank("boneo", sokning) },
   ];
 
   return (

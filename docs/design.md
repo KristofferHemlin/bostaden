@@ -3813,11 +3813,24 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Förslagssidan** har *← Översikt* överst, en rubrik och ett kort som sammanfattar sökningen: kommunerna i rubrikstil, åtskilda med komma och *och* före den sista, och på raden under typ, rum och pris åtskilda med " · ". Utan typ, rum och pris står raden *Alla bostäder till salu*. Under kortet står tre sekundärknappar i en kolumn, en per sajt, med en pil som visar att länken lämnar appen. Sist står *Ändra svaren*, som leder tillbaka till frågorna med svaren ifyllda. **Sidan har ingen orange knapp**, eftersom ingen av sajterna är den rätta.
 
-**Inget sparas, och inget skickas.** Svaren ligger bara i adressen till förslagssidan, i hennes egen webbläsare. Appen skriver dem inte till databasen, räknar inga klick och skickar ingenting om henne till sajterna. Länkarna öppnas med `rel="noopener noreferrer"`, så att adressen med svaren inte följer med som hänvisning. **Därför behövs inget samtycke**: appen behandlar inga nya uppgifter om henne. Samtyckesarket i designförslaget hörde till ett läge där svaren sparades, och det läget byggs inte nu. Raden heter därför alltid *Letar du efter nästa bostad?*, aldrig *Dina sökförslag*.
+**Svaren sparas, men inget skickas — beslutat av Kristoffer 2026-12-16, samma dag som första versionen.** Första versionen sparade ingenting. Nu sparas två saker, båda för att tjänsten ska bli bättre för henne:
+
+- **Hennes svar**, ett per användare och bostad, i `bostadstips_svar`. De sparas när hon trycker *Visa sökningen*, och frågorna är förifyllda med dem nästa gång. Svarar hon igen skrivs de över.
+- **Varje klick på en sajtknapp**, i `bostadstips_klick`: vem, vilken sajt, när, och sökningen som den såg ut då. Knapparna leder därför först till en adress i appen, som sparar klicket och skickar henne vidare till sajten. Klicken används per användare för att förstå vad hon letar efter, och **delas aldrig annat än som summor över alla användare.**
+
+**Ingenting om henne skickas till sajterna.** Länkarna innehåller bara sökningen, och de öppnas med `rel="noopener noreferrer"` och utan hänvisning från vidarebefordran.
+
+**Inget samtyckesark — beslutat av Kristoffer 2026-12-16.** Svaren sparas för hennes egen skull, som en del av tjänsten, och klicken för att förbättra den. Det står i integritetspolicyn. Ska uppgifterna någon gång användas till något annat, till exempel delas med en mäklare, behövs ett samtycke först, och det ska beslutas här.
+
+**Raden på översikten byter namn när svaren finns.** Har hon sparade svar för bostaden heter raden *Dina sökförslag* och leder direkt till förslagssidan. Annars heter den *Letar du efter nästa bostad?* och leder till frågorna. Formen är densamma.
+
+**Förslagssidan utan svar i adressen visar de sparade.** Finns inga sparade svar leder den till frågorna. *Ändra svaren* leder till frågorna med svaren ifyllda, som förut.
+
+**Hon kan radera allt under Inställningar.** I kortet *Ditt konto* står en rad till, under zip-raden och före *Logga ut*, men bara när hon har sparade svar eller klick. Ett tryck frågar först, i raden, och *Radera* tar bort hennes svar och klick i alla bostäder. Därefter försvinner raden. Svaren och klicken raderas också med kontot och med bostaden.
 
 **Länkarna räknas fram, de frågar aldrig sajterna.** Kommunernas id ligger i en tabell i koden, inläst 2026-12-16 ur sajternas publika sitemaps. Hur varje svar blir en parameter står i `soklankar-hemnet-booli.md` i projektets filer och i `src/lib/bostadstips/lankar.ts`. Booli har ingen typ för bostadsrätt, så där söks *Lägenhet*.
 
-**Agentens val, som ska ändras här om de inte håller:** knappens text *Visa sökningen*, att förslagssidan har en enda sökning och inte tre som i designförslaget, att sajterna står i ordningen Hemnet, Booli, Boneo, att sökfältet visar högst åtta träffar och hittar *Lulea* för *Luleå*, sammanfattningens form, och att förslagssidan har flikarna som andra undersidor medan frågorna saknar dem.
+**Agentens val, som ska ändras här om de inte håller:** knappens text *Visa sökningen*, att förslagssidan har en enda sökning och inte tre som i designförslaget, att raderingen ligger i *Ditt konto* och gäller alla bostäder, att sajterna står i ordningen Hemnet, Booli, Boneo, att sökfältet visar högst åtta träffar och hittar *Lulea* för *Luleå*, sammanfattningens form, och att förslagssidan har flikarna som andra undersidor medan frågorna saknar dem.
 
 | Var | Text |
 |---|---|
@@ -3825,7 +3838,7 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | Raden på översikten, underrad | *"Få en sökning förifylld hos Hemnet, Booli och Boneo."* |
 | Frågornas sidtitel | *"Nästa bostad"* |
 | Frågornas rubrik | *"Vad letar du efter?"* |
-| Raden under rubriken | *"Vi fyller i sökningen åt dig. Inget av det du svarar sparas."* |
+| Raden under rubriken | *"Vi fyller i sökningen åt dig och sparar svaren till nästa gång."* |
 | Första frågan | *"Var vill du bo?"* |
 | Sökfältets etikett | *"Lägg till kommun"* |
 | Hjälptexten under kommunerna | *"Du kan välja upp till tre kommuner."* |
@@ -3838,9 +3851,18 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | Prisfältens etiketter | *"Från"*, *"Till"* |
 | Hjälptexten under priset | *"{adress} såldes för {pris}."* |
 | Primärknappen | *"Visa sökningen"* |
+| När svaren inte gick att spara | *"Svaren kunde inte sparas. Försök igen."* |
 | Förslagssidans rubrik | *"Din sökning"* |
 | Knapparna | *"Sök på Hemnet"*, *"Sök på Booli"*, *"Sök på Boneo"* |
 | Raden under knapparna | *"Öppnas hos sajten. Inget om dig följer med."* |
+| Raden på översikten när svaren finns | *"Dina sökförslag"* |
+| Raden på översikten när svaren finns, underrad | *"Din sökning hos Hemnet, Booli och Boneo."* |
+| Raden i Ditt konto | *"Radera mina bostadstips"* |
+| Raden i Ditt konto, underrad | *"Dina svar och vilka sökningar du har öppnat."* |
+| Frågan i raden | *"Radera dina svar och klick? Det går inte att ångra."* |
+| Knapparna i raden | *"Radera"*, *"Avbryt"* |
+| När det är raderat | *"Dina bostadstips är raderade."* |
+| När raderingen inte gick | *"Det gick inte att radera. Försök igen."* |
 | Länken tillbaka | *"Ändra svaren"* |
 | Sökningens rad, rum | *"minst {n} rum"* |
 | Sökningens rad, pris med båda gränserna | *"{från}–{till}"* |

@@ -2,9 +2,10 @@
 
 // De fyra fragorna (docs/design.md, "Bostadstips efter försäljningen",
 // beslutat 2026-12-16): var hon vill bo, vad hon vill kopa, antal rum och
-// ungefarligt pris. Bara kommunen ar obligatorisk. Ingenting sparas och
-// ingenting skickas till servern: "Visa sökningen" leder till
-// forslagssidan med svaren i adressen.
+// ungefarligt pris. Bara kommunen ar obligatorisk. "Visa sökningen" sparar
+// svaren (sparaSokning) och leder sedan till forslagssidan med svaren i
+// adressen. Gar sparandet inte star felet under knappen och hon kan forsoka
+// igen; knappen ar otillganglig medan det pagar.
 //
 // Inga forval. Ingen kommun ar vald fran borjan, eftersom appen inte vet
 // vilken kommun den salda bostaden ligger i, och priset ar tomt – ett forval
@@ -12,6 +13,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
+import { sparaSokning } from "./actions";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { Flerbostadshus, Radhus, Villa } from "@/components/bostadsikoner";
 import { FALTFEL_KLASS, HJALPTEXT_KLASS } from "@/components/skarm";
@@ -33,8 +35,10 @@ import {
   tillParametrar,
   tolkaKronor,
   TYPER,
+  SPARFEL,
   VISA_SOKNINGEN,
 } from "@/lib/bostadstips/sokning";
+import { forsokBorjaInskickning } from "@/lib/dubbelinskick";
 import { formateraBeloppInmatning } from "@/lib/format";
 
 const IKON: Record<Bostadstyp, () => React.ReactElement> = {
@@ -62,6 +66,9 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
   const [fran, setFran] = useState(forifyllt.prisFran === null ? "" : formateraBeloppInmatning(String(forifyllt.prisFran)));
   const [till, setTill] = useState(forifyllt.prisTill === null ? "" : formateraBeloppInmatning(String(forifyllt.prisTill)));
   const [fel, setFel] = useState(false);
+  const [sparar, setSparar] = useState(false);
+  const [sparfel, setSparfel] = useState(false);
+  const sparr = useRef(false);
   const sokRef = useRef<HTMLInputElement | null>(null);
   const felId = useId();
   const hjalpId = useId();
@@ -81,17 +88,33 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
     sokRef.current?.focus();
   }
 
-  function visa(e: React.FormEvent<HTMLFormElement>) {
+  async function visa(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (valda.length === 0) {
       setFel(true);
       sokRef.current?.focus();
       return;
     }
+    if (!forsokBorjaInskickning(sparr)) return;
     let prisFran = tolkaKronor(fran);
     let prisTill = tolkaKronor(till);
     if (prisFran !== null && prisTill !== null && prisFran > prisTill) [prisFran, prisTill] = [prisTill, prisFran];
-    router.push(`/bostadstips/forslag?${tillParametrar({ kommunkoder: valda, typ, rumMin: rum, prisFran, prisTill })}`);
+    const parametrar = tillParametrar({ kommunkoder: valda, typ, rumMin: rum, prisFran, prisTill });
+    setSparar(true);
+    setSparfel(false);
+    let ok = false;
+    try {
+      ok = (await sparaSokning(parametrar)).ok;
+    } catch {
+      ok = false;
+    }
+    if (ok) {
+      router.push(`/bostadstips/forslag?${parametrar}`);
+      return;
+    }
+    sparr.current = false;
+    setSparar(false);
+    setSparfel(true);
   }
 
   return (
@@ -236,9 +259,14 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
         {prisHjalp ? <p className={`mt-1.5 ${HJALPTEXT_KLASS}`}>{prisHjalp}</p> : null}
       </div>
 
-      <button type="submit" className={VAGEN_IN_PRIMARKNAPP}>
+      <button type="submit" disabled={sparar} className={VAGEN_IN_PRIMARKNAPP}>
         {VISA_SOKNINGEN}
       </button>
+      {sparfel ? (
+        <p role="alert" className={FALTFEL_KLASS}>
+          {SPARFEL}
+        </p>
+      ) : null}
     </form>
   );
 }

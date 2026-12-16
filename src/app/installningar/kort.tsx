@@ -68,6 +68,7 @@ import { useUnderlagsfraga } from "@/components/underlagsfraga";
 import { skickaUtanNollstallning } from "@/lib/skicka-utan-nollstallning";
 import { ANDEL_INTE_ANGIVEN, formateraAndel } from "@/lib/samagande";
 import { ArkivexportKnapp } from "./arkivexport-knapp";
+import { BostadstipsRad } from "./bostadstips-rad";
 import { KONTAKTADRESS } from "@/lib/kontakt";
 import {
   sparaBostaden,
@@ -138,6 +139,7 @@ export function InstallningarKort({
   saldDatum = null,
   bostader,
   taBort = null,
+  harBostadstips = false,
 }: {
   bostaden: BostadenData;
   forvarvet: ForvarvetData;
@@ -152,6 +154,8 @@ export function InstallningarKort({
   bostader: { lista: Bostadsval[]; aktivId: string };
   /** Satt nar bostaden kan tas bort; raden sist i kortet Bostaden. */
   taBort?: TaBortData | null;
+  /** Sant nar hon har sparade bostadstips: raden som raderar dem i Ditt konto. */
+  harBostadstips?: boolean;
 }) {
   const [lamnar, setLamnar] = useState(false);
   const [oppetKort, setOppetKort] = useState<KortNamn | null>(null);
@@ -260,7 +264,7 @@ export function InstallningarKort({
       </Kort>
 
       <Kort>
-        <DittKontoKort bostadsnamn={bostadsnamn} />
+        <DittKontoKort bostadsnamn={bostadsnamn} harBostadstips={harBostadstips} />
       </Kort>
 
       {byteTill && oppetKort ? (
@@ -1001,7 +1005,7 @@ function ForvarvetEditForm({
 // gor direkt med sina filer, och den ar ingen fotnot till en radering langre.
 // ---------------------------------------------------------------------------
 
-function DittKontoKort({ bostadsnamn }: { bostadsnamn: string }) {
+function DittKontoKort({ bostadsnamn, harBostadstips }: { bostadsnamn: string; harBostadstips: boolean }) {
   return (
     <>
       <div className="p-4 pb-0">
@@ -1012,6 +1016,9 @@ function DittKontoKort({ bostadsnamn }: { bostadsnamn: string }) {
             "Inställningssidan, ny form"). */}
         <div className="flex flex-col">
           <ArkivexportKnapp bostadsnamn={bostadsnamn} />
+          {/* Bara nar hon har sparade bostadstips (docs/design.md,
+              "Bostadstips efter försäljningen"). */}
+          <BostadstipsRad harData={harBostadstips} />
           <LoggaUtKnapp som="rad" />
         </div>
 
