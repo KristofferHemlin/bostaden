@@ -665,10 +665,8 @@ const VAGAR_UTAN_ID: Vag[] = [
   // Bostadstipsen (docs/design.md, "Bostadstips efter försäljningen",
   // 2026-12-16): läser bara den aktiva bostadens adress och försäljningspris.
   { vag: "sida /bostadstips", anrop: () => BostadstipsSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
-  // Statistiken visar bara summor over alla anvandare, och bara for id:n i
-  // STATISTIK_ANVANDARE. Har faller den redan pa listan, sa provet sager
-  // inget om medlemskapet; det som vaktar sidan ar listan, provad i
-  // tester/bostadstips-statistik.test.ts.
+  // Statistiken visar bara summor over alla anvandare, bakom ett losenord
+  // (tester/bostadstips-statistik.test.ts). Utan bostad nar ingen den.
   { vag: "sida /statistik", anrop: () => StatistikSida(), avslag: "fel" },
   {
     vag: "sida /bostadstips/forslag",
@@ -1579,9 +1577,8 @@ describe("vaxlaren", () => {
     // bostadens adress (docs/design.md, "Kvittosidorna, ny form" och
     // "Projektsidorna, ny form"). Bostadstipsens frågor har samma ram som en
     // ny bostad, med Avbryt i stället för adressen (docs/design.md,
-    // "Bostadstips efter försäljningen"). Statistiken finns inte (404) för
-    // den som inte står i STATISTIK_ANVANDARE, alltså för Bertil här.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /statistik", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // "Bostadstips efter försäljningen").
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1640,6 +1637,7 @@ const EGNA_PROV: Record<string, string> = {
 const UNDANTAG: Record<string, string> = {
   "action hanteraAuth": "inloggningen – rör inga bostadsrader, och det finns ingen bostad innan den",
   "action loggaUt": "utloggningen – rör inga bostadsrader",
+  "action loggaInTillStatistiken": "lösenordet till statistiken – sätter en kaka, rör inga bostadsrader; prövas i tester/bostadstips-statistik.test.ts",
   "action begarAterstallning": "lösenordsåterställningen – rör inga bostadsrader",
   "action sattNyttLosenord": "lösenordsåterställningen – rör inga bostadsrader",
   "action slutforRegistrering": "skapar en ny bostad åt den inloggade; tar inget id och rör ingen befintlig bostads rader",

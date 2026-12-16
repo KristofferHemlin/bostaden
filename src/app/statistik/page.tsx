@@ -1,17 +1,20 @@
-// Statistiken over bostadstipsen (beslutat av Kristoffer 2026-12-16). Bara
-// for anvandare vars id star i STATISTIK_ANVANDARE; for alla andra finns
-// sidan inte (404), och ingen lank leder hit. Sidan visar bara summor over
-// alla anvandare – aldrig en enskild – se src/lib/bostadstips/statistik.ts.
+// Statistiken over bostadstipsen (beslutat av Kristoffer 2026-12-16). Bakom
+// ett losenord (src/lib/bostadstips/statistikatkomst.ts); utan en giltig kaka
+// visas bara losenordsfaltet och ingenting ur databasen. Ingen lank leder
+// hit. Sidan visar bara summor over alla anvandare – aldrig en enskild – se
+// src/lib/bostadstips/statistik.ts.
 
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { Kort, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { lasStatistikrader } from "@/lib/bostadstips/lagring";
 import { SAJTER } from "@/lib/bostadstips/sokning";
-import { harStatistikatkomst, PERIOD_DAGAR, sammanstall, type Antal } from "@/lib/bostadstips/statistik";
+import { STATISTIK_KAKA, kakanStammer } from "@/lib/bostadstips/statistikatkomst";
+import { PERIOD_DAGAR, sammanstall, type Antal } from "@/lib/bostadstips/statistik";
 import { kastaVanligtDatabasfel } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { Losenordsformular } from "./losenord";
 
 export const metadata = { title: "Statistik", robots: { index: false, follow: false } };
 
@@ -46,11 +49,19 @@ function Lista({ rader, tom }: { rader: Antal[]; tom: string }) {
 
 export default async function StatistikSida() {
   const { anvandareId, bostadId } = await kravBostad();
-  if (!harStatistikatkomst(anvandareId)) notFound();
+  const inslappt = kakanStammer((await cookies()).get(STATISTIK_KAKA)?.value);
 
   let bostad;
   let rader;
   try {
+    if (!inslappt) {
+      bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { adress: true, upplatelseform: true } });
+      return (
+        <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} rubrik="Statistik för bostadstipsen" bakLank={{ href: "/", text: "Översikt" }}>
+          <Losenordsformular />
+        </Skarm>
+      );
+    }
     [bostad, rader] = await Promise.all([
       prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { adress: true, upplatelseform: true } }),
       lasStatistikrader(),

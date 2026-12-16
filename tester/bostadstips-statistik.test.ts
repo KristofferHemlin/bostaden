@@ -16,6 +16,7 @@ const h = await vi.hoisted(async () => {
     db: skapaFalskDatabas(),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
+    kakor: new Map<string, { varde: string; alternativ: Record<string, unknown> }>(),
   };
 });
 
@@ -31,7 +32,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "bostad.test" }),
+  cookies: async () => ({
+    get: (namn: string) => (h.kakor.has(namn) ? { name: namn, value: h.kakor.get(namn)!.varde } : undefined),
+    set: (namn: string, varde: string, alternativ: Record<string, unknown>) => h.kakor.set(namn, { varde, alternativ }),
+  }),
+}));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   supabaseKonfigurerad: () => true,
@@ -47,7 +54,10 @@ import ForslagSida from "@/app/bostadstips/forslag/page";
 import StatistikSida from "@/app/statistik/page";
 import { raderaMinaBostadstips } from "@/app/bostadstips/actions";
 import { harBostadstips, sparaSteget } from "@/lib/bostadstips/lagring";
-import { harStatistikatkomst, sammanstall, veckansMandag, type Statistikrader } from "@/lib/bostadstips/statistik";
+import { FEL_LOSENORD, kakanStammer, nyckelForLosenord } from "@/lib/bostadstips/statistikatkomst";
+import { loggaInTillStatistiken } from "@/app/statistik/actions";
+import { readFileSync } from "node:fs";
+import { sammanstall, veckansMandag, type Statistikrader } from "@/lib/bostadstips/statistik";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000e1";
 const BERIT = "a0000000-0000-4000-8000-0000000000e2";
@@ -78,7 +88,7 @@ const steg = () => h.db.ogonblick().bostadstips_steg as { anvandare_id: string; 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.unstubAllEnvs();
+  h.kakor.clear();
   seeda();
   loggaIn(ANNA);
 });
@@ -135,25 +145,52 @@ describe("stegen sparas", () => {
 });
 
 describe("vem som får se statistiken", () => {
-  it("bara id:n i listan, med eller utan mellanslag", () => {
-    expect(harStatistikatkomst(ANNA, undefined)).toBe(false);
-    expect(harStatistikatkomst(ANNA, "")).toBe(false);
-    expect(harStatistikatkomst(ANNA, `${BERIT}, ${ANNA} `)).toBe(true);
-    expect(harStatistikatkomst(ANNA, BERIT)).toBe(false);
+  const LOSENORD = "Imr2026!?";
+  const formular = (losenord: string) => {
+    const f = new FormData();
+    f.set("losenord", losenord);
+    return f;
+  };
+
+  it("rätt lösenord ger en nyckel, fel lösenord ingen", () => {
+    expect(nyckelForLosenord(LOSENORD)).toMatch(/^[0-9a-f]{64}$/);
+    expect(nyckelForLosenord("Imr2026!")).toBeNull();
+    expect(nyckelForLosenord("")).toBeNull();
   });
 
-  it("sidan finns inte för den som inte står i listan", async () => {
-    vi.stubEnv("STATISTIK_ANVANDARE", BERIT);
-    await expect(StatistikSida()).rejects.toThrow("NEXT_NOT_FOUND");
+  it("kakan gäller bara med nyckeln ur rätt lösenord", () => {
+    expect(kakanStammer(nyckelForLosenord(LOSENORD)!)).toBe(true);
+    expect(kakanStammer(undefined)).toBe(false);
+    expect(kakanStammer("0".repeat(64))).toBe(false);
+    expect(kakanStammer("inte hex")).toBe(false);
   });
 
-  it("sidan finns inte när listan saknas", async () => {
-    vi.stubEnv("STATISTIK_ANVANDARE", "");
-    await expect(StatistikSida()).rejects.toThrow("NEXT_NOT_FOUND");
+  it("lösenordet står inte i klartext i koden", () => {
+    const kod = readFileSync("src/lib/bostadstips/statistikatkomst.ts", "utf8");
+    expect(kod.includes(LOSENORD)).toBe(false);
   });
 
-  it("sidan visar summorna för den som står i listan", async () => {
-    vi.stubEnv("STATISTIK_ANVANDARE", ANNA);
+  it("fel lösenord ger ett fel och ingen kaka", async () => {
+    await expect(loggaInTillStatistiken({}, formular("fel"))).resolves.toEqual({ fel: FEL_LOSENORD });
+    expect(h.kakor.size).toBe(0);
+  });
+
+  it("rätt lösenord sätter en kaka för /statistik och leder dit", async () => {
+    await expect(loggaInTillStatistiken({}, formular(LOSENORD))).rejects.toThrow("NEXT_REDIRECT /statistik");
+    const kaka = h.kakor.get("kvittobo_statistik");
+    expect(kaka?.alternativ).toMatchObject({ path: "/statistik", httpOnly: true, sameSite: "strict" });
+    expect(kakanStammer(kaka?.varde)).toBe(true);
+  });
+
+  it("utan kaka visar sidan bara lösenordsfältet och ingen statistik", async () => {
+    await sparaSteget(BERIT, Y, "rad_visad");
+    const html = renderToStaticMarkup(await StatistikSida());
+    expect(html).toContain('name="losenord"');
+    expect(html).not.toContain("data-steg");
+  });
+
+  it("med kakan visar sidan summorna, och ingen enskild användare eller bostad", async () => {
+    h.kakor.set("kvittobo_statistik", { varde: nyckelForLosenord(LOSENORD)!, alternativ: {} });
     await sparaSteget(ANNA, X, "rad_visad");
     await sparaSteget(BERIT, Y, "rad_visad");
     await sparaSteget(BERIT, Y, "fragor_oppnade");
@@ -164,9 +201,9 @@ describe("vem som får se statistiken", () => {
     expect(rad("rad_visad")).toEqual(["Såg raden på översikten", "2", "2"]);
     expect(rad("fragor_oppnade")).toEqual(["Öppnade frågorna", "1", "1"]);
     expect(rad("klickat")).toEqual(["Klickade vidare till en sajt", "0", "0"]);
-    // Ingen enskild användare eller bostad syns.
     expect(html).not.toContain(BERIT);
     expect(html).not.toContain("Lillgatan");
+    expect(html).not.toContain('name="losenord"');
   });
 });
 

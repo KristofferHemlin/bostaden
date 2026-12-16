@@ -4,8 +4,7 @@
 // trafiken ar intressant – darfor finns har bara summor, aldrig en enskild
 // anvandare, och ingenting har gar att koppla tillbaka till en person.
 //
-// Sidan ar bara for de anvandare vars id star i STATISTIK_ANVANDARE (en
-// kommaseparerad lista i miljon). Saknas variabeln ser ingen sidan.
+// Sidan skyddas av ett losenord, se src/lib/bostadstips/statistikatkomst.ts.
 //
 // Rakningen ar en ren funktion over raderna (sammanstall), sa att den gar att
 // prova utan databas; lasStatistik hamtar raderna.
@@ -13,16 +12,6 @@
 import { idagISverige } from "@/lib/datum";
 import { kommunForKod } from "@/lib/bostadstips/kommuner";
 import { SAJTER, type Sajt } from "@/lib/bostadstips/sokning";
-
-/** Sant nar anvandaren far se statistiken. */
-export function harStatistikatkomst(anvandareId: string, lista: string | undefined = process.env.STATISTIK_ANVANDARE): boolean {
-  if (!lista) return false;
-  return lista
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0)
-    .includes(anvandareId);
-}
 
 /** Antal dagar bakat, i dag inraknad, som "senaste perioden" galler. */
 export const PERIOD_DAGAR = 30;
