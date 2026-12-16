@@ -3794,6 +3794,55 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Agentens val, som ska ändras här om de inte håller:** att *Avbryt* leder till fliken hon kom från, hur adressen jämförs, att en såld aktiv bostad har både *Såld* och *visas nu*, sidtiteln, att bekräftelsen efter sparandet har ett kryss och nämner den bostad som var aktiv innan, och meningen när servern vägrar ta bort. Det mörka fältet på datorn behåller registreringens texter, eftersom *Ingen skattefråga nu* stämmer också här: ägarandelen frågas efteråt.
 
+### Bostadstips efter försäljningen (utkast 2026-12-16, väntar på Kristoffers godkännande)
+
+**Utkastet är skrivet av agenten på Kristoffers uppdrag 2026-12-16**, efter designförslaget *Efter försäljningen: köpt nytt eller letar* och beslutet att fråga efter kommun. Inget här gäller förrän Kristoffer godkänt det. **Ingenting i avsnittet ändrar hur något räknas.**
+
+**Den som sålt och letar efter nästa bostad får en sökning förifylld hos Hemnet, Booli och Boneo.** Appen visar inga bostäder och inga bilder från sajterna. Den räknar fram tre länkar ur fyra svar och öppnar dem hos sajten när hon trycker.
+
+**Raden på översikten.** Under raden *Har du köpt en ny bostad?* står en rad till, i exakt samma form: streckad kant, ikon i en rundad ruta, rubrik, underrad och en pil, utan kryss och utan orange. Den visas och försvinner med raden ovanför, alltså när slutförsäljningens deklaration är klar och hon inte har någon annan bostad som inte är såld. **Skärmens orange element är fortfarande *Öppna underlaget*.**
+
+**Frågorna** ligger på en egen sida i samma ram som *Lägg upp din nya bostad*: *Avbryt* överst, rubrik, rad under rubriken och ett kort, utan flikar. Avbryt leder till översikten. Fyra frågor, i den här ordningen:
+
+1. **Var vill du bo?** Ett sökfält bland Sveriges 290 kommuner. En vald kommun blir en bricka med kryss. Högst tre. **Ingen kommun är förvald**, eftersom appen inte vet vilken kommun den sålda bostaden ligger i och hon kanske flyttar till en annan. Det är den enda obligatoriska frågan.
+2. **Vad vill du köpa?** Tre rutor i samma form som registreringens husikoner: Bostadsrätt, Villa, Radhus. Högst en vald. Ingen vald betyder alla typer.
+3. **Antal rum.** Fem knappar i en rad: 1, 2, 3, 4, 5+. Värdet är minsta antal rum. Högst en vald. Ingen vald betyder alla.
+4. **Ungefärligt pris.** Två fält i kronor, från och till, med samma formatering som köpeskillingen. Båda får vara tomma. Under fälten står vad den sålda bostaden såldes för, som hjälp. **Fälten är inte förifyllda med det priset**, av samma skäl som andelen saknar förval: ett förval är ett svar ingen gav.
+
+**Visa sökningen** är sidans primärknapp och dess enda orange element. Utan kommun avvisas sändningen vid fältet, med en mening i ord.
+
+**Förslagssidan** har *← Översikt* överst, en rubrik och ett kort som sammanfattar sökningen: kommunerna och, på raden under, typ, rum och pris åtskilda med " · ". Under kortet står tre sekundärknappar i en kolumn, en per sajt, med en pil som visar att länken lämnar appen. Sist står *Ändra svaren*, som leder tillbaka till frågorna med svaren ifyllda. **Sidan har ingen orange knapp**, eftersom ingen av sajterna är den rätta.
+
+**Inget sparas, och inget skickas.** Svaren ligger bara i adressen till förslagssidan, i hennes egen webbläsare. Appen skriver dem inte till databasen, räknar inga klick och skickar ingenting om henne till sajterna. Länkarna öppnas med `rel="noopener noreferrer"`, så att adressen med svaren inte följer med som hänvisning. **Därför behövs inget samtycke**: appen behandlar inga nya uppgifter om henne. Samtyckesarket i designförslaget hörde till ett läge där svaren sparades, och det läget byggs inte nu. Raden heter därför alltid *Letar du efter nästa bostad?*, aldrig *Dina sökförslag*.
+
+**Länkarna räknas fram, de frågar aldrig sajterna.** Kommunernas id ligger i en tabell i koden, inläst 2026-12-16 ur sajternas publika sitemaps. Hur varje svar blir en parameter står i `soklankar-hemnet-booli.md` i projektets filer och i `src/lib/bostadstips/lankar.ts`. Booli har ingen typ för bostadsrätt, så där söks *Lägenhet*.
+
+**Agentens val, som ska ändras här om de inte håller:** knappens text *Visa sökningen*, att förslagssidan har en enda sökning och inte tre som i designförslaget, att sajterna står i ordningen Hemnet, Booli, Boneo, och att sökfältet visar högst åtta träffar.
+
+| Var | Text |
+|---|---|
+| Raden på översikten | *"Letar du efter nästa bostad?"* |
+| Raden på översikten, underrad | *"Få en sökning förifylld hos Hemnet, Booli och Boneo."* |
+| Frågornas sidtitel | *"Nästa bostad"* |
+| Frågornas rubrik | *"Vad letar du efter?"* |
+| Raden under rubriken | *"Vi fyller i sökningen åt dig. Inget av det du svarar sparas."* |
+| Första frågan | *"Var vill du bo?"* |
+| Sökfältets etikett | *"Lägg till kommun"* |
+| Hjälptexten under kommunerna | *"Du kan välja upp till tre kommuner."* |
+| När ingen kommun är vald | *"Välj minst en kommun."* |
+| Andra frågan | *"Vad vill du köpa?"* |
+| Rutorna | *"Bostadsrätt"*, *"Villa"*, *"Radhus"* |
+| Tredje frågan | *"Antal rum"* |
+| Hjälptexten under rummen | *"Minst så många rum."* |
+| Fjärde frågan | *"Ungefärligt pris"* |
+| Prisfältens etiketter | *"Från"*, *"Till"* |
+| Hjälptexten under priset | *"{adress} såldes för {pris}."* |
+| Primärknappen | *"Visa sökningen"* |
+| Förslagssidans rubrik | *"Din sökning"* |
+| Knapparna | *"Sök på Hemnet"*, *"Sök på Booli"*, *"Sök på Boneo"* |
+| Raden under knapparna | *"Öppnas hos sajten. Inget om dig följer med."* |
+| Länken tillbaka | *"Ändra svaren"* |
+
 ### Två personer, ett hus
 
 **Fallet:** båda delägarna får länken till tjänsten samma dag, båda registrerar sig, och båda skapar huset. Nu finns två bostäder för ett hus och kvittona hamnar i två arkiv.
