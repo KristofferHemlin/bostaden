@@ -492,12 +492,27 @@ Frågorna per försäljning:
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
+- för varje kvitto som saknar projekt, belopp eller betaldatum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
 
 **Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
 
 **Försäljningsutgifterna är null tills de besvarats, och 0 kr är ett svar.** Samma skäl som för ägarandelen: ett förval är ett svar ingen gav. Slutförsäljningens utgifter gäller hela bostaden, och läsaren ser sin andel av dem. En delförsäljnings utgifter är säljarens egna.
 
 **Kvitton och projekt är aldrig ett krav.** Noll kronor i förbättringar är ett giltigt svar, och en deklaration utan ett enda kvitto kan vara klar.
+
+#### Kvittona efter försäljningen
+
+**Beslutat av Kristoffer 2026-12-16.** Efter en försäljning måste varje kvitto på bostaden som saknar projekt, belopp eller betaldatum, eller som är ett utkast, ha ett svar innan deklarationen är klar. Svaret är att kvittot kompletteras eller läggs i ett projekt, eller att det inte räknas med. Svaret går alltid att ändra. Kvitton är fortfarande aldrig ett krav, och en bostad utan kvitton kan bli klar.
+
+**Detsamma gäller ett projekt som väntar på sina frågor**, också beslutat 2026-12-16: svaret är att frågorna besvaras. Ett sådant projekt har inget *räknas inte med*.
+
+**Skälet är att *Klar* ska betyda klar.** Till dess kunde deklarationen stå som klar medan ett kvitto på 50 287,50 kr inte räknades, och det enda som sa det var ordet *Preliminärt*. Kristoffer missade det själv i produktionen.
+
+**Inga tal ändras av regeln.** Ett kvitto i ett projekt räknas som förut, och *räknas inte med* ger samma tal som ett kvitto utan projekt gav förut. Svaret sparas på kvittot, i `kostnad.raknas_inte_med`, och är gemensamt för bostaden, som svaret om arbetet före försäljningen. Läggs kvittot i ett projekt töms svaret, så att ett kvitto som senare tas ur projektet blir en obesvarad fråga igen.
+
+**Urvalet är detsamma som *Återstår* i underlaget** – de kvitton som där kan ändra talen – och omfattar alltså inte ett kvitto daterat före tillträdet, eller efter försäljningen med svaret att arbetet gjordes efter. Ett kvitto daterat efter försäljningen med frågan om arbetet obesvarad får den frågan först. Den som köpt in sig får inga frågor om kvitton från före sin andel, av samma skäl som skickfrågan. En delförsäljning frågar om kvittona fram till och med sin dag.
+
+**Före försäljningen är de påminnelser, inget krav** (beslutet 2026-12-15 om nästa steg på översikten står kvar).
 
 **En redan deklarerad delförsäljning har inga frågor och inga belopp**, bara en rad som säger vad som såldes och när. Svaret går att ändra.
 
