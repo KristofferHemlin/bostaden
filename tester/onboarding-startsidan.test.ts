@@ -73,6 +73,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import { VALKOMST_KAKA } from "@/lib/valkomst";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
 import FragorOmBostadenSida from "@/app/bostaden/fragor/page";
@@ -535,7 +536,13 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
     const radHtml = exp.match(/<li[^>]*data-fraga="andelar"[^>]*>[\s\S]*?<\/li>/)?.[0];
     expect(radHtml, "checklistans rad om andelen").toBeDefined();
     expect(radHtml).not.toContain("data-besvarad");
-    const href = radHtml!.match(/<a[^>]*href="([^"]*)"/)?.[1];
+    // Sedan 2026-12-16 besvaras den i en fråga i taget, vars knapp leder till
+    // frågan (docs/design.md, "Checklistan").
+    const enFraga = renderToStaticMarkup(
+      (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
+    );
+    expect(enFraga).toContain('data-en-fraga="andelar"');
+    const href = enFraga.match(/data-en-fraga="andelar"[\s\S]*?<a[^>]*href="([^"]*)"/)?.[1];
     expect(href).toBe(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`);
 
     const fraga = renderToStaticMarkup(

@@ -26,6 +26,7 @@ import { Checklista } from "../../checklista";
 import { RedanDeklareradSvar } from "../../deklaration-svar";
 import { DelforsaljningKort } from "../../delforsaljning";
 import { svarsvagFor } from "../../svarsvag";
+import { kortSvar } from "../../kortsvar";
 
 export const metadata = { title: "Deklaration" };
 
@@ -76,7 +77,9 @@ export default async function DelforsaljningSida({
           deklaration={d}
           delad={vy.fakta.delad}
           antalKvitton={vy.fakta.antalKvitton}
+          antalProjekt={vy.underlag.projektRader.length}
           svarsvag={svarsvagFor(d, vy)}
+          svar={(f) => kortSvar(f, d, vy)}
           beloppen={`/export/delforsaljning/${id}`}
         />
       ) : (

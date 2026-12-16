@@ -117,6 +117,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import DatumPrisSida from "@/app/export/delforsaljning/[id]/datum-pris/page";
 import {
   sparaArbeteForeForsaljningen,
@@ -1282,6 +1283,29 @@ describe("en delförsäljning är bara säljarens", () => {
     const utfall = await kor(oppna);
     expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
   });
+
+  // En fraga i taget (docs/design.md, "Checklistan", 2026-12-16) foljer
+  // deklarationen pa samma satt: Annas id ger de andra 404.
+  const svara = () => SvaraSida({ params: Promise.resolve({ deklaration: DX }), searchParams: Promise.resolve({}) });
+
+  it("en fråga i taget: Bertil i Y och Doris i X får 404, och Bertil läser ingenting ur X", async () => {
+    loggaIn(BERTIL);
+    const sett: string[] = [];
+    h.db.lyssna((_modell, svar) => strangar(svar, sett));
+    const bertil = await kor(svara);
+    expect("kastat" in bertil && bertil.kastat).toBeInstanceOf(h.SidanFinnsInte);
+    expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    loggaIn(DORIS);
+    const doris = await kor(svara);
+    expect("kastat" in doris && doris.kastat).toBeInstanceOf(h.SidanFinnsInte);
+  });
+
+  it("en fråga i taget, förutsättningen: Anna, som sålde, får ingen 404", async () => {
+    loggaIn(ANNA);
+    const utfall = await kor(svara);
+    expect("kastat" in utfall ? utfall.kastat : null).not.toBeInstanceOf(h.SidanFinnsInte);
+  });
   // Delförsäljningens datum och pris (docs/design.md, "Delförsäljningens
   // datum och pris", 2026-12-05): sidan och sparandet följer säljaren på
   // samma sätt. Annas period får ett köp, så att sidan har något att visa.
@@ -1482,6 +1506,7 @@ const EGNA_PROV: Record<string, string> = {
   "action laggTillBostad": "skapar en ny bostad åt den inloggade och tar inget id – 'att lägga till en bostad'",
   "sida /bostader/ny": "läser bara hennes egna bostäder – 'att lägga till en bostad'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
+  "sida /export/svara/[deklaration]": "en fråga i taget – 'en delförsäljning är bara säljarens'",
   "sida /export/delforsaljning/[id]/datum-pris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
   "action sparaDelforsaljningensDatumOchPris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
 };

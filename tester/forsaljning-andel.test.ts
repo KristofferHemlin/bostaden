@@ -70,6 +70,7 @@ import { markeraSald } from "@/app/forsaljning/actions";
 import { sparaForvarvet } from "@/app/installningar/actions";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import DeklarationSida from "@/app/export/page";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
@@ -331,8 +332,14 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     loggaIn(DORIS);
     const rad = await andelsraden();
     expect(besvarad(rad)).toBe(false);
-    // Med vägen tillbaka till checklistan (docs/design.md, 2026-12-05).
-    expect(rad).toContain('href="/forsaljning/andel?nasta=export&amp;tillbaka=%2Fexport%2Fforsaljning"');
+    // En fråga i taget (docs/design.md, "Checklistan", 2026-12-16) öppnar
+    // steget, med vägen tillbaka till frågorna – som sedan 2026-12-05 till
+    // checklistan.
+    const fragan = renderToStaticMarkup(
+      (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
+    );
+    expect(fragan).toContain('data-en-fraga="andelar"');
+    expect(fragan).toContain('href="/forsaljning/andel?nasta=export&amp;tillbaka=%2Fexport%2Fsvara%2Fforsaljning%3Fav%3D1"');
     expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
   });
 

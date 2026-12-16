@@ -71,6 +71,7 @@ import SkickSida from "@/app/forsaljning/skick/page";
 import ForsaljningSida from "@/app/forsaljning/page";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import NyttProjektSida from "@/app/projekt/nytt/page";
 import RedigeraProjektSida from "@/app/projekt/[id]/redigera/page";
@@ -279,9 +280,16 @@ describe("i underlaget", () => {
   it("en obesvarad fråga står obesvarad i checklistan, och ett svar bockar av den", async () => {
     const fore = await checklistansRad();
     expect(fore.hasAttribute("data-besvarad")).toBe(false);
-    // Med vägen tillbaka till checklistan (docs/design.md, 2026-12-05).
-    expect(fore.querySelector("a")?.getAttribute("href")).toBe(
-      `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/forsaljning")}`,
+    // En fråga i taget (docs/design.md, "Checklistan", 2026-12-16) öppnar
+    // frågans sida med vägen tillbaka till frågorna.
+    const enFraga = dom(
+      renderToStaticMarkup(
+        (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as never,
+      ),
+    );
+    expect(enFraga.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga")).toBe("samma_del");
+    expect(enFraga.querySelector("[data-en-fraga] a")?.getAttribute("href")).toBe(
+      `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=1")}`,
     );
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
     expect((await checklistansRad()).hasAttribute("data-besvarad")).toBe(true);
@@ -629,16 +637,40 @@ describe("från checklistan tillbaka till checklistan", () => {
     );
   }
 
-  it("raderna med en egen sida bär slutförsäljningens adress", async () => {
+  /** Knappen i en fraga i taget, for en fraga eller den forsta obesvarade. */
+  async function svaraLank(fraga?: string): Promise<{ id: string; href: string }> {
+    const sida = dom(
+      renderToStaticMarkup(
+        (await SvaraSida({
+          params: Promise.resolve({ deklaration: "forsaljning" }),
+          searchParams: Promise.resolve(fraga ? { fraga } : {}),
+        })) as never,
+      ),
+    );
+    const id = sida.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga");
+    const href = sida.querySelector("[data-en-fraga] a")?.getAttribute("href");
+    if (!id || !href) throw new Error(`en fråga i taget saknar fråga eller knapp (${fraga ?? "första"})`);
+    return { id, href };
+  }
+
+  it("raderna med en egen sida bär slutförsäljningens adress, och frågorna i taget sin egen", async () => {
     await gorDeklarationenKlar(h.db, undefined, { sammaDel: false });
     projekt(FASAD_IGEN).skick_forsaljning = null;
-    bostaden().forsta_agare = null;
-    const lankar = await checklistansLankar();
+    // Raden satte till 2026-12-16 bostaden().forsta_agare = null, en kolumn som
+    // inte finns: forsta agaren var hela tiden besvarad har, och dess lank var
+    // "Ändra". Det provas nu som det ar.
     const tb = `tillbaka=${encodeURIComponent(SLUT)}`;
-    expect(lankar).toContain(`/bostaden/fragor?fran=export&${tb}`);
-    expect(lankar).toContain(`/forsaljning/skick?${tb}`);
-    expect(lankar).toContain(`/forsaljning/samma-del?${tb}`);
-    expect(lankar).toContain(`/forsaljning?${tb}`);
+    // Besvarad: "Ändra" leder till sidan och tillbaka till checklistan.
+    expect(await checklistansLankar()).toContain(`/forsaljning?${tb}`);
+    // Ändra en fråga: tillbaka till checklistan.
+    expect((await svaraLank("forsta_agaren")).href).toBe(`/bostaden/fragor?fran=export&${tb}`);
+    expect((await svaraLank(`skick-${FASAD_IGEN}`)).href).toBe(`/forsaljning/skick?${tb}`);
+    expect((await svaraLank("samma_del")).href).toBe(`/forsaljning/samma-del?${tb}`);
+    // Svara på frågorna: tillbaka till frågorna, som visar nästa.
+    expect(await svaraLank()).toEqual({
+      id: "samma_del",
+      href: `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=2")}`,
+    });
   });
 
   it("skickfrågorna går tillbaka när allt är bedömt, inte vidare till samma del", async () => {
@@ -695,6 +727,35 @@ describe("från checklistan tillbaka till checklistan", () => {
     expect(
       await omdirigeringFran(() => bekraftaAndel({}, fd({ agarandel: "100", nasta: "export", tillbaka: SLUT }))),
     ).toBe(SLUT);
+  });
+
+  // En fråga i taget (docs/design.md, "Checklistan", 2026-12-16): sidorna
+  // leder tillbaka till frågorna, som visar nästa obesvarade.
+  const FLODET = "/export/svara/forsaljning?av=3";
+  const FLODET_DEL = "/export/svara/e0000000-0000-4000-8000-000000000001";
+
+  it("svaren går tillbaka till en fråga i taget", async () => {
+    expect(await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej", tillbaka: FLODET })))).toBe(FLODET);
+    expect(await omdirigeringFran(() => sparaFragorOmBostaden({}, fd({ forsta_agare: "nej", nasta: FLODET_DEL })))).toBe(
+      FLODET_DEL,
+    );
+    expect(
+      await omdirigeringFran(() =>
+        markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "3000000", tillbaka: FLODET })),
+      ),
+    ).toBe(FLODET);
+  });
+
+  it.each([
+    "/export/svara/forsaljning?av=3&till=https://exempel.se",
+    "/export/svara/forsaljning?fraga=samma_del",
+    "/export/svara/forsaljning?av=0",
+    "/export/svara/nagot-annat",
+    "/export/svara/forsaljning/",
+  ])("en adress till frågorna som inte är exakt den styr ingenting: %s", async (adress) => {
+    const till = await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej", tillbaka: adress })));
+    expect(till).not.toBe(adress);
+    expect(till).not.toContain("exempel.se");
   });
 
   it("en adress som inte är en deklaration styr ingenting", async () => {

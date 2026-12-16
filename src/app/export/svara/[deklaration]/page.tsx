@@ -1,0 +1,111 @@
+// En fraga i taget (docs/design.md, "Checklistan", ny form 2026-12-16).
+//
+// Utan `fraga`: den forsta obesvarade fragan i checklistans ordning, och nar
+// ingen aterstar deklarationen. Sidan har inget eget tillstand – ett sparat
+// svar later nasta fraga visas pa samma adress – sa ordningen och vad som ar
+// besvarat avgors bara av deklarationen (src/doman/deklarationer.ts).
+// `av` ar antalet som aterstod nar hon borjade, for "Fråga N av M".
+//
+// Med `fraga`: just den fragan, fran "Ändra", och sparandet leder tillbaka
+// till checklistan.
+//
+// Svaren sparas med samma komponenter och serveratgarder som forut. En fraga
+// med en egen sida visar knappen "Svara", som oppnar den sidan med vagen
+// tillbaka hit; flodet hoppar aldrig dit sjalv, eftersom sidans tillbakalank
+// leder hit och hon da skulle skickas tillbaka igen.
+
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { bostadHeader } from "@/lib/bostad-header";
+import { NASTA, SVARA, deklarationensRubrik, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { kravBostad } from "@/lib/session";
+import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
+import { fragansId, ordnadeFragor } from "../../checklista";
+import { ArbeteForeForsaljningenSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
+import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
+import { svarsvagFor } from "../../svarsvag";
+
+export const metadata = { title: "Deklaration" };
+
+export const dynamic = "force-dynamic";
+
+export default async function SvaraSida({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ deklaration: string }>;
+  searchParams: Promise<{ av?: string; fraga?: string }>;
+}) {
+  const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const { deklaration } = await params;
+  const sok = await searchParams;
+  const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
+  const d =
+    deklaration === "forsaljning"
+      ? vy.deklarationer.find((x) => x.slag === "slut")
+      : vy.deklarationer.find((x) => x.slag === "del" && x.id === deklaration);
+  if (!d) notFound();
+  const adress = deklarationensAdress(d);
+  if (d.lage === "redan_deklarerad") redirect(adress);
+
+  const fragor = ordnadeFragor(d);
+  const andra = typeof sok.fraga === "string";
+  const f = andra ? fragor.find((x) => fragansId(x) === sok.fraga) : fragor.find((x) => !x.besvarad);
+  if (!f) redirect(andra ? `${adress}?fragor=1` : adress);
+
+  const angivet = Number(sok.av);
+  const av = Number.isInteger(angivet) && angivet >= d.kvar && angivet < 100 ? angivet : d.kvar;
+  const nr = Math.min(av, Math.max(1, av - d.kvar + 1));
+  const listan = andra ? `${adress}?fragor=1` : adress;
+  const vag = svarsvagFor(d, vy, andra ? adress : svaraAdress(d, av))(f);
+  const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: "nasta", knapp: NASTA };
+  const fraga = fragansRadtext(f, vy.fakta.delad);
+  const nyckel = fragansId(f);
+  const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
+
+  return (
+    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: deklarationensRubrik(d) }} egnaKort>
+      <Kort>
+        <section className="p-4" data-en-fraga={nyckel}>
+          {andra ? null : (
+            <p className="font-granssnitt text-sm text-text-sekundar" data-fraga-nr="">
+              {fragaNavAv(nr, av)}
+            </p>
+          )}
+          <h1 className="mt-2 font-rubrik text-xl text-text-primar">{fraga}</h1>
+          {vag.slag === "sida" ? (
+            <Link href={vag.href} className={`${PRIMARKNAPP_KLASS} mt-5`}>
+              {SVARA}
+            </Link>
+          ) : vag.slag === "utgifter" ? (
+            <UtgifterSvar key={nyckel} deklaration={d.id} utgifter={vag.utgifter} vidare={vidare} />
+          ) : vag.slag === "kopkostnader" ? (
+            <KopkostnaderSvar key={nyckel} deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} vidare={vidare} />
+          ) : vag.slag === "redan_deklarerad" ? (
+            <RedanDeklareradSvar key={nyckel} deklaration={d.id} svar={vag.svar} vidare={vidare} />
+          ) : vag.slag === "arbete_fore_forsaljning" && vag.kvitto ? (
+            <ArbeteForeForsaljningenSvar
+              key={nyckel}
+              kostnadId={vag.kvitto.id}
+              svar={vag.kvitto.svar}
+              fraga={fraga}
+              vidare={vidare}
+            />
+          ) : vag.slag === "skick_del" && f.projekt ? (
+            <SkickVidDelforsaljning
+              key={nyckel}
+              projektId={f.projekt.id}
+              atgard=""
+              datum={d.datum}
+              ar={d.ar}
+              skick={vag.skick}
+              vidare={vidare}
+            />
+          ) : null}
+        </section>
+      </Kort>
+    </Skarm>
+  );
+}

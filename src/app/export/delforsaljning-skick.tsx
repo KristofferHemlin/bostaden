@@ -6,6 +6,7 @@
 // forvalt och gar att andra – varje svar ska ha en vag tillbaka.
 
 import { useActionState, useState } from "react";
+import { useMedVidare, useValSomSparas, type Vidare } from "./deklaration-svar";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
 import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { SKICK_ORD } from "@/doman/fragetradet";
@@ -21,6 +22,7 @@ export function SkickVidDelforsaljning({
   datum,
   ar,
   skick,
+  vidare,
 }: {
   projektId: string;
   atgard: string;
@@ -28,33 +30,38 @@ export function SkickVidDelforsaljning({
   datum: string;
   ar: number;
   skick: number | null;
+  /** En fraga i taget: valet sparas och gar vidare av sig sjalv. */
+  vidare?: Vidare;
 }) {
-  const [resultat, action, pagar] = useActionState(sparaSkickVidDelforsaljning, START);
+  const [resultat, action, pagar] = useActionState(useMedVidare(sparaSkickVidDelforsaljning, vidare), START);
   const [valt, setValt] = useState(skick === null ? "" : String(skick));
+  const { form, valj } = useValSomSparas(vidare, setValt);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   return (
-    <form action={action} onSubmit={hanteraSubmit} className="mt-3 flex flex-col gap-3">
+    <form ref={form} action={action} onSubmit={hanteraSubmit} className="mt-3 flex flex-col gap-3">
       <input type="hidden" name="projekt_id" value={projektId} />
       <input type="hidden" name="datum" value={datum} />
       <input type="hidden" name="skick" value={valt} />
-      <p className="font-rubrik text-base text-text-primar">{atgard}</p>
+      {atgard ? <p className="font-rubrik text-base text-text-primar">{atgard}</p> : null}
       <Fraga rubrik={DELFORS_SKICK_FRAGA} hjalp={delforsSkickHjalp(ar)} fel={resultat.fel}>
         {SKICK_ORD.map((ord, siffra) => (
           <Kortval
             key={siffra}
             vald={valt === String(siffra)}
             text={`${siffra} – ${ord}`}
-            onClick={() => setValt(String(siffra))}
+            onClick={() => valj(String(siffra))}
           />
         ))}
       </Fraga>
-      <button
-        type="submit"
-        disabled={pagar || valt === "" || valt === String(skick)}
-        className={SEKUNDARKNAPP_KLASS}
-      >
-        {pagar ? "Sparar…" : "Spara skicket"}
-      </button>
+      {vidare ? null : (
+        <button
+          type="submit"
+          disabled={pagar || valt === "" || valt === String(skick)}
+          className={SEKUNDARKNAPP_KLASS}
+        >
+          {pagar ? "Sparar…" : "Spara skicket"}
+        </button>
+      )}
     </form>
   );
 }
