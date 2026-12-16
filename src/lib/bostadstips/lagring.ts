@@ -8,8 +8,8 @@
 
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import type { Bostadstyp, Sokning } from "@/lib/bostadstips/lankar";
-import { TYPER, type Sajt } from "@/lib/bostadstips/sokning";
+import { TYPORDNING, type Sokning } from "@/lib/bostadstips/lankar";
+import type { Sajt } from "@/lib/bostadstips/sokning";
 
 const ORE_PER_KRONA = BigInt(100);
 
@@ -24,8 +24,9 @@ function tillKronor(oren: bigint | null): number | null {
 function kolumner(sokning: Sokning) {
   return {
     kommunkoder: [...sokning.kommunkoder],
-    typ: sokning.typ,
+    typer: [...sokning.typer],
     rum_min: sokning.rumMin,
+    rum_max: sokning.rumMax,
     pris_fran: tillOren(sokning.prisFran),
     pris_till: tillOren(sokning.prisTill),
   };
@@ -35,14 +36,16 @@ function kolumner(sokning: Sokning) {
 export async function lasSparadSokning(anvandareId: string, bostadId: string): Promise<Sokning | null> {
   const rad = await prisma.bostadstips_svar.findFirst({
     where: { anvandare_id: anvandareId, bostad_id: bostadId },
-    select: { kommunkoder: true, typ: true, rum_min: true, pris_fran: true, pris_till: true },
+    select: { kommunkoder: true, typ: true, typer: true, rum_min: true, rum_max: true, pris_fran: true, pris_till: true },
   });
   if (!rad) return null;
-  const typ = TYPER.find((t) => t.varde === rad.typ)?.varde ?? null;
+  // Svar sparade fore 2026-12-16 har en enda typ i typ och en tom lista.
+  const lagrade = rad.typer.length > 0 ? rad.typer : rad.typ ? [rad.typ] : [];
   return {
     kommunkoder: rad.kommunkoder,
-    typ: typ as Bostadstyp | null,
+    typer: TYPORDNING.filter((t) => lagrade.includes(t)),
     rumMin: rad.rum_min,
+    rumMax: rad.rum_max,
     prisFran: tillKronor(rad.pris_fran),
     prisTill: tillKronor(rad.pris_till),
   };

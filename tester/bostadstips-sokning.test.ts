@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { formateraAntal, formateraKronor } from "@/lib/format";
 import * as T from "@/lib/bostadstips/sokning";
-import { sammanfattning, sokKommuner, tillParametrar, tolkaKronor, tolkaParametrar } from "@/lib/bostadstips/sokning";
+import { parametrarUr, sammanfattning, sokKommuner, tillParametrar, tolkaKronor, tolkaParametrar } from "@/lib/bostadstips/sokning";
 import type { Sokning } from "@/lib/bostadstips/lankar";
 
 const RUBRIK = "### Bostadstips efter försäljningen";
@@ -43,6 +43,8 @@ describe("lydelserna star i design.md", () => {
     ["Andra frågan", T.FRAGA_TYP],
     ["Tredje frågan", T.FRAGA_RUM],
     ["Hjälptexten under rummen", T.RUM_HJALP],
+    ["Hjälptexten under typerna", T.TYP_HJALP],
+    ["Rumsvalens tomma alternativ", T.RUM_VALFRITT],
     ["Fjärde frågan", T.FRAGA_PRIS],
     ["Primärknappen", T.VISA_SOKNINGEN],
     ["Förslagssidans rubrik", T.FORSLAG_RUBRIK],
@@ -75,9 +77,28 @@ describe("lydelserna star i design.md", () => {
     );
   });
 
+  it("Rumsvalens etiketter", () => expect(citat("Rumsvalens etiketter")).toEqual([T.RUM_MINST, T.RUM_HOGST]));
+
   it("Sökningens rad, rum", () => {
-    const [mall] = citat("Sökningens rad, rum");
-    expect(T.rumText(3)).toBe(mall.replace("{n}", "3"));
+    const [minst] = citat("Sökningens rad, rum");
+    const [hogst] = citat("Sökningens rad, bara högst antal rum");
+    const [bada] = citat("Sökningens rad, båda rumsgränserna");
+    const [samma] = citat("Sökningens rad, samma antal rum i båda");
+    expect(T.rumText(3, null)).toBe(minst.replace("{n}", "3"));
+    expect(T.rumText(null, 3)).toBe(hogst.replace("{n}", "3"));
+    expect(T.rumText(2, 3)).toBe(bada.replace("{minst}", "2").replace("{högst}", "3"));
+    expect(T.rumText(3, 3)).toBe(samma.replace("{n}", "3"));
+    expect(T.rumText(null, null)).toBeNull();
+  });
+
+  it("Sökningens rad, flera typer", () => {
+    const [mall] = citat("Sökningens rad, flera typer");
+    expect(T.typerText(["bostadsratt", "villa", "radhus"])).toBe(
+      mall.replace("{typ}", "Bostadsrätt").replace("{typ}", "villa").replace("{typ}", "radhus"),
+    );
+    expect(T.typerText(["villa", "radhus"])).toBe("Villa eller radhus");
+    expect(T.typerText(["villa"])).toBe("Villa");
+    expect(T.typerText([])).toBeNull();
   });
 
   it("Sökningens rad, pris", () => {
@@ -99,8 +120,9 @@ describe("svaren ur adressen", () => {
       tolkaParametrar({ k: ["0184", "0162", "0180"], typ: "bostadsratt", rum: "2", fran: "5000000", till: "8000000" }),
     ).toEqual({
       kommunkoder: ["0184", "0162", "0180"],
-      typ: "bostadsratt",
+      typer: ["bostadsratt"],
       rumMin: 2,
+      rumMax: null,
       prisFran: 5_000_000,
       prisTill: 8_000_000,
     });
@@ -109,8 +131,9 @@ describe("svaren ur adressen", () => {
   it("en kommun som strang, inga filter", () => {
     expect(tolkaParametrar({ k: "2580" })).toEqual({
       kommunkoder: ["2580"],
-      typ: null,
+      typer: [],
       rumMin: null,
+      rumMax: null,
       prisFran: null,
       prisTill: null,
     });
@@ -129,13 +152,25 @@ describe("svaren ur adressen", () => {
   });
 
   it("ogiltiga valfria svar hoppas over", () => {
-    expect(tolkaParametrar({ k: "0184", typ: "slott", rum: "9", fran: "abc" })).toEqual({
+    expect(tolkaParametrar({ k: "0184", typ: "slott", rum: "9", rummax: "0", fran: "abc" })).toEqual({
       kommunkoder: ["0184"],
-      typ: null,
+      typer: [],
       rumMin: null,
+      rumMax: null,
       prisFran: null,
       prisTill: null,
     });
+  });
+
+  it("flera typer i fragans ordning, utan dubbletter och okanda", () => {
+    expect(tolkaParametrar({ k: "0184", typ: ["radhus", "slott", "villa", "radhus"] })?.typer).toEqual(["villa", "radhus"]);
+  });
+
+  it("minst och hogst antal rum, och omkastade vands", () => {
+    const s = tolkaParametrar({ k: "0184", rum: "2", rummax: "3" });
+    expect([s?.rumMin, s?.rumMax]).toEqual([2, 3]);
+    const v = tolkaParametrar({ k: "0184", rum: "4", rummax: "2" });
+    expect([v?.rumMin, v?.rumMax]).toEqual([2, 4]);
   });
 
   it("omkastade prisgranser vands", () => {
@@ -146,13 +181,14 @@ describe("svaren ur adressen", () => {
   it("tillParametrar och tolkaParametrar ar varandras motsats", () => {
     const sokning: Sokning = {
       kommunkoder: ["0184", "0180"],
-      typ: "radhus",
-      rumMin: 4,
+      typer: ["villa", "radhus"],
+      rumMin: 2,
+      rumMax: 4,
       prisFran: 3_000_000,
       prisTill: null,
     };
     const q = new URLSearchParams(tillParametrar(sokning));
-    expect(tolkaParametrar({ k: q.getAll("k"), typ: q.get("typ") ?? undefined, rum: q.get("rum") ?? undefined, fran: q.get("fran") ?? undefined })).toEqual(sokning);
+    expect(tolkaParametrar(parametrarUr(q))).toEqual(sokning);
   });
 });
 
@@ -174,8 +210,9 @@ describe("sammanfattningen", () => {
     expect(
       sammanfattning({
         kommunkoder: ["0184", "0162", "0180"],
-        typ: "bostadsratt",
+        typer: ["bostadsratt"],
         rumMin: 2,
+        rumMax: null,
         prisFran: 5_000_000,
         prisTill: 8_000_000,
       }),
@@ -185,9 +222,16 @@ describe("sammanfattningen", () => {
     });
   });
 
+  it("flera typer och ett intervall av rum", () => {
+    expect(
+      sammanfattning({ kommunkoder: ["0180"], typer: ["villa", "radhus"], rumMin: 2, rumMax: 3, prisFran: null, prisTill: null })
+        .rad,
+    ).toBe("Villa eller radhus · 2–3 rum");
+  });
+
   it("tva kommuner utan filter", () => {
     expect(
-      sammanfattning({ kommunkoder: ["0184", "0180"], typ: null, rumMin: null, prisFran: null, prisTill: null }),
+      sammanfattning({ kommunkoder: ["0184", "0180"], typer: [], rumMin: null, rumMax: null, prisFran: null, prisTill: null }),
     ).toEqual({ kommuner: "Solna och Stockholm", rad: "Alla bostäder till salu" });
   });
 });

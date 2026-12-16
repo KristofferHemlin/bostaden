@@ -19,7 +19,7 @@ import { Flerbostadshus, Radhus, Villa } from "@/components/bostadsikoner";
 import { FALTFEL_KLASS, HJALPTEXT_KLASS } from "@/components/skarm";
 import { VAGEN_IN_INPUT_KLASS, VAGEN_IN_PRIMARKNAPP } from "@/components/vagen-in";
 import { kommunForKod } from "@/lib/bostadstips/kommuner";
-import { HOGST_KOMMUNER, RUM_MAX, RUM_MIN, type Bostadstyp } from "@/lib/bostadstips/lankar";
+import { HOGST_KOMMUNER, RUM_MAX, RUM_MIN, TYPORDNING, type Bostadstyp } from "@/lib/bostadstips/lankar";
 import {
   FRAGA_KOMMUN,
   FRAGA_PRIS,
@@ -31,6 +31,10 @@ import {
   PRIS_FRAN,
   PRIS_TILL,
   RUM_HJALP,
+  RUM_HOGST,
+  RUM_MINST,
+  RUM_VALFRITT,
+  TYP_HJALP,
   sokKommuner,
   tillParametrar,
   tolkaKronor,
@@ -51,8 +55,9 @@ const ETIKETT_KLASS = "mb-1.5 block font-granssnitt text-sm text-text-sekundar";
 
 export interface Forifyllt {
   kommunkoder: string[];
-  typ: Bostadstyp | null;
+  typer: Bostadstyp[];
   rumMin: number | null;
+  rumMax: number | null;
   prisFran: number | null;
   prisTill: number | null;
 }
@@ -61,8 +66,9 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
   const router = useRouter();
   const [valda, setValda] = useState<string[]>(forifyllt.kommunkoder);
   const [sok, setSok] = useState("");
-  const [typ, setTyp] = useState<Bostadstyp | null>(forifyllt.typ);
-  const [rum, setRum] = useState<number | null>(forifyllt.rumMin);
+  const [typer, setTyper] = useState<Bostadstyp[]>(forifyllt.typer);
+  const [rumMin, setRumMin] = useState<number | null>(forifyllt.rumMin);
+  const [rumMax, setRumMax] = useState<number | null>(forifyllt.rumMax);
   const [fran, setFran] = useState(forifyllt.prisFran === null ? "" : formateraBeloppInmatning(String(forifyllt.prisFran)));
   const [till, setTill] = useState(forifyllt.prisTill === null ? "" : formateraBeloppInmatning(String(forifyllt.prisTill)));
   const [fel, setFel] = useState(false);
@@ -83,6 +89,11 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
     sokRef.current?.focus();
   }
 
+  // Flera typer far vara valda; ordningen ar alltid fragans.
+  function vaxlaTyp(t: Bostadstyp) {
+    setTyper((v) => TYPORDNING.filter((x) => (x === t ? !v.includes(t) : v.includes(x))));
+  }
+
   function taBort(kod: string) {
     setValda((v) => v.filter((k) => k !== kod));
     sokRef.current?.focus();
@@ -99,7 +110,9 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
     let prisFran = tolkaKronor(fran);
     let prisTill = tolkaKronor(till);
     if (prisFran !== null && prisTill !== null && prisFran > prisTill) [prisFran, prisTill] = [prisTill, prisFran];
-    const parametrar = tillParametrar({ kommunkoder: valda, typ, rumMin: rum, prisFran, prisTill });
+    let [min, max] = [rumMin, rumMax];
+    if (min !== null && max !== null && min > max) [min, max] = [max, min];
+    const parametrar = tillParametrar({ kommunkoder: valda, typer, rumMin: min, rumMax: max, prisFran, prisTill });
     setSparar(true);
     setSparfel(false);
     let ok = false;
@@ -187,21 +200,21 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
         )}
       </fieldset>
 
-      {/* 2. Vad vill du kopa? Hogst en; ett nytt tryck pa den valda tar bort valet. */}
+      {/* 2. Vad vill du kopa? En eller flera; ett nytt tryck tar bort valet. */}
       <div role="group" aria-labelledby={`${hjalpId}-typ`}>
         <span id={`${hjalpId}-typ`} className={ETIKETT_KLASS}>
           {FRAGA_TYP}
         </span>
         <div className="grid grid-cols-3 gap-2">
           {TYPER.map((t) => {
-            const vald = typ === t.varde;
+            const vald = typer.includes(t.varde);
             const Ikon = IKON[t.varde];
             return (
               <button
                 key={t.varde}
                 type="button"
                 aria-pressed={vald}
-                onClick={() => setTyp(vald ? null : t.varde)}
+                onClick={() => vaxlaTyp(t.varde)}
                 className={[
                   "flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 text-center transition-colors",
                   vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
@@ -213,30 +226,17 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
             );
           })}
         </div>
+        <p className={`mt-1.5 ${HJALPTEXT_KLASS}`}>{TYP_HJALP}</p>
       </div>
 
-      {/* 3. Antal rum, minst. */}
+      {/* 3. Antal rum: minst och hogst, som hos Hemnet och Booli. Bada valfria. */}
       <div role="group" aria-labelledby={`${hjalpId}-rum`}>
         <span id={`${hjalpId}-rum`} className={ETIKETT_KLASS}>
           {FRAGA_RUM}
         </span>
-        <div className="grid grid-cols-5 gap-2">
-          {Array.from({ length: RUM_MAX - RUM_MIN + 1 }, (_, i) => RUM_MIN + i).map((n) => {
-            const vald = rum === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={vald}
-                onClick={() => setRum(vald ? null : n)}
-                className={`min-h-[44px] rounded-lg border-2 px-2 py-2 text-center font-granssnitt text-base text-text-primar outline-none transition-colors focus-visible:ring-2 focus-visible:ring-text-primar ${
-                  vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad"
-                }`}
-              >
-                {n === RUM_MAX ? `${n}+` : n}
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-2">
+          <RumVal etikett={RUM_MINST} varde={rumMin} onAndra={setRumMin} data="minst" />
+          <RumVal etikett={RUM_HOGST} varde={rumMax} onAndra={setRumMax} data="hogst" />
         </div>
         <p className={`mt-1.5 ${HJALPTEXT_KLASS}`}>{RUM_HJALP}</p>
       </div>
@@ -268,6 +268,38 @@ export function Fragor({ forifyllt, prisHjalp }: { forifyllt: Forifyllt; prisHja
         </p>
       ) : null}
     </form>
+  );
+}
+
+/** Ett av rumsvalen: Valfritt eller 1–5. */
+function RumVal({
+  etikett,
+  varde,
+  onAndra,
+  data,
+}: {
+  etikett: string;
+  varde: number | null;
+  onAndra: (v: number | null) => void;
+  data: string;
+}) {
+  return (
+    <label className="block">
+      <span className={ETIKETT_KLASS}>{etikett}</span>
+      <select
+        value={varde === null ? "" : String(varde)}
+        onChange={(e) => onAndra(e.target.value === "" ? null : Number(e.target.value))}
+        className={VAGEN_IN_INPUT_KLASS}
+        data-rum={data}
+      >
+        <option value="">{RUM_VALFRITT}</option>
+        {Array.from({ length: RUM_MAX - RUM_MIN + 1 }, (_, i) => RUM_MIN + i).map((n) => (
+          <option key={n} value={n}>
+            {`${n} rum`}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

@@ -444,8 +444,12 @@ model bostadstips_svar {
   anvandare_id String   @db.Uuid
   bostad_id    String   @db.Uuid
   kommunkoder  String[] // SCB-koder, en till tre, i den ordning hon valde dem
-  typ          String? // "bostadsratt" | "villa" | "radhus", null betyder alla
+  // Ersatt av typer 2026-12-16 och skrivs inte langre. Lases som reserv for
+  // svar sparade innan typer fanns.
+  typ          String?
+  typer        String[] @default([]) // "bostadsratt" | "villa" | "radhus", tom betyder alla
   rum_min      Int?
+  rum_max      Int?
   pris_fran    BigInt? // oren
   pris_till    BigInt? // oren
   skapad_at    DateTime @default(now())
@@ -466,8 +470,10 @@ model bostadstips_klick {
   bostad_id    String   @db.Uuid
   sajt         String // "hemnet" | "booli" | "boneo"
   kommunkoder  String[]
-  typ          String?
+  typ          String? // ersatt av typer, se bostadstips_svar
+  typer        String[] @default([])
   rum_min      Int?
+  rum_max      Int?
   pris_fran    BigInt? // oren
   pris_till    BigInt? // oren
   klickad_at   DateTime @default(now())

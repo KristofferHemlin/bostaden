@@ -61,8 +61,15 @@ const X = "b0000000-0000-4000-8000-0000000000d1";
 const Y = "b0000000-0000-4000-8000-0000000000d2";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
-const SOLNA_MM: Sokning = { kommunkoder: ["0184", "0162", "0180"], typ: "bostadsratt", rumMin: 2, prisFran: 5_000_000, prisTill: 8_000_000 };
-const PARAMETRAR = "k=0184&k=0162&k=0180&typ=bostadsratt&rum=2&fran=5000000&till=8000000";
+const SOLNA_MM: Sokning = {
+  kommunkoder: ["0184", "0162", "0180"],
+  typer: ["bostadsratt", "villa"],
+  rumMin: 2,
+  rumMax: 3,
+  prisFran: 5_000_000,
+  prisTill: 8_000_000,
+};
+const PARAMETRAR = "k=0184&k=0162&k=0180&typ=bostadsratt&typ=villa&rum=2&rummax=3&fran=5000000&till=8000000";
 
 function seeda() {
   const { db } = h;
@@ -119,8 +126,9 @@ describe("svaren sparas", () => {
       anvandare_id: ANNA,
       bostad_id: X,
       kommunkoder: ["0184", "0162", "0180"],
-      typ: "bostadsratt",
+      typer: ["bostadsratt", "villa"],
       rum_min: 2,
+      rum_max: 3,
       pris_fran: BigInt(500_000_000),
       pris_till: BigInt(800_000_000),
     });
@@ -131,13 +139,20 @@ describe("svaren sparas", () => {
     await sparaSokning("k=2580");
     const rader = h.db.ogonblick().bostadstips_svar;
     expect(rader).toHaveLength(1);
-    expect(rader[0]).toMatchObject({ kommunkoder: ["2580"], typ: null, rum_min: null, pris_fran: null, pris_till: null });
+    expect(rader[0]).toMatchObject({ kommunkoder: ["2580"], typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null });
   });
 
   it("utan kommun sparas ingenting och svaret är ett fel", async () => {
     const svar = await sparaSokning("typ=villa");
     expect(svar).toEqual({ ok: false });
     expect(h.db.ogonblick().bostadstips_svar).toEqual([]);
+  });
+
+  it("ett svar sparat före listan av typer läses som en lista med dess enda typ", async () => {
+    h.db.lagg("bostadstips_svar", { anvandare_id: ANNA, bostad_id: X, kommunkoder: ["0180"], typ: "radhus", rum_min: 3 });
+    expect(await lasSparadSokning(ANNA, X)).toEqual({
+      kommunkoder: ["0180"], typer: ["radhus"], rumMin: 3, rumMax: null, prisFran: null, prisTill: null,
+    });
   });
 
   it("de sparade svaren läses tillbaka i kronor, och bara hennes egna", async () => {
@@ -156,6 +171,10 @@ describe("frågorna och förslagen läser de sparade svaren", () => {
     expect(html).toContain("Danderyd");
     expect(html).toContain(`value="${formateraBeloppInmatning("5000000")}"`);
     expect(html).toContain(`value="${formateraBeloppInmatning("8000000")}"`);
+    // Bada sparade typerna ar valda, och rumsvalen star pa 2 och 3.
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(html).toMatch(/data-rum="minst"[^>]*>(?:(?!<\/select>).)*<option value="2" selected=""/s);
+    expect(html).toMatch(/data-rum="hogst"[^>]*>(?:(?!<\/select>).)*<option value="3" selected=""/s);
   });
 
   it("förslagssidan utan adress visar den sparade sökningen, med knappar via klicket", async () => {
@@ -189,8 +208,9 @@ describe("klicket sparas och skickar vidare", () => {
       bostad_id: X,
       sajt,
       kommunkoder: ["0184", "0162", "0180"],
-      typ: "bostadsratt",
+      typer: ["bostadsratt", "villa"],
       rum_min: 2,
+      rum_max: 3,
       pris_fran: BigInt(500_000_000),
       pris_till: BigInt(800_000_000),
     });

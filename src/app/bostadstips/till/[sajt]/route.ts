@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { redirect } from "next/navigation";
 import { booliLank, boneoLank, hemnetLank, type Sokning } from "@/lib/bostadstips/lankar";
 import { sparaKlicket } from "@/lib/bostadstips/lagring";
-import { arSajt, tolkaParametrar, type Sajt } from "@/lib/bostadstips/sokning";
+import { arSajt, parametrarUr, tolkaParametrar, type Sajt } from "@/lib/bostadstips/sokning";
 import { kravBostad } from "@/lib/session";
 
 const LANK: Record<Sajt, (s: Sokning) => string> = {
@@ -24,13 +24,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!arSajt(sajt)) return new NextResponse(null, { status: 404 });
 
   const q = request.nextUrl.searchParams;
-  const sokning = tolkaParametrar({
-    k: q.getAll("k"),
-    typ: q.get("typ") ?? undefined,
-    rum: q.get("rum") ?? undefined,
-    fran: q.get("fran") ?? undefined,
-    till: q.get("till") ?? undefined,
-  });
+  const sokning = tolkaParametrar(parametrarUr(q));
   if (!sokning) redirect("/bostadstips");
 
   await sparaKlicket(anvandareId, bostadId, sajt, sokning);

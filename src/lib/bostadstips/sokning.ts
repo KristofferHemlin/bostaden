@@ -5,7 +5,7 @@
 
 import { formateraAntal, formateraKronor } from "@/lib/format";
 import { KOMMUNER, kommunForKod, type Kommun } from "@/lib/bostadstips/kommuner";
-import { HOGST_KOMMUNER, RUM_MAX, RUM_MIN, type Bostadstyp, type Sokning } from "@/lib/bostadstips/lankar";
+import { HOGST_KOMMUNER, RUM_MAX, RUM_MIN, TYPORDNING, type Bostadstyp, type Sokning } from "@/lib/bostadstips/lankar";
 
 export const LETAR_FRAGA = "Letar du efter nästa bostad?";
 export const LETAR_FRAGA_RAD = "Få en sökning förifylld hos Hemnet, Booli och Boneo.";
@@ -18,7 +18,11 @@ export const KOMMUN_HJALP = "Du kan välja upp till tre kommuner.";
 export const KOMMUN_SAKNAS = "Välj minst en kommun.";
 export const FRAGA_TYP = "Vad vill du köpa?";
 export const FRAGA_RUM = "Antal rum";
-export const RUM_HJALP = "Minst så många rum.";
+export const RUM_HJALP = "Välj det minsta, det högsta eller båda.";
+export const RUM_MINST = "Minst";
+export const RUM_HOGST = "Högst";
+export const RUM_VALFRITT = "Valfritt";
+export const TYP_HJALP = "Välj en eller flera. Ingen vald betyder alla.";
 export const FRAGA_PRIS = "Ungefärligt pris";
 export const PRIS_FRAN = "Från";
 export const PRIS_TILL = "Till";
@@ -68,8 +72,23 @@ export function prisHjalp(adress: string, forsaljningsprisOren: number): string 
   return `${adress} såldes för ${formateraKronor(forsaljningsprisOren)}.`;
 }
 
-export function rumText(rum: number): string {
-  return `minst ${rum} rum`;
+/** "minst 2 rum", "högst 3 rum", "2–3 rum", "3 rum". */
+export function rumText(min: number | null, max: number | null): string | null {
+  if (min !== null && max !== null) return min === max ? `${min} rum` : `${min}–${max} rum`;
+  if (min !== null) return `minst ${min} rum`;
+  if (max !== null) return `högst ${max} rum`;
+  return null;
+}
+
+/** "Villa", "Villa eller radhus", "Bostadsrätt, villa eller radhus". */
+export function typerText(typer: readonly Bostadstyp[]): string | null {
+  const ord = typer.map((t, i) => {
+    const text = TYPER.find((x) => x.varde === t)?.text ?? t;
+    return i === 0 ? text : text.toLowerCase();
+  });
+  if (ord.length === 0) return null;
+  if (ord.length === 1) return ord[0];
+  return `${ord.slice(0, -1).join(", ")} eller ${ord[ord.length - 1]}`;
 }
 
 export function prisText(fran: number | null, till: number | null): string | null {
@@ -89,8 +108,8 @@ export function kommunerText(namn: readonly string[]): string {
 export function sammanfattning(sokning: Sokning): { kommuner: string; rad: string } {
   const namn = sokning.kommunkoder.map((kod) => kommunForKod(kod)?.namn ?? kod);
   const delar = [
-    sokning.typ ? TYPER.find((t) => t.varde === sokning.typ)?.text : null,
-    sokning.rumMin !== null ? rumText(sokning.rumMin) : null,
+    typerText(sokning.typer),
+    rumText(sokning.rumMin, sokning.rumMax),
     prisText(sokning.prisFran, sokning.prisTill),
   ].filter((d): d is string => Boolean(d));
   return { kommuner: kommunerText(namn), rad: delar.length > 0 ? delar.join(" · ") : ALLA_TILL_SALU };
@@ -109,7 +128,7 @@ export function tolkaKronor(text: string | undefined): number | null {
   return Number.isSafeInteger(tal) ? tal : null;
 }
 
-type Parametrar = Record<string, string | string[] | undefined>;
+export type Parametrar = Record<string, string | string[] | undefined>;
 
 function forsta(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
@@ -118,6 +137,25 @@ function forsta(v: string | string[] | undefined): string | undefined {
 function alla(v: string | string[] | undefined): string[] {
   if (v === undefined) return [];
   return Array.isArray(v) ? v : [v];
+}
+
+/** Ett antal rum ur adressen, 1–5, eller null. */
+function tolkaRum(text: string | undefined): number | null {
+  if (text === undefined || !/^\d$/.test(text)) return null;
+  const rum = Number(text);
+  return rum >= RUM_MIN && rum <= RUM_MAX ? rum : null;
+}
+
+/** Adressens parametrar som ett objekt, med typ och k som listor. */
+export function parametrarUr(q: URLSearchParams): Parametrar {
+  return {
+    k: q.getAll("k"),
+    typ: q.getAll("typ"),
+    rum: q.get("rum") ?? undefined,
+    rummax: q.get("rummax") ?? undefined,
+    fran: q.get("fran") ?? undefined,
+    till: q.get("till") ?? undefined,
+  };
 }
 
 /**
@@ -129,27 +167,29 @@ export function tolkaParametrar(p: Parametrar): Sokning | null {
   const kommunkoder = [...new Set(alla(p.k))].filter((kod) => kommunForKod(kod) !== null);
   if (kommunkoder.length < 1 || kommunkoder.length > HOGST_KOMMUNER) return null;
 
-  const typText = forsta(p.typ);
-  const typ = TYPER.find((t) => t.varde === typText)?.varde ?? null;
+  // Flera typ= ar flera typer; okanda hoppas over, och ordningen ar fragans.
+  const typer = TYPORDNING.filter((t) => alla(p.typ).includes(t));
 
-  const rumText = forsta(p.rum);
-  const rum = rumText !== undefined && /^\d$/.test(rumText) ? Number(rumText) : null;
-  const rumMin = rum !== null && rum >= RUM_MIN && rum <= RUM_MAX ? rum : null;
+  let rumMin = tolkaRum(forsta(p.rum));
+  let rumMax = tolkaRum(forsta(p.rummax));
+  // Omkastade granser ar samma intervall skrivet baklanges, som priset.
+  if (rumMin !== null && rumMax !== null && rumMin > rumMax) [rumMin, rumMax] = [rumMax, rumMin];
 
   let prisFran = tolkaKronor(forsta(p.fran));
   let prisTill = tolkaKronor(forsta(p.till));
   // Omkastade granser ar samma intervall skrivet baklanges.
   if (prisFran !== null && prisTill !== null && prisFran > prisTill) [prisFran, prisTill] = [prisTill, prisFran];
 
-  return { kommunkoder, typ, rumMin, prisFran, prisTill };
+  return { kommunkoder, typer, rumMin, rumMax, prisFran, prisTill };
 }
 
 /** Adressens parametrar for en sokning – till "Ändra svaren" och tillbaka. */
 export function tillParametrar(sokning: Sokning): string {
   const q = new URLSearchParams();
   for (const kod of sokning.kommunkoder) q.append("k", kod);
-  if (sokning.typ) q.set("typ", sokning.typ);
+  for (const typ of sokning.typer) q.append("typ", typ);
   if (sokning.rumMin !== null) q.set("rum", String(sokning.rumMin));
+  if (sokning.rumMax !== null) q.set("rummax", String(sokning.rumMax));
   if (sokning.prisFran !== null) q.set("fran", String(sokning.prisFran));
   if (sokning.prisTill !== null) q.set("till", String(sokning.prisTill));
   return q.toString();

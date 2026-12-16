@@ -15,13 +15,19 @@ export const RUM_MIN = 1;
 /** "5+" i fragan ar 5 som minsta antal rum. */
 export const RUM_MAX = 5;
 
+/** Typerna i den ordning de star i fragan och i lankarna. */
+export const TYPORDNING: readonly Bostadstyp[] = ["bostadsratt", "villa", "radhus"];
+
 export interface Sokning {
   /** SCB-koder, en till tre, i den ordning hon valde dem. */
   kommunkoder: readonly string[];
-  /** null betyder alla typer. */
-  typ: Bostadstyp | null;
+  /** Noll till tre typer i TYPORDNING. Tom betyder alla typer. Flera betyder
+   *  nagon av dem, hos alla tre sajterna (uppmatt 2026-12-16). */
+  typer: readonly Bostadstyp[];
   /** Minsta antal rum, 1–5, eller null. */
   rumMin: number | null;
+  /** Hogsta antal rum, 1–5, eller null. Aldrig mindre an rumMin. */
+  rumMax: number | null;
   /** Hela kronor, eller null. */
   prisFran: number | null;
   prisTill: number | null;
@@ -54,7 +60,7 @@ function heltal(varde: number, namn: string): void {
 
 /** Kommunerna i sokningen, provade. Kastar vid allt som inte gar att lanka till. */
 function prova(sokning: Sokning): Kommun[] {
-  const { kommunkoder, rumMin, prisFran, prisTill } = sokning;
+  const { kommunkoder, typer, rumMin, rumMax, prisFran, prisTill } = sokning;
   if (kommunkoder.length < 1 || kommunkoder.length > HOGST_KOMMUNER) {
     throw new Error(`En till ${HOGST_KOMMUNER} kommuner, inte ${kommunkoder.length}.`);
   }
@@ -64,8 +70,17 @@ function prova(sokning: Sokning): Kommun[] {
     if (!kommun) throw new Error(`Okänd kommunkod: ${kod}`);
     return kommun;
   });
-  if (rumMin !== null && (!Number.isInteger(rumMin) || rumMin < RUM_MIN || rumMin > RUM_MAX)) {
-    throw new Error(`Rum måste vara ${RUM_MIN}–${RUM_MAX}: ${rumMin}`);
+  for (const rum of [rumMin, rumMax]) {
+    if (rum !== null && (!Number.isInteger(rum) || rum < RUM_MIN || rum > RUM_MAX)) {
+      throw new Error(`Rum måste vara ${RUM_MIN}–${RUM_MAX}: ${rum}`);
+    }
+  }
+  if (rumMin !== null && rumMax !== null && rumMin > rumMax) {
+    throw new Error(`Minst ${rumMin} rum är fler än högst ${rumMax}.`);
+  }
+  const ordnade = TYPORDNING.filter((t) => typer.includes(t));
+  if (ordnade.length !== typer.length || ordnade.some((t, i) => t !== typer[i])) {
+    throw new Error(`Typerna ska vara unika och i ordningen ${TYPORDNING.join(", ")}: ${typer.join(", ")}`);
   }
   if (prisFran !== null) heltal(prisFran, "Pris från");
   if (prisTill !== null) heltal(prisTill, "Pris till");
@@ -78,8 +93,9 @@ function prova(sokning: Sokning): Kommun[] {
 export function hemnetLank(sokning: Sokning): string {
   const kommuner = prova(sokning);
   const delar = kommuner.map((k) => `location_ids[]=${k.hemnetId}`);
-  if (sokning.typ) delar.push(`item_types[]=${HEMNET_TYP[sokning.typ]}`);
+  for (const typ of sokning.typer) delar.push(`item_types[]=${HEMNET_TYP[typ]}`);
   if (sokning.rumMin !== null) delar.push(`rooms_min=${sokning.rumMin}`);
+  if (sokning.rumMax !== null) delar.push(`rooms_max=${sokning.rumMax}`);
   if (sokning.prisFran !== null) delar.push(`price_min=${sokning.prisFran}`);
   if (sokning.prisTill !== null) delar.push(`price_max=${sokning.prisTill}`);
   return `https://www.hemnet.se/bostader?${delar.join("&")}`;
@@ -88,8 +104,12 @@ export function hemnetLank(sokning: Sokning): string {
 export function booliLank(sokning: Sokning): string {
   const kommuner = prova(sokning);
   const delar = [`areaIds=${kommuner.map((k) => k.booliId).join(",")}`];
-  if (sokning.typ) delar.push(`objectType=${encodeURIComponent(BOOLI_TYP[sokning.typ])}`);
+  // Flera typer med kommatecken emellan: "Villa,Kedjehus-Parhus-Radhus".
+  if (sokning.typer.length > 0) {
+    delar.push(`objectType=${sokning.typer.map((t) => encodeURIComponent(BOOLI_TYP[t])).join(",")}`);
+  }
   if (sokning.rumMin !== null) delar.push(`minRooms=${sokning.rumMin}`);
+  if (sokning.rumMax !== null) delar.push(`maxRooms=${sokning.rumMax}`);
   if (sokning.prisFran !== null) delar.push(`minListPrice=${sokning.prisFran}`);
   if (sokning.prisTill !== null) delar.push(`maxListPrice=${sokning.prisTill}`);
   return `https://www.booli.se/sok/till-salu?${delar.join("&")}`;
@@ -103,8 +123,12 @@ function intervall(fran: string, till: string): string {
 export function boneoLank(sokning: Sokning): string {
   const kommuner = prova(sokning);
   const delar = ["sort=field_property_publish_date", "order=desc"];
-  if (sokning.typ) delar.push(`f[]=field_property_type:${encodeURIComponent(BONEO_TYP[sokning.typ])}`);
-  if (sokning.rumMin !== null) delar.push(`f[]=field_property_rum_filter:${intervall(String(sokning.rumMin), "*")}`);
+  for (const typ of sokning.typer) delar.push(`f[]=field_property_type:${encodeURIComponent(BONEO_TYP[typ])}`);
+  if (sokning.rumMin !== null || sokning.rumMax !== null) {
+    const fran = String(sokning.rumMin ?? RUM_MIN);
+    const till = sokning.rumMax === null ? "*" : String(sokning.rumMax);
+    delar.push(`f[]=field_property_rum_filter:${intervall(fran, till)}`);
+  }
   if (sokning.prisFran !== null || sokning.prisTill !== null) {
     const fran = String(sokning.prisFran ?? 0);
     const till = sokning.prisTill === null ? "*" : String(sokning.prisTill);

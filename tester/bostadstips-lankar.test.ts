@@ -17,8 +17,9 @@ const STOCKHOLM = "0180";
 
 const TRE_KOMMUNER: Sokning = {
   kommunkoder: [SOLNA, DANDERYD, STOCKHOLM],
-  typ: null,
+  typer: [],
   rumMin: null,
+  rumMax: null,
   prisFran: null,
   prisTill: null,
 };
@@ -49,7 +50,7 @@ describe("uppmatta adresser", () => {
   });
 
   it("Boneo, tre kommuner, bostadsratt, minst 2 rum, 5–8 Mkr: 'Solna +2', fyra sokfilter, 1 210 lagenheter", () => {
-    expect(boneoLank({ ...FILTER_UTAN_TYP, typ: "bostadsratt" })).toBe(
+    expect(boneoLank({ ...FILTER_UTAN_TYP, typer: ["bostadsratt"] })).toBe(
       "https://www.boneo.se/bostad?sort=field_property_publish_date&order=desc" +
         "&f[]=field_property_type:Bostadsr%C3%A4tt" +
         "&f[]=field_property_rum_filter:[2%20TO%20*]" +
@@ -59,7 +60,7 @@ describe("uppmatta adresser", () => {
   });
 
   it("Boneo, Luleå, villa: '9 villor i Luleå'", () => {
-    expect(boneoLank({ ...TRE_KOMMUNER, kommunkoder: ["2580"], typ: "villa" })).toBe(
+    expect(boneoLank({ ...TRE_KOMMUNER, kommunkoder: ["2580"], typer: ["villa"] })).toBe(
       "https://www.boneo.se/bostad?sort=field_property_publish_date&order=desc" +
         "&f[]=field_property_type:Villa" +
         "&locs_field_name=%5B%7B%22locs_field_name%22%3A%22Lule%C3%A5%22%2C%22locs_field_combination%22%3A%22field_property_province%22%7D%5D",
@@ -67,7 +68,7 @@ describe("uppmatta adresser", () => {
   });
 
   it("Boneo, Stockholm, radhus: '48 par/kedje/radhus i Stockholm'", () => {
-    expect(boneoLank({ ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typ: "radhus" })).toBe(
+    expect(boneoLank({ ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typer: ["radhus"] })).toBe(
       "https://www.boneo.se/bostad?sort=field_property_publish_date&order=desc" +
         "&f[]=field_property_type:Radhus" +
         "&locs_field_name=%5B%7B%22locs_field_name%22%3A%22Stockholm%22%2C%22locs_field_combination%22%3A%22field_property_province%22%7D%5D",
@@ -87,11 +88,79 @@ describe("bostadstypen", () => {
 
   for (const [typ, hemnet, booli] of fall) {
     it(`${typ} ger exakt en typ per sajt`, () => {
-      const sokning: Sokning = { ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typ };
+      const sokning: Sokning = { ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typer: [typ] };
       expect(hemnetLank(sokning)).toBe(`https://www.hemnet.se/bostader?location_ids[]=18031${hemnet}`);
       expect(booliLank(sokning)).toBe(`https://www.booli.se/sok/till-salu?areaIds=1${booli}`);
     });
   }
+});
+
+// Uppmatt 2026-12-16 i Stockholms kommun, for hand: flera typer betyder nagon
+// av dem hos alla tre (summan av typerna var for sig), och rummen ar ett
+// intervall som tar med gransen. Talen ar sidornas egna, lasta da.
+describe("flera typer och ett intervall av rum, uppmatta", () => {
+  const VILLA_RADHUS: Sokning = { ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typer: ["villa", "radhus"] };
+  const MED_RUM: Sokning = { ...VILLA_RADHUS, rumMin: 2, rumMax: 3 };
+  const BONEO_STOCKHOLM =
+    "&locs_field_name=%5B%7B%22locs_field_name%22%3A%22Stockholm%22%2C%22locs_field_combination%22%3A%22field_property_province%22%7D%5D";
+
+  it("Hemnet: villor 134 + radhus 170 = 'Hus till salu (304)'", () => {
+    expect(hemnetLank(VILLA_RADHUS)).toBe(
+      "https://www.hemnet.se/bostader?location_ids[]=18031&item_types[]=villa&item_types[]=radhus",
+    );
+  });
+
+  it("Hemnet, 2–3 rum: 'Minst 2 rum', 'Max 3 rum', 23 hus", () => {
+    expect(hemnetLank(MED_RUM)).toBe(
+      "https://www.hemnet.se/bostader?location_ids[]=18031&item_types[]=villa&item_types[]=radhus&rooms_min=2&rooms_max=3",
+    );
+  });
+
+  it("Booli: 126 + 178 = 304 bostäder, 'Hus till salu i Stockholms kommun'", () => {
+    expect(booliLank(VILLA_RADHUS)).toBe(
+      "https://www.booli.se/sok/till-salu?areaIds=1&objectType=Villa,Kedjehus-Parhus-Radhus",
+    );
+  });
+
+  it("Booli, 2–3 rum: villor 5 + radhus 16 = 21 bostäder", () => {
+    expect(booliLank(MED_RUM)).toBe(
+      "https://www.booli.se/sok/till-salu?areaIds=1&objectType=Villa,Kedjehus-Parhus-Radhus&minRooms=2&maxRooms=3",
+    );
+  });
+
+  it("Boneo: villor 45 + radhus 48 = 93 bostäder", () => {
+    expect(boneoLank(VILLA_RADHUS)).toBe(
+      "https://www.boneo.se/bostad?sort=field_property_publish_date&order=desc" +
+        "&f[]=field_property_type:Villa&f[]=field_property_type:Radhus" +
+        BONEO_STOCKHOLM,
+    );
+  });
+
+  it("Boneo, 2–3 rum: [2 TO 3] gav 2, och 2 och uppåt 85 mot 4 och uppåt 83", () => {
+    expect(boneoLank(MED_RUM)).toBe(
+      "https://www.boneo.se/bostad?sort=field_property_publish_date&order=desc" +
+        "&f[]=field_property_type:Villa&f[]=field_property_type:Radhus" +
+        "&f[]=field_property_rum_filter:[2%20TO%203]" +
+        BONEO_STOCKHOLM,
+    );
+  });
+
+  it("härledd, inte uppmätt: alla tre typerna står i frågans ordning", () => {
+    const alla: Sokning = { ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], typer: ["bostadsratt", "villa", "radhus"] };
+    expect(hemnetLank(alla)).toBe(
+      "https://www.hemnet.se/bostader?location_ids[]=18031&item_types[]=bostadsratt&item_types[]=villa&item_types[]=radhus",
+    );
+    expect(booliLank(alla)).toBe(
+      "https://www.booli.se/sok/till-salu?areaIds=1&objectType=L%C3%A4genhet,Villa,Kedjehus-Parhus-Radhus",
+    );
+  });
+
+  it("härledd, inte uppmätt: bara högst ger rooms_max, maxRooms och [1 TO högst]", () => {
+    const sokning: Sokning = { ...TRE_KOMMUNER, kommunkoder: [STOCKHOLM], rumMax: 3 };
+    expect(hemnetLank(sokning)).toBe("https://www.hemnet.se/bostader?location_ids[]=18031&rooms_max=3");
+    expect(booliLank(sokning)).toBe("https://www.booli.se/sok/till-salu?areaIds=1&maxRooms=3");
+    expect(boneoLank(sokning)).toContain("&f[]=field_property_rum_filter:[1%20TO%203]&");
+  });
 });
 
 describe("ett pris med bara en grans", () => {
@@ -131,7 +200,17 @@ describe("ogiltiga sokningar", () => {
     expect(() => hemnetLank({ ...TRE_KOMMUNER, prisFran: 8_000_000, prisTill: 5_000_000 })).toThrow();
   });
 
+  it("minst fler rum an hogst kastar", () => {
+    expect(() => hemnetLank({ ...TRE_KOMMUNER, rumMin: 4, rumMax: 2 })).toThrow();
+  });
+
+  it("samma typ tva ganger, eller i fel ordning, kastar", () => {
+    expect(() => hemnetLank({ ...TRE_KOMMUNER, typer: ["villa", "villa"] })).toThrow();
+    expect(() => hemnetLank({ ...TRE_KOMMUNER, typer: ["radhus", "villa"] })).toThrow();
+  });
+
   it("rum utanfor 1–5 kastar", () => {
+    expect(() => hemnetLank({ ...TRE_KOMMUNER, rumMax: 6 })).toThrow();
     expect(() => hemnetLank({ ...TRE_KOMMUNER, rumMin: 0 })).toThrow();
     expect(() => hemnetLank({ ...TRE_KOMMUNER, rumMin: 6 })).toThrow();
   });

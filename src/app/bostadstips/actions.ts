@@ -8,7 +8,7 @@
 
 import { revalidatePath } from "next/cache";
 import { raderaBostadstips, sparaSokningen } from "@/lib/bostadstips/lagring";
-import { tolkaParametrar } from "@/lib/bostadstips/sokning";
+import { parametrarUr, tolkaParametrar } from "@/lib/bostadstips/sokning";
 import { kravBostad } from "@/lib/session";
 
 type Svar = { ok: true } | { ok: false };
@@ -17,13 +17,7 @@ type Svar = { ok: true } | { ok: false };
 export async function sparaSokning(parametrar: string): Promise<Svar> {
   const { anvandareId, bostadId } = await kravBostad();
   const q = new URLSearchParams(parametrar);
-  const sokning = tolkaParametrar({
-    k: q.getAll("k"),
-    typ: q.get("typ") ?? undefined,
-    rum: q.get("rum") ?? undefined,
-    fran: q.get("fran") ?? undefined,
-    till: q.get("till") ?? undefined,
-  });
+  const sokning = tolkaParametrar(parametrarUr(q));
   if (!sokning) return { ok: false };
   await sparaSokningen(anvandareId, bostadId, sokning);
   revalidatePath("/");

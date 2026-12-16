@@ -46,8 +46,9 @@ export default async function BostadstipsSida({
   // Utan nagot av dem ar allt tomt.
   const forifyllt = tolkaParametrar(parametrar) ?? (await lasSparadSokning(anvandareId, bostadId)) ?? {
     kommunkoder: [],
-    typ: null,
+    typer: [],
     rumMin: null,
+    rumMax: null,
     prisFran: null,
     prisTill: null,
   };
@@ -59,7 +60,7 @@ export default async function BostadstipsSida({
         <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{FRAGOR_UNDERRAD}</p>
       </header>
       <div className="rounded-xl border border-linje bg-yta-upphojd p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
-        <Fragor forifyllt={{ ...forifyllt, kommunkoder: [...forifyllt.kommunkoder] }} prisHjalp={hjalp} />
+        <Fragor forifyllt={{ ...forifyllt, kommunkoder: [...forifyllt.kommunkoder], typer: [...forifyllt.typer] }} prisHjalp={hjalp} />
       </div>
     </Ram>
   );

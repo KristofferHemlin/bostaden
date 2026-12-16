@@ -3805,13 +3805,15 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 **Frågorna** ligger på en egen sida i samma ram som *Lägg upp din nya bostad*: *Avbryt* överst, rubrik, rad under rubriken och ett kort, utan flikar. Avbryt leder till översikten. Fyra frågor, i den här ordningen:
 
 1. **Var vill du bo?** Ett sökfält bland Sveriges 290 kommuner. En vald kommun blir en bricka med kryss. Högst tre. **Ingen kommun är förvald**, eftersom appen inte vet vilken kommun den sålda bostaden ligger i och hon kanske flyttar till en annan. Det är den enda obligatoriska frågan.
-2. **Vad vill du köpa?** Tre rutor i samma form som registreringens husikoner: Bostadsrätt, Villa, Radhus. Högst en vald. Ingen vald betyder alla typer.
-3. **Antal rum.** Fem knappar i en rad: 1, 2, 3, 4, 5+. Värdet är minsta antal rum. Högst en vald. Ingen vald betyder alla.
+2. **Vad vill du köpa?** Tre rutor i samma form som registreringens husikoner: Bostadsrätt, Villa, Radhus. **Flera får vara valda** och betyder någon av dem, som hos alla tre sajterna. Ingen vald betyder alla typer. Ett nytt tryck tar bort valet.
+3. **Antal rum.** Två val bredvid varandra, *Minst* och *Högst*, i samma form som Hemnets och Boolis filter. Var och ett är *Valfritt* eller 1–5 rum. Båda får vara tomma. Står minst högre än högst vänds de, som priset.
 4. **Ungefärligt pris.** Två fält i kronor, från och till, med samma formatering som köpeskillingen. Båda får vara tomma. Under fälten står vad den sålda bostaden såldes för, som hjälp. **Fälten är inte förifyllda med det priset**, av samma skäl som andelen saknar förval: ett förval är ett svar ingen gav.
 
 **Visa sökningen** är sidans primärknapp och dess enda orange element. Utan kommun avvisas sändningen vid fältet, med en mening i ord.
 
 **Förslagssidan** har *← Översikt* överst, en rubrik och ett kort som sammanfattar sökningen: kommunerna i rubrikstil, åtskilda med komma och *och* före den sista, och på raden under typ, rum och pris åtskilda med " · ". Utan typ, rum och pris står raden *Alla bostäder till salu*. Under kortet står tre sekundärknappar i en kolumn, en per sajt, med en pil som visar att länken lämnar appen. Sist står *Ändra svaren*, som leder tillbaka till frågorna med svaren ifyllda. **Sidan har ingen orange knapp**, eftersom ingen av sajterna är den rätta.
+
+**Flera typer och ett intervall av rum — beslutat av Kristoffer 2026-12-16.** Mätt samma dag i Stockholms kommun: flera typer ger summan av typerna var för sig hos alla tre sajterna, alltså *någon av dem*, och rummen är ett intervall som tar med gränserna. Hur det blir parametrar står i `src/lib/bostadstips/lankar.ts`. Svar sparade före ändringen har en enda typ och läses som en lista med den.
 
 **Svaren sparas, men inget skickas — beslutat av Kristoffer 2026-12-16, samma dag som första versionen.** Första versionen sparade ingenting. Nu sparas två saker, båda för att tjänsten ska bli bättre för henne:
 
@@ -3846,7 +3848,10 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | Andra frågan | *"Vad vill du köpa?"* |
 | Rutorna | *"Bostadsrätt"*, *"Villa"*, *"Radhus"* |
 | Tredje frågan | *"Antal rum"* |
-| Hjälptexten under rummen | *"Minst så många rum."* |
+| Hjälptexten under typerna | *"Välj en eller flera. Ingen vald betyder alla."* |
+| Hjälptexten under rummen | *"Välj det minsta, det högsta eller båda."* |
+| Rumsvalens etiketter | *"Minst"*, *"Högst"* |
+| Rumsvalens tomma alternativ | *"Valfritt"* |
 | Fjärde frågan | *"Ungefärligt pris"* |
 | Prisfältens etiketter | *"Från"*, *"Till"* |
 | Hjälptexten under priset | *"{adress} såldes för {pris}."* |
@@ -3865,6 +3870,10 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | När raderingen inte gick | *"Det gick inte att radera. Försök igen."* |
 | Länken tillbaka | *"Ändra svaren"* |
 | Sökningens rad, rum | *"minst {n} rum"* |
+| Sökningens rad, bara högst antal rum | *"högst {n} rum"* |
+| Sökningens rad, båda rumsgränserna | *"{minst}–{högst} rum"* |
+| Sökningens rad, samma antal rum i båda | *"{n} rum"* |
+| Sökningens rad, flera typer | *"{typ}, {typ} eller {typ}"* |
 | Sökningens rad, pris med båda gränserna | *"{från}–{till}"* |
 | Sökningens rad, bara pris från | *"från {från}"* |
 | Sökningens rad, bara pris till | *"upp till {till}"* |

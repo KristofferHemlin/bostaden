@@ -154,8 +154,8 @@ const STANDARD: Record<Modell, () => Rad> = {
     anvandare_id: null, inbjudan_id: null, inkopspris: null, forsaljningsutgifter: null, redan_deklarerad: null,
   }),
   skick_delforsaljning: () => ({}),
-  bostadstips_svar: () => ({ typ: null, rum_min: null, pris_fran: null, pris_till: null }),
-  bostadstips_klick: () => ({ typ: null, rum_min: null, pris_fran: null, pris_till: null }),
+  bostadstips_svar: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
+  bostadstips_klick: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
