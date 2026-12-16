@@ -1285,27 +1285,81 @@ describe("en delförsäljning är bara säljarens", () => {
   });
 
   // En fraga i taget (docs/design.md, "Checklistan", 2026-12-16) foljer
-  // deklarationen pa samma satt: Annas id ger de andra 404.
-  const svara = () => SvaraSida({ params: Promise.resolve({ deklaration: DX }), searchParams: Promise.resolve({}) });
-
-  it("en fråga i taget: Bertil i Y och Doris i X får 404, och Bertil läser ingenting ur X", async () => {
-    loggaIn(BERTIL);
-    const sett: string[] = [];
-    h.db.lyssna((_modell, svar) => strangar(svar, sett));
-    const bertil = await kor(svara);
-    expect("kastat" in bertil && bertil.kastat).toBeInstanceOf(h.SidanFinnsInte);
-    expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+  // deklarationen pa samma satt. Provas for varje fraga i Annas deklarationer,
+  // och for fyra som inte ska se dem: Bertil i Y, som har en egen
+  // delforsaljning att deklarera – sa att en sida som slarvar med id:t visar
+  // hans i stallet for att ge 404 –, Doris som ar medlem i X men inte salde,
+  // Cecilia utan bostad och Erik med en inbjudan till X som vantar.
+  const ERIK = "a0000000-0000-4000-8000-0000000000e9";
+  const FRAGOR = [
+    undefined, "tilltrade", "kopkostnader", "forsta_agaren", "andelar", "datum_pris", "utgifter",
+    "redan_deklarerad", "samma_del", `skick-${PX}`, `efter-${KX}`,
+  ];
+  const svara = (deklaration: string, fraga?: string) => () =>
+    SvaraSida({ params: Promise.resolve({ deklaration }), searchParams: Promise.resolve(fraga ? { fraga } : {}) });
+  const andra = () => {
+    // Bertils egen delforsaljning i Y blir en hel deklaration.
+    h.db.lagg("agarperiod", { bostad_id: Y, anvandare_id: BERTIL, fran: datum("2021-03-15"), andel: 100, forvarvssatt: "samma_dag" });
     h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
-    loggaIn(DORIS);
-    const doris = await kor(svara);
-    expect("kastat" in doris && doris.kastat).toBeInstanceOf(h.SidanFinnsInte);
-  });
+    h.db.lagg("anvandare", { id: ERIK, epost: "erik@exempel.se" });
+    h.db.lagg("inbjudan", { bostad_id: X, epost: "erik@exempel.se", inbjuden_av: ANNA, agarandel: 25 });
+  };
+  const loggaInSom = (id: string) => (h.inloggad = { id, email: id === ERIK ? "erik@exempel.se" : EPOST[id] });
 
-  it("en fråga i taget, förutsättningen: Anna, som sålde, får ingen 404", async () => {
+  it("en fråga i taget, förutsättningen: Anna får varje fråga, och Bertil sin egen delförsäljning", async () => {
+    andra();
     loggaIn(ANNA);
-    const utfall = await kor(svara);
+    for (const fraga of FRAGOR) {
+      const utfall = await kor(svara(DX, fraga));
+      expect("kastat" in utfall ? utfall.kastat : null, fraga).not.toBeInstanceOf(h.SidanFinnsInte);
+    }
+    loggaIn(BERTIL);
+    const egen = h.db.tabell("agarperiod").find((p) => p.anvandare_id === BERTIL && p.forvarvssatt === "salde_del")!;
+    const utfall = await kor(svara(egen.id as string));
     expect("kastat" in utfall ? utfall.kastat : null).not.toBeInstanceOf(h.SidanFinnsInte);
   });
+
+  it.each([
+    ["Bertil i Y", BERTIL],
+    ["Doris, medlem i X men inte säljaren", DORIS],
+    ["Cecilia utan bostad", CECILIA],
+    ["Erik med en inbjudan som väntar", ERIK],
+  ])("en fråga i taget: %s ser ingen fråga ur Annas delförsäljning, och ingenting sparas", async (_namn, vem) => {
+    andra();
+    loggaInSom(vem);
+    const fore = h.db.ogonblick();
+    const sett: string[] = [];
+    h.db.lyssna((_modell, svar) => strangar(svar, sett));
+    for (const fraga of FRAGOR) {
+      const utfall = await kor(svara(DX, fraga));
+      // Ingen sida: 404, eller till registreringen för den utan bostad.
+      expect("kastat" in utfall, `${fraga ?? "första"}: en sida visades`).toBe(true);
+      const kastat = (utfall as { kastat: unknown }).kastat;
+      if (vem === CECILIA || vem === ERIK) expect(kastat).toBeInstanceOf(h.Omdirigering);
+      else expect(kastat, fraga).toBeInstanceOf(h.SidanFinnsInte);
+    }
+    if (vem !== DORIS) expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("en fråga i taget för slutförsäljningen: den som inte är medlem i X ser ingenting ur X", async () => {
+    andra();
+    h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = datum("2026-06-01");
+    for (const vem of [BERTIL, CECILIA, ERIK]) {
+      loggaInSom(vem);
+      const fore = h.db.ogonblick();
+      const sett: string[] = [];
+      h.db.lyssna((_modell, svar) => strangar(svar, sett));
+      for (const fraga of FRAGOR) {
+        const utfall = await kor(svara("forsaljning", fraga));
+        // Y är inte såld, så det finns ingen slutförsäljning att visa.
+        expect("kastat" in utfall, `${vem} ${fraga ?? "första"}`).toBe(true);
+      }
+      expect(sett.filter((x) => BARA_I_X.includes(x)), vem).toEqual([]);
+      expect(h.db.ogonblick()).toEqual(fore);
+    }
+  });
+
   // Delförsäljningens datum och pris (docs/design.md, "Delförsäljningens
   // datum och pris", 2026-12-05): sidan och sparandet följer säljaren på
   // samma sätt. Annas period får ett köp, så att sidan har något att visa.
