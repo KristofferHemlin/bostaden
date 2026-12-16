@@ -349,6 +349,11 @@ model kostnad {
   // forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
   // obesvarat och raknas som nej. Toms nar forsaljningen angras.
   arbete_fore_forsaljning Boolean?
+  // Svaret "Räkna inte med det" for ett kvitto som efter forsaljningen saknar
+  // projekt, belopp eller betaldatum (CLAUDE.md, "Kvittona efter
+  // försäljningen"). True ar svaret, null obesvarat. Lases inte av nagon
+  // berakning. Toms nar kvittot laggs i ett projekt.
+  raknas_inte_med       Boolean?
   // Vem som lade in kvittot. Bara for raden "Tillagt av" nar bostaden har fler
   // an en medlem. Null for aldre kvitton och nar personen raderat sitt konto –
   // raden uteblir da, den gissar inte.

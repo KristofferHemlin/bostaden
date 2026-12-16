@@ -46,7 +46,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittoSida from "@/app/export/forsaljning/kvitton/page";
-import { ATERSTAR_RUBRIK } from "@/lib/aterstar";
+import { ATERSTAR_RUBRIK, aterstarRader } from "@/lib/aterstar";
 
 // Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
 // 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
@@ -113,14 +113,40 @@ async function aterstar(): Promise<{ namn: string; ar: string | null }[]> {
 }
 
 describe("Återstår i årsordning", () => {
-  it("kvittoraderna och högen står i årsordning, och raden utan år sist", async () => {
+  // Sedan 2026-12-16 ar en hog som vantar pa sina fragor en fraga i
+  // deklarationen, och underlaget bakom en klar deklaration har ingen for
+  // en ensam agare (CLAUDE.md, "Kvittona efter försäljningen"). Hogen ar
+  // darfor besvarad i det renderade provet, och dess plats i ordningen provas
+  // i funktionen som bygger raderna – den nas fortfarande for den som kopt in
+  // sig, vars hog fran fore andelen inte fragas.
+  it("kvittoraderna står i årsordning, och raden utan år sist", async () => {
     seeda();
+    h.db.tabell("projekt").find((p) => p.id === HOGEN)!.atgardstyp = "nybyggnad";
     expect(await aterstar()).toEqual([
       { namn: "Listfabriken", ar: "2019" },
-      { namn: "Badrummet", ar: "2023" },
       { namn: "Golvbutiken", ar: "2024" },
       { namn: "Färghandeln", ar: "2025" },
       { namn: "Fogmästarna", ar: null },
+    ]);
+  });
+
+  it("högen står på sitt år bland kvittona", () => {
+    const kvitto = (id: string, ar: number | null) => ({ kostnad_id: id, ar, belopp_brutto: 1, orsak: "utan_hog" as const });
+    const rader = aterstarRader(
+      {
+        oklassificerade_hogar: [{ projekt_id: "h", namn: "", ar: 2023, belopp_brutto: 1 }],
+        aterstaende_kvitton: [kvitto("2025", 2025), kvitto("2019", 2019), kvitto("utan", null), kvitto("2024", 2024)],
+      },
+      (id) => id,
+      () => "Badrummet",
+      () => undefined,
+    );
+    expect(rader.map((r) => [r.namn, r.ar])).toEqual([
+      ["2019", 2019],
+      ["Badrummet", 2023],
+      ["2024", 2024],
+      ["2025", 2025],
+      ["utan", null],
     ]);
   });
 });

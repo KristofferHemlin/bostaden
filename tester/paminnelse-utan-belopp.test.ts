@@ -213,7 +213,13 @@ describe("det klara deklarationskortet säger varför talen är preliminära", (
     const fore = kortet(await sidan());
     expect(fore.querySelector("[data-paminnelser]"), "utan kvittot: ingen rad").toBeNull();
     expect(ruta4(fore)).toBe("58 000 kr");
-    utkast();
+    const id = utkast();
+    // Sedan 2026-12-16 oppnar ett nytt utkast efter forsaljningen
+    // deklarationen igen (CLAUDE.md, "Kvittona efter försäljningen"): utan
+    // svar finns inget klart kort. Med svaret "Räkna inte med det" ar den
+    // klar, och raden om varfor star kvar.
+    expect((await sidan()).querySelector("[data-klar-deklaration]"), "obesvarat: inget klart kort").toBeNull();
+    h.db.tabell("kostnad").find((k) => k.id === id)!.raknas_inte_med = true;
     const kort = kortet(await sidan());
     const raderna = kort.querySelector("[data-paminnelser]");
     if (!raderna) throw new Error("raderna om varför renderas inte");

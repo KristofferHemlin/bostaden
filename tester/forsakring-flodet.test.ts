@@ -114,7 +114,7 @@ afterEach(() => {
 });
 
 async function rendera() {
-  const vy = await NyttProjektSida();
+  const vy = await NyttProjektSida({ searchParams: Promise.resolve({}) });
   await act(async () => rot.render(vy));
 }
 

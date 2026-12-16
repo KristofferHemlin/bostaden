@@ -206,6 +206,19 @@ export default async function KostnadSida({
             raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad)),
           ),
           tillagtAv: upphovsrad("Tillagt", kostnad.skapare, anvandareId, medlemmar),
+          // Inte nagon rad i nagot projekt, och inget som redan haller det
+          // utanfor underlaget (fore tilltradet, arbete efter forsaljningen,
+          // arkiverat): da raknas det inte, och sidan fragar vad det gallde
+          // (CLAUDE.md, "Kvittona efter försäljningen").
+          utanProjekt:
+            !kostnad.arkiverad &&
+            kopplatProjektId === "" &&
+            !raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad))
+              ? {
+                  raknasInte: kostnad.raknas_inte_med === true,
+                  projekt: projekt.map((p) => ({ id: p.id, namn: p.namn, underrad: p.arText })),
+                }
+              : null,
         }}
         redigeraVarden={{
           leverantor: kostnad.leverantor ?? "",

@@ -67,14 +67,18 @@ import KostnadSida from "@/app/kostnad/[id]/page";
 import ProjektlistaSida from "@/app/projekt/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
-import KvittoSida from "@/app/export/forsaljning/kvitton/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import { MERKOSTNAD_SAKNAS_UTAN_BELOPP } from "@/doman/regeltext";
 
-// Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
-// 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
-async function ExportSida() {
-  await gorDeklarationenKlar(h.db);
-  return KvittoSida();
+// Efter forsaljningen ar det gamla projektet och det fria kvittot fragor i
+// deklarationen (CLAUDE.md, "Kvittona efter försäljningen", 2026-12-16). Till
+// dess stod de under Återstår i underlaget bakom en klar deklaration.
+async function Fragan(fraga: string) {
+  await gorDeklarationenKlar(h.db, X, { kvitton: false });
+  return SvaraSida({
+    params: Promise.resolve({ deklaration: "forsaljning" }),
+    searchParams: Promise.resolve({ fraga }),
+  });
 }
 
 
@@ -178,13 +182,18 @@ describe("vad en halvfärdig användare ser", () => {
     expect(lagg?.getAttribute("href")).toBe(`/projekt/${TOMT}/kvitton`);
   });
 
-  it("underlaget: det gamla projektet och det fria kvittot står i Återstår med vägen dit", async () => {
-    const s = await sida(ExportSida());
-    inget(s, "underlaget");
-    const lankar = [...s.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
-    expect(lankar).toContainEqual([NAMNET, `/projekt/${GAMMAL}/redigera?fran=aterstar`]);
-    expect(lankar).toContainEqual(["Skapa projekt", "/projekt/nytt"]);
-    expect(s.textContent).toContain("Färg till sovrummet");
+  it("deklarationen: det gamla projektet och det fria kvittot är frågor med vägen dit", async () => {
+    const projektet = await sida(Fragan(`projekt-${GAMMAL}`));
+    inget(projektet, "frågan om projektet");
+    expect(projektet.querySelector("h1")?.textContent).toBe(`${NAMNET}: projektet väntar på sina frågor`);
+    const lankar = [...projektet.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(lankar).toContainEqual(["Svara på projektets frågor", `/projekt/${GAMMAL}/redigera?fran=aterstar`]);
+
+    const kvittot = await sida(Fragan(`kvitto-${ids.fri}`));
+    inget(kvittot, "frågan om kvittot");
+    expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
+    const nytt = kvittot.querySelector("[data-nytt-projekt]")?.getAttribute("href") ?? "";
+    expect(nytt.startsWith(`/projekt/nytt?kvitto=${ids.fri}&tillbaka=`)).toBe(true);
   });
 });
 

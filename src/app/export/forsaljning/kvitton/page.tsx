@@ -76,7 +76,7 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
 import { redirect } from "next/navigation";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
-import { slutforsaljningRubrik } from "@/lib/deklaration-text";
+import { RAKNAS_INTE_MED, slutforsaljningRubrik } from "@/lib/deklaration-text";
 import { idagISverige } from "@/lib/datum";
 import { formateraKronor, formateraKronorEllerStreck, sparadDag } from "@/lib/format";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
@@ -107,6 +107,10 @@ import {
   type Aterstarrad,
 } from "@/lib/aterstar";
 import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
+
+/** Skalen ett "Räkna inte med det" galler (CLAUDE.md, "Kvittona efter
+ *  försäljningen"). */
+const KAN_RAKNAS_BORT = new Set<string>(["utan_hog", "utan_betaldatum", "utan_belopp"]);
 
 const ANDELSFRAGAN_FRAN_EXPORT = `${UPPGIFTENS_SOKVAG.agarandel}?fran=export`;
 
@@ -237,6 +241,12 @@ export default async function ExportSida() {
     // samma villkor som ordet"). Ett kvitto fore tilltradet star under
     // Återstår med sitt skal men gor inte talen preliminara – de ar fardiga och
     // ser fardiga ut. harAterstaende avgor bara om Återstår visas.
+    // Ett kvitto med svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter
+    // försäljningen") star kvar under Återstår med sitt skal och svaret
+    // efter. Preliminärt foljer det som forut – det ar Kristoffers beslut.
+    const raknasInte = new Set(
+      kostnadRader.filter((k) => (k as { raknas_inte_med?: boolean | null }).raknas_inte_med === true).map((k) => k.id),
+    );
     const preliminart = arPreliminart(ex);
     // Kvitton utan projekt behover ett projekt – vagen dit ar Skapa projekt.
     // En hog som vantar pa fragor har en egen lank pa sin rad (aterstarHref),
@@ -250,6 +260,10 @@ export default async function ExportSida() {
       (id) => kvittoNamn.get(id) ?? "Kvitto",
       (id) => projektnamn.get(id) ?? "Projekt",
       (id) => domanKostnad.get(id),
+    ).map((r) =>
+      r.kostnadId !== null && raknasInte.has(r.kostnadId) && KAN_RAKNAS_BORT.has(r.orsakKod)
+        ? { ...r, orsak: `${r.orsak} · ${RAKNAS_INTE_MED.toLowerCase()}` }
+        : r,
     );
     // Fraga 7 (steg 4): atgarder med reparationsdel vars skick vid
     // forsaljningen annu inte ar bedomt. Samma urval som /forsaljning/skick

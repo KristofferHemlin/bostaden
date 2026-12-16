@@ -19,7 +19,8 @@ const dag = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
  * Utan bostadId: den enda bostaden i databasen – stannar om de ar fler.
  * Med `andelar: false` lamnas varje obesvarad andel obesvarad, for prov av
  * just det laget; en angiven andel bekraftas anda. Med `sammaDel: false`
- * lamnas fragan om samma del av bostaden som den ar.
+ * lamnas fragan om samma del av bostaden som den ar. Med `kvitton: false`
+ * lamnas kvittona utan projekt, belopp eller betaldatum obesvarade.
  */
 export async function gorDeklarationenKlar(
   db: Db,
@@ -28,7 +29,8 @@ export async function gorDeklarationenKlar(
     forsaljningsdatum = "2026-12-01",
     andelar = true,
     sammaDel = true,
-  }: { forsaljningsdatum?: string; andelar?: boolean; sammaDel?: boolean } = {},
+    kvitton = true,
+  }: { forsaljningsdatum?: string; andelar?: boolean; sammaDel?: boolean; kvitton?: boolean } = {},
 ): Promise<void> {
   const alla = db.tabell("bostad");
   if (bostadId === undefined && alla.length !== 1) {
@@ -68,6 +70,16 @@ export async function gorDeklarationenKlar(
   const salt = bostad.forsaljningsdatum as Date;
   for (const k of db.tabell("kostnad").filter((k) => k.bostad_id === id)) {
     if (k.dokumentdatum && (k.dokumentdatum as Date) > salt) k.arbete_fore_forsaljning ??= true;
+  }
+
+  // Kvittona efter forsaljningen (CLAUDE.md, "Kvittona efter
+  // försäljningen"): "Räkna inte med det", som ger samma tal som ett kvitto
+  // utan projekt gav innan fragan fanns. Svaret satts pa varje kvitto som
+  // inte har ett; for ett kvitto i ett projekt laser ingenting det.
+  if (kvitton) {
+    for (const k of db.tabell("kostnad").filter((k) => k.bostad_id === id && !k.arkiverad)) {
+      k.raknas_inte_med ??= true;
+    }
   }
 
   if (!sammaDel) return;

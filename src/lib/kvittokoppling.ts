@@ -46,5 +46,14 @@ export async function kopplaKvittonTillProjekt(
     });
     kopplade.push(kostnad.id);
   }
+  // Ett kvitto i ett projekt raknas, och svaret "Räkna inte med det" galler
+  // inte langre. Det toms, sa att ett kvitto som senare tas ur projektet blir
+  // en obesvarad fraga igen (CLAUDE.md, "Kvittona efter försäljningen").
+  if (kopplade.length > 0) {
+    await klient.kostnad.updateMany({
+      where: { id: { in: kopplade }, bostad_id: bostadId },
+      data: { raknas_inte_med: null },
+    });
+  }
   return kopplade;
 }

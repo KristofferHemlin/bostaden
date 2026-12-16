@@ -10,6 +10,7 @@
 // anvander, sa en omklassificering aldrig kan glida isar fran hur hogen
 // klassificerades forsta gangen.
 
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { kostnaderKoppladeTillProjekt } from "@/doman/berakningar";
@@ -204,7 +205,9 @@ export async function skapaProjekt(
 
   revalideraProjektvyer(projektId);
   const fragor = await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp);
-  return { skapat: projektId, nasta: fragor ?? "/projekt" };
+  // Fran deklarationens kvittofraga leder sparandet tillbaka dit (CLAUDE.md,
+  // "Kvittona efter försäljningen"); bostadsfragorna gar fore.
+  return { skapat: projektId, nasta: fragor ?? tolkaTillbaka(formData.get("tillbaka")) ?? "/projekt" };
 }
 
 // Omklassificering andrar atgardstyp/battre_kvalitet/merkostnad/skick_forvarv,

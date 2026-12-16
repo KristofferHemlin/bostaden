@@ -34,6 +34,7 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     antalKvitton: 3,
     delforsaljningar: [],
     efterForsaljningen: [],
+    kvittofragor: [],
     ...over,
   };
 }
@@ -45,6 +46,7 @@ const SARAS_DEL: DelforsaljningsFakta = {
   forsaljningsutgifter: 0,
   redan_deklarerad: false,
   skick: [],
+  kvittofragor: [],
 };
 
 const obesvarade = (d: Deklaration) => d.fragor.filter((f) => !f.besvarad).map((f) => f.nyckel);

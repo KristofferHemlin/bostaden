@@ -308,6 +308,9 @@ export async function redigeraKostnad(
         anteckning: anteckning || null,
         ...rotFalt,
         ...arbetssvar,
+        // I ett projekt galler inte svaret "Räkna inte med det" langre
+        // (CLAUDE.md, "Kvittona efter försäljningen").
+        ...(nyaRader.rader.some((r) => r.fordelningar.some((f) => f.projekt_id)) ? { raknas_inte_med: null } : {}),
       },
     }),
     // Raderna byggs om fran grunden – enklast och kan inte glida isar, precis
@@ -412,6 +415,11 @@ export async function delaUppKostnad(
   }
 
   await prisma.$transaction([
+    // I ett projekt galler inte svaret "Räkna inte med det" langre
+    // (CLAUDE.md, "Kvittona efter försäljningen").
+    ...(tolkad.rader.some((r) => r.fordelningar.some((f) => f.projekt_id))
+      ? [prisma.kostnad.updateMany({ where: { id, bostad_id: bostadId }, data: { raknas_inte_med: null } })]
+      : []),
     prisma.kostnadsrad.deleteMany({ where: { kostnad_id: id } }),
     ...tolkad.rader.map((rad) =>
       prisma.kostnadsrad.create({

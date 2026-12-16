@@ -447,8 +447,15 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   const MED_ORDET: [string, Tillagg, string, string][] = [
     ["kvitto utan betaldatum", "utan_betaldatum", "Skruv utan betaldag", "Saknar betaldatum"],
     ["utkast", "utkast", "Fotat kvitto att fylla i", "Saknar belopp"],
-    ["projekt som väntar på frågor", "oklassificerad", "Nytt golv", "Väntar på frågor"],
   ];
+  // Ett projekt som vantar pa sina fragor ar sedan 2026-12-16 en fraga i
+  // deklarationen, och underlaget bakom en klar deklaration har inget sadant
+  // (CLAUDE.md, "Kvittona efter försäljningen"). Till dess stod det har med
+  // ordet och dampningen.
+  it("projekt som väntar på frågor: deklarationen är inte klar, och underlaget visas inte", async () => {
+    seeda({ nybyggd: false, fri: false, till: ["oklassificerad"] });
+    await expect(sidan()).rejects.toThrow("/export/forsaljning");
+  });
   for (const [namn, till, rad, skal] of MED_ORDET) {
     it(`${namn}: ordet står vid talet, och talet är dämpat`, async () => {
       seeda({ nybyggd: false, fri: false, till: [till] });
