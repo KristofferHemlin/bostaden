@@ -192,7 +192,7 @@ describe("varje bostad ser likadan ut som när den är ensam på kontot", () => 
   it("förutsättningen: A och B ger olika sidor, och var och en sitt läge", async () => {
     const a = await tillsammans("A", { bFragor: true });
     const b = await tillsammans("B", { bFragor: true });
-    expect(text(a.oversikten)).toContain("Inga kvitton på Ringvägen 8");
+    expect(text(a.oversikten)).toContain("Inga förbättringar registrerade");
     expect(text(a.oversikten)).not.toContain("Snickeri Nord");
     expect(text(a.deklarationerna)).toContain("Klar");
     expect(text(b.oversikten)).toContain("Snickeri Nord AB");

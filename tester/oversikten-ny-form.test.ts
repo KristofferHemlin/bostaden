@@ -59,7 +59,7 @@ import OversiktSida from "@/app/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import { deklarationerMedFragorKvar } from "@/app/startsidans-deklarationer";
 import { BostadsvalProvider, ToppradAdress } from "@/components/bostadsvaxlare";
-import { PRIMARKNAPP_KLASS, SANDKNAPP_KLASS } from "@/components/skarm";
+import { PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration } from "@/doman/deklarationer";
 import { sparadDag } from "@/lib/format";
 
@@ -354,12 +354,14 @@ describe("när deklarationen är klar", () => {
     expect(knapp?.className).toContain(PRIMARKNAPP_KLASS);
   });
 
-  it("Lägg till kvitto blir en sandknapp, och Öppna underlaget är det enda orange", async () => {
+  // Till 2026-12-16 blev knappen en sandknapp här; sedan dess har en såld
+  // bostad ingen Lägg till kvitto på översikten (docs/design.md, "En såld
+  // bostad"). Den finns på fliken Kvitton, se tester/sald-utan-kvitton.test.ts.
+  it("Lägg till kvitto står inte på översikten, och Öppna underlaget är det enda orange", async () => {
     await klar();
     const sida = await sidan();
     const lagg = [...sida.querySelectorAll("a")].filter((a) => ren(a.textContent) === "Lägg till kvitto");
-    expect(lagg).toHaveLength(1);
-    expect(lagg[0].className).toContain(SANDKNAPP_KLASS);
+    expect(lagg).toHaveLength(0);
     expect([...sida.querySelectorAll("a, button")].filter((e) => e.className.includes(PRIMARKNAPP_KLASS)).map((e) => ren(e.textContent))).toEqual([
       "Öppna underlaget",
     ]);

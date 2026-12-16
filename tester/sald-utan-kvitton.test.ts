@@ -9,9 +9,11 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 // "Utan kvitton säger den klara deklarationen att 0 kr är rätt", beslutade av
 // Kristoffer 2026-12-15). Fallet bakom: hon köpte, gjorde ingenting och sålde.
 //
-//   A. En såld bostad visar aldrig förstaskärmen. Utan kvitton står i stället
-//      kortet "Inga kvitton på {adress}" med Lägg till kvitto i sand.
-//   B. Lägg till kvitto är sand så fort bostaden är såld. Skärmens enda orange
+//   A. En såld bostad visar aldrig förstaskärmen. Utan kvitton, och med
+//      frågor kvar, står i stället kortet "Inga kvitton på {adress}" utan
+//      knapp; när deklarationen är klar visas det inte (2026-12-16).
+//   B. Översikten har ingen Lägg till kvitto när bostaden är såld (2026-12-16);
+//      fliken Kvitton behåller sin. Skärmens enda orange
 //      element är deklarationens: "Svara på frågorna" i slutförsäljningens
 //      kort när frågor återstår, "Öppna underlaget" när den är klar.
 //   C. Utan kvitton säger den klara deklarationen att 0 kr är rätt, på
@@ -61,6 +63,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import KvittolistaSida from "@/app/kostnad/page";
 
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
 const ren = (t: string | null | undefined) => (t ?? "").replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim();
@@ -130,12 +133,8 @@ const deklarationen = () => rendera(SlutforsaljningSida({ searchParams: Promise.
 
 /** Skärmens orange element: texten på varje element med accentytan. */
 const orange = (sida: HTMLElement) => [...sida.querySelectorAll('[class~="bg-accent"]')].map((e) => ren(e.textContent));
-/** Lägg till kvitto, med sina klasser. Faller om den saknas. */
-function laggTill(sida: HTMLElement): Element {
-  const l = [...sida.querySelectorAll("a")].find((a) => ren(a.textContent) === "Lägg till kvitto");
-  if (!l) throw new Error("Lägg till kvitto saknas på översikten");
-  return l;
-}
+/** Varje Lägg till kvitto på sidan. */
+const laggTill = (sida: HTMLElement) => [...sida.querySelectorAll("a")].filter((a) => ren(a.textContent) === "Lägg till kvitto");
 const forstaskarmen = (sida: HTMLElement) =>
   [...sida.querySelectorAll("h1")].some((e) => ren(e.textContent).startsWith("Spara kvittona nu"));
 
@@ -157,28 +156,31 @@ describe("A och B: översikten för en såld bostad", () => {
     if (!kort) throw new Error("kortet för en såld bostad utan kvitton saknas");
     expect(ren(kort.querySelector("h2")?.textContent)).toBe(rubrik);
     expect(ren(kort.querySelector("p")?.textContent)).toBe(rad);
-    expect(kort.contains(laggTill(sida)), "Lägg till kvitto står i kortet").toBe(true);
-    expect(laggTill(sida).getAttribute("class")).toContain("bg-sand");
+    expect(laggTill(sida), "ingen Lägg till kvitto på översikten").toEqual([]);
     expect(orange(sida)).toEqual([svaraPaFragorna()]);
     const knapp = sida.querySelector("[data-svara-pa-fragorna]");
     expect(knapp?.getAttribute("href")).toBe("/export/forsaljning");
   });
 
-  it("såld med kvitton, frågor kvar: Lägg till kvitto är sand och Svara på frågorna orange", async () => {
+  it("såld med kvitton, frågor kvar: ingen Lägg till kvitto på översikten, men på fliken Kvitton, och Svara på frågorna orange", async () => {
     seeda({ sald: true });
     ettKvitto();
     const sida = await oversikten();
     expect(sida.querySelector("[data-sald-utan-kvitton]")).toBeNull();
-    expect(laggTill(sida).getAttribute("class")).toContain("bg-sand");
+    expect(laggTill(sida), "ingen Lägg till kvitto på översikten").toEqual([]);
+    const lista = await rendera(KvittolistaSida({ searchParams: Promise.resolve({}) }));
+    expect(laggTill(lista).length, "fliken Kvitton behåller sin").toBe(1);
     expect(orange(sida)).toEqual([svaraPaFragorna()]);
   });
 
-  it("såld utan kvitton, klar: kortet, och Öppna underlaget är enda orange", async () => {
+  it("såld utan kvitton, klar: inget kort, 0 kr är rätt en gång, och Öppna underlaget är enda orange", async () => {
     seeda({ sald: true });
     await gorDeklarationenKlar(h.db, X);
     const sida = await oversikten();
     expect(forstaskarmen(sida)).toBe(false);
-    expect(sida.querySelector("[data-sald-utan-kvitton]")).not.toBeNull();
+    expect(sida.querySelector("[data-sald-utan-kvitton]"), "kortet visas inte när deklarationen är klar").toBeNull();
+    expect(laggTill(sida)).toEqual([]);
+    expect(ren(sida.textContent).split("0 kr är rätt").length - 1, "beskedet står en gång").toBe(1);
     expect(orange(sida)).toEqual(["Öppna underlaget"]);
   });
 });

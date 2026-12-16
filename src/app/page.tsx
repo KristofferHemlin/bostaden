@@ -25,7 +25,6 @@ import {
   Kort,
   Listrad,
   PRIMARKNAPP_KLASS,
-  SANDKNAPP_KLASS,
   Skarm,
 } from "@/components/skarm";
 import { UtkastRaderaKnapp } from "@/app/kostnad/utkast-radera";
@@ -253,8 +252,9 @@ export default async function Oversikt({
   // form").
   const saldDatum = bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null;
   const klarSlut = dekl.deklarationer.find((d) => d.slag === "slut" && d.lage === "klar") ?? null;
-  // En sald bostad (docs/design.md, "En såld bostad", 2026-12-15): Lägg till
-  // kvitto blir sand, och det orange elementet ar deklarationens.
+  // En sald bostad (docs/design.md, "En såld bostad", 2026-12-15 och
+  // 2026-12-16): oversikten har ingen Lägg till kvitto – den finns pa fliken
+  // Kvitton – och det orange elementet ar deklarationens.
   const sald = bostad.forsaljningsdatum !== null;
 
   // Fragan om en ny bostad (docs/design.md, "Att lägga till en bostad"): bara
@@ -362,7 +362,7 @@ export default async function Oversikt({
   ];
 
   const laggTillKvitto = (
-    <Link href="/kostnad/nytt?fran=/" className={`${sald ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} gap-2`}>
+    <Link href="/kostnad/nytt?fran=/" className={`${PRIMARKNAPP_KLASS} gap-2`}>
       <KameraIkon />
       Lägg till kvitto
     </Link>
@@ -403,14 +403,17 @@ export default async function Oversikt({
       <KortenOverst poster={poster} />
       {tomt && sald ? (
         // Forstaskarmen ar for den som ska borja samla kvitton, inte for den
-        // som redan har salt (docs/design.md, "En såld bostad", 2026-12-15).
-        <Kort>
-          <section className="p-5" data-sald-utan-kvitton="">
-            <h2 className="font-rubrik text-lg text-text-primar">{ingaKvittonRubrik(bostadsnamn)}</h2>
-            <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{INGA_KVITTON_RAD}</p>
-            <div className="mt-4">{laggTillKvitto}</div>
-          </section>
-        </Kort>
+        // som redan har salt. Kortet star bara tills deklarationen ar klar:
+        // da sager deklarationskortet samma sak (docs/design.md, "En såld
+        // bostad", 2026-12-15 och 2026-12-16).
+        klarSlut ? null : (
+          <Kort>
+            <section className="p-5" data-sald-utan-kvitton="">
+              <h2 className="font-rubrik text-lg text-text-primar">{ingaKvittonRubrik(bostadsnamn)}</h2>
+              <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{INGA_KVITTON_RAD}</p>
+            </section>
+          </Kort>
+        )
       ) : tomt ? (
         <Forstaskarmen />
       ) : (
@@ -423,11 +426,12 @@ export default async function Oversikt({
             saldDatum={saldDatum}
           />
 
-          {/* Direkt under bostadskortet. Skarmens enda orange element, utom
-              nar bostaden ar sald: da ar det deklarationens ("Svara på
-              frågorna" eller "Öppna underlaget"), och den har blir en
-              sandknapp (docs/design.md, "En såld bostad"). */}
-          {laggTillKvitto}
+          {/* Direkt under bostadskortet, och skarmens enda orange element.
+              En sald bostad har den inte: da ar det orange elementet
+              deklarationens ("Svara på frågorna" eller "Öppna underlaget"),
+              och kvitton laggs in fran fliken Kvitton (docs/design.md, "En
+              såld bostad", 2026-12-16). */}
+          {sald ? null : laggTillKvitto}
 
           {/* Projektkortet, mellan knappen och kvittolistan. Finns inga
               projekt visas det inte alls – ett tomt kort vore en paminnelse
