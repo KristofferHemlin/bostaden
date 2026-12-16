@@ -224,7 +224,12 @@ describe("listan och underlaget", () => {
     // ursprunget, så att Avbryt och bakåt leder till deklarationen
     // (docs/design.md, "Avbryt lämnar henne där hon stod").
     expect(s.querySelector("h1")?.textContent).toBe(`${NAMNET}: projektet väntar på sina frågor`);
-    expect(lankar(s, "Svara på projektets frågor")).toEqual([`/projekt/${HOG}/redigera?fran=aterstar`]);
+    // Med vägen tillbaka till frågan, sedan 2026-12-16 (CLAUDE.md, "Kvittona
+    // efter försäljningen"): sparandet leder dit och inte till projektet.
+    const svara = lankar(s, "Svara på projektets frågor").map((href) => new URL(href ?? "", "https://bostad.test"));
+    expect(svara.map((u) => u.pathname)).toEqual([`/projekt/${HOG}/redigera`]);
+    expect(svara[0].searchParams.get("fran")).toBe("aterstar");
+    expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
     expect(s.innerHTML).not.toContain('href="/genomgang');
   });
 });

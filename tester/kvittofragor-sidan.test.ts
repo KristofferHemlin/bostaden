@@ -26,13 +26,19 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "bostad.test" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "bostad.test", "x-forwarded-proto": "https" }),
+  cookies: async () => ({ getAll: () => [], get: () => undefined, set: vi.fn() }),
+}));
+vi.mock("@/app/bostadsval/actions", () => ({ bytBostad: vi.fn(async () => ({})), hamtaBostadsval: vi.fn(async () => null) }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   supabaseKonfigurerad: () => true,
   skapaServerklient: async () => ({ auth: { getUser: async () => ({ data: { user: h.inloggad } }) } }),
 }));
 vi.mock("@/lib/lagring/klient", () => ({
+  BILAGOR_BUCKET: "bilagor",
+  bilagelager: () => ({ createSignedUrls: vi.fn(async () => ({ data: [], error: null })) }),
   lagringsklient: () => ({
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null }), createSignedUrls: async () => ({ data: [] }) }) },
   }),
@@ -44,6 +50,9 @@ import { kopplaKvittotTillProjektet, sparaRaknasInteMed } from "@/app/export/dek
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
+import OversiktSida from "@/app/page";
+import NyttProjektSida from "@/app/projekt/nytt/page";
+import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import {
@@ -104,6 +113,10 @@ async function fragan(): Promise<{ html: string; text: string }> {
   const html = renderToStaticMarkup(
     (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
   );
+  return { html, text: ren(html) };
+}
+async function oversikten(): Promise<{ html: string; text: string }> {
+  const html = renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve({}) })) as ReactElement);
   return { html, text: ren(html) };
 }
 async function kvittot(id = SNICKERI): Promise<{ html: string; text: string }> {
@@ -212,5 +225,133 @@ describe("kvittots sida", () => {
     const { html, text } = await kvittot(FONSTERKVITTO);
     expect(html).not.toContain("data-utan-projekt");
     expect(text).not.toContain(VAD_GALLDE_KVITTOT);
+  });
+});
+
+// "Räkna inte med det" släcker Preliminärt (docs/design.md, "Kvittona efter
+// försäljningen", beslutat av Kristoffer 2026-12-16). Efter försäljningen är
+// ett obesvarat kvitto en fråga, och en deklaration med en obesvarad fråga
+// visar inga tal. Ordet kan därför bara stå vid en klar deklaration när
+// kvittot inte är läsarens fråga: Doris köpte in sig 2024, och ett kvitto
+// utan projekt från 2022 frågas hon inte om (CLAUDE.md, "Kvittona efter
+// försäljningen") – men det kan ändra talen.
+describe("Preliminärt vid en klar deklaration", () => {
+  const DORIS = "a0000000-0000-4000-8000-0000000000e2";
+  const INBJUDAN = "e0000000-0000-4000-8000-0000000000e1";
+  const GAMMALT = "d0000000-0000-4000-8000-0000000000e3";
+
+  async function seedaKoptIn() {
+    await seeda();
+    const { db } = h;
+    // Snickeri Nord ligger i Doris tid och läggs i altanen, så att hennes
+    // enda obesvarade kvitto är det gamla.
+    const sn = db.tabell("kostnadsrad").find((r) => r.kostnad_id === SNICKERI)!;
+    db.lagg("radfordelning", { kostnadsrad_id: sn.id, projekt_id: FONSTREN, andel: 1 });
+    db.lagg("kostnad", {
+      id: GAMMALT, bostad_id: X, leverantor: "Gamla Färghandeln", totalbelopp: 120_000,
+      dokumentdatum: datum("2022-05-01"), betaldatum: datum("2022-05-01"), skapad_at: datum("2022-05-01"),
+    });
+    db.lagg("kostnadsrad", { kostnad_id: GAMMALT, artikel: "Färg", belopp: 120_000 });
+    db.tabell("medlemskap")[0].agarandel = 50;
+    db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
+    db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    db.lagg("inbjudan", {
+      id: INBJUDAN, bostad_id: X, epost: "doris@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
+    });
+    db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: ANNA, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "salde_del",
+    });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "kop",
+      inkopspris: 150_000_000n,
+    });
+    h.inloggad = { id: DORIS, email: "doris@exempel.se" };
+    await gorDeklarationenKlar(db, X, { kvitton: false });
+  }
+
+  it("obesvarat: Doris deklaration är klar, och talen är preliminära", async () => {
+    await seedaKoptIn();
+    const { html, text } = await deklarationen();
+    expect(html, "förutsättningen: ingen obesvarad fråga").not.toMatch(/data-fraga="[^"]*"(?![^>]*data-besvarad)/);
+    expect(text, "förutsättningen: klar").toContain(RAD_INKOPSPRIS);
+    expect(text).toContain("Preliminärt");
+    // Översiktens deklarationskort säger varför (docs/design.md, "På
+    // översikten säger kortet också varför").
+    const oversikt = await oversikten();
+    expect(oversikt.html).toContain("data-paminnelser");
+    expect(oversikt.text).toContain("|1 kvitto hör inte till något projekt och räknas inte|");
+  });
+
+  it("Räkna inte med det: ordet släcks, och talen är desamma", async () => {
+    await seedaKoptIn();
+    const vyFore = slutforsaljningensTal(await hamtaDeklarationerna(X, DORIS, 50));
+    h.db.tabell("kostnad").find((k) => k.id === GAMMALT)!.raknas_inte_med = true;
+    const { text } = await deklarationen();
+    expect(text, "förutsättningen: klar").toContain(RAD_INKOPSPRIS);
+    expect(text).not.toContain("Preliminärt");
+    const oversikt = await oversikten();
+    expect(oversikt.html, "förutsättningen: kortet renderas").toContain("data-klar-deklaration");
+    expect(oversikt.html).not.toContain("data-paminnelser");
+    const vyEfter = slutforsaljningensTal(await hamtaDeklarationerna(X, DORIS, 50));
+    expect(vyEfter.ruta4).toEqual(vyFore.ruta4);
+    expect(vyEfter.ruta5).toEqual(vyFore.ruta5);
+  });
+});
+
+// Vägen tillbaka (CLAUDE.md, "Kvittona efter försäljningen"; beslutat av
+// Kristoffer 2026-12-16). Sparandets omdirigering prövas i
+// fragor-efter-bytet.test.ts; här prövas länkarna och fälten som bär värdet.
+describe("vägen tillbaka, renderad", () => {
+  const VANTAR = "c0000000-0000-4000-8000-0000000000e9";
+  const avbryt = (html: string) => {
+    const m = html.match(/<a[^>]*href="([^"]*)"[^>]*>Avbryt<\/a>/);
+    if (!m) throw new Error("Avbryt finns inte");
+    return m[1].replace(/&amp;/g, "&");
+  };
+
+  it("ett nytt projekt med kvittots sida som väg tillbaka: Avbryt och det dolda fältet leder dit", async () => {
+    await seeda();
+    const html = renderToStaticMarkup(
+      (await NyttProjektSida({ searchParams: Promise.resolve({ kvitto: SNICKERI, tillbaka: `/kostnad/${SNICKERI}` }) })) as ReactElement,
+    );
+    expect(avbryt(html)).toBe(`/kostnad/${SNICKERI}`);
+    expect(html).toContain(`name="tillbaka" value="/kostnad/${SNICKERI}"`);
+  });
+
+  it("en främmande adress ger varken länk eller fält", async () => {
+    await seeda();
+    const html = renderToStaticMarkup(
+      (await NyttProjektSida({ searchParams: Promise.resolve({ kvitto: SNICKERI, tillbaka: "https://exempel.se" }) })) as ReactElement,
+    );
+    expect(avbryt(html)).toBe("/projekt");
+    expect(html).not.toContain('name="tillbaka"');
+  });
+
+  it("ett projekt som väntar: frågan leder till redigeringen med vägen tillbaka, och redigeringen bär den", async () => {
+    await seeda();
+    h.db.lagg("projekt", { id: VANTAR, bostad_id: X, namn: "Golvet", ar: 2026, atgardstyp: null, skapad_at: datum("2026-01-01") });
+    const rad = h.db.tabell("kostnadsrad").find((r) => r.kostnad_id === SNICKERI)!;
+    h.db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: VANTAR, andel: 1 });
+    const f = await fragan();
+    const m = f.html.match(new RegExp(`href="(/projekt/${VANTAR}/redigera[^"]*)"`));
+    if (!m) throw new Error("länken till redigeringen finns inte");
+    const href = m[1].replace(/&amp;/g, "&");
+    const tillbaka = new URL(href, "https://bostad.test").searchParams.get("tillbaka");
+    expect(tillbaka).toMatch(/^\/export\/(forsaljning|svara\/forsaljning)/);
+    const html = renderToStaticMarkup(
+      (await RedigeraSida({ params: Promise.resolve({ id: VANTAR }), searchParams: Promise.resolve({ fran: "aterstar", tillbaka: tillbaka! }) })) as ReactElement,
+    );
+    expect(avbryt(html)).toBe(tillbaka);
+    expect(html).toContain(`name="tillbaka" value="${tillbaka!.replace(/&/g, "&amp;")}"`);
+  });
+
+  it("redigeringen utan vägen tillbaka: inget dolt fält, och Avbryt som förut", async () => {
+    await seeda();
+    const html = renderToStaticMarkup(
+      (await RedigeraSida({ params: Promise.resolve({ id: FONSTREN }), searchParams: Promise.resolve({ tillbaka: `/kostnad/${SNICKERI}` }) })) as ReactElement,
+    );
+    expect(html).not.toContain('name="tillbaka"');
+    expect(avbryt(html)).toBe(`/projekt/${FONSTREN}`);
   });
 });

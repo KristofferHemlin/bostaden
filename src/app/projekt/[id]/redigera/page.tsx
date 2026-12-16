@@ -10,6 +10,7 @@ import { FORSAKRING_ANDRAD, forsakringUIFranSparat } from "@/lib/forsakring-form
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projektnamnKarta } from "@/doman/genomgang";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { FRAN_ATERSTAR } from "./fran";
 import { RedigeraProjektForm } from "./form";
 import {
@@ -59,10 +60,13 @@ export default async function RedigeraProjektSida({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ fran?: string }>;
+  /** `tillbaka`: fran deklarationens fraga (CLAUDE.md, "Kvittona efter
+   *  försäljningen") – Avbryt och sparandet leder dit. */
+  searchParams: Promise<{ fran?: string; tillbaka?: string }>;
 }) {
   const { id } = await params;
-  const { fran } = await searchParams;
+  const { fran, tillbaka: sokTillbaka } = await searchParams;
+  const aterTill = tolkaTillbaka(sokTillbaka);
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
@@ -85,7 +89,9 @@ export default async function RedigeraProjektSida({
   // projektet, dar svaret syns (docs/design.md, "Avbryt lämnar henne där hon
   // stod"; "Och Frågorna nådd från underlagets Återstår ska återvända dit").
   const tillbaka =
-    fran === FRAN_ATERSTAR
+    aterTill !== null
+      ? { href: aterTill, text: "Deklaration" }
+      : fran === FRAN_ATERSTAR
       ? { href: "/export", text: "Deklaration" }
       : { href: `/projekt/${id}`, text: projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn };
   const kostnader = kostnadRader.map(tillDomanKostnad);
@@ -123,6 +129,7 @@ export default async function RedigeraProjektSida({
         titel={rubrikFor(projekt.atgardstyp)}
         projektId={id}
         tillbaka={tillbaka.href}
+        aterTill={aterTill}
         // Fraga 1 hor till Vad och var – utom for ett projekt utan svar, dar
         // hela tradet stalls har (docs/design.md, "Projekt som skapades före
         // omläggningen").

@@ -12,7 +12,7 @@ import { NyttProjektFlode } from "./flode";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
 
 export const metadata = { title: "Berätta vad du gjort" };
 
@@ -21,13 +21,13 @@ export const dynamic = "force-dynamic";
 export default async function NyttProjektSida({
   searchParams,
 }: {
-  /** `kvitto` och `tillbaka`: fran deklarationens kvittofraga (CLAUDE.md,
-   *  "Kvittona efter försäljningen"). */
+  /** `kvitto` och `tillbaka`: fran deklarationens kvittofraga eller kvittots
+   *  sida (CLAUDE.md, "Kvittona efter försäljningen"). */
   searchParams: Promise<{ kvitto?: string; tillbaka?: string }>;
 }) {
   const { bostadId } = await kravBostad();
   const sok = await searchParams;
-  const tillbaka = tolkaTillbaka(sok.tillbaka);
+  const tillbaka = tolkaTillbakaFranProjekt(sok.tillbaka);
 
   const [bostad, kvitton] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),

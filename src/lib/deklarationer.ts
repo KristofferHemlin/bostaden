@@ -53,6 +53,9 @@ export interface Deklarationsvy {
   /** Projekten ett kvitto kan laggas i fran kvittofragan, med namnet och
    *  raden under som projektlistan visar dem (src/lib/projektar.ts). */
   projektval: { id: string; namn: string; underrad: string }[];
+  /** Kvittona med svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter
+   *  försäljningen"), per kostnad-id. De gor inte talen preliminara. */
+  raknasInteMed: ReadonlySet<string>;
 }
 
 /** Vad hon betalat per ar, efter betaldatum: samma tal som kvittolistan och
@@ -246,6 +249,7 @@ export async function hamtaDeklarationerna(
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
     kopare,
     sammaDelStatus: sammaDelVy?.status ?? null,
+    raknasInteMed: new Set(kostnadRader.filter((k) => k.raknas_inte_med === true).map((k) => k.id)),
     projektval: iKvittonasArsordning(projekt, kostnadRader)
       .reverse()
       .map((p) => {

@@ -65,7 +65,7 @@ export function svarsvagFor(
         // projekt som vantar pa fragor besvarar dem i sin redigering.
         const href =
           k.skal === "vantar_pa_fragor"
-            ? `/projekt/${k.id}/redigera?fran=${FRAN_ATERSTAR}`
+            ? `/projekt/${k.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${encodeURIComponent(tillbaka)}`
             : k.skal === "utan_belopp"
               ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`
               : k.skal === "utan_betaldatum"

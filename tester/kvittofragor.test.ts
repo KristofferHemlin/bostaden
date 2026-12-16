@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { arPreliminart, paminnelser } from "@/lib/aterstar";
 import { kvittofragor, type KvittotsFakta } from "@/doman/kvittofragor";
 import { slutforsaljningen, delforsaljningen, type Deklarationsfakta, type Kvittofraga } from "@/doman/deklarationer";
 
@@ -185,5 +186,44 @@ describe("klar först när varje kvitto har ett svar", () => {
     const d = delforsaljningen(f, del);
     expect([d.lage, d.kvar]).toEqual(["fragor_kvar", 1]);
     expect(delforsaljningen(f, { ...del, kvittofragor: [fraga({ raknasInte: true })] }).lage).toBe("klar");
+  });
+});
+
+// Preliminärt och svaret "Räkna inte med det" (docs/design.md, "Kvittona
+// efter försäljningen", beslutat av Kristoffer 2026-12-16). Renderat i
+// kvittofragor-sidan.test.ts; här prövas ordningen och skälen var för sig.
+describe("arPreliminart och paminnelser med svaret Räkna inte med det", () => {
+  const kv = (kostnad_id: string, orsak: string) => ({ kostnad_id, orsak }) as never;
+  const ex = (...k: never[]) => ({ oklassificerade_hogar: [], aterstaende_kvitton: k });
+
+  it("ett skäl som inte ändrar talen släcker aldrig ett som gör det, i vilken ordning som helst", () => {
+    for (const lista of [
+      [kv("a", "fore_tilltradet"), kv("b", "utan_hog")],
+      [kv("b", "utan_hog"), kv("a", "fore_tilltradet")],
+    ]) {
+      expect(arPreliminart(ex(...lista), new Set())).toBe(true);
+      expect(arPreliminart(ex(...lista), new Set(["b"]))).toBe(false);
+      expect(arPreliminart(ex(...lista), new Set(["a"]))).toBe(true);
+    }
+  });
+
+  it("svaret besvarar utan projekt, utan betaldatum och utan belopp – inte frågan om arbetet före försäljningen", () => {
+    for (const orsak of ["utan_hog", "utan_betaldatum", "utan_belopp"]) {
+      expect(arPreliminart(ex(kv("a", orsak)), new Set()), orsak).toBe(true);
+      expect(arPreliminart(ex(kv("a", orsak)), new Set(["a"])), orsak).toBe(false);
+      expect(paminnelser(ex(kv("a", orsak)), new Set(["a"])), orsak).toEqual([]);
+    }
+    expect(arPreliminart(ex(kv("a", "efter_forsaljningen_obesvarad")), new Set(["a"]))).toBe(true);
+  });
+
+  it("ett kvitto med två skäl och svaret: inget ord; ett annat obesvarat kvitto: ordet och en rad", () => {
+    const lista = [kv("a", "utan_hog"), kv("a", "utan_betaldatum"), kv("b", "utan_belopp")];
+    expect(arPreliminart(ex(...lista.slice(0, 2)), new Set(["a"]))).toBe(false);
+    expect(arPreliminart(ex(...lista), new Set(["a"]))).toBe(true);
+    expect(paminnelser(ex(...lista), new Set(["a"]))).toEqual([{ skal: "utan_belopp", antal: 1 }]);
+  });
+
+  it("en hög som väntar på frågor besvaras aldrig av svaret", () => {
+    expect(arPreliminart({ oklassificerade_hogar: [{ projekt_id: "p" }] as never, aterstaende_kvitton: [] }, new Set(["p"]))).toBe(true);
   });
 });

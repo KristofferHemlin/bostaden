@@ -219,7 +219,8 @@ export function NyttProjektFlode({
    *  (CLAUDE.md, "Kvittona efter försäljningen"). Flodet borjar da utan
    *  utkast och sparar inget, sa att det utkast som finns ligger kvar. */
   forvalt?: string | null;
-  /** Deklarationen, dit Avbryt och sparandet leder (src/lib/tillbaka.ts). */
+  /** Deklarationen eller kvittots sida, dit Avbryt och sparandet leder
+   *  (src/lib/tillbaka.ts). */
   aterTill?: string | null;
   bostadId: string;
   /** Avgor vilka knappar bostadsdelsfragan visar – inget annat. */

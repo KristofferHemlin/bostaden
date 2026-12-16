@@ -102,6 +102,7 @@ import {
   ATERSTAR_RUBRIK,
   PRELIMINART,
   arPreliminart,
+  BESVARAS_AV_RAKNAS_INTE,
   aterstarRader,
   kvittonamn,
   type Aterstarrad,
@@ -110,7 +111,7 @@ import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 
 /** Skalen ett "Räkna inte med det" galler (CLAUDE.md, "Kvittona efter
  *  försäljningen"). */
-const KAN_RAKNAS_BORT = new Set<string>(["utan_hog", "utan_betaldatum", "utan_belopp"]);
+const KAN_RAKNAS_BORT: ReadonlySet<string> = BESVARAS_AV_RAKNAS_INTE;
 
 const ANDELSFRAGAN_FRAN_EXPORT = `${UPPGIFTENS_SOKVAG.agarandel}?fran=export`;
 
@@ -243,11 +244,12 @@ export default async function ExportSida() {
     // ser fardiga ut. harAterstaende avgor bara om Återstår visas.
     // Ett kvitto med svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter
     // försäljningen") star kvar under Återstår med sitt skal och svaret
-    // efter. Preliminärt foljer det som forut – det ar Kristoffers beslut.
+    // efter. Det gor inte talen preliminara (beslutat av Kristoffer
+    // 2026-12-16).
     const raknasInte = new Set(
       kostnadRader.filter((k) => (k as { raknas_inte_med?: boolean | null }).raknas_inte_med === true).map((k) => k.id),
     );
-    const preliminart = arPreliminart(ex);
+    const preliminart = arPreliminart(ex, raknasInte);
     // Kvitton utan projekt behover ett projekt – vagen dit ar Skapa projekt.
     // En hog som vantar pa fragor har en egen lank pa sin rad (aterstarHref),
     // och ett kvitto utan betaldatum behover sitt datum, pa kvittots skarm.

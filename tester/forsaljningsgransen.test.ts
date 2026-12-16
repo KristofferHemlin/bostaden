@@ -121,8 +121,8 @@ describe("försäljningsgränsen ligger före tröskeln", () => {
 
 describe("Preliminärt följer bara det som kan ändras", () => {
   it("ett obesvarat kvitto kan ändra talen, ett nej kan inte", () => {
-    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", null)])))).toBe(true);
-    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", false)])))).toBe(false);
+    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", null)])), new Set())).toBe(true);
+    expect(arPreliminart(byggK6aExport(bygg([fasaden("2026-09-10", false)])), new Set())).toBe(false);
   });
 });
 

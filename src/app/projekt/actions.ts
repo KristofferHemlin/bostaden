@@ -10,7 +10,7 @@
 // anvander, sa en omklassificering aldrig kan glida isar fran hur hogen
 // klassificerades forsta gangen.
 
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { tolkaTillbaka, tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { kostnaderKoppladeTillProjekt } from "@/doman/berakningar";
@@ -205,9 +205,10 @@ export async function skapaProjekt(
 
   revalideraProjektvyer(projektId);
   const fragor = await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp);
-  // Fran deklarationens kvittofraga leder sparandet tillbaka dit (CLAUDE.md,
-  // "Kvittona efter försäljningen"); bostadsfragorna gar fore.
-  return { skapat: projektId, nasta: fragor ?? tolkaTillbaka(formData.get("tillbaka")) ?? "/projekt" };
+  // Fran deklarationens kvittofraga eller kvittots sida leder sparandet
+  // tillbaka dit (CLAUDE.md, "Kvittona efter försäljningen");
+  // bostadsfragorna gar fore.
+  return { skapat: projektId, nasta: fragor ?? tolkaTillbakaFranProjekt(formData.get("tillbaka")) ?? "/projekt" };
 }
 
 // Omklassificering andrar atgardstyp/battre_kvalitet/merkostnad/skick_forvarv,
@@ -337,7 +338,14 @@ export async function redigeraProjekt(
   });
 
   revalideraProjektvyer(id);
-  redirect((await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp, id)) ?? `/projekt/${id}`);
+  // Fran deklarationens fraga om ett projekt som vantar leder sparandet
+  // tillbaka dit (CLAUDE.md, "Kvittona efter försäljningen"); annars till
+  // projektet, dar svaret syns.
+  redirect(
+    (await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp, id)) ??
+      tolkaTillbaka(formData.get("tillbaka")) ??
+      `/projekt/${id}`,
+  );
 }
 
 /**

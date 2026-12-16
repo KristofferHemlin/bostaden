@@ -21,6 +21,18 @@ export function tolkaTillbaka(varde: unknown): string | null {
   return typeof varde === "string" && MONSTER.test(varde) ? varde : null;
 }
 
+const KVITTOTS_ADRESS = new RegExp(`^/kostnad/${UUID}$`);
+
+/**
+ * Dit ett nytt projekt leder efter sparandet och Avbryt (CLAUDE.md, "Kvittona
+ * efter försäljningen", beslutat av Kristoffer 2026-12-16): en deklarations
+ * adress, eller kvittots egen sida nar hon borjade dar. Allt annat ar null.
+ */
+export function tolkaTillbakaFranProjekt(varde: unknown): string | null {
+  if (tolkaTillbaka(varde) !== null) return varde as string;
+  return typeof varde === "string" && KVITTOTS_ADRESS.test(varde) ? varde : null;
+}
+
 /** Deklarationens adress: slutforsaljningen, eller en delforsaljning. */
 export function deklarationensAdress(d: { slag: "slut" | "del"; id?: string }): string {
   return d.slag === "slut" ? "/export/forsaljning" : `/export/delforsaljning/${d.id}`;
