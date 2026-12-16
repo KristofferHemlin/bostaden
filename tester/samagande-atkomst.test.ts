@@ -176,6 +176,7 @@ import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import NyBostadSida from "@/app/bostader/ny/page";
 import BostadstipsSida from "@/app/bostadstips/page";
 import BostadstipsForslagSida from "@/app/bostadstips/forslag/page";
+import StatistikSida from "@/app/statistik/page";
 import RootLayout from "@/app/layout";
 import { kravBostad } from "@/lib/session";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
@@ -664,6 +665,11 @@ const VAGAR_UTAN_ID: Vag[] = [
   // Bostadstipsen (docs/design.md, "Bostadstips efter försäljningen",
   // 2026-12-16): läser bara den aktiva bostadens adress och försäljningspris.
   { vag: "sida /bostadstips", anrop: () => BostadstipsSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
+  // Statistiken visar bara summor over alla anvandare, och bara for id:n i
+  // STATISTIK_ANVANDARE. Har faller den redan pa listan, sa provet sager
+  // inget om medlemskapet; det som vaktar sidan ar listan, provad i
+  // tester/bostadstips-statistik.test.ts.
+  { vag: "sida /statistik", anrop: () => StatistikSida(), avslag: "fel" },
   {
     vag: "sida /bostadstips/forslag",
     anrop: () => BostadstipsForslagSida({ searchParams: Promise.resolve({ k: "0184" }) }),
@@ -1573,8 +1579,9 @@ describe("vaxlaren", () => {
     // bostadens adress (docs/design.md, "Kvittosidorna, ny form" och
     // "Projektsidorna, ny form"). Bostadstipsens frågor har samma ram som en
     // ny bostad, med Avbryt i stället för adressen (docs/design.md,
-    // "Bostadstips efter försäljningen").
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // "Bostadstips efter försäljningen"). Statistiken finns inte (404) för
+    // den som inte står i STATISTIK_ANVANDARE, alltså för Bertil här.
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /statistik", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1996,6 +2003,21 @@ describe("raden om en ny bostad efter forsaljningen", () => {
   it("visas inte nar deklarationen inte ar klar", async () => {
     h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsutgifter = null;
     expect(await rad()).toBe(false);
+  });
+
+  // Bostadstipsens statistik (src/lib/bostadstips/statistik.ts): att hon sag
+  // raden sparas, en gang om dagen, och bara nar raden visas.
+  const stegen = () => h.db.tabell("bostadstips_steg").map((r) => [r.anvandare_id, r.bostad_id, r.steg]);
+  it("sparar att hon sag raden, en gang om dagen", async () => {
+    expect(await rad()).toBe(true);
+    expect(await rad()).toBe(true);
+    expect(stegen()).toEqual([[CECILIA, Z, "rad_visad"]]);
+  });
+
+  it("sparar inget steg nar raden inte visas", async () => {
+    h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsutgifter = null;
+    expect(await rad()).toBe(false);
+    expect(stegen()).toEqual([]);
   });
 
   it("visas inte nar hon har en annan bostad som inte ar sald – men nar den andra ocksa ar sald", async () => {

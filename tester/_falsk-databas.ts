@@ -25,7 +25,8 @@ type Modell =
   | "agarperiod"
   | "skick_delforsaljning"
   | "bostadstips_svar"
-  | "bostadstips_klick";
+  | "bostadstips_klick"
+  | "bostadstips_steg";
 
 interface Relation {
   modell: Modell;
@@ -88,6 +89,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
   skick_delforsaljning: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
   bostadstips_svar: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_klick: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
+  bostadstips_steg: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -115,6 +117,8 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "bostad", till: "bostadstips_svar", falt: "bostad_id", satt: "cascade" },
   { fran: "anvandare", till: "bostadstips_klick", falt: "anvandare_id", satt: "cascade" },
   { fran: "bostad", till: "bostadstips_klick", falt: "bostad_id", satt: "cascade" },
+  { fran: "anvandare", till: "bostadstips_steg", falt: "anvandare_id", satt: "cascade" },
+  { fran: "bostad", till: "bostadstips_steg", falt: "bostad_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -156,6 +160,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   skick_delforsaljning: () => ({}),
   bostadstips_svar: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_klick: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
+  bostadstips_steg: () => ({}),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -165,7 +170,7 @@ function tommaTabeller(): Tabeller {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
     projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
-    bostadstips_svar: [], bostadstips_klick: [],
+    bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [],
   };
 }
 
@@ -445,6 +450,7 @@ export function skapaFalskDatabas() {
     skick_delforsaljning: delegat("skick_delforsaljning"),
     bostadstips_svar: delegat("bostadstips_svar"),
     bostadstips_klick: delegat("bostadstips_klick"),
+    bostadstips_steg: delegat("bostadstips_steg"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);

@@ -80,7 +80,7 @@ import { namnUrEpost } from "@/lib/initialer";
 import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
 import { LetarRad, NyBostadRad, TillagdRad } from "@/components/oversikt/ny-bostad";
 import { harOsaldBostadUtom } from "@/lib/bostader";
-import { lasSparadSokning } from "@/lib/bostadstips/lagring";
+import { lasSparadSokning, sparaSteget } from "@/lib/bostadstips/lagring";
 import { Avatar, Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { Bostadskort } from "@/components/oversikt/bostadskort";
 import { KlarDeklarationKort } from "@/components/oversikt/klar-deklaration";
@@ -267,6 +267,9 @@ export default async function Oversikt({
   // Raden for den som letar heter "Dina sökförslag" nar hon har sparade svar
   // for bostaden (docs/design.md, "Bostadstips efter försäljningen").
   const harSparadSokning = visaNyBostadRad ? (await lasSparadSokning(anvandareId, bostadId)) !== null : false;
+  // Att hon sag raden raknas, en gang om dagen, som forsta steget i
+  // bostadstipsens statistik (src/lib/bostadstips/statistik.ts).
+  if (visaNyBostadRad) await sparaSteget(anvandareId, bostadId, "rad_visad");
 
   // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
   // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa

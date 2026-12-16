@@ -98,6 +98,7 @@ model anvandare {
   skick_delforsaljning   skick_delforsaljning[]
   bostadstips_svar       bostadstips_svar[]
   bostadstips_klick      bostadstips_klick[]
+  bostadstips_steg       bostadstips_steg[]
 }
 
 // Bostaden. Obligatoriskt vid registrering: upplatelseform, tilltradesdatum och
@@ -150,6 +151,7 @@ model bostad {
   agarperioder agarperiod[]
   bostadstips_svar  bostadstips_svar[]
   bostadstips_klick bostadstips_klick[]
+  bostadstips_steg  bostadstips_steg[]
 }
 
 // Kopplingen anvandare–bostad. Agarandelen tillhor relationen, inte bostaden.
@@ -487,5 +489,20 @@ model bostadstips_klick {
   bostad    bostad    @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
 
   @@index([anvandare_id])
+  @@index([bostad_id])
+}
+
+/// Ett steg i bostadstipsen, en gang per anvandare, bostad och dag.
+model bostadstips_steg {
+  id           String   @id @default(uuid()) @db.Uuid
+  anvandare_id String   @db.Uuid
+  bostad_id    String   @db.Uuid
+  steg         String // "rad_visad" | "fragor_oppnade" | "forslag_visade"
+  dag          DateTime @db.Date
+
+  anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
+  bostad    bostad    @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+
+  @@unique([anvandare_id, bostad_id, steg, dag])
   @@index([bostad_id])
 }

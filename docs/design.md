@@ -3863,7 +3863,7 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 | Raden på översikten när svaren finns | *"Dina sökförslag"* |
 | Raden på översikten när svaren finns, underrad | *"Din sökning hos Hemnet, Booli och Boneo."* |
 | Raden i Ditt konto | *"Radera mina bostadstips"* |
-| Raden i Ditt konto, underrad | *"Dina svar och vilka sökningar du har öppnat."* |
+| Raden i Ditt konto, underrad | *"Dina svar, vilka sökningar du har öppnat och när du har tittat på tipsen."* |
 | Frågan i raden | *"Radera dina svar och klick? Det går inte att ångra."* |
 | Knapparna i raden | *"Radera"*, *"Avbryt"* |
 | När det är raderat | *"Dina bostadstips är raderade."* |

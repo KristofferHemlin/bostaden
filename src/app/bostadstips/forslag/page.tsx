@@ -13,7 +13,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Kort, SEKUNDARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { lasSparadSokning } from "@/lib/bostadstips/lagring";
+import { lasSparadSokning, sparaSteget } from "@/lib/bostadstips/lagring";
 import {
   ANDRA_SVAREN,
   FORSLAG_RUBRIK,
@@ -51,6 +51,7 @@ export default async function ForslagSida({
   const { anvandareId, bostadId } = await kravBostad();
   const sokning = tolkaParametrar(parametrar) ?? (await lasSparadSokning(anvandareId, bostadId));
   if (!sokning) redirect("/bostadstips");
+  await sparaSteget(anvandareId, bostadId, "forslag_visade");
 
   let bostad;
   try {

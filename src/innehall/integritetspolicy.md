@@ -20,7 +20,7 @@ Delar du en bostad med någon ser de andra medlemmarna din e-postadress, bland a
 
 Avläsningens svar sparas tillsammans med kvittot, så att en avläsning som blev fel går att undersöka i efterhand. Det innehåller samma uppgifter som kvittot i övrigt, det lämnar aldrig tjänsten, och det raderas när kvittot raderas.
 
-**Dina bostadstips.** När du har sålt och letar efter nästa bostad kan du svara på några frågor om var och vad du vill köpa. Svaren sparas, så att frågorna är ifyllda nästa gång. Trycker du på en sökning hos Hemnet, Booli eller Boneo sparas vilken sajt det var, när, och sökningen som den såg ut. Vi använder det för att förstå vad du letar efter och göra tjänsten bättre. Utanför Kvittobo delas det bara som summor över alla användare, aldrig så att det går att se vad du har sökt efter. Ingenting om dig skickas till sajterna. Du kan radera svaren och klicken själv under Inställningar.
+**Dina bostadstips.** När du har sålt och letar efter nästa bostad kan du svara på några frågor om var och vad du vill köpa. Svaren sparas, så att frågorna är ifyllda nästa gång. Trycker du på en sökning hos Hemnet, Booli eller Boneo sparas vilken sajt det var, när, och sökningen som den såg ut. Vi använder det för att förstå vad du letar efter och göra tjänsten bättre. Utanför Kvittobo delas det bara som summor över alla användare, aldrig så att det går att se vad du har sökt efter. Ingenting om dig skickas till sajterna. Vi sparar också vilka dagar du har sett frågan om nästa bostad, frågorna och förslagen, så att vi kan se hur många som går vidare i varje steg. Du kan radera allt detta själv under Inställningar.
 
 **Teknisk information om din inloggning.** När du loggar in sparar vår inloggningsleverantör din IP-adress och vilken webbläsare du använde, så att en session kan avslutas och missbruk upptäckas.
 
@@ -102,7 +102,7 @@ Hör av dig till kvittobo@gmail.com om du vill utöva någon av rättigheterna.
 
 ## 9. Kakor
 
-Tjänsten använder kakor för att hålla dig inloggad. De är nödvändiga för att inloggningen ska fungera. Tjänsten har inga kakor för besöksmätning eller marknadsföring. De klick på bostadstips som beskrivs i avsnitt 2 sparas i vår egen databas, inte med kakor.
+Tjänsten använder kakor för att hålla dig inloggad. De är nödvändiga för att inloggningen ska fungera. Tjänsten har inga kakor för besöksmätning eller marknadsföring. De klick och besök i bostadstipsen som beskrivs i avsnitt 2 sparas i vår egen databas, inte med kakor.
 
 ## 10. Om verksamheten överlåts
 

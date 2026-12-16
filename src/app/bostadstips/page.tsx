@@ -13,7 +13,7 @@ import { Ram } from "@/app/registrera/ram";
 import { Fragor } from "./fragor";
 import { bostadHeader } from "@/lib/bostad-header";
 import { FRAGOR_RUBRIK, FRAGOR_SIDTITEL, FRAGOR_UNDERRAD, prisHjalp, tolkaParametrar } from "@/lib/bostadstips/sokning";
-import { lasSparadSokning } from "@/lib/bostadstips/lagring";
+import { lasSparadSokning, sparaSteget } from "@/lib/bostadstips/lagring";
 import { kastaVanligtDatabasfel } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
@@ -29,6 +29,7 @@ export default async function BostadstipsSida({
 }) {
   const parametrar = await searchParams;
   const { anvandareId, bostadId } = await kravBostad();
+  await sparaSteget(anvandareId, bostadId, "fragor_oppnade");
 
   let bostad;
   try {

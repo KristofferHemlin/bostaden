@@ -211,6 +211,8 @@ const KLOCKAN_LASES: Record<string, string> = {
     "återställningslänkens ålder i sekunder mot JWT:ns amr-tidpunkt – ett ögonblick, ingen dag",
   "src/lib/sakerhetskopior/rensning.ts":
     "säkerhetskopiornas ålder i maskinens tid; kopiorna namnges och läses i samma zon, på samma dator",
+  "src/lib/bostadstips/lagring.ts": "nu för bostadstipsens steg, som blir en dag genom idagISverige",
+  "src/lib/bostadstips/statistik.ts": "nu för statistikens period och veckor, som blir en dag genom idagISverige",
 };
 
 /** En läsning av klockan: ett Date utan argument, eller Date.now(). Kommentarer räknas inte. */
