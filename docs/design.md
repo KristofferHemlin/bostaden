@@ -4006,13 +4006,14 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Valet | *"Räkna inte med det"* |
 | Valets hjälptext | *"Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra."* |
 | Svaret under frågan i checklistan | *"Räknas inte med"* |
+| Kvittots rad i listorna, svarat Räkna inte med det | *"Räknas inte med"* |
 | Projektet väntar på merkostnaden | *"Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där."* |
 
 **Väljer hon ett projekt vars merkostnad ändras av kvittot kopplas ingenting**, och meningen om merkostnaden står under valen. Frågan om merkostnaden ställs på projektets sida, mot projektets nya belopp, som när ett kvitto läggs till där.
 
 **Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Hör inte till något projekt än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
 
-**På kvittots sida**, men inte i kvittolistan – beslutat av Kristoffer 2026-12-16, listan ändras inte. Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Hör inte till något projekt"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
+**På kvittots sida.** Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Hör inte till något projekt"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
 
 | Text | Lydelse |
 |---|---|
@@ -4023,6 +4024,8 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 ***Ett nytt projekt* från kvittots sida leder tillbaka till kvittot**, efter sparandet och vid *Avbryt* – beslutat av Kristoffer 2026-12-16, till dess ledde sparandet till projektlistan. Hon började vid kvittot och ska se det i sitt projekt. Går sparandet till frågorna om bostaden går de först, som efter varje byte.
 
 **Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka."*, primärknappen *Lägg i ett projekt* och länken *"Räkna med det igen"*.
+
+**I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat har kvar raden *räknas med* tills vidare.
 
 #### Den klara deklarationen
 
