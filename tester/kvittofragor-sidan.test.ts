@@ -50,6 +50,7 @@ import { kopplaKvittotTillProjektet, sparaRaknasInteMed } from "@/app/export/dek
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
+import KvittolistaSida from "@/app/kostnad/page";
 import OversiktSida from "@/app/page";
 import NyttProjektSida from "@/app/projekt/nytt/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
@@ -353,5 +354,77 @@ describe("vägen tillbaka, renderad", () => {
     );
     expect(html).not.toContain('name="tillbaka"');
     expect(avbryt(html)).toBe(`/projekt/${FONSTREN}`);
+  });
+});
+
+// Listornas rad (docs/design.md, "Kvittona efter försäljningen", beslutat av
+// Kristoffer 2026-12-17): ett kvitto med svaret "Räkna inte med det" säger
+// det i kvittolistan och på översikten, i stället för "… räknas med".
+describe("listornas rad för ett kvitto som inte räknas med", () => {
+  /** Snickeri Nords rad: länken till kvittot, till sin slutetikett. Stannar
+   *  med besked om raden inte finns. */
+  function raden(html: string): { html: string; text: string } {
+    const m = html.match(new RegExp(`<a[^>]*href="/kostnad/${SNICKERI}[^"]*"[^>]*>[\\s\\S]*?</a>`));
+    if (!m) throw new Error("Snickeri Nords rad finns inte i listan");
+    return { html: m[0], text: ren(m[0]) };
+  }
+  async function listan(): Promise<string> {
+    return renderToStaticMarkup((await KvittolistaSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+  }
+  /** Beloppets klass: dämpat när raden bär ett tillstånd. */
+  const beloppetDampat = (rad: string) => {
+    const m = rad.replace(/&nbsp;|\u00a0|\u202f/g, " ").match(/<p class="([^"]*)">50 287,50 kr<\/p>/);
+    if (!m) throw new Error("raden har inget belopp 50 287,50 kr");
+    return m[1].split(" ").includes("text-text-sekundar");
+  };
+
+  it("obesvarat: raden säger räknas med som förut, med beloppet odämpat", async () => {
+    await seeda();
+    for (const html of [(await oversikten()).html, await listan()]) {
+      const r = raden(html);
+      // "{x} räknas med" i två delar som var för sig inte bryts (kvittorad.tsx).
+      expect(r.text).toMatch(/[|\s]43 807,50 kr[|\s]*räknas med\|/);
+      expect(r.html).toContain("data-raknas-med");
+      expect(r.html).not.toContain("data-tillstand");
+      expect(beloppetDampat(r.html)).toBe(false);
+    }
+  });
+
+  it("översikten: Räknas inte med i stället för räknas med, och beloppet dämpat", async () => {
+    await seeda();
+    snickeri().raknas_inte_med = true;
+    const r = raden((await oversikten()).html);
+    expect(r.html).toMatch(new RegExp(`<p[^>]*data-tillstand=""[^>]*>${RAKNAS_INTE_MED}</p>`));
+    expect(r.html).not.toContain("data-raknas-med");
+    expect(r.text).not.toContain("räknas med|");
+    expect(beloppetDampat(r.html)).toBe(true);
+  });
+
+  it("kvittolistan: Räknas inte med, ROT-raden kvar, och ingen räknas med", async () => {
+    await seeda();
+    snickeri().raknas_inte_med = true;
+    const r = raden(await listan());
+    expect(r.html).toMatch(new RegExp(`<p[^>]*data-tillstand=""[^>]*>${RAKNAS_INTE_MED}</p>`));
+    expect(r.text).toContain("|varav ROT 6 480 kr, avgår|");
+    expect(r.html).not.toContain("data-raknas-med");
+    expect(beloppetDampat(r.html)).toBe(true);
+  });
+
+  it("utanför innehavet vinner: ett kvitto efter försäljningen med svaret bär försäljningens rad", async () => {
+    await seeda();
+    snickeri().raknas_inte_med = true;
+    snickeri().dokumentdatum = datum("2026-10-01");
+    const r = raden(await listan());
+    expect(r.text).toContain("|Daterat efter försäljningen · räknas inte i underlaget|");
+    expect(r.text).not.toContain(`|${RAKNAS_INTE_MED}|`);
+  });
+
+  it("talen ändras inte av raden", async () => {
+    await seeda();
+    const fore = await talen();
+    snickeri().raknas_inte_med = true;
+    await oversikten();
+    await listan();
+    expect(await talen()).toEqual(fore);
   });
 });

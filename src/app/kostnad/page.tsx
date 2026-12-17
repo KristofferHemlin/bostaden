@@ -45,7 +45,7 @@ import {
   HOR_INTE_TILL_BOSTADEN,
   innehavsgranser,
   raknasInteIUnderlaget,
-  raknasInteRad,
+  listradensTillstand,
   varavRaknasInteText,
 } from "@/lib/raknas-inte-i-underlaget";
 import {
@@ -173,7 +173,11 @@ export default async function KvittolistaSida({
       avgar: k.arkiverad
         ? { rot: 0, forsakring: 0, privat: 0, raknasMed: null }
         : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, granser)),
-      tillstand: k.arkiverad ? HOR_INTE_TILL_BOSTADEN : (raknasInteRad(kostnad, granser) ?? undefined),
+      // Svaret "Räkna inte med det" bar samma form: raden slutar saga
+      // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
+      tillstand: k.arkiverad
+        ? HOR_INTE_TILL_BOSTADEN
+        : (listradensTillstand(kostnad, granser, k.raknas_inte_med === true) ?? undefined),
       utkast,
       antalBilagor: k._count.bilagor,
       // Soptunnans fraga hor till raden (src/lib/bilageborttagning.ts). Listan

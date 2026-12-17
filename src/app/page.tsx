@@ -37,7 +37,7 @@ import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
 import { avgarForKvitto, bilagemarke } from "@/lib/kvittolista";
-import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
+import { innehavsgranser, listradensTillstand, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { prisma } from "@/lib/prisma";
 import { Landningssida } from "@/app/landningssida";
 import {
@@ -209,6 +209,8 @@ export default async function Oversikt({
         // falt som tomt-utkast-regeln laser (src/lib/tomt-utkast.ts).
         utkast_belopp: true,
         rot_utnyttjat: true,
+        // Svaret "Räkna inte med det" ger raden sitt tillstand.
+        raknas_inte_med: true,
         // Soptunnan pa ett utkast fragar nar det har bilagor
         // (src/lib/bilageborttagning.ts).
         _count: { select: { bilagor: true } },
@@ -494,8 +496,13 @@ export default async function Oversikt({
                 const domanKostnad = domanKostnadPerId.get(k.id);
                 // Samma tillstand som kvittolistan: daterat fore tilltradet
                 // eller efter forsaljningen raknas inte, och raden sager det.
-                const raknasInteText = domanKostnad ? raknasInteRad(domanKostnad, innehavsgranser(bostad)) : null;
-                const raknasAldrig = raknasInteText !== null;
+                // Svaret "Räkna inte med det" likasa (2026-12-17); det andrar
+                // inget tal, sa raknasAldrig foljer bara innehavet.
+                const granser = innehavsgranser(bostad);
+                const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null : false;
+                const raknasInteText = domanKostnad
+                  ? listradensTillstand(domanKostnad, granser, k.raknas_inte_med === true)
+                  : null;
                 const datumRad = k.betaldatum ?? k.dokumentdatum;
                 return (
                   <Kvittorad

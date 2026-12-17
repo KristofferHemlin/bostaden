@@ -22,6 +22,7 @@
 import { arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
+import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { formateraKronor, sparadDag } from "@/lib/format";
 
 // Ordagrant ur docs/design.md, samma avsnitt
@@ -107,6 +108,14 @@ export function innehavsgranser(bostad: { tilltradesdatum: Date; forsaljningsdat
 export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | null {
   const u = utanforInnehavet(k, granser);
   return u === "fore_tilltradet" ? RAKNAS_INTE_FORE_TILLTRADET : u === "efter_forsaljningen" ? RAKNAS_INTE_EFTER_FORSALJNINGEN : null;
+}
+
+/** Tillstandsraden i kvittolistan och oversiktens Senaste kvitton: utanfor
+ *  innehavet forst, sedan svaret "Räkna inte med det" (docs/design.md,
+ *  "Kvittona efter försäljningen", 2026-12-17). Svaret andrar inget tal, bara
+ *  att raden slutar saga "räknas med" om ett kvitto som inte raknas. */
+export function listradensTillstand(k: Kostnad, granser: Innehavsgranser, raknasInteMed: boolean): string | null {
+  return raknasInteRad(k, granser) ?? (raknasInteMed ? RAKNAS_INTE_MED : null);
 }
 
 /** Sant for ett kvitto som steg 3 nollar helt, betalt eller inte. */

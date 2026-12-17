@@ -45,6 +45,7 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     ["Valet", T.RAKNA_INTE_MED],
     ["Valets hjälptext", T.RAKNA_INTE_MED_HJALP],
     ["Svaret under frågan i checklistan", T.RAKNAS_INTE_MED],
+    ["Kvittots rad i listorna, svarat Räkna inte med det", T.RAKNAS_INTE_MED],
     ["Projektet väntar på merkostnaden", T.PROJEKTET_VANTAR_PA_MERKOSTNADEN],
     ["Rubrik", T.VAD_GALLDE_KVITTOT],
     ["Primärknapp", T.LAGG_I_ETT_PROJEKT],
