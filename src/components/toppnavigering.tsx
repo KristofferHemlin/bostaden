@@ -58,7 +58,10 @@ const POSTER: NavPost[] = [
   {
     href: "/export",
     text: "Deklaration",
-    aktiv: (s) => s === "/export" || s === "/forsaljning",
+    // Varje sida under /export och /forsaljning hor till deklarationen:
+    // forsaljningen, delforsaljningen, en-i-taget-fragorna och underlaget.
+    // Till 2026-12-17 markerades bara de tva rotsidorna.
+    aktiv: (s) => s === "/export" || s.startsWith("/export/") || s === "/forsaljning" || s.startsWith("/forsaljning/"),
     Ikon: BlankettIkon,
   },
 ];
