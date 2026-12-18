@@ -3305,11 +3305,11 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 
 **Ditt konto är två rader, inte två knappar.** Varje rad har en ikonruta i samma form som kvittoradens och en pil till höger. Zip-raden har en dämpad underrad som säger vilken bostad arkivet gäller, och förloppet och felen står på raden som förut. Under raderna står integritetspolicyn och texten om att radera kontot.
 
-**Att bjuda in är en egen skärm i samma form**, med en stegindikator över två steg och en fast fot. Steg 1 är vad som delas och andelarna: inledningstexten, e-postadressen, de två andelarna och raden *Tillsammans*. Foten har *Nästa*, och den är avstängd när summan är över 100 % eller e-postadressen inte är giltig, med samma fel som förut. Steg 2 är frågan om nycklarna med alla följdfrågor, och meningen om att andelen avgör underlaget. Foten har *Tillbaka* och en orange *Skapa inbjudan*, som är avstängd tills varje fråga som syns i steg 2 är besvarad. Frågorna, deras informationsknappar, platshållaren i priset och avsaknaden av förval är desamma som i steget *Bjud in en delägare* – beslutat av Kristoffer 2026-12-18. Därefter kommer koden och länken som förut, och foten har *Klar*, som leder tillbaka till inställningarna. **Steget efter ägarandelen har formuläret på en skärm**, se *Steget Bjud in en delägare*.
+**Att bjuda in är en egen sida med samma form som steget** *Bjud in en delägare*, på `/installningar/bjud-in` – beslutat av Kristoffer 2026-12-18, se *Bjud in från Inställningar*. Till dess var det en helskärm i två steg, *Andelarna* och *Tillträdet*, med en fast fot.
 
 **På datorn står etiketten i en fast kolumn.** Spalten är 680 px som förut. Läsraderna har etiketten i en kolumn på 210 px och värdet direkt bredvid, vänsterställt, i stället för etiketten längst till vänster och värdet längst till höger. På telefon är raderna som förut.
 
-**En orange knapp per skärm.** Inställningssidan har ingen orange knapp alls. Kortets skärm har *Spara*, och inbjudans skärm har *Skapa inbjudan*.
+**En orange knapp per skärm.** Inställningssidan har ingen orange knapp alls. Kortets skärm har *Spara*, och inbjudans sida har *Skapa inbjudan*.
 
 | Var | Text |
 |---|---|
@@ -3323,11 +3323,6 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 | Personens rad, köpt av den som inte går att veta | *"Köpte {år}"* |
 | Zip-raden | *"Ladda ner bilagorna (zip)"* |
 | Zip-radens underrad | *"Alla kvitton och fakturor för {adress} – ditt eget exemplar."* |
-| Inbjudans steg 1 | *"Andelarna"* |
-| Inbjudans steg 2 | *"Tillträdet"* |
-| Foten efter koden | *"Klar"* |
-
-**Stegens namn är agentens val**, inte en del av förslaget, och ska ändras här om de inte håller.
 
 ### Inställningssidan
 
@@ -4570,7 +4565,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Ingen mening under priset om vad köpet betyder.** Den stod där till 2026-12-18. Det den sa – att hon sålt en andel och har en egen försäljning att deklarera – står i delförsäljningens deklaration, och en mening till i varje steg gör formuläret rörigt. Gäller också inbjudan i inställningarna.
 
-**Ingen mening om att andelen avgör underlaget** i steget. Kortet överst säger det redan. Inställningarnas steg 2 behåller sin.
+**Ingen mening om att andelen avgör underlaget** i steget. Kortet överst säger det redan.
 
 | Var | Text |
 |---|---|
@@ -4582,6 +4577,26 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Märket under andelen, 50 % | *"Resten: 50 %"* |
 | Knappen | *"Skapa inbjudan"* |
 | Textknappen | *"Inte nu"* |
+
+#### Bjud in från Inställningar
+
+**Beslutat av Kristoffer 2026-12-18.** *Bjud in någon till bostaden* i kortet *Tillgång* leder till en egen sida, `/installningar/bjud-in`, med samma form som steget *Bjud in en delägare*: kortet med cirkeln överst, rubriken, bockraden, formuläret i ett kort med samma fält och frågor, och knapparna sist i formuläret. Det som skiljer:
+
+- **Vägen tillbaka** är *← Inställningar*, och textknappen under *Skapa inbjudan* är *Avbryt*. Båda leder tillbaka till inställningarna utan att spara. Här har hon själv valt att bjuda in, så det är ett avbrott och inget erbjudande hon tackar nej till
+- **Rubriken** är *Bjud in någon till bostaden*, samma ord som knappen
+- **Hennes egen andel är ett fält**, *Din andel*, först bland andelarna och förifyllt med andelen ur *Förvärvet*, med hjälptexten *Ändra den om ni delar på ägandet.* Är andelen inte angiven är fältet tomt. Den ändrade andelen sparas när inbjudan skapas, som förut
+- **Cirkeln följer fälten medan hon skriver:** hennes del i `--text-primar`, delägarens i en ljusare ton av samma färg, övriga delägares och väntande inbjudningars i en ännu ljusare, och resten `--yta-nedsankt`. Talet bredvid är hennes andel som den står i fältet, och under det står *Din andel*. Är fältet tomt eller ogiltigt står *–*
+- **Övriga delägare och väntande inbjudningar räknas in** i märket *Resten* och i rutan vid över 100 %, som i kortet *Tillgång*
+
+**Efter Skapa inbjudan** visar sidan koden och länken med rubriken *Inbjudan är skapad*, som steget, och textknappen *Klar* leder tillbaka till inställningarna. Sidan skickar aldrig vidare för att en inbjudan finns – det är den som visar koden för den inbjudan hon just skapade.
+
+| Var | Text |
+|---|---|
+| Inställningarnas inbjudningssida, rubrik | *"Bjud in någon till bostaden"* |
+| Inställningarnas inbjudningssida, raden under andelen | *"Din andel"* |
+| Inställningarnas inbjudningssida, fältet för den egna andelen | *"Din andel"* |
+| Inställningarnas inbjudningssida, hjälptexten under den egna andelen | *"Ändra den om ni delar på ägandet."* |
+| Inställningarnas inbjudningssida, textknappen | *"Avbryt"* |
 
 #### Gränsen vid 1974 är ett produktbeslut
 
