@@ -2277,7 +2277,7 @@ Rubriken och raden, ordagrant:
 
 **Det är en påminnelse, ingen spärr.** Ingen deklaration väntar på ett belopp, och kvittot kan också tas bort om det inte hör till bostaden. Kristoffer övervägde 2026-12-15 att göra beloppet till en fråga i deklarationen och valde påminnelsen.
 
-**Inbjudan till mig** får en rund avatar med avsändarens initialer. Texten och sekundärknappen "Anslut till bostaden" är oförändrade. **Min väntande inbjudan** står kvar högt upp så att man minns att påminna, men som en kompakt rad med streckad kant, avatar med initialer, "Inbjudan till {epost} väntar på svar", den sekundära raden som förut och "Visa →". Ett tryck fäller ut koden och länken som i dag.
+**Inbjudan till mig** får en rund avatar med avsändarens initialer. Texten och sekundärknappen "Anslut till bostaden" är oförändrade. **Min väntande inbjudan** står kvar högt upp så att man minns att påminna, men som en kompakt rad med streckad kant, avatar med initialer, "Inbjudan till {epost} väntar på svar", den sekundära raden som förut och "Visa →". Ett tryck fäller ut koden och länken som i dag. *(Sedan 2026-12-18 öppnar trycket ett ark, se* Väntande inbjudan i ett ark*.)*
 
 **Kvittoraderna på översikten blir två rader.** Till vänster en ikon i en rundad ruta som visar bilagan: ett dokument i grön kontur på yta-nedsankt när kvittot är bifogat, ett dokument med snedstreck på ljust tegel (#F3DCCB) när det saknas. Mitt: anteckningen (högst två rader) och under den "{leverantör} · {datum}", där datumet aldrig bryts. Höger: beloppet i Fraunces och under det, i text-klart, "{x} räknas med" när något dragits av. Raderna "varav ROT … avgår", "varav försäkringen …" och "varav … hörde inte till bostaden …" visas inte på översikten, bara i kvittolistan och på kvittot. Tillståndsraderna (före tillträdet, efter försäljningen) står kvar under raden och dämpar beloppet. Utkast: orange prick i ikonrutan, "Komplettera uppgifterna" och soptunnan som förut.
 
@@ -3623,6 +3623,23 @@ Här stod motsatsen fram till 2026-10-20: *"Andelarna ändrar ingenting i underl
 | Mejlets fot | *"Du får mejlet för att anna@exempel.se skrev in din adress i Kvittobo. Känner du inte igen avsändaren kan du strunta i det – ingenting händer förrän du själv öppnar inbjudan. Vi sparar adressen tills inbjudan har besvarats eller återkallats."* |
 
 Adresserna och bostaden är exempel och byts mot de verkliga: *ali@exempel.se* mot den inbjudna, *anna@exempel.se* mot den som bjuder in och *Exempelgatan* mot bostadens namn som i toppraden.
+
+#### Väntande inbjudan i ett ark
+
+**Ett tryck på en väntande inbjudan öppnar koden och länken i ett ark ovanpå sidan** – på översikten och med *Visa länken igen* i Inställningar. Beslutat av Kristoffer 2026-12-18. Till dess fälldes de ut på platsen där raden stod, och raden eller länken visade *Hämtar…* medan de hämtades.
+
+**Arket har samma form som välkomstrutan:** mörk genomskinlig bakgrund, på telefon ett ark som glider upp nedifrån, på dator ett centrerat kort. Hörnradie 22 px, `--yta-upphojd`. Vid `prefers-reduced-motion` glider ingenting. Sidan bakom står still och rullar inte medan arket är öppet.
+
+**Arket öppnas i samma ögonblick som hon trycker.** Rubriken står på plats direkt, och där koden och länken ska stå visas grå ytor tills de är hämtade. Raden och länken byter aldrig text medan det hämtas. Går hämtningen inte att göra står felet i arket, där koden annars står.
+
+**Innehållet är detsamma som när länken visas igen:** raden om mejlet, QR-koden, länken, *Kopiera länken* och raden om startsidan. Sist står textknappen *Stäng*. Krysset uppe till höger, Esc och ett tryck på bakgrunden stänger också. Arket är en dialog med `aria-modal`. Fokus står i arket medan det är öppet och går tillbaka till det hon tryckte på när det stängs.
+
+**Återkalla ligger kvar i Inställningar**, under raden, och inte i arket.
+
+| Var | Lydelse |
+|---|---|
+| Arkets rubrik | *"Inbjudan till ali@exempel.se"* |
+| Arkets stängknapp | *"Stäng"* |
 
 #### Fokus är en plats, ett fel är en dom
 
