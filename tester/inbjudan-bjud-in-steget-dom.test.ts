@@ -105,7 +105,7 @@ async function installningarna({ kopeskillingOren = 100_000_000 as number | null
       createElement(SkapaInbjudan, {
         egenAndel: 50,
         ovriga: [],
-        somSkarm: true,
+        egenAndelFalt: true,
         kopeskillingOren,
         tilltradesdatum: TILLTRADET,
         onKlar: () => {},
@@ -474,14 +474,14 @@ describe("prisPlatshallare", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Inställningarna: samma frågor i steg 2
+// Inställningarna: samma frågor på samma sida (docs/design.md, "Bjud in från
+// Inställningar")
 
 describe("inbjudan i inställningarna följer med", () => {
   async function tillSteg2(andel = "50") {
     await installningarna();
     await skriv(input("epost"), "ali@exempel.se");
     await skriv(input("inbjuden_andel"), andel);
-    await tryck("Nästa");
   }
 
   it("nyckelfrågan har inget förval, och Skapa inbjudan är avstängd tills den besvarats", async () => {
@@ -533,11 +533,10 @@ describe("ett köp på eller före tillträdet sägs vid fältet", () => {
     return mellanslag(p.textContent);
   }
 
-  async function tillDatumet(rendera: () => Promise<void>, installningar: boolean) {
+  async function tillDatumet(rendera: () => Promise<void>, _installningar: boolean) {
     await rendera();
     await skriv(input("epost"), "ali@exempel.se");
     await skriv(input("inbjuden_andel"), "50");
-    if (installningar) await tryck("Nästa");
     await tryck(delagare("Svaret senare"));
     await tryck(delagare("Svaret köp"));
     await skriv(input("kop_pris"), "500000");

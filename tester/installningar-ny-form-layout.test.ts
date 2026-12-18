@@ -19,11 +19,10 @@ import { REGELPARAMETRAR } from "./_hjalp";
 //     värdet mot radens högerkant som förut.
 //   * Kortets skärm täcker sidan: punkten längst ned i mitten är i den fasta
 //     foten, inte i flikraden, och punkten högst upp i toppraden.
-//   * Inbjudans andra steg syns inte i det första: checkVisibility() och
-//     höjden är överens.
 //
-// Sidorna renderas statiskt; kortets skärm och inbjudans steg genom att
-// komponenterna renderas öppna och läggs sist i sidan.
+// Sidorna renderas statiskt; kortets skärm genom att komponenten renderas
+// öppen och läggs sist i sidan. Inbjudan är sedan 2026-12-18 en egen sida
+// (tester/installningar-bjud-in-layout.test.ts).
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -58,7 +57,6 @@ const { renderToStaticMarkup } = await import("react-dom/server");
 const { createElement, createRef } = await import("react");
 const { default: InstallningarSida } = await import("@/app/installningar/page");
 const { ForvarvetKort } = await import("@/app/installningar/kort");
-const { SkapaInbjudan } = await import("@/app/installningar/dela-bostaden");
 
 const ROT = process.cwd();
 const ANNA = "a0000000-0000-4000-8000-0000000001b1";
@@ -106,12 +104,11 @@ beforeAll(async () => {
       onKlar: () => {},
     }),
   );
-  const inbjudan = renderToStaticMarkup(createElement(SkapaInbjudan, { somSkarm: true, egenAndel: 100, ovriga: [], onKlar: () => {} }));
   const dok = (kropp: string) => `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${TYPSNITT_LANK}<style>${css}</style></head><body class="font-granssnitt">${kropp}</body></html>`;
   w = await startaWebblasare(
-    { sidan: dok(sida), kortet: dok(sida + kortet), inbjudan: dok(sida + inbjudan) },
+    { sidan: dok(sida), kortet: dok(sida + kortet) },
     "kvittobo-installningar-",
   );
 }, 60_000);
@@ -215,24 +212,5 @@ describe("kortets skärm täcker sidan", () => {
     expect(m.nere).toBe("fot");
     expect(m.spara).toBe("Spara");
     expect(m.uppe).toBe("topprad");
-  }, 30_000);
-});
-
-describe("inbjudans steg", () => {
-  it("andra steget syns inte i det första, mätt två oberoende sätt", async () => {
-    await oppna("inbjudan", 390, true);
-    const m = await w.utvardera<{ steg: { n: string; synlig: boolean; hojd: number }[] }>(`(async () => {
-      ${VANTA_PA_TYPSNITT}
-      return { steg: [...document.querySelectorAll('[data-inbjudan-steg]')].map((e) => ({
-        n: e.getAttribute('data-inbjudan-steg'),
-        synlig: e.checkVisibility(),
-        hojd: e.getBoundingClientRect().height,
-      })) };
-    })()`);
-    expect(m.steg.map((s) => s.n)).toEqual(["1", "2"]);
-    expect(m.steg[0].synlig, "förutsättningen: första steget syns").toBe(true);
-    expect(m.steg[0].hojd).toBeGreaterThan(100);
-    expect(m.steg[1].synlig).toBe(false);
-    expect(m.steg[1].hojd).toBe(0);
   }, 30_000);
 });

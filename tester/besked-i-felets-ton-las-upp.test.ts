@@ -17,7 +17,6 @@ const ROT = process.cwd();
 
 const UNDANTAG: Record<string, string> = {
   // Färgen förstärker; meningen vid fältet bär beskedet och har role="alert".
-  "src/app/installningar/dela-bostaden.tsx#tabular-nums": "summan vid inbjudan – meningen vid fältet läses upp",
   "src/app/forsaljning/andel/form.tsx#tabular-nums": "summan vid försäljningen – meningen vid fältet läses upp",
   // Inget fel: deklarationens läge, i samma ton som listan över deklarationer.
   // Orden – "3 frågor kvar" – bär beskedet, och färgen förstärker det.

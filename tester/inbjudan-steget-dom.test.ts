@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Inbjudningssteget i kortet Tillgang, provat i en DOM (CLAUDE.md, "Andelen ar
+// Inbjudningssidan i installningarna (sedan 2026-12-18 en egen sida,
+// docs/design.md "Bjud in från Inställningar"; till dess ett steg i kortet
+// Tillgang), provat i en DOM (CLAUDE.md, "Andelen ar
 // null tills den besvarats"). Utgangslaget for den som inte angett sin andel
 // ar tva tomma falt – inte tva hundratal – och inget av dem visar ett fel pa
 // ett startvarde anvandaren inte skrivit. Till 2026-10-28 borjade det egna
@@ -15,11 +17,14 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/inbjudan/actions", () => ({
   skapaInbjudanAction: vi.fn(async () => ({})),
   aterkallaInbjudanAction: vi.fn(async () => ({})),
+  visaInbjudanAction: vi.fn(async () => ({})),
 }));
+vi.mock("@/app/bostaden/actions", () => ({}));
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { INBJUDAN_SER_ALLT, TillgangKort, type TillgangData } from "@/app/installningar/dela-bostaden";
+import { BJUD_IN_KNAPP, TillgangKort, type TillgangData } from "@/app/installningar/dela-bostaden";
+import { BjudInFranInstallningar } from "@/app/installningar/bjud-in/formular";
 import { ANDEL_SAKNAS } from "@/lib/agarandel";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,10 +44,17 @@ afterEach(() => {
 });
 
 async function oppnaSteget(data: TillgangData) {
-  await act(async () => rot.render(createElement(TillgangKort, { data })));
-  const knapp = (text: string) =>
-    [...behallare.querySelectorAll("button")].find((b) => b.textContent === text)!;
-  await act(async () => knapp("Bjud in någon till bostaden").click());
+  const du = data.medlemmar.find((m) => m.du)!;
+  await act(async () =>
+    rot.render(
+      createElement(BjudInFranInstallningar, {
+        egenAndel: du.andel,
+        ovriga: [],
+        kopeskillingOren: null,
+        tilltradesdatum: null,
+      }),
+    ),
+  );
 }
 
 const falt = (namn: string) => behallare.querySelector<HTMLInputElement>(`input[name="${namn}"]`)!;
@@ -84,27 +96,20 @@ describe("inbjudningssteget nar den egna andelen ar angiven", () => {
   });
 });
 
-// Ett tryck in i formularet, med texten om vad den inbjudna ser ovanfor
-// falten pa samma skarm (docs/design.md, "Att bjuda in en delägare":
-// "Varningen står i formuläret, inte före det"). Till 2026-11-09 var texten
-// ett eget steg med knappen Fortsätt.
-describe("vagen in i inbjudningssteget", () => {
-  it("ett tryck visar texten och falten tillsammans, utan Fortsätt", async () => {
-    await oppnaSteget({ medlemmar: [{ epost: "anna@exempel.se", du: true, andel: null }], inbjudningar: [] });
-    const epost = behallare.querySelector<HTMLInputElement>('input[name="epost"]');
-    if (!epost) throw new Error("e-postfaltet visas inte efter ett tryck");
-    const texten = [...behallare.querySelectorAll("p")].find((p) => p.textContent === INBJUDAN_SER_ALLT);
-    if (!texten) throw new Error("texten om vad den inbjudna ser visas inte");
-    expect(texten.compareDocumentPosition(epost) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect([...behallare.querySelectorAll("button")].map((b) => b.textContent)).not.toContain("Fortsätt");
-  });
-
-  it("Avbryt tar bort bade texten och falten", async () => {
-    await oppnaSteget({ medlemmar: [{ epost: "anna@exempel.se", du: true, andel: null }], inbjudningar: [] });
-    const avbryt = [...behallare.querySelectorAll("button")].find((b) => b.textContent === "Avbryt");
-    if (!avbryt) throw new Error("ingen Avbryt i steget");
-    await act(async () => avbryt.click());
+// Knappen i kortet Tillgang leder till sidan (docs/design.md, "Bjud in från
+// Inställningar"). Till 2026-12-18 oppnade den en helskarm i tva steg.
+describe("vagen in", () => {
+  it("knappen i kortet Tillgang ar en lank till inbjudningssidan", async () => {
+    await act(async () =>
+      rot.render(
+        createElement(TillgangKort, {
+          data: { medlemmar: [{ epost: "anna@exempel.se", du: true, andel: 50 }], inbjudningar: [] },
+        }),
+      ),
+    );
+    const lank = [...behallare.querySelectorAll("a")].find((a) => a.textContent === BJUD_IN_KNAPP);
+    if (!lank) throw new Error(`ingen lank "${BJUD_IN_KNAPP}" i kortet`);
+    expect(lank.getAttribute("href")).toBe("/installningar/bjud-in");
     expect(behallare.querySelector('input[name="epost"]')).toBeNull();
-    expect([...behallare.querySelectorAll("p")].some((p) => p.textContent === INBJUDAN_SER_ALLT)).toBe(false);
   });
 });

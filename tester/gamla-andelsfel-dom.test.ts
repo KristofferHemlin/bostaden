@@ -110,18 +110,19 @@ describe("bekräftelsen av andelen vid försäljningen", () => {
 describe("inbjudan", () => {
   it("serverns fel om andelen försvinner när talet ändras", async () => {
     h.skapa.mockResolvedValueOnce({ fel: "Ange andelen för den du bjuder in." });
-    // Inställningarnas formulär: där går en inbjudan utan den inbjudnas andel
-    // att skicka, och servern säger vad som saknas. Steget efter andelsfrågan
-    // håller knappen avstängd tills andelen är ifylld (docs/design.md,
-    // "Steget Bjud in en delägare").
-    await rendera(createElement(SkapaInbjudan, { egenAndel: 50, ovriga: [], somSkarm: true, onKlar: () => {} }));
+    // Knappen är avstängd tills andelen är ifylld (docs/design.md, "Steget
+    // Bjud in en delägare"), så servern vägrar här ett svar formuläret
+    // släppte igenom – till exempel en andel som hunnit tas av någon annan.
+    await rendera(
+      createElement(SkapaInbjudan, { egenAndel: 50, ovriga: [], egenAndelFalt: true, onKlar: () => {} }),
+    );
     await skriv(falt("epost"), "doris@exempel.se");
-    await tryck(knapp("Nästa"));
+    await skriv(falt("inbjuden_andel"), "50");
     await tryck(knapp("Ja, samma dag"));
     await tryck(knapp("Skapa inbjudan"));
     expect(h.skapa).toHaveBeenCalledTimes(1);
     expect(larm(), "förutsättningen: serverns fel visades").toEqual(["Ange andelen för den du bjuder in."]);
-    await skriv(falt("inbjuden_andel"), "50");
+    await skriv(falt("inbjuden_andel"), "40");
     expect(larm()).toEqual([]);
   });
 });

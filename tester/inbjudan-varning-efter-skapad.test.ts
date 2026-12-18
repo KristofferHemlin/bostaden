@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Texten om vad den inbjudna ser ar en upplysning FORE ett beslut, och
 // forsvinner nar inbjudan ar skapad (docs/design.md, "Att bjuda in en
 // delägare": "Och den försvinner när inbjudan är skapad"). Nar QR-koden
-// visas ar beslutet fattat. Galler bada stallena: kortet Tillgang och
-// erbjudandet efter andelsfragan pa startsidan.
+// visas ar beslutet fattat. Galler bada stallena: inbjudningssidan i
+// installningarna och erbjudandet efter andelsfragan pa startsidan.
 
 const h = vi.hoisted(() => ({
   skapa: vi.fn(async () => ({
@@ -31,7 +31,7 @@ vi.mock("@/app/bostaden/actions", () => ({}));
 
 import { act, createElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { INBJUDAN_SER_ALLT, TillgangKort } from "@/app/installningar/dela-bostaden";
+import { BjudInFranInstallningar } from "@/app/installningar/bjud-in/formular";
 import { Inbjudningserbjudande, VAD_SOM_DELAS } from "@/app/bostaden/formular";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -56,10 +56,9 @@ const knapp = (text: string) => {
   if (!b) throw new Error(`hittade ingen knapp "${text}"`);
   return b;
 };
-/** Texten om vad som delas, hel, i ett element. Steget säger det med sin egen
- *  rad (docs/design.md, "Steget Bjud in en delägare"), inställningarna med
- *  INBJUDAN_SER_ALLT. */
-let varningen = INBJUDAN_SER_ALLT;
+/** Texten om vad som delas, hel, i ett element: samma rad på båda ställena
+ *  sedan 2026-12-18 (docs/design.md, "Bjud in från Inställningar"). */
+let varningen = VAD_SOM_DELAS;
 const varningenSyns = () => [...behallare.querySelectorAll("p, span")].some((p) => p.textContent === varningen);
 
 async function skrivIn(namn: string, varde: string) {
@@ -86,26 +85,19 @@ async function skapaInbjudan() {
 // först när den är besvarad.
 const STALLEN: [string, () => ReactElement, () => Promise<void>, string][] = [
   [
-    "kortet Tillgang",
+    "inbjudningssidan i installningarna",
     () =>
-      createElement(TillgangKort, {
-        data: { medlemmar: [{ epost: "anna@exempel.se", du: true, andel: 50 }], inbjudningar: [] },
+      createElement(BjudInFranInstallningar, {
+        egenAndel: 50,
+        ovriga: [],
+        kopeskillingOren: null,
+        tilltradesdatum: null,
       }),
-    // Inbjudan har tva steg sedan 2026-12-14 (docs/design.md,
-    // "Inställningssidan, ny form"): adressen i det forsta, Skapa inbjudan i
-    // det andra. Varningen star i det forsta och finns kvar i formularet.
     async () => {
-      await act(async () => knapp("Bjud in någon till bostaden").click());
-      const epost = behallare.querySelector<HTMLInputElement>('input[name="epost"]');
-      if (!epost) throw new Error("hittade inget falt epost");
-      const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      await act(async () => {
-        satt.call(epost, "bertil@exempel.se");
-        epost.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-      await act(async () => knapp("Nästa").click());
+      await skrivIn("epost", "bertil@exempel.se");
+      await skrivIn("inbjuden_andel", "50");
     },
-    INBJUDAN_SER_ALLT,
+    VAD_SOM_DELAS,
   ],
   [
     "erbjudandet pa startsidan",

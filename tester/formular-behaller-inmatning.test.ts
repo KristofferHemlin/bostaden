@@ -57,7 +57,7 @@ vi.mock("@/lib/bilagepaket/pdf", () => ({ byggBilagepaketPdf: vi.fn() }));
 import { act, createElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
-import { TillgangKort } from "@/app/installningar/dela-bostaden";
+import { BjudInFranInstallningar } from "@/app/installningar/bjud-in/formular";
 import { NyttLosenordFormular } from "@/app/losenord/nytt/formular";
 import { BilagepaketFlode } from "@/app/export/paket/flode";
 
@@ -163,16 +163,13 @@ describe("redigera kvitto", () => {
 
 describe("inbjudan", () => {
   it("e-postadressen star kvar nar servern avvisar", async () => {
+    // Inbjudan är en egen sida sedan 2026-12-18 (docs/design.md, "Bjud in
+    // från Inställningar"), med alla fält på samma sida.
     await rendera(
-      createElement(TillgangKort, {
-        data: { medlemmar: [{ epost: "anna@exempel.se", du: true, andel: 50 }], inbjudningar: [] },
-      }),
+      createElement(BjudInFranInstallningar, { egenAndel: 50, ovriga: [], kopeskillingOren: null, tilltradesdatum: null }),
     );
-    await tryck("Bjud in någon till bostaden");
     await skriv("epost", "bertil@exempel.se");
-    // Inbjudan har tva steg sedan 2026-12-14 (docs/design.md,
-    // "Inställningssidan, ny form"): adressen star i det forsta.
-    await tryck("Nästa");
+    await skriv("inbjuden_andel", "50");
     // Nyckelfrågan har inget förval sedan 2026-12-18.
     await tryck("Ja, samma dag");
     await tryck("Skapa inbjudan");

@@ -17,9 +17,8 @@
 // (src/lib/inbjudan.ts); har visas den bara. Den far garna vara under 100 % –
 // kortet namner det utan att kalla det ett fel.
 
+import Link from "next/link";
 import { useActionState, useRef, useState, type ReactNode } from "react";
-import { Helskarm } from "@/components/helskarm";
-import { AVBRYT_KLASS, FastFot, Stegindikator } from "@/components/kvitto/topprad";
 import { AgarandelFalt } from "@/components/agarandel-falt";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -104,12 +103,6 @@ export interface TillgangData {
   tilltradesdatum?: string | null;
 }
 
-/** Texten overst i inbjudningsformularet: vad som delas (docs/design.md, "Att
- *  bjuda in en delägare"). Visas av SkapaInbjudan, och darmed bade i kortet
- *  Tillgang och i erbjudandet efter andelsfragan pa startsidan. */
-export const INBJUDAN_SER_ALLT =
-  "Den du bjuder in ser allt: varje kvitto, varje belopp, hela historiken och underlaget. Ni ser samma bostad, och båda kan lägga in nya kvitton.";
-
 /** Kortet runt inbjudans formular. */
 const FORMULARKORT_KLASS = "rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm";
 
@@ -118,7 +111,6 @@ const TEXTLANK_KLASS =
   "inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar";
 
 export function TillgangKort({ data }: { data: TillgangData }) {
-  const [steg, setSteg] = useState<"vila" | "formular">("vila");
   const delad = data.medlemmar.length > 1 || data.inbjudningar.length > 0;
   // En andel som inte ar angiven hoppas over i summan – den ar varken noll
   // eller hundra (src/lib/samagande.ts, summeraAndelar).
@@ -178,32 +170,21 @@ export function TillgangKort({ data }: { data: TillgangData }) {
           </div>
         ) : null}
 
-        <button type="button" onClick={() => setSteg("formular")} className={SEKUNDARKNAPP_KLASS}>
-          Bjud in någon till bostaden
-        </button>
-        {/* Inbjudan ar en egen skarm i samma form som Nytt kvitto
-            (docs/design.md, "Inställningssidan, ny form"). */}
-        {steg === "formular" ? (
-          <SkapaInbjudan
-            somSkarm
-            egenAndel={egen}
-            kopeskillingOren={data.kopeskillingOren ?? null}
-            tilltradesdatum={data.tilltradesdatum ?? null}
-            ovriga={[
-              ...data.medlemmar.filter((m) => !m.du).map((m) => m.andel),
-              ...data.inbjudningar.map((i) => i.andel),
-            ]}
-            onKlar={() => setSteg("vila")}
-          />
-        ) : null}
+        {/* En egen sida i samma form som steget Bjud in en delägare
+            (docs/design.md, "Bjud in från Inställningar"). */}
+        <Link href="/installningar/bjud-in" className={SEKUNDARKNAPP_KLASS}>
+          {BJUD_IN_KNAPP}
+        </Link>
       </div>
     </>
   );
 }
 
-/** Inbjudans tva steg i installningarna (docs/design.md, "Inställningssidan,
- *  ny form"). */
-export const INBJUDAN_STEGEN = ["Andelarna", "Tillträdet"] as const;
+/** Knappen i kortet Tillgang, och rubriken pa sidan den leder till. */
+export const BJUD_IN_KNAPP = "Bjud in någon till bostaden";
+/** Faltet for den egna andelen pa inbjudningssidan i installningarna. */
+export const DIN_ANDEL = "Din andel";
+export const DIN_ANDEL_HJALP = "Ändra den om ni delar på ägandet.";
 
 const EPOST_MONSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -211,10 +192,11 @@ export function SkapaInbjudan({
   egenAndel,
   ovriga,
   avbrytText = "Avbryt",
-  somSkarm = false,
+  egenAndelFalt = false,
   kopeskillingOren = null,
   tilltradesdatum = null,
   ovanfor,
+  kort,
   onKlar,
 }: {
   /** Bostadens koppeskilling i oren: platshallaren i prisfaltet ar den
@@ -235,13 +217,15 @@ export function SkapaInbjudan({
   ovriga: (number | null)[];
   /** Steget efter andelsfragan sager "Inte nu" – det avbryter inget. */
   avbrytText?: string;
-  /** Installningarna: en egen skarm med tva steg och fast fot. Steget efter
-   *  andelsfragan har formularet pa en skarm, utan den egna andelen som falt
-   *  (docs/design.md, "Steget Bjud in en delägare"). */
-  somSkarm?: boolean;
+  /** Installningarna: den egna andelen ar ett falt, forst bland andelarna
+   *  (docs/design.md, "Bjud in från Inställningar"). I steget efter
+   *  andelsfragan ar den redan sparad och skickas med som den ar. */
+  egenAndelFalt?: boolean;
+  /** Kortet overst, med andelarna som de star i falten medan hon skriver
+   *  (null = tomt eller ogiltigt). Forsvinner med formularet. */
+  kort?: (andelar: { egen: number | null; inbjuden: number; ovriga: number }) => ReactNode;
   onKlar: () => void;
 }) {
-  const [steg, setSteg] = useState<1 | 2>(1);
   const [epost, setEpost] = useState("");
   const [resultat, action, pagar] = useActionState<InbjudanResultat, FormData>(
     skapaInbjudanAction,
@@ -262,26 +246,10 @@ export function SkapaInbjudan({
   const [kopPris, setKopPris] = useState("");
 
   if (resultat.ok) {
-    if (!somSkarm) {
-      return (
-        <div className={FORMULARKORT_KLASS}>
-          <Inbjudningskod resultat={resultat} onKlar={onKlar} />
-        </div>
-      );
-    }
-    // Koden och lanken som forut, och foten "Klar" tillbaka till
-    // installningarna.
     return (
-      <Helskarm titel="Bjud in" avbryt={<span aria-hidden />}>
-        <div className="rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm">
-          <Inbjudningskod resultat={resultat} onKlar={onKlar} utanKlar />
-        </div>
-        <FastFot>
-          <button type="button" onClick={onKlar} className={PRIMARKNAPP_KLASS}>
-            Klar
-          </button>
-        </FastFot>
-      </Helskarm>
+      <div className={FORMULARKORT_KLASS}>
+        <Inbjudningskod resultat={resultat} onKlar={onKlar} />
+      </div>
     );
   }
 
@@ -313,43 +281,7 @@ export function SkapaInbjudan({
   // Steget har ingen Nasta: allt prövas på en gång. Den inbjudnas andel maste
   // vara ifylld, inte bara giltig.
   const kanSkapa =
-    overSumma === null &&
-    fragornaBesvarade &&
-    (somSkarm || (kanGaVidare && inbjudenText.trim() !== "" && egen !== undefined));
-
-  const steg1 = (
-    <>
-      <p className="text-text-primar">{INBJUDAN_SER_ALLT}</p>
-      <Falt
-        etikett="E-postadress"
-        hjalp="Adressen personen loggar in med. Bara den adressen kan använda inbjudan."
-      >
-        <input
-          type="email"
-          name="epost"
-          autoComplete="off"
-          className={INPUT_KLASS}
-          placeholder="namn@exempel.se"
-          onChange={(e) => setEpost(e.currentTarget.value)}
-        />
-      </Falt>
-      <Falt etikett="Din ägarandel" hjalp="Ändra den om ni delar på ägandet.">
-        <AgarandelFalt name="egen_andel" defaultValue={egenText} onVarde={setEgenText} />
-      </Falt>
-      <Falt etikett="Den inbjudnas ägarandel">
-        <AgarandelFalt name="inbjuden_andel" onVarde={setInbjudenText} fel={overSumma ?? undefined} />
-      </Falt>
-      <div className="flex justify-between gap-3">
-        <span className="text-text-sekundar">
-          {ovrigaSumma > 0 ? `Tillsammans, med övrigas ${formateraAndel(ovrigaSumma)}` : "Tillsammans"}
-        </span>
-        {/* Fargen forstarker, meningen vid faltet ovan bar beskedet. */}
-        <span className={`tabular-nums ${summa > HOGSTA_ANDELSSUMMA ? "text-accent" : "text-text-primar"}`}>
-          {formateraAndel(summa)}
-        </span>
-      </div>
-    </>
-  );
+    overSumma === null && fragornaBesvarade && kanGaVidare && inbjudenText.trim() !== "" && egen !== undefined;
 
   // Fragorna om nar och hur delagaren fick sin andel – samma i installningarnas
   // andra steg och i steget efter andelsfragan.
@@ -415,87 +347,17 @@ export function SkapaInbjudan({
       <p role="alert" className={FALTFEL_KLASS}>{svar.aktuellt.fel}</p>
     ) : null;
 
-  const steg2 = (
-    <>
-      {fragorna}
-      <p className={HJALPTEXT_KLASS}>
-        Andelen avgör vad som står i ditt deklarationsunderlag, och bekräftas när bostaden markeras som såld.
-      </p>
-      {serverfel}
-    </>
-  );
-
-  if (somSkarm) {
-    return (
-      <Helskarm
-        titel="Bjud in"
-        avbryt={
-          <button type="button" onClick={onKlar} className={AVBRYT_KLASS}>
-            Avbryt
-          </button>
-        }
-        steg={<Stegindikator aktuellt={steg} steg={INBJUDAN_STEGEN} />}
-      >
-        <form
-          onSubmit={(e) => {
-            // Enter i forsta steget gar vidare, det skickar inte.
-            if (steg === 1) {
-              e.preventDefault();
-              if (kanGaVidare) setSteg(2);
-              return;
-            }
-            if (!kanSkapa) {
-              e.preventDefault();
-              return;
-            }
-            hanteraSubmit(e);
-            skickaUtanNollstallning(e, action);
-          }}
-          onChange={svar.glom}
-          className={FORMULARKORT_KLASS}
-        >
-          {/* Bada stegen ligger kvar i formularet, sa att allt skickas med.
-              Det doljda skalet har ingen layoutklass: en display-klass pa
-              samma element skulle vinna over hidden. */}
-          <div hidden={steg !== 1} data-inbjudan-steg="1">
-            <div className="flex flex-col gap-4">{steg1}</div>
-          </div>
-          <div hidden={steg !== 2} data-inbjudan-steg="2">
-            <div className="flex flex-col gap-4">{steg2}</div>
-          </div>
-          <FastFot>
-            {steg === 1 ? (
-              <button
-                key="nasta"
-                type="button"
-                disabled={!kanGaVidare}
-                onClick={() => setSteg(2)}
-                className={PRIMARKNAPP_KLASS}
-              >
-                Nästa
-              </button>
-            ) : (
-              <div key="skapa" className="flex gap-3">
-                <button type="button" onClick={() => setSteg(1)} className={SEKUNDARKNAPP_KLASS}>
-                  Tillbaka
-                </button>
-                <button type="submit" disabled={pagar || !kanSkapa} className={PRIMARKNAPP_KLASS}>
-                  {pagar ? "Skapar…" : "Skapa inbjudan"}
-                </button>
-              </div>
-            )}
-          </FastFot>
-        </form>
-      </Helskarm>
-    );
-  }
-
   // Det som ar kvar nar den egna och ovrigas andelar ar dragna, under det
   // tomma andelsfaltet.
   const resten = 100 - (egen ?? 0) - ovrigaSumma;
 
   return (
     <>
+      {kort?.({
+        egen: egen ?? null,
+        inbjuden: inbjuden ?? 0,
+        ovriga: ovrigaSumma,
+      })}
       {ovanfor}
       {/* Skickas fran onSubmit, inte via action-propen: React nollstaller annars
           formularet nar servern avvisar, och e-postadressen forsvinner
@@ -514,9 +376,11 @@ export function SkapaInbjudan({
         onChange={svar.glom}
         className={`${FORMULARKORT_KLASS} flex flex-col gap-4`}
       >
-        {/* Den egna andelen ar redan sparad och ar inget falt har; den skickas
-            med som den sparades. */}
-        <input type="hidden" name="egen_andel" value={egenText} />
+        {egenAndelFalt ? null : (
+          // Den egna andelen ar redan sparad och ar inget falt har; den
+          // skickas med som den sparades.
+          <input type="hidden" name="egen_andel" value={egenText} />
+        )}
         <Falt etikett="Delägarens e-post">
           <input
             type="email"
@@ -527,6 +391,11 @@ export function SkapaInbjudan({
             onChange={(e) => setEpost(e.currentTarget.value)}
           />
         </Falt>
+        {egenAndelFalt ? (
+          <Falt etikett={DIN_ANDEL} hjalp={DIN_ANDEL_HJALP}>
+            <AgarandelFalt name="egen_andel" defaultValue={egenText} onVarde={setEgenText} />
+          </Falt>
+        ) : null}
         <div>
           <Falt etikett="Delägarens andel">
             <AgarandelFalt name="inbjuden_andel" onVarde={setInbjudenText} fel={overSumma ?? undefined} felSomRuta />

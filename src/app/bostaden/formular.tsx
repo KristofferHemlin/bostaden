@@ -134,47 +134,82 @@ export function Inbjudningserbjudande({
   const router = useRouter();
   return (
     <>
-      <div className="rounded-xl border border-linje bg-yta-upphojd px-5 py-4" data-sparad-andel="">
-        <div className="flex items-center gap-4">
-          {/* Cirkeln sager samma sak som talet bredvid och doljs for uppläsare. */}
-          <div
-            aria-hidden="true"
-            data-andelscirkel=""
-            className="h-16 w-16 shrink-0 rounded-full"
-            style={{
-              background: `conic-gradient(var(--text-primar) 0 ${egenAndel}%, var(--yta-nedsankt) ${egenAndel}% 100%)`,
-            }}
-          />
-          <div className="min-w-0">
-            <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
-              {formateraAndel(egenAndel)}
-            </div>
-            <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{ANDELEN_AR_SPARAD}</p>
-          </div>
-        </div>
-      </div>
+      <Andelskort egen={egenAndel} text={ANDELEN_AR_SPARAD} />
       <SkapaInbjudan
         egenAndel={egenAndel}
         ovriga={[]}
         avbrytText="Inte nu"
         kopeskillingOren={kopeskillingOren}
         tilltradesdatum={tilltradesdatum}
-        ovanfor={
-          <div className="flex flex-col gap-3 px-1">
-            <h1 className="font-rubrik text-2xl text-text-primar">{BJUD_IN_RUBRIK}</h1>
-            <p className="flex items-start gap-3 font-granssnitt text-[15px] text-text-primar">
-              <span
-                aria-hidden
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yta-nedsankt text-sm"
-              >
-                ✓
-              </span>
-              <span className="pt-0.5">{VAD_SOM_DELAS}</span>
-            </p>
-          </div>
-        }
+        ovanfor={<InbjudanRubrik rubrik={BJUD_IN_RUBRIK} />}
         onKlar={() => router.push(dit)}
       />
     </>
+  );
+}
+
+/**
+ * Kortet med andelen overst i inbjudan (docs/design.md, "Steget Bjud in en
+ * delägare" och "Bjud in från Inställningar"): en cirkel pa 64 px och talet
+ * bredvid. Cirkeln sager samma sak som talet och doljs for uppläsare. Den
+ * egna delen ar morkast; delagarens och ovrigas delar, nar de finns, star i
+ * allt ljusare toner av samma farg.
+ */
+export function Andelskort({
+  egen,
+  inbjuden = 0,
+  ovriga = 0,
+  text,
+}: {
+  /** null nar andelen inte ar angiven eller faltet ar ogiltigt: talet blir ett streck. */
+  egen: number | null;
+  inbjuden?: number;
+  ovriga?: number;
+  text: string;
+}) {
+  const e = egen ?? 0;
+  const delar: [string, number][] = [
+    ["var(--text-primar)", e],
+    ["color-mix(in srgb, var(--text-primar) 45%, var(--yta-nedsankt))", inbjuden],
+    ["color-mix(in srgb, var(--text-primar) 20%, var(--yta-nedsankt))", ovriga],
+  ];
+  let fran = 0;
+  const steg: string[] = [];
+  for (const [farg, andel] of delar) {
+    if (andel <= 0) continue;
+    const till = Math.min(100, fran + andel);
+    // Den forsta delen borjar vid 0 utan procenttecken, som forut: "0 50%".
+    steg.push(`${farg} ${fran === 0 ? "0" : `${fran}%`} ${till}%`);
+    fran = till;
+  }
+  steg.push(`var(--yta-nedsankt) ${fran}% 100%`);
+  const bild = `conic-gradient(${steg.join(", ")})`;
+  return (
+    <div className="rounded-xl border border-linje bg-yta-upphojd px-5 py-4" data-sparad-andel="">
+      <div className="flex items-center gap-4">
+        <div aria-hidden="true" data-andelscirkel="" className="h-16 w-16 shrink-0 rounded-full" style={{ background: bild }} />
+        <div className="min-w-0">
+          <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
+            {egen === null ? "–" : formateraAndel(egen)}
+          </div>
+          <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{text}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Rubriken och raden om vad som delas, ovanfor inbjudans formular. */
+export function InbjudanRubrik({ rubrik }: { rubrik: string }) {
+  return (
+    <div className="flex flex-col gap-3 px-1">
+      <h1 className="font-rubrik text-2xl text-text-primar">{rubrik}</h1>
+      <p className="flex items-start gap-3 font-granssnitt text-[15px] text-text-primar">
+        <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yta-nedsankt text-sm">
+          ✓
+        </span>
+        <span className="pt-0.5">{VAD_SOM_DELAS}</span>
+      </p>
+    </div>
   );
 }

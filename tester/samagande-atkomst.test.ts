@@ -111,6 +111,7 @@ import VadOchVarSida from "@/app/projekt/[id]/vad-och-var/page";
 import FragorOmBostadenSida from "@/app/bostaden/fragor/page";
 import BostadenAndelSida from "@/app/bostaden/andel/page";
 import BjudInSida from "@/app/bostaden/bjud-in/page";
+import BjudInFranInstallningarSida from "@/app/installningar/bjud-in/page";
 import KopeskillingSida from "@/app/bostaden/kopeskilling/page";
 import ForsaljningAndelSida from "@/app/forsaljning/andel/page";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
@@ -689,6 +690,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   // vägarna fanns före omläggningen och stod aldrig i listan.
   { vag: "sida /bostaden/andel", anrop: () => BostadenAndelSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /bostaden/bjud-in", anrop: () => BjudInSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
+  { vag: "sida /installningar/bjud-in", anrop: () => BjudInFranInstallningarSida(), avslag: "fel" },
   { vag: "sida /bostaden/kopeskilling", anrop: () => KopeskillingSida(), avslag: "fel" },
   { vag: "sida /forsaljning/andel", anrop: () => ForsaljningAndelSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /forsaljning/samma-del", anrop: () => SammaDelSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
