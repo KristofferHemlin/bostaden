@@ -5,6 +5,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { andelPaDatum, type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
+import { FEL_HUR, FEL_NYCKLAR } from "@/lib/agarperioder-text";
 import { lasAndel } from "@/lib/andelar";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor, sparadDag } from "@/lib/format";
@@ -240,7 +241,7 @@ export interface KopAvAndel {
 
 /**
  * Svaren pa fragorna om nar och hur den inbjudna fick sin andel. Null betyder
- * samma dag – som innan fragorna fanns. "På annat sätt" (bodelning, gava,
+ * samma dag – som innan fragorna fanns. Ett obesvarat svar ar ett fel. "På annat sätt" (bodelning, gava,
  * arv) stods inte an och raknas som samma dag.
  */
 export function tolkaKopAvAndel(
@@ -248,6 +249,11 @@ export function tolkaKopAvAndel(
   tilltradesdatum: string,
   idag: string = idagISverige(),
 ): { ok: true; kop: KopAvAndel | null } | { ok: false; fel: string } {
+  // Inget forval sedan 2026-12-18: ett obesvarat svar ar ett fel, aldrig
+  // samma dag (docs/design.md, "Delägare som fick sina andelar vid olika
+  // tillfällen").
+  if (svar.nycklar !== "samma" && svar.nycklar !== "senare") return { ok: false, fel: FEL_NYCKLAR };
+  if (svar.nycklar === "senare" && svar.hur !== "kop" && svar.hur !== "annat") return { ok: false, fel: FEL_HUR };
   if (svar.nycklar !== "senare" || svar.hur !== "kop") return { ok: true, kop: null };
   const datum = svar.datum.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {

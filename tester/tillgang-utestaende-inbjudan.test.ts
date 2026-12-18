@@ -53,7 +53,7 @@ function formular(falt: Record<string, string>): FormData {
 type Kod = { ok: true; lank: string; qrSvg: string; epost: string; harKonto: boolean };
 
 async function bjudIn(): Promise<Kod> {
-  const svar = await skapaInbjudanAction({}, formular({ epost: "doris@exempel.se", egen_andel: "50", inbjuden_andel: "50" }));
+  const svar = await skapaInbjudanAction({}, formular({ epost: "doris@exempel.se", egen_andel: "50", inbjuden_andel: "50", nycklar: "samma" }));
   if (!svar.ok) throw new Error(`inbjudan skapades inte: ${svar.fel}`);
   return svar;
 }

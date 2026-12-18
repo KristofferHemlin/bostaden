@@ -173,6 +173,8 @@ describe("inbjudan", () => {
     // Inbjudan har tva steg sedan 2026-12-14 (docs/design.md,
     // "Inställningssidan, ny form"): adressen star i det forsta.
     await tryck("Nästa");
+    // Nyckelfrågan har inget förval sedan 2026-12-18.
+    await tryck("Ja, samma dag");
     await tryck("Skapa inbjudan");
     expect(h.skapaInbjudan).toHaveBeenCalledTimes(1);
     await vantaPaFel("Ägarandelarna blir tillsammans mer än 100 %.");

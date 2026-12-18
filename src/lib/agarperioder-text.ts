@@ -2,7 +2,7 @@
 // docs/design.md, "Delägare som fick sina andelar vid olika tillfällen", och
 // tester/agarperioder-lydelser.test.ts provar att koden sager samma sak.
 
-import { andelIOrd, andelIOrdVersal } from "@/doman/agarperioder";
+import { andelIOrd } from "@/doman/agarperioder";
 import { formateraAndel } from "@/lib/samagande";
 import { formateraKronor } from "@/lib/format";
 
@@ -17,21 +17,34 @@ export const ANNAT_STODS_INTE =
 export const FRAGA_NAR = "När fick delägaren sin andel?";
 export const FRAGA_PRIS = "Vad betalade delägaren för sin andel?";
 
+// Informationsknapparna vid nyckelfragan och fragan om hur (docs/design.md,
+// "Informationsknappen vid en fråga"). Ingen annan fraga i inbjudan har en.
+export const INFO_NYCKLAR = "Om frågan om nycklarna";
+export const FORKLARING_NYCKLAR =
+  "Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter ditt tillträde.";
+export const INFO_HUR = "Om frågan om hur delägaren fick sin andel";
+export const FORKLARING_HUR =
+  "Köpte delägaren andelen av dig blir det en egen försäljning för dig, med ett eget år att deklarera.";
+
+// Serverns fel nar en fraga saknar svar. Fragorna har inget forval sedan
+// 2026-12-18; knappen ar avstangd tills de ar besvarade, och servern provar
+// samma sak.
+export const FEL_NYCKLAR = "Välj om delägaren fick nycklarna samma dag som du.";
+export const FEL_HUR = "Välj hur delägaren fick sin andel.";
+
+const STANDARD_PRIS = "t.ex. 500 000";
+
 /**
- * Meningen under kopfragorna: vad kopet betyder for den som salde. `salt` ar
- * den inbjudnas andel – det hon salde – och `kvar` hennes egen efter kopet.
+ * Platshallaren i prisfaltet: koppeskillingen ganger delagarens andel,
+ * avrundad till hela tusental kronor (docs/design.md, "Steget Bjud in en
+ * delägare"). Ett exempel, aldrig ett varde – den sparas inte. Utan
+ * koppeskilling eller andel, eller nar exemplet blir noll, star dagens.
  */
-export function kopetsInnebord({ salt, kvar, ar }: { salt: number; kvar: number; ar: number }): string {
-  const resten =
-    salt === 50 && kvar === 50
-      ? "Den andra hälften sparar appen till nästa."
-      : `${andelIOrdVersal(kvar)} sparar appen till nästa.`;
-  return (
-    `Då sålde du ${andelIOrd(salt)} av bostaden ${ar}. ` +
-    `Den försäljningen deklareras ${ar + 1}, för inkomståret ${ar}. ` +
-    `${andelIOrdVersal(salt)} av varje kvitto från före ${ar} hör till den försäljningen. ` +
-    resten
-  );
+export function prisPlatshallare(kopeskillingOren: number | null, delagarensAndel: number | undefined): string {
+  if (kopeskillingOren === null || delagarensAndel === undefined) return STANDARD_PRIS;
+  const kronor = Math.round((kopeskillingOren / 100) * (delagarensAndel / 100) / 1000) * 1000;
+  if (!(kronor > 0)) return STANDARD_PRIS;
+  return `t.ex. ${String(kronor).replace(/\B(?=(\d{3})+(?!\d))/g, " ")}`;
 }
 
 export const KVAR_RUBRIK = "Kvar att dra av från tiden innan du sålde en andel";

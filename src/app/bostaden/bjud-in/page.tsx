@@ -1,7 +1,7 @@
-// Inbjudan av en delagare. Sedan 2026-12-18 leder "Spara ägarandelen" hit
-// under 100 % (beslutat av Kristoffer, fore docs/design.md), med andelen
-// redan sparad och ekad overst.
-// Ett erbjudande, aldrig ett krav: "Hoppa över" lamnar ingenting halvt, och
+// Steget Bjud in en delägare (docs/design.md, samma rubrik). "Spara
+// ägarandelen" leder hit under 100 %, med andelen redan sparad och visad
+// overst.
+// Ett erbjudande, aldrig ett krav: "Inte nu" lamnar ingenting halvt, och
 // kortet pa startsidan kommer inte tillbaka for en utebliven inbjudan.
 //
 // Nas den utan att erbjudandet galler – andelen ar 100 % eller obesvarad, eller
@@ -10,7 +10,7 @@
 import { redirect } from "next/navigation";
 import { Skarm } from "@/components/skarm";
 import { erbjudandetGaller, nastaSidan } from "@/lib/bostadsuppgifter";
-import { BJUD_IN_KNAPPEN, Inbjudningserbjudande } from "../formular";
+import { Inbjudningserbjudande } from "../formular";
 import { TILL_OVERSIKTEN, lasFragesidan } from "../sida";
 
 export const metadata = { title: "Bjud in" };
@@ -30,12 +30,18 @@ export default async function BjudInSida({
   if (egenAndel === null || !erbjudandetGaller(egenAndel, andraFinns)) redirect(dit);
 
   return (
+    // Sidans enda h1 ar stegets rubrik, inne i erbjudandet: den forsvinner
+    // med formularet nar inbjudan ar skapad.
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={BJUD_IN_KNAPPEN}
       bakLank={franExport ? { href: "/export", text: "Deklaration" } : TILL_OVERSIKTEN}
+      egnaKort
     >
-      <Inbjudningserbjudande egenAndel={egenAndel} dit={dit} />
+      <Inbjudningserbjudande
+        egenAndel={egenAndel}
+        dit={dit}
+        kopeskillingOren={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
+      />
     </Skarm>
   );
 }

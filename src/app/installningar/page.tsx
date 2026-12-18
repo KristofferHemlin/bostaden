@@ -130,6 +130,8 @@ export default async function InstallningarSida({
             andel: i.andel,
             franDig: i.inbjudenAv === anvandare.id,
           })),
+          // Platshallaren i prisfaltet (docs/design.md, "Steget Bjud in en delägare").
+          kopeskillingOren: bostad.kopeskilling === null ? null : Number(bostad.kopeskilling),
         }}
         bostadsnamn={bostadsnamn}
         saldDatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}

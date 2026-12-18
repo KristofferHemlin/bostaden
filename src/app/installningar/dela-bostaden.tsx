@@ -25,18 +25,24 @@ import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { ValKnappar } from "@/components/val-knappar";
+import { AndelarGarInteIhop } from "@/components/andelar-gar-inte-ihop";
 import {
   ANNAT_STODS_INTE,
+  FORKLARING_HUR,
+  FORKLARING_NYCKLAR,
   FRAGA_HUR,
   FRAGA_NAR,
   FRAGA_NYCKLAR,
   FRAGA_PRIS,
+  INFO_HUR,
+  INFO_NYCKLAR,
   SVAR_ANNAT,
   SVAR_KOP,
   SVAR_SAMMA_DAG,
   SVAR_SENARE,
-  kopetsInnebord,
+  prisPlatshallare,
 } from "@/lib/agarperioder-text";
+import { oreFranKronor } from "@/lib/format";
 import {
   FALTFEL_KLASS,
   Falt,
@@ -75,6 +81,9 @@ export interface TillgangData {
    *  andelen fragades. `franDig`: den inloggade bjod in – hennes andel
    *  sanktes da, och forslaget vid en aterkallelse lagger tillbaka inbjudans. */
   inbjudningar: { id: string; epost: string; andel: number | null; franDig: boolean }[];
+  /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. null nar
+   *  den inte ar angiven. */
+  kopeskillingOren?: number | null;
 }
 
 /** Texten overst i inbjudningsformularet: vad som delas (docs/design.md, "Att
@@ -82,6 +91,9 @@ export interface TillgangData {
  *  Tillgang och i erbjudandet efter andelsfragan pa startsidan. */
 export const INBJUDAN_SER_ALLT =
   "Den du bjuder in ser allt: varje kvitto, varje belopp, hela historiken och underlaget. Ni ser samma bostad, och båda kan lägga in nya kvitton.";
+
+/** Kortet runt inbjudans formular. */
+const FORMULARKORT_KLASS = "rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm";
 
 // 44 px hog (docs/design.md, "Vad 44 px-regeln gäller").
 const TEXTLANK_KLASS =
@@ -157,6 +169,7 @@ export function TillgangKort({ data }: { data: TillgangData }) {
           <SkapaInbjudan
             somSkarm
             egenAndel={egen}
+            kopeskillingOren={data.kopeskillingOren ?? null}
             ovriga={[
               ...data.medlemmar.filter((m) => !m.du).map((m) => m.andel),
               ...data.inbjudningar.map((i) => i.andel),
@@ -180,17 +193,26 @@ export function SkapaInbjudan({
   ovriga,
   avbrytText = "Avbryt",
   somSkarm = false,
+  kopeskillingOren = null,
+  ovanfor,
   onKlar,
 }: {
+  /** Bostadens koppeskilling i oren: platshallaren i prisfaltet ar den
+   *  ganger delagarens andel (docs/design.md, "Steget Bjud in en delägare"). */
+  kopeskillingOren?: number | null;
+  /** Steget: rubriken och raden om vad som delas, ovanfor formularet. De ar
+   *  en upplysning fore beslutet och forsvinner med formularet. */
+  ovanfor?: ReactNode;
   /** null nar den inte ar angiven – faltet borjar da tomt. */
   egenAndel: number | null;
   /** Andelar som redan ar tagna av andra medlemmar och utestaende inbjudningar.
    *  null = inte angiven, och raknas inte i summan. */
   ovriga: (number | null)[];
-  /** Erbjudandet efter andelsfragan sager "Hoppa över" – det avbryter inget. */
+  /** Steget efter andelsfragan sager "Inte nu" – det avbryter inget. */
   avbrytText?: string;
-  /** Installningarna: en egen skarm med tva steg och fast fot. Startsidans
-   *  erbjudande har formularet pa en skarm som forut. */
+  /** Installningarna: en egen skarm med tva steg och fast fot. Steget efter
+   *  andelsfragan har formularet pa en skarm, utan den egna andelen som falt
+   *  (docs/design.md, "Steget Bjud in en delägare"). */
   somSkarm?: boolean;
   onKlar: () => void;
 }) {
@@ -206,15 +228,22 @@ export function SkapaInbjudan({
   // Tomt nar den egna andelen inte ar angiven – aldrig 100 som gissning.
   const [egenText, setEgenText] = useState(egenAndel === null ? "" : String(egenAndel).replace(".", ","));
   const [inbjudenText, setInbjudenText] = useState("");
-  // Nar delagaren fick sin andel (src/doman/agarperioder.ts). "Ja, samma dag"
-  // ar forvalt och beter sig exakt som innan fragan fanns.
-  const [nycklar, setNycklar] = useState<"samma" | "senare">("samma");
+  // Nar delagaren fick sin andel (src/doman/agarperioder.ts). Inget forval
+  // sedan 2026-12-18 (docs/design.md, "Delägare som fick sina andelar vid
+  // olika tillfällen"): Skapa inbjudan ar avstangd tills fragan ar besvarad.
+  const [nycklar, setNycklar] = useState<"samma" | "senare" | "">("");
   const [hur, setHur] = useState<"kop" | "annat" | "">("");
   const [kopdatum, setKopdatum] = useState("");
   const [kopPris, setKopPris] = useState("");
 
   if (resultat.ok) {
-    if (!somSkarm) return <Inbjudningskod resultat={resultat} onKlar={onKlar} />;
+    if (!somSkarm) {
+      return (
+        <div className={FORMULARKORT_KLASS}>
+          <Inbjudningskod resultat={resultat} onKlar={onKlar} />
+        </div>
+      );
+    }
     // Koden och lanken som forut, och foten "Klar" tillbaka till
     // installningarna.
     return (
@@ -248,6 +277,19 @@ export function SkapaInbjudan({
   const egenOgiltig = egenText.trim() !== "" && agarandelFel(egenText) !== null;
   const inbjudenOgiltig = inbjudenText.trim() !== "" && agarandelFel(inbjudenText) !== null;
   const kanGaVidare = EPOST_MONSTER.test(epost.trim()) && overSumma === null && !egenOgiltig && !inbjudenOgiltig;
+  // Varje fraga som syns ar besvarad (docs/design.md, "Steget Bjud in en
+  // delägare"). Servern provar samma sak och sager vad som saknas.
+  const kopPrisOren = oreFranKronor(kopPris);
+  const fragornaBesvarade =
+    nycklar === "samma" ||
+    (nycklar === "senare" &&
+      (hur === "annat" || (hur === "kop" && kopdatum !== "" && kopPrisOren !== null && kopPrisOren > 0)));
+  // Steget har ingen Nasta: allt prövas på en gång. Den inbjudnas andel maste
+  // vara ifylld, inte bara giltig.
+  const kanSkapa =
+    overSumma === null &&
+    fragornaBesvarade &&
+    (somSkarm || (kanGaVidare && inbjudenText.trim() !== "" && egen !== undefined));
 
   const steg1 = (
     <>
@@ -283,7 +325,9 @@ export function SkapaInbjudan({
     </>
   );
 
-  const steg2 = (
+  // Fragorna om nar och hur delagaren fick sin andel – samma i installningarnas
+  // andra steg och i steget efter andelsfragan.
+  const fragorna = (
     <>
       <ValKnappar
         fraga={FRAGA_NYCKLAR}
@@ -294,6 +338,7 @@ export function SkapaInbjudan({
           { varde: "senare", text: SVAR_SENARE },
         ]}
         onVal={setNycklar}
+        info={{ namn: INFO_NYCKLAR, text: FORKLARING_NYCKLAR }}
       />
       {nycklar === "senare" ? (
         <ValKnappar
@@ -305,11 +350,13 @@ export function SkapaInbjudan({
             { varde: "annat", text: SVAR_ANNAT },
           ]}
           onVal={setHur}
+          info={{ namn: INFO_HUR, text: FORKLARING_HUR }}
         />
       ) : null}
       {/* "På annat sätt" raknas som samma dag – bodelning, gava och arv ar
-          medvetet uppskjutna. */}
-      {nycklar === "senare" && hur === "annat" ? <p className={HJALPTEXT_KLASS}>{ANNAT_STODS_INTE}</p> : null}
+          medvetet uppskjutna. Meningen star alltid: den sager att appen raknar
+          annorlunda an hon kan tro, och hor aldrig bakom en informationsknapp. */}
+      {nycklar === "senare" && hur === "annat" ? <p className="text-text-primar">{ANNAT_STODS_INTE}</p> : null}
       {nycklar === "senare" && hur === "kop" ? (
         <>
           <Falt etikett={FRAGA_NAR}>
@@ -319,28 +366,35 @@ export function SkapaInbjudan({
               framtidsFelmeddelande="Datumet kan inte ligga i framtiden."
             />
           </Falt>
+          {/* Ingen mening under priset sedan 2026-12-18: det den sa star i
+              delforsaljningens deklaration. Platshallaren ar ett exempel ur
+              koppeskillingen, aldrig ett varde. */}
           <Falt etikett={FRAGA_PRIS}>
             <BeloppFalt
               name="kop_pris"
               value={kopPris}
               onValueChange={setKopPris}
               className={INPUT_KLASS}
-              placeholder="t.ex. 500 000"
+              placeholder={prisPlatshallare(kopeskillingOren, inbjuden)}
             />
           </Falt>
-          {kopdatum !== "" && egen !== undefined && inbjuden !== undefined ? (
-            <p className={HJALPTEXT_KLASS}>
-              {kopetsInnebord({ salt: inbjuden, kvar: egen, ar: Number(kopdatum.slice(0, 4)) })}
-            </p>
-          ) : null}
         </>
       ) : null}
+    </>
+  );
+
+  const serverfel =
+    svar.aktuellt && !svar.aktuellt.ok && svar.aktuellt.fel ? (
+      <p role="alert" className={FALTFEL_KLASS}>{svar.aktuellt.fel}</p>
+    ) : null;
+
+  const steg2 = (
+    <>
+      {fragorna}
       <p className={HJALPTEXT_KLASS}>
         Andelen avgör vad som står i ditt deklarationsunderlag, och bekräftas när bostaden markeras som såld.
       </p>
-      {svar.aktuellt && !svar.aktuellt.ok && svar.aktuellt.fel ? (
-        <p role="alert" className={FALTFEL_KLASS}>{svar.aktuellt.fel}</p>
-      ) : null}
+      {serverfel}
     </>
   );
 
@@ -363,7 +417,7 @@ export function SkapaInbjudan({
               if (kanGaVidare) setSteg(2);
               return;
             }
-            if (overSumma) {
+            if (!kanSkapa) {
               e.preventDefault();
               return;
             }
@@ -371,7 +425,7 @@ export function SkapaInbjudan({
             skickaUtanNollstallning(e, action);
           }}
           onChange={svar.glom}
-          className="rounded-xl border border-linje bg-yta-upphojd p-5 font-granssnitt text-sm"
+          className={FORMULARKORT_KLASS}
         >
           {/* Bada stegen ligger kvar i formularet, sa att allt skickas med.
               Det doljda skalet har ingen layoutklass: en display-klass pa
@@ -398,7 +452,7 @@ export function SkapaInbjudan({
                 <button type="button" onClick={() => setSteg(1)} className={SEKUNDARKNAPP_KLASS}>
                   Tillbaka
                 </button>
-                <button type="submit" disabled={pagar || overSumma !== null} className={PRIMARKNAPP_KLASS}>
+                <button type="submit" disabled={pagar || !kanSkapa} className={PRIMARKNAPP_KLASS}>
                   {pagar ? "Skapar…" : "Skapa inbjudan"}
                 </button>
               </div>
@@ -409,44 +463,72 @@ export function SkapaInbjudan({
     );
   }
 
+  // Det som ar kvar nar den egna och ovrigas andelar ar dragna, under det
+  // tomma andelsfaltet.
+  const resten = 100 - (egen ?? 0) - ovrigaSumma;
+
   return (
-    // Skickas fran onSubmit, inte via action-propen: React nollstaller annars
-    // formularet nar servern avvisar, och e-postadressen forsvinner
-    // (src/lib/skicka-utan-nollstallning.ts).
-    <form
-      onSubmit={(e) => {
-        // Knappen ar avstangd over taket; det har stoppar ocksa Enter i ett
-        // falt. Servern vagrar anda (src/lib/inbjudan.ts).
-        if (overSumma) {
-          e.preventDefault();
-          return;
-        }
-        hanteraSubmit(e);
-        skickaUtanNollstallning(e, action);
-      }}
-      onChange={svar.glom}
-      className="flex flex-col gap-4"
-    >
-      {/* Upplysningen fore beslutet, ovanfor falten pa samma skarm – inte ett
-          eget steg med Fortsätt. Den hor till formularet och forsvinner med
-          det nar inbjudan ar skapad: nar QR-koden visas ar beslutet fattat
-          (docs/design.md, "Att bjuda in en delägare"). Startsidans erbjudande
-          visar formularet sa har; installningarna i tva steg ovan. */}
-      {steg1}
-      {steg2}
-      {/* Sekundarknappen har ingen egen stil for avstangt lage; samma
-          nedtoning som primarknappen, sa att en spärrad knapp inte ser tand ut. */}
-      <button
-        type="submit"
-        disabled={pagar || overSumma !== null}
-        className={`${SEKUNDARKNAPP_KLASS} disabled:opacity-60`}
+    <>
+      {ovanfor}
+      {/* Skickas fran onSubmit, inte via action-propen: React nollstaller annars
+          formularet nar servern avvisar, och e-postadressen forsvinner
+          (src/lib/skicka-utan-nollstallning.ts). */}
+      <form
+        onSubmit={(e) => {
+          // Knappen ar avstangd tills allt ar besvarat; det har stoppar ocksa
+          // Enter i ett falt. Servern vagrar anda (src/lib/inbjudan.ts).
+          if (!kanSkapa) {
+            e.preventDefault();
+            return;
+          }
+          hanteraSubmit(e);
+          skickaUtanNollstallning(e, action);
+        }}
+        onChange={svar.glom}
+        className={`${FORMULARKORT_KLASS} flex flex-col gap-4`}
       >
-        {pagar ? "Skapar…" : "Skapa inbjudan"}
-      </button>
-      <button type="button" onClick={onKlar} className={`${TEXTLANK_KLASS} self-start`}>
-        {avbrytText}
-      </button>
-    </form>
+        {/* Den egna andelen ar redan sparad och ar inget falt har; den skickas
+            med som den sparades. */}
+        <input type="hidden" name="egen_andel" value={egenText} />
+        <Falt etikett="Delägarens e-post">
+          <input
+            type="email"
+            name="epost"
+            autoComplete="off"
+            className={INPUT_KLASS}
+            placeholder="namn@exempel.se"
+            onChange={(e) => setEpost(e.currentTarget.value)}
+          />
+        </Falt>
+        <div>
+          <Falt etikett="Delägarens andel">
+            <AgarandelFalt name="inbjuden_andel" onVarde={setInbjudenText} fel={overSumma ?? undefined} felSomRuta />
+          </Falt>
+          {inbjudenText.trim() === "" && resten > 0 ? (
+            <span
+              data-resten=""
+              className="mt-2 inline-flex min-h-[36px] items-center rounded-full border border-sand-mork px-3.5 text-sm text-text-primar"
+            >
+              {`Resten: ${formateraAndel(resten)}`}
+            </span>
+          ) : null}
+        </div>
+        {fragorna}
+        {serverfel}
+        <div className="flex flex-col gap-1 pt-1">
+          <button type="submit" disabled={pagar || !kanSkapa} className={PRIMARKNAPP_KLASS}>
+            {pagar ? "Skapar…" : "Skapa inbjudan"}
+          </button>
+          <button
+            type="button"
+            onClick={onKlar}
+            className="inline-flex min-h-[44px] items-center justify-center self-center px-3 font-granssnitt text-base text-text-primar underline underline-offset-4"
+          >
+            {avbrytText}
+          </button>
+        </div>
+      </form>
+    </>
   );
 }
 
@@ -566,24 +648,6 @@ function PersonRad({
 
 /** Andelar over 100 %: dagens mening i en ruta, med den forsta meningen i
  *  fetstil (docs/design.md, "Inställningssidan, ny form"). */
-function AndelarGarInteIhop({ text }: { text: string }) {
-  const slut = text.indexOf(". ");
-  const forsta = slut === -1 ? text : text.slice(0, slut + 1);
-  const resten = slut === -1 ? "" : text.slice(slut + 2);
-  return (
-    <div
-      className="mt-2 flex gap-2.5 rounded-lg border border-andel-kant bg-andel-yta px-3 py-3 text-text-primar"
-      data-andelar-gar-inte-ihop=""
-    >
-      <span aria-hidden className="mt-[0.45em] inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-      <p>
-        <b className="font-semibold">{forsta}</b>
-        {resten ? ` ${resten}` : null}
-      </p>
-    </div>
-  );
-}
-
 /** Vagen tillbaka till samma lank och kod – i kortet Tillgang och i raden pa
  *  startskarmen (src/app/inbjudan/vantande-inbjudan.tsx). */
 export const VISA_LANKEN_IGEN = "Visa länken igen";

@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
-import { delagarlydelse } from "./_delagarlydelser";
 
 // Registreringen samlar in allt som beskriver bostaden; kortet pa startsidan
 // fragar om agarandelen, och om kopeskillingen nar den hoppades over
@@ -90,6 +89,19 @@ import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 // kastar pa modulniva tar hela filen med sig, och 30 tester forsvann sa
 // 2026-11-04 (CLAUDE.md, Tester).
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+
+/** En rad ur tabellen under "Steget Bjud in en delägare" i design.md. */
+function stegetsLydelse(var_: string): string {
+  const d = design();
+  const rubrik = "#### Steget Bjud in en delägare";
+  const start = d.indexOf(rubrik);
+  if (start < 0) throw new Error(`design.md saknar avsnittet ${rubrik}`);
+  const slut = d.indexOf("\n#", start + rubrik.length);
+  const rad = d.slice(start, slut < 0 ? undefined : slut).split("\n").find((r) => r.startsWith(`| ${var_} |`));
+  const m = rad?.match(/\| \*"([^"]+)"\* \|$/);
+  if (!m) throw new Error(`design.md saknar raden "${var_}" under ${rubrik}`);
+  return m[1];
+}
 
 /** Ett citat ur design.md efter en fast inledning – kastar om det inte finns. */
 function ur(monster: RegExp): string {
@@ -504,12 +516,11 @@ describe("kortet försvinner när inget är obesvarat", () => {
     const steget = renderToStaticMarkup(
       (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,
     );
-    const ekot = steget.match(/<p[^>]*data-andelseko[^>]*>([^<]*)<\/p>/)?.[1]?.replace(/\u00a0/g, " ");
-    // Lydelsen ur design.md, inte ur koden.
-    const lydelse = design().match(/\*\*Talet ekas tillbaka under fältet:\*\* \*"([^"]+)"\*/)?.[1];
-    if (!lydelse) throw new Error("design.md saknar ekots lydelse");
-    expect(ekot).toBe(lydelse);
-    expect(steget).toMatch(helText(delagarlydelse("Erbjudandets text")));
+    // Kortet överst säger den sparade andelen och design.md:s mening
+    // (docs/design.md, "Steget Bjud in en delägare").
+    const talet = steget.match(/<div[^>]*data-andelstal[^>]*>([^<]*)<\/div>/)?.[1]?.replace(/\u00a0/g, " ");
+    expect(talet).toBe("50 %");
+    expect(steget).toMatch(helText(stegetsLydelse("Meningen under andelen")));
   });
 
   it("andelen 50 %, och hoppas inbjudan över kommer kortet inte tillbaka", async () => {
@@ -519,7 +530,7 @@ describe("kortet försvinner när inget är obesvarat", () => {
     const erbjudande = renderToStaticMarkup(
       (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,
     );
-    expect(text(erbjudande)).toContain("|Hoppa över|");
+    expect(text(erbjudande)).toContain(`|${stegetsLydelse("Textknappen")}|`);
     // Hon hoppar over. Ingen inbjudan finns.
     expect(h.db.tabell("inbjudan")).toHaveLength(0);
     expect(kortet(await startsidan())).toBeNull();
@@ -918,7 +929,7 @@ describe("inställningarnas tomma rader följer tabellen i design.md", () => {
 
 describe("inbjudningssidans rubrik räknar inte de övriga delägarna", () => {
   it("rubriken är design.md:s lydelse, i sin helhet", async () => {
-    const lydelse = delagarlydelse("Knappen i andelsskärmens erbjudande, och inbjudningssidans rubrik");
+    const lydelse = stegetsLydelse("Inbjudningssidans rubrik");
     seeda({ kopeskilling: 325000000n, agarandel: 50 });
     const html = renderToStaticMarkup(
       (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,

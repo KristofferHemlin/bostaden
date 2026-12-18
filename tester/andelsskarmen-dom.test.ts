@@ -33,19 +33,10 @@ vi.mock("@/app/bostaden/actions", () => ({
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { AndelFormular, BJUD_IN_KNAPPEN, Inbjudningserbjudande } from "@/app/bostaden/formular";
+import { AndelFormular } from "@/app/bostaden/formular";
 import { ANDEL_NOLL } from "@/lib/agarandel";
-import { delagarlydelse } from "./_delagarlydelser";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-/** Ekot for 50 %, ordagrant ur design.md. */
-function ekotFor50(): string {
-  const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-  const m = design.match(/\*\*Talet ekas tillbaka under fältet:\*\* \*"([^"]+)"\*/);
-  if (!m) throw new Error("design.md saknar ekots lydelse");
-  return m[1];
-}
 
 /** Meningen for 0, ordagrant ur design.md. */
 function nollansLydelse(): string {
@@ -138,7 +129,7 @@ describe("skärmen ändras inte medan hon skriver", () => {
     await vanta(10_000);
     expect(eko()).toBeNull();
     expect(erbjudande()).toBeNull();
-    expect(knapp(BJUD_IN_KNAPPEN)).toBeNull();
+    expect(knapp("Bjud in en delägare")).toBeNull();
     expect([...behallare.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Spara ägarandelen"]);
   });
 
@@ -218,32 +209,7 @@ describe("Spara ägarandelen sparar svaret", () => {
   });
 });
 
-// Inbjudningssteget efter sparandet vid under 100 %: ekot överst, och
-// erbjudandets text oförändrad under (docs/design.md, "Appen räknar aldrig
-// de andra delägarna"). Texterna läses ur design.md och jämförs i sin helhet.
-describe("inbjudningssteget visar ekot och erbjudandet", () => {
-  async function renderaSteget(egenAndel: number) {
-    await act(async () =>
-      rot.render(createElement(Inbjudningserbjudande, { egenAndel, dit: "/" })),
-    );
-  }
+// Inbjudningssteget efter sparandet vid under 100 % provas sedan 2026-12-18 i
+// tester/inbjudan-bjud-in-steget-dom.test.ts (docs/design.md, "Steget Bjud in
+// en delägare").
 
-  it("50 %: ekot är design.md:s lydelse, och erbjudandets text följer direkt under", async () => {
-    await renderaSteget(50);
-    expect(eko()).toBe(ekotFor50());
-    const e = erbjudande();
-    if (!e) throw new Error("erbjudandets text renderades inte på inbjudningssteget");
-    expect([...e.querySelectorAll("p")].map((p) => p.textContent)).toEqual([delagarlydelse("Erbjudandets text")]);
-    expect(behallare.querySelector("[data-andelseko]")!.nextElementSibling).toBe(e);
-  });
-
-  it("ekot säger den sparade andelen, med decimaler", async () => {
-    await renderaSteget(33.33);
-    expect(eko()).toBe(ekotFor50().replace("50 %", "33,33 %"));
-  });
-
-  it("Hoppa över finns – erbjudandet är aldrig ett krav", async () => {
-    await renderaSteget(50);
-    expect(knapp("Hoppa över")).not.toBeNull();
-  });
-});

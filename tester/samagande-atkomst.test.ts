@@ -727,7 +727,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   },
   { vag: "markeraSald", anrop: () => markeraSald(START, formular({ forsaljningsdatum: "2026-09-01" })), avslag: "fel" },
   { vag: "angraForsaljningen", anrop: () => angraForsaljningen(START, formular({})), avslag: "fel" },
-  { vag: "skapaInbjudanAction", anrop: () => skapaInbjudanAction({}, formular({ epost: "erik@exempel.se", egen_andel: "50", inbjuden_andel: "50" })), avslag: "fel" },
+  { vag: "skapaInbjudanAction", anrop: () => skapaInbjudanAction({}, formular({ epost: "erik@exempel.se", egen_andel: "50", inbjuden_andel: "50", nycklar: "samma" })), avslag: "fel" },
   {
     vag: "skapaBilagepaket",
     anrop: () => skapaBilagepaket(START, formular({ agarandel: "100", tilltradesdatum: "2019-06-01" })),

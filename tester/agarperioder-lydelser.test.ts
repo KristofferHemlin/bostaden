@@ -25,7 +25,12 @@ import {
   DELFORS_VINST,
   delforsaljningIngress,
   delforsaljningRubrik,
-  kopetsInnebord,
+  FEL_HUR,
+  FEL_NYCKLAR,
+  FORKLARING_HUR,
+  FORKLARING_NYCKLAR,
+  INFO_HUR,
+  INFO_NYCKLAR,
   kvarRad,
   olikaTillfallenText,
 } from "@/lib/agarperioder-text";
@@ -58,7 +63,13 @@ const normal = (s: string) => s.replace(/ /g, " ");
 describe("lydelserna står i design.md och koden säger samma sak", () => {
   it.each([
     ["Frågan om nycklarna", FRAGA_NYCKLAR],
-    ["Svaret samma dag, förvalt", SVAR_SAMMA_DAG],
+    ["Svaret samma dag", SVAR_SAMMA_DAG],
+    ["Förklaringen bakom informationsknappen vid nycklarna", FORKLARING_NYCKLAR],
+    ["Förklaringen bakom informationsknappen vid hur", FORKLARING_HUR],
+    ["Informationsknappens namn vid nycklarna", INFO_NYCKLAR],
+    ["Informationsknappens namn vid hur", INFO_HUR],
+    ["Felet utan svar om nycklarna", FEL_NYCKLAR],
+    ["Felet utan svar om hur", FEL_HUR],
     ["Svaret senare", SVAR_SENARE],
     ["Frågan om hur", FRAGA_HUR],
     ["Svaret köp", SVAR_KOP],
@@ -80,10 +91,6 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Frågan om skicket när andelen såldes", DELFORS_SKICK_FRAGA],
   ])("%s", (var_, kod) => {
     expect(kod).toBe(lydelse(var_));
-  });
-
-  it("meningen under köpet, Sara", () => {
-    expect(kopetsInnebord({ salt: 50, kvar: 50, ar: 2024 })).toBe(lydelse("Meningen under köpet, Sara"));
   });
 
   it("kortets mening per åtgärd, Sara", () => {

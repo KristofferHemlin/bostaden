@@ -104,46 +104,73 @@ export function AndelFormular({
   );
 }
 
-/** Erbjudandets mening: underlaget ar riktigt ocksa utan inbjudan
- *  (docs/design.md, "Frågan är ett erbjudande och får aldrig bli ett krav"). */
-export const UNDERLAGET_AR_RIKTIGT_ANDA =
-  "Ditt underlag visar redan din andel, också om ingen annan delägare använder appen. Vill ni dela arkivet kan du bjuda in en delägare.";
-
-/** Erbjudandets knapp – och rubriken pa inbjudningssidan den leder till.
- *  Aldrig "den andra delagaren": appen vet inte hur manga de ovriga ar
- *  (docs/design.md, "Appen räknar aldrig de andra delägarna"). */
-export const BJUD_IN_KNAPPEN = "Bjud in en delägare";
+// Steget Bjud in en delägare (docs/design.md, samma rubrik). Lydelserna star
+// i design.md och provas mot den i tester/inbjudan-bjud-in-steget-dom.test.ts.
+export const BJUD_IN_RUBRIK = "Vill ni dela arkivet?";
+export const ANDELEN_AR_SPARAD = "Din andel är sparad. Ditt underlag visar din del.";
+export const VAD_SOM_DELAS = "Ni ser samma kvitton och underlag, och båda kan lägga in nya.";
 
 /**
- * Inbjudningssteget, dit Spara ägarandelen leder under 100 %. Overst ekot av
- * den sparade andelen och erbjudandets mening, sedan inbjudan – ett erbjudande
- * och aldrig ett krav: "Hoppa över" lamnar ingenting halvt, och kortet pa
- * startsidan kommer inte tillbaka for det. Ekot och meningen stod till
- * 2026-12-18 pa andelsskarmen (beslutat av Kristoffer, fore docs/design.md).
+ * Steget dit Spara ägarandelen leder under 100 %. Overst kortet med den
+ * sparade andelen – en cirkel som foljer talet och meningen om att underlaget
+ * redan visar hennes del – sedan rubriken, raden om vad som delas och
+ * formularet. Ett erbjudande och aldrig ett krav: "Inte nu" lamnar ingenting
+ * halvt, och kortet pa startsidan kommer inte tillbaka for det.
  */
 export function Inbjudningserbjudande({
   egenAndel,
   dit,
+  kopeskillingOren,
 }: {
   egenAndel: number;
-  /** Dit "Hoppa över" och, efter en skapad inbjudan, "Klar" leder. */
+  /** Dit "Inte nu" och, efter en skapad inbjudan, "Klar" leder. */
   dit: string;
+  /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. */
+  kopeskillingOren: number | null;
 }) {
   const router = useRouter();
   return (
-    <div className="flex flex-col gap-4 p-5 font-granssnitt text-sm">
-      <p data-andelseko="" className="font-granssnitt text-base text-text-primar">
-        {`Du äger ${formateraAndel(egenAndel)}.`}
-      </p>
-      <div data-inbjudningserbjudande="">
-        <p className="text-text-primar">{UNDERLAGET_AR_RIKTIGT_ANDA}</p>
+    <>
+      <div className="rounded-xl border border-linje bg-yta-upphojd px-5 py-4" data-sparad-andel="">
+        <div className="flex items-center gap-4">
+          {/* Cirkeln sager samma sak som talet bredvid och doljs for uppläsare. */}
+          <div
+            aria-hidden="true"
+            data-andelscirkel=""
+            className="h-16 w-16 shrink-0 rounded-full"
+            style={{
+              background: `conic-gradient(var(--text-primar) 0 ${egenAndel}%, var(--yta-nedsankt) ${egenAndel}% 100%)`,
+            }}
+          />
+          <div className="min-w-0">
+            <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
+              {formateraAndel(egenAndel)}
+            </div>
+            <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{ANDELEN_AR_SPARAD}</p>
+          </div>
+        </div>
       </div>
       <SkapaInbjudan
         egenAndel={egenAndel}
         ovriga={[]}
-        avbrytText="Hoppa över"
+        avbrytText="Inte nu"
+        kopeskillingOren={kopeskillingOren}
+        ovanfor={
+          <div className="flex flex-col gap-3 px-1">
+            <h1 className="font-rubrik text-2xl text-text-primar">{BJUD_IN_RUBRIK}</h1>
+            <p className="flex items-start gap-3 font-granssnitt text-[15px] text-text-primar">
+              <span
+                aria-hidden
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yta-nedsankt text-sm"
+              >
+                ✓
+              </span>
+              <span className="pt-0.5">{VAD_SOM_DELAS}</span>
+            </p>
+          </div>
+        }
         onKlar={() => router.push(dit)}
       />
-    </div>
+    </>
   );
 }

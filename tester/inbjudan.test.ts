@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { REGELPARAMETRAR } from "./_hjalp";
@@ -211,7 +213,7 @@ function elementFor(nod: unknown, namn: string): ReactElement[] {
 
 /** Formularet for en inbjudan – adressen och bada andelarna (50/50 om inget annat). */
 function inbjudan_formular(epost: string, egen = "50", inbjuden = "50"): FormData {
-  return formular({ epost, egen_andel: egen, inbjuden_andel: inbjuden });
+  return formular({ epost, egen_andel: egen, inbjuden_andel: inbjuden, nycklar: "samma" });
 }
 
 /** Anna bjuder in `epost` och far tillbaka inbjudans id. */
@@ -943,6 +945,49 @@ const perioder = () =>
       pris: p.inkopspris === null ? null : Number(p.inkopspris),
     }))
     .sort((a, b) => `${a.vem ?? ""}${a.fran}`.localeCompare(`${b.vem ?? ""}${b.fran}`));
+
+// Nyckelfrågan har inget förval sedan 2026-12-18 (docs/design.md, "Delägare
+// som fick sina andelar vid olika tillfällen"). Servern prövar samma sak som
+// knappen: ett obesvarat svar är ett fel, aldrig samma dag.
+describe("servern kräver svaren på nycklarna och hur", () => {
+  function lydelse(var_: string): string {
+    const d = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const rubrik = "#### Delägare som fick sina andelar vid olika tillfällen";
+    const start = d.indexOf(rubrik);
+    if (start < 0) throw new Error(`design.md saknar avsnittet ${rubrik}`);
+    const slut = d.indexOf("\n#", start + rubrik.length);
+    const rad = d.slice(start, slut).split("\n").find((r) => r.startsWith(`| ${var_} |`));
+    const m = rad?.match(/\| \*"([^"]+)"\* \|$/);
+    if (!m) throw new Error(`design.md saknar raden "${var_}"`);
+    return m[1];
+  }
+
+  it("utan svar om nycklarna: felet, och ingen inbjudan", async () => {
+    loggaIn(ANNA);
+    const res = await skapaInbjudanAction({}, kopformular({ nycklar: "" }));
+    expect(res).toEqual({ fel: lydelse("Felet utan svar om nycklarna") });
+    expect(h.db.tabell("inbjudan")).toHaveLength(0);
+  });
+
+  it("utan fältet nycklar alls: samma fel", async () => {
+    loggaIn(ANNA);
+    const fd = formular({ epost: EPOST[DORIS], egen_andel: "50", inbjuden_andel: "50" });
+    expect(await skapaInbjudanAction({}, fd)).toEqual({ fel: lydelse("Felet utan svar om nycklarna") });
+  });
+
+  it("Nej, senare utan svar om hur: felet, och ingen inbjudan", async () => {
+    loggaIn(ANNA);
+    const res = await skapaInbjudanAction({}, kopformular({ hur_andelen: "" }));
+    expect(res).toEqual({ fel: lydelse("Felet utan svar om hur") });
+    expect(h.db.tabell("inbjudan")).toHaveLength(0);
+  });
+
+  it("motprov: Ja, samma dag räcker", async () => {
+    loggaIn(ANNA);
+    const res = (await skapaInbjudanAction({}, kopformular({ nycklar: "samma", hur_andelen: "" }))) as { ok?: boolean };
+    expect(res.ok).toBe(true);
+  });
+});
 
 describe("en delägare som köpte sin andel senare", () => {
   it("samma dag skriver inga perioder – som innan frågan fanns", async () => {

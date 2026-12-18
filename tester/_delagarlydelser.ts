@@ -8,10 +8,7 @@ import { join } from "node:path";
 
 const AVSNITT = "#### Appen räknar aldrig de andra delägarna";
 
-export type DelagarStalle =
-  | "Knappen i andelsskärmens erbjudande, och inbjudningssidans rubrik"
-  | "Erbjudandets text"
-  | "Underlaget vid andel under 100 %";
+export type DelagarStalle = "Underlaget vid andel under 100 %";
 
 export function delagarlydelse(stalle: DelagarStalle): string {
   const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");

@@ -14,6 +14,7 @@
 // (`@/components/datum-falt`).
 
 import { useId, useState } from "react";
+import { AndelarGarInteIhop } from "@/components/andelar-gar-inte-ihop";
 import { FALTFEL_KLASS, INPUT_KLASS } from "@/components/skarm";
 import { agarandelFel } from "@/lib/agarandel";
 import { FALTFEL_ATTRIBUT } from "@/lib/formularfel";
@@ -37,7 +38,12 @@ export function AgarandelFalt({
   onVarde,
   tomtTillatet = false,
   fel: formularetsFel,
+  felSomRuta = false,
 }: {
+  /** Formularets mening star i rutan for andelar som inte gar ihop, i
+   *  stallet for som en feltext (steget Bjud in en delägare). Faltets eget
+   *  fel star alltid som feltext. */
+  felSomRuta?: boolean;
   /** Formularets mening fran servern. Faltets eget fel, som raknas medan man
    *  skriver, vinner – ett fel ger ett meddelande (docs/design.md). */
   fel?: string;
@@ -97,7 +103,9 @@ export function AgarandelFalt({
           %
         </span>
       </div>
-      {meddelande ? (
+      {meddelande && !fel && felSomRuta ? (
+        <AndelarGarInteIhop text={meddelande} id={meddelandeId} larm />
+      ) : meddelande ? (
         <p id={meddelandeId} role="alert" className={`mt-1.5 ${FALTFEL_KLASS}`}>
           {meddelande}
         </p>

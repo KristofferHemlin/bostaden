@@ -448,6 +448,10 @@ async function mat(sida: string, bredd: number, telefon: boolean): Promise<Matni
       if (!n.textContent.trim()) continue;
       const e = n.parentElement;
       if (!synlig(e)) continue;
+      // Tecknet i en informationsknapp är en ikon, inte text (docs/design.md:
+      // "Ett undantag, och bara ett: en bokstav som används som ikon"). Det
+      // är dolt för uppläsare inne i en knapp med eget namn.
+      if (e.closest('button[aria-label] [aria-hidden="true"]')) continue;
       const s = parseFloat(getComputedStyle(e).fontSize);
       minstaText = Math.min(minstaText, s);
       if (s < 14) smaText.push(n.textContent.trim().slice(0, 40) + ': ' + s + ' px');

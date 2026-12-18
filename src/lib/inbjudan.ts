@@ -66,7 +66,7 @@ export async function skapaInbjudan(params: {
   /** Den inbjudnas andel, som text ur faltet. Maste anges. */
   inbjudenAndel: string;
   /** "Fick delägaren nycklarna samma dag som du?" – "samma" eller "senare".
-   *  Utelamnat ar samma dag, som innan fragan fanns. */
+   *  Utelamnat ar ett fel: fragan har inget forval sedan 2026-12-18. */
   nycklar?: string;
   /** "kop" eller "annat". Bara nar nycklar ar "senare". */
   hurAndelen?: string;
@@ -102,7 +102,7 @@ export async function skapaInbjudan(params: {
       const tilltradesdatum = sparadDag(bostad.tilltradesdatum);
       const kopet = tolkaKopAvAndel(
         {
-          nycklar: params.nycklar ?? "samma",
+          nycklar: params.nycklar ?? "",
           hur: params.hurAndelen ?? "",
           datum: params.kopdatum ?? "",
           pris: params.kopPris ?? "",

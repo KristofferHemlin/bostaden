@@ -222,6 +222,8 @@ describe("att bjuda in är en egen skärm i två steg", () => {
     await skriv("epost", "bertil@exempel.se");
     await skriv("inbjuden_andel", "50");
     await tryck("Nästa", fot());
+    // Nyckelfrågan har inget förval sedan 2026-12-18.
+    await tryck("Ja, samma dag", steg(2));
     await tryck("Skapa inbjudan", fot());
     for (let i = 0; i < 10 && h.skapa.mock.calls.length === 0; i++) await act(async () => new Promise((r) => setTimeout(r, 0)));
     expect(h.skapa).toHaveBeenCalledOnce();
@@ -239,6 +241,8 @@ describe("att bjuda in är en egen skärm i två steg", () => {
     await skriv("epost", "bertil@exempel.se");
     await skriv("inbjuden_andel", "50");
     await tryck("Nästa", fot());
+    // Nyckelfrågan har inget förval sedan 2026-12-18.
+    await tryck("Ja, samma dag", steg(2));
     await tryck("Skapa inbjudan", fot());
     for (let i = 0; i < 20 && !behallare.querySelector("[data-qr]"); i++) await act(async () => new Promise((r) => setTimeout(r, 0)));
     expect(behallare.querySelector("[data-qr]"), "koden visas").toBeTruthy();

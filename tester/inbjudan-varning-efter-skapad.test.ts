@@ -32,7 +32,7 @@ vi.mock("@/app/bostaden/actions", () => ({}));
 import { act, createElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { INBJUDAN_SER_ALLT, TillgangKort } from "@/app/installningar/dela-bostaden";
-import { Inbjudningserbjudande } from "@/app/bostaden/formular";
+import { Inbjudningserbjudande, VAD_SOM_DELAS } from "@/app/bostaden/formular";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -56,7 +56,21 @@ const knapp = (text: string) => {
   if (!b) throw new Error(`hittade ingen knapp "${text}"`);
   return b;
 };
-const varningenSyns = () => [...behallare.querySelectorAll("p")].some((p) => p.textContent === INBJUDAN_SER_ALLT);
+/** Texten om vad som delas, hel, i ett element. Steget säger det med sin egen
+ *  rad (docs/design.md, "Steget Bjud in en delägare"), inställningarna med
+ *  INBJUDAN_SER_ALLT. */
+let varningen = INBJUDAN_SER_ALLT;
+const varningenSyns = () => [...behallare.querySelectorAll("p, span")].some((p) => p.textContent === varningen);
+
+async function skrivIn(namn: string, varde: string) {
+  const f = behallare.querySelector<HTMLInputElement>(`input[name="${namn}"]`);
+  if (!f) throw new Error(`hittade inget falt ${namn}`);
+  const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => {
+    satt.call(f, varde);
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 
 async function skapaInbjudan() {
   await act(async () => knapp("Skapa inbjudan").click());
@@ -68,7 +82,9 @@ async function skapaInbjudan() {
   if (!behallare.querySelector("[data-qr]")) throw new Error("QR-koden visades inte efter en skapad inbjudan");
 }
 
-const STALLEN: [string, () => ReactElement, () => Promise<void>][] = [
+// Nyckelfrågan har inget förval sedan 2026-12-18, så Skapa inbjudan tänds
+// först när den är besvarad.
+const STALLEN: [string, () => ReactElement, () => Promise<void>, string][] = [
   [
     "kortet Tillgang",
     () =>
@@ -89,15 +105,24 @@ const STALLEN: [string, () => ReactElement, () => Promise<void>][] = [
       });
       await act(async () => knapp("Nästa").click());
     },
+    INBJUDAN_SER_ALLT,
   ],
   [
     "erbjudandet pa startsidan",
-    () => createElement(Inbjudningserbjudande, { egenAndel: 50, dit: "/" }),
-    async () => {},
+    () => createElement(Inbjudningserbjudande, { egenAndel: 50, dit: "/", kopeskillingOren: null }),
+    async () => {
+      await skrivIn("epost", "bertil@exempel.se");
+      await skrivIn("inbjuden_andel", "50");
+    },
+    VAD_SOM_DELAS,
   ],
 ];
 
-describe.each(STALLEN)("varningstexten i %s", (_namn, element, oppna) => {
+describe.each(STALLEN)("varningstexten i %s", (_namn, element, oppna, text) => {
+  beforeEach(() => {
+    varningen = text;
+  });
+
   it("star ovanfor falten innan inbjudan ar skapad", async () => {
     await act(async () => rot.render(element()));
     await oppna();
@@ -107,6 +132,7 @@ describe.each(STALLEN)("varningstexten i %s", (_namn, element, oppna) => {
   it("ar borta nar QR-koden visas", async () => {
     await act(async () => rot.render(element()));
     await oppna();
+    await act(async () => knapp("Ja, samma dag").click());
     await skapaInbjudan();
     expect(h.skapa).toHaveBeenCalledTimes(1);
     expect(varningenSyns()).toBe(false);

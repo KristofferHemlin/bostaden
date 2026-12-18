@@ -79,13 +79,19 @@ async function skriv(input: HTMLInputElement, varde: string) {
   });
 }
 
+// Sedan 2026-12-18 prövas formuläret i steget Bjud in en delägare, där den
+// egna andelen redan är sparad och skickas med dold (docs/design.md, "Steget
+// Bjud in en delägare"). Nyckelfrågan besvaras, så att det bara är summan som
+// kan hålla knappen avstängd.
 async function formularet({ egen, inbjuden, ovriga = [] }: { egen: string; inbjuden: string; ovriga?: (number | null)[] }) {
   await act(async () =>
-    rot.render(createElement(SkapaInbjudan, { egenAndel: null, ovriga, onKlar: () => {} })),
+    rot.render(createElement(SkapaInbjudan, { egenAndel: Number(egen), ovriga, onKlar: () => {} })),
   );
   await skriv(falt("epost"), "doris@exempel.se");
-  await skriv(falt("egen_andel"), egen);
   await skriv(falt("inbjuden_andel"), inbjuden);
+  const ja = [...behallare.querySelectorAll("button")].find((b) => b.textContent === "Ja, samma dag");
+  if (!ja) throw new Error("nyckelfrågan finns inte");
+  await act(async () => ja.click());
 }
 
 /** Meningen fältet pekar på via aria-describedby, eller null. */
