@@ -12,7 +12,7 @@ import { BeloppFalt } from "@/components/belopp-falt";
 import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { ANDELENS_HJALPTEXT, KOPESKILLINGENS_HJALPTEXT } from "@/lib/bostadsuppgifter";
 import { agarandelFel } from "@/lib/agarandel";
-import { formateraAndel } from "@/lib/samagande";
+import { formateraAndel, formateraAndelEllerInteAngiven } from "@/lib/samagande";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { SkapaInbjudan } from "@/app/installningar/dela-bostaden";
 import {
@@ -109,6 +109,11 @@ export function AndelFormular({
 export const BJUD_IN_RUBRIK = "Vill ni dela arkivet?";
 export const ANDELEN_AR_SPARAD = "Din andel är sparad. Ditt underlag visar din del.";
 export const VAD_SOM_DELAS = "Ni ser samma kvitton och underlag, och båda kan lägga in nya.";
+/** Bockraden nar bostaden redan har andra delagare (docs/design.md, "När
+ *  bostaden redan har andra delägare"). */
+export const VAD_SOM_DELAS_ALLA = "Ni ser samma kvitton och underlag, och alla kan lägga in nya.";
+/** Raden for den nya delagaren i kortet overst. */
+export const NY_DELAGARE = "Ny delägare";
 
 /**
  * Steget dit Spara ägarandelen leder under 100 %. Overst kortet med den
@@ -159,19 +164,28 @@ export function Andelskort({
   egen,
   inbjuden = 0,
   ovriga = 0,
+  andra = [],
   text,
 }: {
   /** null nar andelen inte ar angiven eller faltet ar ogiltigt: talet blir ett streck. */
   egen: number | null;
   inbjuden?: number;
   ovriga?: number;
+  /** De andra delagarna och vantande inbjudningarna. Finns de star en rad per
+   *  person under talet, och den nya delagaren i accentfargen
+   *  (docs/design.md, "När bostaden redan har andra delägare"). */
+  andra?: { epost: string; andel: number | null }[];
   text: string;
 }) {
   const e = egen ?? 0;
+  const fler = andra.length > 0;
+  const tonEgen = "var(--text-primar)";
+  const tonNy = fler ? "var(--accent)" : "color-mix(in srgb, var(--text-primar) 45%, var(--yta-nedsankt))";
+  const tonAndra = "color-mix(in srgb, var(--text-primar) 20%, var(--yta-nedsankt))";
   const delar: [string, number][] = [
-    ["var(--text-primar)", e],
-    ["color-mix(in srgb, var(--text-primar) 45%, var(--yta-nedsankt))", inbjuden],
-    ["color-mix(in srgb, var(--text-primar) 20%, var(--yta-nedsankt))", ovriga],
+    [tonEgen, e],
+    [tonNy, inbjuden],
+    [tonAndra, ovriga],
   ];
   let fran = 0;
   const steg: string[] = [];
@@ -186,21 +200,50 @@ export function Andelskort({
   const bild = `conic-gradient(${steg.join(", ")})`;
   return (
     <div className="rounded-xl border border-linje bg-yta-upphojd px-5 py-4" data-sparad-andel="">
-      <div className="flex items-center gap-4">
-        <div aria-hidden="true" data-andelscirkel="" className="h-16 w-16 shrink-0 rounded-full" style={{ background: bild }} />
-        <div className="min-w-0">
-          <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
-            {egen === null ? "–" : formateraAndel(egen)}
+      {/* Pa datorn star cirkeln och raderna bredvid varandra. */}
+      <div className={fler ? "flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8" : undefined}>
+        <div className="flex shrink-0 items-center gap-4">
+          <div aria-hidden="true" data-andelscirkel="" className="h-16 w-16 shrink-0 rounded-full" style={{ background: bild }} />
+          <div className="min-w-0">
+            <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
+              {egen === null ? "–" : formateraAndel(egen)}
+            </div>
+            <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{text}</p>
           </div>
-          <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{text}</p>
         </div>
+        {fler ? (
+          <ul
+            data-andelsrader=""
+            className="flex min-w-0 flex-1 flex-col border-t border-linje pt-3 font-granssnitt text-sm sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0"
+          >
+            <Andelsrad ton={tonEgen} namn="Du" andel={egen === null ? "–" : formateraAndel(egen)} />
+            {andra.map((a) => (
+              <Andelsrad key={a.epost} ton={tonAndra} namn={a.epost} andel={formateraAndelEllerInteAngiven(a.andel)} />
+            ))}
+            <Andelsrad ton={tonNy} namn={NY_DELAGARE} andel={inbjuden > 0 ? formateraAndel(inbjuden) : "–"} />
+          </ul>
+        ) : null}
       </div>
     </div>
   );
 }
 
+function Andelsrad({ ton, namn, andel }: { ton: string; namn: string; andel: string }) {
+  return (
+    <li className="flex items-center gap-2.5 py-1">
+      <span aria-hidden data-prick="" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: ton }} />
+      <span data-namn="" className="min-w-0 flex-1 truncate text-text-primar">
+        {namn}
+      </span>
+      <span data-andel="" className="shrink-0 tabular-nums text-text-primar">
+        {andel}
+      </span>
+    </li>
+  );
+}
+
 /** Rubriken och raden om vad som delas, ovanfor inbjudans formular. */
-export function InbjudanRubrik({ rubrik }: { rubrik: string }) {
+export function InbjudanRubrik({ rubrik, alla = false }: { rubrik: string; alla?: boolean }) {
   return (
     <div className="flex flex-col gap-3 px-1">
       <h1 className="font-rubrik text-2xl text-text-primar">{rubrik}</h1>
@@ -208,7 +251,7 @@ export function InbjudanRubrik({ rubrik }: { rubrik: string }) {
         <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yta-nedsankt text-sm">
           ✓
         </span>
-        <span className="pt-0.5">{VAD_SOM_DELAS}</span>
+        <span className="pt-0.5">{alla ? VAD_SOM_DELAS_ALLA : VAD_SOM_DELAS}</span>
       </p>
     </div>
   );

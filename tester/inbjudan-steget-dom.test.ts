@@ -49,7 +49,7 @@ async function oppnaSteget(data: TillgangData) {
     rot.render(
       createElement(BjudInFranInstallningar, {
         egenAndel: du.andel,
-        ovriga: [],
+        andra: [],
         kopeskillingOren: null,
         tilltradesdatum: null,
       }),

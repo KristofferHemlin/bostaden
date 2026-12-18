@@ -27,9 +27,13 @@ export default async function BjudInFranInstallningarSida() {
   const egen = andelar.medlemmar.find((m) => m.anvandareId === anvandareId);
   // Ovriga medlemmar och vantande inbjudningar raknas in i Resten och i
   // rutan over 100 %, som i kortet Tillgang.
-  const ovriga = [
-    ...andelar.medlemmar.filter((m) => m.anvandareId !== anvandareId).map((m) => m.andel),
-    ...andelar.inbjudningar.map((i) => i.andel),
+  // En rad var i kortet overst (docs/design.md, "När bostaden redan har
+  // andra delägare"), i kortet Tillgangs ordning.
+  const andra = [
+    ...andelar.medlemmar
+      .filter((m) => m.anvandareId !== anvandareId)
+      .map((m) => ({ epost: m.epost, andel: m.andel })),
+    ...andelar.inbjudningar.map((i) => ({ epost: i.epost, andel: i.andel })),
   ];
 
   return (
@@ -42,7 +46,7 @@ export default async function BjudInFranInstallningarSida() {
     >
       <BjudInFranInstallningar
         egenAndel={egen?.andel ?? null}
-        ovriga={ovriga}
+        andra={andra}
         kopeskillingOren={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
         tilltradesdatum={sparadDag(bostad.tilltradesdatum)}
       />

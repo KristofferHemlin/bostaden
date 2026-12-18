@@ -61,8 +61,9 @@ afterEach(() => {
 async function rendera(el: ReactElement) {
   await act(async () => rot.render(el));
 }
+// I hela dokumentet: aterkallelsens ark ligger i body, utanfor behallaren.
 const falt = (namn: string) => {
-  const f = behallare.querySelector<HTMLInputElement>(`input[name="${namn}"]`);
+  const f = document.querySelector<HTMLInputElement>(`input[name="${namn}"]`);
   if (!f) throw new Error(`fältet ${namn} finns inte`);
   return f;
 };
@@ -72,7 +73,7 @@ const knapp = (text: string) => {
   return k;
 };
 /** Varje text som läses upp som ett fel, hel. */
-const larm = () => [...behallare.querySelectorAll('[role="alert"]')].map((e) => e.textContent ?? "");
+const larm = () => [...document.querySelectorAll('[role="alert"]')].map((e) => e.textContent ?? "");
 
 async function skriv(input: HTMLInputElement, varde: string) {
   const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
@@ -139,7 +140,8 @@ describe("frågan före en återkallelse", () => {
       }),
     );
     await tryck(knapp("Återkalla"));
-    const dialog = behallare.querySelector('[role="dialog"]');
+    // Arket ligger i body sedan 2026-12-18 (tester/aterkalla-ark-dom.test.ts).
+    const dialog = document.querySelector('[role="dialog"]');
     if (!dialog) throw new Error("ingen fråga öppen");
     const ja = [...dialog.querySelectorAll("button")].find((b) => b.type === "submit");
     if (!ja) throw new Error("frågan saknar en knapp som skickar");

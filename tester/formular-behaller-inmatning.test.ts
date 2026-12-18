@@ -166,7 +166,7 @@ describe("inbjudan", () => {
     // Inbjudan är en egen sida sedan 2026-12-18 (docs/design.md, "Bjud in
     // från Inställningar"), med alla fält på samma sida.
     await rendera(
-      createElement(BjudInFranInstallningar, { egenAndel: 50, ovriga: [], kopeskillingOren: null, tilltradesdatum: null }),
+      createElement(BjudInFranInstallningar, { egenAndel: 50, andra: [], kopeskillingOren: null, tilltradesdatum: null }),
     );
     await skriv("epost", "bertil@exempel.se");
     await skriv("inbjuden_andel", "50");

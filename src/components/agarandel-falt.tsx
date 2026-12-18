@@ -39,7 +39,11 @@ export function AgarandelFalt({
   tomtTillatet = false,
   fel: formularetsFel,
   felSomRuta = false,
+  platshallare = "t.ex. 50",
 }: {
+  /** Exemplet i det tomma faltet. Tomt nar inget tal ryms (docs/design.md,
+   *  "När bostaden redan har andra delägare"). */
+  platshallare?: string;
   /** Formularets mening star i rutan for andelar som inte gar ihop, i
    *  stallet for som en feltext (steget Bjud in en delägare). Faltets eget
    *  fel star alltid som feltext. */
@@ -93,7 +97,7 @@ export function AgarandelFalt({
           value={varde}
           onChange={hanteraAndring}
           className={`${INPUT_KLASS} pr-9`}
-          placeholder="t.ex. 50"
+          placeholder={platshallare || undefined}
         />
         <span
           aria-hidden

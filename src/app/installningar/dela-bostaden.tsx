@@ -20,7 +20,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
-import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
+import { ARK_TEXTKNAPP_KLASS, Ark } from "@/components/ark";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { ValKnappar } from "@/components/val-knappar";
@@ -111,6 +111,10 @@ const TEXTLANK_KLASS =
   "inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar";
 
 export function TillgangKort({ data }: { data: TillgangData }) {
+  // Den grona raden efter en aterkallelse (docs/design.md, "Återkallelsen
+  // frågar först"). Den bor har, eftersom inbjudans rad forsvinner nar sidan
+  // revalideras.
+  const [aterkallad, setAterkallad] = useState<{ epost: string; andel: number | null } | null>(null);
   const delad = data.medlemmar.length > 1 || data.inbjudningar.length > 0;
   // En andel som inte ar angiven hoppas over i summan – den ar varken noll
   // eller hundra (src/lib/samagande.ts, summeraAndelar).
@@ -130,6 +134,17 @@ export function TillgangKort({ data }: { data: TillgangData }) {
         <h2 className="font-rubrik text-base text-text-primar">Tillgång</h2>
       </div>
       <div className="flex flex-col gap-3 p-4 font-granssnitt text-sm">
+        {aterkallad ? (
+          <p className="flex items-start gap-2.5 text-[15px] text-text-primar" data-aterkallad="" role="status">
+            <span
+              aria-hidden
+              className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bg-klart text-[13px] text-text-klart"
+            >
+              ✓
+            </span>
+            <span>{aterkalladText(aterkallad.epost, aterkallad.andel)}</span>
+          </p>
+        ) : null}
         {delad ? (
           <div>
             {data.medlemmar.map((m) => (
@@ -147,6 +162,13 @@ export function TillgangKort({ data }: { data: TillgangData }) {
                 id={i.id}
                 epost={i.epost}
                 andel={i.andel}
+                egen={egen}
+                franDig={i.franDig}
+                andra={[
+                  ...data.medlemmar.filter((m) => !m.du).map((m) => ({ epost: m.epost, andel: m.andel })),
+                  ...data.inbjudningar.filter((a) => a.id !== i.id).map((a) => ({ epost: a.epost, andel: a.andel })),
+                ]}
+                onAterkallad={(epost, andel) => setAterkallad({ epost, andel })}
                 forslag={forslagVidAterkallelse({
                   egen,
                   inbjudan: i.andel,
@@ -185,6 +207,11 @@ export const BJUD_IN_KNAPP = "Bjud in någon till bostaden";
 /** Faltet for den egna andelen pa inbjudningssidan i installningarna. */
 export const DIN_ANDEL = "Din andel";
 export const DIN_ANDEL_HJALP = "Ändra den om ni delar på ägandet.";
+/** Hjalptexten och rutan nar bostaden redan har andra delagare (docs/design.md,
+ *  "När bostaden redan har andra delägare"). */
+export const DIN_ANDEL_HJALP_FLERA = "Ändra den om den nya delägaren får en del av din.";
+export const INGET_KVAR =
+  "Andelarna är redan 100 %. Vill du ge den nya delägaren något, sänk din andel ovan. De andras andelar ändrar de själva.";
 
 const EPOST_MONSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -193,6 +220,7 @@ export function SkapaInbjudan({
   ovriga,
   avbrytText = "Avbryt",
   egenAndelFalt = false,
+  flerDelagare = false,
   kopeskillingOren = null,
   tilltradesdatum = null,
   ovanfor,
@@ -221,6 +249,11 @@ export function SkapaInbjudan({
    *  (docs/design.md, "Bjud in från Inställningar"). I steget efter
    *  andelsfragan ar den redan sparad och skickas med som den ar. */
   egenAndelFalt?: boolean;
+  /** Bostaden har redan andra delagare eller vantande inbjudningar: rutan nar
+   *  inget ar kvar, platshallaren som det som ryms och hjalptexten om att
+   *  delen tas fran hennes (docs/design.md, "När bostaden redan har andra
+   *  delägare"). */
+  flerDelagare?: boolean;
   /** Kortet overst, med andelarna som de star i falten medan hon skriver
    *  (null = tomt eller ogiltigt). Forsvinner med formularet. */
   kort?: (andelar: { egen: number | null; inbjuden: number; ovriga: number }) => ReactNode;
@@ -350,6 +383,11 @@ export function SkapaInbjudan({
   // Det som ar kvar nar den egna och ovrigas andelar ar dragna, under det
   // tomma andelsfaltet.
   const resten = 100 - (egen ?? 0) - ovrigaSumma;
+  // Med andra delagare: det som ryms ar platshallaren, och nar ingenting ryms
+  // star rutan direkt i stallet for Resten.
+  const kvar = Math.round(resten * 100) / 100;
+  const ingetKvar = flerDelagare && kvar <= 0;
+  const platshallare = flerDelagare ? (kvar > 0 ? `t.ex. ${String(kvar).replace(".", ",")}` : "") : undefined;
 
   return (
     <>
@@ -391,22 +429,37 @@ export function SkapaInbjudan({
             onChange={(e) => setEpost(e.currentTarget.value)}
           />
         </Falt>
-        {egenAndelFalt ? (
-          <Falt etikett={DIN_ANDEL} hjalp={DIN_ANDEL_HJALP}>
-            <AgarandelFalt name="egen_andel" defaultValue={egenText} onVarde={setEgenText} />
-          </Falt>
-        ) : null}
-        <div>
-          <Falt etikett="Delägarens andel">
-            <AgarandelFalt name="inbjuden_andel" onVarde={setInbjudenText} fel={overSumma ?? undefined} felSomRuta />
-          </Falt>
-          {inbjudenText.trim() === "" && resten > 0 ? (
-            <span
-              data-resten=""
-              className="mt-2 inline-flex min-h-[36px] items-center rounded-full border border-sand-mork px-3.5 text-sm text-text-primar"
-            >
-              {`Resten: ${formateraAndel(resten)}`}
-            </span>
+        {/* Pa datorn star de tva andelsfalten pa samma rad, nar den egna ar
+            ett falt (docs/design.md, "Bjud in från Inställningar"). */}
+        <div className={egenAndelFalt ? "flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-4" : "contents"}>
+          {egenAndelFalt ? (
+            <Falt etikett={DIN_ANDEL} hjalp={flerDelagare ? DIN_ANDEL_HJALP_FLERA : DIN_ANDEL_HJALP}>
+              <AgarandelFalt name="egen_andel" defaultValue={egenText} onVarde={setEgenText} />
+            </Falt>
+          ) : null}
+          <div>
+            <Falt etikett="Delägarens andel">
+              <AgarandelFalt
+                name="inbjuden_andel"
+                onVarde={setInbjudenText}
+                fel={overSumma ?? undefined}
+                felSomRuta
+                platshallare={platshallare}
+              />
+            </Falt>
+            {inbjudenText.trim() === "" && resten > 0 ? (
+              <span
+                data-resten=""
+                className="mt-2 inline-flex min-h-[36px] items-center rounded-full border border-sand-mork px-3.5 text-sm text-text-primar"
+              >
+                {`Resten: ${formateraAndel(resten)}`}
+              </span>
+            ) : null}
+          </div>
+          {inbjudenText.trim() === "" && ingetKvar ? (
+            <div data-inget-kvar="" className="sm:col-span-2 [&>div]:mt-0">
+              <AndelarGarInteIhop text={INGET_KVAR} />
+            </div>
           ) : null}
         </div>
         {fragorna}
@@ -610,16 +663,26 @@ function PersonRad({
  *  startskarmen (src/app/inbjudan/vantande-inbjudan.tsx). */
 export const VISA_LANKEN_IGEN = "Visa länken igen";
 
-/** Fragan fore en aterkallelse, ordagrant ur docs/design.md ("Återkallelsen
- *  frågar först"); tester/aterkalla-inbjudan-fragar.test.ts laser den dar. */
-export function aterkallaFraga(epost: string): string {
-  return `Återkalla inbjudan till ${epost}? Länken och QR-koden slutar fungera, och vill du bjuda in igen skapar du en ny inbjudan.`;
+// Aterkallelsens ark (docs/design.md, "Återkallelsen frågar först" och "Och
+// frågan tar med din andel"; arket beslutat av Kristoffer 2026-12-18).
+// Lydelserna star i tabellen dar och provas i tester/aterkalla-ark-dom.test.ts.
+export function aterkallaRubrik(epost: string): string {
+  return `Återkalla inbjudan till ${epost}?`;
 }
-export const ATERKALLA_JA = "Ja, återkalla";
-
-/** Faltet i fragan (docs/design.md, "Och frågan tar med din andel"). */
-export const ATERKALLA_ANDEL_ETIKETT = "Din ägarandel";
-export const ATERKALLA_ANDEL_HJALP = "Din andel när inbjudan är återkallad. Lämnar du fältet tomt ändras den inte.";
+export const ATERKALLA_MENING = "Länken och QR-koden slutar fungera. Vill du bjuda in igen skapar du en ny inbjudan.";
+export const ATERKALLA_LISTA = "Andelarna efter återkallelsen";
+export const ATERKALLA_DU = "Du";
+export const ATERKALLA_INGEN_ANDEL = "ingen andel";
+export const ATERKALLA_FALT = "Din andel efter återkallelsen";
+export function aterkallaHjalpTillbaka(epost: string, andel: number): string {
+  return `${epost} skulle ha fått ${formateraAndel(andel)}. Den läggs tillbaka på din andel – ändra om ni äger bostaden på annat sätt.`;
+}
+export const ATERKALLA_HJALP = "Ändra den om ni äger bostaden på annat sätt.";
+export const ATERKALLA_KNAPP = "Återkalla inbjudan";
+export function aterkalladText(epost: string, andel: number | null): string {
+  const forsta = `Inbjudan till ${epost} är återkallad.`;
+  return andel === null ? forsta : `${forsta} Din andel är ${formateraAndel(andel)}.`;
+}
 
 /** Raden "Väntar på svar" – skiljer en inbjudan fran ett medlemskap vid en
  *  blick (docs/design.md, "Att bjuda in en delägare"). */
@@ -633,31 +696,31 @@ function UtestaendeInbjudan({
   id,
   epost,
   andel,
+  egen,
+  franDig,
+  andra,
   forslag,
+  onAterkallad,
 }: {
   id: string;
   epost: string;
   andel: number | null;
-  /** Forslaget i faltet "Din ägarandel" (forslagVidAterkallelse); null = tomt. */
+  /** Den inloggades andel nu. */
+  egen: number | null;
+  franDig: boolean;
+  /** De andra medlemmarna och de andra vantande inbjudningarna, i kortets ordning. */
+  andra: { epost: string; andel: number | null }[];
+  /** Forslaget i faltet (forslagVidAterkallelse); null = tomt. */
   forslag: number | null;
+  onAterkallad: (epost: string, andel: number | null) => void;
 }) {
-  const [resultat, action, pagar] = useActionState(aterkallaInbjudanAction, {});
-  const hanteraSubmit = useForhindraDubbelinskick(pagar);
-  // "Visa länken igen" oppnar arket (docs/design.md, "Väntande inbjudan i
-  // ett ark"), som hamtar lanken och koden sjalv.
+  // "Visa länken igen" och "Återkalla" oppnar var sitt ark (docs/design.md,
+  // "Väntande inbjudan i ett ark" och "Återkallelsen frågar först"), och
+  // fokus gar tillbaka till knappen nar arket stangs.
   const [visar, setVisar] = useState(false);
-  const visaKnapp = useRef<HTMLButtonElement | null>(null);
-  // Återkallelsen fragar forst (docs/design.md, "Återkallelsen frågar
-  // först"). Felet star i fragan, sa att den som svarat ja ser att det inte
-  // blev gjort.
   const [fragar, setFragar] = useState(false);
-  // Faltets text, for att stanga av ja-svaret medan den ar ogiltig: felet
-  // star redan under faltet, och ett tryck skulle bara ge samma fel en gang
-  // till fran servern. Tomt ar inget fel har – det lamnar andelen orord.
-  const [andelText, setAndelText] = useState(forslag === null ? "" : String(forslag).replace(".", ","));
-  const andelOgiltig = andelText.trim() !== "" && agarandelFel(andelText) !== null;
-  // Serverns fel galler andelen hon skickade, inte den hon skriver sedan.
-  const svar = useGlomtSvar(resultat);
+  const visaKnapp = useRef<HTMLButtonElement | null>(null);
+  const aterkallaKnapp = useRef<HTMLButtonElement | null>(null);
 
   return (
     <div className="flex flex-col gap-1">
@@ -671,27 +734,31 @@ function UtestaendeInbjudan({
         under={
           <div className="flex flex-col items-start text-text-sekundar">
             <span>{INBJUDAN_VANTAR}</span>
-            {fragar ? null : (
-              // Länkarna står på en egen rad, så att ingen rad börjar med en
-              // punkt när raden inte ryms (uppmätt vid 390 px). De har 44 px
-              // tryckyta, och -my-2.5 hindrar att den gör raden 44 px hög.
-              <span className="-my-2.5 inline-flex items-center gap-x-1.5 whitespace-nowrap">
-                <button
-                  ref={visaKnapp}
-                  type="button"
-                  aria-haspopup="dialog"
-                  data-inbjudan={id}
-                  onClick={() => setVisar(true)}
-                  className={TEXTLANK_KLASS}
-                >
-                  {VISA_LANKEN_IGEN}
-                </button>
-                <span aria-hidden>·</span>
-                <button type="button" onClick={() => setFragar(true)} className={TEXTLANK_KLASS}>
-                  Återkalla
-                </button>
-              </span>
-            )}
+            {/* Länkarna står på en egen rad, så att ingen rad börjar med en
+                punkt när raden inte ryms (uppmätt vid 390 px). De har 44 px
+                tryckyta, och -my-2.5 hindrar att den gör raden 44 px hög. */}
+            <span className="-my-2.5 inline-flex items-center gap-x-1.5 whitespace-nowrap">
+              <button
+                ref={visaKnapp}
+                type="button"
+                aria-haspopup="dialog"
+                data-inbjudan={id}
+                onClick={() => setVisar(true)}
+                className={TEXTLANK_KLASS}
+              >
+                {VISA_LANKEN_IGEN}
+              </button>
+              <span aria-hidden>·</span>
+              <button
+                ref={aterkallaKnapp}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setFragar(true)}
+                className={TEXTLANK_KLASS}
+              >
+                Återkalla
+              </button>
+            </span>
           </div>
         }
       />
@@ -707,36 +774,167 @@ function UtestaendeInbjudan({
         />
       ) : null}
       {fragar ? (
-        <Bekraftelsefraga
-          id={`bekrafta-aterkalla-${id}`}
-          fraga={aterkallaFraga(epost)}
-          fel={svar.aktuellt?.fel}
-          form={{
-            action,
-            onSubmit: hanteraSubmit,
-            dolda: <input type="hidden" name="inbjudan_id" value={id} />,
+        <AterkallaArk
+          id={id}
+          epost={epost}
+          andel={andel}
+          egen={egen}
+          franDig={franDig}
+          andra={andra}
+          forslag={forslag}
+          onStang={() => {
+            setFragar(false);
+            aterkallaKnapp.current?.focus();
           }}
-          // Den egna andelen sanktes nar inbjudan skapades; fragan tar med
-          // den, forifylld med ett forslag hon ser och kan ratta. Tomt lamnar
-          // den orord (docs/design.md, "Och frågan tar med din andel").
-          falt={
-            <Falt etikett={ATERKALLA_ANDEL_ETIKETT} hjalp={ATERKALLA_ANDEL_HJALP}>
-              <AgarandelFalt
-                name="egen_andel"
-                defaultValue={andelText}
-                onVarde={(t) => {
-                  setAndelText(t);
-                  svar.glom();
-                }}
-                tomtTillatet
-              />
-            </Falt>
-          }
-          bekrafta={{ text: pagar ? "Återkallar…" : ATERKALLA_JA, submit: true, disabled: pagar || andelOgiltig }}
-          avbryt={{ text: "Avbryt", onClick: () => setFragar(false), disabled: pagar }}
-          className="py-2"
+          onAterkallad={(ny) => {
+            setFragar(false);
+            onAterkallad(epost, ny);
+          }}
         />
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Arket for en aterkallelse: fragan som rubrik, meningen om lanken, listan med
+ * andelarna efter aterkallelsen, faltet for den egna andelen och Återkalla
+ * inbjudan med Avbryt under. Faltet ar forifyllt med ett forslag hon ser och
+ * kan ratta; tomt ar ett fel har, till skillnad fran andra andelsfalt, och en
+ * summa over 100 % star i samma ruta som i inbjudan. Hur forslaget raknas
+ * fram (forslagVidAterkallelse) ar oforandrat.
+ */
+export function AterkallaArk({
+  id,
+  epost,
+  andel,
+  egen,
+  franDig,
+  andra,
+  forslag,
+  onStang,
+  onAterkallad,
+}: {
+  id: string;
+  epost: string;
+  andel: number | null;
+  egen: number | null;
+  franDig: boolean;
+  andra: { epost: string; andel: number | null }[];
+  forslag: number | null;
+  onStang: () => void;
+  onAterkallad: (andel: number | null) => void;
+}) {
+  // Efter ett lyckat svar stangs arket och kortet far den grona raden. Ett
+  // ref, sa att atgarden alltid ser den senaste anroparen.
+  const klar = useRef(onAterkallad);
+  klar.current = onAterkallad;
+  const [resultat, action, pagar] = useActionState<{ fel?: string }, FormData>(async (foreg, fd) => {
+    const r = await aterkallaInbjudanAction(foreg, fd);
+    if (!r.fel) klar.current(agarandelFranText(String(fd.get("egen_andel") ?? "")) ?? null);
+    return r;
+  }, {});
+  const hanteraSubmit = useForhindraDubbelinskick(pagar);
+  // Serverns fel galler andelen hon skickade, inte den hon skriver sedan.
+  const svar = useGlomtSvar(resultat);
+  const [text, setText] = useState(forslag === null ? "" : String(forslag).replace(".", ","));
+
+  const ny = agarandelFranText(text);
+  const ogiltig = agarandelFel(text) !== null;
+  const summa = summeraAndelar([...andra.map((a) => a.andel), ny ?? null]);
+  const overSumma = ny === undefined ? null : andelssummaVidInbjudan(summa);
+  const kanAterkalla = !ogiltig && ny !== undefined && overSumma === null;
+  const tillbaka = franDig && andel !== null && egen !== null && forslag !== null && forslag > egen;
+
+  return (
+    <Ark rubrik={aterkallaRubrik(epost)} onStang={onStang} data="aterkalla-ark">
+      <p className="text-[15px] text-text-primar">{ATERKALLA_MENING}</p>
+
+      <section data-andel-efter="" className="flex flex-col gap-1.5">
+        <h3 className="font-granssnitt text-xs font-medium uppercase tracking-[0.06em] text-text-sekundar">
+          {ATERKALLA_LISTA}
+        </h3>
+        <ul className="overflow-hidden rounded-lg border border-linje">
+          <AterkallaRad namn={ATERKALLA_DU}>
+            {formateraAndelEllerInteAngiven(egen)}
+            {ny !== undefined && ny !== egen ? (
+              <>
+                {" → "}
+                <b className="font-semibold">{formateraAndel(ny)}</b>
+              </>
+            ) : null}
+          </AterkallaRad>
+          {andra.map((a) => (
+            <AterkallaRad key={a.epost} namn={a.epost}>
+              {formateraAndelEllerInteAngiven(a.andel)}
+            </AterkallaRad>
+          ))}
+          <AterkallaRad namn={epost}>
+            {andel === null ? null : (
+              <>
+                <s>{formateraAndel(andel)}</s>{" "}
+              </>
+            )}
+            <span className="text-text-sekundar">{ATERKALLA_INGEN_ANDEL}</span>
+          </AterkallaRad>
+        </ul>
+      </section>
+
+      {/* Skickas fran onSubmit, inte via action-propen: React nollstaller annars
+          formularet nar servern avvisar (src/lib/skicka-utan-nollstallning.ts). */}
+      <form
+        onSubmit={(e) => {
+          if (!kanAterkalla) {
+            e.preventDefault();
+            return;
+          }
+          hanteraSubmit(e);
+          skickaUtanNollstallning(e, action);
+        }}
+        className="flex flex-col gap-3"
+      >
+        <input type="hidden" name="inbjudan_id" value={id} />
+        <Falt etikett={ATERKALLA_FALT} hjalp={tillbaka ? aterkallaHjalpTillbaka(epost, andel) : ATERKALLA_HJALP}>
+          <AgarandelFalt
+            name="egen_andel"
+            defaultValue={text}
+            onVarde={(t) => {
+              setText(t);
+              svar.glom();
+            }}
+            fel={overSumma ?? undefined}
+            felSomRuta
+          />
+        </Falt>
+        {svar.aktuellt?.fel ? (
+          <p role="alert" className={FALTFEL_KLASS}>
+            {svar.aktuellt.fel}
+          </p>
+        ) : null}
+        {/* Avbryt under knappen, också på datorn (beslutat av Kristoffer
+            2026-12-18). */}
+        <div className="flex flex-col gap-1 pt-1">
+          <button type="submit" disabled={pagar || !kanAterkalla} className={PRIMARKNAPP_KLASS}>
+            {pagar ? "Återkallar…" : ATERKALLA_KNAPP}
+          </button>
+          <button type="button" onClick={onStang} disabled={pagar} className={ARK_TEXTKNAPP_KLASS}>
+            Avbryt
+          </button>
+        </div>
+      </form>
+    </Ark>
+  );
+}
+
+function AterkallaRad({ namn, children }: { namn: string; children: ReactNode }) {
+  return (
+    <li className="flex items-baseline justify-between gap-3 border-b border-linje bg-yta-nedsankt/40 px-3 py-2.5 last:border-b-0">
+      <span data-namn="" className="min-w-0 break-words text-text-primar">
+        {namn}
+      </span>
+      <span data-andel="" className="shrink-0 tabular-nums text-text-primar">
+        {children}
+      </span>
+    </li>
   );
 }

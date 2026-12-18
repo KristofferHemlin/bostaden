@@ -89,7 +89,7 @@ const STALLEN: [string, () => ReactElement, () => Promise<void>, string][] = [
     () =>
       createElement(BjudInFranInstallningar, {
         egenAndel: 50,
-        ovriga: [],
+        andra: [],
         kopeskillingOren: null,
         tilltradesdatum: null,
       }),

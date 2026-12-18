@@ -58,12 +58,16 @@ afterEach(() => {
 
 const mellanslag = (t: string | null | undefined) => (t ?? "").replace(/[\u00a0\u202f]/g, " ").trim();
 
+/** De andra delagarna och vantande inbjudningarna, med en adress var. */
+const andraMed = (ovriga: (number | null)[]) =>
+  ovriga.map((andel, i) => ({ epost: `person${i + 1}@exempel.se`, andel }));
+
 async function sida({ egenAndel = 100 as number | null, ovriga = [] as (number | null)[] } = {}) {
   await act(async () =>
     rot.render(
       createElement(BjudInFranInstallningar, {
         egenAndel,
-        ovriga,
+        andra: andraMed(ovriga),
         kopeskillingOren: 300_000_000,
         tilltradesdatum: "2020-01-15",
       }),
@@ -169,7 +173,9 @@ describe("sidan Bjud in från Inställningar", () => {
     const delar = gradientensDelar(cirkel().style.background);
     expect(delar).toEqual([
       ["var(--text-primar)", "0", "50%"],
-      ["color-mix(in srgb, var(--text-primar) 45%, var(--yta-nedsankt))", "50%", "80%"],
+      // Med andra delagare star den nya i accentfargen (docs/design.md, "När
+      // bostaden redan har andra delägare").
+      ["var(--accent)", "50%", "80%"],
       ["color-mix(in srgb, var(--text-primar) 20%, var(--yta-nedsankt))", "80%", "100%"],
       ["var(--yta-nedsankt)", "100%", "100%"],
     ]);
@@ -244,5 +250,71 @@ describe("sidan Bjud in från Inställningar", () => {
     expect(behallare.querySelector("[data-andelscirkel]")).toBeNull();
     await act(async () => knapp("Klar").click());
     expect(h.push).toHaveBeenCalledWith("/installningar");
+  });
+});
+
+describe("när bostaden redan har andra delägare", () => {
+  const rader = () =>
+    [...behallare.querySelectorAll("[data-andelsrader] li")].map(
+      (li) => `${mellanslag(li.querySelector("[data-namn]")?.textContent)} | ${mellanslag(li.querySelector("[data-andel]")?.textContent)} | ${(li.querySelector<HTMLElement>("[data-prick]")?.style.background ?? "")}`,
+    );
+  const ruta = () => behallare.querySelector("[data-inget-kvar]");
+  // Bocken ar aria-hidden och inte en del av meningen.
+  const bockraden = () =>
+    mellanslag(behallare.querySelector("h1")?.nextElementSibling?.querySelector("span:not([aria-hidden])")?.textContent);
+
+  it("ensam ägare har inga rader, den gamla bockraden och den gamla hjälptexten", async () => {
+    await sida({ egenAndel: 100 });
+    expect(behallare.querySelector("[data-andelsrader]")).toBeNull();
+    expect(bockraden()).toBe(lydelse("Raden om vad som delas"));
+    expect(mellanslag(input("egen_andel").closest("label")?.textContent)).toContain(
+      sidan("hjälptexten under den egna andelen"),
+    );
+    expect(input("inbjuden_andel").placeholder).toBe("t.ex. 50");
+  });
+
+  it("en rad per person i cirkelns toner, du först och den nya sist", async () => {
+    await sida({ egenAndel: 31, ovriga: [40, 29] });
+    const andra = "color-mix(in srgb, var(--text-primar) 20%, var(--yta-nedsankt))";
+    expect(rader()).toEqual([
+      "Du | 31 % | var(--text-primar)",
+      `person1@exempel.se | 40 % | ${andra}`,
+      `person2@exempel.se | 29 % | ${andra}`,
+      `${sidan("raden för den nya")} | – | var(--accent)`,
+    ]);
+  });
+
+  it("den nya delägarens rad följer fältet", async () => {
+    await sida({ egenAndel: 50, ovriga: [25] });
+    await skriv(input("inbjuden_andel"), "20");
+    expect(rader().at(-1)).toBe(`${sidan("raden för den nya")} | 20 % | var(--accent)`);
+  });
+
+  it("när inget är kvar står rutan direkt, utan Resten och utan platshållare", async () => {
+    await sida({ egenAndel: 31, ovriga: [40, 29] });
+    expect(mellanslag(ruta()?.textContent)).toBe(sidan("rutan när inget är kvar"));
+    expect(resten()).toBe("");
+    expect(input("inbjuden_andel").placeholder).toBe("");
+  });
+
+  it("rutan försvinner när hon sänker sin andel, och platshållaren blir det som ryms", async () => {
+    await sida({ egenAndel: 31, ovriga: [40, 29] });
+    await skriv(input("egen_andel"), "21");
+    expect(ruta()).toBeNull();
+    expect(input("inbjuden_andel").placeholder).toBe("t.ex. 10");
+    expect(resten()).toBe("Resten: 10 %");
+  });
+
+  it("platshållaren är det som är kvar, med decimalkomma", async () => {
+    await sida({ egenAndel: 50, ovriga: [12.5] });
+    expect(input("inbjuden_andel").placeholder).toBe("t.ex. 37,5");
+  });
+
+  it("bockraden säger alla och hjälptexten att delen tas från hennes", async () => {
+    await sida({ egenAndel: 50, ovriga: [25] });
+    expect(bockraden()).toBe(sidan("bockraden med fler delägare"));
+    expect(mellanslag(input("egen_andel").closest("label")?.textContent)).toContain(
+      sidan("hjälptexten med fler delägare"),
+    );
   });
 });

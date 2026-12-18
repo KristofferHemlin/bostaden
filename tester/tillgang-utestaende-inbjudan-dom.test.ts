@@ -114,10 +114,16 @@ describe("en utestaende inbjudan i kortet Tillgang", () => {
   });
 
   it("aterkallningen skickar inbjudans id", async () => {
-    // Sedan 2026-12-08 fragar Återkalla forst (tester/aterkalla-inbjudan-fragar.test.ts);
-    // det ar ja-svaret som skickar.
+    // Sedan 2026-12-18 oppnar Återkalla ett ark (tester/aterkalla-ark-dom.test.ts);
+    // det ar Återkalla inbjudan i arket som skickar.
     await act(async () => knapp("Återkalla")!.click());
-    await act(async () => knapp("Ja, återkalla")!.click());
+    const skicka = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent === "Återkalla inbjudan",
+    )!;
+    await act(async () => skicka.click());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
     expect(h.aterkalla).toHaveBeenCalledTimes(1);
     expect((h.aterkalla.mock.calls[0] as unknown as [unknown, FormData])[1].get("inbjudan_id")).toBe(INBJUDAN);
   });

@@ -11,28 +11,33 @@ import { BJUD_IN_KNAPP, DIN_ANDEL, SkapaInbjudan } from "@/app/installningar/del
 
 export function BjudInFranInstallningar({
   egenAndel,
-  ovriga,
+  andra,
   kopeskillingOren,
   tilltradesdatum,
 }: {
   /** Andelen ur Förvärvet; null nar den inte ar angiven – faltet borjar tomt. */
   egenAndel: number | null;
-  /** Ovriga medlemmars och vantande inbjudningars andelar. */
-  ovriga: (number | null)[];
+  /** De andra medlemmarna och de vantande inbjudningarna, med sina andelar:
+   *  en rad var i kortet, och andelarna i Resten och i rutan over 100 %. */
+  andra: { epost: string; andel: number | null }[];
   kopeskillingOren: number | null;
   tilltradesdatum: string | null;
 }) {
   const router = useRouter();
+  const fler = andra.length > 0;
   return (
     <SkapaInbjudan
       egenAndel={egenAndel}
-      ovriga={ovriga}
+      ovriga={andra.map((a) => a.andel)}
       egenAndelFalt
+      flerDelagare={fler}
       avbrytText="Avbryt"
       kopeskillingOren={kopeskillingOren}
       tilltradesdatum={tilltradesdatum}
-      kort={(a) => <Andelskort egen={a.egen} inbjuden={a.inbjuden} ovriga={a.ovriga} text={DIN_ANDEL} />}
-      ovanfor={<InbjudanRubrik rubrik={BJUD_IN_KNAPP} />}
+      kort={(a) => (
+        <Andelskort egen={a.egen} inbjuden={a.inbjuden} ovriga={a.ovriga} andra={andra} text={DIN_ANDEL} />
+      )}
+      ovanfor={<InbjudanRubrik rubrik={BJUD_IN_KNAPP} alla={fler} />}
       onKlar={() => router.push("/installningar")}
     />
   );
