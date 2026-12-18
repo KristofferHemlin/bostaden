@@ -1612,7 +1612,7 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Inte *förbättringsutgifter*.** Agenten föreslog det ordet, och det är Skatteverkets eget — men regeln under *Språket* gäller här: frågeflödet är rensat från skatteord med flit, och *förbättringsutgifter* är ett sådant. **Raden ska säga följden, inte taxonomin**, precis som *Räknas som* i stället för *Kategori*.
 
-**Den står en gång, i första steget.** Frågan *varför får jag de här frågorna?* uppstår när frågorna börjar, och flödet är linjärt så hon kan inte komma in i mitten. Samma rad i alla tre stegen är en rad som slutar läsas.
+**Den står en gång, ovanför den första frågan i steg 2** – flyttad dit 2026-12-18, beslutat av Kristoffer, när delarna av bostaden fick ta plats i steg 1. Frågan *varför får jag de här frågorna?* uppstår när frågorna börjar, och det är där de börjar. Flödet är linjärt så hon kan inte komma in i mitten. Samma rad på varje fråga är en rad som slutar läsas, så den står bara på den första. Till 2026-12-18 stod den längst ned i steg 1.
 
 **Och de två skärmarna vid försäljningen tappar också friskrivningen** — skickfrågan och frågan om samma del av bostaden. Agenten hittade dem 2026-11-22 och frågade i stället för att röra dem. De bryter mot regeln ovan: exportvyn är den enda skärm där påståendet behöver stå, och vid en försäljning ligger den en skärm eller två bort i samma sittning. **Tre kopior av en friskrivning är inte tre gånger så tydligt.**
 
@@ -2383,7 +2383,15 @@ En kolumn också på datorn, med samma bredd som andra sidor, 680 px.
 - **Topprad** med *Avbryt* till vänster och titeln i mitten, ingen flikrad. *Avbryt* leder dit hon kom ifrån, som tillbakalänken gjorde. Det ersätter, för de här skärmarna, regeln att utgången inuti ett flöde inte heter *Avbryt*: inmatningen av kvitton har haft *Avbryt* i toppraden sedan samma dag, och två flöden ska lämnas på samma sätt.
 - **Stegindikator** med tre streck: *Vad du gjorde*, *Frågorna* och *Kvittona*. Den ersätter räknaren *1 av 3*. Knapparna står **fast i foten**.
 
-**Steg 1** har *Vad gjorde du?* med dagens hjälptext. Frågan om vad projektet rörde är ett fält **"Välj del av bostaden"** som öppnar ett ark nedifrån med dagens val, i dagens två grupper och *Annat*, som små valknappar. Ett tryck väljer och stänger arket; ett tryck på ett valt val tar bort det. Valen visas sedan i fältet. Under fältet *"Valfritt – du kan lägga till det senare."*, och längst ned raden om Skatteverket. Foten har *Nästa*.
+**Steg 1** har *Vad gjorde du?* med dagens hjälptext. **Valen för vad projektet rörde står direkt under frågan – ändrat 2026-12-18, beslutat av Kristoffer.** Till dess låg de bakom ett fält, *"Välj del av bostaden"*, som öppnade ett ark nedifrån som stängdes efter varje tryck. Han ville se delarna direkt, så att det blir enklare att välja, och flera delar fick då väljas med ett nytt ark för varje.
+
+- **Etiketten** är frågan med en dämpad tillsats bredvid, i vanlig vikt: **"Valfritt, välj gärna flera"**. Den ersätter, i steg 1, raden *"Valfritt – du kan lägga till det senare."* under valen
+- **Valen är små valknappar som radbryts**, i dagens två grupper *Rum och platser* och *Delar och system* med samma etiketter, ordning och val per upplåtelseform som förut, och *Annat* för sig sist med samma avstånd till grupperna som under *Vad projektet rörde*
+- **Ett tryck väljer, ett till tar bort**, och flera går att välja i följd. Ett valt val har mörk kant, nedsänkt yta och en bock före ordet, så att valet inte bärs bara av färg
+- **Annat** öppnar fritextfältet under sig, som förut
+- **Raden om Skatteverket står inte längre i steg 1** utan i början av steg 2 (se *Friskrivningen står inte i frågeträdet*)
+
+Foten har *Nästa*. *Vad och var*, där ett befintligt projekt ändras, har kvar sina kort i två kolumner och raden under dem.
 
 **Steg 2 ställer en fråga per skärm**, i ett frågekort. Frågor hon redan svarat på samlas i en kompakt ruta överst, en rad per fråga: *{frågan kort}: {svaret} · Ändra*. De korta namnen är *Byggde nytt*, *Ändrad planlösning*, *Nytt eller bytt*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* med fler medlemmar. Svaren skrivs *Ja*, *Nej*, *Nytt*, *Bytt*, *Bättre*, *Liknande* och skicket som siffran och ordet.
 
