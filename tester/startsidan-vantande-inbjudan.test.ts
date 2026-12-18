@@ -17,11 +17,11 @@ import { REGELPARAMETRAR } from "./_hjalp";
 //   6. Lanken bakom kortet ar SAMMA inbjudan som kortet Tillgang visar, och
 //      att folja den skapar ingen ny.
 //
-// Kortet avgransas som sitt eget <form>: fran formularets oppningstagg till
+// Kortet avgransas som sin egen <button>: fran knappens oppningstagg till
 // dess slut, hittat pa rubriken anvandaren laser. Allt kortet bar ligger
-// inom det, och inget annat kort gor det. Fore 2026-11-06 var det en rad
-// under primarknappen, och utsnittet gick da fran knappen till nasta
-// kortrubrik.
+// inom den, och inget annat kort gor det. Till 2026-12-18 var kortet ett
+// <form>; sedan dess oppnar knappen ett ark (docs/design.md, "Väntande
+// inbjudan i ett ark"). Fore 2026-11-06 var det en rad under primarknappen.
 //
 // design.md lases inne i testet, aldrig nar filen laddas (CLAUDE.md, Tester).
 
@@ -119,14 +119,14 @@ async function startsidan(): Promise<string> {
 
 const utanTaggar = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-/** Kortet som det renderas: sitt eget <form>, hittat pa rubriken. Null om det saknas. */
+/** Kortet som det renderas: sin egen <button>, hittad pa rubriken. Null om den saknas. */
 function kortet(html: string): string | null {
   const text = html.indexOf(`>${rubrikFor(DORIS)}<`);
   if (text === -1) return null;
-  const start = html.lastIndexOf("<form", text);
-  const slut = html.indexOf("</form>", text);
+  const start = html.lastIndexOf("<button", text);
+  const slut = html.indexOf("</button>", text);
   if (start === -1 || slut === -1) return null;
-  return html.slice(start, slut + "</form>".length);
+  return html.slice(start, slut + "</button>".length);
 }
 
 /** Var kortet borjar i sidan. Kastar om kortet saknas – annars blir platsen
@@ -138,9 +138,8 @@ function kortetsPlats(html: string): number {
   return html.indexOf(kort);
 }
 
-/** Inbjudans id i varje dolt falt inbjudan_id. */
-const inbjudanIder = (html: string) =>
-  [...html.matchAll(/<input type="hidden" name="inbjudan_id" value="([^"]+)"/g)].map((m) => m[1]);
+/** Inbjudans id pa varje knapp som oppnar arket (data-inbjudan). */
+const inbjudanIder = (html: string) => [...html.matchAll(/data-inbjudan="([^"]+)"/g)].map((m) => m[1]);
 
 describe("den utestaende inbjudan pa startskarmen", () => {
   // Sedan 2026-12-13 ersätter bostadskortet nyckeltalen (docs/design.md,
@@ -211,7 +210,9 @@ describe("den utestaende inbjudan pa startskarmen", () => {
     seeda({ kvitto: true, inbjudan: "utestaende" });
     const kortetsId = inbjudanIder(kortet(await startsidan())!);
     const installningar = renderToStaticMarkup((await InstallningarSida({ searchParams: Promise.resolve({}) })) as ReactElement);
-    // Kortet Tillgang har tva formular per inbjudan: visa och aterkalla.
+    // Forutsattningen: kortet bar ett id, och Installningar likasa.
+    expect(kortetsId).toHaveLength(1);
+    expect(inbjudanIder(installningar)).toHaveLength(1);
     expect(new Set(inbjudanIder(installningar))).toEqual(new Set(kortetsId));
 
     const fore = h.db.ogonblick();

@@ -17,7 +17,7 @@
 // (src/lib/inbjudan.ts); har visas den bara. Den far garna vara under 100 % –
 // kortet namner det utan att kalla det ett fel.
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useRef, useState, type ReactNode } from "react";
 import { Helskarm } from "@/components/helskarm";
 import { AVBRYT_KLASS, FastFot, Stegindikator } from "@/components/kvitto/topprad";
 import { AgarandelFalt } from "@/components/agarandel-falt";
@@ -26,6 +26,7 @@ import { BeloppFalt } from "@/components/belopp-falt";
 import { DatumFalt } from "@/components/datum-falt";
 import { ValKnappar } from "@/components/val-knappar";
 import { AndelarGarInteIhop } from "@/components/andelar-gar-inte-ihop";
+import { Inbjudningsark } from "@/app/inbjudan/inbjudningsark";
 import {
   INBJUDAN_FINNS_ANDA,
   INBJUDAN_SKAPAD,
@@ -752,11 +753,10 @@ function UtestaendeInbjudan({
 }) {
   const [resultat, action, pagar] = useActionState(aterkallaInbjudanAction, {});
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
-  const [kod, visaKod, hamtar] = useActionState<InbjudanResultat, FormData>(visaInbjudanAction, {});
-  const hanteraVisa = useForhindraDubbelinskick(hamtar);
-  // Koden visas tills hon trycker Klar. Ett nytt tryck pa "Visa länken igen"
-  // visar den igen.
-  const [dold, setDold] = useState(false);
+  // "Visa länken igen" oppnar arket (docs/design.md, "Väntande inbjudan i
+  // ett ark"), som hamtar lanken och koden sjalv.
+  const [visar, setVisar] = useState(false);
+  const visaKnapp = useRef<HTMLButtonElement | null>(null);
   // Återkallelsen fragar forst (docs/design.md, "Återkallelsen frågar
   // först"). Felet star i fragan, sa att den som svarat ja ser att det inte
   // blev gjort.
@@ -781,23 +781,21 @@ function UtestaendeInbjudan({
         under={
           <div className="flex flex-col items-start text-text-sekundar">
             <span>{INBJUDAN_VANTAR}</span>
-            {kod.ok && !dold ? null : fragar ? null : (
+            {fragar ? null : (
               // Länkarna står på en egen rad, så att ingen rad börjar med en
               // punkt när raden inte ryms (uppmätt vid 390 px). De har 44 px
               // tryckyta, och -my-2.5 hindrar att den gör raden 44 px hög.
               <span className="-my-2.5 inline-flex items-center gap-x-1.5 whitespace-nowrap">
-                <form
-                  action={visaKod}
-                  onSubmit={(e) => {
-                    hanteraVisa(e);
-                    setDold(false);
-                  }}
+                <button
+                  ref={visaKnapp}
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-inbjudan={id}
+                  onClick={() => setVisar(true)}
+                  className={TEXTLANK_KLASS}
                 >
-                  <input type="hidden" name="inbjudan_id" value={id} />
-                  <button type="submit" disabled={hamtar} className={TEXTLANK_KLASS}>
-                    {hamtar ? "Hämtar…" : VISA_LANKEN_IGEN}
-                  </button>
-                </form>
+                  {VISA_LANKEN_IGEN}
+                </button>
                 <span aria-hidden>·</span>
                 <button type="button" onClick={() => setFragar(true)} className={TEXTLANK_KLASS}>
                   Återkalla
@@ -808,10 +806,15 @@ function UtestaendeInbjudan({
         }
       />
 
-      {kod.ok && !dold ? (
-        <div className="py-2">
-          <Inbjudningskod resultat={kod} onKlar={() => setDold(true)} />
-        </div>
+      {visar ? (
+        <Inbjudningsark
+          inbjudanId={id}
+          epost={epost}
+          onStang={() => {
+            setVisar(false);
+            visaKnapp.current?.focus();
+          }}
+        />
       ) : null}
       {fragar ? (
         <Bekraftelsefraga
@@ -844,7 +847,6 @@ function UtestaendeInbjudan({
           className="py-2"
         />
       ) : null}
-      {!kod.ok && kod.fel ? <p role="alert" className={FALTFEL_KLASS}>{kod.fel}</p> : null}
     </div>
   );
 }

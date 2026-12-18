@@ -100,12 +100,16 @@ describe("en utestaende inbjudan i kortet Tillgang", () => {
     const skickat = h.visa.mock.calls[0]![1] as FormData;
     expect(skickat.get("inbjudan_id")).toBe(INBJUDAN);
 
-    expect(behallare.querySelector<HTMLInputElement>('input[aria-label="Länk till inbjudan"]')!.value).toBe(LANK);
-    expect(behallare.querySelector('[aria-label="QR-kod till inbjudan"] svg[data-qr]')).not.toBeNull();
+    // Sedan 2026-12-18 i ett ark ovanpa sidan (docs/design.md, "Väntande
+    // inbjudan i ett ark"; arket provas i tester/inbjudningsark-dom.test.ts).
+    const ark = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(ark.querySelector<HTMLInputElement>('input[aria-label="Länk till inbjudan"]')!.value).toBe(LANK);
+    expect(ark.querySelector('[aria-label="QR-kod till inbjudan"] svg[data-qr]')).not.toBeNull();
 
-    // Klar stanger koden, och vagen tillbaka finns kvar.
-    await act(async () => knapp("Klar")!.click());
-    expect(behallare.querySelector('input[aria-label="Länk till inbjudan"]')).toBeNull();
+    // Stäng stanger arket, och vagen tillbaka finns kvar.
+    const stang = [...ark.querySelectorAll("button")].find((b) => b.textContent === "Stäng")!;
+    await act(async () => stang.click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(knapp("Visa länken igen")).toBeDefined();
   });
 
