@@ -503,10 +503,9 @@ På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gå
 
 **Ingången är ett kort, inte en rad** – ändrat 2026-11-13. Den var en rad med åtgärdsprick, och den sa vad som väntade men inte varför någon skulle bry sig. Den första riktiga användaren la in tjugo kvitton, kände sig klar och gick aldrig vidare.
 
-Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen:
+Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton utan projekt"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
 
-> **14 kvitton utan projekt**
-> Tills du berättat vad de gällde är talen i ditt underlag ungefärliga.
+**Meningen löd till 2026-12-18 *"Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."*** Den var inte sann: ett kvitto utan projekt räknas inte alls, och före en försäljning visar appen inga tal i underlaget. Styckena nedan om konsekvensen är skrivna för den meningen.
 
 **Hela kortet är tryckytan, och det leder till *Skapa projekt*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
 
@@ -2360,7 +2359,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 - **Listan visar inga kvitton under projekten, och inget antal kvitton.** Det ersätter regeln *Projektlistan visar sina kvitton* under *Listrader*. Kvittona står på projektets sida.
 - **Ett projekt som väntar på ett svar har den orange pricken och skälet på sin rad**, i stället för vad det räknas som: *Väntar på frågor* för ett projekt utan svar, **"Merkostnaden behöver ett svar"** när merkostnaden ska besvaras eller besvaras igen, och **"Försäkringen behöver ett svar"** när försäkringsfrågan ska besvaras igen. Det är listans enda signal. Projekt-fliken får ingen prick.
 - Ingen gruppering på år och inga ikoner för delen av bostaden – reglerna under *Projektlistan* står kvar.
-- **Tomläget** har dagens texter i kvittolistans form: ett kort med rubriken, texten och den orange knappen.
+- **Tomläget** har dagens texter i kvittolistans form: ett kort med rubriken, texten och den orange knappen. Sedan 2026-12-18 står en mening till efter texten, om vad frågorna avgör – se *Varför projekt, och knuffen från deklarationen*.
 
 #### Projektets sida
 
@@ -3975,6 +3974,26 @@ Tre följder, och de gäller funktioner som inte finns än:
 
 Vinsten är att appen alltid har något att handla om. Det finns inget tomt tillstånd där produkten saknar ett ämne, och omdirigeringen till registreringen är ett skyddsnät som aldrig ska behöva fånga någon.
 
+### Varför projekt, och knuffen från deklarationen
+
+**Beslutat av Kristoffer 2026-12-18**, efter hans egen manuella testning: det var tydligt att appen knuffade från kvitton till projekt, men inte varför. Ingenting sa att det är projektet som avgör hur ett kvitto räknas, och kortet om kvitton utan projekt lovade tal som inte visas före en försäljning. Deklarationssidan visade, före försäljningen, en ruta om vem som svarar på frågor som inte fanns än.
+
+**Ett kvitto utan projekt räknas inte med**, före eller efter försäljningen (`CLAUDE.md`, *Kvittona efter försäljningen*). Texterna säger det, och säger vad svaret avgör. Kvittots egen sida ändras inte – den säger redan samma sak.
+
+**Kortet i kvittolistan och på översikten har den långa meningen, kortet på projektlistan den korta.** På projektlistan står tomlägets mening om frågorna strax under, så den andra halvan skulle stå två gånger.
+
+| Var | Text |
+|---|---|
+| Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du berättat vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
+| Kortet om kvitton utan projekt, projektlistan | *"Ett kvitto räknas med först när du berättat vad det gällde."* |
+| Projektlistans tomläge, meningen om frågorna | *"Frågorna avgör om det räknas som förbättring eller reparation, och därmed hur mycket som får dras av när du säljer."* |
+| Deklarationen före försäljningen, ensam ägare | *"Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags."* |
+| Deklarationen före försäljningen, delägare | *"Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags."* |
+| Knuffen på deklarationen, rubrik, ett kvitto | *"1 kvitto saknar projekt"* |
+| Knuffen på deklarationen, rubrik, flera, exempel | *"2 kvitton saknar projekt"* |
+| Knuffen på deklarationen, ett kvitto | *"Det räknas inte med i deklarationen förrän du berättat vad det gällde."* |
+| Knuffen på deklarationen, flera | *"De räknas inte med i deklarationen förrän du berättat vad de gällde."* |
+
 ### Deklarationsresan
 
 **Beslutat av Kristoffer 2026-12-03.** Regeln – en deklaration per försäljning, obligatoriska frågor, inga belopp före svaren och inga före försäljningen – står i `CLAUDE.md` under *Deklarationerna*. Här står hur det ser ut. Det ersätter det som står under *Exportvyn* om vad sidan visar innan bostaden är såld och medan bostadsfrågorna väntar. *Exportvyn* gäller sedan dess underlaget bakom en klar deklaration, alltså sidan bakom *Visa kvittona bakom beloppen*.
@@ -3983,7 +4002,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 #### Listan
 
-Rubriken är *Deklaration* och bostadens adress står i sidhuvudet, som på varje annan skärm. Under rubriken en ruta med streckad kant i `--linje` och ingen yta, och under den en rad per försäljning, nyast först.
+Rubriken är *Deklaration* och bostadens adress står i sidhuvudet, som på varje annan skärm. Under rubriken en ruta med streckad kant i `--linje` och ingen yta, när rutan visas, och under den en rad per försäljning, nyast först.
 
 Raden är en länk till deklarationen och följer *Listrader*: rubriken till vänster, läget till höger, undertexten under rubriken i sekundär ton.
 
@@ -3991,9 +4010,15 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 - **Klar** står i `--text-klart`
 - **Redan deklarerad** står i `--text-sekundar`, och hela raden är dämpad: rubriken i sekundär ton i stället för primär. Ingen opacitet, eftersom texten ska gå att läsa
 
-**Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de tre lägena tabellen nämner. Den som köpt in sig får ingen, och inte heller den som sålt en andel innan hela bostaden är såld.
+**Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de två lägena tabellen nämner, och bara när det finns en deklaration: *köpte samma dag* och *den som sålt en andel*. Den som köpt in sig får ingen, och inte heller den som sålt en andel innan hela bostaden är såld.
+
+**Före all försäljning finns ingen ruta – ändrat 2026-12-18, beslutat av Kristoffer.** Där stod till dess, för den som köpt samma dag, meningen om att den som svarar svarar för båda – om frågor som inte finns förrän bostaden är såld – och för en ensam ägare samma mening som nu, i den streckade rutan. Den streckade kanten läste han som en tom plats. Vad som står i stället står under *Före försäljningen*.
 
 #### Före försäljningen
+
+**Finns ingen deklaration alls står en mening direkt under rubriken**, som vanlig text utan ram, för alla – ensam ägare i du-form, delägare i ni-form. Den säger varför sidan inte visar någon deklaration. Har hon sålt en andel finns en deklaration, och då står ingen mening. Lydelserna står under *Varför projekt, och knuffen från deklarationen*.
+
+**Finns kvitton utan projekt står en knuff ovanför *Det du har samlat*** – samma kort som *N kvitton utan projekt* i kvittolistan, med ikon, rubrik, en mening och pil, och samma mål. Den räknar kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte. Den visas från ett kvitto, eftersom deklarationen är det ställe där ett kvitto som inte räknas ska synas. Hör varje kvitto till ett projekt syns ingen knuff. Efter försäljningen är sådana kvitton frågor i checklistan, och knuffen behövs inte.
 
 **Finns ingen försäljning alls visar sidan det hon samlat, och inga avdragsbelopp.** Ett kort med antalet projekt och kvitton, och vad hon betalat per år – betaldatumets år, nyast först, och en sista rad för kvitton utan betaldatum. Under det en rad om vad som behövs vid försäljningen, och knappen *Markera som såld* som primärknapp.
 
@@ -4141,7 +4166,6 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens undertext, Sara | *"50 % till ali@exempel.se för 500 000 kr · K5 · deklareras våren 2025"* |
 | Delförsäljningens undertext redan deklarerad, Sara | *"50 % till ali@exempel.se för 500 000 kr · deklarerad våren 2025"* |
 | Köparen när e-posten saknas | *"delägaren"* |
-| Rutan, ensam ägare utan försäljning | *"Äger du bostaden utan att ha sålt finns ingen deklaration här. Då visas det du samlat och vad som behövs när det blir dags."* |
 | Rutan, köpte samma dag | *"Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda."* |
 | Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni säljer nu. ali@exempel.se har bara den senare."* |
 | Det samlade kortets rubrik | *"Det du har samlat"* |
