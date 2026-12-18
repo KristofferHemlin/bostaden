@@ -6,12 +6,12 @@
 // steg tre och fyra i registreringen.
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
 import { BeloppFalt } from "@/components/belopp-falt";
-import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
-import { ANDELENS_HJALPTEXT, KOPESKILLINGENS_HJALPTEXT, erbjudandetGaller } from "@/lib/bostadsuppgifter";
-import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
+import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { ANDELENS_HJALPTEXT, KOPESKILLINGENS_HJALPTEXT } from "@/lib/bostadsuppgifter";
+import { agarandelFel } from "@/lib/agarandel";
 import { formateraAndel } from "@/lib/samagande";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { SkapaInbjudan } from "@/app/installningar/dela-bostaden";
@@ -60,34 +60,20 @@ export function KopeskillingFormular({ forval }: { forval: string }) {
   );
 }
 
-/** Hur lange talet ska sta stilla innan ekot visas. Den som skriver 100
- *  passerar 1 och 10, och ett block som visas pa tecken blinkar fram tva
- *  ganger innan det forsvinner (docs/design.md, "Andelsskärmen svarar medan
- *  hon skriver"). Att lamna faltet visar det inte. */
-export const EKOTS_FORDROJNING_MS = 800;
-
 /**
- * Andelsfragan. Skarmen svarar medan hon skriver (docs/design.md,
- * "Andelsskärmen svarar medan hon skriver"): talet ekas tillbaka under faltet,
- * och ar det under 100 % foljer erbjudandet om att bjuda in direkt under ekot,
- * i samma kort. Ekot och erbjudandet foljer talet som statt stilla – inte
- * varje tangenttryck.
- *
- * Svaret sparas nar det ges, med vilken av de tva knapparna som helst.
- * "Spara ägarandelen" ar primarknappen och leder vidare; erbjudandets knapp
- * sparar samma svar och leder till inbjudan. Den ar inte en submitknapp:
- * Enter i faltet ska spara, inte bjuda in, och webblasaren skickar med den
- * forsta submitknappen i formularet.
+ * Andelsfragan: faltet och "Spara ägarandelen", inget annat. Skarmen andras
+ * inte medan hon skriver – beslutat av Kristoffer 2026-12-18, fore
+ * docs/design.md. Till dess ekades talet under faltet och erbjudandet om att
+ * bjuda in foljde i samma kort, men forst nar talet statt stilla en stund, och
+ * vantan upplevdes som hackig. Ekot och erbjudandet star nu pa
+ * inbjudningssteget som sparandet leder till under 100 % (./actions.ts).
  */
 export function AndelFormular({
   forval,
   franExport,
-  andraFinns,
 }: {
   forval: string;
   franExport: boolean;
-  /** Nagon annan har eller ar inbjuden till bostaden – da erbjuds ingen inbjudan. */
-  andraFinns: boolean;
 }) {
   const [resultat, action, pagar] = useActionState(sparaAndelen, START);
   const { formRef, hanteraSubmit, felFor, rensa } = useFormularfel({
@@ -99,65 +85,20 @@ export function AndelFormular({
       return fel ? { falt: "agarandel" as const, fel } : null;
     },
   });
-  const [text, setText] = useState(forval);
-  // Talet ekot visar: det som statt stilla. Ett sparat svar har redan statt
-  // stilla. Att faltet tappar fokus visar det inte – fokus lamnar faltet nar
-  // fingret trycks ned pa Spara, och ekot skot da undan knappen under trycket
-  // (docs/design.md, "Andelsskärmen svarar medan hon skriver", 2026-12-09).
-  const [stilla, setStilla] = useState(forval);
-  useEffect(() => {
-    if (text === stilla) return;
-    const t = setTimeout(() => setStilla(text), EKOTS_FORDROJNING_MS);
-    return () => clearTimeout(t);
-  }, [text, stilla]);
-  const bjudInRef = useRef<HTMLInputElement>(null);
-
-  // Ekot och erbjudandet foljer bara ett giltigt tal. 0 och allt annat som
-  // inte ar en andel har sitt fel under faltet i stallet.
-  const andel = text === stilla ? agarandelFranText(stilla) : undefined;
-  const erbjud = andel !== undefined && erbjudandetGaller(andel, andraFinns);
-
-  function bjudIn() {
-    if (pagar || !bjudInRef.current) return;
-    bjudInRef.current.value = "1";
-    formRef.current?.requestSubmit();
-    // Sparas inte svaret – ett fel vid faltet – ska nasta tryck pa
-    // primarknappen inte leda till inbjudan.
-    bjudInRef.current.value = "";
-  }
 
   return (
     <form ref={formRef} action={action} onSubmit={hanteraSubmit} noValidate className="flex flex-col gap-5 p-5">
       {franExport ? <input type="hidden" name="fran" value="export" /> : null}
-      <input ref={bjudInRef} type="hidden" name="bjud_in" defaultValue="" />
-      <div className="flex flex-col gap-3">
-        <Falt etikett="Din ägarandel" hjalp={ANDELENS_HJALPTEXT}>
-          <AgarandelFalt
-            name="agarandel"
-            defaultValue={forval}
-            fel={felFor("agarandel")}
-            onVarde={(nytt) => {
-              setText(nytt);
-              // Ett fel fran ett tidigare forsok galler inte det nya talet.
-              // Ar det nya ogiltigt visar faltet sitt eget fel.
-              rensa();
-            }}
-          />
-        </Falt>
-        {andel !== undefined ? (
-          <p data-andelseko="" aria-live="polite" className="font-granssnitt text-base text-text-primar">
-            {`Du äger ${formateraAndel(andel)}.`}
-          </p>
-        ) : null}
-        {erbjud ? (
-          <div data-inbjudningserbjudande="" className="flex flex-col gap-3 font-granssnitt text-sm">
-            <p className="text-text-primar">{UNDERLAGET_AR_RIKTIGT_ANDA}</p>
-            <button type="button" disabled={pagar} onClick={bjudIn} className={SEKUNDARKNAPP_KLASS}>
-              {BJUD_IN_KNAPPEN}
-            </button>
-          </div>
-        ) : null}
-      </div>
+      <Falt etikett="Din ägarandel" hjalp={ANDELENS_HJALPTEXT}>
+        <AgarandelFalt
+          name="agarandel"
+          defaultValue={forval}
+          fel={felFor("agarandel")}
+          // Ett fel fran ett tidigare forsok galler inte det nya talet. Ar
+          // det nya ogiltigt visar faltet sitt eget fel.
+          onVarde={() => rensa()}
+        />
+      </Falt>
       <Knapp pagar={pagar} text="Spara ägarandelen" />
     </form>
   );
@@ -174,11 +115,11 @@ export const UNDERLAGET_AR_RIKTIGT_ANDA =
 export const BJUD_IN_KNAPPEN = "Bjud in en delägare";
 
 /**
- * Inbjudan, for den som valt erbjudandet pa andelsskarmen. Ett erbjudande och
- * aldrig ett krav: att hoppa over lamnar ingenting halvt, och kortet pa
- * startsidan kommer inte tillbaka for det – det haller reda pa svar, inte pa
- * erbjudanden. Meningen om att underlaget ar riktigt anda stod har till
- * 2026-11-04 och star nu i erbjudandet pa andelsskarmen.
+ * Inbjudningssteget, dit Spara ägarandelen leder under 100 %. Overst ekot av
+ * den sparade andelen och erbjudandets mening, sedan inbjudan – ett erbjudande
+ * och aldrig ett krav: "Hoppa över" lamnar ingenting halvt, och kortet pa
+ * startsidan kommer inte tillbaka for det. Ekot och meningen stod till
+ * 2026-12-18 pa andelsskarmen (beslutat av Kristoffer, fore docs/design.md).
  */
 export function Inbjudningserbjudande({
   egenAndel,
@@ -191,6 +132,12 @@ export function Inbjudningserbjudande({
   const router = useRouter();
   return (
     <div className="flex flex-col gap-4 p-5 font-granssnitt text-sm">
+      <p data-andelseko="" className="font-granssnitt text-base text-text-primar">
+        {`Du äger ${formateraAndel(egenAndel)}.`}
+      </p>
+      <div data-inbjudningserbjudande="">
+        <p className="text-text-primar">{UNDERLAGET_AR_RIKTIGT_ANDA}</p>
+      </div>
       <SkapaInbjudan
         egenAndel={egenAndel}
         ovriga={[]}

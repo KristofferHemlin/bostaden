@@ -98,11 +98,10 @@ export function erbjudandetGaller(agarandel: number | null, andraFinns: boolean)
  * anropas, sa att kliva ur ar ett normalt satt att anvanda flodet: nasta gang
  * pekar kortet pa samma stalle.
  *
- * Erbjudandet om att bjuda in ligger sedan 2026-11-04 i andelsskarmens eget
- * kort (docs/design.md, "Andelsskärmen svarar medan hon skriver"), inte som
- * ett steg efter sparandet. Inbjudningssidan nas darfor bara nar hon valt
- * erbjudandet – `bjudIn` – och nar det fortfarande galler. "Spara
- * ägarandelen" leder vidare som vilket annat svar som helst.
+ * Erbjudandet om att bjuda in ar sedan 2026-12-18 ett steg efter sparandet,
+ * igen (beslutat av Kristoffer, fore docs/design.md): under 100 % leder
+ * "Spara ägarandelen" dit nar erbjudandet galler. `bjudIn` ar falskt bara
+ * nar svaret kom fran deklarationen, som hon ska tillbaka till.
  */
 export function efterSvaret({
   svar,
@@ -115,7 +114,7 @@ export function efterSvaret({
   nyssBesvarad: Bostadsuppgift;
   /** Fler medlemmar eller en utestaende inbjudan. */
   andraFinns: boolean;
-  /** Hon valde erbjudandet under ekot, inte primarknappen. */
+  /** Inbjudningssteget ska erbjudas – falskt nar svaret kom fran deklarationen. */
   bjudIn: boolean;
 }): string {
   if (bjudIn && nyssBesvarad === "agarandel" && erbjudandetGaller(svar.agarandel, andraFinns)) {

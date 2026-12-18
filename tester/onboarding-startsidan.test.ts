@@ -460,7 +460,7 @@ describe("varje svar sparas när det ges", () => {
     const avsnitt = design().slice(design().indexOf("#### Andelsskärmen svarar medan hon skriver"));
     const lydelse = avsnitt.match(/\*\*Lydelsen är:\*\* \*"([^"]+)"\*/)?.[1];
     expect(lydelse, "lydelsen för 0 i design.md").toBeTruthy();
-    const svar = await sparaAndelen({}, fd({ agarandel: "0", bjud_in: "1" }));
+    const svar = await sparaAndelen({}, fd({ agarandel: "0" }));
     expect(svar.falt).toBe("agarandel");
     expect(svar.fel?.replace(/\u00a0/g, " ")).toBe(lydelse);
     expect(h.db.tabell("medlemskap")[0].agarandel).toBeNull();
@@ -494,19 +494,28 @@ describe("kortet försvinner när inget är obesvarat", () => {
     expect(kortet(await startsidan())).toBeNull();
   });
 
-  it("andelen 50 % med Spara ägarandelen: svaret sparas och leder hem – erbjudandet stod redan i kortet", async () => {
+  // Sedan 2026-12-18 leder Spara ägarandelen under 100 % till
+  // inbjudningssteget (Kristoffers beslut, förslag a och c, före design.md).
+  it("andelen 50 %: svaret sparas och leder till inbjudningssteget, med ekot överst", async () => {
     seeda({ kopeskilling: 325000000n });
     ettKvitto();
-    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50", bjud_in: "" })))).toBe("/");
+    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50" })))).toBe("/bostaden/bjud-in");
     expect(h.db.tabell("medlemskap")[0].agarandel).toBe(50);
-    expect(kortet(await startsidan())).toBeNull();
+    const steget = renderToStaticMarkup(
+      (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,
+    );
+    const ekot = steget.match(/<p[^>]*data-andelseko[^>]*>([^<]*)<\/p>/)?.[1]?.replace(/\u00a0/g, " ");
+    // Lydelsen ur design.md, inte ur koden.
+    const lydelse = design().match(/\*\*Talet ekas tillbaka under fältet:\*\* \*"([^"]+)"\*/)?.[1];
+    if (!lydelse) throw new Error("design.md saknar ekots lydelse");
+    expect(ekot).toBe(lydelse);
+    expect(steget).toMatch(helText(delagarlydelse("Erbjudandets text")));
   });
 
-  it("andelen 50 % med erbjudandet: svaret sparas, inbjudan följer – och hoppas den över kommer kortet inte tillbaka", async () => {
+  it("andelen 50 %, och hoppas inbjudan över kommer kortet inte tillbaka", async () => {
     seeda({ kopeskilling: 325000000n });
     ettKvitto();
-    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50", bjud_in: "1" })))).toBe("/bostaden/bjud-in");
-    expect(h.db.tabell("medlemskap")[0].agarandel).toBe(50);
+    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50" })))).toBe("/bostaden/bjud-in");
     const erbjudande = renderToStaticMarkup(
       (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,
     );
@@ -554,11 +563,11 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
     expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "100", fran: "export" })))).toBe("/export");
   });
 
-  it("50 % via exportlänken: erbjudandet leder till inbjudan, också för en bostad utan adress", async () => {
+  // Från deklarationen leder svaret tillbaka dit, också under 100 %:
+  // beslutet 2026-12-18 gäller skärmen i flödet efter registreringen.
+  it("50 % via exportlänken: ingen inbjudan, tillbaka till underlaget – också för en bostad utan adress", async () => {
     seeda({ adress: null, kopeskilling: 325000000n });
-    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50", fran: "export", bjud_in: "1" })))).toBe(
-      "/bostaden/bjud-in?fran=export",
-    );
+    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50", fran: "export" })))).toBe("/export");
   });
 
   it("50 % via exportlänken med Spara ägarandelen: tillbaka till underlaget", async () => {
@@ -952,9 +961,12 @@ describe("bostadsfrågorna följer på ägarandelen", () => {
     );
   });
 
-  it("ett valt erbjudande om att bjuda in går före – det valde hon själv", async () => {
+  // Ordningen är dagens: inbjudan går före, och "Hoppa över" leder dit
+  // nastaSidan leder – frågorna om bostaden följer inte efter. Kristoffer
+  // valde 2026-12-18 att inte ändra ordningen nu (förslag b).
+  it("under 100 % går inbjudningssteget före frågorna om bostaden", async () => {
     seeda({ kopeskilling: 325000000n, nybyggd: null });
-    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50", bjud_in: "1" })))).toBe("/bostaden/bjud-in");
+    expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50" })))).toBe("/bostaden/bjud-in");
   });
 
   it("ett avvisat andelssvar leder ingenstans", async () => {

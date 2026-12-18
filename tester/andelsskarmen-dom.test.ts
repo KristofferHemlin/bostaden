@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Andelsskarmen svarar medan hon skriver (docs/design.md, "Andelsskärmen
-// svarar medan hon skriver"). Provat i en DOM, eftersom allt som ar nytt ar
-// beteende over tid: ekot och erbjudandet foljer talet som statt stilla eller
-// lamnat faltet, aldrig varje tangenttryck – den som skriver 100 passerar 1
-// och 10. Och 0 slapps aldrig igenom: ett lagrat 0 ska avbryta berakningen
+// Andelsskarmen och inbjudningssteget efter den. Skarmen har sedan
+// 2026-12-18 bara faltet och "Spara ägarandelen" (Kristoffers beslut, fore
+// design.md): inget eko och inget erbjudande medan hon skriver, eftersom
+// vantan pa att talet statt stilla upplevdes som hackig. Provat i en DOM med
+// falska timers, sa att "ingenting visas" ar provat ocksa efter lang vantan.
+// Och 0 slapps aldrig igenom: ett lagrat 0 ska avbryta berakningen
 // (CLAUDE.md, "Andelen ar null tills den besvarats").
 //
 // Lydelsen for ekot lases ur design.md, inne i testet.
@@ -32,7 +33,7 @@ vi.mock("@/app/bostaden/actions", () => ({
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { AndelFormular, BJUD_IN_KNAPPEN, EKOTS_FORDROJNING_MS } from "@/app/bostaden/formular";
+import { AndelFormular, BJUD_IN_KNAPPEN, Inbjudningserbjudande } from "@/app/bostaden/formular";
 import { ANDEL_NOLL } from "@/lib/agarandel";
 import { delagarlydelse } from "./_delagarlydelser";
 
@@ -77,9 +78,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function rendera({ forval = "", andraFinns = false } = {}) {
+async function rendera({ forval = "" } = {}) {
   await act(async () =>
-    rot.render(createElement(AndelFormular, { forval, franExport: false, andraFinns })),
+    rot.render(createElement(AndelFormular, { forval, franExport: false })),
   );
 }
 
@@ -125,69 +126,36 @@ describe("fältet bär sin enhet", () => {
   });
 });
 
-describe("ekot följer talet som stått stilla", () => {
-  it("50 som står stilla: ekot är design.md:s lydelse, och erbjudandet följer under", async () => {
+// Beslutat av Kristoffer 2026-12-18 (förslag a och c), före design.md: skärmen
+// har bara fältet och "Spara ägarandelen". Ekot och erbjudandet kom till dess
+// när talet stått stilla en stund, och väntan upplevdes som hackig. Ekot står
+// nu överst på inbjudningssteget, efter sparandet – se sist i filen.
+describe("skärmen ändras inte medan hon skriver", () => {
+  it("50 som står stilla länge: inget eko, inget erbjudande, ingen andra knapp", async () => {
     await rendera();
     await skriv("5");
     await skriv("50");
+    await vanta(10_000);
     expect(eko()).toBeNull();
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(eko()).toBe(ekotFor50());
-    expect(erbjudande()).not.toBeNull();
-    // Erbjudandet ligger direkt under ekot, i samma formulär.
-    const ekoElement = behallare.querySelector("[data-andelseko]")!;
-    expect(ekoElement.nextElementSibling).toBe(erbjudande());
-    expect(erbjudande()!.contains(knapp(BJUD_IN_KNAPPEN))).toBe(true);
-  });
-
-  it("den som skriver 100 passerar 1 och 10 utan att något blinkar fram", async () => {
-    await rendera();
-    for (const t of ["1", "10", "100"]) {
-      await skriv(t);
-      await vanta(EKOTS_FORDROJNING_MS / 2);
-      expect(eko(), `ekot efter ${t}`).toBeNull();
-      expect(erbjudande(), `erbjudandet efter ${t}`).toBeNull();
-    }
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(eko()).toBe(ekotFor50().replace("50 %", "100 %"));
     expect(erbjudande()).toBeNull();
+    expect(knapp(BJUD_IN_KNAPPEN)).toBeNull();
+    expect([...behallare.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Spara ägarandelen"]);
   });
 
-  // Att lämna fältet visade ekot direkt till 2026-12-09. Fokus lämnar fältet
-  // när fingret trycks ned på Spara, och ekot sköt då undan knappen under
-  // trycket – se andelsskarmen-webblasare.test.ts.
-  it("att lämna fältet visar inget eko förrän talet stått stilla", async () => {
+  it("att lämna fältet visar inte heller något", async () => {
     await rendera();
     await skriv("33,33");
     await lamna();
-    expect(eko()).toBeNull();
-    expect(erbjudande()).toBeNull();
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(eko()).toBe(ekotFor50().replace("50 %", "33,33 %"));
-    expect(erbjudande()).not.toBeNull();
-  });
-
-  it("ett ändrat tal tar bort ekot tills det nya stått stilla", async () => {
-    await rendera();
-    await skriv("50");
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(eko()).toBe(ekotFor50());
-    await skriv("100");
+    await vanta(10_000);
     expect(eko()).toBeNull();
     expect(erbjudande()).toBeNull();
   });
 
-  it("ett sparat svar ekas från början", async () => {
+  it("ett sparat svar ekas inte heller", async () => {
     await rendera({ forval: "50" });
-    expect(eko()).toBe(ekotFor50());
-  });
-
-  it("finns redan en annan medlem erbjuds ingen inbjudan, men ekot står kvar", async () => {
-    await rendera({ andraFinns: true });
-    await skriv("50");
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(eko()).toBe(ekotFor50());
-    expect(erbjudande()).toBeNull();
+    await vanta(10_000);
+    expect(eko()).toBeNull();
+    expect(falt().value).toBe("50");
   });
 });
 
@@ -232,53 +200,50 @@ describe("ett gammalt fel står inte kvar under ett giltigt tal", () => {
   });
 });
 
-describe("båda knapparna sparar svaret", () => {
-  it("Spara ägarandelen sparar utan att leda till inbjudan", async () => {
+describe("Spara ägarandelen sparar svaret", () => {
+  it("talet skickas, utan något val om inbjudan – vart det leder avgör servern", async () => {
     await rendera();
     await skriv("50");
     await lamna();
     await act(async () => knapp("Spara ägarandelen")!.click());
     expect(h.mottaget).toHaveLength(1);
     expect(h.mottaget[0].get("agarandel")).toBe("50");
-    expect(h.mottaget[0].get("bjud_in")).toBe("");
+    expect(h.mottaget[0].has("bjud_in")).toBe(false);
   });
 
-  it("erbjudandets knapp sparar samma svar och väljer inbjudan", async () => {
+  it("Enter i fältet sparar: Spara ägarandelen är formulärets enda submitknapp", async () => {
     await rendera();
-    await skriv("50");
-    await vanta(EKOTS_FORDROJNING_MS);
-    await act(async () => knapp(BJUD_IN_KNAPPEN)!.click());
-    expect(h.mottaget).toHaveLength(1);
-    expect(h.mottaget[0].get("agarandel")).toBe("50");
-    expect(h.mottaget[0].get("bjud_in")).toBe("1");
-  });
-
-  it("erbjudandets knapp är inte en submitknapp – Enter i fältet sparar", async () => {
-    await rendera();
-    await skriv("50");
-    await vanta(EKOTS_FORDROJNING_MS);
-    expect(knapp(BJUD_IN_KNAPPEN)!.type).toBe("button");
-    const forstaSubmit = behallare.querySelector('button[type="submit"]');
-    expect(forstaSubmit?.textContent).toBe("Spara ägarandelen");
+    const submit = [...behallare.querySelectorAll('button[type="submit"]')].map((b) => b.textContent);
+    expect(submit).toEqual(["Spara ägarandelen"]);
   });
 });
 
-// docs/design.md, "Appen räknar aldrig de andra delägarna". Knappens lydelse
-// stod inte i filen fore 2026-11-09 och vaktades inte. Texterna hittas pa det
-// anvandaren laser, och jamfors i sin helhet.
-describe("erbjudandet räknar inte de övriga delägarna", () => {
-  it("texten och knappen är design.md:s lydelser", async () => {
-    const text = delagarlydelse("Erbjudandets text");
-    const knapptext = delagarlydelse("Knappen i andelsskärmens erbjudande, och inbjudningssidans rubrik");
-    await rendera();
-    await skriv("50");
-    await vanta(EKOTS_FORDROJNING_MS);
+// Inbjudningssteget efter sparandet vid under 100 %: ekot överst, och
+// erbjudandets text oförändrad under (docs/design.md, "Appen räknar aldrig
+// de andra delägarna"). Texterna läses ur design.md och jämförs i sin helhet.
+describe("inbjudningssteget visar ekot och erbjudandet", () => {
+  async function renderaSteget(egenAndel: number) {
+    await act(async () =>
+      rot.render(createElement(Inbjudningserbjudande, { egenAndel, dit: "/" })),
+    );
+  }
+
+  it("50 %: ekot är design.md:s lydelse, och erbjudandets text följer direkt under", async () => {
+    await renderaSteget(50);
+    expect(eko()).toBe(ekotFor50());
     const e = erbjudande();
-    if (!e) throw new Error("erbjudandet renderades inte vid 50 %");
-    const stycken = [...e.querySelectorAll("p")].map((p) => p.textContent);
-    expect(stycken).toEqual([text]);
-    const k = [...e.querySelectorAll("button")].find((b) => b.textContent === knapptext);
-    if (!k) throw new Error(`erbjudandet saknar knappen "${knapptext}"`);
-    expect(k.type).toBe("button");
+    if (!e) throw new Error("erbjudandets text renderades inte på inbjudningssteget");
+    expect([...e.querySelectorAll("p")].map((p) => p.textContent)).toEqual([delagarlydelse("Erbjudandets text")]);
+    expect(behallare.querySelector("[data-andelseko]")!.nextElementSibling).toBe(e);
+  });
+
+  it("ekot säger den sparade andelen, med decimaler", async () => {
+    await renderaSteget(33.33);
+    expect(eko()).toBe(ekotFor50().replace("50 %", "33,33 %"));
+  });
+
+  it("Hoppa över finns – erbjudandet är aldrig ett krav", async () => {
+    await renderaSteget(50);
+    expect(knapp("Hoppa över")).not.toBeNull();
   });
 });

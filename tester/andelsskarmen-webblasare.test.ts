@@ -3,8 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 import { paketera } from "./_paketera";
 
-// Andelsskärmen, i en riktig Chrome med riktiga klick (docs/design.md,
-// "Andelsskärmen svarar medan hon skriver").
+// Andelsskärmen, i en riktig Chrome med riktiga klick. Sedan 2026-12-18 har
+// den bara fältet och "Spara ägarandelen" (Kristoffers beslut, före
+// docs/design.md); ekot står på inbjudningssteget efter sparandet.
 //
 // Fram till 2026-12-09 visades ekot och erbjudandet också när fältet tappade
 // fokus. Fokus lämnar fältet när musknappen trycks ned på "Spara
@@ -21,7 +22,7 @@ import { createRoot } from "react-dom/client";
 import { AndelFormular } from "@/app/bostaden/formular";
 window.__inskickat = [];
 createRoot(document.getElementById("rot")).render(
-  <AndelFormular forval="" franExport={false} andraFinns={false} />,
+  <AndelFormular forval="" franExport={false} />,
 );
 `;
 
@@ -97,7 +98,7 @@ describe("andelsskärmen, med riktiga klick i Chrome", () => {
     const s = await inskickat();
     expect(s, "klicket landade inte på knappen").toHaveLength(1);
     expect(s[0].agarandel).toBe("30");
-    expect(s[0].bjud_in).toBe("");
+    expect(s[0]).not.toHaveProperty("bjud_in");
   }, 60_000);
 
   it("knappen står still under trycket", async () => {
@@ -113,5 +114,25 @@ describe("andelsskärmen, med riktiga klick i Chrome", () => {
       `document.querySelector('button[type="submit"]').getBoundingClientRect().top`,
     );
     expect(efter).toBe(fore);
+  }, 60_000);
+
+  // Sedan 2026-12-18 visas inget eko alls på skärmen (Kristoffers beslut,
+  // förslag a). Väntan är dubbelt så lång som det gamla ekots 800 ms, så att
+  // provet fäller ett eko som kommer tillbaka med sin gamla fördröjning.
+  it("knappen står still också när talet fått stå stilla", async () => {
+    await oppna();
+    await skriv("30");
+    const fore = await webblasare.utvardera<number>(
+      `document.querySelector('button[type="submit"]').getBoundingClientRect().top`,
+    );
+    await vanta(1600);
+    const efter = await webblasare.utvardera<number>(
+      `document.querySelector('button[type="submit"]').getBoundingClientRect().top`,
+    );
+    expect(efter).toBe(fore);
+    const knappar = await webblasare.utvardera<string[]>(
+      `[...document.querySelectorAll("button")].map((b) => b.textContent.trim())`,
+    );
+    expect(knappar).toEqual(["Spara ägarandelen"]);
   }, 60_000);
 });

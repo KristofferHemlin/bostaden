@@ -71,11 +71,6 @@ function franExport(formData: FormData): boolean {
   return formData.get("fran") === "export";
 }
 
-/** Hon valde erbjudandet under ekot (docs/design.md, "Andelsskärmen svarar
- *  medan hon skriver") – svaret sparas lika, och vagen gar till inbjudan. */
-function villBjudaIn(formData: FormData): boolean {
-  return formData.get("bjud_in") === "1";
-}
 
 async function vidare(
   bostadId: string,
@@ -91,8 +86,10 @@ async function vidare(
   // Bostadsfragorna foljer pa agarandelen (docs/design.md, "Att de följer på
   // ägarandelen är det som gör dem besvarade"): tre fragor om bostaden blir
   // ett arende i stallet for tre avbrott. Andelen ar redan sparad har – svaret
-  // pa den hanger aldrig pa att hon svarar pa de foljande. Ett valt
-  // erbjudande om att bjuda in gar fore: det valde hon sjalv.
+  // pa den hanger aldrig pa att hon svarar pa de foljande. Inbjudningssteget
+  // under 100 % gar fore, och dess "Hoppa över" leder dit nastaSidan leder –
+  // inte till fragorna. Den ordningen ar lamnad som den var nar steget blev
+  // vagen for alla under 100 % (Kristoffer 2026-12-18, forslag b ej valt).
   const tillBostadsfragorna =
     nyssBesvarad === "agarandel" &&
     !laget.bostadsfragorBesvarade &&
@@ -152,6 +149,10 @@ export async function sparaAndelen(
 
   return vidare(bostadId, anvandareId, "agarandel", {
     export: franExport(formData),
-    bjudIn: villBjudaIn(formData),
+    // Under 100 % leder Spara ägarandelen till inbjudningssteget – beslutat
+    // av Kristoffer 2026-12-18, fore docs/design.md. Inte fran deklarationen:
+    // beslutet galler skarmen i flodet efter registreringen, och den som
+    // kommer fran deklarationen ska tillbaka dit.
+    bjudIn: !franExport(formData),
   });
 }

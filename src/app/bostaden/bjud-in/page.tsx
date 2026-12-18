@@ -1,6 +1,6 @@
-// Inbjudan av en delagare. Erbjudandet star sedan 2026-11-04 i
-// andelsskarmens kort, under ekot (docs/design.md, "Andelsskärmen svarar
-// medan hon skriver"); hit kommer den som valt det, med andelen redan sparad.
+// Inbjudan av en delagare. Sedan 2026-12-18 leder "Spara ägarandelen" hit
+// under 100 % (beslutat av Kristoffer, fore docs/design.md), med andelen
+// redan sparad och ekad overst.
 // Ett erbjudande, aldrig ett krav: "Hoppa över" lamnar ingenting halvt, och
 // kortet pa startsidan kommer inte tillbaka for en utebliven inbjudan.
 //
