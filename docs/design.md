@@ -45,13 +45,13 @@ Paletten mättes 2026-09-29 och gjordes om till ett system. Alla tal nedan är k
 
 --fel-yta:        #F3DCCB;  /* endast inloggningens ruta för fel e-post eller lösenord */
 
---andel-yta:      #F6E6D8;  /* endast rutan för andelar över 100 % i inställningarna */
+--andel-yta:      #F6E6D8;  /* endast rutan för andelar över 100 %, i inställningarna och i inbjudan */
 --andel-kant:     #E7C9AF;
 ```
 
 **`--fel-yta` infördes 2026-12-13**, med registrerings- och inloggningsflödet som Kristoffer godkände samma dag. Den bär en enda ruta: *"Fel e-post eller lösenord."* på inloggningen, med text i `--accent-mork` (5,59 mot ytan). Det är en ljus ton av accenten, ingen signalröd, och den används ingen annanstans.
 
-**`--andel-yta` och `--andel-kant` infördes 2026-12-14**, med inställningssidans nya form. De bär en enda ruta: meningen om att andelarna inte går ihop i kortet *Tillgång*. Texten i rutan är `--text-primar`.
+**`--andel-yta` och `--andel-kant` infördes 2026-12-14**, med inställningssidans nya form. De bär en enda ruta: meningen om att andelarna inte går ihop i kortet *Tillgång*. Texten i rutan är `--text-primar`. **Sedan 2026-12-18 bär de också samma ruta under delägarens andel i steget *Bjud in en delägare*** – beslutat av Kristoffer, samma mening om samma sak.
 
 ### Ytstegen
 
@@ -2513,8 +2513,6 @@ Den som ändrar köpeskillingen i inställningarna är där med avsikt och behö
 
 | Var | Text |
 |---|---|
-| Knappen i andelsskärmens erbjudande, och inbjudningssidans rubrik | *"Bjud in en delägare"* |
-| Erbjudandets text | *"Ditt underlag visar redan din andel, också om ingen annan delägare använder appen. Vill ni dela arkivet kan du bjuda in en delägare."* |
 | Underlaget vid andel under 100 % | *"Din ägarandel är under 100 %. Sammanställningen visar både hela bostadens belopp och din andel, så att övriga delägare kan använda samma underlag."* |
 
 **Meningen om underlaget vid andel under 100 % visas inte när delägarna fick sina andelar vid olika tillfällen.** Ändrat 2026-12-05, efter testet med Sara och Ali: där visas bara egna belopp, och kortet *Det här förs till* säger att var och en fyller i sina. En mening om att *"övriga delägare kan använda samma underlag"* säger då motsatsen, och den som tror den för in en annan delägares tal. Sidan visar i stället samma inledning som för en ensam ägare.
@@ -2522,6 +2520,8 @@ Den som ändrar köpeskillingen i inställningarna är där med avsikt och behö
 *Övriga delägare* och *en delägare* är sanna vare sig de är en eller fyra. **Kortet *Tillgång* behåller sitt *Bjud in någon till bostaden*** – den raden gäller åtkomst till ett arkiv och inte ägande, och ska därför inte heller säga *delägare*.
 
 Knappens och rubrikens lydelse stod inte i den här filen förrän 2026-11-09 och vaktades därför inte av något test. Det är samma lucka som lät kortets underrubrik glida i tre veckor.
+
+**Erbjudandets text och sidans rubrik står sedan 2026-12-18 under *Steget Bjud in en delägare*.** Erbjudandet är inte längre en knapp på andelsskärmen utan ett eget steg, och meningen *"Ditt underlag visar din del."* bär det som erbjudandets text bar: att underlaget är riktigt utan inbjudan.
 
 #### Andelsskärmen svarar medan hon skriver
 
@@ -3305,7 +3305,7 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 
 **Ditt konto är två rader, inte två knappar.** Varje rad har en ikonruta i samma form som kvittoradens och en pil till höger. Zip-raden har en dämpad underrad som säger vilken bostad arkivet gäller, och förloppet och felen står på raden som förut. Under raderna står integritetspolicyn och texten om att radera kontot.
 
-**Att bjuda in är en egen skärm i samma form**, med en stegindikator över två steg och en fast fot. Steg 1 är vad som delas och andelarna: inledningstexten, e-postadressen, de två andelarna och raden *Tillsammans*. Foten har *Nästa*, och den är avstängd när summan är över 100 % eller e-postadressen inte är giltig, med samma fel som förut. Steg 2 är frågan om nycklarna med alla följdfrågor, och meningen om att andelen avgör underlaget. Foten har *Tillbaka* och en orange *Skapa inbjudan*. Därefter kommer koden och länken som förut, och foten har *Klar*, som leder tillbaka till inställningarna. **Erbjudandet på startsidan är inte ändrat**: där står formuläret på en skärm som förut.
+**Att bjuda in är en egen skärm i samma form**, med en stegindikator över två steg och en fast fot. Steg 1 är vad som delas och andelarna: inledningstexten, e-postadressen, de två andelarna och raden *Tillsammans*. Foten har *Nästa*, och den är avstängd när summan är över 100 % eller e-postadressen inte är giltig, med samma fel som förut. Steg 2 är frågan om nycklarna med alla följdfrågor, och meningen om att andelen avgör underlaget. Foten har *Tillbaka* och en orange *Skapa inbjudan*, som är avstängd tills varje fråga som syns i steg 2 är besvarad. Frågorna, deras informationsknappar, platshållaren i priset och avsaknaden av förval är desamma som i steget *Bjud in en delägare* – beslutat av Kristoffer 2026-12-18. Därefter kommer koden och länken som förut, och foten har *Klar*, som leder tillbaka till inställningarna. **Steget efter ägarandelen har formuläret på en skärm**, se *Steget Bjud in en delägare*.
 
 **På datorn står etiketten i en fast kolumn.** Spalten är 680 px som förut. Läsraderna har etiketten i en kolumn på 210 px och värdet direkt bredvid, vänsterställt, i stället för etiketten längst till vänster och värdet längst till höger. På telefon är raderna som förut.
 
@@ -4405,7 +4405,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Beslutat av Kristoffer 2026-12-03.** Regeln för hur talen räknas står i `CLAUDE.md`, under samma rubrik. Här står hur det ser ut.
 
-**Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. *Ja, samma dag* är förvalt och beter sig exakt som innan frågan fanns. *På annat sätt* visar en mening och räknas som samma dag, och meningen säger det – beslutat av Kristoffer 2026-12-09. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
+**Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. **Frågan har inget förval** – beslutat av Kristoffer 2026-12-18, och ersätter förvalet *Ja, samma dag*. Ett förval är ett svar ingen gav, och den som köpt in sig senare skulle annars räknas som om hon ägt från tillträdet utan att någon tagit ställning. *Ja, samma dag* beter sig exakt som innan frågan fanns. Är svaret *Nej, senare* har inte heller frågan om hur något förval. *På annat sätt* visar en mening och räknas som samma dag, och meningen säger det – beslutat av Kristoffer 2026-12-09. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
 
 **Underlaget för den som sålt en andel** har överst ett kort med sand som yta: rubriken, beloppet som är kvar, en mening per åtgärd och en liten tidslinje med vilken andel hon ägde vilka år. Raderna på sidorna säger vilken andel de räknas med, under åtgärdens namn, när andelen på kvittots datum skiljer sig från andelen nu.
 
@@ -4450,7 +4450,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Var | Text |
 |---|---|
 | Frågan om nycklarna | *"Fick delägaren nycklarna samma dag som du?"* |
-| Svaret samma dag, förvalt | *"Ja, samma dag"* |
+| Svaret samma dag | *"Ja, samma dag"* |
 | Svaret senare | *"Nej, senare"* |
 | Frågan om hur | *"Hur fick delägaren sin andel?"* |
 | Svaret köp | *"Köpte av mig"* |
@@ -4458,7 +4458,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Meningen vid annat | *"Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från tillträdet."* |
 | Frågan om datum | *"När fick delägaren sin andel?"* |
 | Frågan om pris | *"Vad betalade delägaren för sin andel?"* |
-| Meningen under köpet, Sara | *"Då sålde du hälften av bostaden 2024. Den försäljningen deklareras 2025, för inkomståret 2024. Hälften av varje kvitto från före 2024 hör till den försäljningen. Den andra hälften sparar appen till nästa."* |
+| Förklaringen bakom informationsknappen vid nycklarna | *"Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter ditt tillträde."* |
+| Förklaringen bakom informationsknappen vid hur | *"Köpte delägaren andelen av dig blir det en egen försäljning för dig, med ett eget år att deklarera."* |
+| Informationsknappens namn vid nycklarna | *"Om frågan om nycklarna"* |
+| Informationsknappens namn vid hur | *"Om frågan om hur delägaren fick sin andel"* |
+| Felet utan svar om nycklarna | *"Välj om delägaren fick nycklarna samma dag som du."* |
+| Felet utan svar om hur | *"Välj hur delägaren fick sin andel."* |
 | Kortets rubrik | *"Kvar att dra av från tiden innan du sålde en andel"* |
 | Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av bostaden 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
 | Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
@@ -4481,6 +4486,46 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 **Hjälpen säger *innan arbetet*, inte *när du köpte bostaden*.** Ändrat 2026-12-08: en delförsäljning räknar skickfaktorn från projektets skick före arbetet (CLAUDE.md, *Delförsäljningen*), och en bostad med en delförsäljning har alltid fler än en ägare – samma villkor som slutförsäljningens hjälptext för flera ägare.
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
+
+#### Informationsknappen vid en fråga
+
+**Beslutat av Kristoffer 2026-12-18.** En förklaring som bara hjälper den som undrar ligger bakom en informationsknapp vid frågans etikett, inte som en hjälptext som alltid syns – en text som står där för alla tar plats för alla.
+
+**Knappen står direkt efter etikettens sista ord**, på samma rad och följer med när etiketten bryts. Den är en cirkel på 20 px med ett *i*, kant och tecken i `--text-sekundar`, och tryckytan är 44 × 44 px. Den fälls ut vid tryck, aldrig vid hovring, och fälls ihop av ett nytt tryck. Förklaringen står i en ruta med `--sand` som yta under etiketten, i 14 px och `--text-primar`. Aldrig en popup. Knappen bär `aria-expanded` och ett namn som säger vad den förklarar.
+
+**Tre saker ligger aldrig bakom knappen:** ett felmeddelande, en mening som säger att appen räknar annorlunda än hon kan tro – som meningen om bodelning, gåva och arv – och en text utan vilken hon inte kan svara rätt.
+
+**Inte varje fråga får en knapp.** Den står där frågan går att missförstå. I inbjudan står den bara vid frågan om nycklarna och frågan om hur delägaren fick sin andel. E-post, andel, datum och pris har ingen, och ingen hjälptext heller.
+
+#### Steget Bjud in en delägare
+
+**Beslutat av Kristoffer 2026-12-18.** Steget kommer efter *Spara ägarandelen* när andelen är under 100 % och ingen annan har bostaden. Andelen är redan sparad. Ovanifrån:
+
+- **Ett kort med andelen:** en cirkel på 64 px där den mörka delen är hennes andel (`--text-primar`, resten `--yta-nedsankt`), talet i rubrikstil och meningen *Din andel är sparad. Ditt underlag visar din del.* under. Cirkeln följer talet och döljs för uppläsare – talet bredvid säger samma sak
+- **Rubriken** *Vill ni dela arkivet?*, sidans enda `h1`, och under den en rad med en bock: *Ni ser samma kvitton och underlag, och båda kan lägga in nya.*
+- **Formuläret i ett kort:** delägarens e-post, delägarens andel och frågan om nycklarna, utan förval. Under det tomma andelsfältet står ett märke med det som är kvar, *Resten: 50 %*; det försvinner när hon skriver. Vid *Nej, senare* frågan om hur, och vid *Köpte av mig* datum och pris. Hennes egen andel är inget fält här – den skickas med som den sparades
+- **Knapparna sist i formuläret:** en orange *Skapa inbjudan* och under den textknappen *Inte nu*, som leder dit *Spara ägarandelen* annars leder. De står inte i en fast fot, eftersom menyn ligger i nederkanten på telefonen
+
+**Skapa inbjudan är avstängd tills varje fråga som syns är besvarad** och andelarna tillsammans är högst 100 %. Frågorna som saknar svar syns ovanför knappen, så knappen behöver ingen egen förklaring. Servern prövar samma sak och avvisar med felen i tabellen under *Delägare som fick sina andelar vid olika tillfällen*.
+
+**Andelar över 100 % står i en ruta under delägarens andel** medan hon skriver: `--andel-yta` med kant i `--andel-kant`, en orange prick, och meningen *"Tillsammans blir andelarna 110 %. En bostad kan inte ägas till mer än 100 %."* med den första meningen i fetstil. Fältet märks ogiltigt. Det är samma mening som i kortet *Tillgång*.
+
+**Priset har en platshållare räknad ur köpet:** köpeskillingen gånger delägarens andel, avrundad till hela tusental kronor – *t.ex. 500 000* för hälften av 1 000 000 kr och *t.ex. 100 000* för 10 %. Den följer andelsfältet medan hon skriver, är grå och sparas aldrig. Saknar bostaden köpeskilling, eller är delägarens andel inte ifylld eller ogiltig, står *t.ex. 500 000*. Platshållaren gäller också inbjudan i inställningarna.
+
+**Ingen mening under priset om vad köpet betyder.** Den stod där till 2026-12-18. Det den sa – att hon sålt en andel och har en egen försäljning att deklarera – står i delförsäljningens deklaration, och en mening till i varje steg gör formuläret rörigt. Gäller också inbjudan i inställningarna.
+
+**Ingen mening om att andelen avgör underlaget** i steget. Kortet överst säger det redan. Inställningarnas steg 2 behåller sin.
+
+| Var | Text |
+|---|---|
+| Inbjudningssidans rubrik | *"Vill ni dela arkivet?"* |
+| Meningen under andelen | *"Din andel är sparad. Ditt underlag visar din del."* |
+| Raden om vad som delas | *"Ni ser samma kvitton och underlag, och båda kan lägga in nya."* |
+| Fältet e-post | *"Delägarens e-post"* |
+| Fältet andel | *"Delägarens andel"* |
+| Märket under andelen, 50 % | *"Resten: 50 %"* |
+| Knappen | *"Skapa inbjudan"* |
+| Textknappen | *"Inte nu"* |
 
 #### Gränsen vid 1974 är ett produktbeslut
 
