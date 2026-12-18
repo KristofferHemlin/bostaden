@@ -176,33 +176,24 @@ async function svara(text: string) {
   });
 }
 
-/** Faltet som oppnar arket med delarna av bostaden. */
-function delfaltet(): HTMLButtonElement {
-  const f = behallare.querySelector<HTMLButtonElement>("[data-bostadsdel-falt]");
-  if (!f) throw new Error("Inget fält för delen av bostaden");
-  return f;
+/** En valknapp for delen av bostaden. Valen star direkt under fragan sedan
+ *  2026-12-18 (docs/design.md, "Projektsidorna, ny form", Steg 1). */
+function delknapp(text: string): HTMLButtonElement {
+  const val = [...behallare.querySelectorAll<HTMLButtonElement>("[data-bostadsdel] button")].find(
+    (b) => synlig(b) && b.textContent === text,
+  );
+  if (!val) throw new Error(`Inget synligt val "${text}" för delen av bostaden`);
+  return val;
 }
 
-/** Oppnar arket och valjer en del; arket stanger sig sjalvt. */
+/** Valjer (eller tar bort) en del med ett tryck. */
 async function valjDel(text: string) {
-  await act(async () => delfaltet().click());
-  const val = [...behallare.querySelectorAll<HTMLButtonElement>("[data-bostadsdel-ark] button")].find((b) => b.textContent === text);
-  if (!val) throw new Error(`Inget val "${text}" i arket`);
-  await act(async () => val.click());
-  expect(behallare.querySelector("[data-bostadsdel-ark]"), "arket stänger sig efter ett val").toBeNull();
+  await act(async () => delknapp(text).click());
 }
 
-/** Om en del ar vald, last i arket – som stangs igen efterat. */
+/** Om en del ar vald. */
 async function delVald(text: string): Promise<string | null> {
-  await act(async () => delfaltet().click());
-  const val = [...behallare.querySelectorAll("[data-bostadsdel-ark] button")].find((b) => b.textContent === text);
-  if (!val) throw new Error(`Inget val "${text}" i arket`);
-  const svar = val.getAttribute("aria-pressed");
-  await act(async () => {
-    behallare.querySelector("[data-bostadsdel-ark]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  });
-  expect(behallare.querySelector("[data-bostadsdel-ark]"), "arket stängs med Escape").toBeNull();
-  return svar;
+  return delknapp(text).getAttribute("aria-pressed");
 }
 
 async function skrivNamn(namn: string) {
@@ -266,17 +257,14 @@ describe("ordningen och framsteget", () => {
 
   // docs/design.md: "Att hoppa över den ska gå utan att först trycka sig
   // förbi den." Ett tryck på Nästa, med delen obesvarad, och frågeträdet
-  // står där. Delen är ett fält som öppnar ett ark (docs/design.md,
-  // "Projektsidorna, ny form"), och fältet säger det designen säger.
-  it("bostadsdelen står under namnet och hoppas över med samma Nästa", async () => {
-    const m = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8").match(
-      /Frågan om vad projektet rörde är ett fält \*\*"([^"]+)"\*\*/,
-    );
-    if (!m) throw new Error("design.md saknar fältets lydelse för delen av bostaden");
+  // står där. Sedan 2026-12-18 står valen direkt under frågan, utan fält och
+  // utan ark (docs/design.md, "Projektsidorna, ny form", Steg 1).
+  it("bostadsdelen står under namnet, med valen synliga direkt, och hoppas över med samma Nästa", async () => {
     await rendera();
     const namnfalt = behallare.querySelector<HTMLInputElement>('input[type="text"]')!;
-    expect(namnfalt.compareDocumentPosition(delfaltet()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(delfaltet().textContent).toBe(m[1]);
+    expect(behallare.querySelector("[data-bostadsdel-falt]"), "inget fält som öppnar ett ark").toBeNull();
+    expect(behallare.querySelector('[role="dialog"]'), "inget ark").toBeNull();
+    expect(namnfalt.compareDocumentPosition(delknapp("Kök")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(await delVald("Ytskikt")).toBe("false");
     await skrivNamn("Måla sovrummet");
     await tryck("Nästa");
@@ -285,18 +273,36 @@ describe("ordningen och framsteget", () => {
     expect(synligText()).toContain("Byggde du något nytt som inte fanns tidigare?");
   });
 
-  // docs/design.md, "Och att den är frivillig måste synas". Lydelsen läses
-  // ur filen.
-  it("under delens knappar står att den är valfri", async () => {
-    const m = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8").match(
-      /Under knapparna står därför en dämpad rad: \*\*"([^"]+)"\*\*/,
-    );
-    if (!m) throw new Error("design.md saknar raden under knapparna");
+  it("flera delar väljs i följd, ett tryck till tar bort, och Annat öppnar fritexten", async () => {
     await rendera();
-    const rad = [...behallare.querySelectorAll("p")].filter((p) => synlig(p) && p.textContent === m[1]);
-    expect(rad, "raden, synlig på första steget").toHaveLength(1);
-    // Under fältet som öppnar arket, sedan 2026-12-13.
-    expect(delfaltet().compareDocumentPosition(rad[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await valjDel("Kök");
+    await valjDel("Golv");
+    expect(await delVald("Kök")).toBe("true");
+    expect(await delVald("Golv")).toBe("true");
+    // Valet bärs inte bara av färg: ett valt val har en bock, ett annat inte.
+    expect(delknapp("Golv").querySelector("[data-bock]")).not.toBeNull();
+    expect(delknapp("Ytskikt").querySelector("[data-bock]")).toBeNull();
+    await valjDel("Kök");
+    expect(await delVald("Kök")).toBe("false");
+    expect(await delVald("Golv")).toBe("true");
+    expect(behallare.querySelector('input[name="bostadsdel_fritext"]')).toBeNull();
+    await valjDel("Annat");
+    expect(behallare.querySelector('input[name="bostadsdel_fritext"]')).not.toBeNull();
+  });
+
+  // docs/design.md, Steg 1: etiketten bär "Valfritt, välj gärna flera", och
+  // raden under valen står inte i steg 1. Lydelserna läses ur filen.
+  it("etiketten säger att frågan är valfri, och raden under valen står inte i steg 1", async () => {
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const tillsats = design.match(/en dämpad tillsats bredvid, i vanlig vikt: \*\*"([^"]+)"\*\*/);
+    if (!tillsats) throw new Error("design.md saknar etikettens tillsats i Steg 1");
+    const raden = design.match(/Under knapparna står därför en dämpad rad: \*\*"([^"]+)"\*\*/);
+    if (!raden) throw new Error("design.md saknar raden under knapparna");
+    await rendera();
+    const etikett = behallare.querySelector("[data-bostadsdel-etikett]");
+    if (!etikett) throw new Error("Ingen etikett för delen av bostaden");
+    expect(etikett.textContent!.replace(/\s+/g, " ").trim()).toBe(`${BOSTADSDEL_FRAGA} ${tillsats[1]}`);
+    expect([...behallare.querySelectorAll("p, span")].filter((e) => synlig(e) && e.textContent === raden[1])).toEqual([]);
   });
 
   it("skicket vid förvärvet ställs när något byttes ut, och inte när det byggdes nytt", async () => {
@@ -363,6 +369,7 @@ describe("varje steg prövas innan nästa", () => {
     expect(synligaLarm()).toEqual([]);
   });
 });
+
 
 describe("tillståndet mellan stegen", () => {
   it("ingenting skickas förrän Spara, och då allt på en gång", async () => {
@@ -900,8 +907,8 @@ function radenOmReglerna(): string {
   return m[1];
 }
 
-describe("raden om Skatteverkets regler står en gång, i första steget", () => {
-  it("i steg 1 och inte i steg 2 eller 3", async () => {
+describe("raden om Skatteverkets regler står en gång, ovanför den första frågan", () => {
+  it("inte i steg 1, ovanför den första frågan i steg 2, inte på nästa fråga och inte i steg 3", async () => {
     const raden = radenOmReglerna();
     // Elementets hela text, inte en delsträng, och bara element som står på skärmen.
     const traffar = () =>
@@ -911,17 +918,27 @@ describe("raden om Skatteverkets regler står en gång, i första steget", () =>
 
     await rendera();
     expect(framsteg()).toBe("1 av 3");
-    expect(traffar(), "steg 1").toBe(1);
+    expect(traffar(), "steg 1").toBe(0);
 
     await skrivNamn("Måla sovrummet");
     await tryck("Nästa");
     expect(framsteg()).toBe("2 av 3");
     expect(synligText()).toContain("Byggde du något nytt som inte fanns tidigare?");
-    expect(traffar(), "steg 2").toBe(0);
-    // Inte heller dold i trädet: raden står bara i steg 1.
-    expect((behallare.textContent ?? "").replace(/\s+/g, " ")).not.toContain(raden);
+    expect(traffar(), "den första frågan").toBe(1);
+    // Ovanför frågekortet, inte i det.
+    const rad = [...behallare.querySelectorAll("p")].find((p) => (p.textContent ?? "").replace(/\s+/g, " ").trim() === raden)!;
+    const kort = behallare.querySelector("[data-fragekort]")!;
+    expect(kort.contains(rad)).toBe(false);
+    expect(rad.compareDocumentPosition(kort) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    await svaraUtbyttLiknande();
+    await svara("Nej");
+    expect(synligText()).toContain("Ändrade du planlösningen?");
+    expect(traffar(), "den andra frågan").toBe(0);
+
+    await svara("Nej");
+    await svara("Jag bytte ut något som fanns");
+    await svara("Liknande som tidigare");
+    await tryck("1 – Dåligt skick");
     await tryck("Nästa");
     expect(framsteg()).toBe("3 av 3");
     expect(traffar(), "steg 3").toBe(0);

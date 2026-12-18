@@ -4,9 +4,9 @@
 // rörde"). Efter namnet nar projektet skapas och i fas 2, och i projektets redigering – raden pa
 // projektets sida ar nagot hon kan ratta, inte bara nagot hon matat in.
 //
-// Frivillig: ingen markering vid rubriken, ingen hjalptext som sager valfritt
-// ("Hjälptexter under fält"), och ingenting har kan stoppa att projektet
-// sparas. Flerval med samma klickbara kort som fragetradet. Annat oppnar ett
+// Frivillig: ingen stjarna vid rubriken, och ingenting har kan stoppa att
+// projektet sparas. Att den ar valfri sags i raden under korten, och i
+// projektflodet i en tillsats vid etiketten (2026-12-18). Flerval med samma klickbara kort som fragetradet. Annat oppnar ett
 // fritextfalt.
 //
 // Knapparna foljer upplatelseformen (bostadsdelarFor), men en kod som redan
@@ -38,9 +38,9 @@ const BOSTADSDEL_VALFRITT = "Valfritt – du kan lägga till det senare.";
  *  hon valt. */
 const BOSTADSDEL_ANNAT_ETIKETT = "Annat som projektet rörde";
 
-/** Faltet som oppnar arket i projektflodet (docs/design.md, "Projektsidorna,
- *  ny form"). */
-export const BOSTADSDEL_VALJ = "Välj del av bostaden";
+/** Tillsatsen vid etiketten i projektflodets forsta steg (docs/design.md,
+ *  "Projektsidorna, ny form", Steg 1, 2026-12-18). */
+const BOSTADSDEL_VALFRITT_ETIKETT = "Valfritt, välj gärna flera";
 
 export function BostadsdelFraga({
   upplatelseform,
@@ -48,11 +48,11 @@ export function BostadsdelFraga({
   onAndring,
   lage = "knappar",
 }: {
-  /** "ark": ett falt som oppnar ett ark nedifran med valen, som sma
-   *  valknappar; ett tryck valjer och stanger (projektflodets forsta steg,
-   *  docs/design.md, "Projektsidorna, ny form"). "knappar": valen direkt
-   *  under fragan (Vad och var). */
-  lage?: "knappar" | "ark";
+  /** "valknappar": sma valknappar som radbryts, och tillsatsen om att
+   *  fragan ar valfri vid etiketten (projektflodets forsta steg,
+   *  docs/design.md, "Projektsidorna, ny form"). "knappar": kort i tva
+   *  kolumner och raden under (Vad och var). */
+  lage?: "knappar" | "valknappar";
   upplatelseform: Upplatelseform;
   initial?: BostadsdelSvar[];
   /** Anropas med hela svaret nar det andras – for projektflodet, som sparar
@@ -85,17 +85,6 @@ export function BostadsdelFraga({
     (g) => g.knappar.length > 0,
   );
 
-  const [arkOppet, setArkOppet] = useState(false);
-  const faltRef = useRef<HTMLButtonElement>(null);
-  function stangArk() {
-    setArkOppet(false);
-    faltRef.current?.focus();
-  }
-  function valjOchStang(del: Bostadsdel) {
-    vaxla(del);
-    stangArk();
-  }
-
   function vaxla(del: Bostadsdel) {
     setValda((f) => {
       const ny = new Set(f);
@@ -125,84 +114,36 @@ export function BostadsdelFraga({
     />
   ) : null;
 
-  if (lage === "ark") {
-    // Valen i den ordning arket visar dem.
-    const ordning = [...grupper.flatMap((g) => g.knappar), "ANNAT" as Bostadsdel];
-    const valdaText = ordning.filter((d) => valda.has(d)).map((d) => BOSTADSDEL_ETIKETT[d]).join(", ");
+  if (lage === "valknappar") {
+    // Projektflodets forsta steg (docs/design.md, "Projektsidorna, ny form",
+    // Steg 1, 2026-12-18): valen direkt under fragan som sma valknappar som
+    // radbryts, i samma grupper och ordning som korten. Ett tryck valjer, ett
+    // till tar bort; ingenting stangs, sa flera valjs i foljd. Etiketten bar
+    // att fragan ar valfri, i stallet for raden under valen.
     return (
-      <div data-bostadsdel="">
-        <p id="bostadsdel-fraga" className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
-          {BOSTADSDEL_FRAGA}
-        </p>
-        <button
-          ref={faltRef}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={arkOppet}
-          aria-labelledby="bostadsdel-fraga bostadsdel-varde"
-          onClick={() => setArkOppet(true)}
-          className={`${INPUT_KLASS} flex min-h-[44px] items-center justify-between gap-2 text-left`}
-          data-bostadsdel-falt=""
-        >
-          <span id="bostadsdel-varde" className={valdaText ? "min-w-0 break-words" : "text-text-dampad"}>
-            {valdaText || BOSTADSDEL_VALJ}
-          </span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-4 w-4 shrink-0 text-text-sekundar">
-            <path d="m9 6 6 6-6 6" />
-          </svg>
-        </button>
-        {annatFalt}
-        {/* Att den ar frivillig ska synas (docs/design.md, "Och att den är
-            frivillig måste synas"). */}
-        <p className={`mt-1 ${HJALPTEXT_KLASS}`}>{BOSTADSDEL_VALFRITT}</p>
-        {doldaFalt}
-
-        {arkOppet ? (
-          <>
-            <div
-              aria-hidden
-              onClick={() => stangArk()}
-              className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--text-primar)_20%,transparent)]"
-            />
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="bostadsdel-ark-rubrik"
-              onKeyDown={(e) => {
-                if (e.key === "Escape") stangArk();
-              }}
-              data-bostadsdel-ark=""
-              className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-[22px] border border-linje bg-yta-upphojd px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg sm:left-1/2 sm:max-w-[680px] sm:-translate-x-1/2"
-            >
-              <span aria-hidden className="mx-auto mt-2.5 block h-1 w-10 rounded-full bg-linje" />
-              <p id="bostadsdel-ark-rubrik" className="pb-1 pt-3 font-rubrik text-lg text-text-primar">
-                {BOSTADSDEL_FRAGA}
-              </p>
-              {grupper.map((g) => (
-                <div key={g.grupp} role="group" aria-labelledby={`bostadsdel-ark-${g.grupp}`} className="mt-3">
-                  <p id={`bostadsdel-ark-${g.grupp}`} className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
-                    {g.rubrik}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {g.knappar.map((del, i) => (
-                      <Valknapp
-                        key={del}
-                        forsta={g === grupper[0] && i === 0}
-                        vald={valda.has(del)}
-                        text={BOSTADSDEL_ETIKETT[del]}
-                        onClick={() => valjOchStang(del)}
-                      />
-                    ))}
-                  </div>
-                </div>
+      <fieldset data-bostadsdel="">
+        <legend data-bostadsdel-etikett="" className="font-granssnitt text-sm text-text-sekundar">
+          {BOSTADSDEL_FRAGA} <span className="ml-1">{BOSTADSDEL_VALFRITT_ETIKETT}</span>
+        </legend>
+        {grupper.map((g) => (
+          <div key={g.grupp} role="group" aria-labelledby={`bostadsdel-${g.grupp}`} className="mt-3">
+            <p id={`bostadsdel-${g.grupp}`} className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
+              {g.rubrik}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {g.knappar.map((del) => (
+                <Valknapp key={del} vald={valda.has(del)} text={BOSTADSDEL_ETIKETT[del]} onClick={() => vaxla(del)} />
               ))}
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Valknapp vald={valda.has("ANNAT")} text={BOSTADSDEL_ETIKETT.ANNAT} onClick={() => valjOchStang("ANNAT")} />
-              </div>
             </div>
-          </>
-        ) : null}
-      </div>
+          </div>
+        ))}
+        {/* Annat skiljs fran grupperna som i kortlaget nedan. */}
+        <div className="mt-[calc(theme(spacing.3)+1lh+theme(spacing[1.5]))] flex flex-wrap gap-2 text-sm">
+          <Valknapp vald={valda.has("ANNAT")} text={BOSTADSDEL_ETIKETT.ANNAT} onClick={() => vaxla("ANNAT")} />
+        </div>
+        {annatFalt}
+        {doldaFalt}
+      </fieldset>
     );
   }
 
@@ -254,30 +195,24 @@ export function BostadsdelFraga({
   );
 }
 
-/** En liten valknapp i arket: ett tryck valjer, eller tar bort ett val. */
-function Valknapp({
-  vald,
-  text,
-  onClick,
-  forsta = false,
-}: {
-  vald: boolean;
-  text: string;
-  onClick: () => void;
-  /** Far fokus nar arket oppnas. */
-  forsta?: boolean;
-}) {
+/** En liten valknapp: ett tryck valjer, eller tar bort ett val. Ett valt val
+ *  har en bock fore ordet, sa att valet inte bars bara av farg. */
+function Valknapp({ vald, text, onClick }: { vald: boolean; text: string; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={vald}
-      autoFocus={forsta}
       onClick={onClick}
       className={[
-        "min-h-[44px] rounded-full border px-4 py-2 font-granssnitt text-sm text-text-primar transition-colors",
-        vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
+        "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 font-granssnitt text-sm text-text-primar transition-colors",
+        vald ? "border-text-primar bg-yta-nedsankt font-medium" : "border-linje hover:border-text-dampad",
       ].join(" ")}
     >
+      {vald ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-3.5 w-3.5 shrink-0" data-bock="">
+          <path d="m5 12 5 5 9-10" />
+        </svg>
+      ) : null}
       {text}
     </button>
   );

@@ -492,7 +492,7 @@ export function NyttProjektFlode({
 
           {/* Steg 1: namnet och delen pa samma skarm (docs/design.md, "Namnet
               och delen av bostaden står på samma skärm"). Delen ar frivillig
-              och ett falt som oppnar ett ark. hidden sitter pa ett eget skal:
+              och star som valknappar direkt under fragan (2026-12-18). hidden sitter pa ett eget skal:
               i Tailwind 3 vinner .flex over [hidden]. */}
           <div hidden={steg !== 1}>
             <div className={STEGKORT_KLASS}>
@@ -507,22 +507,11 @@ export function NyttProjektFlode({
               {/* Ingen validering – den kan inte stoppa projektet. */}
               <BostadsdelFraga
                 key={instans}
-                lage="ark"
+                lage="valknappar"
                 upplatelseform={upplatelseform}
                 initial={bostadsdelar}
                 onAndring={setBostadsdelar}
               />
-              {/* En dampad rad om varfor fragorna stalls, en gang och i forsta
-                  steget (docs/design.md, "Friskrivningen står inte i
-                  frågeträdet"). Lydelsen vaktas av
-                  tester/projekt-nytt-flode.test.ts. */}
-              {steg === 1 ? (
-                <div className="border-t border-linje pt-4">
-                  <p className="font-granssnitt text-sm text-text-sekundar">
-                    Frågorna följer Skatteverkets regler för vad som får dras av när du säljer.
-                  </p>
-                </div>
-              ) : null}
             </div>
           </div>
 
@@ -531,6 +520,15 @@ export function NyttProjektFlode({
               hela beloppet visas inte: kvittona ar inte valda an. */}
           {steg === 2 ? (
             <>
+              {/* En dampad rad om varfor fragorna stalls, en gang, ovanfor den
+                  forsta fragan (docs/design.md, "Friskrivningen står inte i
+                  frågeträdet", flyttad hit 2026-12-18). Lydelsen vaktas av
+                  tester/projekt-nytt-flode.test.ts. */}
+              {nr === 0 ? (
+                <p className="font-granssnitt text-sm text-text-sekundar">
+                  Frågorna följer Skatteverkets regler för vad som får dras av när du säljer.
+                </p>
+              ) : null}
               {besvarade.length > 0 ? (
                 <ul
                   aria-label="Dina svar hittills"
