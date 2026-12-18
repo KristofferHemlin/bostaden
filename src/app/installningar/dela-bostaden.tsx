@@ -439,14 +439,34 @@ export function Inbjudningskod({
   utanKlar?: boolean;
 }) {
   const [kopierad, setKopierad] = useState<"ja" | "fel" | null>(null);
+  const lankfalt = useRef<HTMLInputElement | null>(null);
 
+  // Clipboard API:t forst. Vagrar det – Claude-appens inbyggda webblasare
+  // avvisar varje skrivning med NotAllowedError, uppmatt 2026-12-18 – kopieras
+  // lanken fran faltet med execCommand, som dar fungerar. Felet visas bara nar
+  // bada vagrar (tester/inbjudan-kopiera-dom.test.ts).
   async function kopiera() {
+    const knapp = document.activeElement;
     try {
       await navigator.clipboard.writeText(resultat.lank);
       setKopierad("ja");
+      return;
     } catch {
-      setKopierad("fel");
+      // Vidare till faltet nedan.
     }
+    const falt = lankfalt.current;
+    let ok = false;
+    if (falt) {
+      falt.focus();
+      falt.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      if (knapp instanceof HTMLElement) knapp.focus();
+    }
+    setKopierad(ok ? "ja" : "fel");
   }
 
   return (
@@ -460,6 +480,7 @@ export function Inbjudningskod({
         dangerouslySetInnerHTML={{ __html: resultat.qrSvg }}
       />
       <input
+        ref={lankfalt}
         readOnly
         value={resultat.lank}
         onFocus={(e) => e.currentTarget.select()}
