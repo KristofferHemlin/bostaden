@@ -52,7 +52,6 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
       T.delforsaljningUndertext({ sald_andel: 50, kopare: ALI, pris: 50_000_000, blankett: "K5", ar: 2024, redan: true }),
     ],
     ["Köparen när e-posten saknas", T.KOPAREN_UTAN_EPOST],
-    ["Rutan, ensam ägare utan försäljning", T.RUTA_ENSAM_UTAN_FORSALJNING],
     ["Rutan, köpte samma dag", T.RUTA_SAMMA_DAG],
     ["Rutan, den som sålt en andel, Sara", T.rutaSaljaren(2024, ALI)],
     ["Det samlade kortets rubrik", T.SAMLAT_RUBRIK],

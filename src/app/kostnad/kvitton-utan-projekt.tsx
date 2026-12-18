@@ -24,10 +24,21 @@ export function kvittonUtanProjektText(antal: number): string {
   return `${antal} kvitton utan projekt`;
 }
 
-/** Kortets rad: konsekvensen, inte uppmaningen. */
-export const KVITTON_UTAN_PROJEKT_RAD = "Tills du berättat vad de gällde är talen i ditt underlag ungefärliga.";
+/** Kortets rad: konsekvensen, inte uppmaningen (docs/design.md, "Varför
+ *  projekt, och knuffen från deklarationen", 2026-12-18). Den langa star i
+ *  kvittolistan och pa oversikten, den korta pa projektlistan, dar tomlagets
+ *  mening om fragorna star strax under. */
+export const KVITTON_UTAN_PROJEKT_RAD =
+  "Ett kvitto räknas med först när du berättat vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer.";
+export const KVITTON_UTAN_PROJEKT_RAD_KORT = "Ett kvitto räknas med först när du berättat vad det gällde.";
 
-export function KvittonUtanProjektKort({ antal }: { antal: number }) {
+export function KvittonUtanProjektKort({
+  antal,
+  rad = KVITTON_UTAN_PROJEKT_RAD,
+}: {
+  antal: number;
+  rad?: string;
+}) {
   if (!visasKvittonUtanProjekt(antal)) return null;
   // Kompakt kort med ikon, i samma form som oversiktens Nasta steg men utan
   // etiketten (docs/design.md, "Kvittosidorna, ny form").
@@ -40,7 +51,7 @@ export function KvittonUtanProjektKort({ antal }: { antal: number }) {
         </Ikonruta>
       }
       rubrik={kvittonUtanProjektText(antal)}
-      rad={KVITTON_UTAN_PROJEKT_RAD}
+      rad={rad}
       data={{ "data-kvitton-utan-projekt": "" }}
     />
   );

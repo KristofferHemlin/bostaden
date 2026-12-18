@@ -15,7 +15,7 @@ import Link from "next/link";
 import { KategoriInfo } from "./kategori-info";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { PlusIkon } from "@/components/oversiktsikoner";
-import { KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
+import { KVITTON_UTAN_PROJEKT_RAD_KORT, KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
 import { projektSumma } from "@/doman/berakningar";
 import { atgardKategoriText } from "@/doman/fragetradet";
 import { arOklassificerad, projektnamnKarta } from "@/doman/genomgang";
@@ -122,7 +122,7 @@ export default async function ProjektlistaSida() {
         ) : null}
       </div>
 
-      <KvittonUtanProjektKort antal={antalUtanProjekt} />
+      <KvittonUtanProjektKort antal={antalUtanProjekt} rad={KVITTON_UTAN_PROJEKT_RAD_KORT} />
 
       {rader.length === 0 ? (
         // Tomlaget i kvittolistans form: ett kort med rubriken, texten och
@@ -133,6 +133,12 @@ export default async function ProjektlistaSida() {
             Ett projekt samlar allt du gjort med en och samma sak – till exempel
             att måla sovrummet. Du beskriver vad du gjorde och väljer sedan
             vilka kvitton som hörde dit.
+          </p>
+          {/* Vad fragorna avgor (docs/design.md, "Varför projekt, och
+              knuffen från deklarationen", 2026-12-18). */}
+          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
+            Frågorna avgör om det räknas som förbättring eller reparation, och därmed hur mycket som får dras av när
+            du säljer.
           </p>
           <div className="mt-4">{skapa}</div>
         </Kort>

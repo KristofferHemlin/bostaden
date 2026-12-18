@@ -61,8 +61,22 @@ export function delforsaljningUndertext(p: {
     : `${vad} · ${p.blankett} · deklareras våren ${p.ar + 1}`;
 }
 
-export const RUTA_ENSAM_UTAN_FORSALJNING =
-  "Äger du bostaden utan att ha sålt finns ingen deklaration här. Då visas det du samlat och vad som behövs när det blir dags.";
+/** Fore all forsaljning: en mening, ingen ruta (docs/design.md, "Varför
+ *  projekt, och knuffen från deklarationen", 2026-12-18). */
+export const INGEN_DEKLARATION_ENSAM =
+  "Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags.";
+export const INGEN_DEKLARATION_DELAD =
+  "Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags.";
+
+/** Knuffen till projekt pa deklarationssidan fore forsaljningen. */
+export function knuffProjektRubrik(antal: number): string {
+  return antal === 1 ? "1 kvitto saknar projekt" : `${antal} kvitton saknar projekt`;
+}
+export function knuffProjektRad(antal: number): string {
+  return antal === 1
+    ? "Det räknas inte med i deklarationen förrän du berättat vad det gällde."
+    : "De räknas inte med i deklarationen förrän du berättat vad de gällde.";
+}
 export const RUTA_SAMMA_DAG =
   "Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda.";
 

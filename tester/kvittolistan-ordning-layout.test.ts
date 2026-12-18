@@ -102,10 +102,14 @@ const KNAPP = "Lägg till kvitto";
 /** Kortets rubrik for N kvitton och dess dampade mening, ur design.md.
  *  Lases har, inne i testet – aldrig pa modulniva (CLAUDE.md, Tester). */
 function kortetsOrd(antal: number): { rubrik: string; rad: string } {
+  // Rubriken star i Kvittolistans text, meningen i tabellen under "Varför
+  // projekt, och knuffen från deklarationen" (2026-12-18).
   const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
-  const m = design.match(/^> \*\*\d+( kvitton utan projekt)\*\*\n> (.+)$/m);
-  if (!m) throw new Error("design.md saknar ingangskortets rubrik och mening under Kvittolistan");
-  return { rubrik: `${antal}${m[1]}`, rad: m[2].trim() };
+  const r = design.match(/Rubriken är \*"\d+( kvitton utan projekt)"\*/);
+  if (!r) throw new Error("design.md saknar ingangskortets rubrik under Kvittolistan");
+  const m = design.match(/^\| Kortet om kvitton utan projekt, kvittolistan och översikten \| \*"(.+)"\* \|$/m);
+  if (!m) throw new Error("design.md saknar ingangskortets mening i tabellen under Varför projekt");
+  return { rubrik: `${antal}${r[1]}`, rad: m[1].trim() };
 }
 
 /** Tre kvitton i tva ar. `okopplade` av dem ligger utanfor projekt – resten

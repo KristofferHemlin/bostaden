@@ -4,12 +4,16 @@
 // i en klar deklaration, en sida langre in.
 
 import Link from "next/link";
+import { Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
+import { MappPlusIkon } from "@/components/oversiktsikoner";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { arOklassificerad } from "@/doman/genomgang";
 import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
 import {
   DEKLARATION_RUBRIK,
-  RUTA_ENSAM_UTAN_FORSALJNING,
+  INGEN_DEKLARATION_DELAD,
+  INGEN_DEKLARATION_ENSAM,
   RUTA_SAMMA_DAG,
   SAMLAT_BETALT,
   SAMLAT_RUBRIK,
@@ -17,6 +21,8 @@ import {
   SAMLAT_VID_FORSALJNINGEN,
   deklarationensRubrik,
   delforsaljningUndertext,
+  knuffProjektRad,
+  knuffProjektRubrik,
   lageText,
   rutaSaljaren,
   samlatAntal,
@@ -63,9 +69,21 @@ export default async function DeklarationSida() {
   const betalt = betaltPerAr(indata.kostnader);
   const antalProjekt = projektRader.length;
   const antalKvitton = kostnadRader.filter((k) => !k.arkiverad).length;
+  // Knuffen till projekt (docs/design.md, "Varför projekt, och knuffen från
+  // deklarationen", 2026-12-18): kvitton som varken ar arkiverade, kopplade
+  // eller har svaret "Räkna inte med det". Tomma utkast finns inte i indata.
+  const utanProjekt = indata.kostnader.filter((k) => arOklassificerad(k) && !vy.raknasInteMed.has(k.id)).length;
+  // Fore all forsaljning: en mening, ingen ruta.
+  const ingenDeklaration = ds.length === 0 ? (vy.satt === "ensam" ? INGEN_DEKLARATION_ENSAM : INGEN_DEKLARATION_DELAD) : null;
 
   return (
     <Skarm bostadsnamn={bostadsnamn} rubrik={DEKLARATION_RUBRIK} egnaKort>
+      {ingenDeklaration ? (
+        <p data-ingen-deklaration="" className="font-granssnitt text-sm text-text-primar">
+          {ingenDeklaration}
+        </p>
+      ) : null}
+
       {ruta ? (
         <p
           data-deklarationsruta=""
@@ -87,6 +105,20 @@ export default async function DeklarationSida() {
 
       {/* Fore slutforsaljningen: det hon samlat, aldrig ett avdragsbelopp
           (CLAUDE.md, "Deklarationerna"). */}
+      {!sald && utanProjekt > 0 ? (
+        <KompaktKort
+          href="/projekt/nytt"
+          ikon={
+            <Ikonruta>
+              <MappPlusIkon />
+            </Ikonruta>
+          }
+          rubrik={knuffProjektRubrik(utanProjekt)}
+          rad={knuffProjektRad(utanProjekt)}
+          data={{ "data-knuff-projekt": "" }}
+        />
+      ) : null}
+
       {sald ? null : (
         <Kort>
           <section className="p-4" data-samlat="">
@@ -121,11 +153,12 @@ export default async function DeklarationSida() {
   );
 }
 
-/** Rutan med streckad kant: bara i de tre lagen designfilen namner. */
+/** Rutan med streckad kant: bara i de tva lagen designfilen namner, och bara
+ *  nar det finns en deklaration (2026-12-18). */
 function rutaFor(vy: Deklarationsvy): string | null {
   const slut = vy.deklarationer.some((d) => d.slag === "slut");
   const del = vy.deklarationer.filter((d) => d.slag === "del");
-  if (vy.satt === "ensam" && vy.deklarationer.length === 0) return RUTA_ENSAM_UTAN_FORSALJNING;
+  if (vy.deklarationer.length === 0) return null;
   if (vy.satt === "samma_dag") return RUTA_SAMMA_DAG;
   if (vy.satt === "olika" && slut && del.length > 0) {
     const senaste = del[0];
