@@ -941,7 +941,7 @@ Skälet att kortet alls finns är att startskärmen annars ser likadan ut före 
 
 **Historik, ersatt 2026-12-13 av *Översikten, ny form*.** **En utestående inbjudan är ett kort överst, före nyckeltalen** – samma form, yta och färg som frågekortet om ägarandelen, hela kortet tryckbart med pil till höger, och bakom pilen ligger länken och QR-koden.
 
-Rubriken är **"Inbjudan till x@y.se väntar på svar"**, och under den en dämpad rad: *"Appen skickar ingenting – visa koden eller skicka länken själv."*
+Rubriken är **"Inbjudan till x@y.se väntar på svar"**, och under den en dämpad rad: *"Appen skickar ingenting – visa koden eller skicka länken själv."* Raden ersattes 2026-12-18 av översiktens rader under *Inbjudningsmejlet*.
 
 Att vi inte skickar något är det hon minst väntar sig och det som förklarar varför ingenting hänt. Därför står det först, före vad hon kan göra åt det.
 
@@ -3588,6 +3588,42 @@ Här stod motsatsen fram till 2026-10-20: *"Andelarna ändrar ingenting i underl
 
 **Och den försvinner när inbjudan är skapad.** Texten är en upplysning *före* ett beslut. När QR-koden visas är beslutet fattat, och då konkurrerar den med det enda den skärmen ska säga: visa koden eller skicka länken. Gäller på båda ställena – inbjudningsformuläret och erbjudandet på startsidan.
 
+#### Inbjudningsmejlet
+
+**Skapa inbjudan skickar ett mejl med länken till den inbjudna** – beslutat av Kristoffer 2026-12-18, och ersätter att appen inte skickar något. Koden och länken står kvar efter mejlet, för den som sitter bredvid eller vill skicka länken i ett eget meddelande. Det gäller i steget efter ägarandelen och i Inställningar.
+
+**Inbjudan sparas före mejlet, och ett mejl som inte går fram stoppar ingenting.** Skärmen säger att mejlet inte kunde skickas, och koden och länken räcker. Felet rapporteras till Sentry med vilket anrop det gällde, aldrig med adressen. Saknas nyckeln till Resend i miljön är det samma läge.
+
+**Högst fem inbjudningsmejl per bostad och dygn**, räknat i svensk tid från midnatt. Därefter skapas inbjudan som vanligt men utan mejl, och skärmen säger det. Spärren hindrar att appen används för att skicka mejl till vem som helst från kvittobo.com. Den räknar skickade mejl och inte inbjudningar, eftersom en ny inbjudan till samma adress ersätter den gamla och kan skickas igen. Mejl som inte gick fram räknas inte.
+
+**Mejlet innehåller bara vem som bjuder in, bostadens namn och länken** – aldrig andelen, belopp eller kvitton. Avsändaren är Kvittobo, och svar går till den som bjöd in. Ämnesraden nämner inte bostaden: skrivs adressen fel hamnar ämnet i en främlings inkorg, och en gatuadress hör inte hemma där. Mejlet skickas också som ren text med samma innehåll.
+
+**Skärmen efter Skapa inbjudan har rubriken *Inbjudan är skapad*, och raden om mejlet står överst**, före koden och länken. Skickat mejl får en bock och raden nedan. Ett mejl som inte gick fram och spärren får var sin ruta i samma form som rutan för andelar som inte går ihop: det är ett besked, inte ett fel hon gjort.
+
+**När länken visas igen** – *Visa länken igen* i Inställningar och raden på översikten – säger raden om ett mejl gått fram till adressen. Har inget gjort det säger den att koden och länken är vägen.
+
+| Var | Lydelse |
+|---|---|
+| Rubriken efter Skapa inbjudan | *"Inbjudan är skapad"* |
+| Raden när mejlet är skickat | *"Vi har mejlat länken till ali@exempel.se. Hamnar mejlet inte i inkorgen kan det ligga i skräpposten."* |
+| Raden under, när mejlet är skickat | *"Sitter ni bredvid varandra går det fortare att visa koden."* |
+| Rutan när mejlet inte gick fram | *"Mejlet kunde inte skickas. Inbjudan finns ändå – visa koden eller skicka länken själv."* |
+| Rutan vid spärren | *"Inget mejl skickades den här gången. Bostaden har skickat fem inbjudningsmejl i dag. Inbjudan finns ändå – visa koden eller skicka länken själv."* |
+| Raden när länken visas igen, mejlat | *"Vi har mejlat länken till ali@exempel.se. Du kan också visa koden eller skicka länken själv."* |
+| Raden när länken visas igen, inte mejlat | *"Visa koden för ali@exempel.se, eller skicka länken själv."* |
+| Översiktens rad, mejlat | *"Vi har mejlat länken – du kan också visa koden eller skicka den själv."* |
+| Översiktens rad, inte mejlat | *"Inget mejl har gått fram – visa koden eller skicka länken själv."* |
+| Mejlets avsändare | *"Kvittobo <inbjudan@kvittobo.com>"* |
+| Mejlets ämne | *"Du är inbjuden till en bostad i Kvittobo"* |
+| Mejlets rubrik | *"Du är inbjuden till Exempelgatan"* |
+| Mejlets första stycke | *"anna@exempel.se vill dela arkivet för bostaden med dig i Kvittobo, appen som samlar kvitton på det som gjorts i bostaden inför en framtida försäljning."* |
+| Mejlets andra stycke | *"Ni ser samma kvitton och underlag, och båda kan lägga in nya."* |
+| Mejlets knapp | *"Öppna inbjudan"* |
+| Raden under knappen | *"Fungerar inte knappen? Kopiera länken:"* |
+| Mejlets fot | *"Du får mejlet för att anna@exempel.se skrev in din adress i Kvittobo. Känner du inte igen avsändaren kan du strunta i det – ingenting händer förrän du själv öppnar inbjudan. Vi sparar adressen tills inbjudan har besvarats eller återkallats."* |
+
+Adresserna och bostaden är exempel och byts mot de verkliga: *ali@exempel.se* mot den inbjudna, *anna@exempel.se* mot den som bjuder in och *Exempelgatan* mot bostadens namn som i toppraden.
+
 #### Fokus är en plats, ett fel är en dom
 
 **Uppräknat av agenten 2026-11-24, läst i koden.** Fälten får en **orange ring när de har fokus**, i samma ton som feltexterna, och har **ingen stil alls för ogiltigt**. Ett fält som bara är markerat ser alltså felaktigt ut, och ett fält som verkligen är fel ser ut som vilket markerat fält som helst.
@@ -3630,7 +3666,7 @@ Här stod motsatsen fram till 2026-10-20: *"Andelarna ändrar ingenting i underl
 
 **En utestående inbjudan bär sin länk och sin QR-kod.** Kortet *Tillgång* visar den med adressen den ställts till och en väg tillbaka till samma länk och kod – och ett sätt att återkalla den.
 
-Skälet är att inget mejl skickas. Länken går från hand till hand, och den som stänger fliken innan hon hunnit skicka den har en inbjudan som finns i databasen och ingenstans på hennes skärm. Enda utvägen i dag är att bjuda in samma adress igen, vilket fungerar – den nya ersätter den gamla – men det är en omväg runt något som borde stå kvar.
+Skälet var att inget mejl skickades. Sedan 2026-12-18 skickas ett (se *Inbjudningsmejlet*), men vägen tillbaka står kvar: mejlet kan ha hamnat fel eller inte gått fram, och länken kan behöva skickas på annat sätt. Före mejlet gick länken från hand till hand, och den som stänger fliken innan hon hunnit skicka den har en inbjudan som finns i databasen och ingenstans på hennes skärm. Enda utvägen i dag är att bjuda in samma adress igen, vilket fungerar – den nya ersätter den gamla – men det är en omväg runt något som borde stå kvar.
 
 **Återkallelsen frågar först**, i flödet under raden, som *Bostaden är inte såld*. Beslutat av Kristoffer 2026-12-08. Länken kan redan ha skickats, och den slutar fungera i samma ögonblick – den som fått den får då veta det först när hon försöker. Adressen i frågan är inbjudans:
 
