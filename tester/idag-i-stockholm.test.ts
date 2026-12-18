@@ -213,6 +213,7 @@ const KLOCKAN_LASES: Record<string, string> = {
     "säkerhetskopiornas ålder i maskinens tid; kopiorna namnges och läses i samma zon, på samma dator",
   "src/lib/bostadstips/lagring.ts": "nu för bostadstipsens steg, som blir en dag genom idagISverige",
   "src/lib/bostadstips/statistik.ts": "nu för statistikens period och veckor, som blir en dag genom idagISverige",
+  "src/lib/inbjudningsmejl.ts": "nu för spärren mot för många inbjudningsmejl, som blir en dag genom idagISverige",
 };
 
 /** En läsning av klockan: ett Date utan argument, eller Date.now(). Kommentarer räknas inte. */

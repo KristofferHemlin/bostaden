@@ -19,19 +19,23 @@ import { FALTFEL_KLASS, Kort } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { visaInbjudanAction, type InbjudanResultat } from "./actions";
 import { Inbjudningskod } from "@/app/installningar/dela-bostaden";
+import { OVERSIKT_INTE_MEJLAD, OVERSIKT_MEJLAD } from "@/lib/inbjudningsmejl-text";
 
 /** "Inbjudan till x@y.se väntar på svar". */
 export function vantandeInbjudanText(epost: string): string {
   return `Inbjudan till ${epost} väntar på svar`;
 }
 
-/** Den dampade raden under rubriken: appen skickar ingenting. */
 /** Raden till hoger, som oppnar koden och lanken. */
 export const VISA = "Visa";
 
-export const VANTANDE_INBJUDAN_RAD = "Appen skickar ingenting – visa koden eller skicka länken själv.";
+/** Den dampade raden under rubriken: om lanken har mejlats (docs/design.md,
+ *  "Inbjudningsmejlet"). */
+export function vantandeInbjudanRad(mejlad: boolean): string {
+  return mejlad ? OVERSIKT_MEJLAD : OVERSIKT_INTE_MEJLAD;
+}
 
-export function VantandeInbjudan({ id, epost }: { id: string; epost: string }) {
+export function VantandeInbjudan({ id, epost, mejlad }: { id: string; epost: string; mejlad: boolean }) {
   const [kod, visaKod, hamtar] = useActionState<InbjudanResultat, FormData>(visaInbjudanAction, {});
   const hanteraVisa = useForhindraDubbelinskick(hamtar);
   const [dold, setDold] = useState(false);
@@ -64,7 +68,7 @@ export function VantandeInbjudan({ id, epost }: { id: string; epost: string }) {
         <Avatar epost={epost} />
         <span className="block min-w-0 flex-1 font-granssnitt">
           <span className="block break-words text-base font-medium text-text-primar">{vantandeInbjudanText(epost)}</span>
-          <span className="mt-0.5 block text-sm text-text-sekundar">{hamtar ? "Hämtar…" : VANTANDE_INBJUDAN_RAD}</span>
+          <span className="mt-0.5 block text-sm text-text-sekundar">{hamtar ? "Hämtar…" : vantandeInbjudanRad(mejlad)}</span>
         </span>
         <span className="shrink-0 whitespace-nowrap font-granssnitt text-sm font-medium text-text-primar">
           {VISA} <span aria-hidden>→</span>

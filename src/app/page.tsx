@@ -176,7 +176,8 @@ export default async function Oversikt({
   const vantandeInbjudningar = await prisma.inbjudan.findMany({
     where: { bostad_id: bostadId, status: "utestaende" },
     orderBy: { skapad_at: "asc" },
-    select: { id: true, epost: true },
+    // Har lanken mejlats? Raden sager det (docs/design.md, "Inbjudningsmejlet").
+    select: { id: true, epost: true, _count: { select: { mejl: true } } },
   });
 
   const { bostadsnamn } = bostadHeader(bostad);
@@ -366,7 +367,7 @@ export default async function Oversikt({
     ...vantandeInbjudningar.map((i) => ({
       nyckel: `vantande-${i.id}`,
       sammanfattning: `${namnUrEpost(i.epost)} har inte svarat`,
-      innehall: <VantandeInbjudan id={i.id} epost={i.epost} />,
+      innehall: <VantandeInbjudan id={i.id} epost={i.epost} mejlad={i._count.mejl > 0} />,
     })),
   ];
 

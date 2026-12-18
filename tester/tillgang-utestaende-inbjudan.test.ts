@@ -66,7 +66,10 @@ describe("visaInbjudanAction", () => {
   it("ger samma lank och samma QR-kod som nar inbjudan skapades", async () => {
     const ny = await bjudIn();
     const igen = await visaInbjudanAction({}, formular({ inbjudan_id: inbjudanId() }));
-    expect(igen).toEqual({ ok: true, lank: ny.lank, qrSvg: ny.qrSvg, epost: "doris@exempel.se", harKonto: false });
+    // Provet heter samma lank och samma kod: det provar dem, inte varje falt
+    // svaret rakar ha (CLAUDE.md, "Ett prov som jämför hela objektet mäter dess
+    // form"). Om lanken har mejlats provas i tester/inbjudan.test.ts.
+    expect(igen).toMatchObject({ ok: true, lank: ny.lank, qrSvg: ny.qrSvg, epost: "doris@exempel.se", harKonto: false });
     expect(ny.lank).toBe(`https://bostad.test/inbjudan/${inbjudanId()}`);
   });
 

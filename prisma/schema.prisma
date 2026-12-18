@@ -147,6 +147,7 @@ model bostad {
   projekt      projekt[]
   kostnader    kostnad[]
   inbjudningar inbjudan[]
+  inbjudningsmejl inbjudningsmejl[]
   aktiv_for    anvandare[]  @relation("aktiv_bostad")
   agarperioder agarperiod[]
   bostadstips_svar  bostadstips_svar[]
@@ -202,9 +203,29 @@ model inbjudan {
   bostad       bostad       @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
   inbjudare    anvandare?   @relation(fields: [inbjuden_av], references: [id], onDelete: SetNull)
   agarperioder agarperiod[]
+  mejl         inbjudningsmejl[]
 
   @@index([epost, status])
   @@index([bostad_id, status])
+}
+
+// Ett skickat inbjudningsmejl (docs/design.md, "Inbjudningsmejlet"). Raknas
+// for sparren, hogst fem per bostad och dygn i svensk tid, och sager om
+// lanken har mejlats nar den visas igen. Raknar skickade mejl, inte
+// inbjudningar: en ny inbjudan till samma adress ateranvander raden i
+// inbjudan och kan skickas igen. Ett mejl som inte gick fram skrivs inte.
+// Ingen adress, inget innehall – bara att och nar.
+model inbjudningsmejl {
+  id          String   @id @default(uuid()) @db.Uuid
+  bostad_id   String   @db.Uuid
+  inbjudan_id String   @db.Uuid
+  skickat_at  DateTime @default(now())
+
+  bostad   bostad   @relation(fields: [bostad_id], references: [id], onDelete: Cascade)
+  inbjudan inbjudan @relation(fields: [inbjudan_id], references: [id], onDelete: Cascade)
+
+  @@index([bostad_id, skickat_at])
+  @@index([inbjudan_id])
 }
 
 // En period med en viss agarandel, for en delagare som fatt sin andel vid ett

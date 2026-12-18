@@ -27,6 +27,18 @@ import { DatumFalt } from "@/components/datum-falt";
 import { ValKnappar } from "@/components/val-knappar";
 import { AndelarGarInteIhop } from "@/components/andelar-gar-inte-ihop";
 import {
+  INBJUDAN_FINNS_ANDA,
+  INBJUDAN_SKAPAD,
+  MEJLET_GICK_INTE,
+  SKRAPPOSTEN,
+  SPARREN,
+  SPARREN_SKAL,
+  VISA_KODEN_FORTARE,
+  mejlatTill,
+  visasIgenInteMejlad,
+  visasIgenMejlad,
+} from "@/lib/inbjudningsmejl-text";
+import {
   ANNAT_STODS_INTE,
   FEL_FORE_TILLTRADET,
   FORKLARING_HUR,
@@ -569,10 +581,7 @@ export function Inbjudningskod({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-text-primar">
-        Visa koden för {resultat.epost}, eller skicka länken själv. Appen skickar
-        ingenting.
-      </p>
+      <Mejlrad resultat={resultat} />
       {/* SVG:en genereras pa servern ur lanken (qrcode) – ingen anvandartext i den. */}
       <div
         className="mx-auto w-full max-w-[240px] [&>svg]:h-auto [&>svg]:w-full"
@@ -604,6 +613,50 @@ export function Inbjudningskod({
         </button>
       )}
     </div>
+  );
+}
+
+// Raden om mejlet, overst ovanfor koden (docs/design.md, "Inbjudningsmejlet").
+// En just skapad inbjudan har rubriken och utfallet av mejlet; en lank som
+// visas igen sager om den har mejlats.
+function Mejlrad({ resultat }: { resultat: Extract<InbjudanResultat, { ok: true }> }) {
+  if (resultat.mejl === undefined) {
+    return (
+      <p className="text-text-primar" data-mejlrad="">
+        {resultat.mejlad ? visasIgenMejlad(resultat.epost) : visasIgenInteMejlad(resultat.epost)}
+      </p>
+    );
+  }
+  return (
+    <>
+      <h2 className="font-rubrik text-2xl leading-tight text-text-primar">{INBJUDAN_SKAPAD}</h2>
+      {resultat.mejl === "skickat" ? (
+        <>
+          <p className="flex items-start gap-2.5 text-[15px] text-text-primar" data-mejlrad="skickat" role="status">
+            <span
+              aria-hidden
+              className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bg-klart text-[13px] text-text-klart"
+            >
+              ✓
+            </span>
+            <span>
+              <b className="font-semibold">{mejlatTill(resultat.epost)}</b> {SKRAPPOSTEN}
+            </span>
+          </p>
+          <p className="text-text-primar">{VISA_KODEN_FORTARE}</p>
+        </>
+      ) : (
+        <div data-mejlrad={resultat.mejl} role="status">
+          <AndelarGarInteIhop
+            text={
+              resultat.mejl === "sparr"
+                ? `${SPARREN} ${SPARREN_SKAL} ${INBJUDAN_FINNS_ANDA}`
+                : `${MEJLET_GICK_INTE} ${INBJUDAN_FINNS_ANDA}`
+            }
+          />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -683,9 +736,8 @@ export const INBJUDAN_VANTAR = "Väntar på svar";
 
 // En utestaende inbjudan i kortet Tillgang (docs/design.md, "Att bjuda in en
 // delägare"): adressen, "Väntar på svar", en vag tillbaka till samma lank och
-// QR-kod, och ett satt att aterkalla den. Inget mejl skickas – utan vagen
-// tillbaka har den som stangde fliken en inbjudan som finns i databasen och
-// ingenstans pa hennes skarm.
+// QR-kod, och ett satt att aterkalla den. Mejlet kan ha hamnat fel eller inte
+// gatt fram, och lanken kan behova skickas pa annat satt.
 function UtestaendeInbjudan({
   id,
   epost,

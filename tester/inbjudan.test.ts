@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { forsTillSomText } from "./_fors-till";
@@ -81,6 +81,7 @@ import {
   aterkallaInbjudanAction,
   losInInbjudanAction,
   skapaInbjudanAction,
+  visaInbjudanAction,
 } from "@/app/inbjudan/actions";
 import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import DeklarationSida from "@/app/export/page";
@@ -1402,5 +1403,67 @@ describe("en delägare som köpte sin andel senare", () => {
       if (!paket.ok) throw new Error(`bilagepaketet byggdes inte: ${paket.fel}`);
       expect(paket.data.ex.ruta4_individuellt).toBe(tal);
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+// Inbjudningsmejlet (docs/design.md, "Inbjudningsmejlet"): Skapa inbjudan
+// skickar mejlet, och inbjudan ar sparad vad som an hander med det. Resend
+// nas aldrig – fetch ar en attrapp. Sparren och felen provas i
+// tester/inbjudningsmejl.test.ts; har provas att vagen fran knappen bar fram.
+describe("inbjudningsmejlet fran Skapa inbjudan", () => {
+  const fetchAttrapp = vi.fn();
+  beforeEach(() => {
+    fetchAttrapp.mockReset();
+    fetchAttrapp.mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchAttrapp);
+    vi.stubEnv("RESEND_API_KEY", "re_provnyckel");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+  const kropp = () => JSON.parse(String((fetchAttrapp.mock.calls[0] as [string, RequestInit])[1].body)) as Record<string, unknown>;
+
+  it("skickar till den inbjudna med svar till den som bjod in, och lanken i mejlet ar inbjudans", async () => {
+    loggaIn(ANNA);
+    const res = (await skapaInbjudanAction({}, inbjudan_formular(EPOST[DORIS]))) as { ok: boolean; lank: string; mejl: string };
+    expect(res.ok).toBe(true);
+    expect(res.mejl).toBe("skickat");
+    expect(fetchAttrapp).toHaveBeenCalledTimes(1);
+    expect(kropp().to).toEqual([EPOST[DORIS].toLowerCase()]);
+    expect(kropp().reply_to).toBe(EPOST[ANNA]);
+    expect(String(kropp().text)).toContain(res.lank);
+    expect(String(kropp().text)).toContain("Storgatan 1");
+    const [mejl] = h.db.tabell("inbjudningsmejl");
+    expect(mejl).toMatchObject({ bostad_id: X, inbjudan_id: res.lank.split("/inbjudan/")[1] });
+  });
+
+  it("ett mejl som inte gar fram: inbjudan ar anda skapad", async () => {
+    fetchAttrapp.mockResolvedValue(new Response("{}", { status: 500 }));
+    loggaIn(ANNA);
+    const res = (await skapaInbjudanAction({}, inbjudan_formular(EPOST[DORIS]))) as { ok: boolean; mejl: string };
+    expect(res).toMatchObject({ ok: true, mejl: "fel" });
+    expect(h.db.tabell("inbjudan")).toHaveLength(1);
+    expect(h.db.tabell("inbjudningsmejl")).toHaveLength(0);
+  });
+
+  it("en inbjudan som inte gar att skapa skickar inget mejl", async () => {
+    loggaIn(ANNA);
+    expect(await skapaInbjudanAction({}, inbjudan_formular(EPOST[DORIS], "60", "50"))).toMatchObject({ fel: expect.any(String) });
+    expect(fetchAttrapp).not.toHaveBeenCalled();
+  });
+
+  it("Visa länken igen sager om lanken har mejlats", async () => {
+    loggaIn(ANNA);
+    const id = await bjudIn("ny@exempel.se");
+    const igen = (await visaInbjudanAction({}, formular({ inbjudan_id: id }))) as { mejlad: boolean };
+    expect(igen.mejlad).toBe(true);
+
+    fetchAttrapp.mockResolvedValue(new Response("{}", { status: 500 }));
+    const annan = await bjudIn("annan@exempel.se", "34", "16");
+    const utan = (await visaInbjudanAction({}, formular({ inbjudan_id: annan }))) as { mejlad: boolean };
+    expect(utan.mejlad).toBe(false);
   });
 });

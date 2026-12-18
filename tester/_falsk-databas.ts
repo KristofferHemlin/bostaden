@@ -26,7 +26,8 @@ type Modell =
   | "skick_delforsaljning"
   | "bostadstips_svar"
   | "bostadstips_klick"
-  | "bostadstips_steg";
+  | "bostadstips_steg"
+  | "inbjudningsmejl";
 
 interface Relation {
   modell: Modell;
@@ -54,6 +55,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     projekt: manga("projekt", "bostad_id"),
     kostnader: manga("kostnad", "bostad_id"),
     inbjudningar: manga("inbjudan", "bostad_id"),
+    inbjudningsmejl: manga("inbjudningsmejl", "bostad_id"),
     aktiv_for: manga("anvandare", "aktiv_bostad_id"),
     agarperioder: manga("agarperiod", "bostad_id"),
   },
@@ -78,6 +80,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     bostad: en("bostad", "bostad_id"),
     inbjudare: en("anvandare", "inbjuden_av"),
     agarperioder: manga("agarperiod", "inbjudan_id"),
+    mejl: manga("inbjudningsmejl", "inbjudan_id"),
   },
   regelparameter: {},
   projekt_bostadsdel: { projekt: en("projekt", "projekt_id") },
@@ -90,6 +93,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
   bostadstips_svar: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_klick: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_steg: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
+  inbjudningsmejl: { bostad: en("bostad", "bostad_id"), inbjudan: en("inbjudan", "inbjudan_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -111,6 +115,8 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "bostad", till: "agarperiod", falt: "bostad_id", satt: "cascade" },
   { fran: "anvandare", till: "agarperiod", falt: "anvandare_id", satt: "cascade" },
   { fran: "inbjudan", till: "agarperiod", falt: "inbjudan_id", satt: "cascade" },
+  { fran: "bostad", till: "inbjudningsmejl", falt: "bostad_id", satt: "cascade" },
+  { fran: "inbjudan", till: "inbjudningsmejl", falt: "inbjudan_id", satt: "cascade" },
   { fran: "projekt", till: "skick_delforsaljning", falt: "projekt_id", satt: "cascade" },
   { fran: "anvandare", till: "skick_delforsaljning", falt: "anvandare_id", satt: "cascade" },
   { fran: "anvandare", till: "bostadstips_svar", falt: "anvandare_id", satt: "cascade" },
@@ -161,6 +167,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   bostadstips_svar: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_klick: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_steg: () => ({}),
+  inbjudningsmejl: () => ({ skickat_at: new Date() }),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -170,7 +177,7 @@ function tommaTabeller(): Tabeller {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
     projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
-    bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [],
+    bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [], inbjudningsmejl: [],
   };
 }
 
@@ -451,6 +458,7 @@ export function skapaFalskDatabas() {
     bostadstips_svar: delegat("bostadstips_svar"),
     bostadstips_klick: delegat("bostadstips_klick"),
     bostadstips_steg: delegat("bostadstips_steg"),
+    inbjudningsmejl: delegat("inbjudningsmejl"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);

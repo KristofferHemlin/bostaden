@@ -12,7 +12,7 @@ Kvittobo drivs i dag av en privatperson, inte av ett bolag. Det står här för 
 
 **Ditt konto.** E-postadress och lösenord. Lösenordet lagras krypterat av vår inloggningsleverantör och är aldrig läsbart för oss.
 
-Delar du en bostad med någon ser de andra medlemmarna din e-postadress, bland annat vid de kvitton du lagt in. Bjuder du in någon sparas den personens e-postadress tills inbjudan besvarats.
+Delar du en bostad med någon ser de andra medlemmarna din e-postadress, bland annat vid de kvitton du lagt in. Bjuder du in någon skickar vi ett mejl med inbjudan till den adress du skrivit in. Mottagaren ser din e-postadress och bostadens namn. Vi använder adressen bara för inbjudan, och den sparas tills inbjudan besvarats eller återkallats.
 
 **Din bostad.** Adress, upplåtelseform, tillträdesdatum, storlek, köpeskilling, ägarandel och liknande uppgifter du själv fyller i.
 
@@ -44,9 +44,9 @@ Ingen behandling innebär automatiserat beslutsfattande som har rättsliga följ
 
 Följande företag behandlar uppgifter på uppdrag av oss. De får inte använda uppgifterna för egna ändamål, och biträdesavtal ingår i leverantörernas villkor.
 
-**Supabase** – databas, inloggning och dina uppladdade filer. Lagras i Stockholm. Här sparas också din IP-adress och webbläsare för dina inloggningssessioner, och härifrån skickas tjänstens två mejl: det som bekräftar din adress när du registrerar dig, och det du begär när du glömt lösenordet. Båda innehåller din adress och en länk med en engångskod.
+**Supabase** – databas, inloggning och dina uppladdade filer. Lagras i Stockholm. Här sparas också din IP-adress och webbläsare för dina inloggningssessioner, och härifrån skickas två av tjänstens mejl: det som bekräftar din adress när du registrerar dig, och det du begär när du glömt lösenordet. Båda innehåller din adress och en länk med en engångskod.
 
-**Resend** – levererar de två mejlen ovan åt Supabase. Endast din e-postadress och mejlets innehåll skickas dit. Mejlen skickas från Irland, medan loggar och kontouppgifter lagras i USA.
+**Resend** – levererar de två mejlen ovan åt Supabase, och inbjudan när du bjuder in någon till din bostad. Endast mottagarens e-postadress och mejlets innehåll skickas dit. Inbjudan innehåller din e-postadress, bostadens namn och en länk – aldrig kvitton eller belopp. Mejlen skickas från Irland, medan loggar och kontouppgifter lagras i USA.
 
 **Vercel** – kör applikationen. Funktionerna är placerade i Stockholm.
 

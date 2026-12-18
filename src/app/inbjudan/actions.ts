@@ -4,15 +4,19 @@
 // Logiken bor i src/lib/inbjudan.ts; har kommer bara vem som ar inloggad och
 // vilken bostad, alltid fran sessionen och medlemskapet – aldrig fran klienten.
 //
-// Ingenting skickas. Appen visar en QR-kod och en lank att kopiera, och den
-// inbjudna hittar dessutom inbjudan pa sin startskarm nar hon loggar in med
-// adressen.
+// Skapa inbjudan skickar ett mejl med lanken (docs/design.md,
+// "Inbjudningsmejlet", src/lib/inbjudningsmejl.ts). Appen visar dessutom en
+// QR-kod och en lank att kopiera, och den inbjudna hittar inbjudan pa sin
+// startskarm nar hon loggar in med adressen.
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
+import { bostadHeader } from "@/lib/bostad-header";
 import { serverfelMeddelande } from "@/lib/databas-fel";
+import { arMejlad, skickaInbjudningsmejl, type Mejlutfall } from "@/lib/inbjudningsmejl";
+import { prisma } from "@/lib/prisma";
 import {
   aterkallaInbjudan,
   hamtaInbjudningsvy,
@@ -24,7 +28,17 @@ import {
 import { hamtaAnvandare, kravAnvandare, kravBostad } from "@/lib/session";
 
 export type InbjudanResultat =
-  | { ok: true; lank: string; qrSvg: string; epost: string; harKonto: boolean }
+  | {
+      ok: true;
+      lank: string;
+      qrSvg: string;
+      epost: string;
+      harKonto: boolean;
+      /** Nar inbjudan just skapats: hur det gick med mejlet. */
+      mejl?: Mejlutfall;
+      /** Nar lanken visas igen: har den mejlats till adressen? */
+      mejlad?: boolean;
+    }
   | { ok?: false; fel?: string };
 
 /** Den publika adressen – bakom Vercels proxy ar Host deployets interna. */
@@ -74,9 +88,28 @@ export async function skapaInbjudanAction(
 
     const { lank, qrSvg } = await inbjudningskod(resultat.inbjudanId);
 
+    // Inbjudan ar sparad; mejlet kastar aldrig, och ett som inte gick fram
+    // ar ett besked pa skarmen, inte ett fel.
+    const bostad = await prisma.bostad.findUnique({
+      where: { id: bostadId },
+      select: { adress: true, upplatelseform: true },
+    });
+    const mejl = bostad
+      ? await skickaInbjudningsmejl({
+          bostadId,
+          inbjudanId: resultat.inbjudanId,
+          anvandareId: anvandare.id,
+          till: resultat.epost,
+          inbjudare: anvandare.epost,
+          bostadsnamn: bostadHeader(bostad).bostadsnamn,
+          lank,
+        })
+      : "fel";
+
     revalidatePath("/installningar");
     revalidatePath("/export");
-    return { ok: true, lank, qrSvg, epost: resultat.epost, harKonto: resultat.harKonto };
+    revalidatePath("/");
+    return { ok: true, lank, qrSvg, epost: resultat.epost, harKonto: resultat.harKonto, mejl };
   } catch (fel) {
     return {
       fel: serverfelMeddelande(fel, {
@@ -90,8 +123,8 @@ export async function skapaInbjudanAction(
 
 /**
  * Samma lank och kod for en utestaende inbjudan (docs/design.md, "Att bjuda in
- * en delägare"): inget mejl skickas, och den som stangde fliken innan hon
- * skickat lanken ska kunna hitta den igen i kortet Tillgang. Bara i den
+ * en delägare"): mejlet kan ha hamnat fel eller inte gatt fram, och den som
+ * stangde fliken innan hon skickat lanken ska kunna hitta den igen i kortet Tillgang. Bara i den
  * aktiva bostaden, och bara medan inbjudan ar utestaende.
  */
 export async function visaInbjudanAction(
@@ -106,7 +139,14 @@ export async function visaInbjudanAction(
     });
     if (!inbjudan) return { fel: "Inbjudan är redan använd eller återkallad." };
     const { lank, qrSvg } = await inbjudningskod(inbjudan.id);
-    return { ok: true, lank, qrSvg, epost: inbjudan.epost, harKonto: inbjudan.harKonto };
+    return {
+      ok: true,
+      lank,
+      qrSvg,
+      epost: inbjudan.epost,
+      harKonto: inbjudan.harKonto,
+      mejlad: await arMejlad(inbjudan.id),
+    };
   } catch (fel) {
     return {
       fel: serverfelMeddelande(fel, { sida: "installningar", anrop: "visaInbjudan", anvandareId }),
