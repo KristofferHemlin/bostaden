@@ -10,6 +10,7 @@
 import { redirect } from "next/navigation";
 import { Skarm } from "@/components/skarm";
 import { erbjudandetGaller, nastaSidan } from "@/lib/bostadsuppgifter";
+import { sparadDag } from "@/lib/format";
 import { Inbjudningserbjudande } from "../formular";
 import { TILL_OVERSIKTEN, lasFragesidan } from "../sida";
 
@@ -41,6 +42,7 @@ export default async function BjudInSida({
         egenAndel={egenAndel}
         dit={dit}
         kopeskillingOren={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
+        tilltradesdatum={sparadDag(bostad.tilltradesdatum)}
       />
     </Skarm>
   );

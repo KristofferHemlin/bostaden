@@ -31,6 +31,15 @@ export const FORKLARING_HUR =
 // samma sak.
 export const FEL_NYCKLAR = "Välj om delägaren fick nycklarna samma dag som du.";
 export const FEL_HUR = "Välj hur delägaren fick sin andel.";
+/** Datumet for kopet ligger pa eller fore bostadens tilltrade. Visas vid
+ *  faltet sa snart datumet ar ifyllt, och servern provar samma sak. */
+export const FEL_FORE_TILLTRADET = "Datumet måste ligga efter ditt tillträde. Var det samma dag, välj Ja, samma dag.";
+
+/** Sant nar ett ifyllt datum for kopet inte ligger efter tilltradet. Samma
+ *  jamforelse som servern gor (src/lib/agarperioder.ts). */
+export function kopetForeTilltradet(kopdatum: string, tilltradesdatum: string | null | undefined): boolean {
+  return kopdatum !== "" && !!tilltradesdatum && kopdatum <= tilltradesdatum;
+}
 
 const STANDARD_PRIS = "t.ex. 500 000";
 

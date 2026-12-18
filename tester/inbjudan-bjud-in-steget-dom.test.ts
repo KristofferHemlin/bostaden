@@ -84,19 +84,32 @@ afterEach(() => {
 
 const mellanslag = (t: string | null | undefined) => (t ?? "").replace(/ | /g, " ");
 
+/** Bostadens tillträde i proven. Köpen ligger efter det, utom där provet
+ *  gäller ett datum på eller före tillträdet. */
+const TILLTRADET = "2020-01-15";
+
 async function stegetFor({
   egenAndel = 50,
   kopeskillingOren = 100_000_000 as number | null,
 }: { egenAndel?: number; kopeskillingOren?: number | null } = {}) {
   await act(async () =>
-    rot.render(createElement(Inbjudningserbjudande, { egenAndel, dit: "/", kopeskillingOren })),
+    rot.render(
+      createElement(Inbjudningserbjudande, { egenAndel, dit: "/", kopeskillingOren, tilltradesdatum: TILLTRADET }),
+    ),
   );
 }
 
 async function installningarna({ kopeskillingOren = 100_000_000 as number | null } = {}) {
   await act(async () =>
     rot.render(
-      createElement(SkapaInbjudan, { egenAndel: 50, ovriga: [], somSkarm: true, kopeskillingOren, onKlar: () => {} }),
+      createElement(SkapaInbjudan, {
+        egenAndel: 50,
+        ovriga: [],
+        somSkarm: true,
+        kopeskillingOren,
+        tilltradesdatum: TILLTRADET,
+        onKlar: () => {},
+      }),
     ),
   );
 }
@@ -495,5 +508,78 @@ describe("inbjudan i inställningarna följer med", () => {
     await skriv(input("kop_pris"), "100000");
     expect(synligText()).not.toContain("Då sålde du");
     expect(skapaAvstangd()).toBe(false);
+  });
+});
+
+// Buggen i produktionen 2026-12-18: ett datum före tillträdet sa ingenting
+// förrän servern avvisade efter trycket. Felet ska stå vid fältet så snart
+// datumet är ifyllt, och Skapa inbjudan vara avstängd så länge (docs/design.md,
+// "Delägare som fick sina andelar vid olika tillfällen").
+describe("ett köp på eller före tillträdet sägs vid fältet", () => {
+  /** Meningen datumfälten pekar på, eller null. Alla tre rutorna ska peka på
+   *  samma mening och vara märkta ogiltiga. */
+  function datumetsFel(): string | null {
+    const rutor = ["ÅÅÅÅ", "MM", "DD"].map((ph) => behallare.querySelector<HTMLInputElement>(`input[placeholder="${ph}"]`)!);
+    const id = rutor[0].getAttribute("aria-describedby");
+    if (!id) {
+      expect(rutor.map((r) => r.getAttribute("aria-invalid"))).toEqual([null, null, null]);
+      return null;
+    }
+    expect(rutor.map((r) => r.getAttribute("aria-describedby"))).toEqual([id, id, id]);
+    expect(rutor.map((r) => r.getAttribute("aria-invalid"))).toEqual(["true", "true", "true"]);
+    const p = document.getElementById(id);
+    if (!p) throw new Error("rutorna pekar på en mening som inte finns");
+    expect(p.getAttribute("role")).toBe("alert");
+    return mellanslag(p.textContent);
+  }
+
+  async function tillDatumet(rendera: () => Promise<void>, installningar: boolean) {
+    await rendera();
+    await skriv(input("epost"), "ali@exempel.se");
+    await skriv(input("inbjuden_andel"), "50");
+    if (installningar) await tryck("Nästa");
+    await tryck(delagare("Svaret senare"));
+    await tryck(delagare("Svaret köp"));
+    await skriv(input("kop_pris"), "500000");
+  }
+
+  describe.each([
+    ["i steget", () => stegetFor(), false],
+    ["i inställningarna", () => installningarna(), true],
+  ] as const)("%s", (_namn, rendera, installningar) => {
+    it.each([
+      ["före tillträdet", "2019-06-01"],
+      ["samma dag som tillträdet", TILLTRADET],
+    ])("%s: meningen ur design.md vid fältet, och Skapa inbjudan avstängd", async (_fall, datum) => {
+      await tillDatumet(rendera, installningar);
+      expect(datumetsFel(), "förutsättningen: inget fel innan datumet är ifyllt").toBeNull();
+      await skrivDatum(datum);
+      expect(datumetsFel()).toBe(delagare("Felet när datumet inte ligger efter tillträdet"));
+      expect(skapaAvstangd()).toBe(true);
+    });
+
+    it("dagen efter tillträdet: inget fel, och Skapa inbjudan tänds", async () => {
+      await tillDatumet(rendera, installningar);
+      await skrivDatum("2020-01-16");
+      expect(datumetsFel()).toBeNull();
+      expect(skapaAvstangd()).toBe(false);
+    });
+
+    it("ett rättat datum tar bort felet", async () => {
+      await tillDatumet(rendera, installningar);
+      await skrivDatum("2019-06-01");
+      expect(datumetsFel()).not.toBeNull();
+      await skrivDatum("2021-03-01");
+      expect(datumetsFel()).toBeNull();
+      expect(skapaAvstangd()).toBe(false);
+    });
+  });
+
+  it("Enter med ett datum före tillträdet når aldrig servern", async () => {
+    await tillDatumet(() => stegetFor(), false);
+    await skrivDatum("2019-06-01");
+    const form = behallare.querySelector("form")!;
+    await act(async () => form.requestSubmit());
+    expect(h.skapa).not.toHaveBeenCalled();
   });
 });

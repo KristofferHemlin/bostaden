@@ -132,6 +132,7 @@ export default async function InstallningarSida({
           })),
           // Platshallaren i prisfaltet (docs/design.md, "Steget Bjud in en delägare").
           kopeskillingOren: bostad.kopeskilling === null ? null : Number(bostad.kopeskilling),
+          tilltradesdatum: sparadDag(bostad.tilltradesdatum),
         }}
         bostadsnamn={bostadsnamn}
         saldDatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}

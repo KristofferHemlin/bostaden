@@ -5,7 +5,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { andelPaDatum, type Agarperiod, type Forvarvssatt } from "@/doman/agarperioder";
-import { FEL_HUR, FEL_NYCKLAR } from "@/lib/agarperioder-text";
+import { FEL_FORE_TILLTRADET, FEL_HUR, FEL_NYCKLAR, kopetForeTilltradet } from "@/lib/agarperioder-text";
 import { lasAndel } from "@/lib/andelar";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor, sparadDag } from "@/lib/format";
@@ -259,8 +259,8 @@ export function tolkaKopAvAndel(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
     return { ok: false, fel: "Ange när delägaren fick sin andel." };
   }
-  if (datum <= tilltradesdatum) {
-    return { ok: false, fel: "Datumet måste ligga efter ditt tillträde. Var det samma dag, välj Ja, samma dag." };
+  if (kopetForeTilltradet(datum, tilltradesdatum)) {
+    return { ok: false, fel: FEL_FORE_TILLTRADET };
   }
   if (datum > idag) return { ok: false, fel: "Datumet kan inte ligga i framtiden." };
   const pris = oreFranKronor(svar.pris);

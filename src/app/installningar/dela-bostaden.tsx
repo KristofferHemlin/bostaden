@@ -28,6 +28,7 @@ import { ValKnappar } from "@/components/val-knappar";
 import { AndelarGarInteIhop } from "@/components/andelar-gar-inte-ihop";
 import {
   ANNAT_STODS_INTE,
+  FEL_FORE_TILLTRADET,
   FORKLARING_HUR,
   FORKLARING_NYCKLAR,
   FRAGA_HUR,
@@ -40,6 +41,7 @@ import {
   SVAR_KOP,
   SVAR_SAMMA_DAG,
   SVAR_SENARE,
+  kopetForeTilltradet,
   prisPlatshallare,
 } from "@/lib/agarperioder-text";
 import { oreFranKronor } from "@/lib/format";
@@ -84,6 +86,9 @@ export interface TillgangData {
   /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. null nar
    *  den inte ar angiven. */
   kopeskillingOren?: number | null;
+  /** Bostadens tilltradesdatum (AAAA-MM-DD): ett kop pa eller fore det
+   *  avvisas vid faltet. */
+  tilltradesdatum?: string | null;
 }
 
 /** Texten overst i inbjudningsformularet: vad som delas (docs/design.md, "Att
@@ -170,6 +175,7 @@ export function TillgangKort({ data }: { data: TillgangData }) {
             somSkarm
             egenAndel={egen}
             kopeskillingOren={data.kopeskillingOren ?? null}
+            tilltradesdatum={data.tilltradesdatum ?? null}
             ovriga={[
               ...data.medlemmar.filter((m) => !m.du).map((m) => m.andel),
               ...data.inbjudningar.map((i) => i.andel),
@@ -194,12 +200,18 @@ export function SkapaInbjudan({
   avbrytText = "Avbryt",
   somSkarm = false,
   kopeskillingOren = null,
+  tilltradesdatum = null,
   ovanfor,
   onKlar,
 }: {
   /** Bostadens koppeskilling i oren: platshallaren i prisfaltet ar den
    *  ganger delagarens andel (docs/design.md, "Steget Bjud in en delägare"). */
   kopeskillingOren?: number | null;
+  /** Bostadens tilltradesdatum (AAAA-MM-DD). Ett kop pa eller fore det sags
+   *  vid datumfaltet sa snart det ar ifyllt, och Skapa inbjudan ar avstangd
+   *  sa lange (docs/design.md, "Delägare som fick sina andelar vid olika
+   *  tillfällen"). */
+  tilltradesdatum?: string | null;
   /** Steget: rubriken och raden om vad som delas, ovanfor formularet. De ar
    *  en upplysning fore beslutet och forsvinner med formularet. */
   ovanfor?: ReactNode;
@@ -280,10 +292,11 @@ export function SkapaInbjudan({
   // Varje fraga som syns ar besvarad (docs/design.md, "Steget Bjud in en
   // delägare"). Servern provar samma sak och sager vad som saknas.
   const kopPrisOren = oreFranKronor(kopPris);
+  const kopForeTilltradet = kopetForeTilltradet(kopdatum, tilltradesdatum);
   const fragornaBesvarade =
     nycklar === "samma" ||
     (nycklar === "senare" &&
-      (hur === "annat" || (hur === "kop" && kopdatum !== "" && kopPrisOren !== null && kopPrisOren > 0)));
+      (hur === "annat" || (hur === "kop" && kopdatum !== "" && !kopForeTilltradet && kopPrisOren !== null && kopPrisOren > 0)));
   // Steget har ingen Nasta: allt prövas på en gång. Den inbjudnas andel maste
   // vara ifylld, inte bara giltig.
   const kanSkapa =
@@ -364,6 +377,7 @@ export function SkapaInbjudan({
               name="kopdatum"
               onChange={setKopdatum}
               framtidsFelmeddelande="Datumet kan inte ligga i framtiden."
+              fel={kopForeTilltradet ? FEL_FORE_TILLTRADET : undefined}
             />
           </Falt>
           {/* Ingen mening under priset sedan 2026-12-18: det den sa star i

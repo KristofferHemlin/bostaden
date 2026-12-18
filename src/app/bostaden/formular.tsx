@@ -121,12 +121,15 @@ export function Inbjudningserbjudande({
   egenAndel,
   dit,
   kopeskillingOren,
+  tilltradesdatum = null,
 }: {
   egenAndel: number;
   /** Dit "Inte nu" och, efter en skapad inbjudan, "Klar" leder. */
   dit: string;
   /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. */
   kopeskillingOren: number | null;
+  /** Bostadens tilltradesdatum (AAAA-MM-DD), mot vilket datumet for ett kop provas. */
+  tilltradesdatum?: string | null;
 }) {
   const router = useRouter();
   return (
@@ -155,6 +158,7 @@ export function Inbjudningserbjudande({
         ovriga={[]}
         avbrytText="Inte nu"
         kopeskillingOren={kopeskillingOren}
+        tilltradesdatum={tilltradesdatum}
         ovanfor={
           <div className="flex flex-col gap-3 px-1">
             <h1 className="font-rubrik text-2xl text-text-primar">{BJUD_IN_RUBRIK}</h1>
