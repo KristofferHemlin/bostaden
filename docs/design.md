@@ -3680,21 +3680,41 @@ Adresserna och bostaden är exempel och byts mot de verkliga: *ali@exempel.se* m
 
 Skälet var att inget mejl skickades. Sedan 2026-12-18 skickas ett (se *Inbjudningsmejlet*), men vägen tillbaka står kvar: mejlet kan ha hamnat fel eller inte gått fram, och länken kan behöva skickas på annat sätt. Före mejlet gick länken från hand till hand, och den som stänger fliken innan hon hunnit skicka den har en inbjudan som finns i databasen och ingenstans på hennes skärm. Enda utvägen i dag är att bjuda in samma adress igen, vilket fungerar – den nya ersätter den gamla – men det är en omväg runt något som borde stå kvar.
 
-**Återkallelsen frågar först**, i flödet under raden, som *Bostaden är inte såld*. Beslutat av Kristoffer 2026-12-08. Länken kan redan ha skickats, och den slutar fungera i samma ögonblick – den som fått den får då veta det först när hon försöker. Adressen i frågan är inbjudans:
+**Återkallelsen frågar först.** Beslutat av Kristoffer 2026-12-08. Länken kan redan ha skickats, och den slutar fungera i samma ögonblick – den som fått den får då veta det först när hon försöker.
 
-> Återkalla inbjudan till anna@exempel.se? Länken och QR-koden slutar fungera, och vill du bjuda in igen skapar du en ny inbjudan.
+**Frågan står i ett ark**, samma ark som *Visa länken igen* (se *Väntande inbjudan i ett ark*): mot underkanten på telefon, ett centrerat kort på datorn, och ✕, *Avbryt*, Esc och ett tryck på bakgrunden stänger. Beslutat av Kristoffer 2026-12-18. Till dess stod frågan som text under raden, med *Ja, återkalla* som understruken text. Arket har ovanifrån:
 
-> **Ja, återkalla** · Avbryt
+- **Frågan som rubrik**, med inbjudans adress
+- **Meningen om länken** under rubriken
+- **Listan *Andelarna efter återkallelsen*:** en rad per person – du först, sedan de andra delägarna och väntande inbjudningar, sist den inbjudan som återkallas. Din rad visar din andel nu och, när den ändras, pilen och talet i fältet: *50 % → 100 %*. Den återkallade inbjudans andel är överstruken, med *ingen andel* efter. De andras andelar står som de är. Listan följer fältet medan hon skriver
+- **Fältet för din andel**, med sin etikett och hjälptext
+- **En orange *Återkalla inbjudan*** och under den textknappen *Avbryt*, också på datorn
 
-**Och frågan tar med din andel.** Beslutat av Kristoffer 2026-12-09. När inbjudan skapades skrevs din nya andel in direkt – från 100 till 50, till exempel – och en återkallelse lämnade den där, fast ingen annan fick den andra halvan. Mellan frågan och svaren står därför ett fält, med etiketten **"Din ägarandel"** och hjälptexten:
-
-> Din andel när inbjudan är återkallad. Lämnar du fältet tomt ändras den inte.
+**Och frågan tar med din andel.** Beslutat av Kristoffer 2026-12-09. När inbjudan skapades skrevs din nya andel in direkt – från 100 till 50, till exempel – och en återkallelse lämnade den där, fast ingen annan fick den andra halvan. Därför står fältet i arket.
 
 **Fältet är förifyllt med din andel plus den andel inbjudan skulle ha gett**, när det var du som bjöd in: 50 och 50 ger 100. Talet får aldrig göra summan av bostadens andelar större än 100 %; då förifylls det som ryms. Bjöd någon annan in, eller saknar inbjudan en andel, förifylls din nuvarande andel. Är din andel inte angiven är fältet tomt.
 
-**Talet är ett förslag, inte ett svar.** Hon ser det innan hon svarar ja och rättar det om det är fel. Appen sparar inte vad andelen var före inbjudan, så förslaget räknas fram ur det som finns – och en andel hon ändrat själv sedan dess syns i fältet och kan rättas där.
+**Hjälptexten säger varför talet står där.** När förslaget är större än din andel nu säger den vad inbjudan skulle ha gett och att det läggs tillbaka på din andel. Annars säger den bara att fältet går att ändra.
 
-**Ett tomt fält lämnar andelen orörd**, som överallt annars. Ett ifyllt fält följer samma gränser som andelen på andra ställen: större än 0, högst 100, och summan av andelarna högst 100 %. Ett fel stoppar återkallelsen och står i frågan, så att inbjudan ligger kvar tills svaret går att spara.
+**Talet är ett förslag, inte ett svar.** Hon ser det innan hon svarar och rättar det om det är fel. Appen sparar inte vad andelen var före inbjudan, så förslaget räknas fram ur det som finns – och en andel hon ändrat själv sedan dess syns i fältet och kan rättas där.
+
+**Ett tomt fält är ett fel här**, till skillnad från andra andelsfält – beslutat av Kristoffer 2026-12-18, med förslaget. Fältet är förifyllt, och svaret är hennes andel efter återkallelsen, så det finns inget tomt svar att spara. Ett tomt eller ogiltigt tal står som fel vid fältet, och en summa över 100 % står i samma ruta som i inbjudan; i båda fallen är *Återkalla inbjudan* avstängd. Servern prövar samma gränser, och ett fel därifrån står i arket, så att inbjudan ligger kvar tills svaret går att spara. Hur förslaget räknas fram ändras inte.
+
+**Efteråt stängs arket**, och överst i kortet *Tillgång* står en grön rad som säger vad som hände och hennes andel.
+
+| Var | Text |
+|---|---|
+| Återkallelsens rubrik | *"Återkalla inbjudan till anna@exempel.se?"* |
+| Återkallelsens mening om länken | *"Länken och QR-koden slutar fungera. Vill du bjuda in igen skapar du en ny inbjudan."* |
+| Återkallelsens lista | *"Andelarna efter återkallelsen"* |
+| Återkallelsens rad för dig | *"Du"* |
+| Återkallelsens rad för inbjudan | *"ingen andel"* |
+| Återkallelsens fält | *"Din andel efter återkallelsen"* |
+| Återkallelsens hjälptext, med andelen tillbaka | *"anna@exempel.se skulle ha fått 50 %. Den läggs tillbaka på din andel – ändra om ni äger bostaden på annat sätt."* |
+| Återkallelsens hjälptext, utan | *"Ändra den om ni äger bostaden på annat sätt."* |
+| Återkallelsens knapp | *"Återkalla inbjudan"* |
+| Återkallelsens textknapp | *"Avbryt"* |
+| Den gröna raden efter återkallelsen | *"Inbjudan till anna@exempel.se är återkallad. Din andel är 100 %."* |
 
 **Och den ska gå att skilja från ett medlemskap vid en blick.** En rad som bara säger en adress betyder två helt olika saker beroende på om personen har tillgång eller bara blivit tillfrågad. *Väntar på svar* säger vilket, och knappen tillbaka till länken heter **"Visa länken igen"**.
 
@@ -4597,6 +4617,24 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Inställningarnas inbjudningssida, fältet för den egna andelen | *"Din andel"* |
 | Inställningarnas inbjudningssida, hjälptexten under den egna andelen | *"Ändra den om ni delar på ägandet."* |
 | Inställningarnas inbjudningssida, textknappen | *"Avbryt"* |
+
+**När bostaden redan har andra delägare** – beslutat av Kristoffer 2026-12-18, efter att sidan med tre delägare var svår att läsa:
+
+- **En rad per person under talet i kortet överst:** *Du*, varje annan delägare och väntande inbjudan med sin adress, och sist *Ny delägare*. Varje rad har en prick i samma ton som sin del av cirkeln och sin andel till höger; den nya delägarens andel står som *–* tills hon skriver ett tal. Raderna visas bara när någon annan har bostaden – ensam ägare har kortet som förut
+- **Cirkelns toner:** hennes del i `--text-primar`, de andras i en ljus blandning av `--text-primar` och `--yta-nedsankt`, och den nya delägarens i `--accent`, så att den syns som det som tillkommer
+- **När inget är kvar att ge**, alltså när hennes andel och de andras redan är 100 % eller mer, står i stället för märket *Resten* en ruta under delägarens andel, i samma form som rutan för över 100 %. Den står direkt, innan hon skrivit något
+- **Platshållaren i delägarens andel** är det som är kvar – *t.ex. 25* – och ingen alls när ingenting är kvar
+- **Bockraden** säger *alla* i stället för *båda*
+- **Hjälptexten vid *Din andel*** säger att den nya delägarens del tas från hennes
+
+**På datorn** står cirkeln och raderna bredvid varandra i kortet, och *Din andel* och *Delägarens andel* på samma rad. *Avbryt* står under *Skapa inbjudan*, som på telefonen.
+
+| Var | Text |
+|---|---|
+| Inställningarnas inbjudningssida, raden för den nya | *"Ny delägare"* |
+| Inställningarnas inbjudningssida, rutan när inget är kvar | *"Andelarna är redan 100 %. Vill du ge den nya delägaren något, sänk din andel ovan. De andras andelar ändrar de själva."* |
+| Inställningarnas inbjudningssida, bockraden med fler delägare | *"Ni ser samma kvitton och underlag, och alla kan lägga in nya."* |
+| Inställningarnas inbjudningssida, hjälptexten med fler delägare | *"Ändra den om den nya delägaren får en del av din."* |
 
 #### Gränsen vid 1974 är ett produktbeslut
 
