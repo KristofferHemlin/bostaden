@@ -4407,6 +4407,8 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Inbjudan frågar när delägaren fick sin andel**, under de två andelsfälten. **Frågan har inget förval** – beslutat av Kristoffer 2026-12-18, och ersätter förvalet *Ja, samma dag*. Ett förval är ett svar ingen gav, och den som köpt in sig senare skulle annars räknas som om hon ägt från tillträdet utan att någon tagit ställning. *Ja, samma dag* beter sig exakt som innan frågan fanns. Är svaret *Nej, senare* har inte heller frågan om hur något förval. *På annat sätt* visar en mening och räknas som samma dag, och meningen säger det – beslutat av Kristoffer 2026-12-09. Svaren är två knappar sida vid sida med kant, minst 44 px höga och med `aria-pressed`; den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange. Inga stjärnor vid fälten.
 
+**Ett datum på eller före ditt tillträde säger det vid fältet så snart det är ifyllt**, och Skapa inbjudan är avstängd så länge – beslutat av Kristoffer 2026-12-18, efter att det i produktionen inte syntes något förrän efter trycket. Samma dag som tillträdet är *Ja, samma dag*, och meningen säger det. Servern prövar samma sak.
+
 **Underlaget för den som sålt en andel** har överst ett kort med sand som yta: rubriken, beloppet som är kvar, en mening per åtgärd och en liten tidslinje med vilken andel hon ägde vilka år. Raderna på sidorna säger vilken andel de räknas med, under åtgärdens namn, när andelen på kvittots datum skiljer sig från andelen nu.
 
 **Underlaget för den som köpt in sig** visar kvitton från före hennes tillträde dämpade, under en egen rubrik på sidan de hör till, med 0 kr.
@@ -4464,6 +4466,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Informationsknappens namn vid hur | *"Om frågan om hur delägaren fick sin andel"* |
 | Felet utan svar om nycklarna | *"Välj om delägaren fick nycklarna samma dag som du."* |
 | Felet utan svar om hur | *"Välj hur delägaren fick sin andel."* |
+| Felet när datumet inte ligger efter tillträdet | *"Datumet måste ligga efter ditt tillträde. Var det samma dag, välj Ja, samma dag."* |
 | Kortets rubrik | *"Kvar att dra av från tiden innan du sålde en andel"* |
 | Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av bostaden 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
 | Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
