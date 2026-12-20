@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -249,6 +250,30 @@ beforeEach(() => {
 });
 
 // ---------------------------------------------------------------------------
+
+// Steget Bjud in en delägare (/bostaden/bjud-in) skickar vidare den som når
+// det när bostaden redan har en väntande inbjudan. revalidatePath i en
+// server-action får Next att rendera om den sida hon står på, i samma svar –
+// framkallat i en egen Next 15-app 2026-12-20 – och då skickade sidan vidare
+// i stället för att visa "Inbjudan är skapad". Från steget uppdateras därför
+// inga sidor; från inställningarna som förut.
+describe("efter en skapad inbjudan", () => {
+  it("från steget uppdateras ingen sida, så att skärmen med koden står kvar", async () => {
+    loggaIn(ANNA);
+    const fd = inbjudan_formular("doris@exempel.se");
+    fd.set("uppdatera_sidorna", "nej");
+    const res = (await skapaInbjudanAction({}, fd)) as { ok?: boolean };
+    expect(res.ok).toBe(true);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("från inställningarna uppdateras sidorna som förut", async () => {
+    loggaIn(ANNA);
+    const res = (await skapaInbjudanAction({}, inbjudan_formular("doris@exempel.se"))) as { ok?: boolean };
+    expect(res.ok).toBe(true);
+    expect(vi.mocked(revalidatePath).mock.calls.map((c) => c[0]).sort()).toEqual(["/", "/export", "/installningar"]);
+  });
+});
 
 describe("att bjuda in", () => {
   it("skapar en post med bostaden, adressen, vem som bjod in och status – och en lank och QR-kod", async () => {

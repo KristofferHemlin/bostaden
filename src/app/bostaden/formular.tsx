@@ -148,6 +148,7 @@ export function Inbjudningserbjudande({
         tilltradesdatum={tilltradesdatum}
         ovanfor={<InbjudanRubrik rubrik={BJUD_IN_RUBRIK} />}
         onKlar={() => router.push(dit)}
+        uppdateraInteSidorna
       />
     </>
   );

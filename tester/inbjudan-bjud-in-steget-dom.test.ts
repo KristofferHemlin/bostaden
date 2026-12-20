@@ -317,6 +317,33 @@ describe("Skapa inbjudan är avstängd tills varje fråga som syns är besvarad"
     ]);
   });
 
+  // Steget ber servern att inte uppdatera sidorna, så att skärmen "Inbjudan
+  // är skapad" står kvar (tester/inbjudan.test.ts, "efter en skapad
+  // inbjudan"). Inställningarna ber inte om det.
+  it("steget skickar med att sidorna inte ska uppdateras, inställningarna gör det inte", async () => {
+    await stegetFor();
+    await skriv(input("epost"), "ali@exempel.se");
+    await skriv(input("inbjuden_andel"), "50");
+    await tryck(delagare("Svaret samma dag"));
+    await act(async () => {
+      input("epost").form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect((h.skapa.mock.calls[0][1] as FormData).get("uppdatera_sidorna")).toBe("nej");
+
+    act(() => rot.unmount());
+    rot = createRoot(behallare);
+    h.skapa.mockClear();
+    await installningarna();
+    await skriv(input("epost"), "ali@exempel.se");
+    await skriv(input("inbjuden_andel"), "50");
+    await tryck(delagare("Svaret samma dag"));
+    await act(async () => {
+      input("epost").form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(h.skapa).toHaveBeenCalledOnce();
+    expect((h.skapa.mock.calls[0][1] as FormData).get("uppdatera_sidorna")).toBeNull();
+  });
+
   it("obesvarat: ett inskick med Enter når inte servern", async () => {
     await stegetFor();
     await skriv(input("epost"), "ali@exempel.se");

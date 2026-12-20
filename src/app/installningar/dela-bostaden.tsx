@@ -226,6 +226,7 @@ export function SkapaInbjudan({
   ovanfor,
   kort,
   onKlar,
+  uppdateraInteSidorna = false,
 }: {
   /** Bostadens koppeskilling i oren: platshallaren i prisfaltet ar den
    *  ganger delagarens andel (docs/design.md, "Steget Bjud in en delägare"). */
@@ -258,6 +259,10 @@ export function SkapaInbjudan({
    *  (null = tomt eller ogiltigt). Forsvinner med formularet. */
   kort?: (andelar: { egen: number | null; inbjuden: number; ovriga: number }) => ReactNode;
   onKlar: () => void;
+  /** Steget Bjud in en delagare: servern uppdaterar inga sidor efter en
+   *  skapad inbjudan, sa att skarmen med koden star kvar
+   *  (src/app/inbjudan/actions.ts). */
+  uppdateraInteSidorna?: boolean;
 }) {
   const [epost, setEpost] = useState("");
   const [resultat, action, pagar] = useActionState<InbjudanResultat, FormData>(
@@ -414,6 +419,7 @@ export function SkapaInbjudan({
         onChange={svar.glom}
         className={`${FORMULARKORT_KLASS} flex flex-col gap-4`}
       >
+        {uppdateraInteSidorna ? <input type="hidden" name="uppdatera_sidorna" value="nej" /> : null}
         {egenAndelFalt ? null : (
           // Den egna andelen ar redan sparad och ar inget falt har; den
           // skickas med som den sparades.

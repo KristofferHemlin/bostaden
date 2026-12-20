@@ -106,9 +106,16 @@ export async function skapaInbjudanAction(
         })
       : "fel";
 
-    revalidatePath("/installningar");
-    revalidatePath("/export");
-    revalidatePath("/");
+    // Fran steget Bjud in en delagare uppdateras inga sidor: revalidatePath
+    // far Next att rendera om sidan hon star pa i samma svar, och steget
+    // skickar vidare nar bostaden har en vantande inbjudan – sa skarmen
+    // "Inbjudan är skapad" hann aldrig visas (framkallat 2026-12-20). "Klar"
+    // navigerar dit hon ska, och de sidorna ar dynamiska.
+    if (formData.get("uppdatera_sidorna") !== "nej") {
+      revalidatePath("/installningar");
+      revalidatePath("/export");
+      revalidatePath("/");
+    }
     return { ok: true, lank, qrSvg, epost: resultat.epost, harKonto: resultat.harKonto, mejl };
   } catch (fel) {
     return {
