@@ -505,6 +505,8 @@ På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gå
 
 Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton utan projekt"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
 
+**Kortet räknar som knuffen på deklarationen – beslutat av Kristoffer 2026-12-20.** Talet är kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte – i kvittolistan, i projektlistan och på översikten. Till dess räknade kortet också kvitton med svaret *Räkna inte med det*, och samma bostad kunde visa två olika tal på två skärmar. Kortet visas fortfarande från två kvitton.
+
 **Meningen löd till 2026-12-18 *"Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."*** Den var inte sann: ett kvitto utan projekt räknas inte alls, och före en försäljning visar appen inga tal i underlaget. Styckena nedan om konsekvensen är skrivna för den meningen.
 
 **Hela kortet är tryckytan, och det leder till *Skapa projekt*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
