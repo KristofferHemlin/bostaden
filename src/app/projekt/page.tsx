@@ -18,7 +18,7 @@ import { PlusIkon } from "@/components/oversiktsikoner";
 import { KVITTON_UTAN_PROJEKT_RAD_KORT, KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
 import { projektSumma } from "@/doman/berakningar";
 import { atgardKategoriText } from "@/doman/fragetradet";
-import { arOklassificerad, projektnamnKarta } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt, projektnamnKarta, raknasInteMedIder } from "@/doman/genomgang";
 import { slaUppRegelparameter } from "@/doman/regelparameter";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
@@ -52,7 +52,9 @@ export default async function ProjektlistaSida() {
   // Samma kort och samma villkor som i kvittolistan (docs/design.md,
   // "Projektsidorna, ny form"): kvitton som varken ar arkiverade eller
   // kopplade, tomma utkast oraknade (hamtaBostadsdata).
-  const antalUtanProjekt = kostnader.filter(arOklassificerad).length;
+  // Sedan 2026-12-20 utom svaret "Räkna inte med det", som knuffen pa
+  // deklarationen (antalKvittonUtanProjekt).
+  const antalUtanProjekt = antalKvittonUtanProjekt(kostnader, raknasInteMedIder(kostnadRader));
 
   // En hog utan namn heter som i fas 1 (src/doman/genomgang.ts).
   const projektnamn = projektnamnKarta(projektRader, kostnadRader);

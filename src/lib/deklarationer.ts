@@ -17,7 +17,7 @@ import {
   type Skickfraga,
 } from "@/doman/deklarationer";
 import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
-import { projektnamnKarta } from "@/doman/genomgang";
+import { projektnamnKarta, raknasInteMedIder } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { antalSomKoptIn, hamtaKopare } from "@/lib/agarperioder";
@@ -249,7 +249,7 @@ export async function hamtaDeklarationerna(
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),
     kopare,
     sammaDelStatus: sammaDelVy?.status ?? null,
-    raknasInteMed: new Set(kostnadRader.filter((k) => k.raknas_inte_med === true).map((k) => k.id)),
+    raknasInteMed: raknasInteMedIder(kostnadRader),
     projektval: iKvittonasArsordning(projekt, kostnadRader)
       .reverse()
       .map((p) => {

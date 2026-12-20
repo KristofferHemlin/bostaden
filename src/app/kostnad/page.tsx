@@ -34,7 +34,7 @@ import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
-import { arOklassificerad } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
 import { KvittonUtanProjektKort } from "@/app/kostnad/kvitton-utan-projekt";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
@@ -136,9 +136,9 @@ export default async function KvittolistaSida({
   // (docs/design.md, Kvittolistan): ett kort som fyller skarmens topp for en
   // enda post ar tyngre an vad posten ar vard. Medvetet val – med ett kvar kan
   // talen vara ungefarliga utan att nagot sager det.
-  const antalOklassificerade = kostnadRader.filter((k) =>
-    arOklassificerad(tillDomanKostnad(k)),
-  ).length;
+  // Sedan 2026-12-20 utom kvitton med svaret "Räkna inte med det" – samma tal
+  // som knuffen pa deklarationen (antalKvittonUtanProjekt).
+  const antalOklassificerade = antalKvittonUtanProjekt(kostnadRader.map(tillDomanKostnad), raknasInteMedIder(kostnadRader));
 
   // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
   // "varav försäkringen" och "räknas med" stammer med projektsidan (CLAUDE.md,

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { MappPlusIkon } from "@/components/oversiktsikoner";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
-import { arOklassificerad } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt } from "@/doman/genomgang";
 import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
 import {
@@ -72,7 +72,7 @@ export default async function DeklarationSida() {
   // Knuffen till projekt (docs/design.md, "Varför projekt, och knuffen från
   // deklarationen", 2026-12-18): kvitton som varken ar arkiverade, kopplade
   // eller har svaret "Räkna inte med det". Tomma utkast finns inte i indata.
-  const utanProjekt = indata.kostnader.filter((k) => arOklassificerad(k) && !vy.raknasInteMed.has(k.id)).length;
+  const utanProjekt = antalKvittonUtanProjekt(indata.kostnader, vy.raknasInteMed);
   // Fore all forsaljning: en mening, ingen ruta.
   const ingenDeklaration = ds.length === 0 ? (vy.satt === "ensam" ? INGEN_DEKLARATION_ENSAM : INGEN_DEKLARATION_DELAD) : null;
 

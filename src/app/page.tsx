@@ -63,7 +63,7 @@ import {
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { deklarationensRubrik, fragorKvar } from "@/lib/deklaration-text";
 import { deklarationensAdress } from "@/lib/tillbaka";
-import { arOklassificerad } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
 import {
   KVITTON_UTAN_PROJEKT_RAD,
   kvittonUtanProjektText,
@@ -241,7 +241,8 @@ export default async function Oversikt({
   // klassificering (docs/design.md, Metrikblock).
   const samlat = samlatBelopp({ kostnader });
 
-  const antalUtanProjekt = kostnader.filter(arOklassificerad).length;
+  // Samma tal som knuffen pa deklarationen (antalKvittonUtanProjekt, 2026-12-20).
+  const antalUtanProjekt = antalKvittonUtanProjekt(kostnader, raknasInteMedIder(kostnadRader));
   const domanKostnadPerId = new Map(kostnader.map((k) => [k.id, k]));
 
   const tomt = kostnader.length === 0;

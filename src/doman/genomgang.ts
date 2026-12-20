@@ -25,6 +25,22 @@ export function arOklassificerad(kostnad: Kostnad): boolean {
   return harledKostnadstillstand(kostnad).okopplad;
 }
 
+/**
+ * Antalet kvitton utan projekt som kortet "N kvitton utan projekt" och
+ * knuffen pa deklarationen visar – samma tal pa varje stalle, beslutat av
+ * Kristoffer 2026-12-20 (docs/design.md, Kvittolistan): oklassificerade
+ * kvitton utom de med svaret "Räkna inte med det". Tomma utkast ar redan
+ * borta ur listan anroparen skickar (src/lib/tomt-utkast.ts).
+ */
+export function antalKvittonUtanProjekt(kostnader: readonly Kostnad[], raknasInteMed: ReadonlySet<string>): number {
+  return kostnader.filter((k) => arOklassificerad(k) && !raknasInteMed.has(k.id)).length;
+}
+
+/** Id:n for kvitton med svaret "Räkna inte med det" (kostnad.raknas_inte_med). */
+export function raknasInteMedIder(rader: readonly { id: string; raknas_inte_med: boolean | null }[]): Set<string> {
+  return new Set(rader.filter((k) => k.raknas_inte_med === true).map((k) => k.id));
+}
+
 // ---- Ett projekt utan namn --------------------------------------------------
 
 /**
