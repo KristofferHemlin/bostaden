@@ -125,7 +125,7 @@ function TvaSpalter({ bild }: { bild: Extract<Regelbild, { typ: "tva-spalter" }>
 
 function Tidslinje({ bild }: { bild: Extract<Regelbild, { typ: "tidslinje" }> }) {
   const ar = Array.from({ length: bild.forsaljningsar - bild.visasFran + 1 }, (_, i) => bild.visasFran + i);
-  const visasHelt = (a: number) => a === bild.visasFran || a === bild.forstaAret || a === bild.forsaljningsar;
+  const visasHelt = (a: number) => a === bild.forstaAret || a === bild.forsaljningsar;
   return (
     <>
       <figcaption className={SMA_VERSALER}>{bild.rubrik}</figcaption>
