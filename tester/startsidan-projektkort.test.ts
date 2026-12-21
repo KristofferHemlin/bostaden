@@ -60,7 +60,7 @@ const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf
 
 /** Kortets rubrik och lank, ur meningen som beskriver dem. */
 function kortetsOrd(): { rubrik: string; lank: string } {
-  const m = design().match(/\*\*Projektkortet ligger mellan knappen och kvittolistan\.\*\* Rubriken "([^"]+)", en länk "([^"]+)"/);
+  const m = design().match(/\*\*Högkortet ligger mellan knappen och kvittolistan\.\*\* Rubriken "([^"]+)", en länk "([^"]+)"/);
   if (!m) throw new Error("design.md saknar projektkortets rubrik och lank");
   return { rubrik: m[1], lank: m[2] };
 }

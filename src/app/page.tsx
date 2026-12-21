@@ -455,13 +455,13 @@ export default async function Oversikt({
               såld bostad", 2026-12-16). */}
           {sald ? null : laggTillKvitto}
 
-          {/* Projektkortet, mellan knappen och kvittolistan. Finns inga
+          {/* Hogkortet, mellan knappen och kvittolistan. Finns inga
               projekt visas det inte alls – ett tomt kort vore en paminnelse
               om nagot ogjort (docs/design.md, "Startskarmen med innehall"). */}
           {senasteProjekt.length > 0 ? (
             <Kort>
               <div className="flex items-start justify-between gap-3 border-b border-linje p-4">
-                <h2 className="font-rubrik text-base text-text-primar">Projekt</h2>
+                <h2 className="font-rubrik text-base text-text-primar">Högar</h2>
                 <Link
                   href="/hogar"
                   className="shrink-0 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
