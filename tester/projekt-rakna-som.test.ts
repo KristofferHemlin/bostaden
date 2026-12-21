@@ -88,7 +88,9 @@ describe("Räknas som pa projektets sida", () => {
   it("visas med kategorin nar fragorna ar besvarade", async () => {
     h.projektFindFirst.mockResolvedValue(projektRad({ atgardstyp: "nybyggnad" }));
     const html = await rendera();
-    expect(html).toMatch(/Räknas som<\/span>.*Grundförbättring/);
+    // Sorteringens ord sedan 2026-12-21 (docs/design.md, "Sortera kvittona"),
+    // inte deklarationens "Grundförbättring".
+    expect(html).toMatch(/Räknas som<\/span><span>Förbättring<\/span>/);
     expect(html).not.toContain("Frågorna om det här är inte besvarade än.");
   });
 });

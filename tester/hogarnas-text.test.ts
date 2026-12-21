@@ -47,8 +47,12 @@ describe("sorteringens texter står i docs/design.md", () => {
     expect(varde()).toBe(rad(namn));
   });
 
+  it("ett arbetes sida säger kategorin med sorteringens ord", () => {
+    expect(HOGENS_NAMN.delvis).toBe(rad("Ett arbetes sida, kategorin överst, exempel"));
+  });
+
   it("kategorierna heter som avsnittet säger", () => {
-    const m = avsnittet().match(/Kategorierna heter \*([^*]+)\*, \*([^*]+)\* och \*([^*]+)\*\./);
+    const m = avsnittet().match(/Kategorierna heter \*([^*]+)\*, \*([^*]+)\* och \*([^*]+)\*,/);
     if (!m) throw new Error("meningen om kategoriernas namn hittades inte");
     expect([HOGENS_NAMN.forbattring, HOGENS_NAMN.delvis, HOGENS_NAMN.reparation]).toEqual([m[1], m[2], m[3]]);
   });

@@ -33,7 +33,8 @@ import {
 import { BOSTADSDEL_RAD, bostadsdelText } from "@/doman/bostadsdel";
 import { antalKvittonText } from "@/lib/kvittolista";
 import { obesvaratIProjektet } from "@/lib/projektets-svar";
-import { ATGARDSTYP_TEXT, atgardKategoriText, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
+import { ATGARDSTYP_TEXT, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
+import { HOGENS_NAMN, hogFor } from "@/lib/hogar";
 import {
   merkostnadUpplysning,
 } from "@/doman/regeltext";
@@ -127,10 +128,10 @@ export default async function ProjektSida({
   const antalValbara = (await hamtaValbaraKvitton(bostadId, id)).length;
 
   const oklassificerad = projekt.atgardstyp === null;
-  const kategoriText = atgardKategoriText(
-    projekt.atgardstyp,
-    projekt.battre_kvalitet,
-  );
+  // Samma ord som sorteringens rubriker (docs/design.md, "Sortera
+  // kvittona", beslutat av Kristoffer 2026-12-21). Deklarationen och
+  // underlaget behaller sina ord.
+  const kategoriText = HOGENS_NAMN[hogFor(projekt)];
   // Reparationsdelen (och darmed skickfragorna) finns bara vid ett utbyte
   // (produktspec 4.1: en ren grundforbattring har inget "fore" att jamfora mot).
   const harReparationsdel = projekt.atgardstyp === "utbytt";

@@ -60,6 +60,7 @@ vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: 
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Oversikt from "@/app/page";
+import { HOGENS_NAMN } from "@/lib/hogar";
 import ProjektSida from "@/app/projekt/[id]/page";
 import HogarSida from "@/app/hogar/page";
 import SkickSida from "@/app/forsaljning/skick/page";
@@ -264,7 +265,8 @@ describe("projektsidan: inget år utan kvitton", () => {
 
   it("projektsidan: ett projekt utan kvitton har ingen rad År", async () => {
     const t = await projektsidan(TOMT);
-    expect(t, "förutsättningen: sidan visar vad projektet räknas som").toContain(UTBYTT);
+    // Arbetets sida har sorteringens ord sedan 2026-12-21.
+    expect(t, "förutsättningen: sidan visar vad projektet räknas som").toContain(HOGENS_NAMN.reparation);
     expect(t).not.toContain("År");
   });
 });
