@@ -116,6 +116,6 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
   });
 
   it("ett kvitto heter kvitto", () => {
-    expect(T.samlatAntal(1, 1)).toBe("1 projekt · 1 kvitto");
+    expect(T.samlatAntal(1, 1)).toBe("1 arbete · 1 kvitto");
   });
 });

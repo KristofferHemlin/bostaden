@@ -199,7 +199,7 @@ export function DelaUppForm({
 
               {arProjekt ? (
                 <Falt
-                  etikett="Andel till projektet"
+                  etikett="Andel till arbetet"
                   hjalp="100 % om hela radens belopp hör dit. En lägre andel lämnar resten okopplad."
                 >
                   <div className="flex items-center gap-2">

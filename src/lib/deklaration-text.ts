@@ -93,7 +93,7 @@ export const SAMLAT_VID_FORSALJNINGEN =
   "När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram.";
 
 export function samlatAntal(projekt: number, kvitton: number): string {
-  return `${projekt} projekt · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
+  return `${projekt} ${projekt === 1 ? "arbete" : "arbeten"} · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
 }
 
 /** "11 av 12 besvarade" – samma rakning som oversiktens deklarationskort
@@ -119,7 +119,7 @@ export function fragaNavAv(nr: number, av: number): string {
 }
 export const NASTA = "Nästa";
 export const UNDERLAGET_BYGGER_PA = "Underlaget bygger på";
-export const KVITTON_OCH_PROJEKT = "Kvitton och projekt";
+export const KVITTON_OCH_PROJEKT = "Kvitton och arbeten";
 export const VISA = "Visa";
 export function ingaKvittonUnderRaden(rad: string): string {
   return `0 kvitton. ${rad}`;
@@ -195,31 +195,31 @@ export function kvittofragansText(k: Kvittofraga): string {
     case "utan_datum":
       return `${om}: vilket datum står på kvittot?`;
     case "vantar_pa_fragor":
-      return `${k.namn}: projektet väntar på sina frågor`;
+      return `${k.namn}: arbetet väntar på sina frågor`;
   }
 }
 export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
   utan_hog: "Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation.",
   utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
   utan_datum: "Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
-  vantar_pa_fragor: "Projektet räknas när du har svarat på dess frågor.",
+  vantar_pa_fragor: "Arbetet räknas när du har svarat på dess frågor.",
 };
-export const ETT_NYTT_PROJEKT = "Ett nytt projekt";
+export const ETT_NYTT_PROJEKT = "Ett nytt arbete";
 export const RAKNA_INTE_MED = "Räkna inte med det";
 export const RAKNA_INTE_MED_HJALP =
   "Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.";
 export const RAKNAS_INTE_MED = "Räknas inte med";
 /** Kvittots sida (docs/design.md, "Kvittona efter försäljningen"). */
-export const HOR_INTE_TILL_NAGOT_PROJEKT = "Hör inte till något projekt";
+export const HOR_INTE_TILL_NAGOT_PROJEKT = "Inte sorterat";
 export const VAD_GALLDE_KVITTOT = "Vad gällde kvittot?";
-export const LAGG_I_ETT_PROJEKT = "Lägg i ett projekt";
+export const LAGG_I_ETT_PROJEKT = "Sortera kvittot";
 export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
 export const RAKNAS_INTE_MED_HJALP =
-  "Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka.";
+  "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka.";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
 export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =
-  "Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där.";
+  "Arbetet väntar på svaret om merkostnaden. Lägg till kvittot från arbetets sida, så frågas det där.";
 
 export const ARBETE_FORE_FORSALJNINGEN_HJALP =
   "Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte.";

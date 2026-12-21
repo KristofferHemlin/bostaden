@@ -609,7 +609,7 @@ export function RedigeraVy({
               defaultValue={varden.projektId}
               className={INPUT_KLASS}
             >
-              <option value="">– inget projekt –</option>
+              <option value="">– inte sorterat –</option>
               <Projektalternativ projekt={projekt} />
             </select>
           </Falt>

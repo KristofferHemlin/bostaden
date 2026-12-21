@@ -345,7 +345,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     expect(svar("arbete_fore_forsaljning")).toBe("Ja");
     expect(svar("skick")).toBe("0 Mycket dåligt skick → 0 Mycket dåligt skick");
     const kvitton = lista.querySelector('[data-fraga="kvitton"]')!;
-    expect(kvitton.querySelector("[data-svaret]")?.textContent).toBe("1 projekt · 2 kvitton");
+    expect(kvitton.querySelector("[data-svaret]")?.textContent).toBe("1 arbete · 2 kvitton");
     expect(kvitton.querySelector("a")?.getAttribute("href")).toBe("/kostnad");
     // Allt besvarat: ingen ruta med det som återstår, och länken till beloppen.
     expect(lista.querySelector("[data-att-svara-pa]")).toBeNull();

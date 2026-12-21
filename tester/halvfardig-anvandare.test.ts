@@ -189,7 +189,7 @@ describe("vad en halvfärdig användare ser", () => {
   it("deklarationen: det gamla projektet och det fria kvittot är frågor med vägen dit", async () => {
     const projektet = await sida(Fragan(`projekt-${GAMMAL}`));
     inget(projektet, "frågan om projektet");
-    expect(projektet.querySelector("h1")?.textContent).toBe(`${NAMNET}: projektet väntar på sina frågor`);
+    expect(projektet.querySelector("h1")?.textContent).toBe(`${NAMNET}: arbetet väntar på sina frågor`);
     const lankar = [...projektet.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
     // Med vägen tillbaka till frågan, sedan 2026-12-16 (CLAUDE.md, "Kvittona
     // efter försäljningen"): sparandet leder dit och inte till projektet.

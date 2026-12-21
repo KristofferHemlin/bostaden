@@ -231,7 +231,7 @@ describe("listan och underlaget", () => {
     // En fråga för projektet, fast kvittona är betalda 2024 och 2025. Med
     // ursprunget, så att Avbryt och bakåt leder till deklarationen
     // (docs/design.md, "Avbryt lämnar henne där hon stod").
-    expect(s.querySelector("h1")?.textContent).toBe(`${NAMNET}: projektet väntar på sina frågor`);
+    expect(s.querySelector("h1")?.textContent).toBe(`${NAMNET}: arbetet väntar på sina frågor`);
     // Med vägen tillbaka till frågan, sedan 2026-12-16 (CLAUDE.md, "Kvittona
     // efter försäljningen"): sparandet leder dit och inte till projektet.
     const svara = lankar(s, "Svara på arbetets frågor").map((href) => new URL(href ?? "", "https://bostad.test"));

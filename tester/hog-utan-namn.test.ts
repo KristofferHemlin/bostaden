@@ -221,14 +221,14 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
 
   it("frågan i deklarationen efter försäljningen", async () => {
     const html = (await attSvaraPa()).join("\n");
-    expect(html).toContain(`${NAMN_A}: projektet väntar på sina frågor`);
-    expect(html).toContain(`${NAMN_B}: projektet väntar på sina frågor`);
+    expect(html).toContain(`${NAMN_A}: arbetet väntar på sina frågor`);
+    expect(html).toContain(`${NAMN_B}: arbetet väntar på sina frågor`);
   });
 });
 
 describe("deklarationen ger varje hog en egen fråga", () => {
   it("tva namnlosa hogar fran samma ar blir två frågor", async () => {
-    const rader = (await attSvaraPa()).filter((r) => r.includes("projektet väntar på sina frågor"));
+    const rader = (await attSvaraPa()).filter((r) => r.includes("arbetet väntar på sina frågor"));
     expect(rader).toHaveLength(2);
     expect(new Set(rader).size).toBe(2);
   });
