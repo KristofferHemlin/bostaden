@@ -190,12 +190,22 @@ describe("skapaProjekt sparar allt på en gång", () => {
     expect(nyaProjekt()[0].ar).toBe(2024);
   });
 
-  it("ett kvitto som redan hör till ett projekt, eller till en annan bostad, kopplas inte", async () => {
-    await skapaProjekt({}, formular(MALA, [blandareId, upptagetId, annansId]));
+  it("ett kvitto som redan hör till ett projekt kopplas inte", async () => {
+    await skapaProjekt({}, formular(MALA, [blandareId, upptagetId]));
     const [p] = nyaProjekt();
     const kostnadPerRad = new Map(h.db.tabell("kostnadsrad").map((r) => [r.id, r.kostnad_id]));
     expect(fordelningarTill(p.id).map((f) => kostnadPerRad.get(f.kostnadsrad_id))).toEqual([blandareId]);
     expect(fordelningarTill(ANNAT_PROJEKT)).toHaveLength(1);
+  });
+
+  // Till 2026-12-21 hoppades ett kvitto fran en annan bostad over, och
+  // projektet skapades utan det – med bara det, ett tomt projekt.
+  it("ett kvitto från en annan bostad avvisar hela anropet, och ingenting skapas", async () => {
+    const fore = h.db.ogonblick();
+    expect(await skapaProjekt({}, formular(MALA, [blandareId, annansId]))).toEqual({
+      fel: "Ett av kvittona hittades inte. Ladda om sidan och välj igen.",
+    });
+    expect(h.db.ogonblick()).toEqual(fore);
   });
 });
 

@@ -534,6 +534,13 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => laggTillKvitton(START, formular({ projekt_id: PX, kostnad_ider: K3X })),
     avslag: "fel",
   },
+  // Ett kvitto fran en annan bostad avvisas helt: inget projekt, inte ens ett
+  // tomt, skapas i hennes egen bostad (fyndet 2026-12-21).
+  {
+    vag: "skapaProjekt (annans kvitto)",
+    anrop: () => skapaProjekt(START, formular({ namn: "Kapat", byggde_nytt: "ja", kostnad_ider: K3X })),
+    avslag: "fel",
+  },
   {
     vag: "laggTillKvitton (eget projekt, annans kvitto)",
     anrop: () => laggTillKvitton(START, formular({ projekt_id: HY, kostnad_ider: K3X })),

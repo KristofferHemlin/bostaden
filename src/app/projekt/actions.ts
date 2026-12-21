@@ -128,12 +128,16 @@ export async function skapaProjekt(
   const kostnadIder = [
     ...new Set(formData.getAll("kostnad_ider").map(String).filter(arGiltigtId)),
   ];
-  const valda = (
-    await prisma.kostnad.findMany({
-      where: { id: { in: kostnadIder }, bostad_id: bostadId },
-      include: { rader: { include: { fordelningar: true } } },
-    })
-  ).filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k)));
+  const hittade = await prisma.kostnad.findMany({
+    where: { id: { in: kostnadIder }, bostad_id: bostadId },
+    include: { rader: { include: { fordelningar: true } } },
+  });
+  // Ett kvitto som inte ar bostadens avvisar hela anropet, i stallet for att
+  // ge ett projekt utan det – eller ett tomt (fyndet 2026-12-21).
+  if (hittade.length !== kostnadIder.length) {
+    return { fel: "Ett av kvittona hittades inte. Ladda om sidan och välj igen." };
+  }
+  const valda = hittade.filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k)));
 
   const belopp = beloppOmKopplade(valda.map(tillDomanKostnad));
   const harRot = harRotOmKopplade(valda.map(tillDomanKostnad));
