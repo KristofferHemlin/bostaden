@@ -36,7 +36,15 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { redigeraProjekt } from "@/app/projekt/actions";
-import { andringarVidSparande, type Svarslage } from "@/lib/andringsarket";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  ARKETS_RUBRIK,
+  BEHALL_SOM_DET_VAR,
+  SPARA_ANDRINGEN,
+  andringarVidSparande,
+  type Svarslage,
+} from "@/lib/andringsarket";
 
 const nbsp = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
 const rader = (a: Parameters<typeof andringarVidSparande>[0]) => andringarVidSparande(a).map(nbsp);
@@ -131,5 +139,46 @@ describe("det arket sager ar det sparandet gor", () => {
     expect(efter.atgardstyp).toBe("nybyggnad");
     expect(efter.skick_forvarv).toBeNull();
     expect(efter.skick_forsaljning).toBe(4);
+  });
+});
+
+// Lydelserna star i docs/design.md (avsnittet om Frågorna, beslutat
+// 2026-12-21) och lases darifran inne i provet, aldrig ur koden. Talen i
+// tabellen ar exemplets: 24 000 kr, 15 000 kr, skick 2 och skick 4.
+describe("arkets lydelser ar de som star i design.md", () => {
+  function designRad(var_: string): string {
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const m = design.match(new RegExp(`^\\| ${var_} \\| \\*"(.+)"\\* \\|$`, "m"));
+    if (!m) throw new Error(`design.md saknar arkets rad "${var_}"`);
+    return nbsp(m[1]);
+  }
+  function designRubrik(): { rubrik: string; spara: string; behall: string } {
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const m = design.match(/Rubriken är \*"(Det här [^"]+)"\*\. .*?\*"(Spara[^"]*)"\* sparar, och \*"([^"]+)"\* går tillbaka/);
+    if (!m) throw new Error("design.md saknar arkets rubrik och knappar");
+    return { rubrik: m[1], spara: m[2], behall: m[3] };
+  }
+
+  it("rubriken och knapparna", () => {
+    expect({ rubrik: ARKETS_RUBRIK, spara: SPARA_ANDRINGEN, behall: BEHALL_SOM_DET_VAR }).toEqual(designRubrik());
+  });
+
+  it("hogen byts och merkostnaden tas bort", () => {
+    const fore: Svarslage = { atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 1_500_000, skick_forvarv: 2 };
+    const efter: Svarslage = { atgardstyp: "utbytt", battre_kvalitet: false, merkostnad: null, skick_forvarv: 2 };
+    expect(rader({ fore, efter, belopp: 2_400_000, skickForsaljning: null })).toEqual([
+      designRad("Högen byts"),
+      designRad("Merkostnaden tas bort"),
+    ]);
+  });
+
+  it("skicket vid kopet tas bort och skicket vid forsaljningen anvands inte langre", () => {
+    const fore: Svarslage = { atgardstyp: "utbytt", battre_kvalitet: false, merkostnad: null, skick_forvarv: 2 };
+    const efter: Svarslage = { atgardstyp: "nybyggnad", battre_kvalitet: null, merkostnad: null, skick_forvarv: null };
+    const ut = rader({ fore, efter, belopp: 2_400_000, skickForsaljning: 4 });
+    expect(ut.slice(1)).toEqual([
+      designRad("Skicket vid köpet tas bort"),
+      designRad("Skicket vid försäljningen används inte längre"),
+    ]);
   });
 });
