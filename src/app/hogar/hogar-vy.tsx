@@ -34,6 +34,10 @@ import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 import { HogLista } from "./hog-lista";
 import { AngraRaknasInte } from "./angra-raknas-inte";
 
+/** Texten under rubriken (docs/design.md, "Högarna ersätter projekten"). */
+export const HOGARNAS_TEXT =
+  "Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Högen sparas när du trycker Lägg i högen. Lämnar du mitt i finns dina svar kvar i den här webbläsaren.";
+
 /** Hogarna: fliken (utan `deklarationId`) – slutforsaljningens efter
  *  forsaljningen, annars bostadens – eller en delforsaljnings med
  *  `deklarationId` (./[deklaration]), vars urval ar kvittona fram till dess dag. */
@@ -122,8 +126,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
   const innehall = (
         <div className="flex flex-col gap-5">
           <p className="px-1 font-granssnitt text-base text-text-sekundar" data-hogarnas-text="">
-            Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Allt du svarar sparas
-            direkt.
+            {HOGARNAS_TEXT}
           </p>
 
           {attKomplettera.length > 0 ? (
