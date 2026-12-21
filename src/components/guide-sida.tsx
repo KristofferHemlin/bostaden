@@ -168,6 +168,14 @@ export function GuideSkal({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Ett mjukt bindestreck i sammansättningen "förbättrings-utgift", så att rubriken
+ *  kan brytas där i stället för att rinna ut ur en smal skärm. Uppmätt
+ *  2026-12-21: "förbättringsutgifterna" i 30 px är 339 px brett vid 320 px
+ *  skärmbredd, mot en spalt på 280. Bara i rubriken, aldrig i sidans titel. */
+export function medAvstavning(text: string): string {
+  return text.replace(/förbättringsutgift/g, "förbättrings\u00ADutgift");
+}
+
 export function GuideSida({ guide }: { guide: Guide }) {
   const andra = GUIDER.filter((g) => g.sokvag !== guide.sokvag);
   return (
@@ -186,7 +194,7 @@ export function GuideSida({ guide }: { guide: Guide }) {
             </Link>
           </p>
           <h1 className="mt-2 text-balance font-rubrik text-[30px] font-semibold leading-[1.12] text-text-primar sm:text-[36px] lg:text-[44px]">
-            {guide.titel}
+            {medAvstavning(guide.titel)}
           </h1>
           <p data-kort-svar="" className="mt-4 text-[19px] leading-relaxed text-text-primar lg:text-[21px]">
             {guide.svar}

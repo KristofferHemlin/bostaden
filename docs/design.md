@@ -2133,19 +2133,22 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 10. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
 11. *Fler guider*, som guidekort, två i bredd från `md:`
 
-**En ritad bild står under avsändaren**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Bilden visar problemet och förklarar ingen regel: ett nybyggt badrum för förbättringsutgift, en vägg som är halvt nymålad och halvt flagnande för reparationer, och en kökslåda med blekta kvitton för kvitton som saknas. **Den är ritad, inte fotograferad eller genererad**, i appens färger och med samma platta former som telefonen i hjälten. Tumstocken i kökslådan är gul, eftersom en tumstock är gul. Bilderna ligger som SVG under `public/guider/`, står i sina riktiga mått så att sidan inte hoppar, och har en alt-text som säger vad de visar. **En guide utan bild visar ingenting där**, aldrig en tom ruta eller en platshållare.
+**En ritad bild står under avsändaren**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Bilden visar problemet och förklarar ingen regel: ett nybyggt badrum för förbättringsutgift, en vägg som är halvt nymålad och halvt flagnande för reparationer, en kökslåda med blekta kvitton för kvitton som saknas, och en blankett med två markerade rader, en penna och en hög kvitton för deklarationen. **Den är ritad, inte fotograferad eller genererad**, i appens färger och med samma platta former som telefonen i hjälten. Tumstocken i kökslådan är gul, eftersom en tumstock är gul. Bilderna ligger som SVG under `public/guider/`, står i sina riktiga mått så att sidan inte hoppar, och har en alt-text som säger vad de visar. **En guide utan bild visar ingenting där**, aldrig en tom ruta eller en platshållare.
+
+**Rubriken kan avstavas i *förbättrings-utgift*.** Ordet *förbättringsutgifterna* i 30 px är bredare än spalten vid 320 px, uppmätt 2026-12-21, så rubriken får ett mjukt bindestreck i sammansättningen. Bara i rubriken på sidan, aldrig i sidans titel eller i sökresultatet.
 
 **Lästiden räknas ur texten**, 200 ord i minuten, och skrivs aldrig för hand.
 
-**Guidekortet** har guidens ikon till vänster, och guidens rubrik i Fraunces, en mening om vad den handlar om, lästiden och *Läs →*. Samma kort står på guidelistan, under *Fler guider* och på startsidan.
+**Guidekorten står två i bredd från `md:`**, på guidelistan och i startsidans band, så att fyra guider blir två jämna rader. **Guidekortet** har guidens ikon till vänster, och guidens rubrik i Fraunces, en mening om vad den handlar om, lästiden och *Läs →*. Samma kort står på guidelistan, under *Fler guider* och på startsidan.
 
-**Varje guide har en egen ikon**, beslutat av Kristoffer 2026-12-21: förbättringsutgift ett hus med ett plus, reparationer en målarroller och kvitton som saknas ett kvitto vars sista rad bleknar. Samma stil som husmärket: mörka linjer och en detalj i tegel, på en rundad ruta i andelsfärgen. Ikonen är dold för uppläsare, eftersom rubriken bredvid säger samma sak.
+**Varje guide har en egen ikon**, beslutat av Kristoffer 2026-12-21: förbättringsutgift ett hus med ett plus, reparationer en målarroller, kvitton som saknas ett kvitto vars sista rad bleknar och deklarationen en blankett med två rader i tegel. Samma stil som husmärket: mörka linjer och en detalj i tegel, på en rundad ruta i andelsfärgen. Ikonen är dold för uppläsare, eftersom rubriken bredvid säger samma sak.
 
 **Regelbilden ritar regeln, den pyntar inte**, beslutat samma dag. Den står under bilden, i en upphöjd ruta, och är ritad i HTML ur appens färger, med riktig text som går att läsa upp och söka i. Talen i den hämtas ur samma regler som texten.
 
 - *Förbättringsutgift:* det som räknas alltid (grundförbättring, i andelsfärgen) ovanför det som räknas en tid (reparation och underhåll), och under dem meningen om ett dyrare golv
 - *Reparationer:* en tidslinje där försäljningsåret och åren i femårsfönstret är markerade och äldre år bleknar, och skickskalan 0–5 med exemplet 10 000 kr från skick 1 till 4, som ger 6 000 kr
 - *Kvitton saknas:* bevisen i en rad – kvitto eller faktura, foton, bygglov och ritningar, kontoutdrag och lån – med kvittot märkt som det enklaste
+- *Deklarationen:* punkt 1–5 i avsnitt B på K5, med blankettens egna ord och tecken, där punkt 4 och 5 – förbättringsutgifterna – är markerade i andelsfärgen. Under dem en mening om att K6 har samma punkter och tre till. Blanketten skriver *punkt* och *p.*, och guiden följer blanketten
 
 **Guiderna hänvisar till Skatteverkets upplysningstjänst, och det är inte en avskrift av friskrivningen.** Raden säger att guiden är allmän information. Guiderna visar inga tal ur appen, så det är inte friskrivningen om vad ett tal är. Provet för friskrivningens ställen räknar guiderna som ett känt undantag, tillagt 2026-12-21.
 

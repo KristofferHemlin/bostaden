@@ -190,6 +190,7 @@ describe("vilka sidor som går att nå utan inloggning", () => {
       "/",
       "/guider",
       "/guider/forbattringsutgift",
+      "/guider/forbattringsutgifter-i-deklarationen",
       "/guider/kvitton-saknas",
       "/guider/reparationer-och-underhall",
       "/inbjudan/[id]",

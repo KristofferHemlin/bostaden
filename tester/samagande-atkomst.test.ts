@@ -1738,6 +1738,7 @@ const UNDANTAG: Record<string, string> = {
   "sida /villkor": "publik text",
   "sida /guider": "publik text",
   "sida /guider/forbattringsutgift": "publik text",
+  "sida /guider/forbattringsutgifter-i-deklarationen": "publik text",
   "sida /guider/kvitton-saknas": "publik text",
   "sida /guider/reparationer-och-underhall": "publik text",
   "GET /auth/callback": "inloggningens återkomst från Supabase – rör inga bostadsrader",

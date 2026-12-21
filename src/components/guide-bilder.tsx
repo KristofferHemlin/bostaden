@@ -38,6 +38,16 @@ function Tecken({ ikon }: { ikon: Ikon | Bevis["ikon"] }) {
           <path d="M16.5 23 h7" className="stroke-linje" fill="none" strokeWidth={1.6} strokeDasharray="2 2" />
         </>
       );
+    case "blankett":
+      return (
+        <>
+          <rect x="11" y="8" width="18" height="24" rx="2" {...LINJE} className="fill-yta-upphojd" />
+          <path d="M14.5 13 h11" {...LINJE} strokeWidth={1.5} />
+          <rect x="13.5" y="17" width="13" height="3.2" rx="1" className="fill-accent" />
+          <rect x="13.5" y="22" width="13" height="3.2" rx="1" className="fill-accent" />
+          <path d="M14.5 28.5 h7" className="stroke-linje" fill="none" strokeWidth={1.5} strokeDasharray="2 2" />
+        </>
+      );
     case "foto":
       return (
         <>
@@ -204,11 +214,46 @@ function Bevisen({ bild }: { bild: Extract<Regelbild, { typ: "bevis" }> }) {
   );
 }
 
+function Blanketten({ bild }: { bild: Extract<Regelbild, { typ: "blankett" }> }) {
+  return (
+    <>
+      <figcaption className={SMA_VERSALER}>{bild.rubrik}</figcaption>
+      <ol className="mt-2 divide-y divide-linje rounded-[10px] border border-linje bg-yta-bas">
+        {bild.rader.map((r) => (
+          <li
+            key={r.punkt}
+            data-punkt={r.punkt}
+            data-markerad={r.markerad ? "" : undefined}
+            className={`flex items-baseline gap-2.5 px-3 py-2 text-sm leading-snug ${
+              r.markerad ? "bg-andel-yta font-semibold text-text-primar" : "text-text-sekundar"
+            }`}
+          >
+            <span className={`w-4 shrink-0 tabular-nums ${r.markerad ? "text-accent-mork" : "text-text-dampad"}`}>{r.punkt}.</span>
+            <span className="min-w-0 flex-1">{r.text}</span>
+            <span aria-hidden className="shrink-0 tabular-nums text-text-dampad">
+              {r.tecken}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2.5 text-[13px] leading-snug text-text-sekundar">{bild.text}</p>
+    </>
+  );
+}
+
 /** Regelbilden under det korta svaret. */
 export function RegelbildVy({ bild }: { bild: Regelbild }) {
   return (
     <figure data-regelbild={bild.typ} className="rounded-[14px] border border-linje bg-yta-upphojd p-3.5 sm:p-5">
-      {bild.typ === "tva-spalter" ? <TvaSpalter bild={bild} /> : bild.typ === "tidslinje" ? <Tidslinje bild={bild} /> : <Bevisen bild={bild} />}
+      {bild.typ === "tva-spalter" ? (
+        <TvaSpalter bild={bild} />
+      ) : bild.typ === "tidslinje" ? (
+        <Tidslinje bild={bild} />
+      ) : bild.typ === "bevis" ? (
+        <Bevisen bild={bild} />
+      ) : (
+        <Blanketten bild={bild} />
+      )}
     </figure>
   );
 }

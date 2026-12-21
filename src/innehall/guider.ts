@@ -76,7 +76,7 @@ export interface Kalla {
 }
 
 /** Guidens ikon pa guidekortet (docs/design.md, "Guiderna"). */
-export type Ikon = "forbattring" | "reparation" | "kvitto";
+export type Ikon = "forbattring" | "reparation" | "kvitto" | "blankett";
 
 /** Ett av bevisen i regelbilden for kvitton som saknas. */
 export interface Bevis {
@@ -103,7 +103,14 @@ export type Regelbild =
       utrakning: string;
       resultat: string;
     }
-  | { typ: "bevis"; rubrik: string; bevis: Bevis[]; enklast: string; latt: string; svar: string; text: string };
+  | { typ: "bevis"; rubrik: string; bevis: Bevis[]; enklast: string; latt: string; svar: string; text: string }
+  | {
+      typ: "blankett";
+      rubrik: string;
+      /** Raderna som de star pa blanketten: punktens nummer, texten och tecknet. */
+      rader: { punkt: number; text: string; tecken: "+" | "−"; markerad: boolean }[];
+      text: string;
+    };
 
 /** Bilden overst i guiden: en ritad bild i appens farger, som visar
  *  problemet och inte regeln. Saknas den visas inget, aldrig en tom ruta. */
@@ -489,14 +496,216 @@ export const KVITTON_SAKNAS: Guide = {
   ],
 };
 
+// Deklarationsguiden: aret da forsaljningen deklareras och sista dagen.
+// Skatteverket, "Försäljning av bostad", last 2026-12-21: den som salde 2026
+// deklarerar senast den 3 maj 2027. Sista dagen ar ingen regelparameter utan
+// ett datum Skatteverket satter varje ar, och ett prov kraver att dess ar ar
+// aret efter KONTROLLERAD, sa att det inte kan sta kvar nar guiderna lases om.
+export const SALT_AR = Number(KONTROLLERAD.slice(0, 4));
+export const DEKLARERAS_AR = SALT_AR + 1;
+export const SISTA_DAGEN = "3 maj 2027";
+
+const SKV_FORSALJNING_AV_BOSTAD: Kalla = {
+  text: "Skatteverket: Försäljning av bostad",
+  url: "https://www.skatteverket.se/privat/fastigheterochbostad/forsaljningavbostad.4.76a43be412206334b89800042922.html",
+};
+const SKV_K5: Kalla = {
+  text: "Skatteverket: K5 – Försäljning av småhus (SKV 2105)",
+  url: "https://www.skatteverket.se/privat/etjansterochblanketter/blanketterbroschyrer/blanketter/info/2105.4.39f16f103821c58f680006252.html",
+};
+const SKV_K6: Kalla = {
+  text: "Skatteverket: K6 – Försäljning av bostadsrätt (SKV 2106)",
+  url: "https://www.skatteverket.se/privat/etjansterochblanketter/blanketterbroschyrer/blanketter/info/2106.4.39f16f103821c58f680006260.html",
+};
+const SKV_2197: Kalla = {
+  text: "Skatteverket: Förbättringsutgifter, hjälpblankett (SKV 2197)",
+  url: "https://www.skatteverket.se/privat/etjansterochblanketter/blanketterbroschyrer/blanketter/info/2197.4.19b9f599116a9e8ef3680002032.html",
+};
+const SKV_HJALPTEXT_K5K6: Kalla = {
+  text: "Skatteverket: Hjälptext till K5 och K6, Beräkna vinst eller förlust",
+  url: "https://www8.skatteverket.se/hjalptexter/EfInk1k5k6_utred_vinst_forl.html",
+};
+
+// Blankettens rader ar avskrivna ordagrant ur K5 for inkomstar 2026 (SKV 2105,
+// K5M-1-35-2026P4), last 2026-12-21. K6 (SKV 2106) har samma punkt 1-5 utom
+// att punkt 3 heter "Inköpspris m.m.". Blanketten sager "p.4" och "punkt 4".
+export const DEKLARATIONEN: Guide = {
+  sokvag: "/guider/forbattringsutgifter-i-deklarationen",
+  titel: "Så deklarerar du förbättringsutgifterna",
+  beskrivning:
+    "Grundförbättringar och reparationer förs till två olika punkter på K5 eller K6, året efter att du sålde. Så fyller du i dem.",
+  svar: "Förbättringsutgifterna förs in på bilagan K5 för ett småhus eller K6 för en bostadsrätt, i deklarationen året efter att du skrev på köpekontraktet. Grundförbättringar förs till punkt 4 och förbättrande reparationer och underhåll till punkt 5.",
+  fakta: [
+    { varde: "K5 / K6", galler: "Småhus / bostadsrätt" },
+    { varde: "Punkt 4", galler: "Grundförbättringar" },
+    { varde: "Punkt 5", galler: "Förbättrande reparationer och underhåll" },
+  ],
+  kort: "Vilken blankett, vilken punkt och när du deklarerar.",
+  ikon: "blankett",
+  foto: {
+    fil: "/guider/forbattringsutgifter-i-deklarationen.svg",
+    alt: "En blankett på ett bord med två markerade rader, en penna och en hög kvitton",
+    bredd: 1200,
+    hojd: 600,
+  },
+  regelbild: {
+    typ: "blankett",
+    rubrik: "K5, avsnitt B: Beräkna vinst eller förlust",
+    rader: [
+      { punkt: 1, text: "Försäljningspris enligt köpekontrakt", tecken: "+", markerad: false },
+      { punkt: 2, text: "Försäljningsutgifter t.ex. mäklararvode", tecken: "−", markerad: false },
+      { punkt: 3, text: "Inköpspris, lagfartskostnad m.m.", tecken: "−", markerad: false },
+      { punkt: 4, text: "Förbättringsutgifter: grundförbättringar t.ex. ny-, till- eller ombyggnad", tecken: "−", markerad: true },
+      { punkt: 5, text: "Förbättringsutgifter: förbättrande reparationer och underhåll", tecken: "−", markerad: true },
+    ],
+    text: "K6 har samma punkt 1–5. Där följer kapitaltillskott och inre reparationsfond vid punkt 6–8.",
+  },
+  avsnitt: [
+    {
+      rubrik: "K5 eller K6?",
+      block: [
+        {
+          typ: "lista",
+          punkter: [
+            "K5 använder du när du har sålt ett småhus eller en ägarlägenhet som är din privatbostad.",
+            "K6 använder du när du har sålt en bostadsrätt som är din privatbostad.",
+          ],
+        },
+        {
+          typ: "stycke",
+          text: "Deklarerar du i e-tjänsten Min inkomstdeklaration har Skatteverket normalt skapat bilagan åt dig, under namnet Försäljning av privatbostad. Du fyller i den där och lämnar den med deklarationen. Väljer du papper lämnar du blanketten tillsammans med Inkomstdeklaration 1.",
+        },
+      ],
+    },
+    {
+      rubrik: "När deklarerar du?",
+      block: [
+        {
+          typ: "stycke",
+          text: `Du deklarerar försäljningen året efter att du och köparen skrev på köpekontraktet. Det är kontraktets datum som räknas, inte tillträdet. Skrev ni på i december ${SALT_AR} och köparen flyttar in i februari ${DEKLARERAS_AR}, hör försäljningen alltså till ${SALT_AR}.`,
+        },
+        {
+          typ: "exempel",
+          rubrik: `Sålde du ${SALT_AR}`,
+          text: `Då redovisar du försäljningen i deklarationen ${DEKLARERAS_AR}, som ska vara inlämnad`,
+          resultat: `senast den ${SISTA_DAGEN}`,
+        },
+        {
+          typ: "stycke",
+          text: "Vill du inte vänta kan du fylla i uppgifterna direkt efter försäljningen i Skatteverkets e-tjänst Förbered uppgifter om din sålda bostad inför deklarationen. Du hämtar sedan in dem när du deklarerar året efter.",
+        },
+      ],
+    },
+    {
+      rubrik: "Räkna ihop utgifterna först",
+      block: [
+        {
+          typ: "stycke",
+          text: "På blanketten står bara två summor, en för grundförbättringar och en för förbättrande reparationer. Dem räknar du fram först, ur dina kvitton och fakturor. Skatteverket har två hjälpmedel för det: e-tjänsten Räkna ut avdrag för renoveringar och nybyggnation, och hjälpblanketten Förbättringsutgifter, SKV 2197. Sammanställningen skickar du inte in, men du ska spara den.",
+        },
+        {
+          typ: "lista",
+          punkter: [
+            `Gå igenom utgifterna år för år. Ett kalenderår räknas bara om utgifterna det året blir minst ${TROSKEL} sammanlagt, grundförbättringar och reparationer tillsammans.`,
+            "Vilket år en utgift hör till avgörs av datumet på fakturan eller kvittot.",
+            "Har du fått ROT-avdrag räknar du med det du faktiskt betalade. Blir din slutliga skattereduktion lägre än den som drogs på fakturan, lägger du till skillnaden.",
+            "Det som en försäkring har betalat räknas inte.",
+            "Ditt eget arbete räknas inte, bara material och hyrda maskiner.",
+          ],
+        },
+      ],
+    },
+    {
+      rubrik: "Punkt 4: grundförbättringar",
+      block: [
+        {
+          typ: "stycke",
+          text: "Här för du in det du har byggt nytt, byggt till eller byggt om, och det du har tillfört som inte fanns förut. Har du bytt något mot något väsentligt bättre och dyrare, räknas prisskillnaden mot ett likvärdigt byte hit. Grundförbättringar räknas oavsett hur länge sedan de gjordes.",
+        },
+        {
+          typ: "stycke",
+          text: "I e-tjänsten Min inkomstdeklaration är det fältet för utgifter för grundförbättringar, till exempel ny-, till- eller ombyggnad.",
+        },
+      ],
+    },
+    {
+      rubrik: "Punkt 5: förbättrande reparationer och underhåll",
+      block: [
+        {
+          typ: "stycke",
+          text: `Här för du in reparationer och underhåll, men bara de som hör till försäljningsåret eller de ${FONSTER_ORD} kalenderåren närmast före. Och bara den del som gjort bostaden bättre än när du köpte den. Var bostaden nybyggd när du köpte den får du inte föra in något här, utom om du köpte en bostadsrätt när huset ombildades från hyresrätt.`,
+        },
+        {
+          typ: "stycke",
+          text: "I e-tjänsten Min inkomstdeklaration är det fältet för utgifter för förbättrande reparationer och underhåll.",
+        },
+      ],
+    },
+    {
+      rubrik: "Hela kronor",
+      block: [
+        {
+          typ: "stycke",
+          text: "Blanketten tar bara hela kronor. Har din summa ören måste du skriva den som ett helt tal.",
+        },
+      ],
+    },
+    {
+      rubrik: "Äger ni bostaden tillsammans?",
+      block: [
+        {
+          typ: "stycke",
+          text: "Överst i avsnittet väljer du om beloppen är gemensamma för flera delägare eller individuella. Gemensamma belopp väljer ni om alla delägare har köpt och sålt hela bostaden tillsammans, ingen har köpt in sig eller sålt sin del under tiden, och ni gör avdrag för samma förbättringsutgifter. Då skriver ni hela bostadens belopp, och vinsten eller förlusten delas sedan efter var och ens andel.",
+        },
+        {
+          typ: "stycke",
+          text: "I alla andra fall väljer du individuella belopp och fyller i det som gäller för din egen andel. Förbättringsutgifterna fördelas normalt efter ägarandel.",
+        },
+      ],
+    },
+    {
+      rubrik: "Bostadsrätt: tre tal till",
+      block: [
+        {
+          typ: "stycke",
+          text: "På K6 kommer tre punkter efter förbättringsutgifterna: kapitaltillskott, bostadsrättens andel av den inre reparationsfonden när du sålde, och andelen när du köpte. Beloppen finns på kontrolluppgiften från föreningen, och i e-tjänsten kan de redan vara ifyllda.",
+        },
+      ],
+    },
+    {
+      rubrik: "Vad händer sedan?",
+      block: [
+        {
+          typ: "stycke",
+          text: "Förbättringsutgifterna dras av från försäljningspriset tillsammans med försäljningsutgifterna och inköpspriset. Blir det en vinst förs den till punkt 7.6 på Inkomstdeklaration 1, och du betalar skatt på 22/30 av den. Blir det en förlust förs den till punkt 8.5, och hälften av den får du dra av. I e-tjänsten sker det automatiskt.",
+        },
+        {
+          typ: "stycke",
+          text: "Har du köpt en ny bostad kan du i vissa fall skjuta upp skatten på vinsten. Det begär du i samma bilaga. Läs Skatteverkets villkor för uppskov innan du gör det.",
+        },
+      ],
+    },
+    {
+      rubrik: "Spara underlaget",
+      block: [
+        {
+          typ: "stycke",
+          text: "Spara kvittona, fakturorna och din sammanställning i fem år efter året du deklarerade. Skatteverket kan be dig visa hur du kom fram till beloppen. Kvittobo håller ordning på kvittona medan du bor kvar, delar dem i grundförbättringar och reparationer och visar vad som ska föras till punkt 4 och 5 när du säljer.",
+        },
+      ],
+    },
+  ],
+  kallor: [SKV_FORSALJNING_AV_BOSTAD, SKV_K5, SKV_K6, SKV_HJALPTEXT_K5K6, SKV_2197, SKV_RAKNA_AVDRAG],
+};
+
 /** Alla guider, i den ordning de visas pa /guider. */
-export const GUIDER: Guide[] = [FORBATTRINGSUTGIFT, FEMARSREGELN, KVITTON_SAKNAS];
+export const GUIDER: Guide[] = [FORBATTRINGSUTGIFT, FEMARSREGELN, KVITTON_SAKNAS, DEKLARATIONEN];
 
 export const GUIDERNAS_SIDA = {
   sokvag: "/guider",
   titel: "Guider om avdrag när du säljer bostaden",
   beskrivning:
-    "Korta guider om vad du får dra av när du säljer villa, radhus eller bostadsrätt: förbättringsutgifter, reparationer och kvitton som saknas.",
+    "Korta guider om vad du får dra av när du säljer villa, radhus eller bostadsrätt: förbättringsutgifter, reparationer, kvitton som saknas och deklarationen.",
   ingress:
     "Det du lagt på bostaden kan sänka skatten när du säljer. Här är reglerna, en fråga i taget.",
   vem: "Skrivna av oss som bygger Kvittobo och kontrollerade mot Skatteverkets egna sidor.",

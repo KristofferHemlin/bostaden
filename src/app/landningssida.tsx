@@ -409,7 +409,7 @@ export function Landningssida() {
           <p data-lydelse="" className={ingress("bas")}>
             {GUIDERNA_BANDET.ingress}
           </p>
-          <div className="mt-9 grid gap-3.5 md:grid-cols-3">
+          <div className="mt-9 grid gap-3.5 md:grid-cols-2">
             {GUIDER.map((g) => (
               <Guidekort key={g.sokvag} guide={g} />
             ))}

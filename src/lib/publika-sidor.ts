@@ -25,6 +25,7 @@ export const SOKBARA_SIDOR = [
   "/guider/forbattringsutgift",
   "/guider/reparationer-och-underhall",
   "/guider/kvitton-saknas",
+  "/guider/forbattringsutgifter-i-deklarationen",
 ] as const;
 
 /**

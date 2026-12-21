@@ -30,7 +30,7 @@ export default function GuiderSida() {
         </h1>
         <p className="mt-4 text-[19px] leading-relaxed text-text-sekundar lg:text-[21px]">{GUIDERNAS_SIDA.ingress}</p>
       </div>
-      <div className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-3 md:grid-cols-2">
         {GUIDER.map((g) => (
           <Guidekort key={g.sokvag} guide={g} />
         ))}

@@ -23,6 +23,11 @@ import {
   FORBATTRINGSUTGIFT,
   FEMARSREGELN,
   KVITTON_SAKNAS,
+  DEKLARATIONEN,
+  KONTROLLERAD,
+  SALT_AR,
+  DEKLARERAS_AR,
+  SISTA_DAGEN,
   ankare,
   lasminuter,
 } from "@/innehall/guider";
@@ -255,5 +260,61 @@ describe("bilderna i guiderna", () => {
       const ruta = readFileSync(fil, "utf-8").match(/viewBox="0 0 (\d+) (\d+)"/);
       expect(ruta?.slice(1).map(Number), g.foto!.fil).toEqual([g.foto!.bredd, g.foto!.hojd]);
     }
+  });
+});
+
+// Deklarationsguiden (2026-12-21). Blankettens rader ar avskrivna ur K5 for
+// inkomstar 2026; provet haller ihop raderna, rubrikerna och det korta svaret,
+// sa att en punkt aldrig kan heta en sak i bilden och en annan i texten.
+describe("guiden om deklarationen", () => {
+  const html = () => renderToStaticMarkup(createElement(GuideSida, { guide: DEKLARATIONEN }));
+  const dok = () => new DOMParser().parseFromString(html(), "text/html");
+  const normal = (t: string | null | undefined) => (t ?? "").replace(/[\s\u00a0]+/g, " ").trim();
+
+  it("regelbilden visar punkt 1–5 i ordning, och bara 4 och 5 är markerade", () => {
+    const d = dok();
+    const punkter = [...d.querySelectorAll("[data-regelbild='blankett'] [data-punkt]")].map((e) => Number(e.getAttribute("data-punkt")));
+    const markerade = [...d.querySelectorAll("[data-regelbild='blankett'] [data-punkt][data-markerad]")].map((e) => Number(e.getAttribute("data-punkt")));
+    expect(punkter).toEqual([1, 2, 3, 4, 5]);
+    expect(markerade).toEqual([4, 5]);
+  });
+
+  it("varje rubrik 'Punkt N: …' och det korta svaret pekar på den rad i bilden som säger samma sak", () => {
+    const d = dok();
+    const rad = (n: number) => normal(d.querySelector(`[data-punkt='${n}']`)?.textContent).toLowerCase();
+    const rubriker = [...d.querySelectorAll("article h2")].map((h) => normal(h.textContent)).filter((t) => /^Punkt \d/.test(t));
+    expect(rubriker.length, "förutsättningen: rubrikerna finns").toBe(2);
+    for (const r of rubriker) {
+      const [, n, vad] = r.match(/^Punkt (\d): (.+)$/)!;
+      expect(rad(Number(n)), r).toContain(vad.toLowerCase());
+    }
+    const svar = normal(d.querySelector("[data-kort-svar]")?.textContent);
+    const [, n4] = svar.match(/Grundförbättringar förs till punkt (\d)/)!;
+    const [, n5] = svar.match(/förbättrande reparationer och underhåll till punkt (\d)/)!;
+    expect(rad(Number(n4))).toContain("grundförbättringar");
+    expect(rad(Number(n5))).toContain("förbättrande reparationer och underhåll");
+  });
+
+  it("året och sista dagen hör ihop med dagen guiden kontrollerades", () => {
+    expect(SALT_AR).toBe(Number(KONTROLLERAD.slice(0, 4)));
+    expect(DEKLARERAS_AR).toBe(SALT_AR + 1);
+    // Sista dagen är läst på Skatteverket och skrivs för hand. Byts KONTROLLERAD
+    // till ett nytt år faller provet tills datumet lästs om.
+    expect(SISTA_DAGEN).toMatch(new RegExp(`^\\d{1,2} maj ${DEKLARERAS_AR}$`));
+    const t = text(html());
+    expect(t).toContain(`Sålde du ${SALT_AR} Då redovisar du försäljningen i deklarationen ${DEKLARERAS_AR}, som ska vara inlämnad senast den ${SISTA_DAGEN}`);
+  });
+
+  it("rubriken kan avstavas i förbättrings-utgift, men sidans titel bär inget mjukt bindestreck", () => {
+    // Uppmätt 2026-12-21 i Chrome vid 320 px: utan bindestrecket rann ordet
+    // 19 px ut ur skärmen. Provet här ser bara att bindestrecket renderas.
+    const h1 = dok().querySelector("h1")!.textContent!;
+    expect(h1).toBe("Så deklarerar du förbättrings\u00ADutgifterna");
+    expect(h1.replace(/\u00AD/g, "")).toBe(DEKLARATIONEN.titel);
+    expect(DEKLARATIONEN.titel).not.toContain("\u00AD");
+  });
+
+  it("tröskeln står i texten ur regelparametern", () => {
+    expect(text(html())).toContain(`minst ${TROSKEL.replace(/[\s\u00a0]+/g, " ")} sammanlagt`);
   });
 });
