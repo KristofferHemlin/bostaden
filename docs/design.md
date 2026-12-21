@@ -2508,6 +2508,8 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 Fliken *Högar* leder till *Kvittona i högar*, som går att använda före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma sak och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Det som redan ligger i en hög står under, per hög, och leder till högens sida, där svaren går att ändra. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till högarna. Ett projekt i databasen är en hög. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 högarna.
 
+**Texten under rubriken *Kvittona i högar* är:** *"Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Högen sparas när du trycker Lägg i högen. Lämnar du mitt i finns dina svar kvar i den här webbläsaren."* Godkänt av Kristoffer 2026-12-21, efter genomklickningen på ett testkonto: högen sparas först när hon trycker *Lägg i högen*, och svaren dessförinnan ligger kvar i webbläsaren tills dess eller tills hon trycker *Börja om*. Den tidigare texten sa att allt sparas direkt, vilket inte stämde.
+
 ### Ett kort i taget överst på startskärmen
 
 **Historik, ersatt 2026-12-13 av *Översikten, ny form* ovan**, i det som gäller hur många kort som står överst och i vilken ordning: högst två kort ovanför bostadskortet, i den ordning som står där. Beslutet nedan och dess skäl står kvar som det skrevs. Det som följer längre ned om köpeskillingens och andelens texter gäller fortfarande.
