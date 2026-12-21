@@ -2450,6 +2450,15 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 
 **Frågorna** visar tre svar: *Vad gjordes*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* när bostaden har fler än en medlem. Resten står bakom **"Visa alla svar"**, som fälls ut på plats och då heter **"Visa färre"**. *Skick vid försäljningen* före försäljningen står som dämpad text **"Frågas när du sålt"**, utan orange prick: frågan kan inte besvaras förrän då, och en prick ber om något hon inte kan göra. Efter försäljningen som förut.
 
+**Ändras ett svar så att något följer av det visar Frågorna ett ark innan något sparas – beslutat av Kristoffer 2026-12-21.** Rubriken är *"Det här ändras om du sparar"*. Raderna säger bara det sparandet gör, och aldrig ett avdragsbelopp: beloppet är kvittonas, före ROT. *"Spara ändringen"* sparar, och *"Behåll som det var"* går tillbaka utan att spara. Följer ingenting av ändringen sparas den direkt. Ändras ett svar medan arket är öppet stängs arket.
+
+| Var | Text |
+|---|---|
+| Högen byts | *"Projektets kvitton, 24 000 kr, flyttar från Förbättring och reparation till Reparation."* |
+| Merkostnaden tas bort | *"Merkostnaden: ditt svar 15 000 kr tas bort."* |
+| Skicket vid köpet tas bort | *"Skicket vid köpet: ditt svar 2 tas bort."* |
+| Skicket vid försäljningen används inte längre | *"Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka."* |
+
 **Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i projektet än."**
 
 **En svarsrad som inte ryms på en rad har etiketten överst och svaret under, med *Ändra* efter svaret.** Varken etiketten eller svaret bryts mitt i, och *Ändra* står aldrig mellan dem. Det gäller varje svarsrad, också i sammanfattningen när ett projekt skapas. Beslutat 2026-12-14, efter att *Skick vid försäljningen* setts hopträngd vid 375 px.
