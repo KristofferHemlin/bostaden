@@ -55,7 +55,7 @@ describe("datumfel", () => {
     expect(datumfel("2099", "01", "01", { idagIso: IDAG })).toBeNull();
   });
 
-  it("avvisar ett datum i framtiden nar en framtidsspärr ar satt (tilltradesdatum)", () => {
+  it("avvisar ett datum i framtiden nar en framtidsspärr ar satt (inkopsdatum)", () => {
     expect(
       datumfel("2026", "09", "15", {
         idagIso: IDAG,

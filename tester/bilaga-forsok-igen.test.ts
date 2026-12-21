@@ -143,7 +143,7 @@ describe("Ta bort pa en sparad bilaga i ett nytt kvitto", () => {
           ],
         },
         bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
-        innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
       }),
     );
     const kryss = behallare.querySelector<HTMLButtonElement>('button[aria-label="Ta bort kvitto.jpg"]');

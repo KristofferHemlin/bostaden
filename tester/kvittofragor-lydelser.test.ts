@@ -40,7 +40,7 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
   it.each([
     ["Hjälptext, utan projekt", T.KVITTOFRAGANS_HJALP.utan_hog],
     ["Hjälptext, utan belopp", T.KVITTOFRAGANS_HJALP.utan_belopp],
-    ["Hjälptext, utan betaldatum", T.KVITTOFRAGANS_HJALP.utan_betaldatum],
+    ["Hjälptext, utan datum", T.KVITTOFRAGANS_HJALP.utan_datum],
     ["Hjälptext, projektet väntar", T.KVITTOFRAGANS_HJALP.vantar_pa_fragor],
     ["Valet", T.RAKNA_INTE_MED],
     ["Valets hjälptext", T.RAKNA_INTE_MED_HJALP],
@@ -65,7 +65,7 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     expect(normal(T.kvittofragansText(fraga({ skal: "utan_belopp", belopp: null })))).toBe(
       sätt(citat("Utan belopp, eller ett utkast"), v),
     );
-    expect(normal(T.kvittofragansText(fraga({ skal: "utan_betaldatum" })))).toBe(sätt(citat("Utan betaldatum"), v));
+    expect(normal(T.kvittofragansText(fraga({ skal: "utan_datum" })))).toBe(sätt(citat("Utan datum"), v));
     expect(normal(T.kvittofragansText(fraga({ skal: "vantar_pa_fragor", namn: "Nytt golv" })))).toBe(
       sätt(citat("Projektet väntar på sina frågor"), v),
     );

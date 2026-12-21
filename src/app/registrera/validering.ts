@@ -19,13 +19,16 @@ export type Registreringsfalt =
   | "epost"
   | "losenord"
   | "upplatelseform"
-  | "tilltradesdatum"
+  | "inkopsdatum"
   | "adress"
   | "kopeskilling";
 
-/** Tilltradesfaltet fragar med de ord folk anvander och bar termen bredvid
- *  (docs/design.md, Registreringsflodet). Aldrig "När flyttade du in?". */
-export const TILLTRADESFALTETS_ETIKETT = "När fick du nycklarna?";
+/** Kopets datum ar kopekontraktets (CLAUDE.md, "Datumen", 2026-12-21), och
+ *  faltet heter som pa installningssidan och vid forsaljningen. */
+export const TILLTRADESFALTETS_ETIKETT = "Datum på köpekontraktet";
+/** Hjalptexten vid kopets och forsaljningens datum (docs/design.md,
+ *  "Datumen, sedan 2026-12-21"). */
+export const KONTRAKTSDATUM_HJALPTEXT = "Dagen ni skrev under.";
 
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
@@ -79,15 +82,15 @@ export function bostadsstegetsFel(
   const formFel = upplatelseformfel(las(formData, "upplatelseform"));
   if (formFel) return { falt: "upplatelseform", fel: formFel };
 
-  const tilltrade = las(formData, "tilltradesdatum");
+  const tilltrade = las(formData, "inkopsdatum");
   if (!DATUM.test(tilltrade)) {
-    return { falt: "tilltradesdatum", fel: "Fyll i tillträdesdatum." };
+    return { falt: "inkopsdatum", fel: "Fyll i tillträdesdatum." };
   }
   if (tilltrade < TIDIGASTE_DATUM) {
-    return { falt: "tilltradesdatum", fel: TILLTRADE_FORE_GRANSEN };
+    return { falt: "inkopsdatum", fel: TILLTRADE_FORE_GRANSEN };
   }
   if (tilltrade > idagIso) {
-    return { falt: "tilltradesdatum", fel: "Tillträdesdatum kan inte ligga i framtiden." };
+    return { falt: "inkopsdatum", fel: "Datumet kan inte ligga i framtiden." };
   }
 
   const adress = adressfel(las(formData, "adress"));

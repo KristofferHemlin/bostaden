@@ -56,8 +56,7 @@ function kvitto(leverantor: string, betald: string | null): string {
     bostad_id: X,
     leverantor,
     totalbelopp: 1_000_000,
-    dokumentdatum: datum(betald ?? "2025-01-10"),
-    betaldatum: betald ? datum(betald) : null,
+    dokumentdatum: betald ? datum(betald) : null,
     skapad_av: ANNA,
   });
   const rad = h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Fönster", belopp: 1_000_000 });
@@ -76,7 +75,7 @@ function seeda() {
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });

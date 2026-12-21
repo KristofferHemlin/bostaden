@@ -15,7 +15,7 @@ type PrismaBostad = Prisma.bostadGetPayload<Record<string, never>>;
 export type Bostadsandring = Partial<
   Pick<
     PrismaBostad,
-    "tilltradesdatum" | "forsaljningsdatum" | "upplatelseform" | "nybyggd_vid_forvarv" | "ombildning_fran_hyresratt"
+    "inkopsdatum" | "forsaljningsdatum" | "upplatelseform" | "nybyggd_vid_forvarv" | "ombildning_fran_hyresratt"
   >
 >;
 

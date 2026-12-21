@@ -168,7 +168,7 @@ export async function sparaKostnad(
 
   const tolkad = tolkaKostnadsformular(formData);
   if ("felen" in tolkad) return tolkad.felen[0];
-  const { leverantor, totalbelopp, dok, bet, anteckning, rotUtnyttjat, rader } =
+  const { leverantor, totalbelopp, dok, anteckning, rotUtnyttjat, rader } =
     tolkad;
 
   // Sparningen far ALDRIG kasta okontrollerat har: kvittots bilaga ligger redan
@@ -198,7 +198,6 @@ export async function sparaKostnad(
             leverantor,
             totalbelopp,
             dokumentdatum: dok,
-            betaldatum: bet,
             anteckning,
             rot_utnyttjat: rotUtnyttjat,
             // Talet har flyttat till totalbelopp – utkastets kopia toms, sa
@@ -219,7 +218,6 @@ export async function sparaKostnad(
         leverantor,
         totalbelopp,
         dokumentdatum: dok,
-        betaldatum: bet,
         anteckning,
         rot_utnyttjat: rotUtnyttjat,
         rader: raderSkapa(rader),

@@ -58,7 +58,7 @@ export const SEED_BOSTAD = {
   namn: "Lägenheten på Kvarnvägen",
   upplatelseform: "bostadsratt" as const,
   husform: null,
-  tilltradesdatum: "2021-03-01",
+  inkopsdatum: "2021-03-01",
   // Forsta agaren redan besvarad med nej i seeden – annars skulle varje lokal
   // test av genomgangen mota bostadsfragorna i stallet for det den faktiskt
   // testar. Ombildningen stalls inte efter ett nej, och ar darfor null.
@@ -137,7 +137,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     leverantor: "Bauhaus Bromma",
     totalbelopp: 102_095, // 1 020,95 kr inkl 25 % moms
     dokumentdatum: "2026-08-22",
-    betaldatum: "2026-08-22", // betalt med kort
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
@@ -183,7 +182,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     leverantor: "Bygghandel AB",
     totalbelopp: 149_500, // 1 495,00 kr
     dokumentdatum: "2026-04-10",
-    betaldatum: "2026-04-12",
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
@@ -203,7 +201,6 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     leverantor: "Elbutiken",
     totalbelopp: 69_000, // 690,00 kr
     dokumentdatum: "2026-06-01",
-    betaldatum: "2026-06-03",
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,

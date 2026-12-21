@@ -23,7 +23,8 @@ export interface BilagepaketKostnad {
   /** "YYYY-MM-DD", eller null – forekommer inte i praktiken (en kostnad utan
    *  betaldatum bidrar aldrig till nagon rad, se export-k6a.ts), men typen
    *  tillater det for sakerhets skull. */
-  betaldatum: string | null;
+  /** Kvittots datum (CLAUDE.md, "Datumen"). */
+  datum: string | null;
   /** Bilagornas id, redan i uppladdningsordning (skapad_at). */
   bilagaIder: string[];
 }
@@ -61,8 +62,8 @@ export function byggBilageforteckning(
     if (rad.belopp_brutto <= 0) continue;
 
     const kIder = [...rad.kostnad_ider].sort((a, b) => {
-      const da = kostnader.get(a)?.betaldatum ?? "";
-      const db = kostnader.get(b)?.betaldatum ?? "";
+      const da = kostnader.get(a)?.datum ?? "";
+      const db = kostnader.get(b)?.datum ?? "";
       return da === db ? a.localeCompare(b) : da.localeCompare(db);
     });
 

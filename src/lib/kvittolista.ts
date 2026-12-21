@@ -31,7 +31,7 @@ export interface Kvittopost {
 }
 
 export interface Arsgrupp<T extends Kvittopost> {
-  /** Betaldatumets ar; null = "Utan betaldatum". */
+  /** Kvittodatumets ar; null = "Utan datum". */
   ar: number | null;
   /** Det som raknas av gruppens kvitton (summeraInlagt). For ett ar ar det
    *  exakt "Inlagt {ar}". */

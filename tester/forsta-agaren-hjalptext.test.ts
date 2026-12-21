@@ -63,7 +63,7 @@ async function forvarvet(upplatelseform: "bostadsratt" | "fastighet") {
     rot.render(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2020-03-01",
+          inkopsdatum: "2020-03-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
           kop: null,

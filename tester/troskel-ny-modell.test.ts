@@ -20,16 +20,16 @@ describe("troskeln provas fore skickbedomningen, pa summan av bada kategorierna"
       bostadenNybyggdVidForvarv: false,
       regelparametrar: REGELPARAMETRAR,
     };
-    const k1 = kostnad({ id: "k1", totalbelopp: 465_900, betaldatum: "2030-03-01" });
-    const k2 = kostnad({ id: "k2", totalbelopp: 120_000, betaldatum: "2030-03-01" });
+    const k1 = kostnad({ id: "k1", totalbelopp: 465_900, dokumentdatum: "2030-03-01" });
+    const k2 = kostnad({ id: "k2", totalbelopp: 120_000, dokumentdatum: "2030-03-01" });
 
     const u1 = tillampaTidsgranser(
       delaIKategorier(k1, { atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 400 }),
-      { ...opts, betaldatum: "2030-03-01" },
+      { ...opts, datum: "2030-03-01" },
     );
     const u2 = tillampaTidsgranser(
       delaIKategorier(k2, { atgardstyp: "utbytt", battre_kvalitet: false, merkostnad: null }),
-      { ...opts, betaldatum: "2030-03-01" },
+      { ...opts, datum: "2030-03-01" },
     );
 
     // Summan fore skickbedomningen ar 5 859 kr och passerar troskeln.
@@ -59,19 +59,19 @@ describe("troskeln provas fore skickbedomningen, pa summan av bada kategorierna"
       bostadenNybyggdVidForvarv: false,
       regelparametrar: REGELPARAMETRAR,
     };
-    const kA = kostnad({ id: "kA", totalbelopp: 300_000, betaldatum: "2019-05-01" });
-    const kB = kostnad({ id: "kB", totalbelopp: 300_000, betaldatum: "2019-05-01" });
+    const kA = kostnad({ id: "kA", totalbelopp: 300_000, dokumentdatum: "2019-05-01" });
+    const kB = kostnad({ id: "kB", totalbelopp: 300_000, dokumentdatum: "2019-05-01" });
 
     const uA = tillampaTidsgranser(
       delaIKategorier(kA, { atgardstyp: "nybyggnad", battre_kvalitet: null, merkostnad: null }),
-      { ...opts, betaldatum: "2019-05-01" },
+      { ...opts, datum: "2019-05-01" },
     );
     // "Reparation" med en obetydlig merkostnad: 2019 ligger utanfor femarsfonstret
     // (2021-2026) sa reparationsunderlaget nollas, men grundforbattringsdelen –
     // 1 kr av merkostnaden – har inget sadant fonster och overlever.
     const uB = tillampaTidsgranser(
       delaIKategorier(kB, { atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 100 }),
-      { ...opts, betaldatum: "2019-05-01" },
+      { ...opts, datum: "2019-05-01" },
     );
 
     expect(uA).toEqual({ grundforbattringsdel: 300_000, reparationsunderlag: 0 });
@@ -104,11 +104,11 @@ describe("troskeln provas fore skickbedomningen, pa summan av bada kategorierna"
   });
 
   it("troskeln raknas per bostad, inte per delagare: tva delagare med halften var och 8 000 kr under ett ar passerar gransen", () => {
-    const k = kostnad({ totalbelopp: 800_000, betaldatum: "2026-04-01" });
+    const k = kostnad({ totalbelopp: 800_000, dokumentdatum: "2026-04-01" });
     const uppdelning = tillampaTidsgranser(
       delaIKategorier(k, { atgardstyp: "nybyggnad", battre_kvalitet: null, merkostnad: null }),
       {
-        betaldatum: "2026-04-01",
+        datum: "2026-04-01",
         forsaljningsAr: 2026,
         femarsfonsterAr: 5,
         upplatelseform: "fastighet",

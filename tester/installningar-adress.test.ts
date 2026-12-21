@@ -92,7 +92,7 @@ beforeEach(() => {
     id: X,
     adress: null,
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -138,7 +138,7 @@ describe("en bostad utan adress fungerar som forut", () => {
   it("andra kort sparas utan att adressen kravs", async () => {
     const svar = await sparaForvarvet(
       {},
-      formular({ tilltradesdatum: "2019-06-01", agarandel: "100", forsta_agare: "nej" }),
+      formular({ inkopsdatum: "2019-06-01", agarandel: "100", forsta_agare: "nej" }),
     );
     expect(svar.fel).toBeUndefined();
     expect((await bostaden()).adress).toBeNull();

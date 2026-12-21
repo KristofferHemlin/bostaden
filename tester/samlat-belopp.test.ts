@@ -9,9 +9,9 @@ import { kostnad } from "./_hjalp";
 describe("samlatBelopp", () => {
   it("omfattar kostnader fran flera ar, inte bara innevarande", () => {
     const kostnader = [
-      kostnad({ id: "a", betaldatum: "2022-05-10", totalbelopp: 300_000 }),
-      kostnad({ id: "b", betaldatum: "2024-11-02", totalbelopp: 120_000 }),
-      kostnad({ id: "c", betaldatum: "2026-03-15", totalbelopp: 50_000 }),
+      kostnad({ id: "a", dokumentdatum: "2022-05-10", totalbelopp: 300_000 }),
+      kostnad({ id: "b", dokumentdatum: "2024-11-02", totalbelopp: 120_000 }),
+      kostnad({ id: "c", dokumentdatum: "2026-03-15", totalbelopp: 50_000 }),
     ];
     expect(samlatBelopp({ kostnader })).toBe(470_000);
   });
@@ -30,14 +30,14 @@ describe("samlatBelopp", () => {
   });
 
   it("omfattar kostnader utan betaldatum – till skillnad fran arssumman", () => {
-    const k = kostnad({ betaldatum: null, totalbelopp: 250_000 });
+    const k = kostnad({ dokumentdatum: null, totalbelopp: 250_000 });
     expect(samlatBelopp({ kostnader: [k] })).toBe(250_000);
     expect(inlagtArsbelopp({ kostnader: [k] }, 2026)).toBe(0);
   });
 
   it("omfattar kostnader betalda fore tilltradet", () => {
     // Summan tar inte in bostaden alls – tilltradet kan inte begransa den.
-    const k = kostnad({ betaldatum: "2015-06-01", totalbelopp: 80_000 });
+    const k = kostnad({ dokumentdatum: "2015-06-01", totalbelopp: 80_000 });
     expect(samlatBelopp({ kostnader: [k] })).toBe(80_000);
   });
 

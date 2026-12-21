@@ -21,14 +21,12 @@ export type Kostnadsfalt =
   | "rot_utnyttjat"
   | "privatbelopp"
   | "dokumentdatum"
-  | "betaldatum"
   | "leverantor";
 
 export interface TolkadKostnad {
   leverantor: string;
   totalbelopp: number;
   dok: Date;
-  bet: Date | null;
   anteckning: string | null;
   rotUtnyttjat: number | null;
   /** Kostnadens rader: en pa hela beloppet, eller Privat plus resten nar en
@@ -38,7 +36,7 @@ export interface TolkadKostnad {
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 // Undre grans: regelparametrarna seedas med giltig_fran 1970-01-01. En kostnad
-// med betaldatum fore dess avvisas har i stallet for att berakningen kastar fel.
+// med ett datum fore dess avvisas har i stallet for att berakningen kastar fel.
 // Undre gransen ar TIDIGASTE_DATUM i @/lib/datum.
 
 /** Ett belopp som anvandaren kan ha lamnat tomt eller pa noll blir null. */
@@ -52,8 +50,7 @@ export function tolkaKostnadsformular(
 ): TolkadKostnad | { felen: Faltfel<Kostnadsfalt>[] } {
   const leverantor = String(formData.get("leverantor") ?? "").trim();
   const beloppText = String(formData.get("totalbelopp") ?? "");
-  const dokumentdatum = String(formData.get("dokumentdatum") ?? "");
-  const betaldatum = String(formData.get("betaldatum") ?? "").trim();
+  const dokumentdatum = String(formData.get("dokumentdatum") ?? "").trim();
   const anteckning = String(formData.get("anteckning") ?? "").trim();
 
   // ROT-avdraget (docs/design.md, "ROT-avdrag"). Ett enda falt, far lamnas tomt,
@@ -118,25 +115,14 @@ export function tolkaKostnadsformular(
   }
   if (privatFel) felen.push({ falt: "privatbelopp", fel: privatFel });
 
-  // Inmatningens datumfalt ar "Betaldatum", och det ar obligatoriskt
-  // (docs/design.md, "Ett enda datumfält, och det är betaldagen"). Kvittots
-  // datum ar samma dag, utom nar det skiljer sig och har ett eget falt,
-  // "Kvittots datum". Meddelandena namnger faltet som det heter pa skarmen,
-  // inte kolumnen de provar – och ett tomt betaldatum ger ETT meddelande, inte
-  // ocksa ett for det dolda dokumentdatum som ar samma tomma dag.
-  if (betaldatum === "") {
-    felen.push({ falt: "betaldatum", fel: "Fyll i betaldatumet." });
-  } else {
-    if (!DATUM.test(betaldatum)) {
-      felen.push({ falt: "betaldatum", fel: "Datumet har fel format." });
-    } else if (betaldatum < TIDIGASTE_DATUM) {
-      felen.push({ falt: "betaldatum", fel: fortidigtDatumFel("Datum") });
-    }
-    // Samma varde som betaldatumet ar samma falt pa skarmen, och dess fel
-    // ar redan sagt ovan. Bara ett eget, synligt Kvittots datum provas for sig.
-    if (dokumentdatum !== betaldatum && !DATUM.test(dokumentdatum)) {
-      felen.push({ falt: "dokumentdatum", fel: "Fyll i kvittots datum." });
-    }
+  // Inmatningens enda datumfalt ar kvittots eller fakturans datum, och det ar
+  // obligatoriskt (CLAUDE.md, "Datumen", 2026-12-21). Betaldatumet skrivs inte.
+  if (dokumentdatum === "") {
+    felen.push({ falt: "dokumentdatum", fel: "Fyll i datumet." });
+  } else if (!DATUM.test(dokumentdatum)) {
+    felen.push({ falt: "dokumentdatum", fel: "Datumet har fel format." });
+  } else if (dokumentdatum < TIDIGASTE_DATUM) {
+    felen.push({ falt: "dokumentdatum", fel: fortidigtDatumFel("Datum") });
   }
 
   if (!leverantor) felen.push({ falt: "leverantor", fel: "Fyll i leverantör." });
@@ -149,7 +135,6 @@ export function tolkaKostnadsformular(
     leverantor,
     totalbelopp,
     dok: new Date(`${dokumentdatum}T00:00:00.000Z`),
-    bet: betaldatum ? new Date(`${betaldatum}T00:00:00.000Z`) : null,
     anteckning: anteckning || null,
     rotUtnyttjat,
     rader: raderna.rader,
@@ -182,14 +167,14 @@ export type Sparfraga = "tilltrade" | "bilaga";
  */
 export function sparfragor({
   kvittodatum,
-  tilltradesdatum,
+  inkopsdatum,
   bekraftatKvittodatum,
   harBilaga,
   bilagaBekraftad,
 }: {
   /** ISO-datum, eller "" nar faltet inte ar ett komplett datum. */
   kvittodatum: string;
-  tilltradesdatum: string;
+  inkopsdatum: string;
   /** Det kvittodatum som bekraftats med "Datumet stämmer", eller null. */
   bekraftatKvittodatum: string | null;
   harBilaga: boolean;
@@ -197,7 +182,7 @@ export function sparfragor({
 }): Sparfraga[] {
   const foreTilltradet = dateratForeTilltradet(
     kvittodatum || null,
-    tilltradesdatum,
+    inkopsdatum,
   );
   const tilltradeBekraftat =
     foreTilltradet && bekraftatKvittodatum === kvittodatum;

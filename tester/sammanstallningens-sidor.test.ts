@@ -84,7 +84,7 @@ function seeda(atgard: "utbytt" | "nybyggnad") {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2021-03-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2021-03-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
@@ -120,7 +120,7 @@ async function exportvynsTexter(atgard: "utbytt" | "nybyggnad"): Promise<string[
 
 async function pdfensRader(): Promise<string[]> {
   const ex = byggK6aExport({
-    bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+    bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
     medlemskap: { agarandel: 100 },
     projekt: [],
     kostnader: [],
@@ -131,7 +131,7 @@ async function pdfensRader(): Promise<string[]> {
     {
       forsattsdata: {
         bostadsnamn: "Villan", adress: "Kvarnvägen 3", ort: "Stockholm", identifiering: null,
-        upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15",
+        upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15",
         agarandelProcent: 100, skapadDatum: "2026-10-19",
       },
       ex,

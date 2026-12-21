@@ -81,14 +81,10 @@ export default async function NyKostnadSida({
       // aterkomsten ar det hon skrev.
       falt: {
         belopp: rad.utkast_belopp === null ? "" : formateraBeloppInmatning(orenTillFalt(rad.utkast_belopp)),
-        // Formularets datumfalt ar betaldatumet. Dokumentdatumet foljer med
-        // bara nar det skiljer sig – annars ar det samma dag (form.tsx,
-        // `dokumentdatum`).
-        datum: rad.betaldatum ? sparadDag(rad.betaldatum) : "",
-        dokumentdatum:
-          rad.dokumentdatum && sparadDag(rad.dokumentdatum) !== (rad.betaldatum ? sparadDag(rad.betaldatum) : "")
-            ? sparadDag(rad.dokumentdatum)
-            : "",
+        // Formularets datumfalt ar kvittots datum, det enda (CLAUDE.md,
+        // "Datumen"). Ett aldre utkast med bara ett betaldatum far det.
+        datum: (rad.dokumentdatum ?? rad.betaldatum) ? sparadDag((rad.dokumentdatum ?? rad.betaldatum)!) : "",
+        dokumentdatum: "",
         leverantor: rad.leverantor ?? "",
         rot: rad.rot_utnyttjat === null ? "" : formateraBeloppInmatning(orenTillFalt(rad.rot_utnyttjat)),
       },
@@ -109,7 +105,7 @@ export default async function NyKostnadSida({
         // finns fler an en (docs/design.md, "Att äga flera bostäder").
         bostad={{ id: bostadId, namn: antalBostader > 1 ? bostadsnamn : null }}
         innehav={{
-          tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+          inkopsdatum: sparadDag(bostad.inkopsdatum),
           forsaljningsdatum: bostad.forsaljningsdatum
             ? sparadDag(bostad.forsaljningsdatum)
             : null,

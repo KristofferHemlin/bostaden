@@ -42,9 +42,9 @@ export async function markeraSald(
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
-    select: { tilltradesdatum: true, forsaljningsdatum: true },
+    select: { inkopsdatum: true, forsaljningsdatum: true },
   });
-  const tilltrade = sparadDag(bostad.tilltradesdatum);
+  const tilltrade = sparadDag(bostad.inkopsdatum);
 
   const forsaljningsdatum = String(formData.get("forsaljningsdatum") ?? "").trim();
   const prisText = String(formData.get("forsaljningspris") ?? "").trim();

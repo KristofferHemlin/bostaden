@@ -41,16 +41,16 @@ function indata(over: Partial<K6aIndata> = {}): K6aIndata {
   return {
     bostad: {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2023-01-01",
+      inkopsdatum: "2023-01-01",
       forsaljningsdatum: null,
       nybyggd_vid_forvarv: false,
     },
     medlemskap: { agarandel: 50 },
     projekt: [BADRUM, ALTAN, FASAD],
     kostnader: [
-      kostnad({ id: "k-badrum", totalbelopp: 100_000 * KR, betaldatum: "2023-06-01", projekt_id: "badrum" }),
-      kostnad({ id: "k-altan", totalbelopp: 90_000 * KR, betaldatum: "2024-06-01", projekt_id: "altan" }),
-      kostnad({ id: "k-fasad", totalbelopp: 60_000 * KR, betaldatum: "2025-06-01", projekt_id: "fasad" }),
+      kostnad({ id: "k-badrum", totalbelopp: 100_000 * KR, dokumentdatum: "2023-06-01", projekt_id: "badrum" }),
+      kostnad({ id: "k-altan", totalbelopp: 90_000 * KR, dokumentdatum: "2024-06-01", projekt_id: "altan" }),
+      kostnad({ id: "k-fasad", totalbelopp: 60_000 * KR, dokumentdatum: "2025-06-01", projekt_id: "fasad" }),
     ],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,
@@ -159,7 +159,7 @@ describe("tröskeln och femårsfönstret utgår från delförsäljningen", () =>
   it("ett år under 5 000 kr för hela bostaden faller, fast Saras halva hade varit 2 000", () => {
     const [d] = delforsaljningar(
       indata({
-        kostnader: [kostnad({ id: "k", totalbelopp: 4_000 * KR, betaldatum: "2023-06-01", projekt_id: "badrum" })],
+        kostnader: [kostnad({ id: "k", totalbelopp: 4_000 * KR, dokumentdatum: "2023-06-01", projekt_id: "badrum" })],
       }),
       1_000_000 * KR,
       0,
@@ -173,7 +173,7 @@ describe("tröskeln och femårsfönstret utgår från delförsäljningen", () =>
 // skick 0 när Sara köpte. Hon sålde hälften 2024. Skicket den dag hon sålde
 // andelen avgör – aldrig skicket vid slutförsäljningen, som här är 5.
 describe("förbättrande reparationer i delförsäljningen", () => {
-  const FASAD_2023 = [kostnad({ id: "k", totalbelopp: 20_000 * KR, betaldatum: "2023-06-01", projekt_id: "fasad" })];
+  const FASAD_2023 = [kostnad({ id: "k", totalbelopp: 20_000 * KR, dokumentdatum: "2023-06-01", projekt_id: "fasad" })];
   const med = (skick?: number) =>
     delforsaljningar(
       indata({
@@ -226,8 +226,8 @@ describe("delförsäljning och slutförsäljning tar aldrig mer än hela kvittot
     { fran: "2025-01-01", andel: 25, forvarvssatt: "salde_del", inkopspris: null, forsaljningspris: 350_000 * KR },
   ];
   const KVITTON = [
-    kostnad({ id: "a", totalbelopp: 100_000 * KR, betaldatum: "2023-06-01", projekt_id: "badrum" }),
-    kostnad({ id: "b", totalbelopp: 90_000 * KR, betaldatum: "2024-06-01", projekt_id: "altan" }),
+    kostnad({ id: "a", totalbelopp: 100_000 * KR, dokumentdatum: "2023-06-01", projekt_id: "badrum" }),
+    kostnad({ id: "b", totalbelopp: 90_000 * KR, dokumentdatum: "2024-06-01", projekt_id: "altan" }),
   ];
 
   it.each([

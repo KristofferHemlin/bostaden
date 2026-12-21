@@ -92,7 +92,7 @@ beforeEach(async () => {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     forsaljningsdatum: datum("2026-06-01"), forsaljningspris: 400_000_000n, kopeskilling: 300_000_000n,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50 });

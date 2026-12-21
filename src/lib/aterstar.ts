@@ -29,7 +29,7 @@ export const ATERSTAR_ORSAK: Record<
 > = {
   vantar_pa_fragor: "Väntar på frågor",
   utan_hog: "Hör inte till något projekt än",
-  utan_betaldatum: "Saknar betaldatum",
+  utan_datum: "Saknar datum",
   utan_belopp: "Saknar belopp",
   fore_tilltradet: "Daterat före tillträdet",
   // docs/design.md, "Kvittodatum utanför innehavet", tabellen (2026-12-07).
@@ -90,7 +90,7 @@ export const PRELIMINART = "Preliminärt";
  */
 const KAN_ANDRA_TALEN: Record<AterstaendeKvitto["orsak"], boolean> = {
   utan_hog: true,
-  utan_betaldatum: true,
+  utan_datum: true,
   utan_belopp: true,
   fore_tilltradet: false,
   // Obesvarat: ett ja i checklistan raknar kvittot. Nej ar ett svar.
@@ -107,7 +107,7 @@ const KAN_ANDRA_TALEN: Record<AterstaendeKvitto["orsak"], boolean> = {
  */
 export const BESVARAS_AV_RAKNAS_INTE: ReadonlySet<AterstaendeKvitto["orsak"]> = new Set([
   "utan_hog",
-  "utan_betaldatum",
+  "utan_datum",
   "utan_belopp",
 ]);
 
@@ -137,7 +137,7 @@ export interface Paminnelse {
 export const PAMINNELSE_ORDNING: Paminnelse["skal"][] = [
   "vantar_pa_fragor",
   "utan_belopp",
-  "utan_betaldatum",
+  "utan_datum",
   "utan_hog",
   "efter_forsaljningen_obesvarad",
 ];
@@ -183,9 +183,9 @@ export const PAMINNELSE_TEXT: Record<Paminnelse["skal"], { ett: string; flera: s
     ett: "1 kvitto saknar belopp och räknas inte",
     flera: "{n} kvitton saknar belopp och räknas inte",
   },
-  utan_betaldatum: {
-    ett: "1 kvitto saknar betaldatum och räknas inte",
-    flera: "{n} kvitton saknar betaldatum och räknas inte",
+  utan_datum: {
+    ett: "1 kvitto saknar datum och räknas inte",
+    flera: "{n} kvitton saknar datum och räknas inte",
   },
   utan_hog: {
     ett: "1 kvitto hör inte till något projekt och räknas inte",

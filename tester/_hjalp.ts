@@ -59,16 +59,12 @@ interface KostnadOver extends Partial<Kostnad> {
 export function kostnad(over: KostnadOver = {}): Kostnad {
   const totalbelopp = over.totalbelopp ?? 100_000;
   const pid = over.projekt_id === undefined ? "p1" : over.projekt_id;
-  const betaldatum =
-    over.betaldatum === undefined ? "2026-05-01" : over.betaldatum;
   return {
     id: over.id ?? "k1",
     totalbelopp,
-    betaldatum,
-    // Kvittots datum ar betaldagen om inget annat sags – inmatningen satter
-    // dem lika (docs/design.md, "Datum i kostnadsformularet").
+    // Kvittots datum, det enda (CLAUDE.md, "Datumen", 2026-12-21).
     dokumentdatum:
-      over.dokumentdatum === undefined ? betaldatum : over.dokumentdatum,
+      over.dokumentdatum === undefined ? "2026-05-01" : over.dokumentdatum,
     rot_utnyttjat: over.rot_utnyttjat ?? 0,
     ...(over.forsakring ? { forsakring: over.forsakring } : {}),
     arkiverad: over.arkiverad ?? false,
@@ -97,7 +93,7 @@ export const BOSTADSRAD = {
   id: "b0000000-0000-4000-8000-0000000000aa",
   namn: null, adress: "Storgatan 1", place_id: null, latitud: null, longitud: null, ort: null,
   storlek: null, identifiering: null, upplatelseform: "fastighet", husform: null,
-  tilltradesdatum: new Date("2019-06-01T00:00:00.000Z"),
+  inkopsdatum: new Date("2019-06-01T00:00:00.000Z"),
   nybyggd_vid_forvarv: null, ombildning_fran_hyresratt: null,
   kopeskilling: null, kopkostnader: null, uppskov_tidigare: null,
   forsaljningsdatum: null, forsaljningspris: null,

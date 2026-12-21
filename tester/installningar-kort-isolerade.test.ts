@@ -89,7 +89,7 @@ const BOSTADEN_FALT = [
   "storlek",
 ];
 const OMBILDNING = "ombildning_fran_hyresratt";
-const FORVARVET_FALT = ["tilltradesdatum", "kopeskilling", "kopkostnader", "nybyggd_vid_forvarv"];
+const FORVARVET_FALT = ["inkopsdatum", "kopeskilling", "kopkostnader", "nybyggd_vid_forvarv"];
 
 const BOSTADEN_FORMULAR = {
   upplatelseform: "bostadsratt",
@@ -153,7 +153,7 @@ describe("sparaBostaden ror bara Bostadens egna falt", () => {
 
 describe("sparaForvarvet ror bara Forvarvets egna falt", () => {
   const FORVARVET_FORMULAR = {
-    tilltradesdatum: "2018-06-01",
+    inkopsdatum: "2018-06-01",
     kopeskilling: "3 250 000",
     kopkostnader: "45 000",
     agarandel: "50",
@@ -224,17 +224,17 @@ describe("sparaForvarvet ror bara Forvarvets egna falt", () => {
   // inte kortet – det skrivs inte alls, och det sparade datumet star kvar.
   it("tillträdesdatum kan fortfarande inte bli tomt: ett tomt fält skrivs inte", async () => {
     bostadenAr("bostadsratt");
-    const resultat = await sparaForvarvet({}, formulardata({ tilltradesdatum: "", agarandel: "100" }));
+    const resultat = await sparaForvarvet({}, formulardata({ inkopsdatum: "", agarandel: "100" }));
     expect(resultat.fel).toBeUndefined();
     const data = h.bostadUpdate.mock.calls[0][0].data;
-    expect("tilltradesdatum" in data, "tillträdesdatumet skrivs inte").toBe(false);
+    expect("inkopsdatum" in data, "tillträdesdatumet skrivs inte").toBe(false);
   });
 
   // Ett tomt falt andrar ingenting, pa varje rad i kortet sedan 2026-11-23
   // (docs/design.md, "Regeln gäller hela kortet Förvärvet") – det skrivs inte alls.
   it("tomma belopp skrivs inte, och ett otolkbart avvisas", async () => {
     bostadenAr("bostadsratt");
-    await sparaForvarvet({}, formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100" }));
+    await sparaForvarvet({}, formulardata({ inkopsdatum: "2018-06-01", agarandel: "100" }));
     const data = h.bostadUpdate.mock.calls[0][0].data;
     expect("kopeskilling" in data, "köpeskillingen skrivs inte").toBe(false);
     expect("kopkostnader" in data, "köpkostnaderna skrivs inte").toBe(false);
@@ -242,7 +242,7 @@ describe("sparaForvarvet ror bara Forvarvets egna falt", () => {
     h.bostadUpdate.mockClear();
     const fel = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", kopeskilling: "typ tre miljoner" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", kopeskilling: "typ tre miljoner" }),
     );
     expect(fel.fel).toBeTruthy();
     expect(h.bostadUpdate).not.toHaveBeenCalled();

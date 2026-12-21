@@ -70,13 +70,13 @@ function seeda(bostad: {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: BOSTAD, adress: "Kvarnvägen 3", upplatelseform: bostad.upplatelseform ?? "bostadsratt",
-    tilltradesdatum: datum("2021-03-01"),
+    inkopsdatum: datum("2021-03-01"),
     nybyggd_vid_forvarv: bostad.nybyggd === undefined ? null : bostad.nybyggd,
     ombildning_fran_hyresratt: bostad.ombildning ?? null,
   });
   db.lagg("bostad", {
     id: ANNAN_BOSTAD, adress: "Lillgatan 2", upplatelseform: "fastighet",
-    tilltradesdatum: datum("2020-01-01"), nybyggd_vid_forvarv: null,
+    inkopsdatum: datum("2020-01-01"), nybyggd_vid_forvarv: null,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: 100 });
   // Ett nytt golv, en grundförbättring – ändras till ett byte i proven nedan.

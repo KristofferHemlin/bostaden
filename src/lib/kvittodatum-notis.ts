@@ -8,24 +8,24 @@
  * betalas efter den; en kontroll mot betaldatum skulle tanda notisen pa
  * fallet som ar korrekt.
  *
- * Granserna ar bostadens tva datum. `tilltradesdatum` finns alltid.
+ * Granserna ar bostadens tva datum. `inkopsdatum` finns alltid.
  * `forsaljningsdatum` ar null fram till forsaljningen – da galler bara den
  * undre gransen.
  */
 
 import { dateratForeTilltradet } from "@/doman/atgardsberakning";
 
-/** Dokumentdatumets namn pa varje skarm (docs/design.md, "Fältet heter
- *  Kvittots datum överallt"): formularet, lasläget och andringsläget. Samma
- *  dag med tva namn ar tva varden for den som laser skarmen. */
-export const KVITTODATUM_ETIKETT = "Kvittots datum";
+/** Kvittodatumets namn pa varje skarm (docs/design.md, "Datumen, sedan
+ *  2026-12-21"): formularet, lasläget och andringsläget. Samma dag med tva
+ *  namn ar tva varden for den som laser skarmen. */
+export const KVITTODATUM_ETIKETT = "Datum på kvittot eller fakturan";
 
 /** Hjalptexten under faltet, i formularet och i andringsläget. */
-export const KVITTODATUM_HJALPTEXT = "Dagen på kvittot eller fakturan.";
+export const KVITTODATUM_HJALPTEXT = "Det avgör vilket år kvittot hör till.";
 
 export interface Innehavsgranser {
   /** ISO-datum ("YYYY-MM-DD"). */
-  tilltradesdatum: string;
+  inkopsdatum: string;
   /** ISO-datum, eller null fram till forsaljningen – da finns ingen ovre grans. */
   forsaljningsdatum: string | null;
 }
@@ -45,8 +45,8 @@ export function kvittodatumNotis(
   // Har ryms bara en rad: notisen tands medan anvandaren skriver, och den
   // reserverade ytan ar en rad hog (docs/design.md, "Följden står i rutan,
   // inte i notisen" och "Vad som får plats reserverad").
-  if (dateratForeTilltradet(dokumentdatum, granser.tilltradesdatum)) {
-    return `Före tillträdet ${granser.tilltradesdatum}. Kontrollera året.`;
+  if (dateratForeTilltradet(dokumentdatum, granser.inkopsdatum)) {
+    return `Före tillträdet ${granser.inkopsdatum}. Kontrollera året.`;
   }
 
   if (

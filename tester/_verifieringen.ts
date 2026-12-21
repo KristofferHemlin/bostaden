@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 export interface Verifieringsbostad {
   upplatelseform: "bostadsratt" | "fastighet";
-  tilltradesdatum: string;
+  inkopsdatum: string;
   forsaljningsdatum: string;
   forstaAgaren: boolean;
   agarandel: number;
@@ -134,7 +134,7 @@ export function lasVerifieringen(): Facit {
   if (!bm) throw new Error(`verifieringen.md: bostadsraden gick inte att läsa: "${b}"`);
   const bostad: Verifieringsbostad = {
     upplatelseform: bm[1] === "Bostadsrätt" ? "bostadsratt" : "fastighet",
-    tilltradesdatum: bm[2],
+    inkopsdatum: bm[2],
     forstaAgaren: bm[3] === "Ja",
     agarandel: Number(bm[4]),
     forsaljningsdatum: bm[5],

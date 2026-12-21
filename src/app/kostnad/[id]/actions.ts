@@ -63,7 +63,6 @@ export interface KostnadRedigeraResultat {
     | "privatbelopp"
     | "leverantor"
     | "dokumentdatum"
-    | "betaldatum"
     | "projekt_id";
 }
 
@@ -105,7 +104,6 @@ export async function redigeraKostnad(
 
   const leverantor = String(formData.get("leverantor") ?? "").trim();
   const dokumentdatum = String(formData.get("dokumentdatum") ?? "").trim();
-  const betaldatum = String(formData.get("betaldatum") ?? "").trim();
   const projektId = String(formData.get("projekt_id") ?? "").trim();
   // "Vad gällde det?" – samma falt som i inmatningen (produktspec 4.7). Valfri,
   // tom strang blir null precis som vid inmatningen.
@@ -120,16 +118,13 @@ export async function redigeraKostnad(
   // Varje fel som hor till ett falt sager vilket – formularet visar meningen
   // vid faltet (docs/design.md, "När ett formulär vägrar").
   if (!leverantor) return { fel: "Fyll i leverantör.", falt: "leverantor" };
+  // Kvittots datum ar det enda datumet (CLAUDE.md, "Datumen", 2026-12-21).
+  // Betaldatumet skrivs inte: ett aldre kvitto behaller det som det ar.
   if (!DATUM.test(dokumentdatum)) {
-    return { fel: "Fyll i kvittots datum.", falt: "dokumentdatum" };
+    return { fel: "Fyll i datumet.", falt: "dokumentdatum" };
   }
-  if (betaldatum !== "") {
-    if (!DATUM.test(betaldatum)) {
-      return { fel: "Betaldatum har fel format.", falt: "betaldatum" };
-    }
-    if (betaldatum < TIDIGASTE_DATUM) {
-      return { fel: fortidigtDatumFel("Betaldatum"), falt: "betaldatum" };
-    }
+  if (dokumentdatum < TIDIGASTE_DATUM) {
+    return { fel: fortidigtDatumFel("Datum"), falt: "dokumentdatum" };
   }
 
   // Ett kvitto med ROT eller forsakringsersattning far vara kopplat till flera
@@ -139,7 +134,6 @@ export async function redigeraKostnad(
   // – den provas nedan, i bada grenarna, mot just den delen (avdragensFel).
 
   const dok = new Date(`${dokumentdatum}T00:00:00.000Z`);
-  const bet = betaldatum ? new Date(`${betaldatum}T00:00:00.000Z`) : null;
 
   const rotFalt = { rot_utnyttjat: rotUtnyttjat };
 
@@ -191,7 +185,6 @@ export async function redigeraKostnad(
       data: {
         leverantor,
         dokumentdatum: dok,
-        betaldatum: bet,
         anteckning: anteckning || null,
         ...rotFalt,
         ...arbetssvar,
@@ -304,7 +297,6 @@ export async function redigeraKostnad(
         leverantor,
         totalbelopp,
         dokumentdatum: dok,
-        betaldatum: bet,
         anteckning: anteckning || null,
         ...rotFalt,
         ...arbetssvar,

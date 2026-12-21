@@ -89,7 +89,7 @@ describe("friskrivningen: en text, två återgivningar", () => {
 
   it("försättssidan i PDF:en bär designfilens lydelse", async () => {
     const ex = byggK6aExport({
-      bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+      bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
       medlemskap: { agarandel: 100 },
       projekt: [],
       kostnader: [],
@@ -100,7 +100,7 @@ describe("friskrivningen: en text, två återgivningar", () => {
       {
         forsattsdata: {
           bostadsnamn: "Villan", adress: "Ulriksborgsgatan 7", ort: "Stockholm", identifiering: null,
-          upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15",
+          upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15",
           agarandelProcent: 100, skapadDatum: "2026-10-19",
         },
         ex,

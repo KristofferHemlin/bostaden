@@ -8,6 +8,7 @@ import { paketera } from "./_paketera";
 // måste bära fältets namn"). Rutorna hette "År", "Månad" och "Dag", och de
 // namnen tog över fältets etikett: i tillgänglighetsträdet stod ordet
 // Betaldatum ingenstans, och formulärets två datumfält gick inte att skilja åt.
+// Sedan 2026-12-21 har kvittot ett enda datumfält (CLAUDE.md, "Datumen").
 //
 // Mätmetoden, så att nästa mätning går att jämföra med den här: varje skärm
 // renderas i en headless Chrome och trädet läses med CDP:s
@@ -30,7 +31,7 @@ rendera(<NyKostnadForm
   fran={null}
   avbrytTill="/"
   bostad={{ id: "b0000000-0000-4000-8000-000000000096", namn: null }}
-  innehav={{ tilltradesdatum: "2025-06-01", forsaljningsdatum: null }}
+  innehav={{ inkopsdatum: "2025-06-01", forsaljningsdatum: null }}
   utkast={{
     id: "k0000000-0000-4000-8000-000000000096",
     anteckning: "Trappan",
@@ -47,8 +48,8 @@ rendera(<RedigeraVy
   kostnadId="k0000000-0000-4000-8000-000000000096"
   projekt={[]}
   varden={{ leverantor: "Snickeri Nord AB", totalbelopp: "8 500,00", totalbeloppVisning: 850000, dokumentdatum: "2025-12-28",
-    betaldatum: "2026-01-08", projektId: "", rotUtnyttjat: "1 800,00", anteckning: "Trappan" }}
-  innehav={{ tilltradesdatum: "2025-06-01", forsaljningsdatum: null }}
+    projektId: "", rotUtnyttjat: "1 800,00", anteckning: "Trappan" }}
+  innehav={{ inkopsdatum: "2025-06-01", forsaljningsdatum: null }}
   privatDel={null}
   arkiverad={false}
   onAvbryt={() => {}}
@@ -67,7 +68,7 @@ rendera(<RegistreraFlode endastBostad />);`,
 import { createRef } from "react";
 import { ForvarvetKort } from "@/app/installningar/kort";
 rendera(<ForvarvetKort
-  data={{ tilltradesdatum: "2025-06-01", kopeskillingOren: 300000000n, kopkostnaderOren: null, arBostadsratt: false,
+  data={{ inkopsdatum: "2025-06-01", kopeskillingOren: 300000000n, kopkostnaderOren: null, arBostadsratt: false,
     agarandelProcent: 100, bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null } }}
   oppen formRef={createRef()} onAndra={() => {}} onAvbryt={() => {}} onDirty={() => {}} onKlar={() => {}}
 />);`,
@@ -98,7 +99,7 @@ rendera(<DatumPrisFormular periodId="d0000000-0000-4000-8000-000000000096" datum
 
 /** Antalet datumfält varje skärm ska visa – förutsättningen för mätningen. */
 const ANTAL_DATUMFALT: Record<string, number> = {
-  inmatningen: 2, andringslaget: 2, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1, delforsaljningen: 1,
+  inmatningen: 1, andringslaget: 1, registreringen: 1, installningarna: 1, forsaljningen: 1, inbjudan: 1, delforsaljningen: 1,
 };
 
 let webblasare: Webblasare;
@@ -190,11 +191,12 @@ describe("datumrutorna i tillgänglighetsträdet, i Chrome", () => {
     }
   }, 60_000);
 
-  it("inmatningen: de två datumfältens rutor går att skilja åt", async () => {
-    const [betaldatum, kvittodatum] = await datumfalten("inmatningen");
-    expect([betaldatum.etikett, kvittodatum.etikett]).toEqual(["Betaldatum", "Kvittots datum"]);
-    const gemensamma = betaldatum.rutor.filter((n) => kvittodatum.rutor.includes(n));
-    expect(gemensamma, "rutor med samma namn i båda fälten").toEqual([]);
+  it("inmatningen och ändringsläget: det enda datumfältet heter som kvittots datum", async () => {
+    // Ett kvitto har ett enda datum sedan 2026-12-21 (CLAUDE.md, "Datumen").
+    for (const skarm of ["inmatningen", "andringslaget"]) {
+      const falt = await datumfalten(skarm);
+      expect(falt.map((f) => f.etikett), skarm).toEqual(["Datum på kvittot eller fakturan"]);
+    }
   }, 60_000);
 });
 

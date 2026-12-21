@@ -42,7 +42,7 @@ function bostadsrad(besvarade: boolean) {
     ort: "Stockholm",
     identifiering: null,
     upplatelseform: "bostadsratt",
-    tilltradesdatum: dag("2010-01-01"),
+    inkopsdatum: dag("2010-01-01"),
     forsaljningsdatum: dag("2032-06-01"),
     // Obesvarat ar null sedan 2026-10-28; besvarat ar ett lagrat nej.
     nybyggd_vid_forvarv: besvarade ? false : null,

@@ -57,7 +57,7 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
     ["Det samlade kortets rubrik", T.SAMLAT_RUBRIK],
     ["Antalet, exempel", T.samlatAntal(2, 5)],
     ["Kolumnen per år", T.SAMLAT_BETALT],
-    ["Raden utan betaldatum", T.SAMLAT_UTAN_BETALDATUM],
+    ["Raden utan datum", T.SAMLAT_UTAN_DATUM],
     ["Raden om försäljningen", T.SAMLAT_VID_FORSALJNINGEN],
     ["Checklistans räknare, exempel", T.checklistansRaknare(3, 7)],
     ["Rutan med det som återstår", T.ATT_SVARA_PA],

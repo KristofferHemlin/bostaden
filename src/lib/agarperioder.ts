@@ -246,7 +246,7 @@ export interface KopAvAndel {
  */
 export function tolkaKopAvAndel(
   svar: { nycklar: string; hur: string; datum: string; pris: string },
-  tilltradesdatum: string,
+  inkopsdatum: string,
   idag: string = idagISverige(),
 ): { ok: true; kop: KopAvAndel | null } | { ok: false; fel: string } {
   // Inget forval sedan 2026-12-18: ett obesvarat svar ar ett fel, aldrig
@@ -259,7 +259,7 @@ export function tolkaKopAvAndel(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
     return { ok: false, fel: "Ange när delägaren fick sin andel." };
   }
-  if (kopetForeTilltradet(datum, tilltradesdatum)) {
+  if (kopetForeTilltradet(datum, inkopsdatum)) {
     return { ok: false, fel: FEL_FORE_TILLTRADET };
   }
   if (datum > idag) return { ok: false, fel: "Datumet kan inte ligga i framtiden." };
@@ -287,7 +287,7 @@ export async function skrivPerioderForInbjudan(
     bostadId: string;
     inbjudanId: string;
     inbjudareId: string;
-    tilltradesdatum: string;
+    inkopsdatum: string;
     egen: number;
     inbjuden: number;
     kop: KopAvAndel | null;
@@ -307,7 +307,7 @@ export async function skrivPerioderForInbjudan(
             {
               ...gemensamt,
               anvandare_id: p.inbjudareId,
-              fran: dag(p.tilltradesdatum),
+              fran: dag(p.inkopsdatum),
               andel: Math.min(100, p.egen + p.inbjuden),
               forvarvssatt: "samma_dag" as const,
             },

@@ -47,7 +47,7 @@ export interface Deklarationsfraga {
 
 /** Varfor ett kvitto inte raknas an (CLAUDE.md, "Kvittona efter
  *  försäljningen"): samma skal som under Återstår som kan andra talen. */
-export type Kvittoskal = "utan_hog" | "utan_betaldatum" | "utan_belopp" | "vantar_pa_fragor";
+export type Kvittoskal = "utan_hog" | "utan_datum" | "utan_belopp" | "vantar_pa_fragor";
 
 /** Ett kvitto, eller ett projekt som vantar pa sina fragor, som maste ha ett
  *  svar innan deklarationen ar klar. */

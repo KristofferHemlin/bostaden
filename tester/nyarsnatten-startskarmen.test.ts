@@ -74,7 +74,7 @@ function seeda() {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling: 325_000_000n,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });

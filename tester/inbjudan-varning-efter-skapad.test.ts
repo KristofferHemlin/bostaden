@@ -91,7 +91,7 @@ const STALLEN: [string, () => ReactElement, () => Promise<void>, string][] = [
         egenAndel: 50,
         andra: [],
         kopeskillingOren: null,
-        tilltradesdatum: null,
+        inkopsdatum: null,
       }),
     async () => {
       await skrivIn("epost", "bertil@exempel.se");

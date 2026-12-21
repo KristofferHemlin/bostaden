@@ -75,7 +75,7 @@ function seeda({ frittKvitto = true } = {}) {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet",
-    tilltradesdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
+    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   let s = 0;

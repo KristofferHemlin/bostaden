@@ -47,7 +47,7 @@ const MAX_FORSLAG = 5;
 // (docs/design.md, Registreringsflodet), och da racker marginalen inte: matt i
 // Chrome slutade listan 76 px nedanfor overkanten pa "Spara bostad" vid
 // 390 × 844. I registreringen oppnas listan darfor UPPAT (`uppat`), over
-// tilltradesdatum och upplatelseform – falt i samma steg – och provet mater
+// inkopsdatum och upplatelseform – falt i samma steg – och provet mater
 // att den varken nar "Spara bostad" eller "← Bakåt".
 const FORSLAG_MAX_HOJD = "max-h-[11.375rem]";
 const AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete";

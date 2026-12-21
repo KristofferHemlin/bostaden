@@ -73,6 +73,7 @@ import {
   bostadsstegetsFel,
   kontostegetsFel,
   TILLTRADESFALTETS_ETIKETT,
+  KONTRAKTSDATUM_HJALPTEXT,
   type Registreringsfalt,
 } from "./validering";
 
@@ -409,15 +410,13 @@ export function RegistreraFlode({
               ) : null}
             </div>
 
-            {/* Fragan med de ord folk anvander – och aldrig "När
-                flyttade du in?": nycklarna och flytten ar inte samma dag, och
-                tilltradet ar gransen for vilka utgifter som ar dina
-                (docs/design.md, Registreringsflodet). */}
-            <Falt etikett={TILLTRADESFALTETS_ETIKETT}>
+            {/* Kopekontraktets datum (CLAUDE.md, "Datumen", 2026-12-21) –
+                gransen for vilka utgifter som ar dina. */}
+            <Falt etikett={TILLTRADESFALTETS_ETIKETT} hjalp={KONTRAKTSDATUM_HJALPTEXT}>
               <DatumFalt
-                name="tilltradesdatum"
-                fel={felFor("tilltradesdatum")}
-                framtidsFelmeddelande="Tillträdesdatum kan inte ligga i framtiden."
+                name="inkopsdatum"
+                fel={felFor("inkopsdatum")}
+                framtidsFelmeddelande="Datumet kan inte ligga i framtiden."
                 tidigtFelmeddelande={TILLTRADE_FORE_GRANSEN}
               />
             </Falt>

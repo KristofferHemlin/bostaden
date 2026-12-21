@@ -83,7 +83,7 @@ const SKARMAR: Record<string, { fil: string; oppna: () => Promise<void> }> = {
         fran: null,
         avbrytTill: "/",
           bostad: { id: "b0000000-0000-4000-8000-0000000000e9", namn: null },
-          innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+          innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
         }),
       );
       await svara(jaNejFraga(behallare, "Var något på kvittot privat?"), "Ja");
@@ -100,7 +100,7 @@ const SKARMAR: Record<string, { fil: string; oppna: () => Promise<void> }> = {
             leverantor: "Bauhaus", totalbelopp: "1 250,00", totalbeloppVisning: 125000, dokumentdatum: "2026-05-01",
             betaldatum: "2026-05-01", projektId: "", rotUtnyttjat: "", anteckning: "",
           },
-          innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+          innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
           privatDel: { forvalt: "" },
           arkiverad: false,
           onAvbryt: () => {},

@@ -11,7 +11,7 @@ describe("arssumman for hela bostaden", () => {
   });
 
   it("kostnad utan betaldatum raknas inte in i arssumman", () => {
-    const k = kostnad({ betaldatum: null });
+    const k = kostnad({ dokumentdatum: null });
     expect(arssummaForBostad({ kostnader: [k], projekt: PROJEKT }, 2026)).toBe(0);
   });
 

@@ -54,7 +54,7 @@ async function main() {
       id: SEED_BOSTAD.id,
       namn: SEED_BOSTAD.namn,
       upplatelseform: SEED_BOSTAD.upplatelseform,
-      tilltradesdatum: d(SEED_BOSTAD.tilltradesdatum),
+      inkopsdatum: d(SEED_BOSTAD.inkopsdatum),
       nybyggd_vid_forvarv: SEED_BOSTAD.nybyggd_vid_forvarv,
       ombildning_fran_hyresratt: SEED_BOSTAD.ombildning_fran_hyresratt,
       forsaljningsdatum: SEED_BOSTAD.forsaljningsdatum
@@ -94,7 +94,6 @@ async function main() {
         leverantor: k.leverantor,
         totalbelopp: k.totalbelopp,
         dokumentdatum: d(k.dokumentdatum),
-        betaldatum: k.betaldatum ? d(k.betaldatum) : null,
         rot_utnyttjat: k.rot_utnyttjat,
         arkiverad: k.arkiverad,
         rader: {

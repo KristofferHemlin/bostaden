@@ -94,7 +94,7 @@ async function stegetFor({
 }: { egenAndel?: number; kopeskillingOren?: number | null } = {}) {
   await act(async () =>
     rot.render(
-      createElement(Inbjudningserbjudande, { egenAndel, dit: "/", kopeskillingOren, tilltradesdatum: TILLTRADET }),
+      createElement(Inbjudningserbjudande, { egenAndel, dit: "/", kopeskillingOren, inkopsdatum: TILLTRADET }),
     ),
   );
 }
@@ -107,7 +107,7 @@ async function installningarna({ kopeskillingOren = 100_000_000 as number | null
         ovriga: [],
         egenAndelFalt: true,
         kopeskillingOren,
-        tilltradesdatum: TILLTRADET,
+        inkopsdatum: TILLTRADET,
         onKlar: () => {},
       }),
     ),

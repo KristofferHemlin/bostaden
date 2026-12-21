@@ -15,7 +15,7 @@ function laslage(bostadsfragor: Bostadsfragesvar): string {
   return renderToStaticMarkup(
     createElement(ForvarvetKort, {
       data: {
-        tilltradesdatum: "2018-06-01",
+        inkopsdatum: "2018-06-01",
         kopeskillingOren: null,
         kopkostnaderOren: null,
         kop: null,

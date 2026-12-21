@@ -37,11 +37,12 @@ export interface Kostnad {
    *  ifyllda an. Ett utkast raknas inte in nagonstans (arssumma, troskel,
    *  export) och rensas aldrig automatiskt. */
   totalbelopp: number | null;
-  betaldatum: string | null; // YYYY-MM-DD, null = obetald
-  /** Kvittots eget datum, YYYY-MM-DD. Provas mot tillträdet (CLAUDE.md, steg
-   *  3) – det enda stallet i berakningen dar det inte ar betaldatum som
-   *  styr. null bara for utkast, och for kostnader inlagda innan faltet
-   *  kravdes; da gar gransen inte att prova och kostnaden raknas som forut. */
+  /** Kvittots eller fakturans datum, YYYY-MM-DD – det enda datumet
+   *  (CLAUDE.md, "Datumen", 2026-12-21). Det avgor aret for troskeln,
+   *  femarsfonstret och den bakre gransen, och provas mot kopets och
+   *  forsaljningens datum. null = utan datum: kostnaden hor inte till
+   *  nagot ar och raknas inte in. Ett aldre kvitto som bara har ett
+   *  betaldatum far det har (src/lib/doman-fran-db.ts). */
   dokumentdatum: string | null;
   rot_utnyttjat: number; // oren, 0 om inget
   /** Kvittots del av varje projekts forsakringsersattning, i oren, per
@@ -92,7 +93,7 @@ export interface Projekt {
 
 export interface Bostad {
   upplatelseform: Upplatelseform;
-  tilltradesdatum: string; // YYYY-MM-DD
+  inkopsdatum: string; // YYYY-MM-DD
   forsaljningsdatum: string | null; // YYYY-MM-DD, null tills markerad som sald
   /** Reparation och underhall raknas aldrig med om bostaden var nybyggd vid
    *  forvarvet (produktspec 4.6) – utom vid ombildning fran hyresratt, se

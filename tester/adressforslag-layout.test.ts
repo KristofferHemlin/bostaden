@@ -23,7 +23,7 @@ import {
 // Sedan 2026-12-13 ar orten inte ett falt under adressen i registreringen,
 // och listan nadde da 76 px ned over "Spara bostad" vid 390 × 844 (det har
 // provet, fore andringen nedan). Listan oppnas darfor UPPAT i registreringen,
-// over tilltradesdatum och upplatelseform. Provet mater nu att den varken nar
+// over inkopsdatum och upplatelseform. Provet mater nu att den varken nar
 // knappen under eller rubriken over – och over rubriken ligger "← Bakåt" och
 // toppradens lank till startsidan, kontrollerna som lamnar steget. Att
 // registreringen visar just den listan provas i tester/adressfalt-dom.test.ts.

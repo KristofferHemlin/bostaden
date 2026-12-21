@@ -165,7 +165,7 @@ describe("inställningarna: meningen vid fältet, inte längst ned i kortet", ()
     rendera(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2018-06-01",
+          inkopsdatum: "2018-06-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
           kop: null,
@@ -196,10 +196,10 @@ describe("inställningarna: meningen vid fältet, inte längst ned i kortet", ()
     arBundet(forvarvet({ fel: mening, falt: "agarandel" }), "agarandel", mening);
   });
 
-  it("tillträdesdatumet: i datumfältet, bundet", () => {
+  it("köpekontraktets datum: i datumfältet, bundet", () => {
     const mening = "Appen kan inte hantera bostäder som köptes före 1974.";
-    const html = forvarvet({ fel: mening, falt: "tilltradesdatum" });
-    const ar = html.match(/<input[^>]*aria-label="Tillträdesdatum, år"[^>]*>/)![0];
+    const html = forvarvet({ fel: mening, falt: "inkopsdatum" });
+    const ar = html.match(/<input[^>]*aria-label="Datum på köpekontraktet, år"[^>]*>/)![0];
     expect(ar).toContain('aria-invalid="true"');
     const id = ar.match(/aria-describedby="([^"]+)"/)?.[1];
     expect(html).toMatch(new RegExp(`id="${id}" role="alert"[^>]*>${mening}<`));
@@ -219,12 +219,11 @@ describe("kvittots ändringsläge: resten av fälten", () => {
           totalbelopp: "10000,00",
           totalbeloppVisning: 1_000_000,
           dokumentdatum: "2026-05-01",
-          betaldatum: "2026-05-01",
           projektId: "p1",
           rotUtnyttjat: "",
           anteckning: "",
         },
-        innehav: { tilltradesdatum: "2016-06-01", forsaljningsdatum: null },
+        innehav: { inkopsdatum: "2016-06-01", forsaljningsdatum: null },
         privatDel: { forvalt: "" },
         onAvbryt: () => {},
         onSparat: () => {},

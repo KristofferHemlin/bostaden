@@ -73,9 +73,9 @@ function sorterade(perioder: readonly Agarperiod[]): Agarperiod[] {
   return [...perioder].sort((a, b) => (a.fran < b.fran ? -1 : a.fran > b.fran ? 1 : 0));
 }
 
-/** Kvittots datum: dokumentdatum, annars betaldatum – samma som andelen provas pa. */
+/** Kvittots datum – samma som andelen provas pa. */
 function kvittodatum(k: K6aIndata["kostnader"][number]): string | null {
-  return k.dokumentdatum ?? k.betaldatum;
+  return k.dokumentdatum;
 }
 
 /**

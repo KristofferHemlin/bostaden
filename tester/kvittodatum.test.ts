@@ -4,19 +4,17 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 
-// "Det enda datumfältet i ett nytt kvitto är betaldatumet" (docs/design.md).
-// Uppmatt 2026-11-18: en faktura daterad 2025-12-28 och betald 2026-01-08
-// hamnade pa 2025 i kvittolistan, i arssumman och i troskelprovningen. Varje
-// berakning var ratt – den fick fel tal av ett falt som hette "Datum", som
-// avlasningen fyllde med fakturans datum och som skrevs till bada kolumnerna.
+// Ett kvitto har ett enda datum, kvittots eller fakturans, och det avgor aret
+// (CLAUDE.md, "Datumen", beslutat 2026-12-21). Ersatter provet for regeln
+// "Året bestäms av betaldatum", som var fel: lagen hanfor utgiften till aret da
+// rakningen erholls (45 kap. 11 § och 46 kap. 8 § IL).
 //
 // Provet gar hela vagen: modellens SVAR (Anthropic-klienten ar det enda
 // falska), den riktiga tolkningen, avlasningen, sidan, formularet och
-// sparandet – och sedan kvittolistan, arssumman och kvittots egen sida. Tre
-// svar fran modellen, sa att det syns vad som bar aret:
-//   * betaldagen last           -> 2026
-//   * betaldagen missad         -> 2025 (dokumentets datum, inte ett tomt falt)
-//   * ett kassakvitto, en dag   -> samma dag i bada kolumnerna, som forut
+// sparandet – och sedan kvittolistan, arssumman och kvittots egen sida.
+//   * faktura 2025-12-28, betald 2026-01-08 -> 2025, och inget betaldatum sparas
+//   * ett kassakvitto, en dag               -> den dagen
+//   * ett aldre kvitto med bara betaldatum  -> det datumet, och det rors inte
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -87,9 +85,9 @@ vi.mock("@/lib/lagring/klient", () => ({
 import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { redigeraKostnad } from "@/app/kostnad/[id]/actions";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import { sparaUtkastfalten } from "@/app/kostnad/nytt/actions";
-import { BETALDATUM_HJALPTEXT } from "@/app/kostnad/nytt/form";
 import NyKostnadSida from "@/app/kostnad/nytt/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import { arssummaForBostad, troskelUppnadd } from "@/doman/berakningar";
@@ -110,6 +108,19 @@ afterAll(() => {
   if (NYCKEL_FORE === undefined) delete process.env.ANTHROPIC_API_KEY;
   else process.env.ANTHROPIC_API_KEY = NYCKEL_FORE;
 });
+
+/** Texten nod for nod, med mellanrum mellan elementen, sa att en etikett och
+ *  ett varde i tva intilliggande element inte fogas ihop (CLAUDE.md, "Ett mått
+ *  på text måste bevara ordgränsen"). */
+function textMedOrdgranser(el: Element): string {
+  const delar: string[] = [];
+  const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = gang.nextNode(); n; n = gang.nextNode()) {
+    const t = (n.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (t) delar.push(t);
+  }
+  return delar.join(" ");
+}
 
 /** Varje synligt datumfalt (det med en arsruta): etiketten, utan
  *  obligatoriskt-markeringen och utan "Avläst" (en markering bredvid
@@ -146,7 +157,7 @@ async function laggIn(modellsvar: string) {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: d(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: d("2019-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: d("2019-06-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -185,7 +196,7 @@ async function laggIn(modellsvar: string) {
   }
   for (let i = 0; i < 30; i++) await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   expect(h.modellanrop, "forutsattningen: avlasningen kordes").toBe(1);
-  const datumfaltet = beh.querySelector<HTMLInputElement>('input[name="betaldatum"]')!.value;
+  const datumfaltet = beh.querySelector<HTMLInputElement>('input[type=hidden][name="dokumentdatum"]')!.value;
   const etiketter = [...beh.querySelectorAll("label")].map((l) => (l.textContent ?? "").replace(/\s/g, " "));
   const formularetsFalt = datumfaltMedNamn(beh);
   await act(async () => { beh.querySelector("form")!.requestSubmit(); });
@@ -209,9 +220,11 @@ async function laggIn(modellsvar: string) {
     return { summa: s, troskel: troskelUppnadd(s, TROSKEL) };
   };
 
-  const kvittot = renderToStaticMarkup(
+  const kvittoSida = document.createElement("div");
+  kvittoSida.innerHTML = renderToStaticMarkup(
     (await KostnadSida({ params: Promise.resolve({ id: u.id as string }), searchParams: Promise.resolve({}) })) as ReactElement,
-  ).replace(/\s/g, " ");
+  );
+  const kvittot = textMedOrdgranser(kvittoSida);
 
   // Andringslaget: kvittots sida i webblasarens trad, och ett tryck pa
   // "Ändra uppgifterna" som hon gor det.
@@ -235,95 +248,64 @@ async function laggIn(modellsvar: string) {
   };
 }
 
-describe("faltet heter Betaldatum och sager vad det avgor", () => {
-  it("hjalptexten ar designfilens, ordagrant", async () => {
-    const design = await readFile(path.resolve(import.meta.dirname, "../docs/design.md"), "utf8");
-    const traff = design.match(/\*\*Fältet heter \*Betaldatum\* och säger vad det avgör:\*\* \*"([^"]+)"\*/);
-    expect(traff, "lydelsen hittades inte i docs/design.md").not.toBeNull();
-    expect(BETALDATUM_HJALPTEXT).toBe(traff![1]);
-  });
-});
+/** Faltets namn och hjalptext, ordagrant ur docs/design.md, "Datumen, sedan
+ *  2026-12-21". Lases inne i provet; kastar med namn om lydelsen saknas. */
+async function lydelsen(): Promise<{ etikett: string; under: string }> {
+  const design = await readFile(path.resolve(import.meta.dirname, "../docs/design.md"), "utf8");
+  const t = design.match(/Kvittots fält heter \*\*\*([^*]+)\*\*\*, med hjälptexten \*"([^"]+)"\*/);
+  if (!t) throw new Error("Kvittofaltets lydelse hittades inte i docs/design.md, avsnittet Datumen");
+  return { etikett: t[1], under: t[2] };
+}
 
-describe("samma dag heter samma sak pa alla tre skarmar", () => {
-  // docs/design.md, "Fältet heter Kvittots datum överallt": formularet,
-  // lasläget och andringsläget. Namnet och hjalptexten lases ur designfilen
-  // inne i provet.
-  it("formularet och andringslaget: Kvittots datum med hjalptexten, lasläget: Kvittots datum", async () => {
-    const design = await readFile(path.resolve(import.meta.dirname, "../docs/design.md"), "utf8");
-    const namn = design.match(/\*\*Fältet heter \*([^*]+)\* överallt\.\*\*/);
-    const hjalp = design.match(/\*\*Fältet heter \*[^*]+\* överallt\.\*\*[^\n]*?Hjälptexten är \*"([^"]+)"\*/);
-    expect(namn, "namnet hittades inte i docs/design.md").not.toBeNull();
-    expect(hjalp, "hjalptexten hittades inte i docs/design.md").not.toBeNull();
-    const kvittodatum = { etikett: namn![1], under: hjalp![1] };
-
+describe("faltet heter som designfilen sager, pa alla tre skarmar", () => {
+  it("formularet och andringslaget: ett enda datumfalt med hjalptexten; lasläget: samma namn", async () => {
+    const falt = await lydelsen();
     const r = await laggIn(svar({ dokumentdatum: "2025-12-28", betaldatum: "2026-01-08" }));
-    expect(r.formularetsFalt, "nytt kvitto").toEqual([
-      { etikett: "Betaldatum", under: BETALDATUM_HJALPTEXT },
-      kvittodatum,
-    ]);
-    expect(r.andringslagetsFalt.find((f) => f.etikett !== "Betaldatum"), "kvittots andringslage").toEqual(kvittodatum);
-    expect(r.kvittot, "kvittots lasläge").toContain(`${namn![1]} 2025-12-28`);
+    expect(r.formularetsFalt, "nytt kvitto").toEqual([falt]);
+    expect(r.andringslagetsFalt, "kvittots andringslage").toEqual([falt]);
+    expect(r.kvittot, "kvittots lasläge").toContain(`${falt.etikett} 2025-12-28`);
+    expect(r.kvittot).not.toContain("Betaldatum");
+    expect(r.etiketter.some((e) => e.includes("Betaldatum")), "inget falt heter Betaldatum").toBe(false);
   });
 });
 
 describe("fakturan daterad 2025-12-28, betald 2026-01-08", () => {
-  it("betaldagen last: 2026 i listan, i arssumman och i troskeln", async () => {
+  it("fakturans datum avgor: 2025 i listan, i arssumman och i troskeln, och inget betaldatum sparas", async () => {
     const r = await laggIn(svar({ dokumentdatum: "2025-12-28", betaldatum: "2026-01-08" }));
-    expect(r.etiketter.some((e) => e.startsWith("Betaldatum")), "etiketten Betaldatum").toBe(true);
-    expect(r.etiketter.some((e) => e.includes(BETALDATUM_HJALPTEXT)), "hjalptexten under faltet").toBe(true);
-    expect(r.etiketter.some((e) => /^Datum\b/.test(e)), "ett falt som heter bara Datum").toBe(false);
-    expect(r.datumfaltet).toBe("2026-01-08");
-    expect({ betaldatum: r.betaldatum, dokumentdatum: r.dokumentdatum }).toEqual({
-      betaldatum: "2026-01-08", dokumentdatum: "2025-12-28",
-    });
-    // Bauhaus 3 000 kr och fakturan 8 500 − 1 800 = 6 700 kr, bada 2026.
-    expect(r.rubriker).toEqual(["2026 · 2 kvitton9 700 kr"]);
-    expect(r.ar2026).toEqual({ summa: 300_000 + 670_000, troskel: true });
-    expect(r.ar2025).toEqual({ summa: 0, troskel: false });
-    // Kvittots sida: datumet som avgor aret, och fakturans datum dampat under.
-    expect(r.kvittot).toContain("Betaldatum");
-    expect(r.kvittot).toContain("2026-01-08");
-    expect(r.kvittot).toContain("Kvittots datum 2025-12-28");
-  });
-
-  it("betaldagen missad: faltet far fakturans datum, inte ett tomt falt – och aret blir 2025", async () => {
-    const r = await laggIn(svar({ dokumentdatum: "2025-12-28", betaldatum: null }));
     expect(r.datumfaltet).toBe("2025-12-28");
     expect({ betaldatum: r.betaldatum, dokumentdatum: r.dokumentdatum }).toEqual({
-      betaldatum: "2025-12-28", dokumentdatum: "2025-12-28",
+      betaldatum: null, dokumentdatum: "2025-12-28",
     });
+    // Bauhaus 3 000 kr 2026, och fakturan 8 500 − 1 800 = 6 700 kr 2025.
     expect(r.rubriker).toEqual(["2026 · 1 kvitto3 000 kr", "2025 · 1 kvitto6 700 kr"]);
-    expect(r.ar2026).toEqual({ summa: 300_000, troskel: false });
     expect(r.ar2025).toEqual({ summa: 670_000, troskel: true });
-    expect(r.kvittot).not.toContain("Kvittots datum");
+    expect(r.ar2026).toEqual({ summa: 300_000, troskel: false });
   });
 });
 
-describe("ett kassakvitto med en enda dag andras inte", () => {
-  it("samma dag i bada kolumnerna, och ingen extra rad pa kvittots sida", async () => {
+describe("ett kassakvitto med en enda dag", () => {
+  it("den dagen, och inget betaldatum", async () => {
     const r = await laggIn(svar({ dokumentdatum: "2026-03-02", betaldatum: null }));
     expect(r.datumfaltet).toBe("2026-03-02");
     expect({ betaldatum: r.betaldatum, dokumentdatum: r.dokumentdatum }).toEqual({
-      betaldatum: "2026-03-02", dokumentdatum: "2026-03-02",
+      betaldatum: null, dokumentdatum: "2026-03-02",
     });
     expect(r.rubriker).toEqual(["2026 · 2 kvitton9 700 kr"]);
-    expect(r.kvittot).toContain("2026-03-02");
-    expect(r.kvittot).not.toContain("Kvittots datum");
   });
 });
 
-describe("utkastet minns bada datumen", () => {
-  it("sparat lopande och oppnat igen: betaldatumet i faltet, fakturans datum kvar bredvid", async () => {
+describe("utkastet minns datumet", () => {
+  it("sparat lopande och oppnat igen: kvittots datum i faltet, inget betaldatum", async () => {
     await laggIn(svar({ dokumentdatum: "2025-12-28", betaldatum: "2026-01-08" }));
     const u = h.db.lagg("kostnad", { bostad_id: X, skapad_av: ANNA });
     const r = await sparaUtkastfalten(u.id as string, {
-      belopp: "8 500,00", datum: "2026-01-08", dokumentdatum: "2025-12-28",
+      belopp: "8 500,00", datum: "2025-12-28", dokumentdatum: "",
       leverantor: "Snickeri Nord AB", rot: "1 800,00", anteckning: "",
     });
     expect(r).toEqual({ ok: true });
     const rad = h.db.tabell("kostnad").find((k) => k.id === u.id)!;
-    expect({ betaldatum: iso(rad.betaldatum), dokumentdatum: iso(rad.dokumentdatum), totalbelopp: rad.totalbelopp }).toEqual({
-      betaldatum: "2026-01-08", dokumentdatum: "2025-12-28", totalbelopp: null,
+    expect({ betaldatum: iso(rad.betaldatum ?? null), dokumentdatum: iso(rad.dokumentdatum), totalbelopp: rad.totalbelopp }).toEqual({
+      betaldatum: null, dokumentdatum: "2025-12-28", totalbelopp: null,
     });
 
     const sida = (await NyKostnadSida({ searchParams: Promise.resolve({ utkast: u.id as string }) })) as ReactElement<{
@@ -334,10 +316,41 @@ describe("utkastet minns bada datumen", () => {
     const rot = createRoot(beh);
     await act(async () => rot.render(sida.props.children));
     for (let i = 0; i < 10; i++) await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-    const dolt = (n: string) => beh.querySelector<HTMLInputElement>(`input[type=hidden][name="${n}"]`)!.value;
-    const igen = { betaldatum: dolt("betaldatum"), dokumentdatum: dolt("dokumentdatum") };
+    const igen = beh.querySelector<HTMLInputElement>('input[type=hidden][name="dokumentdatum"]')!.value;
     await act(async () => rot.unmount());
     beh.remove();
-    expect(igen).toEqual({ betaldatum: "2026-01-08", dokumentdatum: "2025-12-28" });
+    expect(igen).toBe("2025-12-28");
+  });
+});
+
+describe("ett aldre kvitto med bara betaldatum", () => {
+  // Inga sadana kvitton fanns i produktionen 2026-12-21 (0 av 46), men
+  // kolumnen ligger kvar och ingen data raderas. Datumet laggs i kvittots
+  // datum vid lasningen, och betaldatumet rors inte nar kvittot andras.
+  it("raknas pa sitt datum, och betaldatumet ligger kvar orort nar kvittot andras", async () => {
+    await laggIn(svar({ dokumentdatum: "2026-03-02", betaldatum: null }));
+    const gammal = h.db.lagg("kostnad", {
+      bostad_id: X, leverantor: "Gammal AB", totalbelopp: 600_000,
+      dokumentdatum: null, betaldatum: d("2024-04-04"), skapad_av: ANNA,
+    });
+    const gr = h.db.lagg("kostnadsrad", { kostnad_id: gammal.id, artikel: "Virke", belopp: 600_000 });
+    h.db.lagg("radfordelning", { kostnadsrad_id: gr.id, projekt_id: P, andel: 1 });
+
+    const data = await hamtaBostadsdata(X);
+    expect(data.kostnader.find((k) => k.id === gammal.id)?.dokumentdatum).toBe("2024-04-04");
+    expect(arssummaForBostad({ kostnader: data.kostnader, projekt: data.projekt }, 2024)).toBe(600_000);
+
+    const fd = new FormData();
+    fd.set("kostnad_id", gammal.id as string);
+    fd.set("leverantor", "Gammal AB");
+    fd.set("totalbelopp", "6 000,00");
+    fd.set("dokumentdatum", "2024-04-05");
+    fd.set("projekt_id", P);
+    const svaret = await redigeraKostnad({}, fd);
+    expect(svaret, "forutsattningen: andringen sparades").not.toHaveProperty("fel");
+    const rad = h.db.tabell("kostnad").find((k) => k.id === gammal.id)!;
+    expect({ betaldatum: iso(rad.betaldatum), dokumentdatum: iso(rad.dokumentdatum) }).toEqual({
+      betaldatum: "2024-04-04", dokumentdatum: "2024-04-05",
+    });
   });
 });

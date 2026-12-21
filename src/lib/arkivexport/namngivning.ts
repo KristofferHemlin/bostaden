@@ -3,7 +3,7 @@
 // testa isolerat – filnamnen ar hela funktionens vardegrund, en zip full av
 // slumpade ID:n uppfyller inte lostet.
 //
-// - Mapp per kalenderar efter betaldatum, "utan-datum" nar det saknas.
+// - Mapp per kalenderar efter datum, "utan-datum" nar det saknas.
 // - Filnamn: "AAAA-MM-DD Leverantor Belopp.ext". Saknas leverantor anvands
 //   anteckningen; saknas bada star bara datum och belopp.
 // - Belopp formateras med formateraKronor – jamna belopp far inga oren.
@@ -31,9 +31,9 @@ function sanera(text: string): string {
   return text.replace(OTILLATNA_TECKEN, "-").trim();
 }
 
-/** Mappen for en kostnads ar, efter betaldatum. "utan-datum" nar det saknas. */
-export function arkivmapp(betaldatum: Date | null): string {
-  return betaldatum ? String(betaldatum.getUTCFullYear()) : "utan-datum";
+/** Mappen for en kostnads ar, efter kvittots datum. "utan-datum" nar det saknas. */
+export function arkivmapp(datum: Date | null): string {
+  return datum ? String(datum.getUTCFullYear()) : "utan-datum";
 }
 
 /**
@@ -43,14 +43,14 @@ export function arkivmapp(betaldatum: Date | null): string {
  * hela namnet ryms inom MAX_FILNAMN_LANGD.
  */
 function grundnamn(params: {
-  betaldatum: Date | null;
+  datum: Date | null;
   leverantor: string | null;
   anteckning: string | null;
   belopp: number | null;
 }): string {
-  const { betaldatum, leverantor, anteckning, belopp } = params;
+  const { datum, leverantor, anteckning, belopp } = params;
 
-  const datumDel = betaldatum ? sparadDag(betaldatum) : "";
+  const datumDel = datum ? sparadDag(datum) : "";
   const beloppDel = belopp === null ? "" : formateraKronor(belopp);
   const vemRa = sanera(leverantor?.trim() || anteckning?.trim() || "");
 
@@ -92,7 +92,7 @@ function unikSokvag(onskadSokvag: string, anvanda: Set<string>): string {
 export interface ArkivfilIndata {
   /** Unikt id for bilagan – kopplar resultatet tillbaka, paverkar aldrig namnet. */
   bilagaId: string;
-  betaldatum: Date | null;
+  datum: Date | null;
   leverantor: string | null;
   anteckning: string | null;
   /** Kostnadens totalbelopp i oren. null for ett utkast – utelamnas ur namnet. */
@@ -110,12 +110,12 @@ export interface Arkivfil {
 /**
  * Bygger de fullstandiga sokvagarna for en lista bilagor. Ordningen pa `filer`
  * avgor kollisionsnumreringen – anroparen skickar in bilagorna i den ordning de
- * ska numreras (kostnadens betaldatum, sedan bilagans uppladdningsordning).
+ * ska numreras (kostnadens datum, sedan bilagans uppladdningsordning).
  */
 export function byggArkivsokvagar(filer: ArkivfilIndata[]): Arkivfil[] {
   const anvanda = new Set<string>();
   return filer.map((fil) => {
-    const mapp = arkivmapp(fil.betaldatum);
+    const mapp = arkivmapp(fil.datum);
     const namn = grundnamn(fil);
     const onskad = `${mapp}/${namn}.${fil.andelse}`;
     return { bilagaId: fil.bilagaId, sokvag: unikSokvag(onskad, anvanda) };

@@ -91,14 +91,15 @@ export function avdragsgrundandeBelopp(kostnad: Kostnad): number {
 }
 
 /**
- * Kostnadens ar: betaldatumets kalenderar, null utan betaldatum. Den ENDA
+ * Kostnadens ar: kvittodatumets kalenderar, null utan datum (CLAUDE.md,
+ * "Datumen", 2026-12-21; till dess betaldatumets). Den ENDA
  * platsen som avgor vilket ar en kostnad hor till – arssumma, "Inlagt {ar}",
  * kvittolistans arsrubriker och exporten fragar alla har. Aldrig
  * dokumentdatumets ar som reserv: den gissningen kan flytta ett belopp over en
  * troskel som galler per kalenderar (docs/design.md, Listrader).
  */
-export function kostnadensAr(kostnad: { betaldatum: string | null }): number | null {
-  return kostnad.betaldatum === null ? null : kalenderAr(kostnad.betaldatum);
+export function kostnadensAr(kostnad: { dokumentdatum: string | null }): number | null {
+  return kostnad.dokumentdatum === null ? null : kalenderAr(kostnad.dokumentdatum);
 }
 
 /**
@@ -342,12 +343,12 @@ export function avdragsgrundandeArsbelopp(
  * har ingen tidsgrans och provas aldrig har.
  */
 export function reparationInomFemarsfonster(
-  betaldatumAr: number,
+  kvittoAr: number,
   forsaljningsAr: number,
   fonsterAr: number,
 ): boolean {
   return (
-    betaldatumAr >= forsaljningsAr - fonsterAr && betaldatumAr <= forsaljningsAr
+    kvittoAr >= forsaljningsAr - fonsterAr && kvittoAr <= forsaljningsAr
   );
 }
 
@@ -399,7 +400,7 @@ export function kostnaderKoppladeTillProjekt(
 }
 
 export interface Kostnadstillstand {
-  obetald: boolean;
+  utan_datum: boolean;
   okopplad: boolean;
   kopplad: boolean;
   arkiverad: boolean;
@@ -416,7 +417,7 @@ export function harledKostnadstillstand(kostnad: Kostnad): Kostnadstillstand {
     ),
   );
   return {
-    obetald: kostnad.betaldatum === null,
+    utan_datum: kostnad.dokumentdatum === null,
     okopplad: !kopplad,
     kopplad,
     arkiverad: kostnad.arkiverad,

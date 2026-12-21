@@ -54,7 +54,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Kvarnvägen 3", upplatelseform: "bostadsratt",
-    tilltradesdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false,
+    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Utan kvitton, etiketten 2022.
@@ -62,7 +62,7 @@ function seeda() {
   // Etiketten säger 2026, kvittona är betalda 2024 och 2025 – som det gamla
   // projektet i produktionen.
   const ett = db.lagg("projekt", { bostad_id: X, namn: "Nytt kök", ar: 2026, atgardstyp: "nybyggnad", skapad_at: datum("2026-01-02") });
-  // Bara ett obetalt kvitto: inget betaldatum att härleda året ur.
+  // Bara ett kvitto utan datum: inget datum att härleda året ur.
   const obetalt = db.lagg("projekt", { bostad_id: X, namn: "Nya fönster", ar: 2023, atgardstyp: "nybyggnad", skapad_at: datum("2026-01-03") });
   for (const [projekt, belopp, betald, skapad] of [
     [ett.id, 600_000, "2025-03-01", "2026-01-04"],
@@ -71,7 +71,7 @@ function seeda() {
   ] as const) {
     const k = db.lagg("kostnad", {
       bostad_id: X, leverantor: "Byggmax", totalbelopp: belopp,
-      dokumentdatum: datum(betald ?? "2026-07-01"), betaldatum: betald ? datum(betald) : null, skapad_at: datum(skapad),
+      dokumentdatum: betald ? datum(betald) : null, skapad_at: datum(skapad),
     });
     const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp });
     db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: projekt, andel: 1 });
@@ -139,7 +139,7 @@ describe("året i raden", () => {
     expect(raden(await listan(), "Nytt kök").ar).toBe("2024–2025");
   });
 
-  it("saknas när projektet saknar kvitton, eller bara har obetalda – etiketten visas inte", async () => {
+  it("saknas när projektet saknar kvitton, eller bara har kvitton utan datum – etiketten visas inte", async () => {
     const s = await listan();
     // Förutsättningen: etiketterna finns och hade kunnat visas.
     expect(h.db.tabell("projekt").find((p) => p.namn === "Nya fönster")!.ar).toBe(2023);

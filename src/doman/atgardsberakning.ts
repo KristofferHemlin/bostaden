@@ -146,7 +146,7 @@ export function projektetsBelopp(
 ): number {
   let summa = 0;
   for (const k of kostnader) {
-    if (k.arkiverad || arUtkast(k) || k.betaldatum === null) continue;
+    if (k.arkiverad || arUtkast(k) || k.dokumentdatum === null) continue;
     summa += beloppForKostnad(k, projektId);
   }
   return summa;
@@ -167,7 +167,7 @@ export function projektetsBeloppHarRot(
     (k) =>
       !k.arkiverad &&
       !arUtkast(k) &&
-      k.betaldatum !== null &&
+      k.dokumentdatum !== null &&
       k.rot_utnyttjat > 0 &&
       beloppForKostnad(k, projektId) > 0,
   );
@@ -287,18 +287,18 @@ export function bakreGransAr(
 }
 
 /**
- * Ar betaldatumet pa eller efter den bakre gransen for grundforbattringar i
+ * Ar kvittots datum pa eller efter den bakre gransen for grundforbattringar i
  * denna upplatelseform (1952 for smahus, 1974 for bostadsratt)? Gransen lagras
  * som en regelparameter per upplatelseform, aldrig som en konstant.
  */
 export function innanforBakreGrans(
   regelparametrar: Regelparameter[],
   upplatelseform: Upplatelseform,
-  betaldatum: string,
+  datum: string,
 ): boolean {
   return (
-    kalenderAr(betaldatum) >=
-    bakreGransAr(regelparametrar, upplatelseform, betaldatum)
+    kalenderAr(datum) >=
+    bakreGransAr(regelparametrar, upplatelseform, datum)
   );
 }
 
@@ -316,9 +316,9 @@ export function innanforBakreGrans(
  */
 export function dateratForeTilltradet(
   dokumentdatum: string | null,
-  tilltradesdatum: string,
+  inkopsdatum: string,
 ): boolean {
-  return dokumentdatum !== null && dokumentdatum < tilltradesdatum;
+  return dokumentdatum !== null && dokumentdatum < inkopsdatum;
 }
 
 /**
@@ -350,7 +350,8 @@ export function dateratEfterForsaljningen(
 }
 
 export interface TidsgransIndata {
-  betaldatum: string;
+  /** Kvittots datum (CLAUDE.md, "Datumen"). */
+  datum: string;
   forsaljningsAr: number;
   femarsfonsterAr: number;
   upplatelseform: Upplatelseform;
@@ -382,20 +383,20 @@ export function tillampaTidsgranser(
   uppdelning: KategoriUppdelning,
   indata: TidsgransIndata,
 ): KategoriUppdelning {
-  const betaldatumAr = kalenderAr(indata.betaldatum);
+  const kvittoAr = kalenderAr(indata.datum);
   const nybyggdUtanOmbildning =
     indata.bostadenNybyggdVidForvarv && !(indata.bostadenOmbildningFranHyresratt ?? false);
   const reparationTillaten =
     !nybyggdUtanOmbildning &&
     reparationInomFemarsfonster(
-      betaldatumAr,
+      kvittoAr,
       indata.forsaljningsAr,
       indata.femarsfonsterAr,
     );
   const grundforbattringTillaten = innanforBakreGrans(
     indata.regelparametrar,
     indata.upplatelseform,
-    indata.betaldatum,
+    indata.datum,
   );
   return {
     grundforbattringsdel: grundforbattringTillaten

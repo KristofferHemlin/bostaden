@@ -137,7 +137,7 @@ function seeda(bostad: {
     adress: bostad.adress === undefined ? "Storgatan 1" : bostad.adress,
     kopeskilling: bostad.kopeskilling ?? null,
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: bostad.nybyggd === undefined ? false : bostad.nybyggd,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: bostad.agarandel ?? null });
@@ -368,7 +368,7 @@ describe("bostadssteget har fem fält", () => {
     // Upplatelseformen ar tva knappar och tilltradet tre rutor – deras varden
     // foljer med i dolda falt.
     expect(steg).toContain('name="upplatelseform"');
-    expect(steg).toContain('name="tilltradesdatum"');
+    expect(steg).toContain('name="inkopsdatum"');
   });
 
   it("servern sparar adress, ort och köpeskilling – men ingen andel", async () => {
@@ -381,7 +381,7 @@ describe("bostadssteget har fem fält", () => {
         fd({
           fas: "bostad",
           upplatelseform: "bostadsratt",
-          tilltradesdatum: "2022-04-01",
+          inkopsdatum: "2022-04-01",
           adress: "Storgatan 1",
           ort: "Enköping",
           kopeskilling: "3 250 000",
@@ -403,7 +403,7 @@ describe("bostadssteget har fem fält", () => {
     h.inloggad = { id: ANNA, email: "anna@exempel.se" };
     const svar = await slutforRegistrering(
       {},
-      fd({ fas: "bostad", upplatelseform: "bostadsratt", tilltradesdatum: "2022-04-01", adress: "Storgatan 1" }),
+      fd({ fas: "bostad", upplatelseform: "bostadsratt", inkopsdatum: "2022-04-01", adress: "Storgatan 1" }),
     );
     expect(svar).toEqual({ fel: "Fyll i köpeskillingen.", falt: "kopeskilling" });
     expect(h.db.tabell("bostad")).toHaveLength(0);
@@ -595,13 +595,14 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
 const helText = (t: string) => new RegExp(`>${esc(t)}</`);
 
 describe("texterna läses ur design.md", () => {
-  it("tillträdesfältet: etiketten, utan stjärna och utan hjälptext under", () => {
-    // **Tillträdesfältet heter "När fick du nycklarna?"** …
-    const etikett = ur(/\*\*Tillträdesfältet heter "([^"]+)"\*\*/);
+  it("köpets datum: etiketten utan stjärna, och hjälptexten under", () => {
+    // **Fältet heter *Datum på köpekontraktet*** med hjälptexten *"…"* under,
+    // sedan 2026-12-21 (CLAUDE.md, "Datumen").
+    const etikett = ur(/\*\*Fältet heter \*([^*]+)\*\*\* med hjälptexten \*"[^"]+"\* under, sedan 2026-12-21/);
+    const hjalp = ur(/\*\*Fältet heter \*[^*]+\*\*\* med hjälptexten \*"([^"]+)"\* under, sedan 2026-12-21/);
     const steg = bostadssteget();
-    // Etikettens hela text. Stjärnan och hjälptexten "Motsvarar
-    // tillträdesdatum." togs bort 2026-12-12 (förbättringslistan, punkt 1–2).
     expect(steg).toMatch(new RegExp(`<span class="mb-1\\.5[^"]*">${esc(etikett)}</span>`));
+    expect(steg).toMatch(helText(hjalp));
     expect(steg).not.toContain("Motsvarar tillträdesdatum");
     expect(steg).not.toContain("flyttade du in");
   });
@@ -685,7 +686,7 @@ describe("texterna läses ur design.md", () => {
     const html = renderToStaticMarkup(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2019-06-01",
+          inkopsdatum: "2019-06-01",
           kopeskillingOren: 325000000n,
           kopkostnaderOren: null,
           kop: null,
@@ -777,7 +778,7 @@ const ingenting = () => {};
 
 function forvarvet(over: Partial<ForvarvetData> & { bostadsfragor: ForvarvetData["bostadsfragor"] }): string {
   const data: ForvarvetData = {
-    tilltradesdatum: "2019-06-01",
+    inkopsdatum: "2019-06-01",
     kopeskillingOren: 325000000n,
     kopkostnaderOren: null,
     kop: null,

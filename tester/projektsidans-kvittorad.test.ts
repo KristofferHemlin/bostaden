@@ -65,7 +65,7 @@ function seeda() {
     db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
-  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
+  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: P, bostad_id: X, namn: "Badrummet", ar: 2025, atgardstyp: "nybyggnad" });
   for (const [id, anteckning, leverantor, dag, betald] of [
@@ -75,7 +75,7 @@ function seeda() {
   ] as const) {
     db.lagg("kostnad", {
       id, bostad_id: X, leverantor, anteckning, totalbelopp: 740_000,
-      dokumentdatum: datum(dag), betaldatum: betald ? datum(dag) : null, skapad_av: ANNA,
+      dokumentdatum: betald ? datum(dag) : null, skapad_av: ANNA,
     });
     const rad = db.lagg("kostnadsrad", { kostnad_id: id, artikel: "Material", belopp: 740_000 });
     db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
@@ -114,12 +114,12 @@ describe("projektets kvittolista visar raden som kvittolistan", () => {
     expect(projekt.get(UTAN)!.slice(0, 2)).toEqual(lista.get(UTAN)!.slice(0, 2));
   });
 
-  it("ett obetalt kvitto: samma två rader, och raden om underlaget under", async () => {
+  it("ett kvitto utan datum: anteckningen, leverantören, och raden om underlaget under", async () => {
     const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     expect(projekt.get(OBETALD)).toEqual([
       "Fogmassa och silikon",
-      "Beijer Bygg · 2025-05-10",
-      "Obetald – räknas i underlaget när den är betald",
+      "Beijer Bygg",
+      "Saknar datum – räknas när datumet är ifyllt",
       // Beloppet till höger, som på kvittolistan – den delade raden sedan
       // 2026-12-13 (docs/design.md, "Kvittosidorna, ny form").
       formateraKronor(740_000),

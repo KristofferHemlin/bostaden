@@ -37,7 +37,7 @@ function underlag({
   const indata: K6aIndata = {
     bostad: {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum: "2032-06-01",
       nybyggd_vid_forvarv: false,
     },
@@ -54,8 +54,8 @@ function underlag({
       }),
     ],
     kostnader: [
-      kostnad({ id: "k1", betaldatum: "2030-04-01", totalbelopp: GRUND, projekt_id: "p1" }),
-      kostnad({ id: "k2", betaldatum: "2030-05-01", totalbelopp: REPARATION, projekt_id: "p2" }),
+      kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: GRUND, projekt_id: "p1" }),
+      kostnad({ id: "k2", dokumentdatum: "2030-05-01", totalbelopp: REPARATION, projekt_id: "p2" }),
     ],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,

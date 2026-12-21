@@ -69,7 +69,7 @@ beforeEach(async () => {
         fran: null,
         avbrytTill: "/",
         bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
-        innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
       }),
     ),
   );
@@ -106,9 +106,9 @@ async function skriv(selektor: string, text: string) {
 
 async function fyllIKvittot() {
   await skriv('input[name="totalbelopp"]', "10000");
-  await skriv('input[aria-label="Betaldatum, år"]', "2026");
-  await skriv('input[aria-label="Betaldatum, månad"]', "05");
-  await skriv('input[aria-label="Betaldatum, dag"]', "01");
+  await skriv('input[aria-label="Datum på kvittot eller fakturan, år"]', "2026");
+  await skriv('input[aria-label="Datum på kvittot eller fakturan, månad"]', "05");
+  await skriv('input[aria-label="Datum på kvittot eller fakturan, dag"]', "01");
   await skriv('input[name="leverantor"]', "Bauhaus");
   await svara(jaNejFraga(document, "Var något på kvittot privat?"), "Ja");
   await skriv('input[name="privatbelopp"]', "1000");

@@ -23,7 +23,7 @@ function bygg(over: Partial<K6aIndata>): K6aIndata {
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum: "2032-06-01",
       nybyggd_vid_forvarv: false,
     },
@@ -41,7 +41,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Liten atgard" });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 421_000, // 4 210 kr, under 5 000 kr-troskeln
       projekt_id: "p1",
     });
@@ -64,7 +64,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2026-04-01", // forsaljning 2032, fonster 2027-2032
+      dokumentdatum: "2026-04-01", // forsaljning 2032, fonster 2027-2032
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -87,7 +87,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 600_000, // 6 000 kr, over troskeln pa egen hand
       projekt_id: "p1",
     });
@@ -111,7 +111,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 600_000,
       projekt_id: "p1",
     });
@@ -119,7 +119,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
       bygg({
         bostad: {
           upplatelseform: "bostadsratt",
-          tilltradesdatum: "2010-01-01",
+          inkopsdatum: "2010-01-01",
           forsaljningsdatum: "2032-06-01",
           nybyggd_vid_forvarv: true,
         },
@@ -148,13 +148,13 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     });
     const k1 = kostnad({
       id: "k1",
-      betaldatum: "2015-04-01",
+      dokumentdatum: "2015-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
     const k2 = kostnad({
       id: "k2",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 1_000_000,
       projekt_id: "p2",
     });
@@ -180,7 +180,7 @@ describe("forklaringen till en 0-kr-rad i K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 600_000,
       projekt_id: "p1",
     });
@@ -220,9 +220,9 @@ describe("förklaringen följer regelparametern", () => {
     const p2029 = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Altan 2029" });
     const p2030 = projekt({ id: "p2", atgardstyp: "nybyggnad", namn: "Altan 2030" });
     const kostnader = [
-      kostnad({ id: "k1", betaldatum: "2029-05-01", totalbelopp: 421_000, projekt_id: "p1" }),
+      kostnad({ id: "k1", dokumentdatum: "2029-05-01", totalbelopp: 421_000, projekt_id: "p1" }),
       // 5 500 kr: hade klarat den gamla tröskeln men inte den nya.
-      kostnad({ id: "k2", betaldatum: "2030-05-01", totalbelopp: 550_000, projekt_id: "p2" }),
+      kostnad({ id: "k2", dokumentdatum: "2030-05-01", totalbelopp: 550_000, projekt_id: "p2" }),
     ];
     const ex = byggK6aExport(
       bygg({ projekt: [p2029, p2030], kostnader, regelparametrar: HOJD_TROSKEL }),
@@ -250,7 +250,7 @@ describe("förklaringen följer regelparametern", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2025-04-01", // försäljning 2032, sexårsfönster 2026–2032
+      dokumentdatum: "2025-04-01", // försäljning 2032, sexårsfönster 2026–2032
       totalbelopp: 800_000,
       projekt_id: "p1",
     });

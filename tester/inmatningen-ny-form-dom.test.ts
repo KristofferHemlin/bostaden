@@ -46,7 +46,7 @@ import { jaNejFraga, jaNejValt, svara } from "./_ja-nej";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const BOSTAD = { id: "b0000000-0000-4000-8000-0000000000d1", namn: null };
-const INNEHAV = { tilltradesdatum: "2019-06-01", forsaljningsdatum: null };
+const INNEHAV = { inkopsdatum: "2019-06-01", forsaljningsdatum: null };
 const PROJEKT = "/projekt/a0000000-0000-4000-8000-0000000000d1";
 const KOSTNAD = "c0000000-0000-4000-8000-0000000000d1";
 const ROT_FRAGA = "Drogs ROT av på fakturan?";
@@ -181,7 +181,7 @@ describe("Avläst vid de fält avläsningen fyllde i", () => {
     await rendera({ utkast: OAVLAST_UTKAST });
 
     expect(markering("Totalbelopp")).toBe(avlastMarkering());
-    expect(markering("Betaldatum")).toBe(avlastMarkering());
+    expect(markering("Datum på kvittot eller fakturan")).toBe(avlastMarkering());
     expect(markering("Leverantör")).toBe(avlastMarkering());
     expect(jaNejValt(jaNejFraga(behallare, ROT_FRAGA))).toBe("Ja");
     expect(markering("ROT-avdrag")).toBe(avlastMarkering());
@@ -190,7 +190,7 @@ describe("Avläst vid de fält avläsningen fyllde i", () => {
     expect(markering("Leverantör")).toBeNull();
     // De andra ar fortfarande avlasta.
     expect(markering("Totalbelopp")).toBe(avlastMarkering());
-    expect(markering("Betaldatum")).toBe(avlastMarkering());
+    expect(markering("Datum på kvittot eller fakturan")).toBe(avlastMarkering());
   });
 
   it("utan avläsning finns ingen markering", async () => {
@@ -209,9 +209,9 @@ describe("Spara leder tillbaka dit hon kom ifrån", () => {
   async function fyllOchSpara() {
     h.sparaKostnad.mockResolvedValue({ kostnadId: KOSTNAD });
     await skriv('input[name="totalbelopp"]', "1250");
-    await skriv('input[aria-label="Betaldatum, år"]', "2026");
-    await skriv('input[aria-label="Betaldatum, månad"]', "05");
-    await skriv('input[aria-label="Betaldatum, dag"]', "01");
+    await skriv('input[aria-label="Datum på kvittot eller fakturan, år"]', "2026");
+    await skriv('input[aria-label="Datum på kvittot eller fakturan, månad"]', "05");
+    await skriv('input[aria-label="Datum på kvittot eller fakturan, dag"]', "01");
     await skriv('input[name="leverantor"]', "Bygghandeln");
     await act(async () => knapp("Spara kvitto").click());
     await act(async () => knapp("Spara ändå").click());

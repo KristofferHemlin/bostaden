@@ -126,15 +126,15 @@ export function Inbjudningserbjudande({
   egenAndel,
   dit,
   kopeskillingOren,
-  tilltradesdatum = null,
+  inkopsdatum = null,
 }: {
   egenAndel: number;
   /** Dit "Inte nu" och, efter en skapad inbjudan, "Klar" leder. */
   dit: string;
   /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. */
   kopeskillingOren: number | null;
-  /** Bostadens tilltradesdatum (AAAA-MM-DD), mot vilket datumet for ett kop provas. */
-  tilltradesdatum?: string | null;
+  /** Bostadens inkopsdatum (AAAA-MM-DD), mot vilket datumet for ett kop provas. */
+  inkopsdatum?: string | null;
 }) {
   const router = useRouter();
   return (
@@ -145,7 +145,7 @@ export function Inbjudningserbjudande({
         ovriga={[]}
         avbrytText="Inte nu"
         kopeskillingOren={kopeskillingOren}
-        tilltradesdatum={tilltradesdatum}
+        inkopsdatum={inkopsdatum}
         ovanfor={<InbjudanRubrik rubrik={BJUD_IN_RUBRIK} />}
         onKlar={() => router.push(dit)}
         uppdateraInteSidorna

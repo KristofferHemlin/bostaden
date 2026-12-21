@@ -58,7 +58,7 @@ beforeAll(async () => {
       egenAndel: 33.33,
       andra: [{ epost: "bertil.langnamnsson@exempel.se", andel: 20 }],
       kopeskillingOren: 350_000_000,
-      tilltradesdatum: "2019-06-01",
+      inkopsdatum: "2019-06-01",
     }),
   );
   // Tre delagare och inget kvar att ge (docs/design.md, "När bostaden redan
@@ -71,7 +71,7 @@ beforeAll(async () => {
         { epost: "cecilia@exempel.se", andel: 29 },
       ],
       kopeskillingOren: 350_000_000,
-      tilltradesdatum: "2019-06-01",
+      inkopsdatum: "2019-06-01",
     }),
   );
   // Spalten som Skarm ger: max-w-md pa telefon, max-w-2xl pa datorn.

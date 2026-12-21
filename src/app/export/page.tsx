@@ -17,7 +17,7 @@ import {
   RUTA_SAMMA_DAG,
   SAMLAT_BETALT,
   SAMLAT_RUBRIK,
-  SAMLAT_UTAN_BETALDATUM,
+  SAMLAT_UTAN_DATUM,
   SAMLAT_VID_FORSALJNINGEN,
   deklarationensRubrik,
   delforsaljningUndertext,
@@ -135,7 +135,7 @@ export default async function DeklarationSida() {
                 <tbody className="divide-y divide-linje border-t border-linje">
                   {betalt.map((r) => (
                     <tr key={r.ar ?? "utan"} className="text-text-primar">
-                      <td className="py-2">{r.ar ?? SAMLAT_UTAN_BETALDATUM}</td>
+                      <td className="py-2">{r.ar ?? SAMLAT_UTAN_DATUM}</td>
                       <td className="whitespace-nowrap py-2 text-right">{formateraKronor(r.belopp)}</td>
                     </tr>
                   ))}

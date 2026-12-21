@@ -38,7 +38,7 @@ type PrismaKostnadMedRader = Prisma.kostnadGetPayload<{
 export function tillDomanBostad(b: PrismaBostad): DomanBostad {
   return {
     upplatelseform: b.upplatelseform,
-    tilltradesdatum: sparadDag(b.tilltradesdatum),
+    inkopsdatum: sparadDag(b.inkopsdatum),
     forsaljningsdatum: b.forsaljningsdatum ? sparadDag(b.forsaljningsdatum) : null,
     ...bostadsfragorForBerakning(b),
   };
@@ -60,12 +60,20 @@ export function tillDomanProjekt(p: PrismaProjekt): DomanProjekt {
   };
 }
 
+/** Kvittots datum (CLAUDE.md, "Datumen"): dokumentdatumet. Ett aldre kvitto
+ *  som bara fick ett betaldatum har det som datum, sa att inget kvitto
+ *  tappar sitt ar nar betaldatumet slutar anvandas. Kolumnen betaldatum
+ *  ligger kvar, men skrivs inte langre. */
+export function kvittodatumFranDb(k: { dokumentdatum: Date | null; betaldatum: Date | null }): string | null {
+  const d = k.dokumentdatum ?? k.betaldatum;
+  return d ? sparadDag(d) : null;
+}
+
 export function tillDomanKostnad(k: PrismaKostnadMedRader): DomanKostnad {
   return {
     id: k.id,
     totalbelopp: k.totalbelopp,
-    betaldatum: k.betaldatum ? sparadDag(k.betaldatum) : null,
-    dokumentdatum: k.dokumentdatum ? sparadDag(k.dokumentdatum) : null,
+    dokumentdatum: kvittodatumFranDb(k),
     rot_utnyttjat: k.rot_utnyttjat ?? 0,
     arkiverad: k.arkiverad,
     arbete_fore_forsaljning: k.arbete_fore_forsaljning,

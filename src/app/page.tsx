@@ -505,7 +505,7 @@ export default async function Oversikt({
                 const raknasInteText = domanKostnad
                   ? listradensTillstand(domanKostnad, granser, k.raknas_inte_med === true)
                   : null;
-                const datumRad = k.betaldatum ?? k.dokumentdatum;
+                const datumRad = k.dokumentdatum ?? k.betaldatum;
                 return (
                   <Kvittorad
                     key={k.id}

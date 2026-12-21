@@ -16,7 +16,7 @@ function bygg(over: Partial<K6aIndata>): K6aIndata {
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2022-06-06",
+      inkopsdatum: "2022-06-06",
       forsaljningsdatum: null,
       nybyggd_vid_forvarv: false,
     },
@@ -33,7 +33,6 @@ function utkast(id: string, over: Partial<Kostnad> = {}): Kostnad {
   return {
     id,
     totalbelopp: null,
-    betaldatum: null,
     dokumentdatum: null,
     rot_utnyttjat: 0,
     arkiverad: false,
@@ -68,13 +67,13 @@ describe("utkast i Återstår", () => {
 
   it("ett sparat kvitto med bilaga paverkas inte av att det har en bilaga", () => {
     const p = projekt({ id: "p1", atgardstyp: "planlosning" });
-    const k = kostnad({ id: "sparat", betaldatum: "2026-05-01", totalbelopp: 600_000, projekt_id: "p1" });
+    const k = kostnad({ id: "sparat", dokumentdatum: "2026-05-01", totalbelopp: 600_000, projekt_id: "p1" });
     const ex = byggK6aExport(bygg({ projekt: [p], kostnader: [k], utkast_som_inte_ar_tomma: ["sparat"] }));
     expect(ex.aterstaende_kvitton).toEqual([]);
   });
 
   it("utkastet raknas aldrig som noll – kronorna stammer, och raden finns anda", () => {
-    const byggmax = kostnad({ id: "byggmax", betaldatum: "2026-09-12", totalbelopp: 250_000, projekt_id: null });
+    const byggmax = kostnad({ id: "byggmax", dokumentdatum: "2026-09-12", totalbelopp: 250_000, projekt_id: null });
     const kostnader = [byggmax, FOTAT];
     const ex = byggK6aExport(bygg({ kostnader, utkast_som_inte_ar_tomma: ["fotat"] }));
     const medBelopp = ex.aterstaende_kvitton.flatMap((k) => (k.belopp_brutto === null ? [] : [k.belopp_brutto]));

@@ -98,9 +98,9 @@ export interface TillgangData {
   /** Bostadens koppeskilling i oren, for platshallaren i prisfaltet. null nar
    *  den inte ar angiven. */
   kopeskillingOren?: number | null;
-  /** Bostadens tilltradesdatum (AAAA-MM-DD): ett kop pa eller fore det
+  /** Bostadens inkopsdatum (AAAA-MM-DD): ett kop pa eller fore det
    *  avvisas vid faltet. */
-  tilltradesdatum?: string | null;
+  inkopsdatum?: string | null;
 }
 
 /** Kortet runt inbjudans formular. */
@@ -222,7 +222,7 @@ export function SkapaInbjudan({
   egenAndelFalt = false,
   flerDelagare = false,
   kopeskillingOren = null,
-  tilltradesdatum = null,
+  inkopsdatum = null,
   ovanfor,
   kort,
   onKlar,
@@ -231,11 +231,11 @@ export function SkapaInbjudan({
   /** Bostadens koppeskilling i oren: platshallaren i prisfaltet ar den
    *  ganger delagarens andel (docs/design.md, "Steget Bjud in en delägare"). */
   kopeskillingOren?: number | null;
-  /** Bostadens tilltradesdatum (AAAA-MM-DD). Ett kop pa eller fore det sags
+  /** Bostadens inkopsdatum (AAAA-MM-DD). Ett kop pa eller fore det sags
    *  vid datumfaltet sa snart det ar ifyllt, och Skapa inbjudan ar avstangd
    *  sa lange (docs/design.md, "Delägare som fick sina andelar vid olika
    *  tillfällen"). */
-  tilltradesdatum?: string | null;
+  inkopsdatum?: string | null;
   /** Steget: rubriken och raden om vad som delas, ovanfor formularet. De ar
    *  en upplysning fore beslutet och forsvinner med formularet. */
   ovanfor?: ReactNode;
@@ -311,7 +311,7 @@ export function SkapaInbjudan({
   // Varje fraga som syns ar besvarad (docs/design.md, "Steget Bjud in en
   // delägare"). Servern provar samma sak och sager vad som saknas.
   const kopPrisOren = oreFranKronor(kopPris);
-  const kopForeTilltradet = kopetForeTilltradet(kopdatum, tilltradesdatum);
+  const kopForeTilltradet = kopetForeTilltradet(kopdatum, inkopsdatum);
   const fragornaBesvarade =
     nycklar === "samma" ||
     (nycklar === "senare" &&

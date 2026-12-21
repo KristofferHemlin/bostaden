@@ -26,15 +26,18 @@ export function projektetsArText(betaldatum: (string | null)[]): string | null {
   return iFoljd ? `${ar[0]}–${ar[ar.length - 1]}` : ar.join(", ");
 }
 
-/** Det ur en kvittorad som arstexten behover: betaldatumet och vilka projekt
- *  dess rader hor till. Bade databasrader och falska rader i proven har det. */
+/** Det ur en kvittorad som arstexten behover: kvittots datum och vilka projekt
+ *  dess rader hor till. Bade databasrader och falska rader i proven har det.
+ *  betaldatum ar bara reserven for ett aldre kvitto utan dokumentdatum
+ *  (CLAUDE.md, "Datumen", 2026-12-21). */
 export interface KvittoForAr {
-  betaldatum: Date | null;
+  dokumentdatum: Date | null;
+  betaldatum?: Date | null;
   rader: { fordelningar: { projekt_id: string | null }[] }[];
 }
 
 /**
- * Aret som text for varje projekt, ur kvittonas betaldatum – den enda
+ * Aret som text for varje projekt, ur kvittonas datum – den enda
  * harledningen av ett projekts ar i appen (docs/design.md, "Året härleds på
  * varje skärm som nämner det"). Projektlistan, projektsidan, startskarmens
  * kort, kvittots rullistor och forsaljningens fraga om samma del gar alla
@@ -47,6 +50,12 @@ export interface KvittoForAr {
  * Varje projekt har en post, och null betyder inget ar att visa. Anroparen
  * ska aldrig falla tillbaka pa projekt.ar.
  */
+/** Kvittots datum: dokumentdatumet, och betaldatumet for ett aldre kvitto
+ *  som bara har det. */
+export function kvittoDag(k: { dokumentdatum: Date | null; betaldatum?: Date | null }): Date | null {
+  return k.dokumentdatum ?? k.betaldatum ?? null;
+}
+
 export function projektarTextKarta(
   projekt: { id: string }[],
   kvitton: KvittoForAr[],
@@ -57,7 +66,10 @@ export function projektarTextKarta(
       projektetsArText(
         kvitton
           .filter((k) => k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)))
-          .map((k) => (k.betaldatum ? k.betaldatum.toISOString().slice(0, 10) : null)),
+          .map((k) => {
+            const d = kvittoDag(k);
+            return d ? d.toISOString().slice(0, 10) : null;
+          }),
       ),
     ]),
   );
@@ -75,8 +87,8 @@ export function iKvittonasArsordning<P extends { id: string }>(projekt: P[], kvi
   const tidigast = new Map(
     projekt.map((p) => {
       const ar = kvitton
-        .filter((k) => k.betaldatum && k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)))
-        .map((k) => k.betaldatum!.getUTCFullYear());
+        .filter((k) => kvittoDag(k) && k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)))
+        .map((k) => kvittoDag(k)!.getUTCFullYear());
       return [p.id, ar.length > 0 ? Math.min(...ar) : Infinity];
     }),
   );

@@ -17,10 +17,10 @@ export function betaltForKostnad(kostnad: Kostnad, projektId: string): number {
   return beloppForKostnad(kostnad, projektId) * rotFaktor(kostnad);
 }
 
-/** Kostnaden deltar i fordelningen: inte arkiverad, inget utkast, betald. Samma
+/** Kostnaden deltar i fordelningen: inte arkiverad, inget utkast, har ett datum. Samma
  *  mangd som merkostnaden fordelas over (CLAUDE.md, steg 2). */
 function deltar(k: Kostnad): boolean {
-  return !k.arkiverad && !arUtkast(k) && k.betaldatum !== null;
+  return !k.arkiverad && !arUtkast(k) && k.dokumentdatum !== null;
 }
 
 /**

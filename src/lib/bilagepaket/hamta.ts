@@ -40,7 +40,7 @@ export interface BilagepaketForsattsdata {
    *  null -> raden utelamnas helt pa forsattssidan (produktspec 8, mjukt krav). */
   identifiering: string | null;
   upplatelseform: "bostadsratt" | "fastighet";
-  tilltradesdatum: string;
+  inkopsdatum: string;
   forsaljningsdatum: string;
   agarandelProcent: number;
   /** Datum paketet byggdes, "YYYY-MM-DD". */
@@ -140,6 +140,7 @@ export async function hamtaBilagepaketdata(
             id: true,
             leverantor: true,
             totalbelopp: true,
+            dokumentdatum: true,
             betaldatum: true,
             rot_utnyttjat: true,
             bilagor: {
@@ -174,7 +175,7 @@ export async function hamtaBilagepaketdata(
 
   for (const k of kostnadInfoRader) {
     bilageforteckningKostnader.set(k.id, {
-      betaldatum: k.betaldatum ? sparadDag(k.betaldatum) : null,
+      datum: (k.dokumentdatum ?? k.betaldatum) ? sparadDag((k.dokumentdatum ?? k.betaldatum)!) : null,
       bilagaIder: k.bilagor.map((b) => b.id),
     });
     kostnadsinfo.set(k.id, {
@@ -274,7 +275,7 @@ export async function hamtaBilagepaketdata(
         ort: bostad.ort,
         identifiering: bostad.identifiering,
         upplatelseform: bostad.upplatelseform,
-        tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+        inkopsdatum: sparadDag(bostad.inkopsdatum),
         forsaljningsdatum,
         agarandelProcent: agarandel,
         // Dagen i Stockholm som paketet skapades (idagISverige), inte i UTC.

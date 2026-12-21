@@ -35,7 +35,7 @@ export async function hamtaArkivlista(bostadId: string): Promise<Arkivlista> {
       uppladdning_bekraftad: true,
       kostnad: { bostad_id: bostadId },
     },
-    orderBy: [{ kostnad: { betaldatum: "asc" } }, { skapad_at: "asc" }],
+    orderBy: [{ kostnad: { dokumentdatum: "asc" } }, { kostnad: { betaldatum: "asc" } }, { skapad_at: "asc" }],
     select: {
       id: true,
       lagringsnyckel: true,
@@ -43,6 +43,7 @@ export async function hamtaArkivlista(bostadId: string): Promise<Arkivlista> {
       mimetyp: true,
       kostnad: {
         select: {
+          dokumentdatum: true,
           betaldatum: true,
           leverantor: true,
           anteckning: true,
@@ -56,7 +57,7 @@ export async function hamtaArkivlista(bostadId: string): Promise<Arkivlista> {
 
   const indata: ArkivfilIndata[] = bilagor.map((b) => ({
     bilagaId: b.id,
-    betaldatum: b.kostnad?.betaldatum ?? null,
+    datum: b.kostnad?.dokumentdatum ?? b.kostnad?.betaldatum ?? null,
     leverantor: b.kostnad?.leverantor ?? null,
     anteckning: b.kostnad?.anteckning ?? null,
     // Ett utkast har inget totalbelopp (bilagan laddades upp innan beloppet

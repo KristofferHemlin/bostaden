@@ -578,7 +578,7 @@ function aterstarHref(r: Aterstarrad): string | undefined {
   // (docs/design.md, "Avbryt lämnar henne där hon stod").
   if (r.orsakKod === "vantar_pa_fragor" && r.projektId)
     return `/projekt/${r.projektId}/redigera?fran=${FRAN_ATERSTAR}`;
-  if (r.orsakKod === "utan_betaldatum" || r.orsakKod === "fore_tilltradet") return `/kostnad/${r.kostnadId}`;
+  if (r.orsakKod === "utan_datum" || r.orsakKod === "fore_tilltradet") return `/kostnad/${r.kostnadId}`;
   if (r.orsakKod === "utan_belopp") return `/kostnad/nytt?utkast=${r.kostnadId}`;
   return undefined;
 }

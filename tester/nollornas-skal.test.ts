@@ -14,7 +14,7 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 
 function exportMed(p: Projekt[], k: Kostnad[]) {
   return byggK6aExport({
-    bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+    bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
     medlemskap: { agarandel: 100 },
     projekt: p,
     kostnader: k,
@@ -36,7 +36,7 @@ describe("taket har slagit till", () => {
         skick_forsaljning: 4,
       }),
     ],
-    [kostnad({ id: "k", totalbelopp: 1_000_000, betaldatum: "2023-03-01", projekt_id: "f" })],
+    [kostnad({ id: "k", totalbelopp: 1_000_000, dokumentdatum: "2023-03-01", projekt_id: "f" })],
   );
 
   it("sida 2 står på noll och säger vart beloppet tog vägen", () => {
@@ -55,7 +55,7 @@ describe("försäkringsersättningen täckte hela kostnaden", () => {
   it("en grundförbättring: sida 1 står på noll med skäl", () => {
     const ex = exportMed(
       [projekt({ id: "t", namn: "Nytt tak efter stormen", atgardstyp: "nybyggnad", forsakringsersattning: 8_000_000 })],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, dokumentdatum: "2023-03-01", projekt_id: "t" })],
     );
     expect(ex.sida1.rader[0].avdragsgill_del_brutto).toBe(0);
     expect(ex.sida1.rader[0].forklaring).toBe(FORSAKRING_HELA_KOSTNADEN);
@@ -74,7 +74,7 @@ describe("försäkringsersättningen täckte hela kostnaden", () => {
           forsakringsersattning: 8_000_000,
         }),
       ],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "v" })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, dokumentdatum: "2023-03-01", projekt_id: "v" })],
     );
     expect(ex.sida2.rader[0].avdragsgill_del_brutto).toBe(0);
     expect(ex.sida2.rader[0].forklaring).toBe(FORSAKRING_HELA_KOSTNADEN);
@@ -83,7 +83,7 @@ describe("försäkringsersättningen täckte hela kostnaden", () => {
   it("en delvis ersättning är ingen nolla och får inget sådant skäl", () => {
     const ex = exportMed(
       [projekt({ id: "t", namn: "Nytt tak", atgardstyp: "nybyggnad", forsakringsersattning: 5_000_000 })],
-      [kostnad({ id: "k", totalbelopp: 8_000_000, betaldatum: "2023-03-01", projekt_id: "t" })],
+      [kostnad({ id: "k", totalbelopp: 8_000_000, dokumentdatum: "2023-03-01", projekt_id: "t" })],
     );
     expect(ex.sida1.rader[0].avdragsgill_del_brutto).toBe(3_000_000);
     expect(ex.sida1.rader[0].forklaring).toBeNull();

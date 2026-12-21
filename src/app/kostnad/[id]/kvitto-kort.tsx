@@ -83,12 +83,9 @@ interface LasVarden {
   /** Formaterat ROT-belopp, eller null nar det ar tomt eller noll – da star
    *  raden inte dar (docs/design.md, "ROT-avdrag"). */
   rot: string | null;
-  /** Betaldatumet – det som avgor vilket ar kvittot raknas pa – eller "–"
-   *  nar kvittot saknar betaldatum. */
-  betaldatum: string;
-  /** Dokumentdatumet nar det skiljer sig fran betaldatumet, annars null – da
-   *  star ingen rad under. */
-  avvikandeDokumentdatum: string | null;
+  /** Kvittots datum – det som avgor vilket ar kvittot hor till – eller "–"
+   *  nar kvittot saknar datum. */
+  datum: string;
   leverantor: string;
   kvittodatumNotisText: string | null;
   grupperingar: string[];
@@ -116,7 +113,6 @@ interface RedigeraVarden {
   totalbelopp: string;
   totalbeloppVisning: number;
   dokumentdatum: string;
-  betaldatum: string;
   projektId: string;
   rotUtnyttjat: string;
   anteckning: string;
@@ -275,16 +271,8 @@ function LasVy({
         <div className="space-y-2 font-granssnitt text-sm">
           <Rad etikett="Belopp" varde={varden.belopp} />
           {varden.rot ? <Rad etikett="ROT-avdrag" varde={varden.rot} /> : null}
-          {/* Datumet som avgor aret, och dokumentets eget dampat under bara
-              nar det ar en annan dag. */}
-          <div>
-            <Rad etikett="Betaldatum" varde={varden.betaldatum} />
-            {varden.avvikandeDokumentdatum ? (
-              <p className="text-right text-text-sekundar">
-                {KVITTODATUM_ETIKETT} {varden.avvikandeDokumentdatum}
-              </p>
-            ) : null}
-          </div>
+          {/* Kvittots datum, det som avgor aret. */}
+          <Rad etikett={KVITTODATUM_ETIKETT} varde={varden.datum} />
           <Rad etikett="Leverantör" varde={varden.leverantor} />
         </div>
         {varden.kvittodatumNotisText ? (
@@ -560,31 +548,13 @@ export function RedigeraVy({
           </Falt>
         </JaNejSektion>
 
-        {/* De tva datumen star intill varandra, Betaldatum forst och Kvittots
-            datum direkt under – samma ordning som inmatningen (docs/design.md,
-            "De två datumen står alltid intill varandra"). Provat i
-            tester/datumens-ordning-dom.test.ts. */}
-        <div>
-          <Falt etikett="Betaldatum">
-            <DatumFalt
-              name="betaldatum"
-              defaultValue={varden.betaldatum}
-              tidigtFelmeddelande={fortidigtDatumFel("Betaldatum")}
-              fel={felFor("betaldatum")}
-              onChange={rensa}
-            />
-          </Falt>
-          <p className={`mt-1 ${HJALPTEXT_KLASS}`}>
-            Lämna tomt om fakturan inte är betald än.
-          </p>
-        </div>
-
         {/* Samma namn och hjalptext som i formularet (docs/design.md,
             "Fältet heter Kvittots datum överallt"). */}
         <Falt etikett={KVITTODATUM_ETIKETT} obligatoriskt hjalp={KVITTODATUM_HJALPTEXT}>
           <DatumFalt
             name="dokumentdatum"
             defaultValue={varden.dokumentdatum}
+            tidigtFelmeddelande={fortidigtDatumFel("Datum")}
             fel={felFor("dokumentdatum")}
             onChange={(iso) => {
               setDokumentdatum(iso);

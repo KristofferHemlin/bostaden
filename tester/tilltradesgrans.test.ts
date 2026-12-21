@@ -7,7 +7,7 @@ import { kvittodatumNotis } from "@/lib/kvittodatum-notis";
 import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 
 // CLAUDE.md, steg 3: båda delarna = 0 om kvittots datum ligger före
-// bostadens tillträdesdatum. Gränsen prövar kvittots datum, inte betaldatumet,
+// köpekontraktets datum. Gränsen prövar kvittots datum,
 // och den ligger FÖRE tröskeln – ett belopp som aldrig var avdragsgillt får
 // inte lyfta året över 5 000 kr. Kvittot redovisas i Återstår.
 //
@@ -19,7 +19,7 @@ const TILLTRADE = "2022-02-02";
 function bostad(over: Partial<Bostad> = {}): Bostad {
   return {
     upplatelseform: "fastighet",
-    tilltradesdatum: TILLTRADE,
+    inkopsdatum: TILLTRADE,
     forsaljningsdatum: null,
     nybyggd_vid_forvarv: false,
     ...over,
@@ -42,7 +42,6 @@ describe("tillträdesgränsen – det uppmätta kvittot", () => {
   const golv = kostnad({
     id: "golv",
     totalbelopp: 4_525_000,
-    betaldatum: "2019-05-08",
     dokumentdatum: "2019-05-08",
     projekt_id: "p1",
   });
@@ -101,7 +100,7 @@ describe("tillträdesgränsen – det uppmätta kvittot", () => {
     const efter = kostnad({
       id: "efter",
       totalbelopp: 800_000,
-      betaldatum: "2023-03-01",
+      dokumentdatum: "2023-03-01",
       projekt_id: "p1",
     });
     const ex = byggK6aExport(
@@ -120,12 +119,11 @@ describe("tillträdesgränsen – det uppmätta kvittot", () => {
   });
 });
 
-describe("tillträdesgränsen prövar kvittots datum, inte betaldatumet", () => {
-  it("daterat före tillträdet men betalt efter: räknas inte", () => {
+describe("tillträdesgränsen prövar kvittots datum", () => {
+  it("daterat före tillträdet: räknas inte", () => {
     const k = kostnad({
       totalbelopp: 800_000,
       dokumentdatum: "2022-01-15",
-      betaldatum: "2022-03-01",
     });
     const ex = byggK6aExport(
       bygg({ projekt: [projekt({ atgardstyp: "nybyggnad" })], kostnader: [k] }),
@@ -141,7 +139,6 @@ describe("tillträdesgränsen prövar kvittots datum, inte betaldatumet", () => 
     const k = kostnad({
       totalbelopp: 800_000,
       dokumentdatum: TILLTRADE,
-      betaldatum: TILLTRADE,
     });
     const ex = byggK6aExport(
       bygg({ projekt: [projekt({ atgardstyp: "nybyggnad" })], kostnader: [k] }),
@@ -149,21 +146,10 @@ describe("tillträdesgränsen prövar kvittots datum, inte betaldatumet", () => 
     expect(ex.ruta4_brutto).toBe(800_000);
   });
 
-  it("utan kvittodatum (äldre kostnad) går gränsen inte att pröva och kostnaden räknas som förut", () => {
-    const k = kostnad({
-      totalbelopp: 800_000,
-      dokumentdatum: null,
-      betaldatum: "2023-03-01",
-    });
-    const ex = byggK6aExport(
-      bygg({ projekt: [projekt({ atgardstyp: "nybyggnad" })], kostnader: [k] }),
-    );
-    expect(ex.ruta4_brutto).toBe(800_000);
-  });
 });
 
 describe("tillträdesgränsen ligger före tröskeln", () => {
-  // Två kvitton samma kalenderår (betaldatum 2022), i två olika projekt. Det
+  // Två kvitton samma kalenderår (2022), i två olika projekt. Det
   // ena är daterat före tillträdet. Räknades det med i tröskelprövningen
   // skulle året nå 7 000 kr och passera – men det var aldrig avdragsgillt,
   // och kvar finns 3 000 kr, under tröskeln.
@@ -171,14 +157,12 @@ describe("tillträdesgränsen ligger före tröskeln", () => {
     id: "fore",
     totalbelopp: 400_000,
     dokumentdatum: "2022-01-15",
-    betaldatum: "2022-03-01",
     projekt_id: "p1",
   });
   const efter = kostnad({
     id: "efter",
     totalbelopp: 300_000,
     dokumentdatum: "2022-03-10",
-    betaldatum: "2022-03-10",
     projekt_id: "p2",
   });
   const tvaProjekt = [
@@ -200,7 +184,6 @@ describe("tillträdesgränsen ligger före tröskeln", () => {
       id: "stort",
       totalbelopp: 4_525_000,
       dokumentdatum: "2022-01-15",
-      betaldatum: "2022-03-01",
       projekt_id: "p1",
     });
     const ex = byggK6aExport(
@@ -221,7 +204,7 @@ describe("notisen och beräkningen säger samma sak", () => {
       "2026-01-01",
     ]) {
       const notis = kvittodatumNotis(datum, {
-        tilltradesdatum: TILLTRADE,
+        inkopsdatum: TILLTRADE,
         forsaljningsdatum: null,
       });
       expect(notis !== null).toBe(dateratForeTilltradet(datum, TILLTRADE));

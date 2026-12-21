@@ -8,11 +8,11 @@ import { kostnad } from "./_hjalp";
 
 const NORDSTROM = kostnad({
   id: "nordstrom",
-  betaldatum: "2026-09-08",
+  dokumentdatum: "2026-09-08",
   totalbelopp: 6_081_250,
   rot_utnyttjat: 1_158_750,
 });
-const OBETALD = kostnad({ id: "obetald", betaldatum: null, totalbelopp: 250_000 });
+const OBETALD = kostnad({ id: "obetald", dokumentdatum: null, totalbelopp: 250_000 });
 
 describe("projektSumma", () => {
   it("ar efter ROT – El fix 49 225 kr", () => {

@@ -79,7 +79,7 @@ async function valj(filer: File[]) {
         avbrytTill: "/",
         utkast: { id: "d0000000-0000-4000-8000-000000000001", anteckning: null, bilagor: [] },
         bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
-        innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
       }),
     ),
   );

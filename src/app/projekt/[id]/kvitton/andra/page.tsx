@@ -54,7 +54,7 @@ export default async function KvittonaSida({
         rader: { some: { fordelningar: { some: { projekt_id: id } } } },
       },
       include: { rader: { include: { fordelningar: true } }, _count: { select: { bilagor: true } } },
-      orderBy: [{ betaldatum: "asc" }, { id: "asc" }],
+      orderBy: [{ dokumentdatum: "asc" }, { betaldatum: "asc" }, { id: "asc" }],
     }),
     hamtaValbaraKvitton(bostadId, id).then((k) => k.length),
   ]);

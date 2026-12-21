@@ -101,7 +101,7 @@ model anvandare {
   bostadstips_steg       bostadstips_steg[]
 }
 
-// Bostaden. Obligatoriskt vid registrering: upplatelseform, tilltradesdatum och
+// Bostaden. Obligatoriskt vid registrering: upplatelseform, inkopsdatum och
 // (sedan 2026-10-01) adress. Kolumnen ar nullbar – aldre rader kan sakna adress.
 model bostad {
   id                        String         @id @default(uuid()) @db.Uuid
@@ -115,7 +115,7 @@ model bostad {
   identifiering             String? // foreningens namn (bostadsratt) eller fastighetsbeteckning (fastighet); forsattssidans rad, utelamnas nar tom
   upplatelseform            upplatelseform
   husform                   husform? // rent informativt, styr ingenting
-  tilltradesdatum           DateTime       @db.Date
+  inkopsdatum           DateTime       @db.Date
   // De tva bostadsfragorna (produktspec 4.1, 4.6, CLAUDE.md). Fragor om
   // bostaden, inte om atgarden – stalls darfor EN gang, i genomgangen innan
   // forsta hogen klassificeras, aldrig i registreringen. Gar att andra i

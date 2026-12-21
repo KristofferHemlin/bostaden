@@ -74,7 +74,7 @@ import { ANDEL_SAKNAS } from "@/lib/agarandel";
 function formulardata(over: Record<string, string> = {}): FormData {
   const data = new FormData();
   const varden: Record<string, string> = {
-    tilltradesdatum: "2018-06-01",
+    inkopsdatum: "2018-06-01",
     agarandel: "100",
     forsta_agare: "nej",
     ...over,

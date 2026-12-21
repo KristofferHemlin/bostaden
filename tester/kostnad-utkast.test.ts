@@ -25,7 +25,6 @@ function utkast(over: Partial<Kostnad> = {}): Kostnad {
   return {
     id: "utkast-1",
     totalbelopp: null,
-    betaldatum: null,
     dokumentdatum: null,
     rot_utnyttjat: 0,
     arkiverad: false,
@@ -56,7 +55,7 @@ describe("ett utkast raknas inte in i nagon summa", () => {
     // Och det paverkar inte en riktig kostnads bidrag.
     const riktig = kostnad({
       totalbelopp: 600_000,
-      betaldatum: "2026-04-01",
+      dokumentdatum: "2026-04-01",
       projekt_id: "p1",
     });
     const utan = arssummaForBostad(
@@ -85,9 +84,9 @@ describe("ett utkast far inte krascha berakningarna", () => {
     expect(arEnkelKostnad(utkast())).toBe(false);
   });
 
-  it("harledKostnadstillstand: obetald och okopplad", () => {
+  it("harledKostnadstillstand: utan datum och okopplad", () => {
     const t = harledKostnadstillstand(utkast());
-    expect(t).toMatchObject({ obetald: true, okopplad: true, kopplad: false });
+    expect(t).toMatchObject({ utan_datum: true, okopplad: true, kopplad: false });
   });
 });
 

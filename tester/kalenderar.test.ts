@@ -8,7 +8,7 @@ describe("aret bestams av betaldatum, aldrig av fakturadatum", () => {
   });
 
   it("kostnaden raknas in 2027, inte 2026", () => {
-    const k = kostnad({ betaldatum: "2027-01-08" });
+    const k = kostnad({ dokumentdatum: "2027-01-08" });
     const p = [projekt({ id: "p1" })];
     expect(arssummaForBostad({ kostnader: [k], projekt: p }, 2026)).toBe(0);
     expect(arssummaForBostad({ kostnader: [k], projekt: p }, 2027)).toBe(100_000);

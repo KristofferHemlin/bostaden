@@ -49,16 +49,16 @@ function indata(over: Partial<K6aIndata> = {}): K6aIndata {
   return {
     bostad: {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2023-01-01",
+      inkopsdatum: "2023-01-01",
       forsaljningsdatum: "2026-01-01",
       nybyggd_vid_forvarv: false,
     },
     medlemskap: { agarandel: 50 },
     projekt: [BADRUM, ALTAN, FASAD],
     kostnader: [
-      kostnad({ id: "k-badrum", totalbelopp: 100_000 * KR, betaldatum: "2023-06-01", projekt_id: "badrum" }),
-      kostnad({ id: "k-altan", totalbelopp: 90_000 * KR, betaldatum: "2024-06-01", projekt_id: "altan" }),
-      kostnad({ id: "k-fasad", totalbelopp: 60_000 * KR, betaldatum: "2025-06-01", projekt_id: "fasad" }),
+      kostnad({ id: "k-badrum", totalbelopp: 100_000 * KR, dokumentdatum: "2023-06-01", projekt_id: "badrum" }),
+      kostnad({ id: "k-altan", totalbelopp: 90_000 * KR, dokumentdatum: "2024-06-01", projekt_id: "altan" }),
+      kostnad({ id: "k-fasad", totalbelopp: 60_000 * KR, dokumentdatum: "2025-06-01", projekt_id: "fasad" }),
     ],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,
@@ -254,7 +254,7 @@ describe("samma dag – exakt som förut", () => {
       indata({
         agarperioder: ALI,
         projekt: [ALTAN],
-        kostnader: [kostnad({ id: "k", totalbelopp: 6_000 * KR, betaldatum: "2024-06-01", projekt_id: "altan" })],
+        kostnader: [kostnad({ id: "k", totalbelopp: 6_000 * KR, dokumentdatum: "2024-06-01", projekt_id: "altan" })],
       }),
     );
     expect(ex.ruta4_individuellt).toBe(3_000 * KR);

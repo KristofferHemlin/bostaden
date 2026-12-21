@@ -49,7 +49,7 @@ function inomAr(a: number, u: Kvittourval): boolean {
   return true;
 }
 
-const SKAL_ORDNING: Kvittofraga["skal"][] = ["utan_belopp", "utan_betaldatum", "utan_hog", "vantar_pa_fragor"];
+const SKAL_ORDNING: Kvittofraga["skal"][] = ["utan_belopp", "utan_datum", "utan_hog", "vantar_pa_fragor"];
 
 /**
  * Kvittofragorna ur underlagets Återstår. Ett kvitto fragas en gang, med det
@@ -64,7 +64,7 @@ export function kvittofragor(
 ): Kvittofraga[] {
   const perKvitto = new Map<string, Kvittofraga>();
   for (const k of ex.aterstaende_kvitton) {
-    if (k.orsak !== "utan_hog" && k.orsak !== "utan_betaldatum" && k.orsak !== "utan_belopp") continue;
+    if (k.orsak !== "utan_hog" && k.orsak !== "utan_datum" && k.orsak !== "utan_belopp") continue;
     const f = kvitto(k.kostnad_id);
     if (!f || !inomKvitto(f.datum, urval)) continue;
     const forut = perKvitto.get(k.kostnad_id);

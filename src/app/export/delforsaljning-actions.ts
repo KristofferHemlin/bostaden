@@ -94,7 +94,7 @@ export async function sparaDelforsaljningensDatumOchPris(
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
-    select: { tilltradesdatum: true, forsaljningsdatum: true },
+    select: { inkopsdatum: true, forsaljningsdatum: true },
   });
   const gammalt = sparadDag(perioden.fran);
   const ovriga = await prisma.agarperiod.findMany({
@@ -108,7 +108,7 @@ export async function sparaDelforsaljningensDatumOchPris(
   const fel = datumFel({
     datum: nyttDatum,
     gammalt,
-    tilltrade: sparadDag(bostad.tilltradesdatum),
+    tilltrade: sparadDag(bostad.inkopsdatum),
     idag: idagISverige(),
     forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
     ovriga: ovriga.map((o) => sparadDag(o.fran)),

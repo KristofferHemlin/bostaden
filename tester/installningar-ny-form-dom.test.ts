@@ -67,7 +67,7 @@ async function rendera(andelar: { egen: number; annan: number } = { egen: 50, an
           upplatelseform: "fastighet", identifiering: "", storlek: "", sald: false,
         },
         forvarvet: {
-          tilltradesdatum: "2019-06-01", kopeskillingOren: 300_000_000n, kopkostnaderOren: 2_000_000n,
+          inkopsdatum: "2019-06-01", kopeskillingOren: 300_000_000n, kopkostnaderOren: 2_000_000n,
           arBostadsratt: false, agarandelProcent: andelar.egen,
           bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null }, kop: null,
         },

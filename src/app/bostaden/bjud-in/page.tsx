@@ -42,7 +42,7 @@ export default async function BjudInSida({
         egenAndel={egenAndel}
         dit={dit}
         kopeskillingOren={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
-        tilltradesdatum={sparadDag(bostad.tilltradesdatum)}
+        inkopsdatum={sparadDag(bostad.inkopsdatum)}
       />
     </Skarm>
   );

@@ -60,7 +60,7 @@ function seeda({ annan, inbjudan }: { annan: boolean; inbjudan: boolean }) {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: BOSTAD, adress: "Exempelgatan 1", upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false, kopeskilling: 350_000_000n,
+    inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false, kopeskilling: 350_000_000n,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: 50 });
   if (annan) {

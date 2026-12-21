@@ -55,7 +55,7 @@ describe("urvalet ur Återstår", () => {
     const f = kvittofragor(
       ex([
         { kostnad_id: "a", orsak: "utan_hog" },
-        { kostnad_id: "b", orsak: "utan_betaldatum" },
+        { kostnad_id: "b", orsak: "utan_datum" },
         { kostnad_id: "c", orsak: "utan_belopp" },
         { kostnad_id: "d", orsak: "fore_tilltradet" },
         { kostnad_id: "e", orsak: "efter_forsaljningen" },
@@ -66,7 +66,7 @@ describe("urvalet ur Återstår", () => {
     );
     expect(f.map((k) => [k.id, k.skal])).toEqual([
       ["a", "utan_hog"],
-      ["b", "utan_betaldatum"],
+      ["b", "utan_datum"],
       ["c", "utan_belopp"],
     ]);
   });
@@ -75,12 +75,12 @@ describe("urvalet ur Återstår", () => {
     const f = kvittofragor(
       ex([
         { kostnad_id: "a", orsak: "utan_hog" },
-        { kostnad_id: "a", orsak: "utan_betaldatum" },
+        { kostnad_id: "a", orsak: "utan_datum" },
       ]),
       () => SNICKERI,
       () => "",
     );
-    expect(f.map((k) => [k.id, k.skal])).toEqual([["a", "utan_betaldatum"]]);
+    expect(f.map((k) => [k.id, k.skal])).toEqual([["a", "utan_datum"]]);
   });
 
   it("ett projekt som väntar på sina frågor är en fråga, med beloppet för alla år", () => {
@@ -208,7 +208,7 @@ describe("arPreliminart och paminnelser med svaret Räkna inte med det", () => {
   });
 
   it("svaret besvarar utan projekt, utan betaldatum och utan belopp – inte frågan om arbetet före försäljningen", () => {
-    for (const orsak of ["utan_hog", "utan_betaldatum", "utan_belopp"]) {
+    for (const orsak of ["utan_hog", "utan_datum", "utan_belopp"]) {
       expect(arPreliminart(ex(kv("a", orsak)), new Set()), orsak).toBe(true);
       expect(arPreliminart(ex(kv("a", orsak)), new Set(["a"])), orsak).toBe(false);
       expect(paminnelser(ex(kv("a", orsak)), new Set(["a"])), orsak).toEqual([]);
@@ -217,7 +217,7 @@ describe("arPreliminart och paminnelser med svaret Räkna inte med det", () => {
   });
 
   it("ett kvitto med två skäl och svaret: inget ord; ett annat obesvarat kvitto: ordet och en rad", () => {
-    const lista = [kv("a", "utan_hog"), kv("a", "utan_betaldatum"), kv("b", "utan_belopp")];
+    const lista = [kv("a", "utan_hog"), kv("a", "utan_datum"), kv("b", "utan_belopp")];
     expect(arPreliminart(ex(...lista.slice(0, 2)), new Set(["a"]))).toBe(false);
     expect(arPreliminart(ex(...lista), new Set(["a"]))).toBe(true);
     expect(paminnelser(ex(...lista), new Set(["a"]))).toEqual([{ skal: "utan_belopp", antal: 1 }]);

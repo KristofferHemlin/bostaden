@@ -48,7 +48,7 @@ const BESKED: Underlagsbesked = {
   arUnderTroskeln: { antal: 1, troskelbelopp: 500_000 },
   arOverTroskeln: null,
   bostadsfragorNollstalls: false,
-  bekraftelse: '[["tilltradesdatum","2020-06-01"]]',
+  bekraftelse: '[["inkopsdatum","2020-06-01"]]',
 };
 
 let behallare: HTMLDivElement;
@@ -75,7 +75,7 @@ async function oppnaKortet() {
     rot.render(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2019-06-01",
+          inkopsdatum: "2019-06-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
           kop: null,
@@ -133,12 +133,12 @@ describe("beskedet i kortet Förvärvet", () => {
     await oppnaKortet();
     await skrivAr("2020");
     await spara();
-    expect(skickat(0).get("tilltradesdatum"), "förutsättningen: det nya datumet skickades").toBe("2020-06-01");
+    expect(skickat(0).get("inkopsdatum"), "förutsättningen: det nya datumet skickades").toBe("2020-06-01");
     expect(skickat(0).get(BEKRAFTAD_ANDRING)).toBe("");
     await act(async () => svaret(UNDERLAGSBESKED_SPARA)!.click());
     await vanta();
     expect(h.sparaForvarvet).toHaveBeenCalledTimes(2);
-    expect(skickat(1).get("tilltradesdatum")).toBe("2020-06-01");
+    expect(skickat(1).get("inkopsdatum")).toBe("2020-06-01");
     expect(skickat(1).get(BEKRAFTAD_ANDRING)).toBe(BESKED.bekraftelse);
     expect(rutan()).toBeNull();
     expect(onKlar).toHaveBeenLastCalledWith(false);
@@ -153,7 +153,7 @@ describe("beskedet i kortet Förvärvet", () => {
     expect(rutan()).toBeNull();
     expect(h.sparaForvarvet).toHaveBeenCalledOnce();
     expect(onKlar).not.toHaveBeenCalledWith(false);
-    const dolt = behallare.querySelector<HTMLInputElement>('input[name="tilltradesdatum"]');
+    const dolt = behallare.querySelector<HTMLInputElement>('input[name="inkopsdatum"]');
     expect(dolt?.value).toBe("2020-06-01");
   });
 });

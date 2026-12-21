@@ -56,7 +56,7 @@ function lydelse(rad: string): string {
 
 function bostad(extra: Record<string, unknown> = {}) {
   h.db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling: 300_000_000n, kopkostnader: 2_000_000n, ...extra,
   });
 }

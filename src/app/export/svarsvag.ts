@@ -68,7 +68,7 @@ export function svarsvagFor(
             ? `/projekt/${k.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${encodeURIComponent(tillbaka)}`
             : k.skal === "utan_belopp"
               ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`
-              : k.skal === "utan_betaldatum"
+              : k.skal === "utan_datum"
                 ? `/kostnad/${k.id}?fran=${encodeURIComponent(deklarationensAdress(d))}`
                 : `/projekt/nytt?kvitto=${k.id}&tillbaka=${encodeURIComponent(tillbaka)}`;
         return { slag: "kvitto", kvitto: k, projekt: vy.projektval, href };

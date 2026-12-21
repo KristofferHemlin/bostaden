@@ -19,7 +19,7 @@ import { kostnad } from "./_hjalp";
 /** En kvittopost som kvittolistan bygger den; datum = betaldatum, annars
  *  dokumentdatum som reserv (for sorteringen, aldrig for aret). */
 function post(k: Kostnad, dokumentdatum = "2026-01-15") {
-  return { kostnad: k, datum: k.betaldatum ?? dokumentdatum };
+  return { kostnad: k, datum: k.dokumentdatum ?? dokumentdatum };
 }
 
 function grupp(poster: ReturnType<typeof post>[], ar: number | null) {
@@ -27,10 +27,10 @@ function grupp(poster: ReturnType<typeof post>[], ar: number | null) {
 }
 
 // De tva kvittona som avvikelsen mattes pa 2026-10-01.
-const BYGGMAX = kostnad({ id: "byggmax", betaldatum: "2026-09-12", totalbelopp: 100_000_000, projekt_id: null });
+const BYGGMAX = kostnad({ id: "byggmax", dokumentdatum: "2026-09-12", totalbelopp: 100_000_000, projekt_id: null });
 const NORDSTROM = kostnad({
   id: "nordstrom",
-  betaldatum: "2026-09-08",
+  dokumentdatum: "2026-09-08",
   totalbelopp: 6_081_250,
   rot_utnyttjat: 1_158_750,
 });
@@ -40,7 +40,7 @@ const NORDSTROM = kostnad({
 // "Avrakning, fordelning och andel"): 10 000 - 1 000 - 3 000 = 6 000 kr.
 const PRIVAT_OCH_ROT = kostnad({
   id: "privat-rot",
-  betaldatum: "2026-04-01",
+  dokumentdatum: "2026-04-01",
   totalbelopp: 1_000_000,
   rot_utnyttjat: 300_000,
   rader: [
@@ -54,7 +54,7 @@ const PRIVAT_OCH_ROT = kostnad({
 });
 
 // Obetald faktura, dokumentdaterad 2026. Hor inte till nagot ar.
-const UTAN_BETALDATUM = kostnad({ id: "obetald", betaldatum: null, totalbelopp: 250_000 });
+const UTAN_DATUM = kostnad({ id: "obetald", dokumentdatum: null, totalbelopp: 250_000 });
 
 describe("kvittolistans arsrubrik raknar samma sak som Inlagt {ar}", () => {
   it("summerar efter ROT – 1 049 225 kr, inte 1 060 812,50", () => {
@@ -68,16 +68,16 @@ describe("kvittolistans arsrubrik raknar samma sak som Inlagt {ar}", () => {
   });
 
   it("en kostnad utan betaldatum hamnar under Utan betaldatum och i ingen arssumma", () => {
-    const poster = [post(NORDSTROM), post(UTAN_BETALDATUM, "2026-08-01")];
-    expect(kostnadensAr(UTAN_BETALDATUM)).toBeNull();
+    const poster = [post(NORDSTROM), post(UTAN_DATUM, "2026-08-01")];
+    expect(kostnadensAr(UTAN_DATUM)).toBeNull();
     expect(grupp(poster, null)?.poster.map((p) => p.kostnad.id)).toEqual(["obetald"]);
     expect(grupp(poster, 2026)?.poster.map((p) => p.kostnad.id)).toEqual(["nordstrom"]);
     expect(grupp(poster, 2026)?.summa).toBe(4_922_500);
-    expect(inlagtArsbelopp({ kostnader: [NORDSTROM, UTAN_BETALDATUM] }, 2026)).toBe(4_922_500);
+    expect(inlagtArsbelopp({ kostnader: [NORDSTROM, UTAN_DATUM] }, 2026)).toBe(4_922_500);
   });
 
   it("livstidssumman raknar kostnaden utan betaldatum anda", () => {
-    expect(samlatBelopp({ kostnader: [NORDSTROM, UTAN_BETALDATUM] })).toBe(5_172_500);
+    expect(samlatBelopp({ kostnader: [NORDSTROM, UTAN_DATUM] })).toBe(5_172_500);
   });
 
   it("varje arsgrupp ar lika med Inlagt {ar} for samma kvitton", () => {
@@ -85,10 +85,10 @@ describe("kvittolistans arsrubrik raknar samma sak som Inlagt {ar}", () => {
       BYGGMAX,
       NORDSTROM,
       PRIVAT_OCH_ROT,
-      UTAN_BETALDATUM,
-      kostnad({ id: "2025", betaldatum: "2025-12-30", totalbelopp: 420_000, rot_utnyttjat: 120_000 }),
-      kostnad({ id: "arkiverad", betaldatum: "2026-02-02", arkiverad: true }),
-      { ...kostnad({ id: "utkast", betaldatum: "2026-03-03" }), totalbelopp: null },
+      UTAN_DATUM,
+      kostnad({ id: "2025", dokumentdatum: "2025-12-30", totalbelopp: 420_000, rot_utnyttjat: 120_000 }),
+      kostnad({ id: "arkiverad", dokumentdatum: "2026-02-02", arkiverad: true }),
+      { ...kostnad({ id: "utkast", dokumentdatum: "2026-03-03" }), totalbelopp: null },
     ];
     const grupper = grupperaPerAr(kostnader.map((k) => post(k)));
     // Utan betaldatum star sist sedan 2026-11-11 (docs/design.md, Kvittolistan).

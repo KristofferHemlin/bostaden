@@ -57,23 +57,23 @@ describe("inmatningen – varje avvisning har en mening", () => {
         falt: "totalbelopp",
         fel: "Fyll i ett belopp större än noll, t.ex. 1 020,95.",
       },
-      { falt: "betaldatum", fel: tomtDatumMening() },
+      { falt: "dokumentdatum", fel: tomtDatumMening() },
       { falt: "leverantor", fel: "Fyll i leverantör." },
     ]);
   });
 
-  it("ett tomt betaldatum ger en mening, inte en till för det dolda kvittodatumet", () => {
+  it("ett tomt datum ger en mening, vid det enda datumfältet", () => {
     const datumfel = felen(inmatning({ leverantor: "X", totalbelopp: "1" })).filter(
-      (f) => f.falt === "betaldatum" || f.falt === "dokumentdatum",
+      (f) => f.falt === "dokumentdatum",
     );
-    expect(datumfel).toEqual([{ falt: "betaldatum", fel: tomtDatumMening() }]);
+    expect(datumfel).toEqual([{ falt: "dokumentdatum", fel: tomtDatumMening() }]);
   });
 
-  it("ett tömt Kvittots datum, när det syns, får sin egen mening", () => {
+  it("ett betaldatum från en äldre klient räcker inte: kvittots datum krävs", () => {
     const datumfel = felen(inmatning({ leverantor: "X", totalbelopp: "1", betaldatum: "2026-01-08" })).filter(
-      (f) => f.falt === "betaldatum" || f.falt === "dokumentdatum",
+      (f) => f.falt === "dokumentdatum",
     );
-    expect(datumfel).toEqual([{ falt: "dokumentdatum", fel: "Fyll i kvittots datum." }]);
+    expect(datumfel).toEqual([{ falt: "dokumentdatum", fel: tomtDatumMening() }]);
   });
 
   it("varje fel har en icke-tom mening", () => {
@@ -85,7 +85,6 @@ describe("inmatningen – varje avvisning har en mening", () => {
       inmatning({
         totalbelopp: "45 250,00",
         dokumentdatum: "2019-05-08",
-        betaldatum: "2019-05-08",
         leverantor: "Golvproffsen i Solna",
       }),
     );
@@ -99,7 +98,6 @@ describe("inmatningen – varje avvisning har en mening", () => {
           totalbelopp: "1 000",
           rot_utnyttjat: "2 000",
           dokumentdatum: "2026-01-01",
-          betaldatum: "2026-01-01",
           leverantor: "X",
         }),
       ),
@@ -119,7 +117,7 @@ describe("inmatningen – ett fel ger ett meddelande", () => {
     // Datumfältet rapporterar "" för ett ogiltigt datum, så formuläret
     // underkänner det som tomt …
     const formularetsFel = felen(inmatning({ leverantor: "X", totalbelopp: "1" }))
-      .find((f) => f.falt === "betaldatum")?.fel;
+      .find((f) => f.falt === "dokumentdatum")?.fel;
     expect(formularetsFel).toBe(tomtDatumMening());
     // … men fältet visar bara ett av dem, och det sanna.
     expect(datumfaltetsMeddelande(egetFel, formularetsFel)).toBe("Ogiltig dag.");
@@ -281,7 +279,7 @@ describe("dialogernas svar följer 44 px-regeln", () => {
 
 describe("bekräftelsen vid sparandet – före tillträdet", () => {
   const BAS = {
-    tilltradesdatum: "2022-02-02",
+    inkopsdatum: "2022-02-02",
     bekraftatKvittodatum: null,
     harBilaga: true,
     bilagaBekraftad: false,
@@ -357,38 +355,33 @@ describe("bekräftelsen vid sparandet – före tillträdet", () => {
 });
 
 describe("inmatningens meddelanden namnger fältet som det heter på skärmen", () => {
-  // Inmatningen har ett fält, "Datum", som sätter både dokumentdatum och
-  // betaldatum. Ett meddelande om "Betaldatum" pekar på ett fält som inte
-  // finns där.
-  it("ett datum före 1974 säger 'Datum', inte 'Betaldatum'", () => {
+  // Inmatningen har ett enda datumfält, kvittots datum (CLAUDE.md, "Datumen",
+  // 2026-12-21). Inget meddelande får namnge Betaldatum, som inte finns.
+  it("ett datum före 1974 säger 'Datum', vid det enda datumfältet", () => {
     const fel = felen(
       inmatning({
         totalbelopp: "1 000",
         dokumentdatum: "1965-06-01",
-        betaldatum: "1965-06-01",
         leverantor: "X",
       }),
     );
     expect(fel).toEqual([
-      { falt: "betaldatum", fel: "Datum före 1974 stöds inte." },
+      { falt: "dokumentdatum", fel: "Datum före 1974 stöds inte." },
     ]);
   });
 
-  // Till 2026-11-18 hette inmatningens enda datumfalt "Datum", och inget
-  // meddelande fick namna Betaldatum, ett falt som inte fanns pa skarmen. Nu
-  // heter faltet Betaldatum, och det ar "Kvittots datum" som bara syns nar det
-  // skiljer sig – sa inget meddelande far namna det nar datumen ar samma dag.
-  it("med samma dag i båda nämner inget meddelande Kvittots datum, som då inte syns", () => {
+  it("inget meddelande nämner Betaldatum", () => {
     for (const fd of [
       inmatning({}),
-      inmatning({ totalbelopp: "1", dokumentdatum: "1965-06-01", betaldatum: "1965-06-01", leverantor: "X" }),
-      inmatning({ totalbelopp: "1", dokumentdatum: "fel", betaldatum: "fel", leverantor: "X" }),
+      inmatning({ totalbelopp: "1", dokumentdatum: "1965-06-01", leverantor: "X" }),
+      inmatning({ totalbelopp: "1", dokumentdatum: "fel", leverantor: "X" }),
     ]) {
-      for (const f of felen(fd)) expect(f.fel).not.toMatch(/kvittots datum/i);
+      for (const f of felen(fd)) expect(f.fel).not.toMatch(/betaldatum/i);
     }
   });
 
-  it("ett tomt datumfält namnges som det heter på skärmen, Betaldatum", () => {
-    expect(tomtDatumMening().toLowerCase()).toContain("betaldatum");
+  it("ett tomt datumfält: designfilens mening, som inte nämner Betaldatum", () => {
+    expect(tomtDatumMening()).toBe("Fyll i datumet.");
   });
 });
+

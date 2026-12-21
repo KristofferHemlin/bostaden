@@ -91,7 +91,7 @@ function seeda() {
     db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
-  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
+  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   for (const [id, namn] of [[KOK, "Kök"], [BADRUM, "Badrum"], [ALTAN, "Altan"]]) {
     db.lagg("projekt", { id, bostad_id: X, namn, ar: 2026, atgardstyp: "utbytt", battre_kvalitet: false, skick_forvarv: 2 });

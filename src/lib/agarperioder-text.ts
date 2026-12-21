@@ -37,8 +37,8 @@ export const FEL_FORE_TILLTRADET = "Datumet måste ligga efter ditt tillträde. 
 
 /** Sant nar ett ifyllt datum for kopet inte ligger efter tilltradet. Samma
  *  jamforelse som servern gor (src/lib/agarperioder.ts). */
-export function kopetForeTilltradet(kopdatum: string, tilltradesdatum: string | null | undefined): boolean {
-  return kopdatum !== "" && !!tilltradesdatum && kopdatum <= tilltradesdatum;
+export function kopetForeTilltradet(kopdatum: string, inkopsdatum: string | null | undefined): boolean {
+  return kopdatum !== "" && !!inkopsdatum && kopdatum <= inkopsdatum;
 }
 
 const STANDARD_PRIS = "t.ex. 500 000";

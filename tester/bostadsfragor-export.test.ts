@@ -22,7 +22,7 @@ function bygg(
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum,
       nybyggd_vid_forvarv: nybyggd,
     },
@@ -45,8 +45,8 @@ const GOLV = projekt({
   skick_forsaljning: 5,
 });
 const KVITTON = [
-  kostnad({ id: "k1", projekt_id: "p1", totalbelopp: 300_000, betaldatum: "2030-03-01" }),
-  kostnad({ id: "k2", projekt_id: "p2", totalbelopp: 300_000, betaldatum: "2030-03-01" }),
+  kostnad({ id: "k1", projekt_id: "p1", totalbelopp: 300_000, dokumentdatum: "2030-03-01" }),
+  kostnad({ id: "k2", projekt_id: "p2", totalbelopp: 300_000, dokumentdatum: "2030-03-01" }),
 ];
 
 describe("obesvarade bostadsfragor och bara grundforbattringar: underlaget som vanligt", () => {
@@ -54,7 +54,7 @@ describe("obesvarade bostadsfragor och bara grundforbattringar: underlaget som v
   // ren grundforbattring som svaret inte rorde. Talet ar detsamma vilket
   // svaret an blir: provat mot bada.
   it("en ren grundforbattring sammanstalls, med samma tal som vid bada svaren", () => {
-    const altan = kostnad({ id: "k3", projekt_id: "p1", totalbelopp: 800_000, betaldatum: "2030-03-01" });
+    const altan = kostnad({ id: "k3", projekt_id: "p1", totalbelopp: 800_000, dokumentdatum: "2030-03-01" });
     const indata = { projekt: [ALTAN], kostnader: [altan] };
     const ex = byggK6aExport(bygg(null, indata));
     expect(ex.ruta4_brutto).toBe(800_000);
@@ -83,10 +83,10 @@ describe("obesvarade bostadsfragor och ett byte som inte raknas: underlaget som 
   // reparationsdel redan borta efter resten av steg 3 andrar svaret ingenting,
   // och underlaget vantar inte pa det (docs/design.md, "Bandet syns bara när
   // svaret ändrar något"). Varje fall provar talet mot bada svaren.
-  const altan = kostnad({ id: "k3", projekt_id: "p1", totalbelopp: 800_000, betaldatum: "2030-03-01" });
+  const altan = kostnad({ id: "k3", projekt_id: "p1", totalbelopp: 800_000, dokumentdatum: "2030-03-01" });
 
   it("ett utbytt projekt med bara ett kvitto fore tilltradet", () => {
-    const fore = kostnad({ id: "k4", projekt_id: "p2", totalbelopp: 300_000, betaldatum: "2009-06-01" });
+    const fore = kostnad({ id: "k4", projekt_id: "p2", totalbelopp: 300_000, dokumentdatum: "2009-06-01" });
     const indata = { projekt: [ALTAN, GOLV], kostnader: [altan, fore] };
     const ex = byggK6aExport(bygg(null, indata));
     expect(ex.ruta4_brutto).toBe(800_000);
@@ -98,7 +98,7 @@ describe("obesvarade bostadsfragor och ett byte som inte raknas: underlaget som 
 
   it("ett utbytt projekt vars reparation ligger utanfor femarsfonstret", () => {
     // Forsaljning 2032: fonstret borjar 2027, sa 2020 ar utanfor.
-    const gammal = kostnad({ id: "k5", projekt_id: "p2", totalbelopp: 300_000, betaldatum: "2020-06-01" });
+    const gammal = kostnad({ id: "k5", projekt_id: "p2", totalbelopp: 300_000, dokumentdatum: "2020-06-01" });
     const indata = { projekt: [ALTAN, GOLV], kostnader: [altan, gammal] };
     const ex = byggK6aExport(bygg(null, indata));
     expect(ex.ruta4_brutto).toBe(800_000);

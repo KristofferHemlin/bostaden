@@ -25,7 +25,7 @@ export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsv
   const del = d.slag === "del" ? fakta.delforsaljningar.find((x) => x.id === d.id) : undefined;
   switch (f.nyckel) {
     case "tilltrade":
-      return parad(bostad.tilltradesdatum || null, kronor(fakta.kopeskilling));
+      return parad(bostad.inkopsdatum || null, kronor(fakta.kopeskilling));
     case "kopkostnader":
       return kronor(fakta.kopkostnader);
     case "forsta_agaren":

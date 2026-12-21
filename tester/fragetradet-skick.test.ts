@@ -91,7 +91,7 @@ describe("fragetradet delar avdragsgrundande i grundforbattring och reparation",
   });
 
   it("utbytt, battre kvalitet, 3 000 kr med 1 kr merkostnad, skick 1->4, ar 2022 vid forsaljning 2026: 1 kr grundforbattring, 1 800 kr reparation", () => {
-    const k = kostnad({ totalbelopp: 300_000, betaldatum: "2022-06-01" });
+    const k = kostnad({ totalbelopp: 300_000, dokumentdatum: "2022-06-01" });
     const uppdelning = delaIKategorier(k, {
       atgardstyp: "utbytt",
       battre_kvalitet: true,
@@ -104,7 +104,7 @@ describe("fragetradet delar avdragsgrundande i grundforbattring och reparation",
     // 2022 ligger inom femarsfonstret (2021-2026) sa tidsgranserna ska inte
     // andra nagot har – detta bekraftar bara att fallet inte rakar sta utanfor.
     const efterTidsgranser = tillampaTidsgranser(uppdelning, {
-      betaldatum: "2022-06-01",
+      datum: "2022-06-01",
       forsaljningsAr: 2026,
       femarsfonsterAr: 5,
       upplatelseform: "fastighet",

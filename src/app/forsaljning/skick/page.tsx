@@ -87,6 +87,7 @@ export default async function SkickForsaljningSida({
       rader: { some: { fordelningar: { some: { projekt_id: { in: kandidater.map((p) => p.id) } } } } },
     },
     select: {
+      dokumentdatum: true,
       betaldatum: true,
       rader: { select: { fordelningar: { select: { projekt_id: true } } } },
     },

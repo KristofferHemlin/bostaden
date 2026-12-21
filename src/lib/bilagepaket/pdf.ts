@@ -157,7 +157,7 @@ function ritaForsattssida(
   if (f.identifiering) {
     rader.push([IDENTIFIERING_ETIKETT[f.upplatelseform], f.identifiering]);
   }
-  rader.push(["Tillträdesdatum", f.tilltradesdatum]);
+  rader.push(["Inköpsdatum", f.inkopsdatum]);
   rader.push(["Försäljningsdatum", f.forsaljningsdatum]);
   rader.push(["Ägarandel", `${f.agarandelProcent} %`]);
   rader.push(["Beloppen förs till", `Hjälpblankett SKV 2197 (${blankett})`]);

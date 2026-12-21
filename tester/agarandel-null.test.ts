@@ -62,13 +62,13 @@ function bygg(agarandel: number | null, belopp: number): K6aIndata {
   return {
     bostad: {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum: "2032-06-01",
       nybyggd_vid_forvarv: false,
     },
     medlemskap: { agarandel },
     projekt: [projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Altan" })],
-    kostnader: [kostnad({ id: "k1", betaldatum: "2030-04-01", totalbelopp: belopp, projekt_id: "p1" })],
+    kostnader: [kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: belopp, projekt_id: "p1" })],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,
   };
@@ -151,7 +151,7 @@ function seeda(andelar: { anna: number | null; doris?: number | null }) {
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: andelar.anna });
@@ -267,7 +267,7 @@ describe("kompletteringssteget med en obesvarad andel", () => {
     h.inloggad = { id: ANNA, email: "anna@exempel.se" };
     const data = new FormData();
     data.set("agarandel", "");
-    data.set("tilltradesdatum", "2019-06-01");
+    data.set("inkopsdatum", "2019-06-01");
     const res = await skapaBilagepaket({ ok: false, fel: "" }, data);
     expect(res).toEqual({ ok: false, fel: ANDEL_SAKNAS });
     expect(h.db.tabell("medlemskap")[0].agarandel).toBeNull();

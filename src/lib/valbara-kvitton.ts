@@ -22,7 +22,7 @@ import { INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
  *  hor dit ar da inte med. Utan den: projektskapandets sista steg. */
 export async function hamtaValbaraKvitton(bostadId: string, projektId?: string): Promise<ValbartKvitto[]> {
   const [bostad, kostnadRader, projektRader] = await Promise.all([
-    prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { tilltradesdatum: true, forsaljningsdatum: true } }),
+    prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { inkopsdatum: true, forsaljningsdatum: true } }),
     prisma.kostnad.findMany({
       where: { bostad_id: bostadId, ...INTE_TOMT_UTKAST },
       include: { rader: { include: { fordelningar: true } } },
@@ -35,7 +35,7 @@ export async function hamtaValbaraKvitton(bostadId: string, projektId?: string):
     .map((k) => ({ rad: k, doman: tillDomanKostnad(k) }))
     .filter(({ doman }) => kvittoGarAttKoppla(doman, projektId))
     .map(({ rad: k, doman }) => {
-      const datum = k.betaldatum ?? k.dokumentdatum;
+      const datum = k.dokumentdatum ?? k.betaldatum;
       const text = kvittoradText({
         anteckning: k.anteckning,
         leverantor: k.leverantor,

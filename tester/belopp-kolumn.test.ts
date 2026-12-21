@@ -53,16 +53,16 @@ const PROJEKT = [
 ];
 
 const KOSTNADER: Kostnad[] = [
-  kostnad({ id: "k-uterum", totalbelopp: 9_500_000, betaldatum: "2017-05-10", projekt_id: "uterum" }),
-  kostnad({ id: "k-golv", totalbelopp: 4_200_000, betaldatum: "2017-08-20", projekt_id: "golv" }),
-  kostnad({ id: "k-maleri", totalbelopp: 6_000_000, betaldatum: "2023-04-02", projekt_id: "maleri" }),
-  kostnad({ id: "k-belysning", totalbelopp: 320_000, betaldatum: "2024-09-01", projekt_id: "belysning" }),
+  kostnad({ id: "k-uterum", totalbelopp: 9_500_000, dokumentdatum: "2017-05-10", projekt_id: "uterum" }),
+  kostnad({ id: "k-golv", totalbelopp: 4_200_000, dokumentdatum: "2017-08-20", projekt_id: "golv" }),
+  kostnad({ id: "k-maleri", totalbelopp: 6_000_000, dokumentdatum: "2023-04-02", projekt_id: "maleri" }),
+  kostnad({ id: "k-belysning", totalbelopp: 320_000, dokumentdatum: "2024-09-01", projekt_id: "belysning" }),
 ];
 
 const EX = byggK6aExport({
   bostad: {
     upplatelseform: "fastighet",
-    tilltradesdatum: "2016-06-01",
+    inkopsdatum: "2016-06-01",
     forsaljningsdatum: "2026-09-15",
     nybyggd_vid_forvarv: false,
   },
@@ -129,7 +129,7 @@ describe("sida 2: beloppet står kvar när åtgärden faller bort", () => {
 describe("det som inte ska ändras", () => {
   it("en bortfallen rad får fortfarande inga bilagor i bilagepaketet", () => {
     const kostnadsinfo = new Map(
-      KOSTNADER.map((k) => [k.id, { betaldatum: k.betaldatum, bilagaIder: [`b-${k.id}`] }]),
+      KOSTNADER.map((k) => [k.id, { datum: k.dokumentdatum, bilagaIder: [`b-${k.id}`] }]),
     );
     const poster = byggBilageforteckning(
       [...EX.sida1.rader, ...EX.sida2.rader],
@@ -160,9 +160,9 @@ describe("sida 1: beloppet står kvar när grundförbättringen faller bort", ()
 
   it("en grundförbättring som faller på tröskeln: hela beloppet, 0 kr avdragsgill del, tröskeln som skäl", () => {
     const brevlada = projekt({ id: "brevlada", namn: "Satte upp en brevlåda", atgardstyp: "nytt_tillagg" });
-    const k = kostnad({ id: "k-brevlada", totalbelopp: 320_000, betaldatum: "2025-05-01", projekt_id: "brevlada" });
+    const k = kostnad({ id: "k-brevlada", totalbelopp: 320_000, dokumentdatum: "2025-05-01", projekt_id: "brevlada" });
     const ex = byggK6aExport({
-      bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+      bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
       medlemskap: { agarandel: 100 },
       projekt: [brevlada],
       kostnader: [k],
@@ -178,9 +178,9 @@ describe("sida 1: beloppet står kvar när grundförbättringen faller bort", ()
   });
 
   it("en grundförbättring före den bakre gränsen: hela beloppet, 0 kr avdragsgill del, och ett skäl med årtalet", () => {
-    const k = kostnad({ id: "k-1972", totalbelopp: 900_000, betaldatum: "1972-06-01", projekt_id: "p1" });
+    const k = kostnad({ id: "k-1972", totalbelopp: 900_000, dokumentdatum: "1972-06-01", projekt_id: "p1" });
     const ex = byggK6aExport({
-      bostad: { upplatelseform: "bostadsratt", tilltradesdatum: "1970-01-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+      bostad: { upplatelseform: "bostadsratt", inkopsdatum: "1970-01-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
       medlemskap: { agarandel: 100 },
       projekt: [projekt({ atgardstyp: "nybyggnad" })],
       kostnader: [k],
@@ -194,9 +194,9 @@ describe("sida 1: beloppet står kvar när grundförbättringen faller bort", ()
   });
 
   it("utan försäljning har den bakre gränsen samma skäl", () => {
-    const k = kostnad({ id: "k-1972", totalbelopp: 900_000, betaldatum: "1972-06-01", projekt_id: "p1" });
+    const k = kostnad({ id: "k-1972", totalbelopp: 900_000, dokumentdatum: "1972-06-01", projekt_id: "p1" });
     const ex = byggK6aExport({
-      bostad: { upplatelseform: "bostadsratt", tilltradesdatum: "1970-01-01", forsaljningsdatum: null, nybyggd_vid_forvarv: false },
+      bostad: { upplatelseform: "bostadsratt", inkopsdatum: "1970-01-01", forsaljningsdatum: null, nybyggd_vid_forvarv: false },
       medlemskap: { agarandel: 100 },
       projekt: [projekt({ atgardstyp: "nybyggnad" })],
       kostnader: [k],

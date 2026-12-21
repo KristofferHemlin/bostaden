@@ -19,7 +19,7 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 
 const VILLA: K6aIndata["bostad"] = {
   upplatelseform: "fastighet",
-  tilltradesdatum: "2016-06-01",
+  inkopsdatum: "2016-06-01",
   forsaljningsdatum: "2026-09-15",
   nybyggd_vid_forvarv: false,
 };
@@ -52,9 +52,9 @@ describe("fönsterbytet över ett årsskifte", () => {
   const ex = bygg(
     [FONSTER, OVRIGT],
     [
-      kostnad({ id: "f2022", totalbelopp: 3_000_000, betaldatum: "2022-12-10", projekt_id: "fonster" }),
-      kostnad({ id: "f2023", totalbelopp: 2_000_000, betaldatum: "2023-01-15", projekt_id: "fonster" }),
-      kostnad({ id: "uterum", totalbelopp: 19_000_000, betaldatum: "2021-06-01", projekt_id: "ovrigt" }),
+      kostnad({ id: "f2022", totalbelopp: 3_000_000, dokumentdatum: "2022-12-10", projekt_id: "fonster" }),
+      kostnad({ id: "f2023", totalbelopp: 2_000_000, dokumentdatum: "2023-01-15", projekt_id: "fonster" }),
+      kostnad({ id: "uterum", totalbelopp: 19_000_000, dokumentdatum: "2021-06-01", projekt_id: "ovrigt" }),
     ],
   );
   const sida1 = (ar: number) =>
@@ -102,8 +102,8 @@ describe("två kvitton samma år", () => {
   const ex = bygg(
     [FONSTER],
     [
-      kostnad({ id: "a", totalbelopp: 3_000_000, betaldatum: "2023-03-01", projekt_id: "fonster" }),
-      kostnad({ id: "b", totalbelopp: 2_000_000, betaldatum: "2023-09-01", projekt_id: "fonster" }),
+      kostnad({ id: "a", totalbelopp: 3_000_000, dokumentdatum: "2023-03-01", projekt_id: "fonster" }),
+      kostnad({ id: "b", totalbelopp: 2_000_000, dokumentdatum: "2023-09-01", projekt_id: "fonster" }),
     ],
   );
 
@@ -152,7 +152,7 @@ describe("en merkostnad som inte går jämnt upp", () => {
     const ex = bygg(
       [p],
       ["2022", "2023", "2024"].map((ar) =>
-        kostnad({ id: `t${ar}`, totalbelopp: 1_000_000, betaldatum: `${ar}-05-01`, projekt_id: "tak" }),
+        kostnad({ id: `t${ar}`, totalbelopp: 1_000_000, dokumentdatum: `${ar}-05-01`, projekt_id: "tak" }),
       ),
     );
     expect(ex.sida1.rader).toHaveLength(3);
@@ -185,8 +185,8 @@ describe("blandad ROT inom ett år: basen är brutto", () => {
   const ex = bygg(
     [FONSTER],
     [
-      kostnad({ id: "medRot", totalbelopp: 3_000_000, rot_utnyttjat: 600_000, betaldatum: "2023-03-01", projekt_id: "fonster" }),
-      kostnad({ id: "utanRot", totalbelopp: 2_000_000, betaldatum: "2023-09-01", projekt_id: "fonster" }),
+      kostnad({ id: "medRot", totalbelopp: 3_000_000, rot_utnyttjat: 600_000, dokumentdatum: "2023-03-01", projekt_id: "fonster" }),
+      kostnad({ id: "utanRot", totalbelopp: 2_000_000, dokumentdatum: "2023-09-01", projekt_id: "fonster" }),
     ],
   );
 
@@ -208,8 +208,8 @@ describe("varningen om saknad merkostnad", () => {
     const ex = bygg(
       [utan],
       [
-        kostnad({ id: "a", totalbelopp: 3_000_000, betaldatum: "2022-12-10", projekt_id: "fonster" }),
-        kostnad({ id: "b", totalbelopp: 2_000_000, betaldatum: "2023-01-15", projekt_id: "fonster" }),
+        kostnad({ id: "a", totalbelopp: 3_000_000, dokumentdatum: "2022-12-10", projekt_id: "fonster" }),
+        kostnad({ id: "b", totalbelopp: 2_000_000, dokumentdatum: "2023-01-15", projekt_id: "fonster" }),
       ],
     );
     expect(

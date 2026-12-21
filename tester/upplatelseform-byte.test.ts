@@ -73,7 +73,7 @@ function formulardata(over: Record<string, string> = {}): FormData {
   const data = new FormData();
   const varden: Record<string, string> = {
     upplatelseform: "bostadsratt",
-    tilltradesdatum: "2018-06-01",
+    inkopsdatum: "2018-06-01",
     adress: "Ulriksborgsgatan 7",
     ort: "",
     place_id: "",

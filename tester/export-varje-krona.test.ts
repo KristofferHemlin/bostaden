@@ -14,7 +14,7 @@ function bygg(over: Partial<K6aIndata>): K6aIndata {
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2022-06-06",
+      inkopsdatum: "2022-06-06",
       forsaljningsdatum: null,
       nybyggd_vid_forvarv: false,
     },
@@ -46,14 +46,14 @@ function allaVisadeKronor(ex: K6aExport): number {
 const EL_FIX = projekt({ id: "elfix", namn: "El fix", atgardstyp: "planlosning" });
 const NORDSTROM = kostnad({
   id: "nordstrom",
-  betaldatum: "2026-09-08",
+  dokumentdatum: "2026-09-08",
   totalbelopp: 6_081_250,
   rot_utnyttjat: 1_158_750,
   projekt_id: "elfix",
 });
 const BYGGMAX = kostnad({
   id: "byggmax",
-  betaldatum: "2026-09-12",
+  dokumentdatum: "2026-09-12",
   totalbelopp: 100_000_000,
   projekt_id: null,
 });
@@ -71,23 +71,23 @@ describe("exportvyn redovisar varje krona", () => {
   });
 
   it("ett kvitto utan betaldatum aterstar, aven nar det ligger i en hog", () => {
-    const obetald = kostnad({ id: "obetald", betaldatum: null, totalbelopp: 250_000, projekt_id: "elfix" });
+    const obetald = kostnad({ id: "obetald", dokumentdatum: null, totalbelopp: 250_000, projekt_id: "elfix" });
     const kostnader = [NORDSTROM, obetald];
     const ex = byggK6aExport(bygg({ projekt: [EL_FIX], kostnader }));
     expect(ex.aterstaende_kvitton).toEqual([
-      { kostnad_id: "obetald", ar: null, belopp_brutto: 250_000, orsak: "utan_betaldatum" },
+      { kostnad_id: "obetald", ar: null, belopp_brutto: 250_000, orsak: "utan_datum" },
     ]);
     expect(allaVisadeKronor(ex)).toBe(samlatBelopp({ kostnader }));
   });
 
   it("en oklassificerad hog och en delvis kopplad rad gar ocksa ihop", () => {
     const hog = projekt({ id: "hog", namn: "Hög 1", atgardstyp: null });
-    const iHog = kostnad({ id: "ihog", betaldatum: "2026-03-01", totalbelopp: 700_000, projekt_id: "hog" });
+    const iHog = kostnad({ id: "ihog", dokumentdatum: "2026-03-01", totalbelopp: 700_000, projekt_id: "hog" });
     // 10 000 kr med 3 000 kr ROT, 60 % kopplat till El fix – resten ligger
     // okopplat och aterstar: 4 200 kr pa sidan, 2 800 kr kvar.
     const delvis = kostnad({
       id: "delvis",
-      betaldatum: "2026-05-01",
+      dokumentdatum: "2026-05-01",
       totalbelopp: 1_000_000,
       rot_utnyttjat: 300_000,
       projekt_id: "elfix",
@@ -114,7 +114,7 @@ describe("exportvyn redovisar varje krona", () => {
       { ...kostnad({ id: "utkast", projekt_id: null }), totalbelopp: null },
       kostnad({
         id: "privat",
-        betaldatum: "2026-04-01",
+        dokumentdatum: "2026-04-01",
         totalbelopp: 100_000,
         rader: [
           { artikel: "slang", belopp: 100_000, fordelningar: [{ projekt_id: null, privat: true, andel: 1 }] },

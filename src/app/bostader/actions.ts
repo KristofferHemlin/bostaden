@@ -86,7 +86,7 @@ export async function laggTillBostad(
           longitud: geokod.longitud,
           kopeskilling: BigInt(kopeskillingOren),
           upplatelseform: las(formData, "upplatelseform") as "bostadsratt" | "fastighet",
-          tilltradesdatum: new Date(`${las(formData, "tilltradesdatum")}T00:00:00.000Z`),
+          inkopsdatum: new Date(`${las(formData, "inkopsdatum")}T00:00:00.000Z`),
         },
         select: { id: true },
       });

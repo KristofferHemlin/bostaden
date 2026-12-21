@@ -51,7 +51,7 @@ async function oppnaSteget(data: TillgangData) {
         egenAndel: du.andel,
         andra: [],
         kopeskillingOren: null,
-        tilltradesdatum: null,
+        inkopsdatum: null,
       }),
     ),
   );

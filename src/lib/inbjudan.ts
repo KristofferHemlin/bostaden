@@ -1,7 +1,7 @@
 // Inbjudan till en bostad (docs/design.md, "Att bjuda in en delagare").
 //
 // Inbjudan ger tillgang till ett arkiv, ingenting annat: ingen andel, inget
-// tilltradesdatum, inget om vem som deklarerar vad. Det fragas nar bostaden
+// inkopsdatum, inget om vem som deklarerar vad. Det fragas nar bostaden
 // markeras som sald.
 //
 // Inbjudan ar en POST, inte en lank. Adressen binder den: den kan bara losas in
@@ -96,10 +96,10 @@ export async function skapaInbjudan(params: {
     async (tx): Promise<{ ok: true; inbjudanId: string } | { ok: false; fel: string }> => {
       const bostad = await tx.bostad.findUnique({
         where: { id: params.bostadId },
-        select: { tilltradesdatum: true },
+        select: { inkopsdatum: true },
       });
       if (!bostad) return { ok: false, fel: "Bostaden finns inte." };
-      const tilltradesdatum = sparadDag(bostad.tilltradesdatum);
+      const inkopsdatum = sparadDag(bostad.inkopsdatum);
       const kopet = tolkaKopAvAndel(
         {
           nycklar: params.nycklar ?? "",
@@ -107,7 +107,7 @@ export async function skapaInbjudan(params: {
           datum: params.kopdatum ?? "",
           pris: params.kopPris ?? "",
         },
-        tilltradesdatum,
+        inkopsdatum,
       );
       if (!kopet.ok) return kopet;
 
@@ -164,7 +164,7 @@ export async function skapaInbjudan(params: {
         bostadId: params.bostadId,
         inbjudanId,
         inbjudareId: params.anvandareId,
-        tilltradesdatum,
+        inkopsdatum,
         egen,
         inbjuden,
         kop: kopet.kop,

@@ -21,7 +21,7 @@ const FORSALJNING = "2026-09-01";
 function bostad(over: Partial<Bostad> = {}): Bostad {
   return {
     upplatelseform: "fastighet",
-    tilltradesdatum: "2019-06-01",
+    inkopsdatum: "2019-06-01",
     forsaljningsdatum: FORSALJNING,
     nybyggd_vid_forvarv: false,
     ...over,
@@ -43,7 +43,6 @@ function fasaden(datum: string, svar: boolean | null, belopp = 1_000_000): Kostn
   return kostnad({
     id: "fasaden",
     totalbelopp: belopp,
-    betaldatum: datum,
     dokumentdatum: datum,
     arbete_fore_forsaljning: svar,
   });
@@ -93,7 +92,6 @@ describe("försäljningsgränsen – testfallet i CLAUDE.md", () => {
       id: "faktura",
       totalbelopp: 1_000_000,
       dokumentdatum: "2026-08-20",
-      betaldatum: "2026-09-20",
       arbete_fore_forsaljning: null,
     });
     expect(byggK6aExport(bygg([faktura])).ruta4_brutto).toBe(1_000_000);
@@ -102,9 +100,9 @@ describe("försäljningsgränsen – testfallet i CLAUDE.md", () => {
 
 describe("försäljningsgränsen ligger före tröskeln", () => {
   // 4 000 kr inom innehavet och 2 000 kr efter försäljningen, samma år.
-  const inom = kostnad({ id: "inom", totalbelopp: 400_000, betaldatum: "2026-05-01", dokumentdatum: "2026-05-01" });
+  const inom = kostnad({ id: "inom", totalbelopp: 400_000, dokumentdatum: "2026-05-01" });
   const efter = (svar: boolean | null) =>
-    kostnad({ id: "efter", totalbelopp: 200_000, betaldatum: "2026-09-10", dokumentdatum: "2026-09-10", arbete_fore_forsaljning: svar });
+    kostnad({ id: "efter", totalbelopp: 200_000, dokumentdatum: "2026-09-10", arbete_fore_forsaljning: svar });
 
   it("nej: året blir 4 000 kr och faller under tröskeln, inte 6 000", () => {
     expect(byggK6aExport(bygg([inom, efter(false)])).ruta4_brutto).toBe(0);
@@ -127,7 +125,7 @@ describe("Preliminärt följer bara det som kan ändras", () => {
 });
 
 describe("listornas rad: räknas inte i underlaget", () => {
-  const granser = { tilltradesdatum: "2019-06-01", forsaljningsdatum: FORSALJNING };
+  const granser = { inkopsdatum: "2019-06-01", forsaljningsdatum: FORSALJNING };
   it("obesvarat och nej räknas inte, ja och före försäljningen gör det", () => {
     expect(raknasInteIUnderlaget(fasaden("2026-09-10", null), granser)).toBe(true);
     expect(raknasInteIUnderlaget(fasaden("2026-09-10", false), granser)).toBe(true);

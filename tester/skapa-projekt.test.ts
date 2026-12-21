@@ -75,15 +75,14 @@ function seeda(nybyggd: boolean | null = false) {
   for (const id of [BOSTAD, ANNAN_BOSTAD]) {
     db.lagg("bostad", {
       id, adress: "Kvarnvägen 3", upplatelseform: "bostadsratt",
-      tilltradesdatum: datum("2021-03-01"), nybyggd_vid_forvarv: nybyggd,
+      inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: nybyggd,
     });
   }
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: 100 });
 
   const bauhaus = db.lagg("kostnad", {
     bostad_id: BOSTAD, leverantor: BAUHAUS.leverantor, anteckning: "Färg och penslar till sovrummet",
-    totalbelopp: BAUHAUS.totalbelopp, dokumentdatum: datum(BAUHAUS.dokumentdatum),
-    betaldatum: datum(BAUHAUS.betaldatum!), skapad_av: ANNA,
+    totalbelopp: BAUHAUS.totalbelopp, dokumentdatum: datum(BAUHAUS.dokumentdatum!), skapad_av: ANNA,
   });
   bauhausId = bauhaus.id as string;
   for (const r of BAUHAUS.rader) {
@@ -296,10 +295,10 @@ describe("merkostnaden prövas mot de valda kvittonas belopp", () => {
     });
   });
 
-  it("med ett obetalt kvitto finns inget belopp heller, och frågan skjuts upp", async () => {
+  it("med ett kvitto utan datum finns inget belopp heller, och frågan skjuts upp", async () => {
     const obetald = h.db.lagg("kostnad", {
       bostad_id: BOSTAD, leverantor: "Fönsterfabriken", anteckning: "Faktura för nya fönster",
-      totalbelopp: 4_800_000, dokumentdatum: datum("2026-10-01"), betaldatum: null, skapad_av: ANNA,
+      totalbelopp: 4_800_000, dokumentdatum: null, skapad_av: ANNA,
     });
     h.db.lagg("kostnadsrad", { kostnad_id: obetald.id, artikel: "Fönster", belopp: 4_800_000 });
     await skapaProjekt({}, formular(battre(""), [obetald.id as string]));

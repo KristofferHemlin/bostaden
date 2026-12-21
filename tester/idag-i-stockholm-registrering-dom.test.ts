@@ -70,7 +70,7 @@ async function skickaMedTilltrade(dag: string): Promise<string> {
 
   const [a, m, d] = dag.split("-");
   for (const [p, v] of [["ÅÅÅÅ", a], ["MM", m], ["DD", d]] as const) {
-    const ruta = behallare.querySelector<HTMLInputElement>(`input[name="tilltradesdatum"] ~ * input[placeholder="${p}"], input[placeholder="${p}"]`);
+    const ruta = behallare.querySelector<HTMLInputElement>(`input[name="inkopsdatum"] ~ * input[placeholder="${p}"], input[placeholder="${p}"]`);
     expect(ruta, `förutsättningen: tillträdets ruta ${p}`).toBeTruthy();
     await skriv(ruta!, v);
   }
@@ -102,7 +102,7 @@ describe.each(ZONER)("processens tidszon %s", (zon) => {
 
     it("och stoppas med morgondagens", async () => {
       const text = await skickaMedTilltrade(imorgon);
-      expect(text).toMatch(/Tillträdesdatum kan inte ligga i framtiden\./);
+      expect(text).toMatch(/Datumet kan inte ligga i framtiden\./);
       expect(h.slutforRegistrering).not.toHaveBeenCalled();
     });
   });

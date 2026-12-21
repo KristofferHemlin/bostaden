@@ -237,14 +237,14 @@ function seeda() {
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("bostad", {
     id: Y,
     adress: "Lillgatan 2",
     upplatelseform: "bostadsratt",
-    tilltradesdatum: datum("2021-03-15"),
+    inkopsdatum: datum("2021-03-15"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X });
@@ -716,7 +716,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "revalideraKostnadssida", anrop: () => revalideraKostnadssida(KX), avslag: "fel" },
   { vag: "hamtaArkivexportlista", anrop: () => hamtaArkivexportlista(), avslag: "fel" },
   { vag: "sparaBostaden", anrop: () => sparaBostaden(START, formular({ adress: "Kapat" })), avslag: "fel" },
-  { vag: "sparaForvarvet", anrop: () => sparaForvarvet(START, formular({ tilltradesdatum: "2019-06-01", agarandel: "50" })), avslag: "fel" },
+  { vag: "sparaForvarvet", anrop: () => sparaForvarvet(START, formular({ inkopsdatum: "2019-06-01", agarandel: "50" })), avslag: "fel" },
   {
     vag: "sparaFragorOmBostaden",
     anrop: () => sparaFragorOmBostaden(START, formular({ forsta_agare: "ja", ombildning: "nej" })),
@@ -732,7 +732,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "skapaInbjudanAction", anrop: () => skapaInbjudanAction({}, formular({ epost: "erik@exempel.se", egen_andel: "50", inbjuden_andel: "50", nycklar: "samma" })), avslag: "fel" },
   {
     vag: "skapaBilagepaket",
-    anrop: () => skapaBilagepaket(START, formular({ agarandel: "100", tilltradesdatum: "2019-06-01" })),
+    anrop: () => skapaBilagepaket(START, formular({ agarandel: "100", inkopsdatum: "2019-06-01" })),
     avslag: "fel",
   },
 ];
@@ -1067,7 +1067,7 @@ function bertilIBada() {
 describe("det aktiva valet och aterfallet", () => {
   beforeEach(() => {
     bertilIBada();
-    h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+    h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", inkopsdatum: datum("2020-01-01") });
     loggaIn(BERTIL);
   });
 
@@ -1154,7 +1154,7 @@ describe.each([
     await sparaKostnad(formular({ leverantor: "Byggmax", totalbelopp: "1 249,00", dokumentdatum: "2025-05-02", betaldatum: "2025-05-02" }));
     expect(h.db.tabell("kostnad").find((k) => k.leverantor === "Byggmax" && k.id !== K2X)?.bostad_id).toBe(Y);
 
-    await kor(() => sparaForvarvet(START, formular({ tilltradesdatum: "2021-03-15", agarandel: "50" })));
+    await kor(() => sparaForvarvet(START, formular({ inkopsdatum: "2021-03-15", agarandel: "50" })));
     expect(Number(medlemskap(BERTIL, Y).agarandel)).toBe(50);
     // X ar orord: Bertil har inte angett nagon andel dar, och den ar kvar som
     // null. Till 2026-10-28 stod har 100 – kolumnens standardvarde, inte ett
@@ -1762,7 +1762,7 @@ describe("att lägga till en bostad", () => {
       longitud: "",
       kopeskilling: "2 100 000",
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2026-11-01",
+      inkopsdatum: "2026-11-01",
       ...over,
     });
 
@@ -1830,7 +1830,7 @@ describe("att lägga till en bostad", () => {
     loggaIn(ANNA);
     const fore = h.db.ogonblick();
     expect(await laggTillBostad(START, ny({ kopeskilling: "" }))).toHaveProperty("falt", "kopeskilling");
-    expect(await laggTillBostad(START, ny({ tilltradesdatum: "2099-01-01" }))).toHaveProperty("falt", "tilltradesdatum");
+    expect(await laggTillBostad(START, ny({ inkopsdatum: "2099-01-01" }))).toHaveProperty("falt", "inkopsdatum");
     expect(h.db.ogonblick()).toEqual(fore);
   });
 
@@ -1865,7 +1865,7 @@ describe("att ta bort en bostad", () => {
   // Anna har X med kvitton, och en tom bostad Z med ett projekt, en
   // agarperiod och en besvarad inbjudan – allt som ska folja med.
   beforeEach(() => {
-    h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+    h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", inkopsdatum: datum("2020-01-01") });
     h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Z, skapad_at: datum("2026-12-14") });
     medlemskap(ANNA, X).skapad_at = datum("2019-06-01");
     h.db.lagg("projekt", { id: PZ, bostad_id: Z, namn: "Altanen", ar: 2025 });
@@ -1893,7 +1893,7 @@ describe("att ta bort en bostad", () => {
 
   it("tas en bostad bort som inte ar aktiv star den aktiva kvar", async () => {
     bertilIBada();
-    h.db.lagg("bostad", { id: "b0000000-0000-4000-8000-00000000000d", adress: "Fjarde", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+    h.db.lagg("bostad", { id: "b0000000-0000-4000-8000-00000000000d", adress: "Fjarde", upplatelseform: "fastighet", inkopsdatum: datum("2020-01-01") });
     h.db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: "b0000000-0000-4000-8000-00000000000d" });
     anvandarrad(BERTIL).aktiv_bostad_id = X;
     loggaIn(BERTIL);
@@ -1953,7 +1953,7 @@ describe("att ta bort en bostad", () => {
 
     for (const [namn, forbered] of lagen) {
       seeda();
-      h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", tilltradesdatum: datum("2020-01-01") });
+      h.db.lagg("bostad", { id: Z, adress: "Tredje gatan 3", upplatelseform: "fastighet", inkopsdatum: datum("2020-01-01") });
       h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Z, skapad_at: datum("2026-12-14") });
       medlemskap(ANNA, X).skapad_at = datum("2019-06-01");
       anvandarrad(ANNA).aktiv_bostad_id = Z;
@@ -1971,7 +1971,7 @@ describe("raden om en ny bostad efter forsaljningen", () => {
       id: Z,
       adress: "Tredje gatan 3",
       upplatelseform: "fastighet",
-      tilltradesdatum: datum("2020-01-01"),
+      inkopsdatum: datum("2020-01-01"),
       kopeskilling: 200_000_000n,
       kopkostnader: 0n,
       nybyggd_vid_forvarv: false,
@@ -2034,7 +2034,7 @@ describe("raden om en ny bostad efter forsaljningen", () => {
     const utfall = await kor(() =>
       laggTillBostad(START, formular({
         adress: "Hamngatan 5", ort: "Gävle", place_id: "", latitud: "", longitud: "",
-        kopeskilling: "2 100 000", upplatelseform: "bostadsratt", tilltradesdatum: "2026-11-01",
+        kopeskilling: "2 100 000", upplatelseform: "bostadsratt", inkopsdatum: "2026-11-01",
       })),
     );
     expect("kastat" in utfall && utfall.kastat).toBeInstanceOf(h.Omdirigering);

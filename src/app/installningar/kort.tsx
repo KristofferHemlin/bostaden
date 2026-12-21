@@ -33,6 +33,7 @@
 // "Avbryt" behover darfor ingen egen reset-logik, det rader bort hela
 // EditForm-tradet och nasta gang kortet oppnas monteras det fran props igen.
 
+import { KONTRAKTSDATUM_HJALPTEXT, TILLTRADESFALTETS_ETIKETT } from "@/app/registrera/validering";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { Helskarm } from "@/components/helskarm";
@@ -101,7 +102,7 @@ export interface BostadenData {
 }
 
 export interface ForvarvetData {
-  tilltradesdatum: string;
+  inkopsdatum: string;
   kopeskillingOren: bigint | null;
   kopkostnaderOren: bigint | null;
   /** Styr hjalptexten for kopkostnader. */
@@ -684,7 +685,7 @@ interface KortProps<T> {
 }
 
 // ---------------------------------------------------------------------------
-// Forvarvet: tilltradesdatum, kopeskilling, kopkostnader, agarandel, forsta
+// Forvarvet: inkopsdatum, kopeskilling, kopkostnader, agarandel, forsta
 // agaren och ombildning fran hyresratt – hur bostaden blev nagons. Ombildningen
 // star bredvid forsta agaren, sitt villkor, och visas bara nar den ar ja. Bara agarandelen ligger pa medlemskapet;
 // de ovriga ligger pa bostaden och delas av alla som har tillgang. Kortet
@@ -754,7 +755,7 @@ export function ForvarvetKort({ data, oppen, formRef, onAndra, onAvbryt, onDirty
               </p>
             </>
           ) : null}
-          <Rad etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : "Tillträdesdatum"} varde={data.tilltradesdatum} />
+          <Rad etikett={data.kop ? RAD_BOSTADENS_TILLTRADE : TILLTRADESFALTETS_ETIKETT} varde={data.inkopsdatum} />
           {/* Startsidans kort fragar efter den sa lange den saknas – appen
               vantar pa ett svar, och da ar den inte frivillig har heller
               (docs/design.md, "Inställningssidan"). */}
@@ -858,7 +859,7 @@ function ForvarvetEditForm({
             </p>
           </div>
           <div className="font-granssnitt text-sm">
-            <Rad etikett={RAD_BOSTADENS_TILLTRADE} varde={data.tilltradesdatum} />
+            <Rad etikett={RAD_BOSTADENS_TILLTRADE} varde={data.inkopsdatum} />
             <Rad
               etikett={RAD_BOSTADENS_KOPESKILLING}
               varde={orenTillKronsträng(data.kopeskillingOren)}
@@ -872,16 +873,16 @@ function ForvarvetEditForm({
       ) : (
         <>
       <Falt
-        etikett="Tillträdesdatum"
+        etikett={TILLTRADESFALTETS_ETIKETT}
         obligatoriskt
-        hjalp="Baslinjen för skickbedömningen – gränsen för vilka utgifter som är dina."
+        hjalp={KONTRAKTSDATUM_HJALPTEXT}
       >
         <DatumFalt
-          name="tilltradesdatum"
-          defaultValue={data.tilltradesdatum}
-          framtidsFelmeddelande="Tillträdesdatum kan inte ligga i framtiden."
+          name="inkopsdatum"
+          defaultValue={data.inkopsdatum}
+          framtidsFelmeddelande="Datumet kan inte ligga i framtiden."
           tidigtFelmeddelande={TILLTRADE_FORE_GRANSEN}
-          fel={felFor("tilltradesdatum")}
+          fel={felFor("inkopsdatum")}
         />
       </Falt>
 

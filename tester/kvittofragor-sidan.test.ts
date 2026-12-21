@@ -83,7 +83,7 @@ async function seeda() {
     id: X,
     adress: "Villagatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     forsaljningsdatum: datum("2026-09-01"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });

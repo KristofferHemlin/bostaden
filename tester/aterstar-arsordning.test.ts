@@ -69,13 +69,13 @@ function seeda() {
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2018-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2018-06-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // En hög som väntar på frågorna, med ett kvitto från 2023.
   db.lagg("projekt", { id: HOGEN, bostad_id: X, namn: "Badrummet", ar: 2026, atgardstyp: null, skapad_at: datum("2026-01-01") });
-  // Inlagda i ordningen 2025, 2019, 2023 (högens), 2024 och utan betaldatum.
+  // Inlagda i ordningen 2025, 2019, 2023 (högens), 2024 och utan datum.
   const kvitton: [string, string | null, string | null][] = [
     ["Färghandeln", "2025-03-01", null],
     ["Listfabriken", "2019-05-01", null],
@@ -86,7 +86,7 @@ function seeda() {
   kvitton.forEach(([leverantor, betald, projekt], i) => {
     const k = db.lagg("kostnad", {
       bostad_id: X, leverantor, totalbelopp: 600_000,
-      dokumentdatum: datum(betald ?? "2026-02-01"), betaldatum: betald ? datum(betald) : null,
+      dokumentdatum: betald ? datum(betald) : null,
       skapad_at: datum(`2026-03-0${i + 1}`),
     });
     const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp: 600_000 });

@@ -4,7 +4,7 @@
 // PDF"; docs/design.md, "Exportvyn"): forst kompletteringssteget, sedan
 // byggandet i webblasaren.
 //
-// Agarandel och tilltradesdatum ar harda krav – formularet gar inte att
+// Agarandel och inkopsdatum ar harda krav – formularet gar inte att
 // skicka utan dem (required). Identifiering ar mjuk: faltet gar bra att lamna
 // tomt, och nar det redan ar tomt visas dessutom en dampad lank som gor exakt
 // samma sak som huvudknappen – bekraftar att anvandaren INTE glomde faltet,
@@ -52,12 +52,12 @@ function laddaNerBlob(blob: Blob, filnamn: string) {
 
 export function BilagepaketFlode({
   agarandel,
-  tilltradesdatum,
+  inkopsdatum,
   identifiering,
   upplatelseform,
 }: {
   agarandel: string;
-  tilltradesdatum: string;
+  inkopsdatum: string;
   identifiering: string;
   upplatelseform: "bostadsratt" | "fastighet";
 }) {
@@ -66,7 +66,7 @@ export function BilagepaketFlode({
   const [byggsteg, setByggsteg] = useState<Byggsteg>({ fas: "komplettering" });
   const senastByggd = useRef<BilagepaketData | null>(null);
 
-  // Sa fort servern levererat data (agarandel + tilltradesdatum sparade) tar
+  // Sa fort servern levererat data (agarandel + inkopsdatum sparade) tar
   // byggandet direkt vid – anvandaren ska inte behova trycka en gang till.
   useEffect(() => {
     if (!resultat.ok) return;
@@ -173,15 +173,15 @@ export function BilagepaketFlode({
       </Falt>
 
       <Falt
-        etikett="Tillträdesdatum"
+        etikett="Datum på köpekontraktet"
         obligatoriskt
-        hjalp="Baslinjen för skickbedömningen – gränsen för vilka utgifter som är dina."
+        hjalp="Dagen ni skrev under."
       >
         <input
           type="date"
-          name="tilltradesdatum"
+          name="inkopsdatum"
           required
-          defaultValue={tilltradesdatum}
+          defaultValue={inkopsdatum}
           className={INPUT_KLASS}
         />
       </Falt>

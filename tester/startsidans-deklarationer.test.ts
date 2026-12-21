@@ -58,7 +58,7 @@ function seeda(bostad: { kopeskilling: bigint; agarandel: number }) {
   h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   h.db.lagg("bostad", {
     id: BOSTAD, adress: "Storgatan 1", kopeskilling: bostad.kopeskilling, upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false,
+    inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: bostad.agarandel });
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };

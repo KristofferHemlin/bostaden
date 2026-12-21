@@ -38,7 +38,7 @@ function seeda() {
   h.db.nollstall();
   h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   for (const id of [X, Y]) {
-    h.db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01") });
+    h.db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01") });
   }
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   h.bostadId = X;

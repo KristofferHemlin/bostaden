@@ -42,7 +42,7 @@ function seeda({ cecilia }: { cecilia?: number } = {}) {
   const { db } = h;
   db.nollstall();
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
-  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01") });
+  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01") });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50 });
   if (cecilia !== undefined) {
     db.lagg("anvandare", { id: CECILIA, epost: "cecilia@exempel.se" });

@@ -109,7 +109,7 @@ export default async function InstallningarSida({
           sald: bostad.forsaljningsdatum != null,
         }}
         forvarvet={{
-          tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+          inkopsdatum: sparadDag(bostad.inkopsdatum),
           kopeskillingOren: bostad.kopeskilling,
           kopkostnaderOren: bostad.kopkostnader,
           arBostadsratt,
@@ -132,7 +132,7 @@ export default async function InstallningarSida({
           })),
           // Platshallaren i prisfaltet (docs/design.md, "Steget Bjud in en delägare").
           kopeskillingOren: bostad.kopeskilling === null ? null : Number(bostad.kopeskilling),
-          tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+          inkopsdatum: sparadDag(bostad.inkopsdatum),
         }}
         bostadsnamn={bostadsnamn}
         saldDatum={bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null}

@@ -106,7 +106,7 @@ function aterstarRaden(): { rubrik: string; rad: string; lank: string } {
  * beror summan på sida 1 inte heller av svaret – men sida 2 gör det fortfarande.
  */
 /** Ett skäl att ligga under Återstår, utöver det fria kvittot (se tillagg nedan). */
-type Tillagg = "fore_tilltradet" | "utan_betaldatum" | "utkast" | "oklassificerad" | "hor_inte_till_bostaden";
+type Tillagg = "fore_tilltradet" | "utan_datum" | "utkast" | "oklassificerad" | "hor_inte_till_bostaden";
 
 function seeda({ nybyggd = null as boolean | null, sald = true, medAltan = true, agarandel = 100 as number | null, kvitton = true, fri = true, till = [] as Tillagg[] } = {}) {
   const { db } = h;
@@ -116,7 +116,7 @@ function seeda({ nybyggd = null as boolean | null, sald = true, medAltan = true,
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: nybyggd, ...(sald ? { forsaljningsdatum: datum("2026-09-15") } : {}),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel });
@@ -153,10 +153,10 @@ function seeda({ nybyggd = null as boolean | null, sald = true, medAltan = true,
       });
       const r = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Virke", belopp: 120_000 });
       db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FORRAD, andel: 1 });
-    } else if (t === "utan_betaldatum") {
+    } else if (t === "utan_datum") {
       const k = db.lagg("kostnad", {
-        bostad_id: X, leverantor: "Byggmax", anteckning: "Skruv utan betaldag", totalbelopp: 30_000,
-        dokumentdatum: datum("2025-03-01"), betaldatum: null,
+        bostad_id: X, leverantor: "Byggmax", anteckning: "Skruv utan datum", totalbelopp: 30_000,
+        dokumentdatum: null,
       });
       const r = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Skruv", belopp: 30_000 });
       db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: FORRAD, andel: 1 });
@@ -453,7 +453,7 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   }
 
   const MED_ORDET: [string, Tillagg, string, string][] = [
-    ["kvitto utan betaldatum", "utan_betaldatum", "Skruv utan betaldag", "Saknar betaldatum"],
+    ["kvitto utan datum", "utan_datum", "Skruv utan datum", "Saknar datum"],
     ["utkast", "utkast", "Fotat kvitto att fylla i", "Saknar belopp"],
   ];
   // Ett projekt som vantar pa sina fragor ar sedan 2026-12-16 en fraga i
@@ -509,8 +509,8 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   // Ordningen provas utan svaret i kvittofragor.test.ts (arPreliminart).
   for (const [namn, till, fri] of [
     ["före tillträdet och utan projekt", ["fore_tilltradet"], true],
-    ["före tillträdet och utan betaldatum", ["fore_tilltradet", "utan_betaldatum"], false],
-    ["utan betaldatum och före tillträdet", ["utan_betaldatum", "fore_tilltradet"], false],
+    ["före tillträdet och utan datum", ["fore_tilltradet", "utan_datum"], false],
+    ["utan datum och före tillträdet", ["utan_datum", "fore_tilltradet"], false],
   ] as [string, Tillagg[], boolean][]) {
     it(`blandningen ${namn}, med svaret Räkna inte med det: varken ordet eller dämpningen`, async () => {
       seeda({ nybyggd: false, fri, till });

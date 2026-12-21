@@ -58,7 +58,7 @@ describe("inlagtArsbelopp", () => {
   });
 
   it("kostnad utan betaldatum raknas inte in", () => {
-    const k = kostnad({ betaldatum: null });
+    const k = kostnad({ dokumentdatum: null });
     expect(inlagtArsbelopp({ kostnader: [k] }, 2026)).toBe(0);
   });
 
@@ -68,7 +68,7 @@ describe("inlagtArsbelopp", () => {
   });
 
   it("betaldatum styr aret", () => {
-    const k = kostnad({ betaldatum: "2027-01-08", totalbelopp: 500_000 });
+    const k = kostnad({ dokumentdatum: "2027-01-08", totalbelopp: 500_000 });
     expect(inlagtArsbelopp({ kostnader: [k] }, 2026)).toBe(0);
     expect(inlagtArsbelopp({ kostnader: [k] }, 2027)).toBe(500_000);
   });

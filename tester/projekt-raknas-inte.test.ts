@@ -17,10 +17,6 @@ import { REGELPARAMETRAR } from "./_hjalp";
 // raden kan jämföras med exemplet rad för rad. Lydelserna läses ur design.md
 // inne i provet.
 //
-// Och ett obetalt kvitto före tillträdet säger samma sak och inte "Obetald"
-// (docs/design.md, "Obetald lovar något den inte kan hålla"): tillträdet
-// avgör först. Innanför tillträdet står "Obetald" kvar, eftersom det då är sant.
-//
 // Renderat på båda skärmarna med raden: projektsidan och Kvittona.
 
 const h = await vi.hoisted(async () => {
@@ -70,8 +66,7 @@ interface Kvitto {
   leverantor?: string;
   belopp: number;
   rot?: number;
-  dag: string | null;
-  betald?: boolean;
+  dag: string | null | undefined;
   utkast?: boolean;
   arkiverad?: boolean;
 }
@@ -82,7 +77,7 @@ function seeda(kvitton: Kvitto[]) {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "bostadsratt", tilltradesdatum: datum("2026-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "bostadsratt", inkopsdatum: datum("2026-06-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -95,7 +90,6 @@ function seeda(kvitton: Kvitto[]) {
       bostad_id: X, leverantor: k.leverantor ?? "Byggfirman", anteckning: k.namn,
       totalbelopp: k.utkast ? null : k.belopp, rot_utnyttjat: k.rot ?? 0,
       dokumentdatum: k.dag ? datum(k.dag) : null,
-      betaldatum: k.dag && k.betald !== false && !k.utkast ? datum(k.dag) : null,
       arkiverad: k.arkiverad ?? false,
     });
     const r = db.lagg("kostnadsrad", { kostnad_id: rad.id, artikel: k.namn, belopp: k.belopp });
@@ -287,38 +281,27 @@ describe("inga tal ändras", () => {
   });
 });
 
-describe("Obetald lovar något den inte kan hålla", () => {
-  const OBETALD = "Obetald – räknas i underlaget när den är betald";
-  const tillstandet = () => {
-    const [[rad]] = citatgrupper("#### Obetald lovar något den inte kan hålla");
-    return utan(rad).replace(/&nbsp;/g, " ");
-  };
+// Obetald finns inte sedan 2026-12-21 (CLAUDE.md, "Datumen"): ett kvitto med
+// ett datum raknas som vilket som helst, betalt eller inte. Det som star kvar
+// ar ett kvitto utan datum.
+const UTAN_DATUM = "Saknar datum – räknas när datumet är ifyllt";
 
-  it("förutsättningen: avsnittets rad är samma rad som för det betalda kvittot", () => {
-    expect(tillstandet()).toBe(citaten().rad);
-  });
-
-  it.each(["projekt", "kvittona"] as const)("%s: obetalt och före tillträdet – tillträdet avgör, och Obetald står inte där", async (vilken) => {
-    const kvitto = { ...FORE, namn: "Obetald faktura", betald: false };
-    seeda([kvitto, EFTER]);
-    const r = raden(await sida(vilken), kvitto.namn);
-    expect(r.text).toContain(tillstandet());
-    expect(r.text).not.toContain(OBETALD);
-    expect(r.dampad).toBe(true);
-  });
-
-  it("obetalt innanför tillträdet: Obetald står kvar, för där är den sann", async () => {
-    const kvitto = { ...EFTER, namn: "Obetald faktura", betald: false };
+describe("ett kvitto utan datum i projektet", () => {
+  it("säger att datumet saknas, odämpat", async () => {
+    const kvitto = { ...EFTER, namn: "Faktura utan datum", dag: null };
     seeda([kvitto, FORE]);
     const r = raden(await sida("projekt"), kvitto.namn);
-    expect(r.text).toContain(OBETALD);
+    expect(r.text).toContain(UTAN_DATUM);
     expect(r.text).not.toContain("räknas inte i underlaget");
     expect(r.dampad).toBe(false);
   });
 
-  it("det obetalda kvittot före tillträdet är med i projektSumma och därför i varav", async () => {
-    seeda([{ ...FORE, namn: "Obetald faktura", betald: false }, EFTER]);
-    expect(summan(await sida("projekt"))).toBe(citaten().summa);
+  it("ett obetalt kvitto med datum har ingen sådan rad", async () => {
+    const kvitto = { ...EFTER, namn: "Faktura med datum" };
+    seeda([kvitto, FORE]);
+    const r = raden(await sida("projekt"), kvitto.namn);
+    expect(r.text).not.toContain("Obetald");
+    expect(r.text).not.toContain(UTAN_DATUM);
   });
 });
 
@@ -330,7 +313,6 @@ describe("Obetald lovar något den inte kan hålla", () => {
 // Ordningen prövas par för par: varje fall har bara de två tillstånd paret
 // gäller, så att en omkastad ordning fäller det fall som heter som paret.
 describe("Hör inte till bostaden, i ett projekt", () => {
-  const OBETALD = "Obetald – räknas i underlaget när den är betald";
   /** Tillståndstexten för ett arkiverat kvitto, ur design.md. */
   const horInte = () => {
     const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
@@ -340,12 +322,12 @@ describe("Hör inte till bostaden, i ett projekt", () => {
   };
   const tilltradesraden = () => citaten().rad;
 
-  it.each(["projekt", "kvittona"] as const)("%s: arkiverat slår obetald", async (vilken) => {
-    const kvitto: Kvitto = { ...EFTER, namn: "Arkiverad obetald", rot: 300_000, betald: false, arkiverad: true };
+  it.each(["projekt", "kvittona"] as const)("%s: arkiverat slår utan datum", async (vilken) => {
+    const kvitto: Kvitto = { ...EFTER, namn: "Arkiverad utan datum", rot: 300_000, dag: null, arkiverad: true };
     seeda([kvitto, EFTER]);
     const r = raden(await sida(vilken), kvitto.namn);
     expect(r.text).toContain(horInte());
-    expect(r.text).not.toContain(OBETALD);
+    expect(r.text).not.toContain(UTAN_DATUM);
     expect(r.dampad).toBe(true);
     expect(r.text, "ingen ROT-rad: ingenting räknas").not.toContain("avgår");
   });
@@ -361,12 +343,12 @@ describe("Hör inte till bostaden, i ett projekt", () => {
   });
 
   it("förutsättningen: utan markeringen bär samma kvitton de andra tillstånden", async () => {
-    seeda([{ ...EFTER, namn: "Obetald", betald: false }, { ...FORE, namn: "Före" }]);
+    seeda([{ ...EFTER, namn: "Utan", dag: null }, { ...FORE, namn: "Före" }]);
     const d = await sida("projekt");
-    expect(raden(d, "Obetald").text).toContain(OBETALD);
+    expect(raden(d, "Utan").text).toContain(UTAN_DATUM);
     expect(raden(d, "Före").text).toContain(tilltradesraden());
     expect(raden(d, "Före").text).toContain("avgår");
-    expect(raden(d, "Obetald").text).not.toContain(horInte());
+    expect(raden(d, "Utan").text).not.toContain(horInte());
   });
 
   it("det arkiverade kvittot rör inte summan", async () => {

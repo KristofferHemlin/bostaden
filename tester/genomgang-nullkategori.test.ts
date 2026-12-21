@@ -12,14 +12,14 @@ describe("hog utan atgardstyp (grupperad men inte klassificerad)", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2026-05-01",
+      dokumentdatum: "2026-05-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
     const indata: K6aIndata = {
       bostad: {
         upplatelseform: "bostadsratt",
-        tilltradesdatum: "2010-01-01",
+        inkopsdatum: "2010-01-01",
         forsaljningsdatum: "2032-06-01",
         nybyggd_vid_forvarv: false,
       },

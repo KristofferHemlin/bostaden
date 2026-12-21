@@ -4,7 +4,7 @@
  * komponent) sa att kalenderregler gar att testa i node utan DOM.
  *
  * Anvands for varje datum i appen (docs/design.md, "Listrader"): kvittodatum,
- * betaldatum och tilltradesdatum matas alla in i tre falt i stallet for
+ * betaldatum och inkopsdatum matas alla in i tre falt i stallet for
  * <input type="date">. Den inbyggda valjaren tvingar pa Android fram
  * manadsvis bladdring bakat – ett datum fran 2010 blir hundratals svep,
  * bekraftat i anvandning.
@@ -90,7 +90,7 @@ export interface DatumfelOpts {
    * Satts denna avvisas datum efter `idagIso` med detta meddelande.
    * Utelamnad ar framtida datum tillatna – kvittodatum och betaldatum far
    * ligga i framtiden (en faktura kan vara daterad framat); bara
-   * tilltradesdatum spärras.
+   * inkopsdatum spärras.
    */
   framtidsFelmeddelande?: string;
   /**

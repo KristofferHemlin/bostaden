@@ -92,7 +92,7 @@ function inmatningen() {
         fran: null,
         avbrytTill: "/",
     bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
-    innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+    innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
   });
 }
 
@@ -106,12 +106,11 @@ function andringslaget() {
       totalbelopp: "10000,00",
       totalbeloppVisning: 1_000_000,
       dokumentdatum: "2026-05-01",
-      betaldatum: "2026-05-01",
       projektId: "",
       rotUtnyttjat: "",
       anteckning: "",
     },
-    innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+    innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
     privatDel: { forvalt: "" },
     onAvbryt: () => {},
     onSparat: () => {},
@@ -165,9 +164,9 @@ describe("privatfrågan i inmatningen", () => {
 
     const privat = jaNejFraga(behallare, fraga);
     expect(fore(jaNejFraga(behallare, "Drogs ROT av på fakturan?"), privat)).toBe(true);
-    // Datumfaltet heter Betaldatum sedan 2026-11-18 (docs/design.md, "Det enda
+    // Datumfaltet heter Datum på kvittot eller fakturan sedan 2026-12-21 (docs/design.md, "Det enda
     // datumfältet i ett nytt kvitto är betaldatumet").
-    expect(fore(privat, faltetikett("Betaldatum"))).toBe(true);
+    expect(fore(privat, faltetikett("Datum på kvittot eller fakturan"))).toBe(true);
 
     // Nej ar forvalt sedan 2026-12-13 (docs/design.md, "Kvittosidorna, ny
     // form"), och inget falt att passera.
@@ -210,7 +209,6 @@ describe("sparningen från inmatningen", () => {
       utkast_id: "",
       totalbelopp: "10000",
       dokumentdatum: "2026-05-01",
-      betaldatum: "2026-05-01",
       leverantor: "Bauhaus",
     };
     for (const [k, v] of Object.entries({ ...grund, ...varden })) data.set(k, v);

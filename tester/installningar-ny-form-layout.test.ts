@@ -71,7 +71,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se", aktiv_bostad_id: X });
   db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", ort: "Söderhamn", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", ort: "Söderhamn", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling: 325_000_000n, kopkostnader: null,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50 });
@@ -93,7 +93,7 @@ beforeAll(async () => {
   const kortet = renderToStaticMarkup(
     createElement(ForvarvetKort, {
       data: {
-        tilltradesdatum: "2019-06-01", kopeskillingOren: 325_000_000n, kopkostnaderOren: null, arBostadsratt: false,
+        inkopsdatum: "2019-06-01", kopeskillingOren: 325_000_000n, kopkostnaderOren: null, arBostadsratt: false,
         agarandelProcent: 50, bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null }, kop: null,
       },
       oppen: true,

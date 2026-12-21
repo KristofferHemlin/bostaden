@@ -90,7 +90,7 @@ function seeda({ doris = true, sald = false }: { doris?: boolean; sald?: boolean
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
     forsta_agare: false,
     ...(sald ? { forsaljningsdatum: datum("2026-09-15") } : {}),
@@ -365,7 +365,7 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     expect(besvarad(await andelsraden())).toBe(true);
     const svar = await sparaForvarvet(
       {},
-      fd({ tilltradesdatum: "2019-06-01", kopeskilling: "", kopkostnader: "", agarandel: "40", forsta_agare: "nej" }),
+      fd({ inkopsdatum: "2019-06-01", kopeskilling: "", kopkostnader: "", agarandel: "40", forsta_agare: "nej" }),
     );
     expect(svar.fel).toBeUndefined();
     expect(besvarad(await andelsraden())).toBe(false);

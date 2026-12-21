@@ -13,7 +13,7 @@ import { formateraKronor } from "@/lib/format";
 function fil(overrides: Partial<ArkivfilIndata> = {}): ArkivfilIndata {
   return {
     bilagaId: "b1",
-    betaldatum: new Date("2026-04-14"),
+    datum: new Date("2026-04-14"),
     leverantor: "BAUHAUS",
     anteckning: null,
     belopp: 199705,
@@ -25,7 +25,7 @@ function fil(overrides: Partial<ArkivfilIndata> = {}): ArkivfilIndata {
 describe("byggArkivsokvagar", () => {
   it("lagger kostnaden i en mapp per betalar, med jamnt belopp utan oren", () => {
     const [resultat] = byggArkivsokvagar([
-      fil({ betaldatum: new Date("2025-03-05"), leverantor: "K-Bygg Sverige AB", belopp: 465900 }),
+      fil({ datum: new Date("2025-03-05"), leverantor: "K-Bygg Sverige AB", belopp: 465900 }),
     ]);
     expect(resultat.sokvag).toBe(
       `2025/2025-03-05 K-Bygg Sverige AB ${formateraKronor(465900)}.jpg`,
@@ -41,20 +41,20 @@ describe("byggArkivsokvagar", () => {
 
   it("anvander anteckningen nar leverantor saknas", () => {
     const [resultat] = byggArkivsokvagar([
-      fil({ leverantor: null, anteckning: "Jans Maleri AB", betaldatum: null, belopp: 3442500 }),
+      fil({ leverantor: null, anteckning: "Jans Maleri AB", datum: null, belopp: 3442500 }),
     ]);
     expect(resultat.sokvag).toBe(`utan-datum/Jans Maleri AB ${formateraKronor(3442500)}.jpg`);
   });
 
   it("skriver bara datum och belopp nar bade leverantor och anteckning saknas", () => {
     const [resultat] = byggArkivsokvagar([
-      fil({ leverantor: null, anteckning: null, betaldatum: new Date("2026-04-18"), belopp: 24890 }),
+      fil({ leverantor: null, anteckning: null, datum: new Date("2026-04-18"), belopp: 24890 }),
     ]);
     expect(resultat.sokvag).toBe(`2026/2026-04-18 ${formateraKronor(24890)}.jpg`);
   });
 
   it("lagger kostnader utan betaldatum i mappen utan-datum", () => {
-    const [resultat] = byggArkivsokvagar([fil({ betaldatum: null })]);
+    const [resultat] = byggArkivsokvagar([fil({ datum: null })]);
     expect(resultat.sokvag.startsWith("utan-datum/")).toBe(true);
   });
 
@@ -109,13 +109,13 @@ describe("byggArkivsokvagar", () => {
 // pahittad nolla i den fil anvandaren sparar sjalv och oppnar om tio ar.
 describe("ett utkast utan belopp", () => {
   const utkast = (over: Partial<ArkivfilIndata> = {}) =>
-    fil({ betaldatum: null, leverantor: null, anteckning: null, belopp: null, ...over });
+    fil({ datum: null, leverantor: null, anteckning: null, belopp: null, ...over });
 
   it("far aldrig ett belopp i filnamnet, och aldrig '0 kr'", () => {
     const resultat = byggArkivsokvagar([
       utkast({ bilagaId: "a" }),
       utkast({ bilagaId: "b", leverantor: "BAUHAUS" }),
-      utkast({ bilagaId: "c", betaldatum: new Date("2026-04-14"), anteckning: "Altan" }),
+      utkast({ bilagaId: "c", datum: new Date("2026-04-14"), anteckning: "Altan" }),
     ]);
     for (const { sokvag } of resultat) {
       expect(sokvag).not.toMatch(/\bkr\b/);
@@ -153,8 +153,8 @@ describe("ett utkast utan belopp", () => {
 describe("unika namn efter uppackning", () => {
   it("tva namn som bara skiljer i versaler numreras", () => {
     const resultat = byggArkivsokvagar([
-      fil({ bilagaId: "a", betaldatum: null, belopp: null, leverantor: "Bauhaus" }),
-      fil({ bilagaId: "b", betaldatum: null, belopp: null, leverantor: "BAUHAUS" }),
+      fil({ bilagaId: "a", datum: null, belopp: null, leverantor: "Bauhaus" }),
+      fil({ bilagaId: "b", datum: null, belopp: null, leverantor: "BAUHAUS" }),
     ]);
     expect(resultat.map((r) => r.sokvag)).toEqual([
       "utan-datum/Bauhaus.jpg",
@@ -164,9 +164,9 @@ describe("unika namn efter uppackning", () => {
 
   it("ett numrerat namn krockar aldrig med ett namn som redan heter sa", () => {
     const resultat = byggArkivsokvagar([
-      fil({ bilagaId: "a", betaldatum: null, belopp: null, leverantor: "Utkast-2" }),
-      fil({ bilagaId: "b", betaldatum: null, belopp: null, leverantor: null }),
-      fil({ bilagaId: "c", betaldatum: null, belopp: null, leverantor: null }),
+      fil({ bilagaId: "a", datum: null, belopp: null, leverantor: "Utkast-2" }),
+      fil({ bilagaId: "b", datum: null, belopp: null, leverantor: null }),
+      fil({ bilagaId: "c", datum: null, belopp: null, leverantor: null }),
     ]);
     const sokvagar = resultat.map((r) => r.sokvag.toLowerCase());
     expect(new Set(sokvagar).size).toBe(sokvagar.length);

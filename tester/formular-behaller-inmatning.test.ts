@@ -12,8 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   redigeraKostnad: vi.fn(async (_f: unknown, _fd: FormData) => ({
-    fel: "Fyll i betaldatum.",
-    falt: "betaldatum" as const,
+    fel: "Fyll i datumet.",
+    falt: "dokumentdatum" as const,
   })),
   skapaInbjudan: vi.fn(async (_f: unknown, _fd: FormData) => ({
     fel: "Ägarandelarna blir tillsammans mer än 100 %.",
@@ -138,12 +138,11 @@ describe("redigera kvitto", () => {
           totalbelopp: "4658,00",
           totalbeloppVisning: 465_800,
           dokumentdatum: "2025-05-02",
-          betaldatum: "2025-05-02",
           projektId: "c0000000-0000-4000-8000-000000000001",
           rotUtnyttjat: "",
           anteckning: "",
         },
-        innehav: { tilltradesdatum: "2019-06-01", forsaljningsdatum: null },
+        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
         privatDel: { forvalt: "" },
         onAvbryt: () => {},
         onSparat: () => {},
@@ -153,7 +152,7 @@ describe("redigera kvitto", () => {
     await valj("projekt_id", "c0000000-0000-4000-8000-000000000002");
     await tryck("Spara ändringarna");
     expect(h.redigeraKostnad).toHaveBeenCalledTimes(1);
-    await vantaPaFel("Fyll i betaldatum.");
+    await vantaPaFel("Fyll i datumet.");
     expect({
       leverantor: falt<HTMLInputElement>("leverantor").value,
       projekt: falt<HTMLSelectElement>("projekt_id").value,
@@ -166,7 +165,7 @@ describe("inbjudan", () => {
     // Inbjudan är en egen sida sedan 2026-12-18 (docs/design.md, "Bjud in
     // från Inställningar"), med alla fält på samma sida.
     await rendera(
-      createElement(BjudInFranInstallningar, { egenAndel: 50, andra: [], kopeskillingOren: null, tilltradesdatum: null }),
+      createElement(BjudInFranInstallningar, { egenAndel: 50, andra: [], kopeskillingOren: null, inkopsdatum: null }),
     );
     await skriv("epost", "bertil@exempel.se");
     await skriv("inbjuden_andel", "50");
@@ -195,19 +194,19 @@ describe("bilagepaketet", () => {
     await rendera(
       createElement(BilagepaketFlode, {
         agarandel: "",
-        tilltradesdatum: "",
+        inkopsdatum: "",
         identifiering: "",
         upplatelseform: "fastighet",
       }),
     );
     await skriv("agarandel", "50");
-    await skriv("tilltradesdatum", "2019-06-01");
+    await skriv("inkopsdatum", "2019-06-01");
     await skriv("identifiering", "Umeå Tallen 4:2");
     await tryck("Skapa bilagepaket");
     expect(h.skapaBilagepaket).toHaveBeenCalledTimes(1);
     await vantaPaFel("Något gick fel. Försök igen.");
     expect(falt<HTMLInputElement>("agarandel").value).toBe("50");
-    expect(falt<HTMLInputElement>("tilltradesdatum").value).toBe("2019-06-01");
+    expect(falt<HTMLInputElement>("inkopsdatum").value).toBe("2019-06-01");
     expect(falt<HTMLInputElement>("identifiering").value).toBe("Umeå Tallen 4:2");
   });
 });

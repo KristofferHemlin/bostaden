@@ -92,7 +92,7 @@ function seeda({ kopeskilling = 350_000_000n as bigint | null, agarandel = 100 a
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel });
@@ -115,7 +115,7 @@ function kvittoUtanProjekt(dag = "2025-05-02") {
 /** En inbjudan till Anna från Bertils bostad. */
 function inbjudanTillMig() {
   h.db.lagg("anvandare", { id: BERTIL, epost: "bertil@exempel.se" });
-  h.db.lagg("bostad", { id: Z, adress: "Lillgatan 2", upplatelseform: "bostadsratt", tilltradesdatum: datum("2021-03-15"), nybyggd_vid_forvarv: false });
+  h.db.lagg("bostad", { id: Z, adress: "Lillgatan 2", upplatelseform: "bostadsratt", inkopsdatum: datum("2021-03-15"), nybyggd_vid_forvarv: false });
   h.db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: Z, agarandel: 50 });
   h.db.lagg("inbjudan", { bostad_id: Z, epost: "anna@exempel.se", inbjuden_av: BERTIL, agarandel: 50, status: "utestaende" });
 }

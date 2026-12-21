@@ -77,7 +77,7 @@ function seeda(bostad: Record<string, unknown>, kvitton: Kvitto[]) {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     forsaljningsdatum: datum("2026-09-15"), nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: null, ...bostad,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -120,7 +120,7 @@ function fd(f: Record<string, string>) {
   return x;
 }
 const forvarvet = (f: Record<string, string>) =>
-  fd({ tilltradesdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", forsta_agare: "nej", ...f });
+  fd({ inkopsdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", forsta_agare: "nej", ...f });
 const bostaden = (upplatelseform: string) =>
   fd({ upplatelseform, adress: "Storgatan 1", ort: "", storlek: "", identifiering: "", kapitaltillskott: "" });
 const bekraftad = (data: FormData, b: Underlagsbesked) => {
@@ -128,7 +128,7 @@ const bekraftad = (data: FormData, b: Underlagsbesked) => {
   return data;
 };
 const sparatTilltrade = async () =>
-  ((await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } })).tilltradesdatum as Date).toISOString().slice(0, 10);
+  ((await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } })).inkopsdatum as Date).toISOString().slice(0, 10);
 
 // Villan ur mätningen 2026-11-24: 2019 har förråd 2 000 kr och altan
 // 4 000 kr, tillsammans över tröskeln; 2024 ett plank på 10 000 kr.
@@ -142,7 +142,7 @@ const FÖRRÅDET = 200_000;
 describe("tillträdet flyttas", () => {
   it("framåt: beskedet kommer i stället för sparandet, och ingenting sparas", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     expect(svar.fel).toBeUndefined();
     expect(svar.underlag, "beskedet").toBeDefined();
     expect(await sparatTilltrade()).toBe("2019-06-01");
@@ -151,7 +151,7 @@ describe("tillträdet flyttas", () => {
   it("talet är det som slutar räknas med, inte kvittots: 2 000 kr i kvitton, 6 000 kr som faller", async () => {
     seeda({}, TRÖSKELFALLET);
     const fore = await exportvyn();
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     const { slutarRaknas, borjarRaknas } = svar.underlag!;
     // Förutsättningen: i det här fallet skiljer sig de två talen.
     expect(slutarRaknas, "mer faller än kvittot").not.toBe(FÖRRÅDET);
@@ -159,35 +159,35 @@ describe("tillträdet flyttas", () => {
     expect(borjarRaknas).toBe(0);
     // Och underlaget sjunker med just det när ändringen är sparad – sida 1 är
     // grundförbättringar till 100 %, så där är talen samma storhet.
-    await sparaForvarvet({}, bekraftad(forvarvet({ tilltradesdatum: "2019-08-01" }), svar.underlag!));
+    await sparaForvarvet({}, bekraftad(forvarvet({ inkopsdatum: "2019-08-01" }), svar.underlag!));
     expect(fore.sida1! - (await exportvyn()).sida1!).toBe(slutarRaknas);
   });
 
   it("orsakerna: ett kvitto utanför innehavet och ett år under tröskeln", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     expect(svar.underlag).toMatchObject({ kvittonUtanforInnehavet: 1, arUnderTroskeln: { antal: 1, troskelbelopp: 500_000 } });
   });
 
   it("Spara ändå sparar: samma värden med bekräftelsen går igenom", async () => {
     seeda({}, TRÖSKELFALLET);
-    const forst = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
-    const sedan = await sparaForvarvet({}, bekraftad(forvarvet({ tilltradesdatum: "2019-08-01" }), forst.underlag!));
+    const forst = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
+    const sedan = await sparaForvarvet({}, bekraftad(forvarvet({ inkopsdatum: "2019-08-01" }), forst.underlag!));
     expect(sedan).toEqual({});
     expect(await sparatTilltrade()).toBe("2019-08-01");
   });
 
   it("en bekräftelse av andra värden sparar inte: ändrar hon datumet efter Avbryt frågar appen igen", async () => {
     seeda({}, TRÖSKELFALLET);
-    const forst = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
-    const igen = await sparaForvarvet({}, bekraftad(forvarvet({ tilltradesdatum: "2019-10-01" }), forst.underlag!));
+    const forst = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
+    const igen = await sparaForvarvet({}, bekraftad(forvarvet({ inkopsdatum: "2019-10-01" }), forst.underlag!));
     expect(igen.underlag, "nytt besked").toBeDefined();
     expect(await sparatTilltrade()).toBe("2019-06-01");
   });
 
   it("bakåt: underlaget växer, och beskedet kommer ändå – det är den farliga riktningen", async () => {
-    seeda({ tilltradesdatum: datum("2019-08-01") }, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01" }));
+    seeda({ inkopsdatum: datum("2019-08-01") }, TRÖSKELFALLET);
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-06-01" }));
     expect(svar.underlag).toMatchObject({
       borjarRaknas: 600_000,
       slutarRaknas: 0,
@@ -200,20 +200,20 @@ describe("tillträdet flyttas", () => {
 
   it("ett oförändrat datum ger inget besked – kortet skickar alltid datumet, och köpeskillingen sparas direkt", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01", kopeskilling: "3 000 000" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-06-01", kopeskilling: "3 000 000" }));
     expect(svar).toEqual({});
   });
 
   it("ett flyttat datum som inte flyttar något tal ger inget besked", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-20" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-06-20" }));
     expect(svar).toEqual({});
     expect(await sparatTilltrade()).toBe("2019-06-20");
   });
 
   it("utan ett enda kvitto finns inget underlag att flytta, och inget besked", async () => {
     seeda({}, []);
-    expect(await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }))).toEqual({});
+    expect(await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }))).toEqual({});
   });
 });
 
@@ -224,7 +224,7 @@ describe("försäljningsdatumet ändras efter försäljningen", () => {
   ];
 
   it("2026 → 2025: målningen från 2020 kommer in i fönstret, sida 2 växer, och beskedet säger det", async () => {
-    seeda({ tilltradesdatum: datum("2015-06-01") }, FALLET);
+    seeda({ inkopsdatum: datum("2015-06-01") }, FALLET);
     const fore = await exportvyn();
     expect(fore.sida2, "förutsättningen: målningen räknas inte före ändringen").toBe(0);
     const svar = await markeraSald({}, fd({ forsaljningsdatum: "2025-03-01", forsaljningspris: "" }));
@@ -237,7 +237,7 @@ describe("försäljningsdatumet ändras efter försäljningen", () => {
   });
 
   it("den första registreringen av försäljningen ger inget besked – den är försäljningen själv", async () => {
-    seeda({ tilltradesdatum: datum("2015-06-01"), forsaljningsdatum: null }, FALLET);
+    seeda({ inkopsdatum: datum("2015-06-01"), forsaljningsdatum: null }, FALLET);
     await expect(markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "" }))).rejects.toThrow("NEXT_REDIRECT");
   });
 });
@@ -249,7 +249,7 @@ describe("upplåtelseformen byts före försäljningen", () => {
   ];
 
   it("fastighet → bostadsrätt: tillbyggnaden från 1972 faller bort, och frågorna om bostaden nollställs", async () => {
-    seeda({ tilltradesdatum: datum("1971-01-01"), forsaljningsdatum: null }, FALLET);
+    seeda({ inkopsdatum: datum("1971-01-01"), forsaljningsdatum: null }, FALLET);
     // Före försäljningen visas inget underlag att läsa talet ur (CLAUDE.md,
     // "Deklarationerna", 2026-12-03). Sida 1 är båda nybyggnaderna, var för
     // sig över tröskeln sitt år: 20 000 + 10 000 kr.
@@ -334,7 +334,7 @@ describe("rutan säger det design.md säger", () => {
   it("rubrik, talet, orsakerna och knapparna, för tröskelfallet", async () => {
     const [rubrik, summa, orsaker, knappar] = citatet();
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: svar.underlag!, onSpara: () => {}, onAvbryt: () => {} }));
     expect(d.querySelector("h2")?.textContent).toBe(rubrik);
@@ -347,7 +347,7 @@ describe("rutan säger det design.md säger", () => {
 
   it("beloppet står i fetstil, som i citatet", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: svar.underlag!, onSpara: () => {}, onAvbryt: () => {} }));
     expect(kr(d.querySelector('[data-underlagsbesked="summa"] strong')?.textContent ?? "")).toBe("6 000 kr");
@@ -401,15 +401,15 @@ describe("orsaksraden är tabellens, rad för rad", () => {
   });
 
   it("växandet, renderat: tillträdet bakåt i tröskelfallet ger tabellens rad under talet", async () => {
-    seeda({ tilltradesdatum: datum("2019-08-01") }, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01" }));
+    seeda({ inkopsdatum: datum("2019-08-01") }, TRÖSKELFALLET);
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-06-01" }));
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: svar.underlag!, onSpara: () => {}, onAvbryt: () => {} }));
     expect(kr(d.querySelector('[data-underlagsbesked="orsaker"]')?.textContent ?? "")).toBe(rad("Underlaget växer"));
   });
 
   it("upplåtelseformen, renderad: tabellens mening om frågorna står i rutan", async () => {
-    seeda({ tilltradesdatum: datum("1971-01-01"), forsaljningsdatum: null }, [
+    seeda({ inkopsdatum: datum("1971-01-01"), forsaljningsdatum: null }, [
       ["Tillbyggnad", "nybyggnad", 2_000_000, "1972-05-01"],
       ["Plank", "nybyggnad", 1_000_000, "2024-05-01"],
     ]);
@@ -437,9 +437,9 @@ describe("beskedet visar inget avdragsbelopp", () => {
 
   it("före försäljningen: samma tal som efter, och ingen rad om sida 1 eller 2", async () => {
     seeda({ forsaljningsdatum: null }, TRÖSKELFALLET);
-    const fore = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const fore = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     seeda({}, TRÖSKELFALLET);
-    const efter = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const efter = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     expect(fore.underlag?.slutarRaknas).toBe(600_000);
     expect(efter.underlag?.slutarRaknas).toBe(600_000);
     for (const b of [fore.underlag!, efter.underlag!]) {
@@ -451,8 +451,8 @@ describe("beskedet visar inget avdragsbelopp", () => {
   });
 
   it("bakåt: tabellens rad om det som börjar räknas", async () => {
-    seeda({ tilltradesdatum: datum("2019-08-01") }, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-06-01" }));
+    seeda({ inkopsdatum: datum("2019-08-01") }, TRÖSKELFALLET);
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-06-01" }));
     const summor = [...rutan(svar.underlag!).querySelectorAll('[data-underlagsbesked="summa"]')].map((e) => kr(e.textContent ?? ""));
     expect(summor).toEqual([tabellrad("Talet, när något börjar räknas")]);
   });
@@ -491,7 +491,7 @@ describe("beskedet visar inget avdragsbelopp", () => {
   });
 
   it("försäljningsdatumet, renderat: meningen om femårsfönstret står i rutan", async () => {
-    seeda({ tilltradesdatum: datum("2015-06-01") }, [
+    seeda({ inkopsdatum: datum("2015-06-01") }, [
       ["Målning", "utbytt", 1_000_000, "2020-05-01"],
       ["Altan", "nybyggnad", 600_000, "2021-06-01"],
     ]);
@@ -514,7 +514,7 @@ describe("beskedet visar inget avdragsbelopp", () => {
 
   it("ett oförändrat svar om första ägaren får ingen mening, fast kortet skickar det", async () => {
     seeda({}, TRÖSKELFALLET);
-    const svar = await sparaForvarvet({}, forvarvet({ tilltradesdatum: "2019-08-01" }));
+    const svar = await sparaForvarvet({}, forvarvet({ inkopsdatum: "2019-08-01" }));
     expect(svar.underlag?.andradeVarden).toEqual([]);
   });
 });
@@ -524,7 +524,7 @@ describe("beskedet visar inget avdragsbelopp", () => {
 describe("beskedet medan bostadsfrågorna väntar", () => {
   it("lika för båda svaren: talet står", async () => {
     seeda({ nybyggd_vid_forvarv: null }, TRÖSKELFALLET);
-    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2019-08-01") });
+    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { inkopsdatum: datum("2019-08-01") });
     expect(b).toMatchObject({ slutarRaknas: 600_000, kvittonUtanforInnehavet: 1, arUnderTroskeln: { antal: 1 } });
   });
 
@@ -538,14 +538,14 @@ describe("beskedet medan bostadsfrågorna väntar", () => {
       ["Plank", "nybyggnad", 1_000_000, "2024-05-01"],
     ];
     seeda({ nybyggd_vid_forvarv: false }, fallet);
-    const nej = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    const nej = await underlagsbeskedVidAndring(X, ANNA, 100, { inkopsdatum: datum("2022-08-01") });
     seeda({ nybyggd_vid_forvarv: true }, fallet);
-    const ja = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    const ja = await underlagsbeskedVidAndring(X, ANNA, 100, { inkopsdatum: datum("2022-08-01") });
     expect(nej?.slutarRaknas).toBe(600_000);
     expect(ja?.slutarRaknas ?? 0).toBe(0);
 
     seeda({ nybyggd_vid_forvarv: null }, fallet);
-    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { tilltradesdatum: datum("2022-08-01") });
+    const b = await underlagsbeskedVidAndring(X, ANNA, 100, { inkopsdatum: datum("2022-08-01") });
     expect(b).toMatchObject({ slutarRaknas: null, kvittonUtanforInnehavet: 1 });
     const d = document.createElement("div");
     d.innerHTML = renderToStaticMarkup(createElement(UnderlagsfragaRuta, { besked: b!, onSpara: () => {}, onAvbryt: () => {} }));

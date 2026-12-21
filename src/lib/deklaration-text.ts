@@ -88,7 +88,7 @@ export function rutaSaljaren(delAr: number, kopare: string | null): string {
 
 export const SAMLAT_RUBRIK = "Det du har samlat";
 export const SAMLAT_BETALT = "Betalt";
-export const SAMLAT_UTAN_BETALDATUM = "Utan betaldatum";
+export const SAMLAT_UTAN_DATUM = "Utan datum";
 export const SAMLAT_VID_FORSALJNINGEN =
   "När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram.";
 
@@ -184,7 +184,7 @@ export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum
 // docs/design.md, "Kvittona efter försäljningen", 2026-12-16). Leverantor,
 // belopp och datum, som fragan om arbetet efter forsaljningen.
 export function kvittofragansText(k: Kvittofraga): string {
-  const om = [k.namn, k.belopp === null ? null : formateraKronor(k.belopp), k.skal === "utan_hog" ? null : k.datum]
+  const om = [k.namn, k.belopp === null ? null : formateraKronor(k.belopp), k.skal === "utan_hog" || k.skal === "utan_datum" ? null : k.datum]
     .filter((x) => x !== null)
     .join(", ");
   switch (k.skal) {
@@ -192,8 +192,8 @@ export function kvittofragansText(k: Kvittofraga): string {
       return `${om}: vad gällde kvittot?`;
     case "utan_belopp":
       return `${om}: vad kostade det?`;
-    case "utan_betaldatum":
-      return `${om}: när betalade du?`;
+    case "utan_datum":
+      return `${om}: vilket datum står på kvittot?`;
     case "vantar_pa_fragor":
       return `${k.namn}: projektet väntar på sina frågor`;
   }
@@ -201,7 +201,7 @@ export function kvittofragansText(k: Kvittofraga): string {
 export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
   utan_hog: "Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation.",
   utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
-  utan_betaldatum: "Året bestäms av när du betalade, och utan betaldatum räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
+  utan_datum: "Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
   vantar_pa_fragor: "Projektet räknas när du har svarat på dess frågor.",
 };
 export const ETT_NYTT_PROJEKT = "Ett nytt projekt";

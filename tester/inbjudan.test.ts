@@ -141,8 +141,8 @@ function seeda({ doris = true }: { doris?: boolean } = {}) {
   for (const r of REGELPARAMETRAR) {
     db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   }
-  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
-  db.lagg("bostad", { id: Y, adress: "Lillgatan 2", upplatelseform: "bostadsratt", tilltradesdatum: datum("2021-03-15"), nybyggd_vid_forvarv: false });
+  db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
+  db.lagg("bostad", { id: Y, adress: "Lillgatan 2", upplatelseform: "bostadsratt", inkopsdatum: datum("2021-03-15"), nybyggd_vid_forvarv: false });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: Y });
 
@@ -736,7 +736,7 @@ describe("agarandelen vid inbjudan", () => {
     loggaIn(DORIS);
     await losIn(id);
 
-    const res = await sparaForvarvet({}, formular({ tilltradesdatum: "2019-06-01", agarandel: "60", forsta_agare: "nej" }));
+    const res = await sparaForvarvet({}, formular({ inkopsdatum: "2019-06-01", agarandel: "60", forsta_agare: "nej" }));
 
     expect(res.fel).toContain("110");
     expect(andelFor(DORIS)).toBe(50);
@@ -1135,7 +1135,7 @@ describe("en delägare som köpte sin andel senare", () => {
       // är det som slutar räknas med för hela bostaden, före andelen
       // (CLAUDE.md, "Ett fält som ändrar vilka kvitton som räknas", beslutat
       // 2026-12-04) – samma tal för båda: Annas 1 124 500 kr är halva det.
-      const besked = await underlagsbeskedVidAndring(X, vem, 50, { tilltradesdatum: datum("2025-06-01") });
+      const besked = await underlagsbeskedVidAndring(X, vem, 50, { inkopsdatum: datum("2025-06-01") });
       expect(besked).toMatchObject({ slutarRaknas: 2_249_000, borjarRaknas: 0 });
     });
 

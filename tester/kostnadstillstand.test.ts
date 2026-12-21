@@ -3,16 +3,16 @@ import { harledKostnadstillstand } from "@/doman/berakningar";
 import { kostnad } from "./_hjalp";
 
 describe("kostnadens tillstand harleds, lagras inte", () => {
-  it("obetald och okopplad ar oberoende av varandra", () => {
+  it("utan datum och okopplad ar oberoende av varandra", () => {
     const t = harledKostnadstillstand(
-      kostnad({ betaldatum: null, projekt_id: null }),
+      kostnad({ dokumentdatum: null, projekt_id: null }),
     );
-    expect(t).toMatchObject({ obetald: true, okopplad: true, kopplad: false });
+    expect(t).toMatchObject({ utan_datum: true, okopplad: true, kopplad: false });
   });
 
-  it("en betald men oklassificerad faktura ar okopplad", () => {
+  it("en daterad men oklassificerad faktura ar okopplad", () => {
     const t = harledKostnadstillstand(kostnad({ projekt_id: null }));
-    expect(t).toMatchObject({ obetald: false, okopplad: true });
+    expect(t).toMatchObject({ utan_datum: false, okopplad: true });
   });
 
   it("kopplad sa snart en rad ar fordelad till ett projekt", () => {

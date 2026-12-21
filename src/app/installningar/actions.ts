@@ -15,12 +15,12 @@
 //
 // Korten ar indelade efter vem uppgiften handlar om, inte vad den beskriver.
 // Bostaden beskriver objektet. Forvarvet beskriver hur bostaden blev nagons:
-// tilltradesdatum, kopeskilling, kopkostnader, agarandelen, forsta agaren och
+// inkopsdatum, kopeskilling, kopkostnader, agarandelen, forsta agaren och
 // ombildningen – den sista star bredvid sitt villkor. Bara agarandelen ligger
 // pa medlemskapet; de ovriga ligger pa bostaden och delas av alla som har
 // tillgang.
 //
-// Upplatelseform och tilltradesdatum satts vid registreringen och visas
+// Upplatelseform och inkopsdatum satts vid registreringen och visas
 // medvetet inte i toppraden, men maste ga att se och andra har – tilltrades-
 // datumet ar baslinjen for hela skickbedomningen. Bada ar OBLIGATORISKA.
 //
@@ -64,7 +64,7 @@ export interface InstallningarResultat {
     | "storlek"
     | "adress"
     | "kapitaltillskott"
-    | "tilltradesdatum"
+    | "inkopsdatum"
     | "kopeskilling"
     | "kopkostnader"
     | "agarandel";
@@ -230,7 +230,7 @@ export async function sparaBostaden(
 }
 
 /**
- * Kortet Forvarvet: tilltradesdatum, kopeskilling, kopkostnader, forsta
+ * Kortet Forvarvet: inkopsdatum, kopeskilling, kopkostnader, forsta
  * agaren, ombildningen (bostad) och agarandelen (medlemskap). Skriver ENDAST
  * dessa.
  *
@@ -267,17 +267,17 @@ export async function sparaForvarvet(
   // sparade datumet orort och resten av kortet sparas. Till dess avvisades hela
   // kortet. Ett paborjat men ofullstandigt datum ar daremot inte tomt – det
   // avvisas vid faltet, annars ignorerades det hon skrev.
-  const tilltradesdatum = las(formData, "tilltradesdatum");
-  const tilltradetTomt = tilltradesdatum === "" && las(formData, `tilltradesdatum${PABORJAT_SUFFIX}`) === "";
+  const inkopsdatum = las(formData, "inkopsdatum");
+  const tilltradetTomt = inkopsdatum === "" && las(formData, `inkopsdatum${PABORJAT_SUFFIX}`) === "";
   if (!tilltradetTomt) {
-    if (!DATUM.test(tilltradesdatum)) {
-      return { fel: "Fyll i hela tillträdesdatumet: år, månad och dag.", falt: "tilltradesdatum" };
+    if (!DATUM.test(inkopsdatum)) {
+      return { fel: "Fyll i hela tillträdesdatumet: år, månad och dag.", falt: "inkopsdatum" };
     }
-    if (tilltradesdatum < TIDIGASTE_DATUM) {
-      return { fel: TILLTRADE_FORE_GRANSEN, falt: "tilltradesdatum" };
+    if (inkopsdatum < TIDIGASTE_DATUM) {
+      return { fel: TILLTRADE_FORE_GRANSEN, falt: "inkopsdatum" };
     }
-    if (tilltradesdatum > idagISverige()) {
-      return { fel: "Tillträdesdatum kan inte ligga i framtiden.", falt: "tilltradesdatum" };
+    if (inkopsdatum > idagISverige()) {
+      return { fel: "Datumet kan inte ligga i framtiden.", falt: "inkopsdatum" };
     }
   }
 
@@ -335,7 +335,7 @@ export async function sparaForvarvet(
   // skickar alltid med datumet. Andelen ar inte med: den andrar hur, inte
   // vilka, och raknas med den sparade andelen pa bada sidor.
   const besked = await underlagsbeskedVidAndring(bostadId, anvandareId, egenAndel, {
-    ...(tilltradetTomt ? {} : { tilltradesdatum: new Date(`${tilltradesdatum}T00:00:00.000Z`) }),
+    ...(tilltradetTomt ? {} : { inkopsdatum: new Date(`${inkopsdatum}T00:00:00.000Z`) }),
     ...lagringAvBostadsfragor(bostadsfragor.svar),
   });
   if (besked && !arBekraftat(formData, besked)) return { underlag: besked };
@@ -359,7 +359,7 @@ export async function sparaForvarvet(
       await tx.bostad.update({
         where: { id: bostadId },
         data: {
-          ...(tilltradetTomt ? {} : { tilltradesdatum: new Date(`${tilltradesdatum}T00:00:00.000Z`) }),
+          ...(tilltradetTomt ? {} : { inkopsdatum: new Date(`${inkopsdatum}T00:00:00.000Z`) }),
           // Ett tomt falt andrar ingenting, pa varje rad i kortet (docs/design.md,
           // beslutat 2026-11-23): tomt betyder "jag andrade inget har", aldrig
           // "radera det jag sagt". Till dess skrevs null for bada beloppen, och

@@ -7,15 +7,15 @@ import { kostnad, REGELPARAMETRAR } from "./_hjalp";
 // smahus, 1974 for bostadsratt).
 
 describe("paritet mellan bostadsratt och fastighet", () => {
-  function korMed(upplatelseform: "fastighet" | "bostadsratt", betaldatum: string) {
-    const k = kostnad({ totalbelopp: 300_000, betaldatum });
+  function korMed(upplatelseform: "fastighet" | "bostadsratt", datum: string) {
+    const k = kostnad({ totalbelopp: 300_000, dokumentdatum: datum });
     const uppdelning = delaIKategorier(k, {
       atgardstyp: "nybyggnad",
       battre_kvalitet: null,
       merkostnad: null,
     });
     return tillampaTidsgranser(uppdelning, {
-      betaldatum,
+      datum,
       forsaljningsAr: 2026,
       femarsfonsterAr: 5,
       upplatelseform,

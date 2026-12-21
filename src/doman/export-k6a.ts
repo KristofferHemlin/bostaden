@@ -156,7 +156,7 @@ export interface OklassificeradHog {
 
 /** Ett kvitto, eller en del av ett, som inte star pa nagon sida och inte
  *  ligger i en oklassificerad hog. "utan_hog": inlagt men inte (helt) kopplat
- *  till en hog – det okopplade beloppet aterstar. "utan_betaldatum": hor inte
+ *  till en hog – det okopplade beloppet aterstar. "utan_datum": hor inte
  *  till nagot ar och kan darfor inte sta pa sidorna, hog eller inte.
  *  "utan_belopp": ett utkast som inte ar tomt – ett fotat kvitto som inte
  *  fyllts i, eller det hon skrev utan bilaga (docs/design.md, Skarmuppbyggnad:
@@ -167,13 +167,13 @@ export interface OklassificeradHog {
 export type AterstaendeKvitto =
   | {
       kostnad_id: string;
-      /** Betaldatumets ar; null for "utan_betaldatum" (och for ett kvitto
+      /** Kvittodatumets ar; null for "utan_datum" (och for ett kvitto
        *  fore tilltradet som saknar betaldatum). */
       ar: number | null;
       /** Oren, utan privat del och efter ROT/forsakring – samma matt som
        *  Totalt inlagt (inlagtForKostnad). */
       belopp_brutto: number;
-      orsak: "utan_hog" | "utan_betaldatum" | "fore_tilltradet" | "efter_forsaljningen" | "efter_forsaljningen_obesvarad";
+      orsak: "utan_hog" | "utan_datum" | "fore_tilltradet" | "efter_forsaljningen" | "efter_forsaljningen_obesvarad";
     }
   | {
       kostnad_id: string;
@@ -455,9 +455,9 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     const ar = kostnadensAr(kostnad);
     if (ar === null) continue;
     const utanforInnehavet =
-      dateratForeTilltradet(kostnad.dokumentdatum, bostad.tilltradesdatum) ||
+      dateratForeTilltradet(kostnad.dokumentdatum, bostad.inkopsdatum) ||
       efterForsaljningen(kostnad, bostad.forsaljningsdatum) !== null;
-    const datum = kostnad.dokumentdatum ?? kostnad.betaldatum!;
+    const datum = kostnad.dokumentdatum!;
     const agd = perioder ? andelPaDatum(perioder, datum) : null;
     for (const p of projekt) {
       const rabelopp = beloppForKostnad(kostnad, p.id);
@@ -908,7 +908,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     const ar = kostnadensAr(kostnad);
     // Fore tilltradet galler hela beloppet, oavsett hog och betaldatum – det
     // kommer aldrig att ingå, och skalet ar ett annat an att nagot saknas.
-    if (dateratForeTilltradet(kostnad.dokumentdatum, bostad.tilltradesdatum)) {
+    if (dateratForeTilltradet(kostnad.dokumentdatum, bostad.inkopsdatum)) {
       aterstaende.push({
         kostnad_id: kostnad.id,
         ar,
@@ -934,7 +934,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         kostnad_id: kostnad.id,
         ar: null,
         belopp_brutto: inlagt,
-        orsak: "utan_betaldatum",
+        orsak: "utan_datum",
       });
       continue;
     }
@@ -993,13 +993,13 @@ function buildCellSplit(
   forsaljningsAr: number | null,
   fonsterAr: number | null,
 ): CellSplit {
-  const betaldatum = `${cell.ar}-12-31`;
+  const datum = `${cell.ar}-12-31`;
   const raaUppdelning = cell.uppdelning;
   const tidigareGang = cell.projekt.tidigare_gang_samma_del ?? false;
 
   if (sald) {
     const indata = {
-      betaldatum,
+      datum,
       forsaljningsAr: forsaljningsAr!,
       femarsfonsterAr: fonsterAr!,
       upplatelseform: bostad.upplatelseform,
@@ -1031,7 +1031,7 @@ function buildCellSplit(
   const grundforbattringTillaten = innanforBakreGrans(
     regelparametrar,
     bostad.upplatelseform,
-    betaldatum,
+    datum,
   );
   return {
     cell,

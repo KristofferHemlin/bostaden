@@ -151,7 +151,7 @@ export default async function KvittolistaSida({
     const utkast = arUtkast(k);
     const notering = k.anteckning?.trim();
     const leverantor = k.leverantor?.trim() || null;
-    const datumRad = k.betaldatum ?? k.dokumentdatum;
+    const datumRad = k.dokumentdatum ?? k.betaldatum;
     const datum = datumRad ? sparadDag(datumRad) : null;
     const kostnad = domanKostnader.get(k.id)!;
     return {
@@ -254,7 +254,7 @@ export default async function KvittolistaSida({
           {/* Varje ar ar en utfallbar sektion, och hela rubrikraden ar
               kontrollen. <details> haller laget i webblasaren utan att det
               sparas nagonstans – nasta besok borjar i serverns lage igen.
-              "Utan betaldatum" star sist och falls som ett ar. */}
+              "Utan datum" star sist och falls som ett ar. */}
           {/* Listblocket. Den sista sektionens nedre linje skulle ligga dikt an
               mot kortets egen ram och ge en dubbel linje; -mb-px lagger den
               under ramen, dar overflow-hidden klipper den. */}
@@ -268,7 +268,7 @@ export default async function KvittolistaSida({
                   {formateraKronor(grupp.summa)}
                 </span>
               );
-              const etikett = grupp.ar === null ? `Utan betaldatum · ${antal}` : `${grupp.ar} · ${antal}`;
+              const etikett = grupp.ar === null ? `Utan datum · ${antal}` : `${grupp.ar} · ${antal}`;
               // Det av summan som aldrig raknas: kvitton daterade fore
               // tilltradet, i summans eget matt (docs/design.md, "Årsrubriken
               // säger vad som inte räknas"). Synligt aven hopfallt.
@@ -280,7 +280,7 @@ export default async function KvittolistaSida({
                       granser,
                     );
               return (
-                <details key={grupp.ar ?? "utan-betaldatum"} open={!hopfallda} className="group">
+                <details key={grupp.ar ?? "utan-datum"} open={!hopfallda} className="group">
                   {/* Arsrubrik: artalet och antalet till vanster, summan
                       hogerstalld. Ett hopfallt ar ar en ljus rad pa
                       --yta-upphojd, ett oppet har sin rubrik pa

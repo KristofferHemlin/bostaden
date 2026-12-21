@@ -161,7 +161,7 @@ describe("kortet Förvärvet i inställningarna", () => {
     await rendera(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2018-06-01",
+          inkopsdatum: "2018-06-01",
           kopeskillingOren: null,
           kopkostnaderOren: null,
           kop: null,

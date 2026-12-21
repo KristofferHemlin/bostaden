@@ -64,7 +64,7 @@ function seeda({ form = "fastighet", delad = false, koptIn = false, kopkostnader
     id: X,
     adress: "Storgatan 1",
     upplatelseform: form,
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     forsaljningsdatum: datum("2026-06-01"),
     forsaljningspris: 300_000_000n,
     kopeskilling: 200_000_000n,

@@ -78,7 +78,7 @@ function seeda(projekt: Record<string, unknown> = { atgardstyp: "utbytt", battre
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   for (const id of [X, Y]) {
-    db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
+    db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
   }
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: P, bostad_id: X, namn: "Nytt golv", ar: 2026, ...projekt });
@@ -92,7 +92,7 @@ function seeda(projekt: Record<string, unknown> = { atgardstyp: "utbytt", battre
   ] as const) {
     const k = db.lagg("kostnad", {
       bostad_id: bostad, leverantor: "Golvpoolen", anteckning: `Kvitto för ${namn}`, totalbelopp: belopp,
-      dokumentdatum: datum(betald ?? "2026-07-01"), betaldatum: betald ? datum(betald) : null,
+      dokumentdatum: betald ? datum(betald) : null,
     });
     ids[namn] = k.id as string;
     const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: namn, belopp });
@@ -179,7 +179,7 @@ describe("merkostnaden som väntade", () => {
     expect(kopplade(P)).toEqual(["lister", "parkett"]);
   });
 
-  it("bara ett obetalt kvitto ger inget belopp – frågan väntar vidare", async () => {
+  it("bara ett kvitto utan datum ger inget belopp – frågan väntar vidare", async () => {
     await expect(laggTillKvitton({}, formular(["obetald"]))).rejects.toThrow("NEXT_REDIRECT");
     expect(projektet()).toMatchObject({ merkostnad: null, merkostnad_bas: null });
     expect(kopplade(P)).toEqual(["obetald"]);
@@ -238,7 +238,7 @@ describe("sidan", () => {
       [...s.div.querySelectorAll("label")].find((l) => l.textContent?.includes(`Kvitto för ${namn}`))!.querySelector("input")!;
     expect(falt()).toBeNull();
     await act(async () => ruta("obetald").click());
-    expect(falt(), "ett obetalt kvitto ger inget belopp").toBeNull();
+    expect(falt(), "ett kvitto utan datum ger inget belopp").toBeNull();
     await act(async () => ruta("parkett").click());
     expect(falt()).not.toBeNull();
     s.stang();

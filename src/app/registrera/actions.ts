@@ -17,7 +17,7 @@
 // dolda falt till fas 2. Utan e-postbekraftelse finns ingen session att lasa
 // authId ur i fas 2, sa den maste folja med formularet.
 //
-// Bostadssteget har fem falt: upplatelseform, tilltradesdatum, adress, ort och
+// Bostadssteget har fem falt: upplatelseform, inkopsdatum, adress, ort och
 // kopeskilling. Alla utom orten ar obligatoriska – adressen for att toppraden
 // aldrig ska sta tom, kopeskillingen sedan 2026-11-04. Kortet pa startsidan
 // fragar efter kopeskillingen bara for konton fran fore kravet
@@ -85,7 +85,7 @@ export async function slutforRegistrering(
 
   // ---- STEG 2: spara bostaden ---------------------------------------------
   const upplatelseform = las(formData, "upplatelseform");
-  const tilltradesdatum = las(formData, "tilltradesdatum");
+  const inkopsdatum = las(formData, "inkopsdatum");
   const adress = las(formData, "adress");
   const ort = las(formData, "ort");
   const kopeskillingText = las(formData, "kopeskilling");
@@ -149,7 +149,7 @@ export async function slutforRegistrering(
       longitud: geokod.longitud,
       kopeskilling,
       upplatelseform: upplatelseform as "bostadsratt" | "fastighet",
-      tilltradesdatum: new Date(`${tilltradesdatum}T00:00:00.000Z`),
+      inkopsdatum: new Date(`${inkopsdatum}T00:00:00.000Z`),
       // Ingen agarandel: den fragas efter registreringen, och null betyder
       // inte angiven – aldrig 100 (CLAUDE.md, "Andelen ar null tills den
       // besvarats").

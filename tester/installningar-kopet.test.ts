@@ -81,7 +81,7 @@ beforeEach(() => {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling: 300_000_000n, kopkostnader: 2_000_000n,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50 });
@@ -115,7 +115,7 @@ function franRaden(rader: [string, string][], etikett: string, antal: number): [
 
 function formular(falt: Record<string, string>): FormData {
   const fd = new FormData();
-  for (const [k, v] of Object.entries({ tilltradesdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", ...falt })) fd.append(k, v);
+  for (const [k, v] of Object.entries({ inkopsdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", ...falt })) fd.append(k, v);
   return fd;
 }
 
@@ -139,8 +139,8 @@ describe("den som köpt in sig ser sitt köp i Förvärvet", () => {
   it("förutsättningen: Anna, som köpte först, ser kortet som förut", async () => {
     som(ANNA, "anna@exempel.se");
     const { rader, html } = await sidan();
-    expect(franRaden(rader, "Tillträdesdatum", 3)).toEqual([
-      ["Tillträdesdatum", "2019-06-01"],
+    expect(franRaden(rader, "Datum på köpekontraktet", 3)).toEqual([
+      ["Datum på köpekontraktet", "2019-06-01"],
       ["Köpeskilling", kr(300_000_000)],
       ["Köpkostnader", kr(2_000_000)],
     ]);
@@ -172,7 +172,7 @@ describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => 
     renderToStaticMarkup(
       createElement(ForvarvetKort, {
         data: {
-          tilltradesdatum: "2019-06-01",
+          inkopsdatum: "2019-06-01",
           kopeskillingOren: 300_000_000n,
           kopkostnaderOren: 2_000_000n,
           arBostadsratt: false,
@@ -192,7 +192,7 @@ describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => 
 
   it("ändrat kort: inga fält för bostadens tillträde och köpeskilling, och båda meningarna", () => {
     const html = formularet(true);
-    expect(html).not.toContain('name="tilltradesdatum"');
+    expect(html).not.toContain('name="inkopsdatum"');
     expect(html).not.toContain('name="kopeskilling"');
     expect(html).toContain('name="kopkostnader"');
     expect(html).toContain(saljarens());
@@ -203,7 +203,7 @@ describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => 
 
   it("förutsättningen: Annas kort har fälten och inga meningar", () => {
     const html = formularet(false);
-    expect(html).toContain('name="tilltradesdatum"');
+    expect(html).toContain('name="inkopsdatum"');
     expect(html).toContain('name="kopeskilling"');
     expect(html).not.toContain(saljarens());
   });
@@ -216,14 +216,14 @@ describe("den som köpt in sig ändrar inte köpet eller bostadens köp", () => 
   });
 
   it.each([
-    [{ tilltradesdatum: "2019-07-01" }],
+    [{ inkopsdatum: "2019-07-01" }],
     [{ kopeskilling: "3 100 000" }],
   ])("servern avvisar %o från henne, och ingenting sparas", async (falt) => {
     som(DORIS, "doris@exempel.se");
     const svar = await sparaForvarvet({}, formular({ ...falt, kopkostnader: "9 000" }));
     expect(svar.fel).toBe(lydelse("Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig"));
     const bostad = h.db.tabell("bostad")[0];
-    expect((bostad.tilltradesdatum as Date).toISOString().slice(0, 10)).toBe("2019-06-01");
+    expect((bostad.inkopsdatum as Date).toISOString().slice(0, 10)).toBe("2019-06-01");
     expect(BigInt(bostad.kopeskilling as bigint)).toBe(300_000_000n);
     expect(BigInt(h.db.tabell("agarperiod").find((p) => p.forvarvssatt === "kop")!.kopkostnader as bigint)).toBe(750_000n);
   });

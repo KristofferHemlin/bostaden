@@ -29,7 +29,6 @@ export function verifieringensKostnader(f: Facit): Kostnad[] {
     a.kvitton.map((k, i): Kostnad => ({
       id: kostnadId(a.nummer, i),
       totalbelopp: k.belopp,
-      betaldatum: k.betaldatum,
       dokumentdatum: k.betaldatum,
       rot_utnyttjat: k.rot,
       arkiverad: false,
@@ -48,7 +47,7 @@ export function verifieringensIndata(f: Facit, agarandel: number = f.bostad.agar
   return {
     bostad: {
       upplatelseform: f.bostad.upplatelseform,
-      tilltradesdatum: f.bostad.tilltradesdatum,
+      inkopsdatum: f.bostad.inkopsdatum,
       forsaljningsdatum: f.bostad.forsaljningsdatum,
       nybyggd_vid_forvarv: f.bostad.forstaAgaren,
       ombildning_fran_hyresratt: false,
@@ -78,7 +77,7 @@ export function seedaVerifieringen(
   db.lagg("anvandare", { id: anvandareId, epost: "verifiering@exempel.se" });
   db.lagg("bostad", {
     id: bostadId, adress: "Verifieringsgatan 1", upplatelseform: f.bostad.upplatelseform,
-    tilltradesdatum: datum(f.bostad.tilltradesdatum), forsaljningsdatum: datum(f.bostad.forsaljningsdatum),
+    inkopsdatum: datum(f.bostad.inkopsdatum), forsaljningsdatum: datum(f.bostad.forsaljningsdatum),
     nybyggd_vid_forvarv: f.bostad.forstaAgaren, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: anvandareId, bostad_id: bostadId, agarandel, bekraftad_andel: agarandel });
@@ -93,7 +92,7 @@ export function seedaVerifieringen(
     const kost = db.lagg("kostnad", {
       id: k.id, bostad_id: bostadId, leverantor: k.rader[k.rader.length - 1].artikel, anteckning: k.rader[k.rader.length - 1].artikel,
       totalbelopp: k.totalbelopp, rot_utnyttjat: k.rot_utnyttjat || null,
-      dokumentdatum: datum(k.dokumentdatum!), betaldatum: datum(k.betaldatum!),
+      dokumentdatum: datum(k.dokumentdatum!),
       // Olika tidsstämplar, så att ingen ordning avgörs av slumpen.
       skapad_at: new Date(Date.UTC(2026, 0, 1, 0, n++)),
     });

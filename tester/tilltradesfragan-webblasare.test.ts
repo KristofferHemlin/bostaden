@@ -6,18 +6,14 @@ import { paketera } from "./_paketera";
 // Tillträdesfrågans knapp, i en riktig Chrome med riktiga klick
 // (docs/design.md, "Ändra datumet måste leda till det datum som prövas").
 //
-// Gränsen prövar KVITTOTS datum, inte betaldagen. Sedan formuläret bara
-// visar betaldagen låg det prövade datumet dolt när avläsningen läst ett
-// annat, och "Ändra datumet" flyttade markören till Betaldatum – där ingen
-// ändring släcker frågan. Provet går hela varvet: frågan ställs, knappen
+// Gränsen prövar kvittots datum, det enda datumet sedan 2026-12-21
+// (CLAUDE.md, "Datumen"). Provet går hela varvet: frågan ställs, knappen
 // trycks, året rättas där markören landar, frågan släcks och kvittot sparas
-// med rätt tal i båda kolumnerna.
+// med rätt datum och utan betaldatum.
 //
-// Kvittot är ett återupptaget utkast, eftersom det är så ett dokumentdatum
-// som skiljer sig från betaldagen når formuläret utan en fil: avläsningen
-// läste fakturadatumet, sparandet av utkastet bar det med sig. Fakturan är
-// daterad 2024-12-28 – ett feltypat år för 2025-12-28 – och betald
-// 2026-01-08. Tillträdet var 2025-06-01.
+// Kvittot är ett återupptaget utkast, så att datumet når formuläret utan en
+// fil. Fakturan är daterad 2024-12-28 – ett feltypat år för 2025-12-28.
+// Köpet var 2025-06-01.
 //
 // Sparandet byts mot ett som noterar formuläret (window.__inskickat).
 
@@ -33,7 +29,7 @@ createRoot(document.getElementById("rot")).render(
     fran={null}
     avbrytTill="/"
     bostad={{ id: "b0000000-0000-4000-8000-000000000095", namn: null }}
-    innehav={{ tilltradesdatum: "${TILLTRADE}", forsaljningsdatum: null }}
+    innehav={{ inkopsdatum: "${TILLTRADE}", forsaljningsdatum: null }}
     utkast={{
       id: "k0000000-0000-4000-8000-000000000095",
       anteckning: "Trappan",
@@ -67,8 +63,8 @@ beforeAll(async () => {
   };
   webblasare = await startaWebblasare(
     {
-      olika: await sida({ datum: "2026-01-08", dokumentdatum: "2024-12-28" }),
-      lika: await sida({ datum: "2026-01-08", dokumentdatum: "" }),
+      fore: await sida({ datum: "2024-12-28", dokumentdatum: "" }),
+      efter: await sida({ datum: "2026-01-08", dokumentdatum: "" }),
     },
     "kvittobo-tilltrade-",
   );
@@ -104,7 +100,7 @@ async function tryck(text: string) {
 }
 
 interface Lage {
-  /** Datumfältens etiketter och värden, som de syns: "Betaldatum 2026-01-08". */
+  /** Datumfältens etiketter och värden, som de syns: "Datum på kvittot eller fakturan 2026-01-08". */
   datumfalt: string[];
   fragan: string | null;
   /** Etiketten på fältet markören står i. */
@@ -136,8 +132,8 @@ async function skrivAret(ar: string) {
 }
 
 describe("tillträdesfrågans knapp, med riktiga klick i Chrome", () => {
-  it("fakturadatum före tillträdet, betaldag efter: frågan, knappen, rättelsen, sparat", async () => {
-    await oppna("olika");
+  it("fakturadatum före köpet: frågan, knappen, rättelsen, sparat", async () => {
+    await oppna("fore");
     const start = await lage();
     console.log("start:", JSON.stringify(start));
 
@@ -151,7 +147,7 @@ describe("tillträdesfrågans knapp, med riktiga klick i Chrome", () => {
     const andra = await lage();
     console.log("ändra:", JSON.stringify(andra));
     expect(andra.fragan, "frågan stängdes inte").toBeNull();
-    expect(andra.markoren, "markören landade inte i det prövade datumet").toBe("Kvittots datum");
+    expect(andra.markoren, "markören landade inte i det prövade datumet").toBe("Datum på kvittot eller fakturan");
 
     await skrivAret("2025");
     await tryck("Spara kvittot");
@@ -165,14 +161,14 @@ describe("tillträdesfrågans knapp, med riktiga klick i Chrome", () => {
     expect(sparat.inskickat).toHaveLength(1);
     expect({ dokumentdatum: sparat.inskickat[0].dokumentdatum, betaldatum: sparat.inskickat[0].betaldatum }).toEqual({
       dokumentdatum: "2025-12-28",
-      betaldatum: "2026-01-08",
+      betaldatum: undefined,
     });
   }, 60_000);
 
-  it("fältet syns när datumen skiljer sig – och inte när de är lika", async () => {
-    await oppna("olika");
-    expect((await lage()).datumfalt).toEqual(["Betaldatum 2026-01-08", "Kvittots datum 2024-12-28"]);
-    await oppna("lika");
-    expect((await lage()).datumfalt).toEqual(["Betaldatum 2026-01-08"]);
+  it("ett enda datumfält, med kvittots datum", async () => {
+    await oppna("fore");
+    expect((await lage()).datumfalt).toEqual(["Datum på kvittot eller fakturan 2024-12-28"]);
+    await oppna("efter");
+    expect((await lage()).datumfalt).toEqual(["Datum på kvittot eller fakturan 2026-01-08"]);
   }, 60_000);
 });

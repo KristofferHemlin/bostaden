@@ -20,7 +20,7 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 
 function exportMed(p: Projekt[], k: Kostnad[]) {
   return byggK6aExport({
-    bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+    bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
     medlemskap: { agarandel: 100 },
     projekt: p,
     kostnader: k,
@@ -34,7 +34,7 @@ function delad(a: number, b: number, over: Partial<Kostnad> = {}): Kostnad {
   return kostnad({
     id: "f",
     totalbelopp: a + b,
-    betaldatum: "2025-03-01",
+    dokumentdatum: "2025-03-01",
     rader: [
       { artikel: "badrum", belopp: a, fordelningar: [{ projekt_id: "bad", privat: false, andel: 1 }] },
       { artikel: "kok", belopp: b, fordelningar: [{ projekt_id: "kok", privat: false, andel: 1 }] },
@@ -77,8 +77,8 @@ describe("ersättningen dras bara från raderna i projektet den gäller", () => 
 describe("inom projektet fördelas ersättningen efter det hon betalade", () => {
   const p = projekt({ id: "bad", atgardstyp: "nybyggnad", forsakringsersattning: 8_000_000 });
   const k = [
-    kostnad({ id: "ror", totalbelopp: 7_200_000, projekt_id: "bad", betaldatum: "2025-03-02" }),
-    kostnad({ id: "kakel", totalbelopp: 4_800_000, projekt_id: "bad", betaldatum: "2025-03-20" }),
+    kostnad({ id: "ror", totalbelopp: 7_200_000, projekt_id: "bad", dokumentdatum: "2025-03-02" }),
+    kostnad({ id: "kakel", totalbelopp: 4_800_000, projekt_id: "bad", dokumentdatum: "2025-03-20" }),
   ];
 
   it("72 000 och 48 000 kr med 80 000 kr i ersättning: 48 000 och 32 000 kr", () => {
@@ -113,7 +113,7 @@ describe("inom projektet fördelas ersättningen efter det hon betalade", () => 
     const med = [
       ...k,
       kostnad({ id: "ark", totalbelopp: 5_000_000, projekt_id: "bad", arkiverad: true }),
-      kostnad({ id: "obetald", totalbelopp: 5_000_000, projekt_id: "bad", betaldatum: null }),
+      kostnad({ id: "obetald", totalbelopp: 5_000_000, projekt_id: "bad", dokumentdatum: null }),
     ];
     const delade = fordelaForsakring(med, [p]);
     expect(delade.find((x) => x.id === "ark")!.forsakring ?? {}).toEqual({});
@@ -158,7 +158,7 @@ describe("merkostnaden och ersättningen på samma projekt", () => {
       skick_forsaljning: 5,
       forsakringsersattning: 500_000,
     });
-    const ex = exportMed([p], [kostnad({ totalbelopp: 1_000_000, projekt_id: "bad", betaldatum: "2025-03-01" }), kostnad({ id: "k2", totalbelopp: 1_000_000, projekt_id: null, betaldatum: "2025-03-01" })]);
+    const ex = exportMed([p], [kostnad({ totalbelopp: 1_000_000, projekt_id: "bad", dokumentdatum: "2025-03-01" }), kostnad({ id: "k2", totalbelopp: 1_000_000, projekt_id: null, dokumentdatum: "2025-03-01" })]);
     // Faktorn ar (10 000 − 5 000) / 10 000 = 0,5 for projektets rader.
     expect(ex.sida1.rader[0].kostnad_brutto).toBe(200_000);
     expect(ex.sida2.rader[0].kostnad_brutto).toBe(300_000);

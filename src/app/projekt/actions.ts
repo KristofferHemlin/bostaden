@@ -18,6 +18,7 @@ import { tolkaSkickForvarv } from "@/doman/fragetradet";
 import { beloppOmKopplade, betaltOmKoppladeOavrundat, harRotOmKopplade, kvittoGarAttKoppla } from "@/doman/kvittokoppling";
 import { tolkaForsakringFormData } from "@/lib/forsakring-formdata";
 import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
+import { kvittoDag } from "@/lib/projektar";
 import { tolkaBostadsdelar } from "@/doman/bostadsdel";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { arGiltigtId } from "@/lib/giltigt-id";
@@ -147,12 +148,13 @@ export async function skapaProjekt(
   if ("fel" in forsakring) return forsakring;
   const bostadsdelar = tolkaBostadsdelar(formData);
 
-  // Ar-etiketten ar tidigaste betaldatum bland kvittona, som nar en hog
-  // klassificeras; utan betalt kvitto aret i dag. Allt som raknas utgar anda
-  // fran kostnadernas betaldatum, inte fran den har.
-  const arKandidater = valda.flatMap((k) =>
-    k.betaldatum ? [k.betaldatum.getUTCFullYear()] : [],
-  );
+  // Ar-etiketten ar tidigaste kvittodatum bland kvittona, som nar en hog
+  // klassificeras; utan datum aret i dag. Allt som raknas utgar anda
+  // fran kvittonas datum, inte fran den har.
+  const arKandidater = valda.flatMap((k) => {
+    const d = kvittoDag(k);
+    return d ? [d.getUTCFullYear()] : [];
+  });
   const ar =
     arKandidater.length > 0 ? Math.min(...arKandidater) : aretISverige();
 
@@ -244,15 +246,18 @@ export async function redigeraProjekt(
   // omläggningen"). Ett projekt som redan har svar behaller sin etikett.
   let nyttAr: number | undefined;
   if (projekt.atgardstyp === null) {
-    const betalda = await prisma.kostnad.findMany({
+    const daterade = await prisma.kostnad.findMany({
       where: {
         bostad_id: bostadId,
-        betaldatum: { not: null },
+        OR: [{ dokumentdatum: { not: null } }, { betaldatum: { not: null } }],
         rader: { some: { fordelningar: { some: { projekt_id: id } } } },
       },
-      select: { betaldatum: true },
+      select: { dokumentdatum: true, betaldatum: true },
     });
-    const ar = betalda.flatMap((k) => (k.betaldatum ? [k.betaldatum.getUTCFullYear()] : []));
+    const ar = daterade.flatMap((k) => {
+      const d = kvittoDag(k);
+      return d ? [d.getUTCFullYear()] : [];
+    });
     if (ar.length > 0) nyttAr = Math.min(...ar);
   }
 

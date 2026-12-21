@@ -72,7 +72,7 @@ const FALTEN = [
 
 function formular(falt: Record<string, string>): FormData {
   const fd = new FormData();
-  const alla = { tilltradesdatum: "2019-06-01", kopeskilling: "", kopkostnader: "", agarandel: "100", ...falt };
+  const alla = { inkopsdatum: "2019-06-01", kopeskilling: "", kopkostnader: "", agarandel: "100", ...falt };
   for (const [k, v] of Object.entries(alla)) fd.append(k, v);
   return fd;
 }
@@ -84,7 +84,7 @@ beforeEach(() => {
   }
   h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   h.db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false, kopeskilling: FALTEN[0].sparad, kopkostnader: FALTEN[1].sparad,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -131,10 +131,10 @@ describe.each(FALTEN)("$namn i inställningarna går inte att radera", ({ falt, 
   });
 
   it("och resten av kortet sparas när fältet lämnas tomt", async () => {
-    const svar = await sparaForvarvet({}, formular({ [falt]: "", tilltradesdatum: "2020-02-03" }));
+    const svar = await sparaForvarvet({}, formular({ [falt]: "", inkopsdatum: "2020-02-03" }));
     expect(svar.fel).toBeUndefined();
     const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
-    expect((b.tilltradesdatum as Date).toISOString().slice(0, 10)).toBe("2020-02-03");
+    expect((b.inkopsdatum as Date).toISOString().slice(0, 10)).toBe("2020-02-03");
     expect(await sparad(falt)).toBe(tal);
   });
 });
@@ -151,25 +151,25 @@ async function andelen(): Promise<number | null> {
 
 describe("tillträdesdatumet i inställningarna", () => {
   it("ett tomt fält lämnar det sparade datumet orört, ändringen på en annan rad sparas, och sidan visar datumet", async () => {
-    const svar = await sparaForvarvet({}, formular({ tilltradesdatum: "", kopeskilling: "3 400 000" }));
+    const svar = await sparaForvarvet({}, formular({ inkopsdatum: "", kopeskilling: "3 400 000" }));
     expect(svar.fel).toBeUndefined();
     const b = await h.db.klient.bostad.findUniqueOrThrow({ where: { id: X } });
-    expect((b.tilltradesdatum as Date).toISOString().slice(0, 10)).toBe("2019-06-01");
+    expect((b.inkopsdatum as Date).toISOString().slice(0, 10)).toBe("2019-06-01");
     expect(await sparad("kopeskilling")).toBe(340_000_000n);
-    expect(await radensVarde("Tillträdesdatum")).toBe("2019-06-01");
+    expect(await radensVarde("Datum på köpekontraktet")).toBe("2019-06-01");
   });
 
   it("ett nytt datum sparas som vanligt, och sidan visar det nya", async () => {
-    const svar = await sparaForvarvet({}, formular({ tilltradesdatum: "2020-02-03" }));
+    const svar = await sparaForvarvet({}, formular({ inkopsdatum: "2020-02-03" }));
     expect(svar.fel).toBeUndefined();
-    expect(await radensVarde("Tillträdesdatum")).toBe("2020-02-03");
+    expect(await radensVarde("Datum på köpekontraktet")).toBe("2020-02-03");
   });
 
   it("ett påbörjat men ofullständigt datum är inte tomt: det avvisas vid fältet, och ingenting sparas", async () => {
-    const f = formular({ tilltradesdatum: "", kopeskilling: "3 400 000" });
-    f.set("tilltradesdatum__paborjat", "1");
+    const f = formular({ inkopsdatum: "", kopeskilling: "3 400 000" });
+    f.set("inkopsdatum__paborjat", "1");
     const svar = await sparaForvarvet({}, f);
-    expect(svar).toMatchObject({ falt: "tilltradesdatum" });
+    expect(svar).toMatchObject({ falt: "inkopsdatum" });
     expect(svar.fel).toBeTruthy();
     expect(await sparad("kopeskilling")).toBe(FALTEN[0].sparad);
   });

@@ -68,8 +68,8 @@ function seeda({ annaIY }: { annaIY: boolean }) {
   h.db.nollstall();
   h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   h.db.lagg("anvandare", { id: BERTIL, epost: "bertil@exempel.se" });
-  h.db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01") });
-  h.db.lagg("bostad", { id: Y, adress: "Lillgatan 2", upplatelseform: "bostadsratt", tilltradesdatum: datum("2021-03-15") });
+  h.db.lagg("bostad", { id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01") });
+  h.db.lagg("bostad", { id: Y, adress: "Lillgatan 2", upplatelseform: "bostadsratt", inkopsdatum: datum("2021-03-15") });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, skapad_at: datum("2024-01-01") });
   h.db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: Y, skapad_at: datum("2024-01-01") });
   if (annaIY) h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, skapad_at: datum("2025-01-01") });

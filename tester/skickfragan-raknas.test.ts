@@ -13,7 +13,7 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 function bostad(over: Partial<Bostad> = {}): Bostad {
   return {
     upplatelseform: "fastighet",
-    tilltradesdatum: "2018-06-01",
+    inkopsdatum: "2018-06-01",
     forsaljningsdatum: "2026-09-15",
     nybyggd_vid_forvarv: false,
     ...over,
@@ -36,7 +36,7 @@ function indata(projektLista: Projekt[], kostnader: Kostnad[], b: Partial<Bostad
 
 // 20 000 kr, väl över tröskeln, samma år som datumet.
 const kvitto = (id: string, projektId: string, datum: string, belopp = 2_000_000) =>
-  kostnad({ id, projekt_id: projektId, totalbelopp: belopp, betaldatum: datum, dokumentdatum: datum });
+  kostnad({ id, projekt_id: projektId, totalbelopp: belopp, dokumentdatum: datum });
 
 describe("projekten skickfrågan gäller", () => {
   it("en reparation inom femårsfönstret: frågan ställs", () => {
@@ -55,7 +55,7 @@ describe("projekten skickfrågan gäller", () => {
   it("ett kvitto före tillträdet: ingen fråga", () => {
     const ut = projektSomSkickfraganGaller(
       indata([utbytt("fonster"), utbytt("golv")], [kvitto("k1", "fonster", "2024-05-01"), kvitto("k2", "golv", "2022-05-01")], {
-        tilltradesdatum: "2023-01-01",
+        inkopsdatum: "2023-01-01",
       }),
     );
     expect([...ut]).toEqual(["fonster"]);

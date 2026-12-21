@@ -25,7 +25,7 @@ const SALD = "2026-06-01";
 function bostad(over: Partial<Bostad> = {}): Bostad {
   return {
     upplatelseform: "fastighet",
-    tilltradesdatum: "2015-01-01",
+    inkopsdatum: "2015-01-01",
     forsaljningsdatum: SALD,
     nybyggd_vid_forvarv: false,
     ...over,
@@ -58,8 +58,8 @@ function reparation(over: Partial<Projekt>): Projekt {
 const fasad2022 = reparation({ id: "p1", namn: "Måla fasaden" });
 const fasad2025 = reparation({ id: "p2", namn: "Måla fasaden igen" });
 const kostnader = [
-  kostnad({ id: "k1", totalbelopp: 3_000_000, betaldatum: "2022-06-01", projekt_id: "p1" }),
-  kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
+  kostnad({ id: "k1", totalbelopp: 3_000_000, dokumentdatum: "2022-06-01", projekt_id: "p1" }),
+  kostnad({ id: "k2", totalbelopp: 4_000_000, dokumentdatum: "2025-06-01", projekt_id: "p2" }),
 ];
 
 /** Fragans tillstand for en lasare som ser alla kandidater, med hennes
@@ -140,9 +140,9 @@ describe("nollan ligger före tröskeln", () => {
   const malning2025 = reparation({ id: "p2", namn: "Måla fasaden igen" });
   const tillbyggnad = projekt({ id: "p3", namn: "Altan", atgardstyp: "nybyggnad" });
   const k = [
-    kostnad({ id: "k1", totalbelopp: 300_000, betaldatum: "2023-06-01", projekt_id: "p1" }),
-    kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
-    kostnad({ id: "k3", totalbelopp: 250_000, betaldatum: "2023-08-01", projekt_id: "p3" }),
+    kostnad({ id: "k1", totalbelopp: 300_000, dokumentdatum: "2023-06-01", projekt_id: "p1" }),
+    kostnad({ id: "k2", totalbelopp: 4_000_000, dokumentdatum: "2025-06-01", projekt_id: "p2" }),
+    kostnad({ id: "k3", totalbelopp: 250_000, dokumentdatum: "2023-08-01", projekt_id: "p3" }),
   ];
   const projektlista = (markerad: boolean) => [
     { ...malning2023, tidigare_gang_samma_del: markerad },
@@ -176,8 +176,8 @@ describe("vem som får frågan", () => {
 
   it("den ena utanför femårsfönstret: bara en kvar, frågan ställs inte", () => {
     const k = [
-      kostnad({ id: "k1", totalbelopp: 3_000_000, betaldatum: "2019-06-01", projekt_id: "p1" }),
-      kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
+      kostnad({ id: "k1", totalbelopp: 3_000_000, dokumentdatum: "2019-06-01", projekt_id: "p1" }),
+      kostnad({ id: "k2", totalbelopp: 4_000_000, dokumentdatum: "2025-06-01", projekt_id: "p2" }),
     ];
     const i = bygg({ projekt: [fasad2022, fasad2025], kostnader: k });
     const ex = byggK6aExport(i);
@@ -227,8 +227,8 @@ describe("ingen nolla får två skäl", () => {
     // Kan inte uppsta via appen – fragan visar den inte – men en gammal
     // markering kan ligga kvar om forsaljningsdatumet andrats.
     const k = [
-      kostnad({ id: "k1", totalbelopp: 3_000_000, betaldatum: "2019-06-01", projekt_id: "p1" }),
-      kostnad({ id: "k2", totalbelopp: 4_000_000, betaldatum: "2025-06-01", projekt_id: "p2" }),
+      kostnad({ id: "k1", totalbelopp: 3_000_000, dokumentdatum: "2019-06-01", projekt_id: "p1" }),
+      kostnad({ id: "k2", totalbelopp: 4_000_000, dokumentdatum: "2025-06-01", projekt_id: "p2" }),
     ];
     const ex = byggK6aExport(
       bygg({ projekt: [{ ...fasad2022, tidigare_gang_samma_del: true }, fasad2025], kostnader: k }),
@@ -245,7 +245,7 @@ describe("ett inaktuellt svar är ofullständigt, inte ogiltigt", () => {
   const ny = reparation({ id: "p3", namn: "Byta fönster" });
   const k = [
     ...kostnader,
-    kostnad({ id: "k3", totalbelopp: 2_000_000, betaldatum: "2024-06-01", projekt_id: "p3" }),
+    kostnad({ id: "k3", totalbelopp: 2_000_000, dokumentdatum: "2024-06-01", projekt_id: "p3" }),
   ];
 
   it("en ny åtgärd: svaret är ändrat, men markeringen gäller fortfarande", () => {

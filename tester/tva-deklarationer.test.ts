@@ -81,7 +81,7 @@ const stampel = () => new Date(Date.UTC(2025, 0, 1, 0, 0, ++n));
 /** Bostadsrätten utan kvitton. Köpkostnaderna obesvarade om `fragorKvar`. */
 function laggA({ fragorKvar = false } = {}) {
   h.db.lagg("bostad", {
-    id: A, adress: "Ringvägen 8", upplatelseform: "bostadsratt", tilltradesdatum: dag("2021-09-01"),
+    id: A, adress: "Ringvägen 8", upplatelseform: "bostadsratt", inkopsdatum: dag("2021-09-01"),
     kopeskilling: 310_000_000n, kopkostnader: fragorKvar ? null : 0n,
     forsaljningsdatum: dag("2026-11-20"), forsaljningspris: 345_000_000n, forsaljningsutgifter: 6_500_000n,
     nybyggd_vid_forvarv: false,
@@ -91,7 +91,7 @@ function laggA({ fragorKvar = false } = {}) {
 /** Villan med kvitton, projekt och ROT. */
 function laggB({ fragorKvar = false } = {}) {
   h.db.lagg("bostad", {
-    id: B, adress: "Villagatan 3", upplatelseform: "fastighet", tilltradesdatum: dag("2018-04-01"),
+    id: B, adress: "Villagatan 3", upplatelseform: "fastighet", inkopsdatum: dag("2018-04-01"),
     kopeskilling: 420_000_000n, kopkostnader: 6_200_000n,
     forsaljningsdatum: dag("2026-10-01"), forsaljningspris: 515_000_000n,
     forsaljningsutgifter: fragorKvar ? null : 9_000_000n, nybyggd_vid_forvarv: false,

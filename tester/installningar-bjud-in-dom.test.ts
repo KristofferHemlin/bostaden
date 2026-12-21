@@ -69,7 +69,7 @@ async function sida({ egenAndel = 100 as number | null, ovriga = [] as (number |
         egenAndel,
         andra: andraMed(ovriga),
         kopeskillingOren: 300_000_000,
-        tilltradesdatum: "2020-01-15",
+        inkopsdatum: "2020-01-15",
       }),
     ),
   );

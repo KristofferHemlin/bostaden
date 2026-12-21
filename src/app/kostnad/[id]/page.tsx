@@ -133,17 +133,15 @@ export default async function KostnadSida({
 
   const anteckning = kostnad.anteckning?.trim();
   // Utkast har redirectats bort ovan – har ar leverantor, datum och belopp satta.
-  // Betaldatumet avgor aret och star som datumet; dokumentdatumet visas under
-  // bara nar det ar en annan dag. Ingen reserv: saknas betaldatum star "–",
-  // eftersom kvittot da inte hor till nagot ar (docs/design.md, Listrader).
-  const betaldatum = kostnad.betaldatum ? sparadDag(kostnad.betaldatum) : null;
-  const dokumentdatum = kostnad.dokumentdatum ? sparadDag(kostnad.dokumentdatum) : null;
+  // Kvittots datum avgor aret (CLAUDE.md, "Datumen"). Ett aldre kvitto med
+  // bara ett betaldatum har det som datum. Saknas bada star "–".
+  const datumDag = kostnad.dokumentdatum ?? kostnad.betaldatum;
+  const datum = datumDag ? sparadDag(datumDag) : null;
 
-  // Kvittodatum utanfor innehavet (docs/design.md): provar dokumentdatumet,
-  // aldrig betaldatumet – aven om raden ovan visar betaldatum i forsta hand.
-  const kvittodatumNotisText = kostnad.dokumentdatum
-    ? kvittodatumNotis(sparadDag(kostnad.dokumentdatum), {
-        tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+  // Kvittodatum utanfor innehavet (docs/design.md).
+  const kvittodatumNotisText = datum
+    ? kvittodatumNotis(datum, {
+        inkopsdatum: sparadDag(bostad.inkopsdatum),
         forsaljningsdatum: bostad.forsaljningsdatum
           ? sparadDag(bostad.forsaljningsdatum)
           : null,
@@ -177,13 +175,12 @@ export default async function KostnadSida({
         lasVarden={{
           huvudrad: {
             leverantor: kostnad.leverantor?.trim() || null,
-            datum: betaldatum ?? dokumentdatum,
+            datum,
           },
           sammanfattningsnamn,
           belopp: formateraKronor(kostnad.totalbelopp),
           rot: rotRadILaslage(kostnad.rot_utnyttjat),
-          betaldatum: betaldatum ?? "–",
-          avvikandeDokumentdatum: dokumentdatum && dokumentdatum !== betaldatum ? dokumentdatum : null,
+          datum: datum ?? "–",
           leverantor: kostnad.leverantor ?? "–",
           kvittodatumNotisText,
           grupperingar,
@@ -224,10 +221,7 @@ export default async function KostnadSida({
           leverantor: kostnad.leverantor ?? "",
           totalbelopp: orenTillFalt(kostnad.totalbelopp),
           totalbeloppVisning: kostnad.totalbelopp,
-          dokumentdatum: kostnad.dokumentdatum
-            ? sparadDag(kostnad.dokumentdatum)
-            : "",
-          betaldatum: kostnad.betaldatum ? sparadDag(kostnad.betaldatum) : "",
+          dokumentdatum: datum ?? "",
           projektId: kopplatProjektId,
           rotUtnyttjat:
             kostnad.rot_utnyttjat !== null
@@ -236,7 +230,7 @@ export default async function KostnadSida({
           anteckning: kostnad.anteckning ?? "",
         }}
         innehav={{
-          tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+          inkopsdatum: sparadDag(bostad.inkopsdatum),
           forsaljningsdatum: bostad.forsaljningsdatum
             ? sparadDag(bostad.forsaljningsdatum)
             : null,

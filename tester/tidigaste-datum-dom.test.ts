@@ -118,7 +118,7 @@ function faltetsMeddelande(etikett: string): string | null {
 const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () => Promise<void> }[] = [
   {
     namn: "försäljningen",
-    etikett: "Försäljningsdatum",
+    etikett: TILLTRADESFALTETS_ETIKETT,
     meddelande: FORSALJNINGSDATUM_FORE_GRANSEN,
     oppna: () => rendera(createElement(ForsaljningForm, { forvaltDatum: "", forvaltPrisOren: null, redanSald: false, tillbaka: null, delad: false })),
   },
@@ -130,13 +130,13 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
   },
   {
     namn: "tillträdet i inställningarna",
-    etikett: "Tillträdesdatum",
+    etikett: TILLTRADESFALTETS_ETIKETT,
     meddelande: TILLTRADE_FORE_GRANSEN,
     oppna: () =>
       rendera(
         createElement(ForvarvetKort, {
           data: {
-            tilltradesdatum: "2019-06-01", kopeskillingOren: null, kopkostnaderOren: null, arBostadsratt: false,
+            inkopsdatum: "2019-06-01", kopeskillingOren: null, kopkostnaderOren: null, arBostadsratt: false,
             agarandelProcent: 100, bostadsfragor: { upplatelseform: "fastighet", forstaAgare: false, ombildning: null },
           },
           oppen: true,
@@ -146,8 +146,8 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
       ),
   },
   {
-    namn: "betaldagen i inmatningen",
-    etikett: "Betaldatum",
+    namn: "kvittots datum i inmatningen",
+    etikett: "Datum på kvittot eller fakturan",
     meddelande: fortidigtDatumFel("Datum"),
     oppna: () =>
       rendera(
@@ -155,14 +155,14 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
         fran: null,
         avbrytTill: "/",
           bostad: { id: "b0000000-0000-4000-8000-0000000000f9", namn: null },
-          innehav: { tilltradesdatum: "1960-01-01", forsaljningsdatum: null },
+          innehav: { inkopsdatum: "1960-01-01", forsaljningsdatum: null },
         }),
       ),
   },
   {
-    namn: "betaldagen i kvittots ändringsläge",
-    etikett: "Betaldatum",
-    meddelande: fortidigtDatumFel("Betaldatum"),
+    namn: "kvittots datum i ändringsläget",
+    etikett: "Datum på kvittot eller fakturan",
+    meddelande: fortidigtDatumFel("Datum"),
     oppna: () =>
       rendera(
         createElement(RedigeraVy, {
@@ -170,9 +170,9 @@ const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () 
           projekt: [],
           varden: {
             leverantor: "Bauhaus", totalbelopp: "1 250,00", totalbeloppVisning: 125000, dokumentdatum: "2020-03-02",
-            betaldatum: "2020-03-02", projektId: "", rotUtnyttjat: "", anteckning: "",
+            projektId: "", rotUtnyttjat: "", anteckning: "",
           },
-          innehav: { tilltradesdatum: "1960-01-01", forsaljningsdatum: null },
+          innehav: { inkopsdatum: "1960-01-01", forsaljningsdatum: null },
           privatDel: { forvalt: "" },
           arkiverad: false,
           onAvbryt: () => {},
@@ -199,16 +199,16 @@ describe.each(SKARMARNA)("$namn: gränsen i webbläsaren", ({ etikett, meddeland
 describe("försäljningen: formuläret skickas inte, och beskedet står vid fältet", () => {
   it("dagen före gränsen skickas aldrig till servern", async () => {
     await SKARMARNA[0].oppna();
-    await skrivDatum("Försäljningsdatum", DAGEN_FORE);
+    await skrivDatum(TILLTRADESFALTETS_ETIKETT, DAGEN_FORE);
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).not.toHaveBeenCalled();
-    expect(faltetsMeddelande("Försäljningsdatum")).toBe(FORSALJNINGSDATUM_FORE_GRANSEN);
+    expect(faltetsMeddelande(TILLTRADESFALTETS_ETIKETT)).toBe(FORSALJNINGSDATUM_FORE_GRANSEN);
     expect(behallare.querySelector(`[${FORMULARFEL_ATTRIBUT}]`), "inget formulärfel överst").toBeNull();
   });
 
   it("gränsens egen dag skickas", async () => {
     await SKARMARNA[0].oppna();
-    await skrivDatum("Försäljningsdatum", TIDIGASTE_DATUM);
+    await skrivDatum(TILLTRADESFALTETS_ETIKETT, TIDIGASTE_DATUM);
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).toHaveBeenCalledTimes(1);
   });
@@ -217,10 +217,10 @@ describe("försäljningen: formuläret skickas inte, och beskedet står vid fäl
     const fel = "Försäljningsdatum kan inte ligga före tillträdet (2021-03-01).";
     h.markeraSald.mockResolvedValue({ fel, falt: "forsaljningsdatum" });
     await SKARMARNA[0].oppna();
-    await skrivDatum("Försäljningsdatum", "2020-01-01");
+    await skrivDatum(TILLTRADESFALTETS_ETIKETT, "2020-01-01");
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).toHaveBeenCalledTimes(1);
-    expect(faltetsMeddelande("Försäljningsdatum")).toBe(fel);
+    expect(faltetsMeddelande(TILLTRADESFALTETS_ETIKETT)).toBe(fel);
     expect(behallare.querySelector(`[${FORMULARFEL_ATTRIBUT}]`), "inget formulärfel överst").toBeNull();
   });
 });
@@ -231,15 +231,15 @@ describe("försäljningen: formuläret skickas inte, och beskedet står vid fäl
 // dolt fält.
 describe("inställningarnas tillträde: tomt är inte detsamma som påbörjat", () => {
   async function tom(del: "år" | "månad" | "dag") {
-    const ruta = behallare.querySelector<HTMLInputElement>(`input[aria-label="Tillträdesdatum, ${del}"]`)!;
+    const ruta = behallare.querySelector<HTMLInputElement>(`input[aria-label="${TILLTRADESFALTETS_ETIKETT}, ${del}"]`)!;
     await act(async () => {
       satt().call(ruta, "");
       ruta.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
   const dolda = () => ({
-    iso: behallare.querySelector<HTMLInputElement>('input[type="hidden"][name="tilltradesdatum"]')!.value,
-    paborjat: behallare.querySelector<HTMLInputElement>('input[type="hidden"][name="tilltradesdatum__paborjat"]')!.value,
+    iso: behallare.querySelector<HTMLInputElement>('input[type="hidden"][name="inkopsdatum"]')!.value,
+    paborjat: behallare.querySelector<HTMLInputElement>('input[type="hidden"][name="inkopsdatum__paborjat"]')!.value,
   });
 
   it("ett ifyllt datum: ISO-värdet, inte påbörjat", async () => {

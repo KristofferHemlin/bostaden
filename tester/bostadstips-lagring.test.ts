@@ -79,7 +79,7 @@ function seeda() {
   for (const id of [X, Y]) {
     db.lagg("bostad", {
       id, adress: id === X ? "Storgatan 1" : "Lillgatan 2", upplatelseform: "bostadsratt",
-      tilltradesdatum: datum("2019-06-01"), forsaljningsdatum: datum("2026-09-15"), forsaljningspris: BigInt(450_000_000),
+      inkopsdatum: datum("2019-06-01"), forsaljningsdatum: datum("2026-09-15"), forsaljningspris: BigInt(450_000_000),
     });
   }
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });

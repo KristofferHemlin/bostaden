@@ -2,7 +2,7 @@
 
 // Kompletteringssteget fore bilagepaketet (docs/produktspec.md avsnitt 8,
 // "Ett kompletteringssteg ligger fore genereringen"). Ägarandel och
-// tilltradesdatum ar harda krav och sparas har innan paketet byggs;
+// inkopsdatum ar harda krav och sparas har innan paketet byggs;
 // identifiering ar mjuk och far lamnas tom. Ingen ny domanregel – falten
 // sparas bara pa samma satt som installningssidan
 // (src/app/installningar/actions.ts).
@@ -39,8 +39,8 @@ export async function skapaBilagepaket(
     return { ok: false, fel: agarandelFel(andelText) ?? ANDEL_SAKNAS };
   }
 
-  const tilltradesdatum = las("tilltradesdatum");
-  if (!DATUM.test(tilltradesdatum) || tilltradesdatum < TIDIGASTE_DATUM) {
+  const inkopsdatum = las("inkopsdatum");
+  if (!DATUM.test(inkopsdatum) || inkopsdatum < TIDIGASTE_DATUM) {
     return { ok: false, fel: "Ange ett giltigt tillträdesdatum." };
   }
 
@@ -52,7 +52,7 @@ export async function skapaBilagepaket(
       prisma.bostad.update({
         where: { id: bostadId },
         data: {
-          tilltradesdatum: new Date(`${tilltradesdatum}T00:00:00.000Z`),
+          inkopsdatum: new Date(`${inkopsdatum}T00:00:00.000Z`),
           identifiering,
         },
       }),

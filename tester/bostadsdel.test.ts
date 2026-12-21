@@ -80,7 +80,7 @@ function seeda(upplatelseform: "bostadsratt" | "fastighet" = "bostadsratt") {
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: BOSTAD, adress: "Storgatan 1", upplatelseform, tilltradesdatum: datum("2019-06-01"),
+    id: BOSTAD, adress: "Storgatan 1", upplatelseform, inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: 100 });

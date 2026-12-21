@@ -108,7 +108,7 @@ const FALL: Fall[] = [
   { namn: "fem kvitton på ett år", dagar: ["2025-03-10", "2025-06-01", "2025-08-20", "2025-02-14", "2025-05-05"], hopfallt: false },
   // Utan betaldatum är en avdelare som åren sedan 2026-11-16: fem kvitton och
   // två avdelare fälls (docs/design.md, "Avdelaren Utan betaldatum fälls som ett år").
-  { namn: "fyra kvitton från ett år och ett utan betaldatum", dagar: ["2025-03-10", "utan-1", "2025-08-20", "2025-02-14", "2025-05-05"], hopfallt: true },
+  { namn: "fyra kvitton från ett år och ett utan datum", dagar: ["2025-03-10", "utan-1", "2025-08-20", "2025-02-14", "2025-05-05"], hopfallt: true },
 ];
 
 // Provet pa antalet i rubriken (docs/design.md, Kvittolistan): fäller hon ut
@@ -126,7 +126,7 @@ function seeda(dagar: string[], arkiverade: Set<string> = new Set()) {
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"),
+    inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
@@ -137,9 +137,8 @@ function seeda(dagar: string[], arkiverade: Set<string> = new Set()) {
       leverantor: "Byggmax",
       anteckning: anteckning(dag),
       totalbelopp: 120_000,
-      // En obetald faktura: kvittot har ett datum men inget betaldatum.
-      dokumentdatum: datum(utan(dag) ? "2025-07-01" : dag),
-      betaldatum: utan(dag) ? null : datum(dag),
+      // Ett kvitto utan datum (CLAUDE.md, "Datumen").
+      dokumentdatum: utan(dag) ? null : datum(dag),
       arkiverad: arkiverade.has(dag),
       skapad_av: ANNA,
     });
@@ -247,7 +246,7 @@ function vantadeRubriker(dagar: string[]): string[] {
   const utanAntal = dagar.filter(utan).length;
   return [
     ...[...perAr.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([ar, n]) => `${ar} · ${kvittoText(n)}`),
-    ...(utanAntal > 0 ? [`Utan betaldatum · ${kvittoText(utanAntal)}`] : []),
+    ...(utanAntal > 0 ? [`Utan datum · ${kvittoText(utanAntal)}`] : []),
   ];
 }
 
@@ -290,7 +289,7 @@ describe("kvittolistans årssektioner vid 390 px, mätt i Chrome", () => {
     // kontroll, och lästes därför som vald bland de hopfällda åren.
     const utanDagar = fall.dagar.filter(utan);
     if (utanDagar.length > 0) {
-      const rubrik = `Utan betaldatum · ${kvittoText(utanDagar.length)}`;
+      const rubrik = `Utan datum · ${kvittoText(utanDagar.length)}`;
       const u = await utvardera<{ finns: boolean; synlig: boolean; iSummary: boolean; sist: boolean }>(`(() => {
         const el = [...document.querySelectorAll('span')].find(s => s.textContent === ${JSON.stringify(rubrik)});
         if (!el) return { finns: false, synlig: false, iSummary: false, sist: false };

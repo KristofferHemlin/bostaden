@@ -18,10 +18,10 @@ import { oreFranKronor } from "@/lib/format";
 /** Faltens text som de star i formularet. */
 export interface Utkastfalt {
   belopp: string;
-  /** YYYY-MM-DD – formularets enda datumfalt, betaldatumet. */
+  /** YYYY-MM-DD – formularets enda datumfalt, kvittots datum. */
   datum: string;
-  /** YYYY-MM-DD – dokumentets eget datum nar avlasningen last ett som skiljer
-   *  sig fran betaldatumet, annars "" (= samma dag som betaldatumet). */
+  /** Bara for aldre klienter: ett andra datum som anvands nar `datum` ar
+   *  tomt. Formularet skickar "" sedan 2026-12-21. */
   dokumentdatum: string;
   leverantor: string;
   rot: string;
@@ -33,7 +33,6 @@ export interface Utkastkolumner {
   utkast_belopp: number | null;
   leverantor: string | null;
   dokumentdatum: Date | null;
-  betaldatum: Date | null;
   rot_utnyttjat: number | null;
   anteckning: string | null;
 }
@@ -63,10 +62,10 @@ export function tolkaUtkastfalt(falt: Utkastfalt): Utkastkolumner {
   return {
     utkast_belopp: positivtOreEllerNull(String(falt.belopp ?? "")),
     leverantor: leverantor === "" ? null : leverantor,
-    // Faltet ar betaldatumet; dokumentdatumet ar samma dag utom nar
-    // avlasningen last ett annat (src/app/kostnad/nytt/form.tsx).
-    dokumentdatum: dokumentdatum ?? datum,
-    betaldatum: datum,
+    // Faltet ar kvittots eller fakturans datum, det enda (CLAUDE.md,
+    // "Datumen", 2026-12-21). Betaldatumet skrivs inte: ett aldre utkast
+    // behaller det som det ar.
+    dokumentdatum: datum ?? dokumentdatum,
     rot_utnyttjat: positivtOreEllerNull(String(falt.rot ?? "")),
     anteckning: anteckning === "" ? null : anteckning,
   };

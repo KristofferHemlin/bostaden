@@ -63,7 +63,7 @@ export function ProjektetsKvittorad({
   const arkiverad = tillstand === "hor_inte_till_bostaden";
   const notering = original.anteckning?.trim();
   const leverantor = original.leverantor?.trim();
-  const datumRad = original.betaldatum ?? original.dokumentdatum;
+  const datumRad = original.dokumentdatum ?? original.betaldatum;
   const datum = datumRad ? sparadDag(datumRad) : null;
   const utkast = arUtkast(original);
   return (
@@ -97,8 +97,8 @@ export function ProjektetsKvittorad({
               ? RAKNAS_INTE_EFTER_FORSALJNINGEN
               : undefined
       }
-      underStatus={tillstand === "obetald" ? "Obetald – räknas i underlaget när den är betald" : undefined}
-      atgard={!arkiverad && !k.betaldatum}
+      underStatus={tillstand === "utan_datum" ? "Saknar datum – räknas när datumet är ifyllt" : undefined}
+      atgard={!arkiverad && !k.dokumentdatum}
       // Beloppet pa pappret, inte det ROT-reducerade bidraget (docs/design.md,
       // "Samma belopp ska se likadant ut overallt"). Dampat via tillstandet.
       belopp={formateraKronor(beloppForKostnad(k, projektId))}

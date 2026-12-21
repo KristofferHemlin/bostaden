@@ -12,7 +12,7 @@ function bygg(over: Partial<K6aIndata>): K6aIndata {
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum: "2032-06-01",
       nybyggd_vid_forvarv: false,
     },
@@ -30,7 +30,7 @@ function alla(ex: K6aExport) {
 }
 
 function bk(over: Partial<BilagepaketKostnad> = {}): BilagepaketKostnad {
-  return { betaldatum: null, bilagaIder: [], ...over };
+  return { datum: null, bilagaIder: [], ...over };
 }
 
 describe("byggBilageforteckning – radurvalet", () => {
@@ -38,7 +38,7 @@ describe("byggBilageforteckning – radurvalet", () => {
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Liten atgard" });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 421_000, // under 5 000 kr-troskeln
       projekt_id: "p1",
     });
@@ -52,7 +52,7 @@ describe("byggBilageforteckning – radurvalet", () => {
 
   it("en rad med belopp over noll far sina bilagor, numrerade fran 1", () => {
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Nytt kök" });
-    const k = kostnad({ id: "k1", betaldatum: "2030-04-01", totalbelopp: 800_000, projekt_id: "p1" });
+    const k = kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: 800_000, projekt_id: "p1" });
     const ex = byggK6aExport(bygg({ projekt: [p], kostnader: [k] }));
 
     const kostnader = new Map([["k1", bk({ bilagaIder: ["b1", "b2"] })]]);
@@ -72,13 +72,13 @@ describe("byggBilageforteckning – radurvalet", () => {
 describe("byggBilageforteckning – kopplingen bilaga till rad", () => {
   it("flera kostnader pa samma rad ordnas efter betaldatum, bilagorna i uppladdningsordning", () => {
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Bygga altan" });
-    const senare = kostnad({ id: "k1", betaldatum: "2030-06-01", totalbelopp: 400_000, projekt_id: "p1" });
-    const tidigare = kostnad({ id: "k2", betaldatum: "2030-01-08", totalbelopp: 300_000, projekt_id: "p1" });
+    const senare = kostnad({ id: "k1", dokumentdatum: "2030-06-01", totalbelopp: 400_000, projekt_id: "p1" });
+    const tidigare = kostnad({ id: "k2", dokumentdatum: "2030-01-08", totalbelopp: 300_000, projekt_id: "p1" });
     const ex = byggK6aExport(bygg({ projekt: [p], kostnader: [senare, tidigare] }));
 
     const kostnader = new Map([
-      ["k1", bk({ betaldatum: "2030-06-01", bilagaIder: ["b-k1"] })],
-      ["k2", bk({ betaldatum: "2030-01-08", bilagaIder: ["b-k2-forst", "b-k2-sist"] })],
+      ["k1", bk({ datum: "2030-06-01", bilagaIder: ["b-k1"] })],
+      ["k2", bk({ datum: "2030-01-08", bilagaIder: ["b-k2-forst", "b-k2-sist"] })],
     ]);
     const poster = byggBilageforteckning(alla(ex), kostnader);
 
@@ -93,7 +93,7 @@ describe("byggBilageforteckning – kopplingen bilaga till rad", () => {
 
   it("en kostnad utan registrerade bilagor bidrar med inga poster", () => {
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Nytt kök" });
-    const k = kostnad({ id: "k1", betaldatum: "2030-04-01", totalbelopp: 800_000, projekt_id: "p1" });
+    const k = kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: 800_000, projekt_id: "p1" });
     const ex = byggK6aExport(bygg({ projekt: [p], kostnader: [k] }));
 
     const kostnader = new Map([["k1", bk()]]); // bilagaIder: []
@@ -106,7 +106,7 @@ describe("byggBilageforteckning – arkiverat och privatmarkerat kommer inte med
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Nytt kök" });
     const arkiveradKostnad = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
       arkiverad: true,
@@ -122,7 +122,7 @@ describe("byggBilageforteckning – arkiverat och privatmarkerat kommer inte med
     const p = projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Nytt kök" });
     const privatKostnad = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 800_000,
       rader: [
         {

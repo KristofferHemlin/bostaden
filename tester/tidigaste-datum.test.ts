@@ -76,7 +76,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   // Tillträdet före gränsen, så att försäljningens tillträdesprov inte skymmer den.
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("1960-01-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("1960-01-01"),
     nybyggd_vid_forvarv: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
@@ -113,38 +113,38 @@ const VAGARNA: { namn: string; vad: string; falt: string; prova: (dag: string) =
   {
     namn: "tillträdet i inställningarna",
     vad: "Tillträdesdatum",
-    falt: "tilltradesdatum",
-    prova: (dag) => svaret(() => sparaForvarvet({}, fd({ tilltradesdatum: dag, kopeskilling: "", kopkostnader: "", agarandel: "100" }))),
+    falt: "inkopsdatum",
+    prova: (dag) => svaret(() => sparaForvarvet({}, fd({ inkopsdatum: dag, kopeskilling: "", kopkostnader: "", agarandel: "100" }))),
   },
   {
     namn: "tillträdet i registreringen",
     vad: "Tillträdesdatum",
-    falt: "tilltradesdatum",
+    falt: "inkopsdatum",
     prova: (dag) => {
       h.db.nollstall();
       h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
       return svaret(() =>
-        slutforRegistrering({}, fd({ fas: "bostad", upplatelseform: "fastighet", tilltradesdatum: dag, adress: "Kvarnvägen 3", kopeskilling: "3 250 000" })),
+        slutforRegistrering({}, fd({ fas: "bostad", upplatelseform: "fastighet", inkopsdatum: dag, adress: "Kvarnvägen 3", kopeskilling: "3 250 000" })),
       );
     },
   },
   {
-    namn: "betaldagen i inmatningen",
+    namn: "kvittots datum i inmatningen",
     vad: "Datum",
-    falt: "betaldatum",
+    falt: "dokumentdatum",
     prova: async (dag) => {
-      const r = tolkaKostnadsformular(fd({ leverantor: "Byggmax", totalbelopp: "1 000", betaldatum: dag, dokumentdatum: dag }));
-      const fel = "felen" in r ? r.felen.find((f) => f.falt === "betaldatum") : undefined;
+      const r = tolkaKostnadsformular(fd({ leverantor: "Byggmax", totalbelopp: "1 000", dokumentdatum: dag }));
+      const fel = "felen" in r ? r.felen.find((f) => f.falt === "dokumentdatum") : undefined;
       return fel ? { fel: fel.fel, falt: fel.falt } : {};
     },
   },
   {
-    namn: "betaldagen i kvittots ändringsläge",
-    vad: "Betaldatum",
-    falt: "betaldatum",
+    namn: "kvittots datum i ändringsläget",
+    vad: "Datum",
+    falt: "dokumentdatum",
     prova: (dag) =>
       svaret(() =>
-        redigeraKostnad({}, fd({ kostnad_id: K, leverantor: "Byggmax", dokumentdatum: "2020-05-02", betaldatum: dag, projekt_id: "", anteckning: "" })),
+        redigeraKostnad({}, fd({ kostnad_id: K, leverantor: "Byggmax", dokumentdatum: dag, projekt_id: "", anteckning: "" })),
       ),
   },
 ];

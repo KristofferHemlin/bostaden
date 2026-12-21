@@ -13,14 +13,9 @@
 //   * Betaldatum som skiljer sig fran kvittots datum -> "Andra uppgifter".
 //   * Uppdelning pa flera rader eller projekt -> "Dela upp".
 //   * Koppling till en befintlig gruppering -> klassificeringsgenomgangen.
-// Datumfaltet ar BETALDATUMET (docs/design.md, "Det enda datumfältet i ett nytt
-// kvitto är betaldatumet") – det som avgor vilket ar kvittot raknas pa.
-// Dokumentdatumet foljer med fältet, utom nar avlasningen last ett eget
-// dokumentdatum som skiljer sig fran betaldagen (en faktura med en stampel
-// "Betald"): da VISAS det som ett andra falt, "Kvittots datum", sa att
-// sorteringen, tilltradesgransen och notisen om kvittodatum provar ratt dag –
-// och sa att hon kan se och andra det datum tilltradesfragan galler
-// (docs/design.md, "Ändra datumet måste leda till det datum som prövas").
+// Datumfaltet ar kvittots eller fakturans datum, det enda (CLAUDE.md,
+// "Datumen", 2026-12-21) – det som avgor vilket ar kvittot hor till och det
+// som provas mot kopets och forsaljningens datum. Inget betaldatum skrivs.
 //
 // UNDANTAG: ROT-raden "Drogs ROT av på fakturan?" (docs/design.md,
 // "ROT-avdrag"). Raden visas ALLTID – utfalld nar dokumentavlasningen last ett
@@ -184,12 +179,12 @@ const START: KostnadResultat = {};
  *  (docs/design.md, "Kvittosidorna, ny form"). */
 export const AVLAST = "Avläst";
 
-/** Betaldatumets hjalptext (docs/design.md, "Det enda datumfältet i ett nytt
- *  kvitto är betaldatumet"). Exporterad for provet som laser lydelsen ur
- *  designfilen. Ger plats at "Kunde inte läsas av" nar faltet ar tomt efter
+/** Datumfaltets etikett och hjalptext (docs/design.md, "Datumen, sedan
+ *  2026-12-21"). Exporterade for provet som laser lydelsen ur designfilen.
+ *  Hjalptexten ger plats at "Kunde inte läsas av" nar faltet ar tomt efter
  *  avlasningen, som de andra faltens hjalptexter. */
-export const BETALDATUM_HJALPTEXT =
-  "Dagen du betalade – det är den som avgör vilket år kvittot räknas på.";
+export const DATUM_ETIKETT = KVITTODATUM_ETIKETT;
+export const DATUM_HJALPTEXT = KVITTODATUM_HJALPTEXT;
 
 const BILAGA_ACCEPT =
   "image/jpeg,image/png,image/heic,image/heif,application/pdf,.jpg,.jpeg,.png,.heic,.heif,.pdf";
@@ -265,7 +260,7 @@ export interface Utkast {
   /** Det hon skrivit i utkastet, i faltens egen form (src/app/kostnad/nytt/page.tsx). */
   falt?: {
     belopp: string;
-    /** Betaldatumet – formularets datumfalt. */
+    /** Kvittots datum – formularets enda datumfalt. */
     datum: string;
     /** Dokumentdatumet nar det skiljer sig fran betaldatumet, annars "". */
     dokumentdatum: string;
@@ -353,7 +348,6 @@ export function NyKostnadForm({
   const tilltradeBekraftatDatumRef = useRef<string | null>(null);
   const [visaTilltradeDialog, setVisaTilltradeDialog] = useState(false);
   const datumfaltRef = useRef<HTMLDivElement | null>(null);
-  const kvittodatumfaltRef = useRef<HTMLDivElement | null>(null);
   // En sparad bilaga som vantar pa bekraftelse innan den raderas
   // (src/lib/bilageborttagning.ts). En nyss vald fil tas bort direkt.
   const [vantandeBorttagning, setVantandeBorttagning] =
@@ -447,16 +441,8 @@ export function NyKostnadForm({
     datum: utkast?.falt?.datum ?? "",
     leverantor: utkast?.falt?.leverantor ?? "",
   });
-  // Dokumentets eget datum, BARA nar det skiljer sig fran betaldatumet
-  // (avlasningen last bada och de var olika). Da visas det som ett eget falt,
-  // "Kvittots datum", och faltet star kvar aven om hon andrar det till samma
-  // dag – ett falt som forsvinner under fingrarna ar varre an ett for mycket.
-  // Annars ar det samma dag som betaldatumet och foljer med det faltet, sa att
-  // en rattad dag pa ett kassakvitto rattar bada. `kvittodatum` ar det som
-  // provas mot tilltradet.
-  const [dokumentdatum, setDokumentdatum] = useState(utkast?.falt?.dokumentdatum ?? "");
-  const [visaKvittodatum, setVisaKvittodatum] = useState(Boolean(utkast?.falt?.dokumentdatum));
-  const kvittodatum = visaKvittodatum ? dokumentdatum : falt.datum;
+  // Faltet ar kvittots datum, och det ar det som provas mot kopet.
+  const kvittodatum = falt.datum;
   const faltRef = useRef(falt);
   useEffect(() => {
     faltRef.current = falt;
@@ -666,7 +652,7 @@ export function NyKostnadForm({
     JSON.stringify({
       belopp: falt.belopp,
       datum: falt.datum,
-      dokumentdatum,
+      dokumentdatum: "",
       leverantor: falt.leverantor,
       rot: rotUtnyttjat,
       anteckning,
@@ -705,7 +691,7 @@ export function NyKostnadForm({
     vantandeUtkastRef.current = {
       id: utkastId,
       falt: {
-        belopp: falt.belopp, datum: falt.datum, dokumentdatum, leverantor: falt.leverantor,
+        belopp: falt.belopp, datum: falt.datum, dokumentdatum: "", leverantor: falt.leverantor,
         // Nej pa ROT-fragan: inget belopp, som nar formularet sparas.
         rot: rotOppen ? rotUtnyttjat : "", anteckning,
       },
@@ -713,7 +699,7 @@ export function NyKostnadForm({
     if (utkastTimerRef.current) clearTimeout(utkastTimerRef.current);
     utkastTimerRef.current = setTimeout(skickaUtkastfalten, 600);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [utkastId, falt.belopp, falt.datum, dokumentdatum, falt.leverantor, rotUtnyttjat, rotOppen, anteckning]);
+  }, [utkastId, falt.belopp, falt.datum, falt.leverantor, rotUtnyttjat, rotOppen, anteckning]);
 
   // Det som vantar skickas nar formularet lamnas. skickaUtkastfalten laser bara
   // refar, sa den version effekten haller ar lika bra som den senaste.
@@ -771,18 +757,11 @@ export function NyKostnadForm({
         nasta.belopp = formateraBeloppInmatning(orenTillFalt(data.totalbelopp));
         nyttAuto.belopp = true;
       }
-      // Faltet ar betaldatumet; ett avvikande dokumentdatum bars dolt bredvid
-      // (se `dokumentdatum` ovan). Bara nar betaldatumet fylls – ett datum hon
-      // skrivit sjalv ror avlasningen inte, och inte dess dokumentdatum heller.
-      if (data.betaldatum && nu.datum.trim() === "") {
-        nasta.datum = data.betaldatum;
+      // Faltet ar kvittots eller fakturans datum. Ett datum hon skrivit
+      // sjalv ror avlasningen inte.
+      if (data.dokumentdatum && nu.datum.trim() === "") {
+        nasta.datum = data.dokumentdatum;
         nyttAuto.datum = true;
-        if (data.dokumentdatum && data.dokumentdatum !== data.betaldatum) {
-          setDokumentdatum(data.dokumentdatum);
-          setVisaKvittodatum(true);
-        } else {
-          setDokumentdatum("");
-        }
       }
       if (nyttAuto.belopp || nyttAuto.datum || nyttAuto.leverantor) {
         setFalt(nasta);
@@ -792,9 +771,6 @@ export function NyKostnadForm({
         ...a,
         belopp: a.belopp || nyttAuto.belopp,
         datum: a.datum || nyttAuto.datum,
-        dokumentdatum:
-          a.dokumentdatum ||
-          Boolean(nyttAuto.datum && data.dokumentdatum && data.dokumentdatum !== data.betaldatum),
         leverantor: a.leverantor || nyttAuto.leverantor,
       }));
 
@@ -999,7 +975,7 @@ export function NyKostnadForm({
       antalFel: felen.length,
       obesvaradeFragor: sparfragor({
         kvittodatum,
-        tilltradesdatum: innehav.tilltradesdatum,
+        inkopsdatum: innehav.inkopsdatum,
         bekraftatKvittodatum: tilltradeBekraftatDatumRef.current,
         harBilaga: poster.length > 0,
         bilagaBekraftad: bilagaBekraftadRef.current,
@@ -1044,7 +1020,7 @@ export function NyKostnadForm({
   // Ingenting sparas.
   function tilltradeDialogAndra() {
     setVisaTilltradeDialog(false);
-    (visaKvittodatum ? kvittodatumfaltRef : datumfaltRef).current
+    datumfaltRef.current
       ?.querySelector<HTMLInputElement>("input")
       ?.focus();
   }
@@ -1513,15 +1489,14 @@ export function NyKostnadForm({
         </Falt>
       </JaNejSektion>
 
-      {/* Datumfaltet ar betaldatumet (docs/design.md, "Det enda datumfältet
-          i ett nytt kvitto är betaldatumet"): etiketten och hjalptexten sager
-          vad det avgor. Ett avvikande dokumentdatum far ett eget falt under
-          (se `visaKvittodatum`). */}
+      {/* Datumfaltet ar kvittots eller fakturans datum (docs/design.md,
+          "Datumen, sedan 2026-12-21"): etiketten och hjalptexten sager vad
+          det avgor. */}
       <Falt
-        etikett="Betaldatum"
+        etikett={DATUM_ETIKETT}
         obligatoriskt
         markering={avlast.datum ? AVLAST : undefined}
-        hjalp={faltStatus(falt.datum.trim() === "") ?? BETALDATUM_HJALPTEXT}
+        hjalp={faltStatus(falt.datum.trim() === "") ?? DATUM_HJALPTEXT}
       >
         {/* Formularets meddelande gar till faltet, som sjalv avgor att
             bara ett visas – har faltet ett eget ("Ogiltig dag.") vinner det.
@@ -1531,45 +1506,20 @@ export function NyKostnadForm({
         <DatumFalt
           defaultValue={falt.datum}
           tidigtFelmeddelande={fortidigtDatumFel("Datum")}
-          fel={visaKvittodatum ? faltfel.betaldatum : (faltfel.dokumentdatum ?? faltfel.betaldatum)}
+          fel={faltfel.dokumentdatum}
           onChange={(iso) => {
             // Faltet tar over avlasningens datum genom att anropa onChange
             // med samma varde – det ar ingen andring av hennes.
             if (iso !== falt.datum) inteAvlast("datum");
             setFalt((f) => ({ ...f, datum: iso }));
-            if (visaKvittodatum) rensaFaltfel("betaldatum");
-            else rensaFaltfel("dokumentdatum", "betaldatum");
+            rensaFaltfel("dokumentdatum");
           }}
         />
         </div>
       </Falt>
 
-      {/* Kvittots datum, bara nar det skiljer sig fran betaldagen. Det ar det
-          tilltradesgransen provar, och "Ändra datumet" landar har. */}
-      {visaKvittodatum ? (
-        <Falt
-          etikett={KVITTODATUM_ETIKETT}
-          obligatoriskt
-          markering={avlast.dokumentdatum ? AVLAST : undefined}
-          hjalp={KVITTODATUM_HJALPTEXT}
-        >
-          <div ref={kvittodatumfaltRef}>
-            <DatumFalt
-              defaultValue={dokumentdatum}
-              fel={faltfel.dokumentdatum}
-              onChange={(iso) => {
-                if (iso !== dokumentdatum) inteAvlast("dokumentdatum");
-                setDokumentdatum(iso);
-                rensaFaltfel("dokumentdatum");
-              }}
-            />
-          </div>
-        </Falt>
-      ) : null}
-
       {/* Kvittodatum utanfor innehavet (docs/design.md): under det falt som
-          bar kvittots datum – "Kvittots datum" nar det syns, annars
-          betaldatumet, som da ar samma dag. */}
+          bar kvittots datum. */}
       <KvittodatumNotis notis={kvittodatumNotis(kvittodatum, innehav)} />
 
       <Falt
@@ -1598,10 +1548,8 @@ export function NyKostnadForm({
         />
       </Falt>
 
-      {/* Betaldatumet ar faltet; dokumentdatumet ar samma dag utom nar
-          "Kvittots datum" visas. */}
+      {/* Kvittots datum, det enda datumet. */}
       <input type="hidden" name="dokumentdatum" value={kvittodatum} />
-      <input type="hidden" name="betaldatum" value={falt.datum} />
 
       {/* Det enda faltet som bar betydelse framat. Fritext, aldrig obligatoriskt.
           Ordet "projekt" finns inte i inmatningsflodet – klassificeringen gors i
@@ -1894,7 +1842,7 @@ export function NyKostnadForm({
 
     {visaTilltradeDialog ? (
       <TilltradeDialog
-        tilltradesdatum={innehav.tilltradesdatum}
+        inkopsdatum={innehav.inkopsdatum}
         kvittodatum={kvittodatum}
         onAndra={tilltradeDialogAndra}
         onStammer={tilltradeDialogStammer}
@@ -1921,12 +1869,12 @@ export function NyKostnadForm({
  * vanliga fallet det korrekta.
  */
 function TilltradeDialog({
-  tilltradesdatum,
+  inkopsdatum,
   kvittodatum,
   onAndra,
   onStammer,
 }: {
-  tilltradesdatum: string;
+  inkopsdatum: string;
   kvittodatum: string;
   onAndra: () => void;
   onStammer: () => void;
@@ -1939,7 +1887,7 @@ function TilltradeDialog({
       dampade={[{ text: "Datumet stämmer", onClick: onStammer }]}
     >
       <p className={SPARFRAGA_TEXT}>
-        Du tillträdde bostaden {tilltradesdatum}, och kvittot är daterat{" "}
+        Du tillträdde bostaden {inkopsdatum}, och kvittot är daterat{" "}
         {kvittodatum}. Stämmer det?
       </p>
       <p className={SPARFRAGA_TEXT}>

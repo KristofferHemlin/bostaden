@@ -88,7 +88,7 @@ describe("Forvarvet skriver bostadsfragorna efter samma villkor som genomgangen"
   it("ett obesvarat forsta agaren skriver ingenting – kolumnen forblir null", async () => {
     const resultat = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", forsta_agare: "" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", forsta_agare: "" }),
     );
 
     expect(resultat.fel).toBeUndefined();
@@ -100,7 +100,7 @@ describe("Forvarvet skriver bostadsfragorna efter samma villkor som genomgangen"
   it("nej ar ett fullstandigt svar och skrivs som false", async () => {
     const resultat = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", forsta_agare: "nej" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", forsta_agare: "nej" }),
     );
 
     expect(resultat.fel).toBeUndefined();
@@ -111,7 +111,7 @@ describe("Forvarvet skriver bostadsfragorna efter samma villkor som genomgangen"
   it("ja med ombildningssvar skriver bada", async () => {
     const resultat = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "nej" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "nej" }),
     );
 
     expect(resultat.fel).toBeUndefined();
@@ -123,7 +123,7 @@ describe("Forvarvet skriver bostadsfragorna efter samma villkor som genomgangen"
   it("ja utan ombildningssvar avvisas och ingenting sparas", async () => {
     const resultat = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "" }),
     );
 
     expect(resultat.fel).toContain("ombildning");
@@ -134,7 +134,7 @@ describe("Forvarvet skriver bostadsfragorna efter samma villkor som genomgangen"
     h.bostadFindUniqueOrThrow.mockResolvedValue({ upplatelseform: "fastighet" });
     const resultat = await sparaForvarvet(
       {},
-      formulardata({ tilltradesdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "" }),
+      formulardata({ inkopsdatum: "2018-06-01", agarandel: "100", forsta_agare: "ja", ombildning: "" }),
     );
 
     expect(resultat.fel).toBeUndefined();

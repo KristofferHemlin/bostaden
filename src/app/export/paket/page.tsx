@@ -3,7 +3,7 @@
 // /export, som ar otillganglig fore forsaljning – den har sidan skyddar sig
 // darfor ocksa mot en direkt begaran innan bostaden ar sald.
 //
-// Sidan visar forst kompletteringssteget (agarandel och tilltradesdatum ar
+// Sidan visar forst kompletteringssteget (agarandel och inkopsdatum ar
 // harda krav, identifiering ar mjuk och gar att hoppa over) och bygger sedan
 // sjalva PDF:en i webblasaren, se ./flode.tsx.
 
@@ -43,7 +43,7 @@ export default async function BilagepaketSida() {
       <BilagepaketFlode
         // Tomt nar andelen inte ar angiven – aldrig "null", "0" eller "100".
         agarandel={agarandel === null ? "" : String(agarandel).replace(".", ",")}
-        tilltradesdatum={sparadDag(bostad.tilltradesdatum)}
+        inkopsdatum={sparadDag(bostad.inkopsdatum)}
         identifiering={bostad.identifiering ?? ""}
         upplatelseform={bostad.upplatelseform}
       />

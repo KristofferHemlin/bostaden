@@ -110,7 +110,7 @@ function seeda({ olika, sald }: { olika: boolean; sald: boolean }) {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna.andersson-lindqvist@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Långa Kvarnbacksvägen 114", upplatelseform: "fastighet", tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Långa Kvarnbacksvägen 114", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     kopeskilling: 412_345_678n, nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
     forsaljningsdatum: sald ? datum("2026-06-01") : null, forsaljningspris: sald ? 598_765_432n : null,
   });

@@ -9,12 +9,12 @@ import { kvittodatumNotis } from "@/lib/kvittodatum-notis";
 // fallen – fore tilltradet, efter forsaljningen.
 
 const GRANSER_UTAN_FORSALJNING = {
-  tilltradesdatum: "2020-05-14",
+  inkopsdatum: "2020-05-14",
   forsaljningsdatum: null,
 };
 
 const GRANSER_MED_FORSALJNING = {
-  tilltradesdatum: "2020-05-14",
+  inkopsdatum: "2020-05-14",
   forsaljningsdatum: "2026-09-01",
 };
 
@@ -61,7 +61,7 @@ describe("kvittodatumNotis", () => {
   it("fore-tilltradet-fallet vinner nar bada granserna passerats (omojligt i praktiken, men den undre kollen ligger forst)", () => {
     expect(
       kvittodatumNotis("2019-01-01", {
-        tilltradesdatum: "2020-05-14",
+        inkopsdatum: "2020-05-14",
         forsaljningsdatum: "2018-01-01",
       }),
     ).toBe("Före tillträdet 2020-05-14. Kontrollera året.");
@@ -72,7 +72,7 @@ describe("kvittodatumNotis", () => {
 // mot en bostad tilltradd 2022-02-02. Lydelsen ar docs/design.md:s, ordagrant,
 // med bostadens datum i stallet for exemplets.
 describe("kvittodatumNotis – uppmatt fall", () => {
-  const TILLTRADD_2022 = { tilltradesdatum: "2022-02-02", forsaljningsdatum: null };
+  const TILLTRADD_2022 = { inkopsdatum: "2022-02-02", forsaljningsdatum: null };
 
   it("tander notisen for 2019-05-08 mot ett tilltrade 2022-02-02", () => {
     expect(kvittodatumNotis("2019-05-08", TILLTRADD_2022)).toBe(
@@ -131,7 +131,7 @@ describe("notisen före tillträdet ryms i den reserverade raden", () => {
       ["1950-01-01", "2030-12-31"],
     ]) {
       const notis = kvittodatumNotis(kvitto, {
-        tilltradesdatum: tilltrade,
+        inkopsdatum: tilltrade,
         forsaljningsdatum: null,
       });
       expect(notis).not.toBeNull();

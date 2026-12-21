@@ -22,7 +22,7 @@ function kvitto(over: { rot?: number; privat?: number; id?: string }): Kostnad {
   const privat = over.privat ?? 0;
   return kostnad({
     id: over.id ?? "k",
-    betaldatum: "2026-04-01",
+    dokumentdatum: "2026-04-01",
     totalbelopp,
     rot_utnyttjat: over.rot ?? 0,
     rader: [
@@ -79,13 +79,13 @@ describe("arsrubriken gar att rakna ihop av raderna", () => {
     ["bara privat", BARA_PRIVAT],
     ["bade ROT och privat", BADA],
   ])("%s", (_namn, k) => {
-    const grupp = grupperaPerAr([{ kostnad: k, datum: k.betaldatum }])[0];
+    const grupp = grupperaPerAr([{ kostnad: k, datum: k.dokumentdatum }])[0];
     expect(grupp.summa).toBe(radernasSumma(k));
   });
 
   it("alla tre i samma ar", () => {
     const kostnader = [BARA_ROT, BARA_PRIVAT, BADA];
-    const grupp = grupperaPerAr(kostnader.map((k) => ({ kostnad: k, datum: k.betaldatum })))[0];
+    const grupp = grupperaPerAr(kostnader.map((k) => ({ kostnad: k, datum: k.dokumentdatum })))[0];
     expect(grupp.summa).toBe(kostnader.reduce((s, k) => s + radernasSumma(k), 0));
     expect(grupp.summa).toBe(2_200_000);
   });

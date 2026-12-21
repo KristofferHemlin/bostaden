@@ -6,7 +6,7 @@ function bygg(over: Partial<K6aIndata>): K6aIndata {
   return {
     bostad: {
       upplatelseform: "bostadsratt",
-      tilltradesdatum: "2010-01-01",
+      inkopsdatum: "2010-01-01",
       forsaljningsdatum: "2032-06-01",
       nybyggd_vid_forvarv: false,
     },
@@ -28,7 +28,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2015-04-01",
+      dokumentdatum: "2015-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -50,7 +50,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2026-04-01",
+      dokumentdatum: "2026-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -72,7 +72,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 1_000_000,
       projekt_id: "p1",
     });
@@ -95,7 +95,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 600_000, // 6 000 kr, over troskeln
       projekt_id: "p1",
     });
@@ -117,13 +117,13 @@ describe("K6A-exporten", () => {
     });
     const k1 = kostnad({
       id: "k1",
-      betaldatum: "2029-12-20",
+      dokumentdatum: "2029-12-20",
       totalbelopp: 600_000,
       projekt_id: "p1",
     });
     const k2 = kostnad({
       id: "k2",
-      betaldatum: "2030-01-08",
+      dokumentdatum: "2030-01-08",
       totalbelopp: 700_000,
       projekt_id: "p1",
     });
@@ -143,7 +143,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 421_000,
       projekt_id: "p1",
     });
@@ -172,13 +172,13 @@ describe("K6A-exporten", () => {
     // 4 000 kr grund + 3 000 kr rep. Tillsammans over 5 000 kr-troskeln.
     const kg = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 400_000,
       projekt_id: "p1",
     });
     const kr = kostnad({
       id: "k2",
-      betaldatum: "2030-05-01",
+      dokumentdatum: "2030-05-01",
       totalbelopp: 300_000,
       projekt_id: "p2",
     });
@@ -212,13 +212,13 @@ describe("K6A-exporten", () => {
     // Utgiftsar 2026, forsaljning 2032 -> reparationen ligger utanfor fonstret (2027-2032).
     const kg = kostnad({
       id: "k1",
-      betaldatum: "2026-04-01",
+      dokumentdatum: "2026-04-01",
       totalbelopp: 400_000,
       projekt_id: "p1",
     });
     const kr = kostnad({
       id: "k2",
-      betaldatum: "2026-05-01",
+      dokumentdatum: "2026-05-01",
       totalbelopp: 300_000,
       projekt_id: "p2",
     });
@@ -243,7 +243,7 @@ describe("K6A-exporten", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -271,13 +271,13 @@ describe("K6A-exporten", () => {
     });
     const k1 = kostnad({
       id: "k1",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 600_000,
       projekt_id: "p1",
     });
     const k2 = kostnad({
       id: "k2",
-      betaldatum: "2030-05-01",
+      dokumentdatum: "2030-05-01",
       totalbelopp: 550_000,
       projekt_id: "p2",
     });
@@ -304,13 +304,13 @@ describe("K6A-exporten", () => {
     });
     const k1 = kostnad({
       id: "k1",
-      betaldatum: "2015-04-01",
+      dokumentdatum: "2015-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
     const k2 = kostnad({
       id: "k2",
-      betaldatum: "2030-04-01",
+      dokumentdatum: "2030-04-01",
       totalbelopp: 550_000,
       projekt_id: "p2",
     });
@@ -319,7 +319,7 @@ describe("K6A-exporten", () => {
       bygg({
         bostad: {
           upplatelseform: "bostadsratt",
-          tilltradesdatum: "2010-01-01",
+          inkopsdatum: "2010-01-01",
           forsaljningsdatum: "2032-06-01",
           nybyggd_vid_forvarv: false,
         },
@@ -331,7 +331,7 @@ describe("K6A-exporten", () => {
       bygg({
         bostad: {
           upplatelseform: "fastighet",
-          tilltradesdatum: "2010-01-01",
+          inkopsdatum: "2010-01-01",
           forsaljningsdatum: "2032-06-01",
           nybyggd_vid_forvarv: false,
         },
@@ -349,7 +349,7 @@ describe("K6A-exporten", () => {
 describe("K6A-exporten utan forsaljningsdatum", () => {
   const osald = {
     upplatelseform: "bostadsratt" as const,
-    tilltradesdatum: "2010-01-01",
+    inkopsdatum: "2010-01-01",
     forsaljningsdatum: null,
     nybyggd_vid_forvarv: false,
   };
@@ -368,7 +368,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2015-04-01",
+      dokumentdatum: "2015-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -391,7 +391,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2024-04-01",
+      dokumentdatum: "2024-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -416,7 +416,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2013-04-01",
+      dokumentdatum: "2013-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -436,7 +436,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2024-04-01",
+      dokumentdatum: "2024-04-01",
       totalbelopp: 421_000,
       projekt_id: "p1",
     });
@@ -450,7 +450,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     const p = projekt({ id: "p1", atgardstyp: null, namn: "Badrum" });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2024-04-01",
+      dokumentdatum: "2024-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });
@@ -468,7 +468,7 @@ describe("K6A-exporten utan forsaljningsdatum", () => {
     });
     const k = kostnad({
       id: "k1",
-      betaldatum: "2015-04-01",
+      dokumentdatum: "2015-04-01",
       totalbelopp: 800_000,
       projekt_id: "p1",
     });

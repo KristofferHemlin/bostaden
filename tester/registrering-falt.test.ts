@@ -63,14 +63,14 @@ describe("reglerna pekar ut sitt fält", () => {
     const idag = "2026-10-19";
     const bas = {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2016-06-01",
+      inkopsdatum: "2016-06-01",
       adress: "Kvarnvägen 12",
       kopeskilling: "3 250 000",
     };
     expect(bostadsstegetsFel(fd({ ...bas, upplatelseform: "" }), idag)?.falt).toBe("upplatelseform");
-    expect(bostadsstegetsFel(fd({ ...bas, tilltradesdatum: "" }), idag)?.falt).toBe("tilltradesdatum");
-    expect(bostadsstegetsFel(fd({ ...bas, tilltradesdatum: "2027-01-01" }), idag)?.falt).toBe(
-      "tilltradesdatum",
+    expect(bostadsstegetsFel(fd({ ...bas, inkopsdatum: "" }), idag)?.falt).toBe("inkopsdatum");
+    expect(bostadsstegetsFel(fd({ ...bas, inkopsdatum: "2027-01-01" }), idag)?.falt).toBe(
+      "inkopsdatum",
     );
     expect(bostadsstegetsFel(fd({ ...bas, adress: " " }), idag)?.falt).toBe("adress");
     expect(bostadsstegetsFel(fd({ ...bas, kopeskilling: "abc" }), idag)?.falt).toBe("kopeskilling");
@@ -79,7 +79,7 @@ describe("reglerna pekar ut sitt fält", () => {
 
   it("köpeskillingen är obligatorisk sedan 2026-11-04: tomt fält är ett fel", () => {
     const idag = "2026-11-04";
-    const bas = { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", adress: "Kvarnvägen 12" };
+    const bas = { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", adress: "Kvarnvägen 12" };
     expect(bostadsstegetsFel(fd(bas), idag)).toEqual({
       falt: "kopeskilling",
       fel: "Fyll i köpeskillingen.",
@@ -167,7 +167,7 @@ describe("formuläret visar meningen vid fältet", () => {
   });
 
   it("tillträdesdatum: bundet i datumfältet", () => {
-    const html = rendera({ fel: "Fyll i tillträdesdatum.", falt: "tilltradesdatum" }, true);
+    const html = rendera({ fel: "Fyll i tillträdesdatum.", falt: "inkopsdatum" }, true);
     const ar = html.match(/<input[^>]*aria-label="[^"]*, år"[^>]*>/)![0];
     arBundet(html, ar, "Fyll i tillträdesdatum.");
   });

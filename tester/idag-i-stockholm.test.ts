@@ -77,7 +77,7 @@ function seeda() {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", tilltradesdatum: datum("2021-03-01"),
+    id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet", inkopsdatum: datum("2021-03-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: null,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
@@ -104,7 +104,7 @@ async function felet(anrop: () => Promise<{ fel?: string } | unknown>): Promise<
 const SERVERN: Record<string, (dag: string) => Promise<string | null>> = {
   "försäljningen": (dag) => felet(() => markeraSald({}, fd({ forsaljningsdatum: dag, forsaljningspris: "" }))),
   "tillträdet i inställningarna": (dag) =>
-    felet(() => sparaForvarvet({}, fd({ tilltradesdatum: dag, kopeskilling: "3 250 000", kopkostnader: "", agarandel: "100" }))),
+    felet(() => sparaForvarvet({}, fd({ inkopsdatum: dag, kopeskilling: "3 250 000", kopkostnader: "", agarandel: "100" }))),
   "tillträdet i registreringen": (dag) => {
     // Registreringen skapar bostaden, så kontot får ingen innan.
     h.db.nollstall();
@@ -112,7 +112,7 @@ const SERVERN: Record<string, (dag: string) => Promise<string | null>> = {
     return felet(() =>
       slutforRegistrering(
         {},
-        fd({ fas: "bostad", upplatelseform: "fastighet", tilltradesdatum: dag, adress: "Kvarnvägen 3", kopeskilling: "3 250 000" }),
+        fd({ fas: "bostad", upplatelseform: "fastighet", inkopsdatum: dag, adress: "Kvarnvägen 3", kopeskilling: "3 250 000" }),
       ),
     );
   },

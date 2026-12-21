@@ -95,7 +95,7 @@ describe("kapitaltillskotten skrivs inte i kortet Bostaden", () => {
 function forvarvsdata(over: Record<string, string>): FormData {
   const data = new FormData();
   for (const [nyckel, varde] of Object.entries({
-    tilltradesdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", forsta_agare: "", ombildning: "", ...over,
+    inkopsdatum: "", kopeskilling: "", kopkostnader: "", agarandel: "", forsta_agare: "", ombildning: "", ...over,
   })) data.set(nyckel, varde);
   return data;
 }

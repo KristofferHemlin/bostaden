@@ -84,7 +84,7 @@ function seeda({ projekt }: { projekt: "klassificerat" | "hog" | "inget" }) {
   // att det inte ar det som bar en lank eller ett belopp.
   db.lagg("bostad", {
     id: BOSTAD, adress: "Storgatan 1", upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false, kopeskilling: 350_000_000n,
+    inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false, kopeskilling: 350_000_000n,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: BOSTAD, agarandel: 100 });
   db.lagg("kostnad", {

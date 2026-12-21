@@ -92,10 +92,10 @@ describe("taket i beräkningen", () => {
     skick_forsaljning: 4,
   });
   const K: Kostnad[] = [
-    kostnad({ id: "kvar", totalbelopp: 1_000_000, betaldatum: "2023-03-01", projekt_id: "f" }),
+    kostnad({ id: "kvar", totalbelopp: 1_000_000, dokumentdatum: "2023-03-01", projekt_id: "f" }),
   ];
   const ex = byggK6aExport({
-    bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+    bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
     medlemskap: { agarandel: 100 },
     projekt: [P],
     kostnader: K,
@@ -133,7 +133,7 @@ describe("omfrågningen när projektet ändrats", () => {
     skick_forsaljning: 4,
   });
   const K: Kostnad[] = [
-    kostnad({ id: "a", totalbelopp: 3_000_000, betaldatum: "2022-12-10", projekt_id: "f" }),
+    kostnad({ id: "a", totalbelopp: 3_000_000, dokumentdatum: "2022-12-10", projekt_id: "f" }),
   ];
 
   it("projektets belopp är det kvittona bidrar med, före ROT", () => {
@@ -144,7 +144,7 @@ describe("omfrågningen när projektet ändrats", () => {
     const p = { ...BAS, merkostnad_bas: 5_000_000 };
     expect(merkostnadBehoverBekraftas(p, 3_000_000)).toBe("projektet_andrat");
     const ex = byggK6aExport({
-      bostad: { upplatelseform: "fastighet", tilltradesdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
+      bostad: { upplatelseform: "fastighet", inkopsdatum: "2016-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: false },
       medlemskap: { agarandel: 100 },
       projekt: [p],
       kostnader: K,

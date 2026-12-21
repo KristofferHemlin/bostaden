@@ -53,7 +53,7 @@ function bostadssteg(falt: Record<string, string | undefined>): FormData {
   const fd = new FormData();
   const alla: Record<string, string | undefined> = {
     fas: "bostad",
-    tilltradesdatum: "2022-04-01",
+    inkopsdatum: "2022-04-01",
     adress: "Storgatan 1",
     // Obligatorisk sedan 2026-11-04.
     kopeskilling: "3 250 000",

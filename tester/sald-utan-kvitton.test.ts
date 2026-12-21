@@ -106,7 +106,7 @@ function seeda({ sald }: { sald: boolean }) {
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: ADRESS, upplatelseform: "bostadsratt", tilltradesdatum: datum("2021-09-01"),
+    id: X, adress: ADRESS, upplatelseform: "bostadsratt", inkopsdatum: datum("2021-09-01"),
     kopeskilling: 310_000_000n,
     ...(sald ? { forsaljningsdatum: datum("2026-11-20"), forsaljningspris: 345_000_000n } : {}),
   });

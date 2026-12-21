@@ -40,7 +40,7 @@ export const RAKNAS_INTE_EFTER_FORSALJNINGEN = "Daterat efter försäljningen ·
 /** Bostadens tva granser for vilka kvitton som var hennes. Forsaljnings-
  *  datumet ar null fore forsaljningen, och da finns ingen ovre grans. */
 export interface Innehavsgranser {
-  tilltradesdatum: string;
+  inkopsdatum: string;
   forsaljningsdatum: string | null;
 }
 
@@ -68,7 +68,7 @@ export function varavRaknasInteText(oren: number): string {
  * 1. arkiverat – ligger utanfor basen, sa tilltradesraden ("ingår i basen men
  *    inte i avdraget") vore osann om det
  * 2. daterat fore tilltradet – raknas aldrig, hur det an betalas
- * 3. obetald – raknas den dag det betalas
+ * 3. utan_datum – raknas nar datumet ar ifyllt
  *
  * Varje steg provar sitt eget villkor och inte de andras uteslutningar, sa
  * att en omkastad ordning andrar utfallet och faller i sitt prov.
@@ -77,29 +77,29 @@ export type ProjektradensTillstand =
   | "hor_inte_till_bostaden"
   | "fore_tilltradet"
   | "efter_forsaljningen"
-  | "obetald"
+  | "utan_datum"
   | null;
 
 export function projektradensTillstand(k: Kostnad, granser: Innehavsgranser): ProjektradensTillstand {
   if (k.arkiverad) return "hor_inte_till_bostaden";
-  if (!arUtkast(k) && dateratForeTilltradet(k.dokumentdatum, granser.tilltradesdatum)) return "fore_tilltradet";
+  if (!arUtkast(k) && dateratForeTilltradet(k.dokumentdatum, granser.inkopsdatum)) return "fore_tilltradet";
   if (!arUtkast(k) && efterForsaljningen(k, granser.forsaljningsdatum) !== null) return "efter_forsaljningen";
-  if (!k.betaldatum) return "obetald";
+  if (!k.dokumentdatum) return "utan_datum";
   return null;
 }
 
 /** Vilken av de tva granserna som nollar kvittot helt, eller null. */
 export function utanforInnehavet(k: Kostnad, granser: Innehavsgranser): "fore_tilltradet" | "efter_forsaljningen" | null {
   if (k.arkiverad || arUtkast(k)) return null;
-  if (dateratForeTilltradet(k.dokumentdatum, granser.tilltradesdatum)) return "fore_tilltradet";
+  if (dateratForeTilltradet(k.dokumentdatum, granser.inkopsdatum)) return "fore_tilltradet";
   if (efterForsaljningen(k, granser.forsaljningsdatum) !== null) return "efter_forsaljningen";
   return null;
 }
 
 /** Granserna ur en sparad bostadsrad. */
-export function innehavsgranser(bostad: { tilltradesdatum: Date; forsaljningsdatum: Date | null }): Innehavsgranser {
+export function innehavsgranser(bostad: { inkopsdatum: Date; forsaljningsdatum: Date | null }): Innehavsgranser {
   return {
-    tilltradesdatum: sparadDag(bostad.tilltradesdatum),
+    inkopsdatum: sparadDag(bostad.inkopsdatum),
     forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
   };
 }

@@ -4,6 +4,7 @@
 // forsaljningen, per reparation) stalls inte har utan i /forsaljning/skick,
 // dit actionen redirectar efter att datumet sparats.
 
+import { KONTRAKTSDATUM_HJALPTEXT, TILLTRADESFALTETS_ETIKETT } from "@/app/registrera/validering";
 import { useActionState, useState } from "react";
 import { markeraSald, type ForsaljningResultat } from "./actions";
 import {
@@ -65,7 +66,7 @@ export function ForsaljningForm({
 
   return (
     <form ref={formRef} action={action} onSubmit={hanteraSubmit} noValidate className="flex flex-col gap-6 p-5">
-      <Falt etikett="Försäljningsdatum" obligatoriskt>
+      <Falt etikett={TILLTRADESFALTETS_ETIKETT} obligatoriskt hjalp={KONTRAKTSDATUM_HJALPTEXT}>
         <DatumFalt
           name="forsaljningsdatum"
           defaultValue={forvaltDatum}

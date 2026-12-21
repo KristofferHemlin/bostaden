@@ -29,7 +29,7 @@ function exportMed(projektlista: Projekt[], kostnader: Kostnad[]): K6aExport {
   return byggK6aExport({
     bostad: {
       upplatelseform: "fastighet",
-      tilltradesdatum: "2016-06-01",
+      inkopsdatum: "2016-06-01",
       forsaljningsdatum: "2026-09-15",
       nybyggd_vid_forvarv: false,
     },
@@ -55,7 +55,7 @@ const UTAN_MERKOSTNAD = exportMed(
       skick_forsaljning: 4,
     }),
   ],
-  [kostnad({ id: "k", totalbelopp: 3_000_000, betaldatum: "2023-03-01", projekt_id: "f" })],
+  [kostnad({ id: "k", totalbelopp: 3_000_000, dokumentdatum: "2023-03-01", projekt_id: "f" })],
 );
 
 describe("vad listan innehåller", () => {
@@ -75,7 +75,7 @@ describe("vad listan innehåller", () => {
           skick_forsaljning: null,
         }),
       ],
-      [kostnad({ id: "k", totalbelopp: 3_000_000, betaldatum: "2023-03-01", projekt_id: "g" })],
+      [kostnad({ id: "k", totalbelopp: 3_000_000, dokumentdatum: "2023-03-01", projekt_id: "g" })],
     );
     expect(ex.sida2.rader[0].varningar).toEqual([
       'Projekt "Bytte golv": skick vid försäljningen är inte bekräftat.',
@@ -86,7 +86,7 @@ describe("vad listan innehåller", () => {
   it("inte en hög som väntar på frågor – den står i Återstår", () => {
     const ex = exportMed(
       [projekt({ id: "h", namn: "Bauhaus i augusti", atgardstyp: null })],
-      [kostnad({ id: "k", totalbelopp: 800_000, betaldatum: "2026-08-01", projekt_id: "h" })],
+      [kostnad({ id: "k", totalbelopp: 800_000, dokumentdatum: "2026-08-01", projekt_id: "h" })],
     );
     expect(ex.varningar).toEqual([]);
     expect(ex.oklassificerade_hogar).toHaveLength(1);
@@ -116,7 +116,7 @@ function pdfData(ex: K6aExport) {
       ort: "Stockholm",
       identifiering: null,
       upplatelseform: "fastighet" as const,
-      tilltradesdatum: "2016-06-01",
+      inkopsdatum: "2016-06-01",
       forsaljningsdatum: "2026-09-15",
       agarandelProcent: 100,
       skapadDatum: "2026-10-19",
@@ -139,7 +139,7 @@ describe("PDF:en visar listan på försättssidan", () => {
   it("och när något återstår, en hänvisning dit – högen själv står i Återstår, inte två gånger", async () => {
     const ex = exportMed(
       [projekt({ id: "h", namn: "Bauhaus i augusti", atgardstyp: null })],
-      [kostnad({ id: "k", totalbelopp: 800_000, betaldatum: "2026-08-01", projekt_id: "h" })],
+      [kostnad({ id: "k", totalbelopp: 800_000, dokumentdatum: "2026-08-01", projekt_id: "h" })],
     );
     const data = pdfData(ex);
     expect(forsattssidansVarningar(ex, data.aterstar)).toEqual([ATERSTAR_HANVISNING]);
@@ -161,8 +161,8 @@ describe("PDF:en har Återstår", () => {
   const MED_AKTERSTAENDE = exportMed(
     [projekt({ id: "p", namn: "Byggde ett uterum", atgardstyp: "nybyggnad" })],
     [
-      kostnad({ id: "uterum", totalbelopp: 9_500_000, betaldatum: "2023-05-01", projekt_id: "p" }),
-      kostnad({ id: "okopplat", totalbelopp: 123_400, betaldatum: "2024-02-02", projekt_id: null }),
+      kostnad({ id: "uterum", totalbelopp: 9_500_000, dokumentdatum: "2023-05-01", projekt_id: "p" }),
+      kostnad({ id: "okopplat", totalbelopp: 123_400, dokumentdatum: "2024-02-02", projekt_id: null }),
     ],
   );
 
@@ -203,7 +203,7 @@ describe("PDF:en har Återstår", () => {
   it("utan något som återstår finns varken sidan eller hänvisningen", async () => {
     const komplett = exportMed(
       [projekt({ id: "p", namn: "Byggde ett uterum", atgardstyp: "nybyggnad" })],
-      [kostnad({ id: "uterum", totalbelopp: 9_500_000, betaldatum: "2023-05-01", projekt_id: "p" })],
+      [kostnad({ id: "uterum", totalbelopp: 9_500_000, dokumentdatum: "2023-05-01", projekt_id: "p" })],
     );
     const text = await pdfText(await byggBilagepaketPdf(pdfData(komplett), () => {}));
     expect(text).not.toContain("Återstår");

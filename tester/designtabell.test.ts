@@ -19,10 +19,10 @@ import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 /** Nybyggd-förklaringen som exporten skriver den. */
 function nybyggdIKoden(): string {
   const ex = byggK6aExport({
-    bostad: { upplatelseform: "bostadsratt", tilltradesdatum: "2010-01-01", forsaljningsdatum: "2032-06-01", nybyggd_vid_forvarv: true },
+    bostad: { upplatelseform: "bostadsratt", inkopsdatum: "2010-01-01", forsaljningsdatum: "2032-06-01", nybyggd_vid_forvarv: true },
     medlemskap: { agarandel: 100 },
     projekt: [projekt({ id: "p1", atgardstyp: "utbytt", battre_kvalitet: false, namn: "Nytt golv", skick_forvarv: 1, skick_forsaljning: 4 })],
-    kostnader: [kostnad({ id: "k1", betaldatum: "2030-04-01", totalbelopp: 600_000, projekt_id: "p1" })],
+    kostnader: [kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: 600_000, projekt_id: "p1" })],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,
   });

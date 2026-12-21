@@ -48,7 +48,7 @@ export default async function BjudInFranInstallningarSida() {
         egenAndel={egen?.andel ?? null}
         andra={andra}
         kopeskillingOren={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
-        tilltradesdatum={sparadDag(bostad.tilltradesdatum)}
+        inkopsdatum={sparadDag(bostad.inkopsdatum)}
       />
     </Skarm>
   );

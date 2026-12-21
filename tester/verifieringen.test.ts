@@ -297,7 +297,7 @@ describe("exportvyn visar facit", () => {
 
   it("kvittot från före tillträdet ger noll och syns ändå under Återstår – påstående 3", async () => {
     const f = lasVerifieringen();
-    const fore = f.rader.find((r) => r.ar < Number(f.bostad.tilltradesdatum.slice(0, 4)))!;
+    const fore = f.rader.find((r) => r.ar < Number(f.bostad.inkopsdatum.slice(0, 4)))!;
     const a = atgardenFor(f, fore);
     const t = await exportvyn(100);
     const ater = t.indexOf("Återstår");

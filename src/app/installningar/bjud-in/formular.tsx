@@ -13,7 +13,7 @@ export function BjudInFranInstallningar({
   egenAndel,
   andra,
   kopeskillingOren,
-  tilltradesdatum,
+  inkopsdatum,
 }: {
   /** Andelen ur Förvärvet; null nar den inte ar angiven – faltet borjar tomt. */
   egenAndel: number | null;
@@ -21,7 +21,7 @@ export function BjudInFranInstallningar({
    *  en rad var i kortet, och andelarna i Resten och i rutan over 100 %. */
   andra: { epost: string; andel: number | null }[];
   kopeskillingOren: number | null;
-  tilltradesdatum: string | null;
+  inkopsdatum: string | null;
 }) {
   const router = useRouter();
   const fler = andra.length > 0;
@@ -33,7 +33,7 @@ export function BjudInFranInstallningar({
       flerDelagare={fler}
       avbrytText="Avbryt"
       kopeskillingOren={kopeskillingOren}
-      tilltradesdatum={tilltradesdatum}
+      inkopsdatum={inkopsdatum}
       kort={(a) => (
         <Andelskort egen={a.egen} inbjuden={a.inbjuden} ovriga={a.ovriga} andra={andra} text={DIN_ANDEL} />
       )}

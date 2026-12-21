@@ -102,7 +102,7 @@ function seeda({
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
-    id: X, adress: "Storgatan 1", upplatelseform, tilltradesdatum: datum("2019-06-01"),
+    id: X, adress: "Storgatan 1", upplatelseform, inkopsdatum: datum("2019-06-01"),
     nybyggd_vid_forvarv: nybyggd, ombildning_fran_hyresratt: ombildning,
     ...(sald ? { forsaljningsdatum: datum("2026-09-15") } : {}),
   });
@@ -267,7 +267,7 @@ describe("talen ändras inte", () => {
   // frågan ställs.
   it("obesvarad nybyggd_vid_forvarv kastar VantarPaBostadsfragor, ett besvarat nej gör det inte", () => {
     const indata = (nybyggd: boolean | null) => ({
-      bostad: { upplatelseform: "fastighet" as const, tilltradesdatum: "2019-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: nybyggd },
+      bostad: { upplatelseform: "fastighet" as const, inkopsdatum: "2019-06-01", forsaljningsdatum: "2026-09-15", nybyggd_vid_forvarv: nybyggd },
       medlemskap: { agarandel: 100 },
       projekt: [{ id: "p", namn: "Fönster", atgardstyp: "utbytt" as const, battre_kvalitet: false, merkostnad: null, merkostnad_bas: null, skick_forvarv: 1, skick_forsaljning: 4, tidigare_gang_samma_del: false }],
       kostnader: [{ id: "k", totalbelopp: 4_800_000, betaldatum: "2025-04-02", dokumentdatum: "2025-04-02", rot_utnyttjat: 0, forsakringsersattning: 0, arkiverad: false, arbete_fore_forsaljning: null, rader: [{ artikel: "Fönster", belopp: 4_800_000, fordelningar: [{ projekt_id: "p", privat: false, andel: 1 }] }] }],

@@ -76,7 +76,7 @@ vi.mock("@/lib/prisma", () => ({
     bostad: {
       findUniqueOrThrow: async () => ({
         id: "bo1", adress: "Testgatan 1", upplatelseform: "bostadsratt",
-        tilltradesdatum: new Date("2020-01-01"), forsaljningsdatum: null,
+        inkopsdatum: new Date("2020-01-01"), forsaljningsdatum: null,
       }),
     },
     kostnad: {

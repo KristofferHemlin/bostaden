@@ -75,7 +75,8 @@ export interface KvittoForHognamn {
   rader: { fordelningar: { projekt_id: string | null }[] }[];
 }
 
-// Betaldatum, sedan dokumentdatum, tomma sist – den ordning hogen en gang
+// Kvittots datum (dokumentdatum, betaldatum for ett aldre kvitto som bara
+// har det), tomma sist – den ordning hogen en gang
 // lades ihop i. Leverantoren sist, sa att tva kvitton med samma datum alltid
 // ger samma namn: lika datum ar ingen ordning (CLAUDE.md, "Lika tidsstämplar
 // är ingen ordning").
@@ -84,8 +85,7 @@ function tid(d: Date | null): number {
 }
 function kvittoordning(a: KvittoForHognamn, b: KvittoForHognamn): number {
   return (
-    tid(a.betaldatum) - tid(b.betaldatum) ||
-    tid(a.dokumentdatum) - tid(b.dokumentdatum) ||
+    tid(a.dokumentdatum ?? a.betaldatum) - tid(b.dokumentdatum ?? b.betaldatum) ||
     (a.leverantor ?? "").localeCompare(b.leverantor ?? "", "sv")
   );
 }
@@ -127,13 +127,13 @@ export function projektnamnKarta(
  */
 export function projektarKarta(
   projekt: { id: string; ar: number }[],
-  kvitton: Pick<KvittoForHognamn, "betaldatum" | "rader">[],
+  kvitton: Pick<KvittoForHognamn, "dokumentdatum" | "betaldatum" | "rader">[],
 ): Map<string, number> {
   return new Map(
     projekt.map((p) => {
       const ar = kvitton
-        .filter((k) => k.betaldatum && k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)))
-        .map((k) => k.betaldatum!.getUTCFullYear());
+        .filter((k) => (k.dokumentdatum ?? k.betaldatum) && k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === p.id)))
+        .map((k) => (k.dokumentdatum ?? k.betaldatum)!.getUTCFullYear());
       return [p.id, ar.length > 0 ? Math.min(...ar) : p.ar];
     }),
   );

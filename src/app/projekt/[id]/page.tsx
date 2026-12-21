@@ -117,7 +117,7 @@ export default async function ProjektSida({
       rader: { include: { fordelningar: true } },
       _count: { select: { bilagor: true } },
     },
-    orderBy: { betaldatum: "asc" },
+    orderBy: [{ dokumentdatum: "asc" }, { betaldatum: "asc" }],
   });
   // Kvittona bar sin del av projektets forsakringsersattning, sa att summan,
   // "varav" och raderna raknas pa samma tal (CLAUDE.md, 2026-12-09).

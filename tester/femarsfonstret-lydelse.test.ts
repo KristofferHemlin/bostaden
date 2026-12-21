@@ -121,7 +121,7 @@ beforeEach(() => {
   h.db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   h.db.lagg("bostad", {
     id: OSALD, adress: "Kvarnvägen 12 B", upplatelseform: "fastighet",
-    tilltradesdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false,
+    inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: OSALD, agarandel: 100 });
   // Ett kvitto, så att underlaget har en post: utan någon visar sidan sitt
