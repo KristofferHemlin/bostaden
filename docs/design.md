@@ -6,6 +6,15 @@
 
 *Genomgången mot koden 2026-10-27: tjugotvå ställen rättade — ett dubblerat avsnitt och ett borttaget gränssnitt som levde kvar, sex påståenden om appen som inte stämde, fyra önskemål som stod som krav, och elva lydelser eller hänvisningar som pekade fel. Den gamla texten står kvar bara där den är lockande att skriva tillbaka; i övrigt är rättelsen ren, och `git log` bär historiken.*
 
+## Datumen, sedan 2026-12-21
+
+**Beslutat av Kristoffer 2026-12-21, se *Datumen* i `CLAUDE.md`.** Ett kvitto har ett enda datum, kvittots eller fakturans, och det avgör året. Inget betaldatum frågas efter eller visas, och *obetald* finns inte. Köpet och försäljningen har köpekontraktets datum, inte tillträdets.
+
+- Kvittots fält heter ***Datum på kvittot eller fakturan***, med hjälptexten *"Det avgör vilket år kvittot hör till."*
+- Bostadens fält heter ***Datum på köpekontraktet***, med hjälptexten *"Dagen ni skrev under."* Samma fält och hjälptext gäller försäljningen.
+
+**Stycken längre ned som beskriver vad som hände före 2026-12-21 står kvar som historia.** Där de beskriver hur appen ska se ut gäller det här avsnittet.
+
 ## Känslan
 
 Innehållet är torrt och byråkratiskt – kvitton, blanketter, skatteregler. Tjänsten ska ändå kännas som ett hem, inte som en myndighet. Det är ett arkiv över något användaren bryr sig om, inte en bokföringsapp.
@@ -374,7 +383,7 @@ En bostad man ägt i tjugo år har med marginal lagt in mer än en miljon. Det �
 
 **Valt bort:** att släppa ören i rutorna, eftersom det rundar ett belopp på en skärm men inte på en annan och appen bygger på att samma tal ser likadant ut överallt. Och att låta första rutan ta hela bredden när beloppet är långt, eftersom layouten då ändrar form när ett kvitto läggs in – en skärm som rör sig av sig själv är svårare att lita på än en som är trång.
 
-**Livstidssumman räknar allt, också det årssumman inte kan.** Kostnader utan betaldatum ingår, liksom kostnader betalda före tillträdet. *Inlagt 2026* måste utesluta det första – utan datum finns inget år att höra till – men livstidssummans löfte är "allt du samlat", och ett tal som tyst utelämnar rader användaren ser i listan är värre än ett tal som är trubbigt.
+**Livstidssumman räknar allt, också det årssumman inte kan.** Kostnader utan datum ingår, liksom kostnader daterade före köpekontraktet. *Inlagt 2026* måste utesluta det första – utan datum finns inget år att höra till – men livstidssummans löfte är "allt du samlat", och ett tal som tyst utelämnar rader användaren ser i listan är värre än ett tal som är trubbigt.
 
 Etiketten *Utgifter totalt* (till 2026-12-12 *Totalt inlagt*) är sann för alla tre fallen, vilket var skälet att årtalet ströks.
 
@@ -382,7 +391,7 @@ Etiketten *Utgifter totalt* (till 2026-12-12 *Totalt inlagt*) är sann för alla
 
 Felet är samma som exportvyn hade innan: **pengar som utelämnas i tysthet.** Den som fotat en faktura, fått avläsningen att falla och lagt undan telefonen ser utkastet i kvittolistan i några veckor och sedan aldrig mer – och på den skärm hon öppnar den dag hon säljer finns det inte alls.
 
-Raden visar beskrivningen, orsaken **"Saknar belopp"** och en väg till kompletteringen, på samma sätt som *"Saknar betaldatum"*. Den visar **inget tal**, eftersom det inte finns något. Ett utkast *utan* bilaga är ingenting och ska inte synas – skillnaden är att någon har fotat ett kvitto.
+Raden visar beskrivningen, orsaken **"Saknar belopp"** och en väg till kompletteringen, på samma sätt som *"Saknar datum"*. Den visar **inget tal**, eftersom det inte finns något. Ett utkast *utan* bilaga är ingenting och ska inte synas – skillnaden är att någon har fotat ett kvitto.
 
 **Mellanrubriken lovar ingenting om framtiden.** Den löd *"Det här har du lagt in, men det ingår inte i talen ovan än"* fram till 2026-10-18. Ordet **än** var sant så länge varje rad bara saknade en uppgift: lägg till projektet, fyll i beloppet, och den flyttar upp. Med tillträdesgränsen rymmer listan också rader som **aldrig** kommer att ingå, och då ljuger ordet för just den användare som behöver läsa det noggrannast.
 
@@ -519,7 +528,7 @@ Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad 
 
 **Kvitton grupperas per år med tydlig avdelare.** Tröskeln gäller per kalenderår och åren är helt skilda åt i underlaget – en lista där 2025 och 2026 glöser samman döljer produktens viktigaste struktur. Årsrubriken är en egen rad på `--yta-nedsankt` med årtalet och årets summa högerställd.
 
-**Avdelaren *Utan betaldatum* fälls som ett år.** Uppmätt 2026-11-16: de tre årsrubrikerna hade varsin pil och gick att fälla, medan *Utan betaldatum* saknade pil och stod öppen. Fyra avdelare där tre beter sig lika och en inte gör det läses som att den fjärde är vald — precis den förväxling hovringsrättningen tog bort. Den följer samma regel som åren: hopfälld när det finns fler än en avdelare.
+**Avdelaren *Utan datum* fälls som ett år.** Uppmätt 2026-11-16: de tre årsrubrikerna hade varsin pil och gick att fälla, medan avdelaren utan datum saknade pil och stod öppen. Fyra avdelare där tre beter sig lika och en inte gör det läses som att den fjärde är vald — precis den förväxling hovringsrättningen tog bort. Den följer samma regel som åren: hopfälld när det finns fler än en avdelare.
 
 **Inom varje år sorteras raderna på datum, nyast först** – aldrig på när posten lades in. En årsrubrik lovar tidsordning, och en lista som under rubriken 2026 visar april, april, mars, augusti ser ut som en bugg även när den inte är det. Ett kvitto läggs ofta in långt efter att det betalades, och ett kvitto från 2016 som fotograferas i dag ska hamna under 2016.
 
@@ -535,7 +544,7 @@ Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad 
 
 **Antalet räknar raderna i sektionen, inte det summan räknar.** Utkast och kvitton vars hela belopp är privat ligger med i antalet, fast de inte ligger i summan. Det ser ut att bryta mot regeln att två tal bredvid varandra ska räkna samma sak — men det gör det inte, eftersom de inte är två summeringar av samma mängd. **Antalet beskriver listan, summan beskriver avdraget.** Provet är enkelt: fäller hon ut sektionen ska hon kunna räkna raderna och få talet i rubriken. Att raderna inte summerar till beloppet förklaras redan per rad, av ROT-raden och av *"X kr räknas med"*.
 
-**Sektionen *Utan betaldatum* är inte ett år**, och räknas därför inte in i villkoret om mer än ett år. Fyra kvitton från 2025 plus ett utan betaldatum är fortfarande ett år, alltså utfällt. Ett saknat betaldatum är inte en tidpunkt, det är en lucka — och `design.md` säger redan att kostnaden då inte hör till något år alls.
+**Sektionen *Utan datum* är inte ett år**, och räknas därför inte in i villkoret om mer än ett år. Fyra kvitton från 2025 plus ett utan datum är fortfarande ett år, alltså utfällt. Ett saknat datum är inte en tidpunkt, det är en lucka — och `design.md` säger redan att kostnaden då inte hör till något år alls.
 
 **Och den sektionen fälls aldrig ihop.** Den står sist, efter åren, och alltid öppen. Kvittona där räknas i ingen årssumma, och att lägga dem bakom ett tryck gör dem lättare att glömma än de redan är. Med åren hopfällda är sidan ändå kort, så den öppna sektionen sist kostar ingenting.
 
@@ -618,7 +627,7 @@ Projekt visas som rader avdelade med 1px linjer, inte som separata kort. Varje r
 
 **Ställena är fem, inte fyra:** registreringen, inmatningen, ändringsläget, inställningarna **och försäljningen**. Jag skrev fyra, och agenten räknade upp dem ur koden och hittade det femte. Sju fält sammanlagt, eftersom inmatningen och ändringsläget har två var. **Och uppräkningen hålls inte längre för hand:** namnet ges vidare från `Falt` till rutorna på ett enda ställe, och ett prov räknar upp filerna med datumfält ur `src/` och faller när en ny fil inte mäts. Det är den billiga varianten av regeln om listor som inte får hållas för hand — listan finns, men den vaktar sig själv.
 
-**Registreringens klumpiga namn får stå kvar.** Dess etikett är en fråga, så rutan heter *"När fick du nycklarna?, år"*. Det låter illa och är ändå rätt: **den som styr sin dator med rösten säger det som står på skärmen**, och byter vi namnet mot ett prydligare *Tillträdesdatum* finns det visade ordet inte längre i rutans namn.
+**Rutan bär det visade namnet.** Registreringens fält heter *Datum på köpekontraktet*, så rutan heter *"Datum på köpekontraktet, år"*: **den som styr sin dator med rösten säger det som står på skärmen.** Till 2026-12-21 hette fältet *"När fick du nycklarna?"*.
 
 **Alla datum matas in i tre fält – aldrig med den infödda datumväljaren.** År, månad, dag, med automatiskt hopp framåt när ett fält är fullt och backsteg genom tomma fält. Numeriskt tangentbord. Gäller kvittodatum, betaldatum och tillträdesdatum, i registreringen, inmatningen, redigeringen och inställningarna.
 
@@ -699,13 +708,13 @@ En rad kan bära flera dämpade rader. Ett kvitto kan sakna bilaga *och* ha ROT.
 **Årsrubriken och *Inlagt {år}* måste räkna samma sak.** De gjorde det inte, och att de råkade visa samma tal för två kvitton är ingen garanti. Tre skillnader fanns 2026-10-01:
 
 - **Den privata delen räknas aldrig med.** Metrikrutorna utesluter den, årsrubriken gjorde det inte. Ett belopp som "hörde inte till bostaden" hör inte till någon summa i appen.
-- **Det enda datumfältet i ett nytt kvitto är betaldatumet.** Skrivet 2026-11-18, efter att agenten mätt hela kedjan. Formuläret hade ett fält som hette *Datum*, och det skrevs till **båda** kolumnerna. Avläsningen fyller det med fakturans datum — mätt mot den riktiga modellen, tre av tre gånger, **också när fakturan bär en stämpel med betaldagen**, eftersom instruktionen ber om *"kvittots eller fakturans datum"* och aldrig nämner betalningen. Utfallet för en faktura daterad 2025-12-28 och betald 2026-01-08: **2025 i kvittolistan, i årssumman, i tröskelprövningen och utanför femårsfönstret vid en försäljning 2031.** Reglerna nedan var alltså rätt hela tiden; det var fältet som ljög om vad det samlade in.
+- **Det enda datumfältet i ett nytt kvitto är kvittots eller fakturans datum**, sedan 2026-12-21. Till dess var det betaldatumet, skrivet 2026-11-18, efter att agenten mätt hela kedjan. Formuläret hade ett fält som hette *Datum*, och det skrevs till **båda** kolumnerna. Avläsningen fyller det med fakturans datum — mätt mot den riktiga modellen, tre av tre gånger, **också när fakturan bär en stämpel med betaldagen**, eftersom instruktionen ber om *"kvittots eller fakturans datum"* och aldrig nämner betalningen. Utfallet för en faktura daterad 2025-12-28 och betald 2026-01-08: **2025 i kvittolistan, i årssumman, i tröskelprövningen och utanför femårsfönstret vid en försäljning 2031.** Reglerna nedan var alltså rätt hela tiden; det var fältet som ljög om vad det samlade in.
 
-  **Fältet heter *Betaldatum* och säger vad det avgör:** *"Dagen du betalade – det är den som avgör vilket år kvittot räknas på."* För ett butikskvitto är det samma dag som står på kvittot, så ingenting blir svårare i det vanliga fallet. **Avläsningen ska be om båda datumen**: dokumentets eget datum, och betaldagen när dokumentet anger en. Finns ingen betaldag är de samma. Att be om ett datum och sedan använda det som ett annat är samma sorts fel som en kommentar som beskriver något koden inte gör — och **en ändrad instruktion är ett påstående om modellen, så den mäts om med samma uppställning som visade felet.**
+  **Fältet heter *Datum på kvittot eller fakturan* och säger vad det avgör:** *"Det avgör vilket år kvittot hör till."* Avläsningen ber om dokumentets eget datum, som den alltid gjort, och inget betaldatum. Att be om ett datum och sedan använda det som ett annat är samma sorts fel som en kommentar som beskriver något koden inte gör — och **en ändrad instruktion är ett påstående om modellen, så den mäts om med samma uppställning som visade felet.**
 
-  **Och kvittots egen sida ska visa det datum som avgör året.** Den visade *Datum* och inte betaldatumet, så det tal som bestämmer vilket år kostnaden hamnar på gick inte att se någonstans efter att kvittot sparats. Etiketten är ***Betaldatum***, och skiljer sig dokumentdatumet står det under, dämpat, som ***Kvittots datum 2025-12-28***.
+  **Och kvittots egen sida ska visa det datum som avgör året.** Den visade *Datum* och inte betaldatumet, så det tal som bestämmer vilket år kostnaden hamnar på gick inte att se någonstans efter att kvittot sparats. Etiketten är ***Datum på kvittot eller fakturan***, och det finns inget andra datum att visa.
 
-- **Året är betaldatumets år.** Saknas betaldatum hör kostnaden inte till något år – den hamnar under en egen rubrik *Utan betaldatum* i listan och räknas i ingen årssumma. Att placera den på dokumentdatumets år är en gissning appen gör tyst, och den gissningen flyttar ett belopp över en tröskel som gäller per kalenderår. Livstidssumman räknar den ändå, eftersom dess löfte är allt.
+- **Året är kvittots eller fakturans år.** Saknas datumet hör kostnaden inte till något år – den hamnar under en egen rubrik *Utan datum* i listan och räknas i ingen årssumma. Att placera den på dokumentdatumets år är en gissning appen gör tyst, och den gissningen flyttar ett belopp över en tröskel som gäller per kalenderår. Livstidssumman räknar den ändå, eftersom dess löfte är allt.
 - **Försäkringsersättning avgår på samma sätt som ROT**, sedan 2026-12-09 när den går att mata in. Lydelsen står under *Försäkringsärendet*.
 
 **Ett tillstånd är inte en kategori.** Kategorin är grundförbättring eller reparation; att svaret saknas är något annat och hör inte hemma under rubriken Kategori. Utelämna fältet tills det har ett värde, och låt tillståndet stå för sig.
@@ -756,7 +765,7 @@ Det räcker med ett prov per skärm. Poängen är inte täckning, utan att en sk
 
 Leverantörslistan får däremot gärna kapas. Den är lång och varierande, dess första namn är det mest igenkännliga, och den öppna listan visar hela texten. **Att korta den med en egen regel vore att hitta på information där det räcker att visa den som finns.**
 
-**Projektets år följer kvittonas betaldatum, inte grupperingsetiketten.** Ändrat 2026-10-20. Projektsidan skrev tidigare `projekt.ar`, som bara är en etikett satt vid grupperingen, medan underlaget räknar på betaldatum — ett projekt med kvitton i 2023 och 2024 stod därför som *"År 2023"*. **Ett enda år kan nu skilja sig från etiketten, och det är rätt: sidan säger numera samma sak som underlaget.**
+**Projektets år följer kvittonas datum, inte grupperingsetiketten.** Ändrat 2026-10-20. Projektsidan skrev tidigare `projekt.ar`, som bara är en etikett satt vid grupperingen, medan underlaget räknar på betaldatum — ett projekt med kvitton i 2023 och 2024 stod därför som *"År 2023"*. **Ett enda år kan nu skilja sig från etiketten, och det är rätt: sidan säger numera samma sak som underlaget.**
 
 **Ett spann påstår att det finns något i varje år mellan ändpunkterna.** År i följd skrivs därför som spann, *"2023–2024"*, men år med glapp räknas upp, *"2021, 2024"*. Saknas betalt kvitto står etiketten kvar. Regeln är liten och generell: **ett intervall är ett påstående om allt som ligger emellan, och ska bara skrivas när påståendet är sant.**
 
@@ -864,7 +873,7 @@ Det är samma mönster som inställningssidans kort, och `design.md` har hela ti
 
 **Men posten öppnas aldrig i redigerbart läge.** Att titta är det vanligaste skälet att öppna ett kvitto, och produkten är ett arkiv över ekonomiska handlingar. En vy som landar i ett formulär gör varje tanklös tryckning till en möjlig tyst ändring, och ett underlag som blivit fel på det viset ser inte trasigt ut. Läsläge är alltid utgångspunkten.
 
-**Allt som ändras ändras i det läget.** Belopp, datum, leverantör, anteckning, betaldatum, ROT – och frågan om något på kvittot var privat. Bilagorna likaså: papperskorgen per miniatyr och `+`-rutan hör till ändringsläget och visas inte i läsläget.
+**Allt som ändras ändras i det läget.** Belopp, datum, leverantör, anteckning, ROT – och frågan om något på kvittot var privat. Bilagorna likaså: papperskorgen per miniatyr och `+`-rutan hör till ändringsläget och visas inte i läsläget.
 
 **Projektkopplingen visas bara när bostaden har minst ett projekt.** En rullista vars enda alternativ är "– inget projekt –" är en kontroll man inte kan använda, och den står i vägen för den som just vill rätta ett belopp. Finns inga projekt ännu är kopplingen inte ett val som ska erbjudas – vägen dit går via *Skapa projekt*, inte via en tom lista.
 
@@ -1112,9 +1121,9 @@ Att lägga in ett kvitto ska ta tio sekunder och aldrig kräva ett beslut använ
 
 Varje extra rad – också en hopfälld – säger att det finns mer att göra här. Fyra fält följda av fem valfria rader läses som nio saker att ta ställning till, och den som just handlat orkar inte det.
 
-**Ett enda datumfält, och det är betaldagen.** Handlar man i butik är kvittots datum och betaldatumet samma dag, och då är fältet det enda som behövs. **Fältet hette "Datum" och satte båda värdena fram till 2026-11-18** — den raden stod kvar när årsregeln ovan skrevs om, och agenten hittade motsägelsen. Så här gäller nu:
+**Ett enda datumfält, och det är kvittots eller fakturans datum**, sedan 2026-12-21. Till dess var det betaldagen. **Fältet hette "Datum" och satte båda värdena fram till 2026-11-18** — den raden stod kvar när årsregeln ovan skrevs om, och agenten hittade motsägelsen. Så här gäller nu:
 
-- **Etiketten är *Betaldatum*:** *"Dagen du betalade – det är den som avgör vilket år kvittot räknas på."*
+- **Etiketten är *Datum på kvittot eller fakturan*:** *"Det avgör vilket år kvittot hör till."*
 - **Läser avläsningen ett dokumentdatum som skiljer sig från betaldagen följer det med dolt**, och sparas med utkastet. Det är det som sorterar inom året, prövar tillträdesgränsen och tänder notisen om kvittodatum
 - **Hittar avläsningen ingen betaldag får fältet dokumentets datum.** Det är samma utfall som förut, men nu under en etikett som säger vad talet avgör. Ett tomt fält vore ärligare och kostar tio sekunder i det vanliga fallet; etiketten är priset vi valde i stället
 
@@ -1124,7 +1133,6 @@ Varje extra rad – också en hopfälld – säger att det finns mer att göra h
 
 **Detta hör hemma i kvittots ändringsläge, inte här:**
 
-- Betaldatum som skiljer sig från kvittots datum. Gäller nästan bara obetalda fakturor, och att tömma det gör kostnaden obetald så att den inte räknas in i årssumman.
 - Uppdelning när något var privat.
 - Koppling till ett befintligt projekt. Frågorna ställs senare; en genväg här motsäger den modellen.
 
@@ -1158,7 +1166,7 @@ Att dölja raden helt när ingenting lästs av vore värre. Då blir fältet on�
 
 **Anteckningen sparas löpande som de andra fälten.** Den stod inte i min uppräkning 2026-11-20 och byggdes därför inte — mitt förbiseende, och det värsta fältet att tappa: *"Vad gällde det?"* är det som gör kvittot begripligt om åtta år, och hjälptexten ber uttryckligen om en beskrivande mening. Att den meningen försvinner när hon stänger är precis den förlust utkastet nu finns för att hindra.
 
-**Ett utkast med ett betaldatum ligger under sitt år, inte under *Utan betaldatum*.** Raden är densamma och saknar fortfarande belopp. Den räknas i årsrubrikens antal men aldrig i dess summa — samma ordning som ett kvitto som inte hör till bostaden: **en rad är ett kvitto, ett belopp är ett belopp.**
+**Ett utkast med ett datum ligger under sitt år, inte under *Utan datum*.** Raden är densamma och saknar fortfarande belopp. Den räknas i årsrubrikens antal men aldrig i dess summa — samma ordning som ett kvitto som inte hör till bostaden: **en rad är ett kvitto, ett belopp är ett belopp.**
 
 **Avläsningen körs när bilagan är omarkerad *och* inget fält är ifyllt.** Villkoret i dag är bara det första, och kommentaren i `form.tsx` påstår felaktigt att det är fälten som avgör. Båda leden behövs: fälten hindrar att ett svar hon gett skrivs över, och markeringen hindrar att ett oläsbart kvitto läses om i all evighet, eftersom ett sådant lämnar fälten tomma hur många gånger det än försöks.
 
@@ -1205,9 +1213,9 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Ett kvitto som besvarats nej, eller inte besvarats, får aldrig raden *räknas med***, av samma skäl som ett kvitto före tillträdet – se *Ett kvitto före tillträdet räknas inte med någonstans*. Det bär i stället tillståndsraden ovan, på samma platser och i samma form som den raden: beloppet dämpat, ROT och privat del kvar. Med ja räknas kvittot som vilket annat som helst och har ingen egen rad.
 
-**Gränserna är bostadens två datum.** `tilltradesdatum` är obligatoriskt och finns alltid. `forsaljningsdatum` är null fram till att bostaden markeras som såld – då gäller bara den undre gränsen, och den övre kontrollen finns helt enkelt inte.
+**Gränserna är bostadens två datum, båda köpekontraktens.** `inkopsdatum` är obligatoriskt och finns alltid. `forsaljningsdatum` är null fram till att bostaden markeras som såld – då gäller bara den undre gränsen, och den övre kontrollen finns helt enkelt inte.
 
-**Det är kvittots datum som prövas, inte betaldatumet.** Det avviker från resten av appen, där betaldatum styr, och skälet är att den vanligaste legitima avvikelsen är just en faktura för arbete utfört före försäljningen som betalas efter den. Prövas betaldatum tänder notisen på det fall som är korrekt, och användaren rättar något som redan stämmer.
+**Det är kvittots datum som prövas**, samma datum som avgör året. Sedan 2026-12-21 finns inget annat.
 
 **Två fall, två texter.** De betyder olika saker och får inte dela formulering.
 
@@ -1243,7 +1251,7 @@ Sparas ett kvitto daterat före tillträdet ställs en fråga. En enda, med båd
 
 **Fältet står kvar sedan det visats**, också om hon ändrar det till samma dag som betaldagen. Ett fält som försvinner medan hon skriver i det är värre än ett fält för mycket.
 
-**De två datumen står alltid intill varandra, och i samma ordning på varje skärm.** Beslutat 2026-11-22, efter att de i kvittots ändringsläge låg med annat emellan. **Ordningen är *Betaldatum* först och *Kvittots datum* direkt under**, både i inmatningen och i ändringsläget.
+**Gällde till 2026-12-21, då betaldatumet togs bort.** De två datumen stod alltid intill varandra, i samma ordning på varje skärm. Beslutat 2026-11-22, efter att de i kvittots ändringsläge låg med annat emellan. **Ordningen är *Betaldatum* först och *Kvittots datum* direkt under**, både i inmatningen och i ändringsläget.
 
 **Betaldatum går först därför att det är det som alltid finns och det som avgör året.** *Kvittots datum* dyker upp först när det skiljer sig, alltså som ett tillägg till det första — och ett tillägg står under det det hör till. **Den omvända ordningen på den ena skärmen vore två ordningar för samma par fält**, vilket är samma fel som ett värde med två namn: den som lärt sig var betaldagen står på en skärm letar efter den på samma plats på den andra.
 
@@ -1321,9 +1329,9 @@ Skriven 2026-11-09, efter att den första riktiga användaren tryckte på det en
 
 Ett tomt obligatoriskt fält flyttade bara fokus och sa ingenting. Ett ogiltigt datum gav två meddelanden för samma fel, varav det ena var osant. Frågeträdet skrev en hel mening. Samma produkt, tre svar på samma fråga: *varför hände ingenting när jag tryckte?*
 
-**Varje avvisning har en mening.** Den säger vad som saknas eller är fel, i appens vanliga ton, och den står vid det fält den gäller. *"Fyll i betaldatumet."* när fältet är tomt; *"Ogiltig dag."* när det är ifyllt men omöjligt. Aldrig bara en flyttad markör, aldrig bara en ram som byter färg – en synlig markering utan ord lämnar användaren med att gissa.
+**Varje avvisning har en mening.** Den säger vad som saknas eller är fel, i appens vanliga ton, och den står vid det fält den gäller. *"Fyll i datumet."* när fältet är tomt; *"Ogiltig dag."* när det är ifyllt men omöjligt. Aldrig bara en flyttad markör, aldrig bara en ram som byter färg – en synlig markering utan ord lämnar användaren med att gissa.
 
-**Ett fel ger ett meddelande.** Står det redan *"Ogiltig dag."* vid fältet får det inte också stå *"Fyll i betaldatumet."* längre ner. Det andra är dessutom falskt – datumet *är* ifyllt – och ett falskt felmeddelande är värre än inget, eftersom användaren letar efter ett problem som inte finns.
+**Ett fel ger ett meddelande.** Står det redan *"Ogiltig dag."* vid fältet får det inte också stå *"Fyll i datumet."* längre ner. Det andra är dessutom falskt – datumet *är* ifyllt – och ett falskt felmeddelande är värre än inget, eftersom användaren letar efter ett problem som inte finns.
 
 **Meddelandet meddelas, inte bara visas.** Det bär `role="alert"`, så att det når den som inte ser skärmen. Fokus flyttas till det första fältet som är fel, aldrig till `<body>`. Fältet får `aria-invalid`, och `aria-describedby` binder det till meningen — annars hör den som använder skärmläsare ett fel utan att veta vilket fält det gäller.
 
@@ -1423,7 +1431,7 @@ Tre tal och ett projektnamn i en mening, och sista satsen säger att det är til
 
 *Historik i det som gäller raden, listan, inmatningen, kvittots sida och Dela upp, ersatt 2026-12-13 av* Kvittosidorna, ny form*. Det som inte nämns där gäller fortfarande.*
 
-Mönstret gäller de valfria delarna där de förekommer: ROT-raden och privatfrågan i inmatningen, och betaldatum i kvittots ändringsläge.
+Mönstret gäller de valfria delarna där de förekommer: ROT-raden och privatfrågan i inmatningen.
 
 **De ser ut som knappar, inte som länkar.** En understruken textrad läses som navigation – tre sådana staplade ser ut som en meny. I stället: ingen understrykning, `--text-primar` i normal vikt, och en tunn chevron till höger om texten som pekar nedåt och roterar 180 grader när sektionen är öppen. Då syns både att raden gör något och vilket läge den är i.
 
@@ -2099,7 +2107,7 @@ Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt styc
 
 **En platshållare som visar format förtjänar sin plats. En som upprepar etiketten gör det inte.** `ÅÅÅÅ / MM / DD` visar ordningen i tre rutor, *t.ex. Kvarnvägen 12 B* visar att fritext med nummer duger, och *t.ex. 3 250 000* visar storleksordning och tusentalsformat. *du@exempel.se* i ett fält som heter E-post gör ingetdera, och **den är borttagen överallt sedan 2026-12-13** – registreringen, inloggningen och *Glömt lösenordet*. Den stod kvar i fältet trots att stycket här sa att den inte gör något.
 
-**Bostadssteget har fem fält:** upplåtelseform, tillträdesdatum, adress, ort och köpeskilling. Alla utom orten är obligatoriska – köpeskillingen sedan 2026-11-04, av skäl som står under *Ägarandelen frågas från startsidan*.
+**Bostadssteget har fem fält:** upplåtelseform, köpekontraktets datum, adress, ort och köpeskilling. Alla utom orten är obligatoriska – köpeskillingen sedan 2026-11-04, av skäl som står under *Ägarandelen frågas från startsidan*.
 
 **Orten är inte ett eget fält på skärmen sedan 2026-12-13, bara i formuläret.** Väljer hon ett adressförslag fylls orten i av uppslagningen, och under adressen står raden *"Ort: Uppsala · Ändra"*. *Ändra* öppnar fältet och sätter markören där. Skriver hon adressen fritt utan att välja ett förslag visas fältet, som förut, när hon lämnat adressfältet. Innan adressen är skriven visas ingenting om orten. Skälet är plats: steg 2 ska rymmas med *Spara bostad* på en telefon, och ett fält som oftast fylls i av sig självt är det som kan ge plats. I inställningarnas kort *Bostaden* är orten fortfarande ett fält.
 
@@ -2139,7 +2147,7 @@ Förklaringsraden under rubriken är **valfri** och ritas inte som ett tomt styc
 
 **Det löser det utan att dela texten i två.** Den som köpt en tomt och byggt hus på den är också den första som bott där, så satsen täcker fallet utan att nämna det. **En lydelse som är sann för båda formerna är bättre än två villkorade** — den kan inte glida isär.
 
-**Tillträdesfältet heter "När fick du nycklarna?"** med hjälptexten *"Motsvarar tillträdesdatum."* under. Versal och punkt som appens övriga hjälptexter – en glosa som sätts i småtext är ändå en mening, och en som saknar punkt bland tio som har det läses som oavslutad. Frågan ställs med de ord folk använder och bär termen bredvid för den som vill ha den – samma princip som gjorde att vi tog Skatteverkets *"Var du första ägaren av bostaden?"* framför *"var bostaden nybyggd"*.
+**Fältet heter *Datum på köpekontraktet*** med hjälptexten *"Dagen ni skrev under."* under, sedan 2026-12-21. Till dess hette det *"När fick du nycklarna?"* med hjälptexten *"Motsvarar tillträdesdatum."* Versal och punkt som appens övriga hjälptexter – en glosa som sätts i småtext är ändå en mening, och en som saknar punkt bland tio som har det läses som oavslutad. Frågan ställs med de ord folk använder och bär termen bredvid för den som vill ha den – samma princip som gjorde att vi tog Skatteverkets *"Var du första ägaren av bostaden?"* framför *"var bostaden nybyggd"*.
 
 **Och aldrig "När flyttade du in?".** De två dagarna är inte samma: man kan få nycklarna i mars och flytta in i maj, eller hyra ut och aldrig flytta in alls. Tillträdet är den dag gränsen går för vilka utgifter som är dina, och en renovering mellan nycklarna och flytten hamnar på fel sida av en fråga som ställts med fel ord.
 
@@ -2750,7 +2758,7 @@ Skärmens rubrik är **"Berätta vad du gjort"**. Flödet är **tre steg**: *vad
 
 **"Hur vet du det?" hör inte till flödet.** Fältet under skickfrågan bär bevisningen när kvitto saknas, och skicket är det mjukaste talet i hela beräkningen — det skalar hela reparationsdelen. **Men det är inte brådskande**, och ett fritextfält mitt i ett flöde kostar mer uppmärksamhet än det är värt där.
 
-Det är samma princip som att betaldatum, uppdelning och projektkoppling görs i efterhand från kvittots detaljvy: det som inte måste fångas medan det går, fångas inte i inmatningen.
+Det är samma princip som att uppdelning och projektkoppling görs i efterhand från kvittots detaljvy: det som inte måste fångas medan det går, fångas inte i inmatningen.
 
 **Det hör hemma i *Ändra projektet*, inte som ett fält på projektsidan.** Jag skrev *"projektets egen sida"* 2026-11-18 och agenten byggde det ordagrant: ett redigerbart fält med en egen *Spara*-knapp mitt i en sida som annars bara visar. **Det bryter samma regel som kvittots detaljvy lyder under** – *allt som ändras ändras i ändringsläget* – och lär användaren att sidan ibland går att skriva i, utan att hon kan se när.
 
@@ -2834,6 +2842,8 @@ Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas me
 **En slump är inte en design.** Ett hårt mellanslag kostar ett tecken och gör utfallet avsiktligt. Ändras ett ord i meningen, eller typsnittet, faller det annars isär utan att någon rör raden.
 
 #### Obetald lovar något den inte kan hålla
+
+**Avgjort 2026-12-21: *obetald* finns inte längre**, så raden nedan visas aldrig. Stycket står kvar som historia.
 
 **Hittat av agenten 2026-11-25, läst i koden.** Ett kvitto som är daterat **före tillträdet** och saknar betaldatum visar raden *"Obetald – räknas i underlaget när den är betald"*.
 
@@ -3126,7 +3136,7 @@ Varje rad visar projektets namn, år, belopp och vad det räknas som. Etiketten 
 
 **Listan grupperas inte på år, och året står på raden.** Omlagt 2026-11-19. Rubrikerna sade emot raderna under sig: *Måla badrum* låg under **2025** med ett kvitto daterat **2026-09-12** synligt direkt under, och samma projekt ger två rader i underlaget, en per år. **Ett projekt hör inte till ett år** – det är kvittona som gör det.
 
-**Gruppera på år det som tillhör ett år.** Kvitton har ett betaldatum och hör till precis ett år, så kvittolistan grupperas. Ett projekt kan spänna över ett årsskifte, och då är varje rubrik ett påstående som raden motsäger. Spänner projektet över två år står båda på raden: *2025–2026*.
+**Gruppera på år det som tillhör ett år.** Kvitton har ett datum och hör till precis ett år, så kvittolistan grupperas. Ett projekt kan spänna över ett årsskifte, och då är varje rubrik ett påstående som raden motsäger. Spänner projektet över två år står båda på raden: *2025–2026*.
 
 **Ordningen är nyast skapade först.** Det som just sparats ligger överst, och det är den enda bekräftelsen hon får — sparandet leder hit, och en rad som hamnar längst ned i en lista säger inte att något gick vägen. Samma skäl som ordnar startskärmens projektkort.
 
@@ -3158,7 +3168,7 @@ Det är samma regel som *Ett tillstånd är inte en kategori*, en rad längre ne
 
 **Uppmätt 2026-11-26 i Chrome med appens CSS och emulerad telefon**, med ett ord per Range mellan vanliga mellanslag: en rad vid 390 och 360 px, två vid 320 px (*varav 43 807,50 kr* / *räknas inte*), inget tal brutet, ingen sidledsrullning, beloppet inom kortet. **De hårda mellanslagen bär inte här:** byts de mot vanliga bryts raden ändå efter *kr* vid alla tre bredderna. De står kvar eftersom lydelsen är projektsidans, där de bär.
 
-**Och året i raden härleds ur kvittona när det finns några.** Det tidigaste betaldatumet avgör, inte den lagrade etiketten `ar`. Agenten hittade fallet: det gamla projektet låg under 2026 medan dess kvitton är från 2025, eftersom etiketten sätts till innevarande år för ett projekt som skapas fristående. `ar` är fortfarande etiketten och fortfarande förvalet — men en etikett som säger emot raderna under sig är värre än ingen etikett. Allt som räknas utgår sedan tidigare från betaldatumen.
+**Och året i raden härleds ur kvittona när det finns några.** Det tidigaste kvittodatumet avgör, inte den lagrade etiketten `ar`. Agenten hittade fallet: det gamla projektet låg under 2026 medan dess kvitton är från 2025, eftersom etiketten sätts till innevarande år för ett projekt som skapas fristående. `ar` är fortfarande etiketten och fortfarande förvalet — men en etikett som säger emot raderna under sig är värre än ingen etikett. Allt som räknas utgår sedan tidigare från betaldatumen.
 
 **Varje projekt har ett värde att visa**, eftersom frågeträdet besvaras när projektet skapas. Här stod till 2026-11-13 hur fältet skulle bete sig medan svaren saknades – det tillståndet finns inte längre.
 
@@ -3288,7 +3298,7 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 
 **Och ett projekt utan namn visas som sina kvitton.** *"2 kvitton · BAUHAUS, Byggmax"*, leverantörerna i datumordning, året först där texten kan kapas. Regeln stod här till 2026-11-13 och ströks som överflödig eftersom nya projekt alltid har ett namn. Den gäller fortfarande – för de gamla raderna, och bara för dem. Ett tomt namn skrivs aldrig ut rakt av.
 
-**Årsetiketten sätts när svaren ges**, till det tidigaste betaldatumet bland projektets kvitton, som den gamla genomgången gjorde. `ar` är en etikett och allt som räknas utgår från betaldatumen, men en etikett som saknas syns i sorteringen.
+**Årsetiketten sätts när svaren ges**, till det tidigaste kvittodatumet bland projektets kvitton, som den gamla genomgången gjorde. `ar` är en etikett och allt som räknas utgår från betaldatumen, men en etikett som saknas syns i sorteringen.
 
 **Och *Väntar på frågor* finns kvar i projektlistan, bara för dem.** Jag skrev 2026-11-13 att tillståndet inte finns längre, och det var sant om nya projekt och osant om de gamla. Raden behåller sin text och sin åtgärdsprick så länge någon rad faktiskt väntar — det är så man ser vilka som återstår. Det är ett tillstånd på väg ut, inte ett tillstånd som ska byggas vidare på.
 
@@ -3395,7 +3405,7 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 | Kort | Innehåll |
 |---|---|
 | Bostaden | Adress, ort, upplåtelseform, föreningens namn eller fastighetsbeteckning, storlek |
-| Förvärvet | Tillträdesdatum, köpeskilling, köpkostnader, ägarandel, första ägaren, ombildning från hyresrätt |
+| Förvärvet | Köpekontraktets datum, köpeskilling, köpkostnader, ägarandel, första ägaren, ombildning från hyresrätt |
 | Tillgång | Vilka som har bostaden, deras andelar och summan, bjud in någon |
 | Ditt konto | Ladda ner bilagorna, logga ut, integritetspolicy, hur man begär radering |
 
@@ -3443,9 +3453,9 @@ Hjälptexterna syns bara i redigeringsläget. Det är där de behövs, och det �
 
 Mönstret är detsamma som för kvitton: först visas det, sedan ändras det. Sidan behöver ingen egen logik för det.
 
-**Tillträdesdatum är obligatoriskt här**, till skillnad från sidans övriga fält, och upplåtelseformen kräver en bekräftelse för att bytas. Se CLAUDE.md respektive `docs/produktspec.md` avsnitt 4.8 för skälen.
+**Köpekontraktets datum är obligatoriskt här**, till skillnad från sidans övriga fält, och upplåtelseformen kräver en bekräftelse för att bytas. Se CLAUDE.md respektive `docs/produktspec.md` avsnitt 4.8 för skälen.
 
-**Upplåtelseform och tillträdesdatum måste gå att se och ändra här.** De sätts vid registreringen och visas medvetet inte i toppraden, men de får inte bli oåtkomliga. Tillträdesdatumet är baslinjen för hela skickbedömningen och gränsen för vilka utgifter som är dina – skrivs det fel vid registreringen och inte går att rätta blir underlaget fel utan att något ser trasigt ut.
+**Upplåtelseform och köpekontraktets datum måste gå att se och ändra här.** De sätts vid registreringen och visas medvetet inte i toppraden, men de får inte bli oåtkomliga. Köpekontraktets datum är baslinjen för hela skickbedömningen och gränsen för vilka utgifter som är dina – skrivs det fel vid registreringen och inte går att rätta blir underlaget fel utan att något ser trasigt ut.
 
 **Hjälptexten för köpkostnader skiljer sig mellan upplåtelseformerna**, och är samma mening som i deklarationens checklista: *"Lagfart (stämpelskatt), pantbrev och provision."* för ett småhus, *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* för en bostadsrätt. Vad som räknas står i CLAUDE.md, under *Köpkostnaderna*. Till 2026-12-04 bad den om överlåtelseavgiften för en bostadsrätt, som inte är en köpkostnad hos Skatteverket.
 
@@ -3819,7 +3829,7 @@ Skälet till uppdelningen är inte försiktighet för sin egen skull. Den först
 
 **Är adressen redan en av hennes bostäder säger formuläret det under fältet**, i en ruta med en länk som byter till den. *Spara bostad* är då avstängd, och servern vägrar samma sak med samma ord. Adressen räknas som densamma när båda har samma Google-id, eller när delen före första kommatecknet är lika sedan versaler, kommatecken och mellanslag räknats bort. Det jämförs bara med hennes egna bostäder, aldrig med andras – appen vet inte om andra och ska inte låta någon pröva vilka adresser som finns.
 
-**Det som sparas är detsamma som i registreringen**: adress, ort, Google-id och koordinater, upplåtelseform, tillträdesdatum och köpeskilling, och ett medlemskap utan ägarandel. **Den nya bostaden blir aktiv**, som efter en accepterad inbjudan, och sparandet leder till översikten. **Välkomstrutan visas inte** – den är skriven för den som just skapat sitt konto.
+**Det som sparas är detsamma som i registreringen**: adress, ort, Google-id och koordinater, upplåtelseform, köpekontraktets datum och köpeskilling, och ett medlemskap utan ägarandel. **Den nya bostaden blir aktiv**, som efter en accepterad inbjudan, och sparandet leder till översikten. **Välkomstrutan visas inte** – den är skriven för den som just skapat sitt konto.
 
 **Översikten säger vad som hände**, i en grön rad med ett kryss överst, i samma form som raden efter ett sparat kvitto. Den nämner den bostad som var aktiv innan. Under den visas förstaskärmen och kortet *Nästa steg* som för vilken ny bostad som helst – ägarandelen frågas där.
 
@@ -4090,13 +4100,13 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 |---|---|
 | Utan projekt | *"{leverantör}, {belopp}: vad gällde kvittot?"* |
 | Utan belopp, eller ett utkast | *"{leverantör}, {datum}: vad kostade det?"* |
-| Utan betaldatum | *"{leverantör}, {belopp}, {datum}: när betalade du?"* |
+| Utan datum | *"{leverantör}, {belopp}: vilket datum står på kvittot?"* |
 | Projektet väntar på sina frågor | *"{projekt}: projektet väntar på sina frågor"* |
 
 **I en fråga i taget** står hjälptexten under frågan, och sedan valen:
 
 - **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt projekt"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
-- **Utan belopp eller betaldatum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
+- **Utan belopp eller datum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
 - **Projektet väntar på sina frågor:** primärknappen *Svara på projektets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
 - Under de tre första ett dämpat *eller* och valraden *Räkna inte med det*, med sin hjälptext under
 
@@ -4104,7 +4114,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 |---|---|
 | Hjälptext, utan projekt | *"Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation."* |
 | Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
-| Hjälptext, utan betaldatum | *"Året bestäms av när du betalade, och utan betaldatum räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
+| Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, projektet väntar | *"Projektet räknas när du har svarat på dess frågor."* |
 | Valet | *"Räkna inte med det"* |
 | Valets hjälptext | *"Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra."* |
@@ -4152,7 +4162,7 @@ Raderna, ordagrant, i den här ordningen:
 |---|---|---|
 | Väntar på frågor | 1 projekt väntar på frågor och räknas inte | {n} projekt väntar på frågor och räknas inte |
 | Saknar belopp | 1 kvitto saknar belopp och räknas inte | {n} kvitton saknar belopp och räknas inte |
-| Saknar betaldatum | 1 kvitto saknar betaldatum och räknas inte | {n} kvitton saknar betaldatum och räknas inte |
+| Saknar datum | 1 kvitto saknar datum och räknas inte | {n} kvitton saknar datum och räknas inte |
 | Hör inte till något projekt än | 1 kvitto hör inte till något projekt och räknas inte | {n} kvitton hör inte till något projekt och räknas inte |
 | Daterat efter försäljningen, obesvarat | 1 kvitto daterat efter försäljningen väntar på ditt svar | {n} kvitton daterade efter försäljningen väntar på ditt svar |
 
@@ -4181,7 +4191,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Det samlade kortets rubrik | *"Det du har samlat"* |
 | Antalet, exempel | *"2 projekt · 5 kvitton"* |
 | Kolumnen per år | *"Betalt"* |
-| Raden utan betaldatum | *"Utan betaldatum"* |
+| Raden utan datum | *"Utan datum"* |
 | Raden om försäljningen | *"När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram."* |
 | Checklistans räknare, exempel | *"4 av 7 besvarade"* |
 | Rutan med det som återstår | *"Att svara på"* |
@@ -4680,7 +4690,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 #### De bakre gränserna 1952 och 1974 går inte att nå
 
-**Sedan 2026-12-12** avvisas tillträde före 1974, och samma gräns gäller betaldatum. **Ingen utgift i appen kan därför ligga före 1974**, och varken småhusens bakre gräns vid **1952** eller bostadsrättens vid **1974** kan bita. Till 2026-12-12 gick bostadsrättens gräns att nå med tillträde 1970–1973; den mättes 2026-11-25, 20 000 kr blev 0.
+**Sedan 2026-12-12** avvisas ett köpekontrakt före 1974, och samma gräns gäller kvittots datum. **Ingen utgift i appen kan därför ligga före 1974**, och varken småhusens bakre gräns vid **1952** eller bostadsrättens vid **1974** kan bita. Till 2026-12-12 gick bostadsrättens gräns att nå med tillträde 1970–1973; den mättes 2026-11-25, 20 000 kr blev 0.
 
 **Regeln står kvar i koden, och det är rätt.** Den dag `TIDIGASTE_DATUM` flyttas bakåt vaknar gränserna. **Men ett prov för den kan inte falla i dag**, och den som skriver ett ska veta det innan — annars ser ett grönt prov ut som ett bevis för något som aldrig prövades.
 
@@ -4700,7 +4710,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 | Värde | Vad det gör | Mätt? |
 |---|---|---|
-| Tillträdesdatum | Kvitton in eller ut under *Återstår*, och tröskeln kan vända | **ja** – 16 000 → 10 000 kr |
+| Köpekontraktets datum | Kvitton in eller ut under *Återstår*, och tröskeln kan vända | **ja** – 16 000 → 10 000 kr |
 | Försäljningsdatum, ändrat efter försäljningen | Flyttar femårsfönstret | **ja** – en målning från 2020 gick 0 → 6 000 kr |
 | Upplåtelseform, före försäljningen | Flyttar den bakre gränsen, **och nollställer bostadsfrågorna** | **ja** – en tillbyggnad från 1972 gick 20 000 → 0 kr |
 | Första ägaren / ombildning | Nollar alla reparationsdelar; kan vända tröskeln | läst, inte mätt |
@@ -4768,12 +4778,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Skäl att ligga under *Återstår* | Preliminärt |
 |---|---|
 | Kvitto utan projekt | **ja** – det räknas så snart hon berättar vad det gällde |
-| Kvitto utan betaldatum | **ja** |
+| Kvitto utan datum | **ja** |
 | Utkast | **ja** |
 | Obesvarade bostadsfrågor | **ja** – svaret avgör om reparationer räknas med |
 | Kvitto daterat före tillträdet | **nej** – det kommer aldrig att räknas |
 | Projekt som väntar på frågor | **ja** – svaret ändrar talet |
-| Kvitto utan projekt, utan betaldatum eller utkast, med svaret *Räkna inte med det* | **nej** – hon har valt bort det, och talet är färdigt. Beslutat av Kristoffer 2026-12-16, se *Kvittona efter försäljningen* |
+| Kvitto utan projekt, utan datum eller utkast, med svaret *Räkna inte med det* | **nej** – hon har valt bort det, och talet är färdigt. Beslutat av Kristoffer 2026-12-16, se *Kvittona efter försäljningen* |
 | ~~Kvitto markerat *Hör inte till bostaden*~~ | **finns inte** – ett sådant kvitto är arkiverat och ligger inte under *Återstår* alls. Raden stod här på min gissning; agenten visade med ett prov att läget inte går att nå |
 
 **Skälet är att ordet är ett löfte om rörelse.** *Preliminärt* säger *det här kan bli ett annat tal*. Står det vid ett tal som är färdigt lär det henne att ordet inte betyder något, och då är det borta den dag talet verkligen är preliminärt. **En varning som står där för ofta slutar bli läst** — samma regel som spärren som fäller det normala fallet.

@@ -194,11 +194,11 @@ Skattningen är användarens, aldrig appens. Appen tar emot två observationer o
 
 ### 4.5 Tidsgränser
 
-Femårsfönstret, den bakre gränsen per upplåtelseform och regeln om att året bestäms av betaldatum står under *Bortfall*, *Bakre tidsgräns för grundförbättringar* och *Året bestäms av betaldatum* i `CLAUDE.md`.
+Femårsfönstret, den bakre gränsen per upplåtelseform och regeln om att året bestäms av kvittots eller fakturans datum står under *Bortfall*, *Bakre tidsgräns för grundförbättringar* och *Datumen* i `CLAUDE.md`.
 
 Gränserna lagras som regelparametrar med giltighetsperiod, aldrig som konstanter i koden. Historiska poster ska räknas enligt reglerna som gällde vid utgiftstillfället, inte enligt de nya.
 
-Att året bestäms av betaldatum är ett medvetet val som avviker från hur Skatteverkets verktyg frågar. Det är en öppen fråga, inte ett konstaterat fel – se `docs/regelkallor.md`.
+Att året bestäms av kvittots eller fakturans datum följer lagen (45 kap. 11 § och 46 kap. 8 § inkomstskattelagen). Till 2026-12-21 bestämdes året av betaldatumet; den öppna frågan i `docs/regelkallor.md` är därmed avgjord.
 
 ### 4.6 Vad som inte får räknas med
 
@@ -296,7 +296,7 @@ Skälet att fältet byggdes står kvar: en vattenskada där försäkringen betal
 | upplatelseform | enum | `bostadsratt` \| `fastighet` – styr regelmotorn |
 | husform | enum? | villa/radhus/kedjehus, endast informativt |
 | identifiering | string? | föreningens namn för bostadsrätt, fastighetsbeteckning för fastighet – etikett och hjälptext följer `upplatelseform` |
-| tilltradesdatum | date | obligatoriskt, alla tidsberäkningar utgår härifrån |
+| inkopsdatum | date | köpekontraktets datum, obligatoriskt, alla tidsberäkningar utgår härifrån. Hette `tilltradesdatum` till 2026-12-21 |
 | kopeskilling | int? | kompletteras senare |
 | kopkostnader | int? | ören, köpkostnaderna vid tillträdet för hela bostaden; null är obesvarat. Vad som räknas står i `CLAUDE.md`, *Köpkostnaderna* |
 | uppskov_tidigare | int? | påverkar vinstberäkning, inte avdrag |
@@ -308,7 +308,7 @@ Skälet att fältet byggdes står kvar: en vattenskada där försäkringen betal
 
 En delförsäljnings försäljningsutgifter och svaret på om den redan är deklarerad ligger på säljarens ägarperiod för försäljningen (`agarperiod.forsaljningsutgifter`, `agarperiod.redan_deklarerad`), eftersom den raden är försäljningen: datum, andel och pris står redan där och på köparens rad.
 
-Obligatoriskt vid registrering: `upplatelseform`, `tilltradesdatum` och `adress`. Allt annat ska gå att fylla i senare. Onboardingen måste vara avbrytbar.
+Obligatoriskt vid registrering: `upplatelseform`, `inkopsdatum` och `adress`. Allt annat ska gå att fylla i senare. Onboardingen måste vara avbrytbar.
 
 > **Rättat:** `nybyggd_vid_forvarv` och `ombildning_fran_hyresratt` hade förvalet nej och skyddades av flaggan `bostadsfragor_besvarade`. Båda är nullbara utan förval sedan beslutet 2026-10-28, och flaggan är borta (`CLAUDE.md`, *Andelen är null tills den besvarats*).
 
@@ -348,7 +348,7 @@ En åtgärd. Klassificeringen sitter här, inte på kostnaden.
 |---|---|---|
 | bostad_id | fk | |
 | namn | string | fritext, svaret på fråga 1 |
-| ar | int | etikett för gruppering; auktoritativt år kommer från betaldatum |
+| ar | int | etikett för gruppering; auktoritativt år kommer från kvittots datum |
 | atgardstyp | enum | `nybyggnad` \| `planlosning` \| `nytt_tillagg` \| `utbytt` – resultatet av frågeträdets steg 2–4 |
 | battre_kvalitet | bool? | endast när `atgardstyp` är `utbytt`; svaret på fråga 5 |
 | merkostnad | int? | ören, obligatorisk när `battre_kvalitet` är true; gränserna står i `CLAUDE.md` |
@@ -388,11 +388,11 @@ Svaret på *"Vad rörde projektet?"* när projektet skapas — frågan hette *"V
 
 De tidigare fälten `kategori`, `slitet_vid_tilltrade`, `battre_skick_vid_forsaljning` och `kvarvarande_andel` är borttagna. De två sista ersätts av `skick_forvarv` och `skick_forsaljning`: i stället för att be användaren uppskatta en andel ber appen om två observationer vid tidpunkter då de går att göra.
 
-**Året är en etikett, inte en sanning.** `ar` sätts som förval till betaldatumets år för den kostnad som skapade projektet, och till innevarande år om projektet skapas fristående. Allt som räknas – tröskeln, femårsfönstret, exportens rader – utgår från kostnadernas `betaldatum`.
+**Året är en etikett, inte en sanning.** `ar` sätts som förval till kvittodatumets år för den kostnad som skapade projektet, och till innevarande år om projektet skapas fristående. Allt som räknas – tröskeln, femårsfönstret, exportens rader – utgår från kvittonas datum.
 
-**Och i gränssnittet visas året ur kvittona när det finns några**, alltså det tidigaste betaldatumet, inte den lagrade etiketten. Ändrat 2026-11-13 efter att agenten hittade ett projekt som låg under 2026 medan dess kvitton var från 2025. Etiketten är kvar som förval och som året för ett projekt utan kvitton; en etikett som säger emot raderna under sig är värre än ingen. Ett projekt vars kostnader spänner över ett årsskifte ger därför automatiskt två rader i exporten utan att användaren behöver dela projektet.
+**Och i gränssnittet visas året ur kvittona när det finns några**, alltså det tidigaste kvittodatumet, inte den lagrade etiketten. Ändrat 2026-11-13 efter att agenten hittade ett projekt som låg under 2026 medan dess kvitton var från 2025. Etiketten är kvar som förval och som året för ett projekt utan kvitton; en etikett som säger emot raderna under sig är värre än ingen. Ett projekt vars kostnader spänner över ett årsskifte ger därför automatiskt två rader i exporten utan att användaren behöver dela projektet.
 
-**Ingen upplysning visas när en kostnads betaldatum avviker från projektets år.** Eftersom året härleds ur betaldatumen och projektets `ar` bara är en etikett finns det ingen avvikelse att varna för.
+**Ingen upplysning visas när ett kvittos datum avviker från projektets år.** Eftersom året härleds ur kvittonas datum och projektets `ar` bara är en etikett finns det ingen avvikelse att varna för.
 
 **Ingen baslinje, ingen underlagsstyrka.** En tidigare version av modellen hade en `baslinjepost` med foton och besiktningsprotokoll från tillträdet, och en härledd `underlagsstyrka` som visade om ett projekt hade den kopplingen.
 
@@ -409,7 +409,7 @@ Ett kvitto eller en faktura.
 | leverantor | string | |
 | totalbelopp | int | |
 | dokumentdatum | date | |
-| betaldatum | date? | null = obetald, räknas inte in |
+| betaldatum | – | tas bort, beslutat 2026-12-21: inget tal hänger på betalningen och det finns inget obetalt tillstånd. Året kommer från `dokumentdatum` |
 | rot_utnyttjat | int? | dras bort från underlaget; anges i kronor, aldrig i procent. Gränserna står i `CLAUDE.md` |
 | arkiverad | bool | användarens val, default false |
 | klassificerad_av | fk? | vilken medlem som kopplade kostnaden till ett projekt |
@@ -420,15 +420,14 @@ Ett kvitto eller en faktura.
 
 **Därför bär `utkast_belopp` beloppet medan det är ett utkast.** Tillagd 2026-11-20, efter en mätning som visade att ett utkast inte sparade någonting av det hon skrev. **Kolumnen är additiv och får vara tom** — den ändrar ingen befintlig rads betydelse, till skillnad från en `utkast`-flagga, som hade krävt att varje existerande rad fylldes och att definitionen skrevs om på alla fjorton ställena.
 
-**De fyra andra fälten behöver ingen ny kolumn.** `leverantor`, `dokumentdatum`, `betaldatum` och `rot_utnyttjat` kan sparas på ett utkast som de är; ingenting tar dem för tecken på att utkastet är klart.
+**De tre andra fälten behöver ingen ny kolumn.** `leverantor`, `dokumentdatum` och `rot_utnyttjat` kan sparas på ett utkast som de är; ingenting tar dem för tecken på att utkastet är klart.
 
 **Tillstånden är härledda, inte lagrade.** Endast `arkiverad` är ett fält, eftersom det är ett aktivt användarval. Övriga tillstånd beräknas:
 
-- *obetald* = `betaldatum` är null
 - *okopplad* = ingen kostnadsrad har en fördelning till ett projekt
 - *kopplad* = minst en rad är fördelad till ett projekt
 
-Betalning och projektkoppling är oberoende av varandra. En entreprenörsfaktura kan mycket väl vara både obetald och okopplad samtidigt, och en enda enum hade tvingat fram ett val mellan dem. Lagrade tillstånd som kan härledas glider dessutom isär från verkligheten vid varje redigering.
+Obetald finns inte sedan 2026-12-21: appen antar att en faktura som lagts in är betald, och det är användarens sak att betala den. Lagrade tillstånd som kan härledas glider dessutom isär från verkligheten vid varje redigering.
 
 **Två summor, inte en.** *Inlagt* på startskärmen visar allt som lagts in, klassificerat eller ej – det är hela poängen med namnet, se avsnitt 2b och Översikt. Först i exportens underlag krävs både betaldatum och projektkoppling, och att kostnaden inte är arkiverad.
 
@@ -510,9 +509,9 @@ Ingången är alltid en och samma knapp. Fråga aldrig användaren om dokumentty
 
 **Datumfältet heter "Datum" överallt.** I inmatningen finns ett fält, i redigeringsvyn två – men det gemensamma fältet ska ha samma etikett på båda ställena, annars undrar användaren vilket av dem hen fyllde i.
 
-Inte "Kvittots datum": rutan ovanför heter "Kvitto eller faktura" just för att båda ska rymmas, och en fakturas datum är inte ett kvittos. I redigeringsvyn står "Datum" bredvid "Betaldatum", och de två läses naturligt som dokumentets datum och betalningens.
+Inte "Kvittots datum": rutan ovanför heter "Kvitto eller faktura" just för att båda ska rymmas, och en fakturas datum är inte ett kvittos. Sedan 2026-12-21 finns bara det datumet, och det avgör året.
 
-Betaldatum som avviker från kvittots datum, uppdelning och koppling till en gruppering görs i efterhand från kvittots detaljvy. Inget av det är brådskande – till skillnad från att fånga kvittot medan det finns.
+Uppdelning och koppling till en gruppering görs i efterhand från kvittots detaljvy. Inget av det är brådskande – till skillnad från att fånga kvittot medan det finns.
 
 ### 6.2 Frågeträdet
 
@@ -535,13 +534,13 @@ Att fånga kostnaden är brådskande, att klassificera den är det inte. Kostnad
 - Att lägga något där är inte att radera – bilagan ligger kvar som bevis
 - "Dela upp" är endast tillgängligt vid öppnad enskild post
 
-Betaldatumet styr året även om klassificeringen sker senare.
+Kvittots datum styr året även om klassificeringen sker senare.
 
 > **Inkorgen är inte byggd.** Svepning i klump, senast använda projekt som förval och raden *"4 210 kr klart, 792 kr oklassificerat"* finns inte; det som finns är projektflödet i avsnitt 2b. Steg 11 i byggordningen är alltså inte gjort.
 
 ### 6.4 Rättning i efterhand
 
-Måste finnas från början: omklassificera projekt, dela upp ett kvitto som lagts helt på ett projekt, ändra betaldatum, flytta en kostnad mellan projekt.
+Måste finnas från början: omklassificera projekt, dela upp ett kvitto som lagts helt på ett projekt, ändra kvittots datum, flytta en kostnad mellan projekt.
 
 ---
 
@@ -604,7 +603,7 @@ Rader grupperas per åtgärd och år, aldrig per kvitto. Kvittona ligger under s
 
 **Ordningen i dokumentet:**
 
-1. **Försättssida.** Bostadens identifiering – adress och ort, upplåtelseform, föreningens namn för bostadsrätt eller fastighetsbeteckning för fastighet. Tillträdesdatum, försäljningsdatum, ägarandel. Vilken blankett beloppen förs till, K5 eller K6. Datum då paketet skapades. **Avsnittet *Att se över*** med varningslistan, och – när något återstår – en mening som pekar vidare dit det står. Friskrivningen, i sin helhet.
+1. **Försättssida.** Bostadens identifiering – adress och ort, upplåtelseform, föreningens namn för bostadsrätt eller fastighetsbeteckning för fastighet. Köpekontraktets datum för köpet och för försäljningen, ägarandel. Vilken blankett beloppen förs till, K5 eller K6. Datum då paketet skapades. **Avsnittet *Att se över*** med varningslistan, och – när något återstår – en mening som pekar vidare dit det står. Friskrivningen, i sin helhet.
 2. **Sammanställningen, sida 1 – grundförbättringar.** Åtgärd, år, belopp. Summan utpekad: detta förs till ruta 4.
 3. **Sammanställningen, sida 2 – förbättrande reparationer.** Åtgärd, år, hel utgift, avdragsgill del efter förslitning. Summan utpekad: detta förs till ruta 5.
 4. **Bilageförteckning.** En numrerad lista som kopplar varje bilaga till sin rad. Den som får paketet ska kunna gå från ett belopp i sammanställningen till rätt kvitto utan att bläddra.
@@ -637,7 +636,7 @@ Här är det rätt att kräva något. Regeln om att inget får blockera gäller 
 *Hårda krav – går inte att hoppa över:*
 
 - **Ägarandel.** Fel andel ger fel belopp. Fältet hade förval 100 % när stycket skrevs, och är i dag null tills det besvarats; det visas ändå **varje gång** som en bekräftelse, inte bara när det är tomt. En delägare som aldrig rört inställningarna får annars ett paket som påstår att hen äger hela bostaden utan att någonsin ha blivit tillfrågad.
-- **Tillträdesdatum.** Utan det saknar skickbedömningen baslinje och gränsen för vilka utgifter som är dina blir godtycklig.
+- **Köpekontraktets datum.** Utan det saknar skickbedömningen baslinje och gränsen för vilka utgifter som är dina blir godtycklig.
 
 *Mjukt – går att hoppa över med en dämpad länk:*
 
@@ -763,7 +762,7 @@ Byggordningen är en **tunn skiva genom hela produkten först**, inte lager för
 
 1. **Datamodell och exportformat** – definiera K6A-utdata först, låt schemat följa
 2. **Inloggning** – Supabase Auth med e-post, ingen registreringsdesign, bara fungerande
-3. **Onboarding** – skapa bostad med upplåtelseform och tillträdesdatum
+3. **Onboarding** – skapa bostad med upplåtelseform och köpekontraktets datum
 4. **Projekt** – skapa med frågeträdet, lista, öppna
 5. **Kostnad** – manuell inmatning av belopp, datum, leverantör, koppling till projekt
 6. **Översikt** – årssumma mot tröskeln, projektlista
@@ -777,7 +776,7 @@ Efter steg 7 finns en app du kan använda på riktigt med ditt eget kvitto, hela
 9. Filbilagor och arkiv
 10. Uppdelning av kvitton på radnivå
 11. Inkorg för okopplade kostnader
-12. Entreprenörsgrenen med ROT och betaldatum
+12. Entreprenörsgrenen med ROT
 13. PDF-export med bilagepaket
 14. Arkivexport som zip
 15. Notiser
@@ -863,7 +862,7 @@ Förhandsvisningen före uppladdning och bläddraren delar samma kod i `src/lib/
 
 Exporten innehåller **bara bilagorna**, ingen databasfil. Den finns för den som vill lämna tjänsten och ta med sig sina kvitton, och för den användaren är en JSON-fil inte till någon hjälp. Det innebär att filnamnet och mappstrukturen måste bära hela betydelsen – en zip full av `a3f9-2.jpg` uppfyller inte löftet, den bara ser ut att göra det.
 
-Mapp per kalenderår enligt betaldatum, och `utan-datum` för kostnader som saknar det:
+Mapp per kalenderår enligt kvittots datum, och `utan-datum` för kostnader som saknar det:
 
 ```
 2026/2026-04-14 BAUHAUS 1997,05 kr.jpg
