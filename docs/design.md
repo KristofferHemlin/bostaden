@@ -929,7 +929,7 @@ Inget av talen heter "Totalt avdragsgillt" eller något i den stilen. Det är et
 
 **Primärknappen ligger ovanför kvittolistan, inte under.** Att lägga till ett kvitto är skälet att appen finns och den handling som utförs oftast – den ska inte kräva att man scrollar förbi sex rader för att nås. Knappen ligger direkt under nyckeltalen, i full bredd. Sedan 2026-12-13 direkt under bostadskortet, se *Översikten, ny form*.
 
-**Projektkortet ligger mellan knappen och kvittolistan.** Rubriken "Projekt", en länk "Visa alla" högerställd i samma rad, och **de tre senast skapade** projekten med namn, år och vad de räknas som – samma rader som projektlistan.
+**Högkortet ligger mellan knappen och kvittolistan.** Rubriken "Högar", en länk "Visa alla" högerställd i samma rad, och **de tre senast skapade** högarna med namn, år och vad de räknas som – samma rader som i *Kvittona i högar*.
 
 Tre, inte "de senaste": ett antal som inte står skrivet glider. Ordningen är när projektet skapades, som kvittokortet ovanför, och av samma skäl – kortet bekräftar det du nyss gjorde.
 
