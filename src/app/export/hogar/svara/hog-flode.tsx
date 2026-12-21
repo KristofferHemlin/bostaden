@@ -1,0 +1,279 @@
+"use client";
+
+// Svaren for de valda kvittona (designforslaget "Hela resan", D5–D7): samma
+// fragetrad som projektflodet, en fraga per skarm, sedan merkostnaden och
+// forsakringen och vilken hog svaren leder till. Inget namn och ingen del av
+// bostaden fragas – namnet satts ur kvittona (src/lib/hogar.ts). Det som
+// sparas ar ett projekt, med samma tolkning och samma transaktion som
+// projektflodet (laggIHog), sa talen blir desamma.
+//
+// "Stäng" leder till listan; ingenting ar sparat forran hon trycker Lägg i
+// högen, och listan har kvar kvittona. "Tillbaka" gar en fraga bakat.
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { laggIHog, raknaInteMedKvittona, type RaknasInteResultat } from "../actions";
+import type { SkapaProjektResultat } from "@/app/projekt/actions";
+import {
+  Fraga,
+  FragetradetDoldaFalt,
+  Kortval,
+  MerkostnadFalt,
+  TOMMA_SVAR,
+  fragetradetsFragor,
+  fragetradetsValidering,
+  type FragetradetUIState,
+} from "@/app/projekt/fragetradet";
+import { ForsakringDoldaFalt, Forsakringsfragan } from "@/app/projekt/forsakringsfragan";
+import { FALTFEL_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
+import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
+import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
+import { atgardFranSvar } from "@/doman/fragetradet";
+import { HOGARNAS_ADRESS, HOGENS_NAMN, hogFor } from "@/lib/hogar";
+import { formateraKronor } from "@/lib/format";
+import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
+import { useFormularfel } from "@/lib/formularfel-klient";
+import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
+import { forsakringValidering, type ForsakringUIState } from "@/lib/forsakring-formdata";
+import { FORDROJNING_MS } from "@/app/projekt/nytt/flode";
+
+const START: SkapaProjektResultat = {};
+const START_INTE: RaknasInteResultat = {};
+const TOM_FORSAKRING: ForsakringUIState = { arende: "", text: "" };
+const TEXTLANK_KLASS =
+  "min-h-[44px] font-granssnitt text-base text-text-primar underline underline-offset-2 hover:text-text-sekundar";
+const STEGKORT_KLASS = "flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5";
+
+export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; flerAgare: boolean }) {
+  const router = useRouter();
+  const [resultat, action, pagar] = useActionState(laggIHog, START);
+  const [inte, inteAction, intePagar] = useActionState(raknaInteMedKvittona, START_INTE);
+  const klar = resultat.skapat !== undefined || inte.klar === true;
+
+  const [svar, setSvar] = useState<FragetradetUIState>(TOMMA_SVAR);
+  const [forsakring, setForsakring] = useState<ForsakringUIState>(TOM_FORSAKRING);
+  const [fragaNr, setFragaNr] = useState(0);
+  const [sista, setSista] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const fragor = fragetradetsFragor(svar, flerAgare);
+  const nr = Math.min(fragaNr, fragor.length - 1);
+  const aktuell = fragor[nr];
+  const aktuellBesvarad = aktuell.alternativ.some((a) => a.vald);
+
+  const belopp = kvitton.reduce((s, k) => s + k.bidrag, 0);
+  const harRot = kvitton.some((k) => k.rot);
+  const betalt = Math.round(kvitton.reduce((s, k) => s + k.betalt, 0));
+  const visaForsakring = betalt > 0;
+  const atgard = atgardFranSvar(svar);
+
+  const { formRef, hanteraSubmit, faltfel, formularfel, rensa } = useFormularfel<FragetradetFaltnamn>({
+    pagar: pagar || klar,
+    resultat,
+    validera: (formData) => {
+      const fel =
+        fragetradetsValidering(belopp, harRot)(formData) ??
+        (visaForsakring ? forsakringValidering(betalt)(formData) : null);
+      if (fel) {
+        const i = fragor.findIndex((f) => f.falt === fel.falt);
+        if (i >= 0) {
+          setSista(false);
+          setFragaNr(i);
+        }
+      }
+      return fel;
+    },
+  });
+
+  useEffect(() => {
+    if (resultat.skapat) router.replace(resultat.nasta ?? HOGARNAS_ADRESS);
+  }, [resultat.skapat, resultat.nasta, router]);
+  useEffect(() => {
+    if (inte.klar) router.replace(HOGARNAS_ADRESS);
+  }, [inte.klar, router]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [nr, sista]);
+  useEffect(() => () => avbryt(), []);
+
+  function avbryt() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }
+
+  function framat(s: FragetradetUIState, fran: number) {
+    avbryt();
+    const lista = fragetradetsFragor(s, flerAgare);
+    if (fran + 1 < lista.length) setFragaNr(fran + 1);
+    else setSista(true);
+  }
+
+  function svara(andring: Partial<FragetradetUIState>) {
+    const nytt = { ...svar, ...andring };
+    setSvar(nytt);
+    rensa();
+    avbryt();
+    const fran = nr;
+    timer.current = setTimeout(() => framat(nytt, fran), FORDROJNING_MS);
+  }
+
+  function tillbaka() {
+    rensa();
+    avbryt();
+    if (sista) {
+      setSista(false);
+      setFragaNr(Math.max(0, fragor.length - 1));
+      return;
+    }
+    if (nr > 0) setFragaNr(nr - 1);
+  }
+
+  const rubrik = kvitton.length === 1 ? kvitton[0].rubrik : `${kvitton[0].rubrik} och ${kvitton.length - 1} till`;
+
+  return (
+    <>
+      <Topprad
+        titel="Lägg i en hög"
+        avbryt={
+          <Link href={HOGARNAS_ADRESS} className={AVBRYT_KLASS}>
+            Stäng
+          </Link>
+        }
+      />
+      <ToppradInnehall>
+        <form
+          ref={formRef}
+          action={action}
+          onSubmit={(e) => {
+            if (!sista) {
+              e.preventDefault();
+              return;
+            }
+            hanteraSubmit(e);
+          }}
+          noValidate
+          className="flex flex-col gap-5"
+        >
+          <p className="font-granssnitt text-sm text-text-sekundar" data-valda="">
+            {rubrik} · {kvitton.length === 1 ? "1 kvitto" : `${kvitton.length} kvitton`} ·{" "}
+            {formateraKronor(kvitton.reduce((s, k) => s + k.belopp, 0))}
+          </p>
+
+          {!sista ? (
+            <div className={STEGKORT_KLASS} data-fragekort="">
+              <Fraga
+                key={aktuell.falt}
+                stor
+                hjalpBakomLank
+                rubrik={aktuell.rubrik}
+                hjalp={aktuell.hjalp}
+                fel={faltfel?.falt === aktuell.falt ? faltfel.fel : undefined}
+              >
+                {aktuell.alternativ.map((a) => (
+                  <Kortval key={a.text} stor={aktuell.stora} vald={a.vald} text={a.text} onClick={() => svara(a.andring)} />
+                ))}
+              </Fraga>
+            </div>
+          ) : (
+            <div className={STEGKORT_KLASS}>
+              {svar.battreEllerLiknande === "battre" && atgard?.atgardstyp === "utbytt" ? (
+                <MerkostnadFalt
+                  varde={svar.likvardigtText}
+                  fel={faltfel?.falt === "merkostnad" ? faltfel.fel : undefined}
+                  belopp={belopp}
+                  harRot={harRot}
+                  onChange={(delvis) => {
+                    setSvar((s) => ({ ...s, ...delvis }));
+                    rensa();
+                  }}
+                />
+              ) : null}
+              {visaForsakring ? (
+                <Forsakringsfragan
+                  varde={forsakring}
+                  betalt={betalt}
+                  hjalpBakomLank
+                  fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
+                  onChange={(nytt) => {
+                    setForsakring(nytt);
+                    rensa();
+                  }}
+                />
+              ) : null}
+              {atgard ? (
+                <p className="flex items-baseline justify-between gap-3 border-t border-linje pt-3 font-granssnitt text-sm text-text-sekundar" data-hamnar-i="">
+                  <span>Hamnar i</span>
+                  <span className="font-medium text-text-primar">{HOGENS_NAMN[hogFor(atgard)]}</span>
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {visaForsakring ? <ForsakringDoldaFalt varde={forsakring} /> : null}
+          <FragetradetDoldaFalt svar={svar} />
+          {kvitton.map((k) => (
+            <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
+          ))}
+
+          {formularfel ? (
+            <p role="alert" tabIndex={-1} {...{ [FORMULARFEL_ATTRIBUT]: "" }} className={`${FALTFEL_KLASS} outline-none`}>
+              {formularfel}
+            </p>
+          ) : null}
+
+          {/* Andra vagen ut ur fragan: kvittona hor inte till bostaden. Samma
+              svar som "Räkna inte med det". Ett eget formular, sa att
+              fragetradets falt inte foljer med. */}
+          {!sista && nr === 0 ? (
+            <button
+              type="submit"
+              form="raknas-inte"
+              disabled={intePagar || klar}
+              className={`${TEXTLANK_KLASS} self-start`}
+            >
+              Det hör inte till bostaden
+            </button>
+          ) : null}
+          {inte.fel ? (
+            <p role="alert" className={FALTFEL_KLASS}>
+              {inte.fel}
+            </p>
+          ) : null}
+
+          <FastFot>
+            <div className="flex gap-3">
+              {nr > 0 || sista ? (
+                <button key="tillbaka" type="button" onClick={tillbaka} className={`${SEKUNDARKNAPP_KLASS} flex-1`}>
+                  Tillbaka
+                </button>
+              ) : null}
+              {sista ? (
+                <button key="spara" type="submit" disabled={pagar || klar} className={`${PRIMARKNAPP_KLASS} flex-1`}>
+                  {pagar || klar ? "Sparar…" : "Lägg i högen"}
+                </button>
+              ) : aktuellBesvarad ? (
+                <button
+                  key="nasta"
+                  type="button"
+                  onClick={() => {
+                    rensa();
+                    framat(svar, nr);
+                  }}
+                  className={`${PRIMARKNAPP_KLASS} flex-1`}
+                >
+                  Nästa
+                </button>
+              ) : null}
+            </div>
+          </FastFot>
+        </form>
+        <form id="raknas-inte" action={inteAction} hidden>
+          {kvitton.map((k) => (
+            <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
+          ))}
+        </form>
+      </ToppradInnehall>
+    </>
+  );
+}

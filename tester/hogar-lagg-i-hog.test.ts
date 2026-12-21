@@ -1,0 +1,275 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+
+// Att lagga kvitton i en hog (src/app/export/hogar/actions.ts) ska ge exakt
+// samma databas och exakt samma deklaration som att skapa ett projekt med
+// samma svar i projektflodet – utom projektets namn, som hogen tar ur
+// kvittona. Bada korningarna startar fran samma rader, med samma id, och
+// jamfors rad for rad och sedan som hela deklarationsvyn: underlaget, K5:s
+// rutor, resultatet och fragorna.
+
+const h = await vi.hoisted(async () => {
+  const { skapaFalskDatabas } = await import("./_falsk-databas");
+  class Omdirigering extends Error {
+    constructor(public url: string) {
+      super(`NEXT_REDIRECT ${url}`);
+    }
+  }
+  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new h.Omdirigering(url);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "bostad.test" }),
+  cookies: async () => ({ get: () => undefined, getAll: () => [], set: () => {} }),
+}));
+vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({
+  supabaseKonfigurerad: () => true,
+  skapaServerklient: async () => ({
+    auth: { getUser: async () => ({ data: { user: h.inloggad } }) },
+  }),
+}));
+
+import { skapaProjekt } from "@/app/projekt/actions";
+import { laggIHog, raknaInteMedKvittona } from "@/app/export/hogar/actions";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { renderToStaticMarkup } from "react-dom/server";
+import HogarSida from "@/app/export/hogar/page";
+import { writeFileSync } from "node:fs";
+
+const ANNA = "a0000000-0000-4000-8000-0000000000e7";
+const X = "b0000000-0000-4000-8000-0000000000e7";
+const ROR = "c0000000-0000-4000-8000-0000000000e1";
+const KAKEL = "c0000000-0000-4000-8000-0000000000e2";
+const BLANDAT = "c0000000-0000-4000-8000-0000000000e3";
+const ANDRA_BOSTADEN = "b0000000-0000-4000-8000-0000000000e8";
+const FRAMMANDE = "c0000000-0000-4000-8000-0000000000e9";
+const dag = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+async function seeda() {
+  const { db } = h;
+  db.nollstall();
+  for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: dag(r.giltig_fran), giltig_till: null });
+  db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
+  for (const id of [X, ANDRA_BOSTADEN]) {
+    db.lagg("bostad", {
+      id, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: dag("2019-06-01"),
+      nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false, skapad_at: dag("2019-06-01"),
+    });
+  }
+  db.lagg("medlemskap", { id: "m1", anvandare_id: ANNA, bostad_id: X, agarandel: 100, skapad_at: dag("2019-06-01") });
+  // Tre kvitton: ett med ROT, ett utan, ett med en privat rad.
+  for (const [id, anteckning, belopp, rot, datum] of [
+    [ROR, "Badrummet", 7_200_000, 1_200_000, "2024-03-01"],
+    [KAKEL, "Badrummet", 4_800_000, 0, "2025-03-02"],
+  ] as const) {
+    db.lagg("kostnad", {
+      id, bostad_id: X, leverantor: "Rörfirman", anteckning, totalbelopp: belopp, rot_utnyttjat: rot,
+      dokumentdatum: dag(datum), betaldatum: dag(datum), skapad_at: dag(datum), skapad_av: ANNA,
+    });
+    db.lagg("kostnadsrad", { id: `${id}-r`, kostnad_id: id, artikel: anteckning, belopp, skapad_at: dag(datum) });
+  }
+  db.lagg("kostnad", {
+    id: BLANDAT, bostad_id: X, leverantor: "Bauhaus", anteckning: null, totalbelopp: 1_000_000, rot_utnyttjat: 0,
+    dokumentdatum: dag("2025-04-01"), betaldatum: dag("2025-04-01"), skapad_at: dag("2025-04-01"), skapad_av: ANNA,
+  });
+  db.lagg("kostnadsrad", { id: "rad-bostad", kostnad_id: BLANDAT, artikel: "Fog", belopp: 600_000, skapad_at: dag("2025-04-01") });
+  db.lagg("kostnadsrad", { id: "rad-privat", kostnad_id: BLANDAT, artikel: "Grill", belopp: 400_000, skapad_at: dag("2025-04-01") });
+  db.lagg("radfordelning", { id: "f-privat", kostnadsrad_id: "rad-privat", projekt_id: null, privat: true, andel: 1, skapad_at: dag("2025-04-01") });
+  // Ett kvitto i en annan bostad, for avslagen.
+  db.lagg("kostnad", {
+    id: FRAMMANDE, bostad_id: ANDRA_BOSTADEN, leverantor: "Annan", anteckning: "Annat", totalbelopp: 500_000, rot_utnyttjat: 0,
+    dokumentdatum: dag("2025-04-01"), betaldatum: dag("2025-04-01"), skapad_at: dag("2025-04-01"), skapad_av: ANNA,
+  });
+  db.lagg("kostnadsrad", { id: "rad-frammande", kostnad_id: FRAMMANDE, artikel: "Annat", belopp: 500_000, skapad_at: dag("2025-04-01") });
+  await gorDeklarationenKlar(db, X, { kvitton: false });
+  h.inloggad = { id: ANNA, email: "anna@exempel.se" };
+}
+
+function formular(svar: Record<string, string>, kvitton: string[]): FormData {
+  const f = new FormData();
+  for (const k of kvitton) f.append("kostnad_ider", k);
+  for (const [k, v] of Object.entries(svar)) f.set(k, v);
+  return f;
+}
+
+/** Tabellerna och hela deklarationsvyn, med nya id utbytta sa att tva
+ *  korningar kan jamforas. */
+async function avlasning() {
+  // Skicket vid forsaljningen, samma i bada korningarna, sa att
+  // reparationsdelen raknas och syns i underlaget.
+  for (const p of h.db.tabell("projekt")) p.skick_forsaljning ??= p.atgardstyp === "utbytt" ? 4 : null;
+  const vy = await hamtaDeklarationerna(X, ANNA, 100);
+  const tabeller = h.db.ogonblick();
+  const nya = new Map<string, string>();
+  for (const p of tabeller.projekt) nya.set(p.id as string, `P${nya.size}`);
+  const text = JSON.stringify({ tabeller, vy }, (k, v) => {
+    if (k === "skapad_at" || k === "andrad_at" || k === "uppdaterad_at") return undefined;
+    if (v instanceof Map) return [...v.entries()];
+    if (v instanceof Set) return [...v];
+    if (typeof v === "bigint") return `${v}n`;
+    return v;
+  });
+  let ut = text;
+  for (const [id, ersatt] of nya) ut = ut.split(id).join(ersatt);
+  // Radfordelningarnas egna id ar nya i bada korningarna.
+  ut = ut.replace(/"id":"[0-9a-f-]{36}"/g, '"id":"NY"');
+  return JSON.parse(ut);
+}
+
+const FALL: [string, Record<string, string>, string[]][] = [
+  ["byggde nytt, alla tre kvittona", { byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]],
+  [
+    "bytt mot battre, merkostnad och skick, med den privata raden",
+    { byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "battre", likvardigt_byte: "30 000", skick_forvarv: "1" },
+    [ROR, KAKEL, BLANDAT],
+  ],
+  [
+    "bytt mot liknande, forsakringsarende",
+    { byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "liknande", skick_forvarv: "2", forsakringsarende: "ja", forsakringsersattning: "20 000" },
+    [ROR, KAKEL],
+  ],
+  ["nytt tillagg, ett kvitto, inget forsakringsarende", { byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "nytt", forsakringsarende: "nej" }, [KAKEL]],
+  ["andrad planlosning", { byggde_nytt: "nej", andrade_planlosning: "ja" }, [ROR]],
+];
+
+beforeEach(seeda);
+
+describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
+  it.each(FALL)("%s", async (_namn, svar, kvitton) => {
+    const viaProjekt = await skapaProjekt({}, formular({ ...svar, namn: "Projektets namn" }, kvitton));
+    expect(viaProjekt.fel).toBeUndefined();
+    expect(h.db.tabell("projekt")).toHaveLength(1);
+    const fore = await avlasning();
+
+    await seeda();
+    const viaHog = await laggIHog({}, formular(svar, kvitton));
+    expect(viaHog.fel).toBeUndefined();
+    expect(viaHog.nasta).toBe("/export/hogar");
+    // Namnet ar det enda som far skilja; det provas for sig nedan. Har satts
+    // det till projektflodets, sa att resten jamfors.
+    const projekt = h.db.tabell("projekt");
+    expect(projekt).toHaveLength(1);
+    expect(projekt[0]!.namn).not.toBe("Projektets namn");
+    projekt[0]!.namn = "Projektets namn";
+    const efter = await avlasning();
+
+    // Forutsattningen: svaret syns i underlaget, annars bevisar likheten
+    // ingenting. Projektet har en rad med ett belopp over noll.
+    expect(JSON.stringify(fore.vy.underlag.indata.projekt)).toContain('"id":"P0"');
+    expect(fore.tabeller.radfordelning.filter((f: { projekt_id: string | null }) => f.projekt_id === "P0").length).toBeGreaterThan(0);
+    expect(efter).toEqual(fore);
+  });
+
+  it("namnet kommer ur kvittonas Vad gällde det?", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    expect(h.db.tabell("projekt")[0]!.namn).toBe("Badrummet");
+  });
+
+  it("utan anteckning: leverantoren", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [BLANDAT]));
+    expect(h.db.tabell("projekt")[0]!.namn).toBe("Bauhaus");
+  });
+
+  it("ett kvitto fran en annan bostad avvisas och ingenting skapas", async () => {
+    const fore = h.db.ogonblick();
+    const r = await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, FRAMMANDE]));
+    expect(r.fel).toBe("Ett av kvittona hittades inte. Ladda om sidan och välj igen.");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("ett kvitto som redan ligger i en hog avvisas och ingenting skapas", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [KAKEL]));
+    const fore = h.db.ogonblick();
+    const r = await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("utan valda kvitton skapas ingenting", async () => {
+    const fore = h.db.ogonblick();
+    expect(await laggIHog({}, formular({ byggde_nytt: "ja" }, []))).toEqual({ fel: "Välj minst ett kvitto." });
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+});
+
+describe("det hör inte till bostaden", () => {
+  const svaret = (id: string) => h.db.tabell("kostnad").find((k) => k.id === id)!.raknas_inte_med;
+
+  it("satter Räkna inte med pa varje valt kvitto och inget annat", async () => {
+    const r = await raknaInteMedKvittona({}, formular({}, [ROR, BLANDAT]));
+    expect(r).toEqual({ klar: true });
+    expect(svaret(ROR)).toBe(true);
+    expect(svaret(BLANDAT)).toBe(true);
+    expect(svaret(KAKEL) ?? null).toBeNull();
+  });
+
+  it("ett kvitto i en annan bostad avvisas, och inget av de valda andras", async () => {
+    const fore = h.db.ogonblick();
+    const r = await raknaInteMedKvittona({}, formular({}, [ROR, FRAMMANDE]));
+    expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("ett kvitto som redan ligger i en hog avvisas", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [KAKEL]));
+    const fore = h.db.ogonblick();
+    const r = await raknaInteMedKvittona({}, formular({}, [ROR, KAKEL]));
+    expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+});
+
+describe("listan Kvittona i högar", () => {
+  const ren = (html: string) =>
+    html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
+  async function listan() {
+    const html = renderToStaticMarkup(await HogarSida());
+    if (process.env.HOGAR_HTML) writeFileSync(process.env.HOGAR_HTML, html);
+    return { html, text: ren(html) };
+  }
+
+  it("osorterade kvitton att valja, hogarna och Räknas inte, var for sig", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
+    await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
+    const { html, text } = await listan();
+    // Att sortera: bara kakelkvittot.
+    expect(text).toContain("|Att sortera · 1|");
+    const sektion = (id: string) => {
+      const m = html.match(new RegExp(`<section aria-labelledby="${id}"[\\s\\S]*?</section>`));
+      if (!m) throw new Error(`sektionen ${id} finns inte`);
+      return ren(m[0]);
+    };
+    expect(sektion("att-sortera")).toContain("|Badrummet|");
+    expect(sektion("att-sortera")).not.toContain("Bauhaus");
+    // Ligger i en hog: hogen Förbättring med projektet, och Räknas inte med
+    // det blandade kvittot och dess belopp.
+    expect(sektion("i-hog")).toContain("|Förbättring|Badrummet|");
+    expect(sektion("i-hog")).toContain("|Räknas inte|Bauhaus|10 000 kr|");
+    expect(html).toContain('href="/export/forsaljning"');
+  });
+
+  it("utan nagot kvar: alla kvitton ligger i en hög", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
+    const { text } = await listan();
+    expect(text).toContain("|Alla kvitton ligger i en hög.|");
+    expect(text).not.toContain("Att sortera");
+  });
+
+  it("en osald bostad har inga hogar: sidan leder till deklarationen", async () => {
+    h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = null;
+    await expect(HogarSida()).rejects.toThrow("NEXT_REDIRECT /export");
+  });
+});

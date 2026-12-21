@@ -146,11 +146,9 @@ describe("Villagatan: ett kvitto utan projekt efter försäljningen", () => {
     expect(text).toContain("|SNICKERI NORD AB, 50 287,50 kr: vad gällde kvittot?|");
     expect(text, "inga belopp").not.toContain(RAD_INKOPSPRIS);
 
-    const f = await fragan();
-    expect(f.html).toContain(`data-en-fraga="kvitto-${SNICKERI}"`);
-    expect(f.text).toContain("|Fönstren|");
-    expect(f.text).toContain(`|${RAKNA_INTE_MED}|`);
-    expect(f.html).toContain(`href="/projekt/nytt?kvitto=${SNICKERI}&amp;tillbaka=`);
+    // Fragan i taget leder till hogarna sedan 2026-12-21
+    // (src/app/export/hogar), dar kvittot sorteras.
+    await expect(fragan()).rejects.toThrow("NEXT_REDIRECT /export/hogar");
   });
 
   it("Räkna inte med det: deklarationen är klar, och talen är desamma som när kvittot bara saknade projekt", async () => {

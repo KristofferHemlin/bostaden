@@ -116,6 +116,9 @@ import KopeskillingSida from "@/app/bostaden/kopeskilling/page";
 import ForsaljningAndelSida from "@/app/forsaljning/andel/page";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
+import HogarSida from "@/app/export/hogar/page";
+import SvaraForHogSida from "@/app/export/hogar/svara/page";
+import { laggIHog, raknaInteMedKvittona } from "@/app/export/hogar/actions";
 import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
@@ -506,6 +509,24 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => lyftUtKvitto(START, formular({ projekt_id: HY, kostnad_id: KX })),
     avslag: "fel",
   },
+  // Kvittona i hogar (src/app/export/hogar): kvittona maste vara bostadens.
+  {
+    vag: "laggIHog (annans kvitto)",
+    anrop: () => laggIHog(START, formular({ byggde_nytt: "ja", kostnad_ider: K3X })),
+    avslag: "fel",
+  },
+  {
+    vag: "raknaInteMedKvittona (annans kvitto)",
+    anrop: () => raknaInteMedKvittona(START, formular({ kostnad_ider: K3X })),
+    avslag: "fel",
+  },
+  // Ett id fran en annan bostad finns inte bland de valbara: sidan leder
+  // tillbaka till listan utan att visa nagot.
+  {
+    vag: "sida /export/hogar/svara (annans kvitto)",
+    anrop: () => SvaraForHogSida({ searchParams: Promise.resolve({ k: K3X }) }),
+    avslag: "ingen verkan",
+  },
   // Lägg till kvitton – efterträdaren till genomgångens laggIHog.
   { vag: "sida /projekt/[id]/kvitton", anrop: () => LaggTillKvittonSida({ ...params(PX), searchParams: Promise.resolve({}) }), avslag: "sidan finns inte" },
   {
@@ -708,6 +729,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /export", anrop: () => DeklarationSida(), avslag: "fel" },
   { vag: "sida /export/forsaljning", anrop: () => SlutforsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /export/forsaljning/kvitton", anrop: () => ExportSida(), avslag: "fel" },
+  { vag: "sida /export/hogar", anrop: () => HogarSida(), avslag: "fel" },
   { vag: "sida /export/paket", anrop: () => BilagepaketSida(), avslag: "fel" },
   { vag: "sida /forsaljning", anrop: () => ForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /forsaljning/skick", anrop: () => SkickForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
@@ -1580,7 +1602,7 @@ describe("vaxlaren", () => {
     // "Projektsidorna, ny form"). Bostadstipsens frågor har samma ram som en
     // ny bostad, med Avbryt i stället för adressen (docs/design.md,
     // "Bostadstips efter försäljningen").
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /export/hogar", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
