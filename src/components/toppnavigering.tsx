@@ -1,9 +1,11 @@
 "use client";
 
-// Huvudmeny for alla inloggade sidor: Oversikt, Kvitton, Hogar, Deklaration.
+// Huvudmeny for alla inloggade sidor: Oversikt, Kvitton, Deklaration.
 // Ordningen foljer hur ofta man gar dit (docs/design.md, Navigation): kvitto-
-// listan ar nast efter oversikten den man anvander mest, grupperingarna besoks
-// sallan och deklarationen forst vid forsaljning.
+// listan ar nast efter oversikten den man anvander mest, och deklarationen
+// besoks forst vid forsaljning. Fliken Högar togs bort 2026-12-21 (beslutat
+// av Kristoffer): sorteringen nas fran kvittolistan, och deklarationen leder
+// dit sjalv, sa hogarnas sidor hor till fliken Kvitton.
 // Fliken heter "Kvitton" mot anvandaren (docs/design.md, "Ordval i
 // granssnittet") aven om rutten och entiteten fortfarande heter kostnad. Fliken
 // till /export heter "Deklaration" – sidan heter Deklarationsunderlag, och
@@ -27,7 +29,7 @@
 // till hoger i TOPPRADEN – pa bade mobil och skrivbord. Kugghjulet hor aldrig
 // hemma i bottenraden: etiketten "Installningar" ar dubbelt sa bred som de andra
 // fliktexterna och gor raden ojamn, och en femte flik trangs mot kanten pa en
-// smal skarm. Bottenraden ar fyra jamnbreda flikar, ingenting annat.
+// smal skarm. Bottenraden ar tre jamnbreda flikar, ingenting annat.
 // <Installningslank> renderas darfor separat av <Skarm> i toppraden.
 
 import Link from "next/link";
@@ -46,16 +48,14 @@ const POSTER: NavPost[] = [
   {
     href: "/kostnad",
     text: "Kvitton",
-    aktiv: (s) => s === "/kostnad" || s.startsWith("/kostnad/"),
+    aktiv: (s) =>
+      s === "/kostnad" ||
+      s.startsWith("/kostnad/") ||
+      s === "/hogar" ||
+      s.startsWith("/hogar/") ||
+      s === "/projekt" ||
+      s.startsWith("/projekt/"),
     Ikon: KvittoIkon,
-  },
-  {
-    // Hogarna ersatte Projekt 2026-12-21 (beslutat av Kristoffer). En hogs
-    // egen sida ligger kvar under /projekt/[id] och hor till fliken.
-    href: "/hogar",
-    text: "Högar",
-    aktiv: (s) => s === "/hogar" || s.startsWith("/hogar/") || s === "/projekt" || s.startsWith("/projekt/"),
-    Ikon: MappIkon,
   },
   {
     href: "/export",
@@ -82,9 +82,9 @@ export function Toppnavigering() {
     <nav
       aria-label="Huvudmeny"
       className={[
-        // Mobil: fast forankrad i nederkant, fyra lika breda falt. Kugghjulet
+        // Mobil: fast forankrad i nederkant, tre lika breda falt. Kugghjulet
         // ligger inte har utan i toppraden (se <Installningslank>).
-        "fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)]",
+        "fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)]",
         // Skrivbord: tillbaka i flodet, inline i toppraden mellan adressen och
         // kugghjulet. shrink-0 – flikarna behaller alltid sin fulla bredd, det
         // ar adressen (flex-1) som kapas nar utrymmet tryter, aldrig flikarna.
@@ -180,15 +180,6 @@ function HusIkon({ className }: { className?: string }) {
       <path d="M3 10.2 12 3l9 7.2" />
       <path d="M5 9.6V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.6" />
       <path d="M9.5 21v-6h5v6" />
-    </Ikon>
-  );
-}
-
-// Projekt: en mapp – hogar av kvitton samlade under ett namn.
-function MappIkon({ className }: { className?: string }) {
-  return (
-    <Ikon className={className}>
-      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h9A1.5 1.5 0 0 1 21 9v9.5A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z" />
     </Ikon>
   );
 }

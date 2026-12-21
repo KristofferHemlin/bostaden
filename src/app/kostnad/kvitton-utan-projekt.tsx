@@ -15,6 +15,10 @@ import { MappPlusIkon } from "@/components/oversiktsikoner";
 
 export const MINSTA_ANTAL_UTAN_PROJEKT = 2;
 
+/** Kvittolistans ingang till sorteringen nar kortet inte visas (fliken
+ *  Högar togs bort 2026-12-21, beslutat av Kristoffer). */
+export const SORTERA_KVITTONA = "Sortera kvittona";
+
 export function visasKvittonUtanProjekt(antal: number): boolean {
   return antal >= MINSTA_ANTAL_UTAN_PROJEKT;
 }

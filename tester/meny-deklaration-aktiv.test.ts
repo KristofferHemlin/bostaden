@@ -41,7 +41,7 @@ function aktivaFlikar(sokvag: string): string[] {
   h.sokvag = sokvag;
   const html = renderToStaticMarkup(createElement(Toppnavigering));
   const flikar = [...html.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)];
-  if (flikar.length !== 4) throw new Error(`menyn har ${flikar.length} flikar, inte 4`);
+  if (flikar.length !== 3) throw new Error(`menyn har ${flikar.length} flikar, inte 3`);
   return flikar.filter((m) => /aria-current="page"/.test(m[1])).map((m) => m[2].replace(/<[^>]+>/g, "").trim());
 }
 
@@ -63,11 +63,12 @@ describe("fliken Deklaration på deklarationssidorna", () => {
     ["/", "Översikt"],
     ["/kostnad", "Kvitton"],
     ["/kostnad/x0000000-0000-4000-8000-000000000001", "Kvitton"],
-    // Fliken Högar ersatte Projekt 2026-12-21; en högs egen sida ligger
-    // kvar under /projekt och hör till fliken.
-    ["/hogar", "Högar"],
-    ["/hogar/svara", "Högar"],
-    ["/projekt/c0000000-0000-4000-8000-000000000001", "Högar"],
+    // Fliken Högar togs bort 2026-12-21 (beslutat av Kristoffer):
+    // sorteringen och en högs egen sida hör till fliken Kvitton.
+    ["/hogar", "Kvitton"],
+    ["/hogar/valj", "Kvitton"],
+    ["/hogar/svara", "Kvitton"],
+    ["/projekt/c0000000-0000-4000-8000-000000000001", "Kvitton"],
   ])("%s markerar %s, inte Deklaration", (sokvag, flik) => {
     expect(aktivaFlikar(sokvag)).toEqual([flik]);
   });

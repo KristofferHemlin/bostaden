@@ -105,8 +105,9 @@ describe("kugghjulet skickar med fliken hon stod i", () => {
     ["/kostnad", "/installningar?fran=kvitton"],
     ["/kostnad/d0000000-0000-4000-8000-000000000001", "/installningar?fran=kvitton"],
     ["/kostnad/nytt", "/installningar?fran=kvitton"],
-    ["/hogar", "/installningar?fran=projekt"],
-    ["/projekt/c0000000-0000-4000-8000-000000000001/redigera", "/installningar?fran=projekt"],
+    // Fliken Högar togs bort 2026-12-21: högarna hör till Kvitton.
+    ["/hogar", "/installningar?fran=kvitton"],
+    ["/projekt/c0000000-0000-4000-8000-000000000001/redigera", "/installningar?fran=kvitton"],
     ["/export", "/installningar?fran=deklaration"],
     ["/forsaljning/skick", "/installningar?fran=deklaration"],
   ])("fran %s leder kugghjulet till %s", (sokvag, href) => {
@@ -124,7 +125,7 @@ describe("kugghjulet skickar med fliken hon stod i", () => {
 describe("bakatlanken pa installningssidan namnger fliken", () => {
   it.each([
     ["kvitton", "/kostnad"],
-    ["projekt", "/hogar"],
+    ["projekt", "/kostnad"],
     ["deklaration", "/export"],
   ])("fran=%s ger en lank till %s med flikens namn", async (fran, href) => {
     expect(await bakatlankar(fran)).toEqual([flik(href)]);

@@ -277,9 +277,10 @@ describe("listan Kvittona i högar", () => {
     // blandade kvittot och dess belopp.
     expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
     expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
-    // Ocksa efter forsaljningen ar hogarna fliken (2026-12-21), inte ett
-    // steg med Stäng tillbaka till deklarationen.
-    expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);
+    // Ocksa efter forsaljningen hor hogarna till fliken Kvitton (fliken
+    // Högar togs bort 2026-12-21), inte ett steg med Stäng tillbaka till
+    // deklarationen.
+    expect(html).toMatch(/<a[^>]*href="\/kostnad"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/kostnad"/);
   });
 
   it("utan nagot kvar: alla kvitton ligger i en hög", async () => {
@@ -333,9 +334,9 @@ describe("listan Kvittona i högar", () => {
     expect(v.text).not.toContain("Bauhaus");
     expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
     expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
-    // Fliken, inte ett steg i deklarationen: flikraden med Högar aktiv,
+    // Fliken, inte ett steg i deklarationen: flikraden med Kvitton aktiv,
     // och ingen Stäng tillbaka till en deklaration som inte finns.
-    expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);
+    expect(html).toMatch(/<a[^>]*href="\/kostnad"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/kostnad"/);
     expect(text).not.toContain("|Stäng|");
   });
 });

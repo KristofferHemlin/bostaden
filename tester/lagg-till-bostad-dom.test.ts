@@ -125,7 +125,9 @@ describe("växlaren", () => {
     const rad = document.querySelector<HTMLAnchorElement>("[data-lagg-till-bostad]");
     if (!rad) throw new Error("raden för en ny bostad saknas");
     expect(las(rad)).toBe(`${lydelse("Väljarens rad för en ny bostad")} ${lydelse("Väljarens rad för en ny bostad, underrad")}`);
-    expect(rad.getAttribute("href")).toBe("/bostader/ny?fran=projekt");
+    // Sidan ar /projekt, som hor till fliken Kvitton sedan fliken Högar
+    // togs bort 2026-12-21.
+    expect(rad.getAttribute("href")).toBe("/bostader/ny?fran=kvitton");
     expect(orangeKnappar(document.body)).toEqual([]);
   });
 

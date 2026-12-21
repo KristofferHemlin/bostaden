@@ -13,8 +13,9 @@
 
 export const FLIKAR_TILLBAKA = {
   kvitton: { href: "/kostnad", text: "Kvitton" },
-  // Fliken Hogar ersatte Projekt 2026-12-21; nyckeln ar kvar.
-  projekt: { href: "/hogar", text: "Högar" },
+  // Fliken Högar togs bort 2026-12-21 (beslutat av Kristoffer): hogarna hor
+  // till fliken Kvitton. Nyckeln ar kvar for en gammal adress med ?fran=projekt.
+  projekt: { href: "/kostnad", text: "Kvitton" },
   deklaration: { href: "/export", text: "Deklaration" },
 } as const;
 
@@ -23,8 +24,7 @@ export type FlikTillbaka = keyof typeof FLIKAR_TILLBAKA;
 /** Fliken en sokvag hor till, eller null for oversikten och sidor utan flik. */
 export function flikForSokvag(sokvag: string): FlikTillbaka | null {
   const under = (rot: string) => sokvag === rot || sokvag.startsWith(`${rot}/`);
-  if (under("/kostnad")) return "kvitton";
-  if (under("/hogar") || under("/projekt")) return "projekt";
+  if (under("/kostnad") || under("/hogar") || under("/projekt")) return "kvitton";
   if (under("/export") || under("/forsaljning")) return "deklaration";
   return null;
 }

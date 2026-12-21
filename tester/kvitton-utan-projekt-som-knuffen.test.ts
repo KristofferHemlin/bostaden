@@ -209,3 +209,35 @@ describe("högarnas Att sortera räknar som knuffen", () => {
     expect(await knuffensTal()).toBeNull();
   });
 });
+
+// Fliken Högar togs bort 2026-12-21 (beslutat av Kristoffer). Kvittolistan
+// leder till sorteringen: kortet vid två eller fler kvitton utan hög, och
+// annars en tyst länk "Sortera kvittona" – aldrig båda, och aldrig i raderna.
+describe("kvittolistans ingång till sorteringen", () => {
+  const lankar = (s: HTMLElement) =>
+    [...s.querySelectorAll("a")].filter((a) => a.getAttribute("href") === "/hogar").map((a) => ren(a.textContent));
+
+  it("ett kvitto utan hög: länken Sortera kvittona, inget kort", async () => {
+    seeda({ projekt: true });
+    kvitto();
+    const s = await SIDORNA.kvittolistan();
+    expect(kortetsTal(s)).toBeNull();
+    expect(lankar(s)).toEqual(["Sortera kvittona"]);
+  });
+
+  it("två utan hög: kortet, och ingen länk bredvid", async () => {
+    seeda({ projekt: true });
+    kvitto();
+    kvitto();
+    const s = await SIDORNA.kvittolistan();
+    expect(kortetsTal(s)).toBe(2);
+    expect(lankar(s).filter((t) => t === "Sortera kvittona")).toEqual([]);
+  });
+
+  it("flikraden har ingen flik Högar", async () => {
+    seeda({ projekt: true });
+    const s = await SIDORNA.kvittolistan();
+    const meny = s.querySelector('nav[aria-label="Huvudmeny"]');
+    expect([...(meny?.querySelectorAll("a") ?? [])].map((a) => ren(a.textContent))).toEqual(["Översikt", "Kvitton", "Deklaration"]);
+  });
+});
