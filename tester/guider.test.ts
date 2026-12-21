@@ -271,7 +271,7 @@ describe("guiden om deklarationen", () => {
   const dok = () => new DOMParser().parseFromString(html(), "text/html");
   const normal = (t: string | null | undefined) => (t ?? "").replace(/[\s\u00a0]+/g, " ").trim();
 
-  it("regelbilden visar punkt 1–5 i ordning, och bara 4 och 5 är markerade", () => {
+  it("regelbilden visar ruta 1–5 i ordning, och bara 4 och 5 är markerade", () => {
     const d = dok();
     const punkter = [...d.querySelectorAll("[data-regelbild='blankett'] [data-punkt]")].map((e) => Number(e.getAttribute("data-punkt")));
     const markerade = [...d.querySelectorAll("[data-regelbild='blankett'] [data-punkt][data-markerad]")].map((e) => Number(e.getAttribute("data-punkt")));
@@ -279,18 +279,18 @@ describe("guiden om deklarationen", () => {
     expect(markerade).toEqual([4, 5]);
   });
 
-  it("varje rubrik 'Punkt N: …' och det korta svaret pekar på den rad i bilden som säger samma sak", () => {
+  it("varje rubrik 'Ruta N: …' och det korta svaret pekar på den rad i bilden som säger samma sak", () => {
     const d = dok();
     const rad = (n: number) => normal(d.querySelector(`[data-punkt='${n}']`)?.textContent).toLowerCase();
-    const rubriker = [...d.querySelectorAll("article h2")].map((h) => normal(h.textContent)).filter((t) => /^Punkt \d/.test(t));
+    const rubriker = [...d.querySelectorAll("article h2")].map((h) => normal(h.textContent)).filter((t) => /^Ruta \d/.test(t));
     expect(rubriker.length, "förutsättningen: rubrikerna finns").toBe(2);
     for (const r of rubriker) {
-      const [, n, vad] = r.match(/^Punkt (\d): (.+)$/)!;
+      const [, n, vad] = r.match(/^Ruta (\d): (.+)$/)!;
       expect(rad(Number(n)), r).toContain(vad.toLowerCase());
     }
     const svar = normal(d.querySelector("[data-kort-svar]")?.textContent);
-    const [, n4] = svar.match(/Grundförbättringar förs till punkt (\d)/)!;
-    const [, n5] = svar.match(/förbättrande reparationer och underhåll till punkt (\d)/)!;
+    const [, n4] = svar.match(/Grundförbättringar förs till ruta (\d)/)!;
+    const [, n5] = svar.match(/förbättrande reparationer och underhåll till ruta (\d)/)!;
     expect(rad(Number(n4))).toContain("grundförbättringar");
     expect(rad(Number(n5))).toContain("förbättrande reparationer och underhåll");
   });

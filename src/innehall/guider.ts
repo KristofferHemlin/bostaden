@@ -528,19 +528,20 @@ const SKV_HJALPTEXT_K5K6: Kalla = {
 
 // Blankettens rader ar avskrivna ordagrant ur K5 for inkomstar 2026 (SKV 2105,
 // K5M-1-35-2026P4), last 2026-12-21. K6 (SKV 2106) har samma punkt 1-5 utom
-// att punkt 3 heter "Inköpspris m.m.". Blanketten sager "p.4" och "punkt 4".
+// att punkt 3 heter "Inköpspris m.m.". Blanketten sager "p.4" och "punkt 4",
+// men guiden sager "ruta 4", som appen – beslutat av Kristoffer 2026-12-21.
 export const DEKLARATIONEN: Guide = {
   sokvag: "/guider/forbattringsutgifter-i-deklarationen",
   titel: "Så deklarerar du förbättringsutgifterna",
   beskrivning:
-    "Grundförbättringar och reparationer förs till två olika punkter på K5 eller K6, året efter att du sålde. Så fyller du i dem.",
-  svar: "Förbättringsutgifterna förs in på bilagan K5 för ett småhus eller K6 för en bostadsrätt, i deklarationen året efter att du skrev på köpekontraktet. Grundförbättringar förs till punkt 4 och förbättrande reparationer och underhåll till punkt 5.",
+    "Grundförbättringar och reparationer förs till två olika rutor på K5 eller K6, året efter att du sålde. Så fyller du i dem.",
+  svar: "Förbättringsutgifterna förs in på bilagan K5 för ett småhus eller K6 för en bostadsrätt, i deklarationen året efter att du skrev på köpekontraktet. Grundförbättringar förs till ruta 4 och förbättrande reparationer och underhåll till ruta 5.",
   fakta: [
     { varde: "K5 / K6", galler: "Småhus / bostadsrätt" },
-    { varde: "Punkt 4", galler: "Grundförbättringar" },
-    { varde: "Punkt 5", galler: "Förbättrande reparationer och underhåll" },
+    { varde: "Ruta 4", galler: "Grundförbättringar" },
+    { varde: "Ruta 5", galler: "Förbättrande reparationer och underhåll" },
   ],
-  kort: "Vilken blankett, vilken punkt och när du deklarerar.",
+  kort: "Vilken blankett, vilken ruta och när du deklarerar.",
   ikon: "blankett",
   foto: {
     fil: "/guider/forbattringsutgifter-i-deklarationen.svg",
@@ -558,7 +559,7 @@ export const DEKLARATIONEN: Guide = {
       { punkt: 4, text: "Förbättringsutgifter: grundförbättringar t.ex. ny-, till- eller ombyggnad", tecken: "−", markerad: true },
       { punkt: 5, text: "Förbättringsutgifter: förbättrande reparationer och underhåll", tecken: "−", markerad: true },
     ],
-    text: "K6 har samma punkt 1–5. Där följer kapitaltillskott och inre reparationsfond vid punkt 6–8.",
+    text: "K6 har samma ruta 1–5. Där följer kapitaltillskott och inre reparationsfond i ruta 6–8.",
   },
   avsnitt: [
     {
@@ -616,7 +617,7 @@ export const DEKLARATIONEN: Guide = {
       ],
     },
     {
-      rubrik: "Punkt 4: grundförbättringar",
+      rubrik: "Ruta 4: grundförbättringar",
       block: [
         {
           typ: "stycke",
@@ -629,7 +630,7 @@ export const DEKLARATIONEN: Guide = {
       ],
     },
     {
-      rubrik: "Punkt 5: förbättrande reparationer och underhåll",
+      rubrik: "Ruta 5: förbättrande reparationer och underhåll",
       block: [
         {
           typ: "stycke",
@@ -668,7 +669,7 @@ export const DEKLARATIONEN: Guide = {
       block: [
         {
           typ: "stycke",
-          text: "På K6 kommer tre punkter efter förbättringsutgifterna: kapitaltillskott, bostadsrättens andel av den inre reparationsfonden när du sålde, och andelen när du köpte. Beloppen finns på kontrolluppgiften från föreningen, och i e-tjänsten kan de redan vara ifyllda.",
+          text: "På K6 kommer tre rutor efter förbättringsutgifterna: kapitaltillskott, bostadsrättens andel av den inre reparationsfonden när du sålde, och andelen när du köpte. Beloppen finns på kontrolluppgiften från föreningen, och i e-tjänsten kan de redan vara ifyllda.",
         },
       ],
     },
@@ -690,7 +691,7 @@ export const DEKLARATIONEN: Guide = {
       block: [
         {
           typ: "stycke",
-          text: "Spara kvittona, fakturorna och din sammanställning i fem år efter året du deklarerade. Skatteverket kan be dig visa hur du kom fram till beloppen. Kvittobo håller ordning på kvittona medan du bor kvar, delar dem i grundförbättringar och reparationer och visar vad som ska föras till punkt 4 och 5 när du säljer.",
+          text: "Spara kvittona, fakturorna och din sammanställning i fem år efter året du deklarerade. Skatteverket kan be dig visa hur du kom fram till beloppen. Kvittobo håller ordning på kvittona medan du bor kvar, delar dem i grundförbättringar och reparationer och visar vad som ska föras till ruta 4 och 5 när du säljer.",
         },
       ],
     },

@@ -2148,7 +2148,7 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 - *Förbättringsutgift:* det som räknas alltid (grundförbättring, i andelsfärgen) ovanför det som räknas en tid (reparation och underhåll), och under dem meningen om ett dyrare golv
 - *Reparationer:* en tidslinje där försäljningsåret och åren i femårsfönstret är markerade och äldre år bleknar, och skickskalan 0–5 med exemplet 10 000 kr från skick 1 till 4, som ger 6 000 kr
 - *Kvitton saknas:* bevisen i en rad – kvitto eller faktura, foton, bygglov och ritningar, kontoutdrag och lån – med kvittot märkt som det enklaste
-- *Deklarationen:* punkt 1–5 i avsnitt B på K5, med blankettens egna ord och tecken, där punkt 4 och 5 – förbättringsutgifterna – är markerade i andelsfärgen. Under dem en mening om att K6 har samma punkter och tre till. Blanketten skriver *punkt* och *p.*, och guiden följer blanketten
+- *Deklarationen:* punkt 1–5 i avsnitt B på K5, med blankettens egna ord och tecken, där punkt 4 och 5 – förbättringsutgifterna – är markerade i andelsfärgen. Under dem en mening om att K6 har samma punkter och tre till. Blanketten skriver *punkt* och *p.*, men guiden säger *ruta*, som appen, beslutat av Kristoffer 2026-12-21
 
 **Guiderna hänvisar till Skatteverkets upplysningstjänst, och det är inte en avskrift av friskrivningen.** Raden säger att guiden är allmän information. Guiderna visar inga tal ur appen, så det är inte friskrivningen om vad ett tal är. Provet för friskrivningens ställen räknar guiderna som ett känt undantag, tillagt 2026-12-21.
 
