@@ -48,6 +48,11 @@ const SKICK_EXEMPEL_RESULTAT =
 // dar det tidigare fanns ett forrad.
 const BADRUM_KRONOR = 150_000;
 
+// Tidslinjen i regelbilden: en forsaljning det ar guiden kontrollerades,
+// fonstret ur regelparametern och tre ar fore det, som faller bort.
+const EXEMPEL_FORSALJNINGSAR = Number(KONTROLLERAD.slice(0, 4));
+const FORSTA_RAKNADE_AR = EXEMPEL_FORSALJNINGSAR - FONSTER_AR;
+
 export type Block =
   | { typ: "stycke"; text: string }
   | { typ: "lista"; punkter: string[] }
@@ -69,6 +74,45 @@ export interface Kalla {
   url: string;
 }
 
+/** Guidens ikon pa guidekortet (docs/design.md, "Guiderna"). */
+export type Ikon = "forbattring" | "reparation" | "kvitto";
+
+/** Ett av bevisen i regelbilden for kvitton som saknas. */
+export interface Bevis {
+  text: string;
+  ikon: "kvitto" | "foto" | "bygglov" | "bank";
+}
+
+/** Regelbilden under det korta svaret: regeln ritad, med riktig text. */
+export type Regelbild =
+  | {
+      typ: "tva-spalter";
+      alltid: { rubrik: string; stor: string; punkter: string[] };
+      entid: { rubrik: string; stor: string; punkter: string[]; villkor: string };
+      text: string;
+    }
+  | {
+      typ: "tidslinje";
+      rubrik: string;
+      forsaljningsar: number;
+      forstaAret: number;
+      visasFran: number;
+      skickRubrik: string;
+      skick: { fore: number; efter: number; antal: number; lagst: string; hogst: string };
+      utrakning: string;
+      resultat: string;
+    }
+  | { typ: "bevis"; rubrik: string; bevis: Bevis[]; enklast: string; latt: string; svar: string; text: string };
+
+/** Ett foto overst i guiden. Saknas det visas inget, aldrig en tom ruta. */
+export interface Foto {
+  /** Filen under public/, t.ex. "/guider/kvitton-saknas.jpg". */
+  fil: string;
+  alt: string;
+  bredd: number;
+  hojd: number;
+}
+
 export interface Guide {
   /** Sokvagen, t.ex. "/guider/forbattringsutgift". */
   sokvag: string;
@@ -82,6 +126,10 @@ export interface Guide {
   fakta: [Fakta, Fakta, Fakta];
   /** En mening om guiden, pa guidekorten. */
   kort: string;
+  ikon: Ikon;
+  regelbild: Regelbild;
+  /** Fotot overst. Lamnas tomt tills ett foto finns i public/. */
+  foto?: Foto;
   avsnitt: Avsnitt[];
   kallor: Kalla[];
 }
@@ -115,6 +163,27 @@ export const FORBATTRINGSUTGIFT: Guide = {
     { varde: TROSKEL, galler: "Minst per kalenderår" },
   ],
   kort: "Grundförbättringar räknas alltid, reparationer bara en tid.",
+  ikon: "forbattring",
+  regelbild: {
+    typ: "tva-spalter",
+    alltid: {
+      rubrik: "Grundförbättring",
+      stor: "Räknas alltid",
+      punkter: [
+        "Bygga nytt eller bygga till",
+        "Ändra planlösningen",
+        "Sätta in något som inte fanns",
+        "Byta till bättre: merkostnaden",
+      ],
+    },
+    entid: {
+      rubrik: "Reparation och underhåll",
+      stor: "Räknas bara en tid",
+      punkter: ["Måla om, slipa, laga", "Byta mot likvärdigt", "En ny kyl som är bättre bara för att kylar blivit bättre"],
+      villkor: `Försäljningsåret och de ${FONSTER_ORD} åren före, och bara det som blev bättre än när du köpte.`,
+    },
+    text: "Samma utgift kan vara båda: ett dyrare golv är reparation upp till vad ett likvärdigt golv hade kostat, och grundförbättring för resten.",
+  },
   avsnitt: [
     {
       rubrik: "Grundförbättringar räknas alltid",
@@ -224,6 +293,24 @@ export const FEMARSREGELN: Guide = {
     { varde: "Senaste", galler: "Gången samma del lagades" },
   ],
   kort: "Femårsregeln, och varför bara förbättringen räknas.",
+  ikon: "reparation",
+  regelbild: {
+    typ: "tidslinje",
+    rubrik: `Säljer du ${EXEMPEL_FORSALJNINGSAR} räknas reparationer från de här åren`,
+    forsaljningsar: EXEMPEL_FORSALJNINGSAR,
+    forstaAret: FORSTA_RAKNADE_AR,
+    visasFran: FORSTA_RAKNADE_AR - 3,
+    skickRubrik: `Och bara förbättringen: skick ${SKICK_EXEMPEL.fore} när du köpte, ${SKICK_EXEMPEL.efter} när du säljer`,
+    skick: {
+      fore: SKICK_EXEMPEL.fore,
+      efter: SKICK_EXEMPEL.efter,
+      antal: SKICK_ORD.length,
+      lagst: SKICK_ORD[0],
+      hogst: SKICK_ORD[SKICK_ORD.length - 1],
+    },
+    utrakning: `${formateraKronor(SKICK_EXEMPEL.belopp)} × ${SKICK_EXEMPEL.efter - SKICK_EXEMPEL.fore}/${SKICK_ORD.length - 1} =`,
+    resultat: `${formateraKronor(SKICK_EXEMPEL_RESULTAT)} i avdrag`,
+  },
   avsnitt: [
     {
       rubrik: "Vilka år räknas?",
@@ -296,6 +383,21 @@ export const KVITTON_SAKNAS: Guide = {
     { varde: "Spara", galler: "Underlaget och din uträkning" },
   ],
   kort: "Så visar du vad du gjort, och vad du ska undvika.",
+  ikon: "kvitto",
+  regelbild: {
+    typ: "bevis",
+    rubrik: "Allt som gör utgiften trolig räknas",
+    bevis: [
+      { text: "Kvitto eller faktura", ikon: "kvitto" },
+      { text: "Foton före och efter", ikon: "foto" },
+      { text: "Bygglov och ritningar", ikon: "bygglov" },
+      { text: "Kontoutdrag och lån", ikon: "bank" },
+    ],
+    enklast: "Enklast",
+    latt: "Lätt att visa",
+    svar: "Svårare ju längre tiden går",
+    text: "Kvittot är det enklaste beviset, inte det enda.",
+  },
   avsnitt: [
     {
       rubrik: "Försök få en kopia först",

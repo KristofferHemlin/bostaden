@@ -13,6 +13,7 @@ import { LOGOTYP_SOKVAG, TJANSTENS_NAMN } from "@/lib/kontakt";
 import { jsonForSkript } from "@/lib/landningssida-schema";
 import { webbadress } from "@/lib/webbadress";
 import { LANDNINGSKNAPP_LITEN_KLASS } from "@/app/landningssida-knapp";
+import { GuideFoto, GuideIkon, RegelbildVy } from "@/components/guide-bilder";
 import { FRISKRIVNING, GUIDER, KONTROLLERAD, ankare, lasminuter, type Block, type Guide } from "@/innehall/guider";
 
 /** Metadata for en guide: titeln fran mallen i rotlayouten, egen beskrivning och kanonisk adress. */
@@ -97,14 +98,17 @@ export function Guidekort({ guide }: { guide: Guide }) {
     <Link
       href={guide.sokvag}
       data-guidekort=""
-      className="group block rounded-[14px] border border-linje bg-yta-upphojd px-4 pb-3 pt-3.5 transition-colors hover:bg-yta-hover"
+      className="group flex gap-3 rounded-[14px] border border-linje bg-yta-upphojd px-4 pb-3 pt-3.5 transition-colors hover:bg-yta-hover"
     >
-      <span className="block font-rubrik text-[17px] font-semibold leading-tight text-text-primar">{guide.titel}</span>
-      <span className="mt-1 block text-[15px] leading-snug text-text-sekundar">{guide.kort}</span>
-      <span className="mt-2 flex justify-between text-sm text-text-dampad">
-        <span>{lasminuter(guide)} min</span>
-        <span aria-hidden className="font-semibold text-accent">
-          Läs →
+      <GuideIkon ikon={guide.ikon} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="block font-rubrik text-[17px] font-semibold leading-tight text-text-primar">{guide.titel}</span>
+        <span className="mt-1 block text-[15px] leading-snug text-text-sekundar">{guide.kort}</span>
+        <span className="mt-auto flex justify-between pt-2 text-sm text-text-dampad">
+          <span>{lasminuter(guide)} min</span>
+          <span aria-hidden className="font-semibold text-accent">
+            Läs →
+          </span>
         </span>
       </span>
     </Link>
@@ -150,10 +154,14 @@ export function GuideSida({ guide }: { guide: Guide }) {
           <time dateTime={KONTROLLERAD}>{datumIText(KONTROLLERAD)}</time>
         </p>
 
+        {guide.foto ? <GuideFoto foto={guide.foto} /> : null}
+
         <div data-kort-svar="" className="mt-5 rounded-xl border border-l-4 border-linje border-l-accent bg-yta-upphojd p-4">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-accent">Kort svar</p>
           <p className="mt-1.5 text-[17px] leading-relaxed text-text-primar">{guide.svar}</p>
         </div>
+
+        <RegelbildVy bild={guide.regelbild} />
 
         <dl data-fakta="" className="mt-3 grid grid-cols-3 gap-2">
           {guide.fakta.map((f) => (

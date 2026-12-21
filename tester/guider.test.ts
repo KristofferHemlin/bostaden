@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // De publika guiderna (src/innehall/guider.ts, src/components/guide-sida.tsx).
 //
 // Guiderna ar skrivna for sokresultat och AI-tjansters svar. Det som provas
@@ -7,6 +8,8 @@
 // svaret star forst pa den renderade sidan, och att talen i texten ar
 // regelparametrarnas och inte avskrifter.
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
@@ -19,6 +22,8 @@ import {
   TROSKEL,
   FORBATTRINGSUTGIFT,
   FEMARSREGELN,
+  KONTROLLERAD,
+  KVITTON_SAKNAS,
   ankare,
   lasminuter,
 } from "@/innehall/guider";
@@ -150,5 +155,80 @@ describe("talen kommer ur regelparametrarna", () => {
     expect(t).toContain(SKICK_ORD[4].toLowerCase());
     const resultat = exempel && exempel.typ === "exempel" ? (exempel.resultat ?? "").replace(/\u00a0/g, " ") : "";
     expect(resultat).toBe("6 000 kr i avdrag");
+  });
+});
+
+// Ikonerna, regelbilderna och fotot (docs/design.md, "Guiderna", beslutat
+// 2026-12-21). Provas i den renderade sidan, med DOMParser.
+describe("bilderna i guiderna", () => {
+  const dok = (html: string) => new DOMParser().parseFromString(html, "text/html");
+  const sida = (guide = GUIDER[0]) => dok(renderToStaticMarkup(createElement(GuideSida, { guide })));
+  const normal = (t: string | null | undefined) => (t ?? "").replace(/[\s\u00a0]+/g, " ").trim();
+
+  it("varje guide har en egen ikon, och guidekorten visar den", () => {
+    expect(new Set(GUIDER.map((g) => g.ikon)).size).toBe(GUIDER.length);
+    for (const g of GUIDER) {
+      // "Fler guider" visar de andra guiderna, alltså deras ikoner.
+      const andra = GUIDER.filter((x) => x !== g);
+      const kort = [...sida(g).querySelectorAll("[data-guidekort]")].map((k) => [
+        k.getAttribute("href"),
+        k.querySelector("[data-guideikon]")?.getAttribute("data-guideikon"),
+      ]);
+      expect(kort).toEqual(andra.map((x) => [x.sokvag, x.ikon]));
+    }
+  });
+
+  it("regelbilden står direkt efter det korta svaret, före faktarutorna", () => {
+    for (const g of GUIDER) {
+      const d = sida(g);
+      const kortSvar = d.querySelector("[data-kort-svar]");
+      const bild = d.querySelector("[data-regelbild]");
+      expect(bild, g.sokvag).not.toBeNull();
+      expect(bild!.getAttribute("data-regelbild")).toBe(g.regelbild.typ);
+      expect(kortSvar!.nextElementSibling, g.sokvag).toBe(bild);
+      expect(bild!.nextElementSibling?.hasAttribute("data-fakta"), g.sokvag).toBe(true);
+    }
+  });
+
+  it("tidslinjen räknar försäljningsåret och fönstret ur regelparametern, och äldre år inte", () => {
+    const d = sida(FEMARSREGELN);
+    const ar = [...d.querySelectorAll("[data-ar]")].map((e) => Number(e.getAttribute("data-ar")));
+    const raknas = [...d.querySelectorAll("[data-ar][data-raknas]")].map((e) => Number(e.getAttribute("data-ar")));
+    const forsaljningsar = Number(KONTROLLERAD.slice(0, 4));
+    const fonster = SEED_REGELPARAMETRAR.find((p) => p.nyckel === "reparationsfonster_ar")!.varde;
+    expect(raknas).toEqual(Array.from({ length: fonster + 1 }, (_, i) => forsaljningsar - fonster + i));
+    expect(ar.length, "förutsättningen: det finns år som inte räknas").toBeGreaterThan(raknas.length);
+  });
+
+  it("skickexemplet i regelbilden ger samma 6 000 kr som Skatteverkets e-tjänst", () => {
+    const bild = sida(FEMARSREGELN).querySelector("[data-regelbild]")!;
+    expect(normal(bild.textContent)).toContain("10 000 kr × 3/5 = 6 000 kr i avdrag");
+  });
+
+  it("ingen guide har foto än, och då står ingen bild och ingen tom ruta överst", () => {
+    for (const g of GUIDER) {
+      expect(sida(g).querySelectorAll("article img"), g.sokvag).toHaveLength(0);
+      expect(sida(g).querySelector("article"), "förutsättningen: artikeln finns").not.toBeNull();
+    }
+  });
+
+  it("ett foto står mellan metaraden och det korta svaret, med sin alt-text och sina mått", () => {
+    const foto = { fil: "/guider/prov.jpg", alt: "En kökslåda med blekta kvitton", bredd: 1200, hojd: 640 };
+    const d = sida({ ...KVITTON_SAKNAS, foto });
+    const img = d.querySelector("[data-guidefoto]");
+    expect(img).not.toBeNull();
+    expect([img!.getAttribute("src"), img!.getAttribute("alt"), img!.getAttribute("width"), img!.getAttribute("height")]).toEqual([
+      foto.fil,
+      foto.alt,
+      "1200",
+      "640",
+    ]);
+    expect(img!.nextElementSibling?.hasAttribute("data-kort-svar")).toBe(true);
+  });
+
+  it("ett foto som en guide pekar på finns i public/", () => {
+    for (const g of GUIDER.filter((x) => x.foto)) {
+      expect(existsSync(join(process.cwd(), "public", g.foto!.fil)), g.foto!.fil).toBe(true);
+    }
   });
 });

@@ -1757,7 +1757,7 @@ Alla tre stod tidigare tvärtom i den här filen, och alla tre ändrades av samm
 
 **Priset nämns nu.** Tidigare stod *ingenting om pris*, med den kända risken att en läsare antar prenumeration och avstår. Åtgärden som den gamla regeln pekade ut var *en rad om affärsmodellen utan siffra*, och det är precis vad som skrivs: **"Gratis att använda. Inget kort, ingen bindning."** Alla tre är sanna i dag. Formuleringen *gratis för alltid* används inte – det är ett löfte om framtiden som ingen behöver ge för att svara på frågan.
 
-**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden visar appen själv. Till 2026-12-12 var den en skärmbild av översikten, sedan dess en telefon ritad i HTML ur appens tokens (se *Telefonen i hjälten*). Inga stockbilder och ingen genererad stämning.
+**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden visar appen själv. Till 2026-12-12 var den en skärmbild av översikten, sedan dess en telefon ritad i HTML ur appens tokens (se *Telefonen i hjälten*). Inga stockbilder och ingen genererad stämning. **Regeln gäller landningssidan.** Guiderna får ett foto överst, beslutat av Kristoffer 2026-12-21 (se *Guiderna*).
 
 **Sidan fortsätter under vikningen.** Tidigare stod *en skärm, ingen scrollsaga*, med skälet att det inte finns något att styrka ännu och att en tom marknadsföringsstruktur syns. Skälet står kvar: det som läggs till är **reglerna**, inte kundcitat, logotyper eller stjärnbetyg. Substans är inte samma sak som struktur, och det är substansen en främling kom för.
 
@@ -2119,16 +2119,27 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 
 1. Länken *Guider* tillbaka till listan, rubriken (h1) och en rad med lästid och datumet då texten senast kontrollerades mot Skatteverket
 2. **Kort svar:** två meningar i en ruta med orange vänsterkant. Det är det stycke en sökmotor eller AI-tjänst citerar, och det ska gå att förstå utan resten av sidan
-3. **Tre faktarutor** med det tal eller ord som avgör mest, och vad det gäller
-4. En innehållslista med avsnittens rubriker
-5. Avsnitten, med korta stycken. Exempel står i egna rutor i andelsfärgen, med resultatet i Fraunces
-6. En mörk avslutning med en orange knapp till `/registrera`. Den enda orange knappen på sidan
-7. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
-8. *Fler guider*, som guidekort
+3. **Regelbilden**, se nedan
+4. **Tre faktarutor** med det tal eller ord som avgör mest, och vad det gäller
+5. En innehållslista med avsnittens rubriker
+6. Avsnitten, med korta stycken. Exempel står i egna rutor i andelsfärgen, med resultatet i Fraunces
+7. En mörk avslutning med en orange knapp till `/registrera`. Den enda orange knappen på sidan
+8. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
+9. *Fler guider*, som guidekort
+
+**Ett foto kan stå mellan raden med lästiden och det korta svaret**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Fotot visar problemet, till exempel en kökslåda med blekta kvitton, och förklarar ingen regel. Det står i sina riktiga mått så att sidan inte hoppar, och med en alt-text som säger vad det visar. **En guide utan foto visar ingenting där**, aldrig en tom ruta eller en platshållare.
 
 **Lästiden räknas ur texten**, 200 ord i minuten, och skrivs aldrig för hand.
 
-**Guidekortet** har guidens rubrik i Fraunces, en mening om vad den handlar om, lästiden och *Läs →*. Samma kort står på guidelistan, under *Fler guider* och på startsidan.
+**Guidekortet** har guidens ikon till vänster, och guidens rubrik i Fraunces, en mening om vad den handlar om, lästiden och *Läs →*. Samma kort står på guidelistan, under *Fler guider* och på startsidan.
+
+**Varje guide har en egen ikon**, beslutat av Kristoffer 2026-12-21: förbättringsutgift ett hus med ett plus, reparationer en målarroller och kvitton som saknas ett kvitto vars sista rad bleknar. Samma stil som husmärket: mörka linjer och en detalj i tegel, på en rundad ruta i andelsfärgen. Ikonen är dold för uppläsare, eftersom rubriken bredvid säger samma sak.
+
+**Regelbilden ritar regeln, den pyntar inte**, beslutat samma dag. Den står direkt under det korta svaret, i en upphöjd ruta, och är ritad i HTML ur appens färger, med riktig text som går att läsa upp och söka i. Talen i den hämtas ur samma regler som texten.
+
+- *Förbättringsutgift:* det som räknas alltid (grundförbättring, i andelsfärgen) ovanför det som räknas en tid (reparation och underhåll), och under dem meningen om ett dyrare golv
+- *Reparationer:* en tidslinje där försäljningsåret och åren i femårsfönstret är markerade och äldre år bleknar, och skickskalan 0–5 med exemplet 10 000 kr från skick 1 till 4, som ger 6 000 kr
+- *Kvitton saknas:* bevisen i en rad – kvitto eller faktura, foton, bygglov och ritningar, kontoutdrag och lån – med kvittot märkt som det enklaste
 
 **Guiderna hänvisar till Skatteverkets upplysningstjänst, och det är inte en avskrift av friskrivningen.** Raden säger att guiden är allmän information. Guiderna visar inga tal ur appen, så det är inte friskrivningen om vad ett tal är. Provet för friskrivningens ställen räknar guiderna som ett känt undantag, tillagt 2026-12-21.
 
