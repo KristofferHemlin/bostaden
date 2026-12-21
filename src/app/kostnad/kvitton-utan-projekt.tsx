@@ -19,18 +19,17 @@ export function visasKvittonUtanProjekt(antal: number): boolean {
   return antal >= MINSTA_ANTAL_UTAN_PROJEKT;
 }
 
-/** Kortets rubrik: "4 kvitton utan projekt". */
+/** Kortets rubrik: "4 kvitton utan hög" (fliken Högar ersatte Projekt
+ *  2026-12-21). */
 export function kvittonUtanProjektText(antal: number): string {
-  return `${antal} kvitton utan projekt`;
+  return `${antal} kvitton utan hög`;
 }
 
 /** Kortets rad: konsekvensen, inte uppmaningen (docs/design.md, "Varför
- *  projekt, och knuffen från deklarationen", 2026-12-18). Den langa star i
- *  kvittolistan och pa oversikten, den korta pa projektlistan, dar tomlagets
- *  mening om fragorna star strax under. */
+ *  projekt, och knuffen från deklarationen", 2026-12-18), i kvittolistan och
+ *  pa oversikten. */
 export const KVITTON_UTAN_PROJEKT_RAD =
-  "Ett kvitto räknas med först när du berättat vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer.";
-export const KVITTON_UTAN_PROJEKT_RAD_KORT = "Ett kvitto räknas med först när du berättat vad det gällde.";
+  "Ett kvitto räknas med först när du lagt det i en hög och svarat på vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer.";
 
 export function KvittonUtanProjektKort({
   antal,

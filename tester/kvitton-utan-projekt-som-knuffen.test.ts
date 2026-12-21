@@ -127,7 +127,7 @@ function kortetsTal(s: HTMLElement): number | null {
   if (!kort) return null;
   const rubriker = kort.querySelectorAll("h2");
   if (rubriker.length !== 1) throw new Error(`kortet har ${rubriker.length} rubriker, väntade en`);
-  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitton utan projekt$/);
+  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitton utan hög$/);
   if (!m) throw new Error(`kortets rubrik är "${ren(rubriker[0].textContent)}"`);
   return Number(m[1]);
 }

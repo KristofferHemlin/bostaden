@@ -24,7 +24,7 @@ import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 // en enda post ar tyngre an posten ar vard). Ett test som bara provade att
 // kortet star fore knappen hade passerat aven om det alltid visades. Kortets
 // rubrik och dampade mening lases ur design.md inne i testet, och ett tryck
-// pa kortet ska leda till Skapa projekt – med emulerad pekskarm, som pa
+// pa kortet ska leda till högarna – med emulerad pekskarm, som pa
 // telefonen.
 //
 // Och sidan ar tva kort och en knapp, inte ett kort (docs/design.md,
@@ -105,7 +105,7 @@ function kortetsOrd(antal: number): { rubrik: string; rad: string } {
   // Rubriken star i Kvittolistans text, meningen i tabellen under "Varför
   // projekt, och knuffen från deklarationen" (2026-12-18).
   const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
-  const r = design.match(/Rubriken är \*"\d+( kvitton utan projekt)"\*/);
+  const r = design.match(/Rubriken är \*"\d+( kvitton utan hög)"\*/);
   if (!r) throw new Error("design.md saknar ingangskortets rubrik under Kvittolistan");
   const m = design.match(/^\| Kortet om kvitton utan projekt, kvittolistan och översikten \| \*"(.+)"\* \|$/m);
   if (!m) throw new Error("design.md saknar ingangskortets mening i tabellen under Varför projekt");
@@ -210,7 +210,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
     const topp = e => e.getBoundingClientRect().top + window.scrollY;
     const main = document.querySelector('main');
     const tryckbara = [...main.querySelectorAll('a, summary, button')].filter(synlig);
-    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan projekt')));
+    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan hög')));
     const knappEl = tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)});
     const rubrikEl = kortEl?.querySelector('h2');
     const radEl = kortEl?.querySelector('p');
@@ -221,7 +221,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
         href: kortEl.getAttribute('href'),
         topp: topp(kortEl),
       } : null,
-      namns: main.textContent.includes('kvitton utan projekt') || main.textContent.includes(${JSON.stringify(rad)}),
+      namns: main.textContent.includes('kvitton utan hög') || main.textContent.includes(${JSON.stringify(rad)}),
       knapp: knappEl ? topp(knappEl) : null,
       ovriga: tryckbara.filter(e => e !== kortEl && e !== knappEl).map(e => ({ text: e.textContent.trim().slice(0, 40), topp: topp(e) })),
       oense,
@@ -268,7 +268,7 @@ async function matBlock(sida: string): Promise<Blockmatning> {
       // I den ordning de star pa sidan sedan 2026-12-13: knappen i
       // rubrikraden, kortet, listan.
       ['knappen', tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)})],
-      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan projekt')))],
+      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan hög')))],
       ['listan', main.querySelector('summary')],
     ].filter(([, e]) => e);
     // Den gemensamma forfadern, och varje dels block: forfadern narmast under den.
@@ -434,7 +434,7 @@ describe("årsrubriken: upphöjd hopfälld, nedsänkt öppen, mätt i Chrome vid
   }, 60_000);
 });
 
-describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px", () => {
+describe("kortet N kvitton utan hög och knappen, mätt i Chrome vid 393 px", () => {
   it("vid tre oklassificerade står knappen först, sedan kortet med rubriken och meningen ur design.md, sedan listan", async () => {
     const ord = kortetsOrd(3);
     const m = await mat("med-rad", ord.rad);
@@ -473,7 +473,7 @@ describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px",
     for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
   }, 60_000);
 
-  it("ett tryck med fingret på kortet leder till Skapa projekt", async () => {
+  it("ett tryck med fingret på kortet leder till högarna", async () => {
     const w = webblasare;
     await w.cdp("Emulation.setDeviceMetricsOverride", { width: 393, height: 852, deviceScaleFactor: 3, mobile: true });
     await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });

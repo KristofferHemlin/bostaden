@@ -86,7 +86,7 @@ export const SA_FUNGERAR = {
     },
     {
       rubrik: "Svara på några frågor medan du minns svaren",
-      text: "Kvitton som hör ihop samlas i ett projekt. Frågorna är enkla i dag och omöjliga om åtta år.",
+      text: "Kvitton som hör ihop läggs i samma hög. Frågorna är enkla i dag och omöjliga om åtta år.",
     },
     {
       rubrik: "Underlaget är klart den dag du säljer",
