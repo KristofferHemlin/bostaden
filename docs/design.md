@@ -875,7 +875,7 @@ Det är samma mönster som inställningssidans kort, och `design.md` har hela ti
 
 **Allt som ändras ändras i det läget.** Belopp, datum, leverantör, anteckning, ROT – och frågan om något på kvittot var privat. Bilagorna likaså: papperskorgen per miniatyr och `+`-rutan hör till ändringsläget och visas inte i läsläget.
 
-**Projektkopplingen visas bara när bostaden har minst ett projekt.** En rullista vars enda alternativ är "– inget projekt –" är en kontroll man inte kan använda, och den står i vägen för den som just vill rätta ett belopp. Finns inga projekt ännu är kopplingen inte ett val som ska erbjudas – vägen dit går via *Skapa projekt*, inte via en tom lista.
+**Projektkopplingen visas bara när bostaden har minst ett projekt.** En rullista vars enda alternativ är "– inte sorterat –" är en kontroll man inte kan använda, och den står i vägen för den som just vill rätta ett belopp. Finns inga projekt ännu är kopplingen inte ett val som ska erbjudas – vägen dit går via *Skapa projekt*, inte via en tom lista.
 
 Finns det projekt står rutan där som vanligt, både för att se vilket projekt kvittot hör till och för att flytta det.
 
@@ -4204,11 +4204,11 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Utan projekt | *"{leverantör}, {belopp}: vad gällde kvittot?"* |
 | Utan belopp, eller ett utkast | *"{leverantör}, {datum}: vad kostade det?"* |
 | Utan datum | *"{leverantör}, {belopp}: vilket datum står på kvittot?"* |
-| Projektet väntar på sina frågor | *"{projekt}: projektet väntar på sina frågor"* |
+| Projektet väntar på sina frågor | *"{projekt}: arbetet väntar på sina frågor"* |
 
 **I en fråga i taget** står hjälptexten under frågan, och sedan valen:
 
-- **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt projekt"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
+- **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt arbete"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
 - **Utan belopp eller datum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
 - **Projektet väntar på sina frågor:** primärknappen *Svara på arbetets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
 - Under de tre första ett dämpat *eller* och valraden *Räkna inte med det*, med sin hjälptext under
@@ -4218,28 +4218,28 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Hjälptext, utan projekt | *"Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation."* |
 | Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
-| Hjälptext, projektet väntar | *"Projektet räknas när du har svarat på dess frågor."* |
+| Hjälptext, projektet väntar | *"Arbetet räknas när du har svarat på dess frågor."* |
 | Valet | *"Räkna inte med det"* |
 | Valets hjälptext | *"Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra."* |
 | Svaret under frågan i checklistan | *"Räknas inte med"* |
 | Kvittots rad i listorna, svarat Räkna inte med det | *"Räknas inte med"* |
-| Projektet väntar på merkostnaden | *"Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där."* |
+| Projektet väntar på merkostnaden | *"Arbetet väntar på svaret om merkostnaden. Lägg till kvittot från arbetets sida, så frågas det där."* |
 
 **Väljer hon ett projekt vars merkostnad ändras av kvittot kopplas ingenting**, och meningen om merkostnaden står under valen. Frågan om merkostnaden ställs på projektets sida, mot projektets nya belopp, som när ett kvitto läggs till där.
 
 **Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Hör inte till något projekt än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
 
-**På kvittots sida.** Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Hör inte till något projekt"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
+**På kvittots sida.** Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Inte sorterat"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
 
 | Text | Lydelse |
 |---|---|
 | Rubrik | *"Vad gällde kvittot?"* |
-| Primärknapp | *"Lägg i ett projekt"* – visar projekten som valrader och *"+ Ett nytt projekt"* |
+| Primärknapp | *"Sortera kvittot"* – visar arbetena som valrader och *"+ Ett nytt arbete"* |
 | Länk | *"Räkna inte med det"*, med valets hjälptext under |
 
 ***Ett nytt projekt* från kvittots sida leder tillbaka till kvittot**, efter sparandet och vid *Avbryt* – beslutat av Kristoffer 2026-12-16, till dess ledde sparandet till projektlistan. Hon började vid kvittot och ska se det i sitt projekt. Går sparandet till frågorna om bostaden går de först, som efter varje byte.
 
-**Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka."*, primärknappen *Lägg i ett projekt* och länken *"Räkna med det igen"*.
+**Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka."*, primärknappen *Sortera kvittot* och länken *"Räkna med det igen"*.
 
 **I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat har kvar raden *räknas med* tills vidare.
 
@@ -4292,7 +4292,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Rutan, köpte samma dag | *"Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda."* |
 | Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni säljer nu. ali@exempel.se har bara den senare."* |
 | Det samlade kortets rubrik | *"Det du har samlat"* |
-| Antalet, exempel | *"2 projekt · 5 kvitton"* |
+| Antalet, exempel | *"2 arbeten · 5 kvitton"* |
 | Kolumnen per år | *"Betalt"* |
 | Raden utan datum | *"Utan datum"* |
 | Raden om försäljningen | *"När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram."* |
@@ -4327,9 +4327,9 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Köpkostnaderna, vems, köpte in sig | *"Det du betalade när du köpte din andel. Hade du inga, skriv 0."* |
 | När köpkostnaderna saknas | *"Ange köpkostnaderna i kronor. Hade du inga, skriv 0."* |
 | Rubriken över kvittona | *"Underlaget bygger på"* |
-| Raden om kvitton | *"Kvitton och projekt"* |
-| Under raden, exempel | *"3 projekt · 6 kvitton"* |
-| Under raden, ett kvitto, exempel | *"1 projekt · 1 kvitto"* |
+| Raden om kvitton | *"Kvitton och arbeten"* |
+| Under raden, exempel | *"3 arbeten · 6 kvitton"* |
+| Under raden, ett kvitto, exempel | *"1 arbete · 1 kvitto"* |
 | Länken på kvittoraden | *"Visa"* |
 | Länken på en obesvarad rad | *"Svara"* |
 | Länken på en besvarad rad | *"Ändra"* |
