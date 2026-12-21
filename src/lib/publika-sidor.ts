@@ -11,6 +11,7 @@
 //   /auth/callback   loser in en inloggningslank, ingen sida
 //   /losenord/glomt  ett verktyg for den som redan har konto, inget att soka fram
 //   /losenord/nytt   nas bara via aterstallningsmejlets lank
+import { GUIDER } from "@/innehall/guider";
 
 // Guiderna (src/innehall/guider.ts) tillagda 2026-12-21: de ar skrivna for att
 // synas i sokresultat och i AI-tjansters svar.
@@ -57,4 +58,7 @@ export const ROBOTS_RESURSER = [
   "/delningsbild.jpg$",
   // Logotypen pa integritetspolicyn och villkoren (src/lib/kontakt.ts, LOGOTYP_SOKVAG).
   "/kvittobo-logo-toppraden.png$",
-] as const;
+  // Guidernas ritade bilder (docs/design.md, "Guiderna"), harledda ur
+  // guiderna sa att en ny bild inte behover laggas till for hand.
+  ...GUIDER.flatMap((g) => (g.foto ? [`${g.foto.fil}$`] : [])),
+];

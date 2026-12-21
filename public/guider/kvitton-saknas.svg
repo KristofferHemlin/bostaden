@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="En öppen kökslåda med blekta kvitton och en tumstock">
+  <rect width="1200" height="600" fill="#e4d8cc"/>
+  <!-- bänkskivan och lådfronten -->
+  <rect x="0" y="0" width="1200" height="70" fill="#d8c0a8"/>
+  <rect x="0" y="62" width="1200" height="8" fill="#b99a76"/>
+  <!-- lådan, sedd snett uppifrån -->
+  <path d="M150 110 H1050 L1100 560 H100 Z" fill="#b99a76"/>
+  <path d="M175 128 H1025 L1068 540 H132 Z" fill="#8f7356"/>
+  <path d="M175 128 H1025 L1030 170 H170 Z" fill="#7a6048"/>
+  <!-- tumstocken -->
+  <g transform="rotate(-9 430 450)">
+    <rect x="190" y="430" width="160" height="34" rx="3" fill="#d9a441"/>
+    <rect x="352" y="430" width="160" height="34" rx="3" fill="#cf9a38"/>
+    <rect x="514" y="430" width="160" height="34" rx="3" fill="#d9a441"/>
+    <g stroke="#0c2430" stroke-width="2" opacity=".55">
+      <path d="M210 430 v12 M230 430 v8 M250 430 v12 M270 430 v8 M290 430 v12 M310 430 v8 M330 430 v12"/>
+      <path d="M372 430 v12 M392 430 v8 M412 430 v12 M432 430 v8 M452 430 v12 M472 430 v8 M492 430 v12"/>
+      <path d="M534 430 v12 M554 430 v8 M574 430 v12 M594 430 v8 M614 430 v12 M634 430 v8 M654 430 v12"/>
+    </g>
+    <circle cx="351" cy="447" r="4" fill="#7a6048"/><circle cx="513" cy="447" r="4" fill="#7a6048"/>
+  </g>
+  <!-- kvittona, från blekast till tydligast -->
+  <g transform="rotate(-12 320 300)">
+    <path d="M250 170 H390 V420 L376 410 L362 420 L348 410 L334 420 L320 410 L306 420 L292 410 L278 420 L264 410 L250 420 Z" fill="#f3ede3"/>
+    <g fill="#e6ddd0"><rect x="272" y="200" width="70" height="8"/><rect x="272" y="230" width="96" height="6"/><rect x="272" y="250" width="80" height="6"/><rect x="272" y="270" width="90" height="6"/><rect x="300" y="350" width="68" height="10"/></g>
+  </g>
+  <g transform="rotate(7 600 280)">
+    <path d="M520 150 H690 V430 L673 418 L656 430 L639 418 L622 430 L605 418 L588 430 L571 418 L554 430 L537 418 L520 430 Z" fill="#f6f1e8"/>
+    <g fill="#ddd3c4"><rect x="545" y="180" width="80" height="9"/><rect x="545" y="215" width="120" height="6"/><rect x="545" y="236" width="100" height="6"/><rect x="545" y="257" width="110" height="6"/></g>
+    <g fill="#ebe4d8"><rect x="545" y="290" width="90" height="6"/><rect x="595" y="360" width="70" height="11"/></g>
+  </g>
+  <g transform="rotate(-4 860 300)">
+    <path d="M780 160 H940 V440 L924 428 L908 440 L892 428 L876 440 L860 428 L844 440 L828 428 L812 440 L796 428 L780 440 Z" fill="#faf6f0"/>
+    <g fill="#4a5c66"><rect x="805" y="190" width="74" height="10"/></g>
+    <g fill="#6b7c85" opacity=".75"><rect x="805" y="225" width="110" height="6"/><rect x="805" y="246" width="92" height="6"/></g>
+    <g fill="#6b7c85" opacity=".35"><rect x="805" y="267" width="104" height="6"/><rect x="805" y="288" width="80" height="6"/></g>
+    <g fill="#6b7c85" opacity=".15"><rect x="850" y="360" width="66" height="11"/></g>
+  </g>
+  <!-- ett hörn av ett fjärde, nästan helt vitt -->
+  <g transform="rotate(16 980 470)"><path d="M930 380 H1040 V560 H930 Z" fill="#efe7da"/></g>
+  <!-- lådans framkant -->
+  <path d="M100 560 H1100 V600 H100 Z" fill="#d8c0a8"/>
+  <rect x="540" y="572" width="120" height="12" rx="6" fill="#0c2430" opacity=".7"/>
+</svg>

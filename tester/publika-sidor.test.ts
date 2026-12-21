@@ -316,6 +316,7 @@ describe("robots.txt och sitemap.xml", () => {
       ...bilder(layoutens),
       ...bilder(start),
       LOGOTYP_SOKVAG,
+      ...(await import("@/innehall/guider")).GUIDER.map((g) => g.foto!.fil),
       "/favicon.ico",
       "/_next/static/css/a1b2c3.css",
       "/_next/static/chunks/app/page-a1b2c3.js",
@@ -324,7 +325,7 @@ describe("robots.txt och sitemap.xml", () => {
     expect(bilder(layoutens)).toHaveLength(1);
     expect(bilder(start)).toHaveLength(1);
     for (const s of sokvagar) expect(tillats(s), s).toBe(true);
-    for (const s of ["/_next/image?url=%2Fhero-920x780.jpg", "/_next/data/x.json", "/kvittobo-logo.png", "/ikon-512.png", "/pdfjs/pdf.worker.mjs", "/favicon.ico/x"]) {
+    for (const s of ["/_next/image?url=%2Fhero-920x780.jpg", "/_next/data/x.json", "/kvittobo-logo.png", "/ikon-512.png", "/pdfjs/pdf.worker.mjs", "/favicon.ico/x", "/guider/kvitton-saknas.svg.bak", "/guider/annan.svg"]) {
       expect(tillats(s), s).toBe(false);
     }
   });

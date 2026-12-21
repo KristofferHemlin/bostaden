@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="En trävägg där halva är nymålad och halva gammal och flagnande, med en målarroller">
+  <rect width="1200" height="600" fill="#f0e9df"/>
+  <!-- gamla halvan: blekt och flagnande -->
+  <rect x="0" y="0" width="640" height="600" fill="#c9a58a"/>
+  <g stroke="#a98468" stroke-width="4">
+    <path d="M80 0 V600 M160 0 V600 M240 0 V600 M320 0 V600 M400 0 V600 M480 0 V600 M560 0 V600"/>
+  </g>
+  <g fill="#e4d8cc">
+    <path d="M100 90 l30 -6 l12 22 l-18 14 l-28 -4 z"/><path d="M250 210 l40 4 l-6 26 l-36 6 z"/>
+    <path d="M420 120 l26 10 l-4 30 l-30 -8 z"/><path d="M180 380 l44 -4 l8 20 l-40 12 z"/>
+    <path d="M500 330 l32 6 l-8 28 l-30 -10 z"/><path d="M360 470 l36 -2 l2 24 l-34 8 z"/>
+    <path d="M30 280 l28 4 l-4 24 l-26 -6 z"/><path d="M580 520 l30 -6 l6 22 l-30 6 z"/>
+  </g>
+  <!-- nya halvan: tegelröd och jämn -->
+  <rect x="640" y="0" width="560" height="600" fill="#a94e22"/>
+  <g stroke="#8b401c" stroke-width="4">
+    <path d="M720 0 V600 M800 0 V600 M880 0 V600 M960 0 V600 M1040 0 V600 M1120 0 V600"/>
+  </g>
+  <!-- den våta kanten -->
+  <path d="M640 0 V600" stroke="#8b401c" stroke-width="10"/>
+  <path d="M636 0 q10 60 0 120 q-10 60 0 120 q10 60 0 120 q-10 60 0 120 q10 60 0 120" fill="none" stroke="#a94e22" stroke-width="8"/>
+  <!-- rollern -->
+  <g transform="rotate(-8 700 300)">
+    <rect x="600" y="230" width="170" height="64" rx="18" fill="#b8551f"/>
+    <rect x="600" y="230" width="170" height="20" rx="10" fill="#c76a37" opacity=".7"/>
+    <path d="M775 262 H805 V350 H700 V420" fill="none" stroke="#0c2430" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="684" y="410" width="32" height="140" rx="12" fill="#0c2430"/>
+  </g>
+  <!-- golvlist -->
+  <rect x="0" y="560" width="1200" height="40" fill="#faf6f0"/>
+  <rect x="0" y="556" width="1200" height="6" fill="#d1c5b6"/>
+</svg>

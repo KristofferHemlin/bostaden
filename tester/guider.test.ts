@@ -8,7 +8,7 @@
 // svaret star forst pa den renderade sidan, och att talen i texten ar
 // regelparametrarnas och inte avskrifter.
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -205,11 +205,19 @@ describe("bilderna i guiderna", () => {
     expect(normal(bild.textContent)).toContain("10 000 kr × 3/5 = 6 000 kr i avdrag");
   });
 
-  it("ingen guide har foto än, och då står ingen bild och ingen tom ruta överst", () => {
+  it("varje guide har en egen ritad bild överst, med alt-text, och ingen annan bild i artikeln", () => {
+    expect(new Set(GUIDER.map((g) => g.foto?.fil)).size).toBe(GUIDER.length);
     for (const g of GUIDER) {
-      expect(sida(g).querySelectorAll("article img"), g.sokvag).toHaveLength(0);
-      expect(sida(g).querySelector("article"), "förutsättningen: artikeln finns").not.toBeNull();
+      const imgs = [...sida(g).querySelectorAll("article img")];
+      expect(imgs.map((i) => [i.getAttribute("src"), i.getAttribute("alt")]), g.sokvag).toEqual([[g.foto!.fil, g.foto!.alt]]);
+      expect(g.foto!.alt.length, g.sokvag).toBeGreaterThan(10);
     }
+  });
+
+  it("en guide utan bild visar ingen bild och ingen tom ruta överst", () => {
+    const d = sida({ ...KVITTON_SAKNAS, foto: undefined });
+    expect(d.querySelector("article"), "förutsättningen: artikeln finns").not.toBeNull();
+    expect(d.querySelectorAll("article img")).toHaveLength(0);
   });
 
   it("ett foto står mellan metaraden och det korta svaret, med sin alt-text och sina mått", () => {
@@ -226,9 +234,12 @@ describe("bilderna i guiderna", () => {
     expect(img!.nextElementSibling?.hasAttribute("data-kort-svar")).toBe(true);
   });
 
-  it("ett foto som en guide pekar på finns i public/", () => {
+  it("varje bild som en guide pekar på finns i public/, i de mått guiden anger", () => {
     for (const g of GUIDER.filter((x) => x.foto)) {
-      expect(existsSync(join(process.cwd(), "public", g.foto!.fil)), g.foto!.fil).toBe(true);
+      const fil = join(process.cwd(), "public", g.foto!.fil);
+      expect(existsSync(fil), g.foto!.fil).toBe(true);
+      const ruta = readFileSync(fil, "utf-8").match(/viewBox="0 0 (\d+) (\d+)"/);
+      expect(ruta?.slice(1).map(Number), g.foto!.fil).toEqual([g.foto!.bredd, g.foto!.hojd]);
     }
   });
 });

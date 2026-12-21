@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="Ett nybyggt badrum med kakel, dusch och tvättställ">
+  <rect width="1200" height="600" fill="#faf6f0"/>
+  <!-- kaklad vägg -->
+  <rect x="0" y="0" width="1200" height="480" fill="#f0e9df"/>
+  <g stroke="#d1c5b6" stroke-width="3">
+    <path d="M0 80 H1200 M0 160 H1200 M0 240 H1200 M0 320 H1200 M0 400 H1200"/>
+    <path d="M100 0 V480 M200 0 V480 M300 0 V480 M400 0 V480 M500 0 V480 M600 0 V480 M700 0 V480 M800 0 V480 M900 0 V480 M1000 0 V480 M1100 0 V480"/>
+  </g>
+  <!-- golvet -->
+  <rect x="0" y="480" width="1200" height="120" fill="#b99a76"/>
+  <g stroke="#a3845f" stroke-width="3"><path d="M0 520 H1200 M0 560 H1200 M150 480 V600 M350 480 V600 M550 480 V600 M750 480 V600 M950 480 V600"/></g>
+  <!-- duschen -->
+  <rect x="80" y="60" width="380" height="420" fill="#e4d8cc" opacity=".55"/>
+  <path d="M460 60 V480" stroke="#0c2430" stroke-width="6"/>
+  <path d="M80 60 H460" stroke="#0c2430" stroke-width="6"/>
+  <path d="M200 60 V120" stroke="#0c2430" stroke-width="8"/>
+  <rect x="160" y="118" width="80" height="18" rx="9" fill="#0c2430"/>
+  <g stroke="#6b7c85" stroke-width="3" stroke-linecap="round" opacity=".6">
+    <path d="M175 150 l-10 40 M200 150 v42 M225 150 l10 40 M188 205 l-6 30 M212 205 l6 30"/>
+  </g>
+  <rect x="380" y="250" width="12" height="70" rx="6" fill="#0c2430"/>
+  <!-- tvättställ och spegel -->
+  <rect x="700" y="70" width="230" height="200" rx="18" fill="#e4d8cc" stroke="#0c2430" stroke-width="6"/>
+  <path d="M730 110 l40 -20 M730 150 l90 -45" stroke="#faf6f0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M790 320 V290 H840" fill="none" stroke="#0c2430" stroke-width="8" stroke-linecap="round"/>
+  <path d="M660 330 H970 Q960 400 815 400 Q670 400 660 330 Z" fill="#faf6f0" stroke="#0c2430" stroke-width="6"/>
+  <rect x="690" y="400" width="250" height="80" rx="6" fill="#a94e22"/>
+  <rect x="790" y="430" width="50" height="8" rx="4" fill="#faf6f0"/>
+  <!-- handduk -->
+  <path d="M1040 120 H1140" stroke="#0c2430" stroke-width="6" stroke-linecap="round"/>
+  <rect x="1050" y="120" width="80" height="140" rx="6" fill="#3d5e3a"/>
+  <rect x="1050" y="222" width="80" height="12" fill="#2e4a2c"/>
+  <!-- växt -->
+  <rect x="1040" y="400" width="70" height="80" rx="8" fill="#d8c0a8"/>
+  <path d="M1075 400 q-30 -60 -10 -110 M1075 400 q20 -70 45 -90 M1075 400 q-5 -50 5 -80" fill="none" stroke="#3d5e3a" stroke-width="10" stroke-linecap="round"/>
+</svg>

@@ -1757,7 +1757,7 @@ Alla tre stod tidigare tvärtom i den här filen, och alla tre ändrades av samm
 
 **Priset nämns nu.** Tidigare stod *ingenting om pris*, med den kända risken att en läsare antar prenumeration och avstår. Åtgärden som den gamla regeln pekade ut var *en rad om affärsmodellen utan siffra*, och det är precis vad som skrivs: **"Gratis att använda. Inget kort, ingen bindning."** Alla tre är sanna i dag. Formuleringen *gratis för alltid* används inte – det är ett löfte om framtiden som ingen behöver ge för att svara på frågan.
 
-**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden visar appen själv. Till 2026-12-12 var den en skärmbild av översikten, sedan dess en telefon ritad i HTML ur appens tokens (se *Telefonen i hjälten*). Inga stockbilder och ingen genererad stämning. **Regeln gäller landningssidan.** Guiderna får ett foto överst, beslutat av Kristoffer 2026-12-21 (se *Guiderna*).
+**Sidan har en bild.** Tidigare stod *inga bilder*, med skälet att vi saknar egen fotografi och att en köpt bild för in färger utanför paletten. Skälet står kvar och är fortfarande rätt – det är därför bilden visar appen själv. Till 2026-12-12 var den en skärmbild av översikten, sedan dess en telefon ritad i HTML ur appens tokens (se *Telefonen i hjälten*). Inga stockbilder och ingen genererad stämning. **Regeln gäller också guiderna**, vars bilder är ritade (se *Guiderna*).
 
 **Sidan fortsätter under vikningen.** Tidigare stod *en skärm, ingen scrollsaga*, med skälet att det inte finns något att styrka ännu och att en tom marknadsföringsstruktur syns. Skälet står kvar: det som läggs till är **reglerna**, inte kundcitat, logotyper eller stjärnbetyg. Substans är inte samma sak som struktur, och det är substansen en främling kom för.
 
@@ -2127,7 +2127,7 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 8. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
 9. *Fler guider*, som guidekort
 
-**Ett foto kan stå mellan raden med lästiden och det korta svaret**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Fotot visar problemet, till exempel en kökslåda med blekta kvitton, och förklarar ingen regel. Det står i sina riktiga mått så att sidan inte hoppar, och med en alt-text som säger vad det visar. **En guide utan foto visar ingenting där**, aldrig en tom ruta eller en platshållare.
+**En ritad bild står mellan raden med lästiden och det korta svaret**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Bilden visar problemet och förklarar ingen regel: ett nybyggt badrum för förbättringsutgift, en vägg som är halvt nymålad och halvt flagnande för reparationer, och en kökslåda med blekta kvitton för kvitton som saknas. **Den är ritad, inte fotograferad eller genererad**, i appens färger och med samma platta former som telefonen i hjälten. Tumstocken i kökslådan är gul, eftersom en tumstock är gul. Bilderna ligger som SVG under `public/guider/`, står i sina riktiga mått så att sidan inte hoppar, och har en alt-text som säger vad de visar. **En guide utan bild visar ingenting där**, aldrig en tom ruta eller en platshållare.
 
 **Lästiden räknas ur texten**, 200 ord i minuten, och skrivs aldrig för hand.
 

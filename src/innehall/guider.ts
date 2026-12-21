@@ -104,9 +104,10 @@ export type Regelbild =
     }
   | { typ: "bevis"; rubrik: string; bevis: Bevis[]; enklast: string; latt: string; svar: string; text: string };
 
-/** Ett foto overst i guiden. Saknas det visas inget, aldrig en tom ruta. */
+/** Bilden overst i guiden: en ritad bild i appens farger, som visar
+ *  problemet och inte regeln. Saknas den visas inget, aldrig en tom ruta. */
 export interface Foto {
-  /** Filen under public/, t.ex. "/guider/kvitton-saknas.jpg". */
+  /** Filen under public/, t.ex. "/guider/kvitton-saknas.svg". */
   fil: string;
   alt: string;
   bredd: number;
@@ -128,7 +129,7 @@ export interface Guide {
   kort: string;
   ikon: Ikon;
   regelbild: Regelbild;
-  /** Fotot overst. Lamnas tomt tills ett foto finns i public/. */
+  /** Bilden overst, under public/guider/. */
   foto?: Foto;
   avsnitt: Avsnitt[];
   kallor: Kalla[];
@@ -164,6 +165,7 @@ export const FORBATTRINGSUTGIFT: Guide = {
   ],
   kort: "Grundförbättringar räknas alltid, reparationer bara en tid.",
   ikon: "forbattring",
+  foto: { fil: "/guider/forbattringsutgift.svg", alt: "Ett nybyggt badrum med kakel, dusch och tvättställ", bredd: 1200, hojd: 600 },
   regelbild: {
     typ: "tva-spalter",
     alltid: {
@@ -294,6 +296,12 @@ export const FEMARSREGELN: Guide = {
   ],
   kort: "Femårsregeln, och varför bara förbättringen räknas.",
   ikon: "reparation",
+  foto: {
+    fil: "/guider/reparationer-och-underhall.svg",
+    alt: "En trävägg där ena halvan är nymålad och den andra gammal och flagnande, med en målarroller",
+    bredd: 1200,
+    hojd: 600,
+  },
   regelbild: {
     typ: "tidslinje",
     rubrik: `Säljer du ${EXEMPEL_FORSALJNINGSAR} räknas reparationer från de här åren`,
@@ -384,6 +392,7 @@ export const KVITTON_SAKNAS: Guide = {
   ],
   kort: "Så visar du vad du gjort, och vad du ska undvika.",
   ikon: "kvitto",
+  foto: { fil: "/guider/kvitton-saknas.svg", alt: "En öppen kökslåda med blekta kvitton och en tumstock", bredd: 1200, hojd: 600 },
   regelbild: {
     typ: "bevis",
     rubrik: "Allt som gör utgiften trolig räknas",
