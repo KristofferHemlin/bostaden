@@ -219,17 +219,17 @@ Den kostar dessutom yta i överkanten, där den är som dyrast – uppmätt till
 
 **På skrivbord ligger logotyp, bostadsnamn och flikar på en och samma rad.** Inte logotyp på en våning och menyn på nästa – det ger tre horisontella band innan innehållet börjar och gör sidan tung i överkant.
 
-**Sidrubriken upprepar aldrig bostadens adress.** Det står redan i toppraden. Sidrubriken säger vad sidan visar: "Kvitton", "Högar", "Deklarationsunderlag".
+**Sidrubriken upprepar aldrig bostadens adress.** Det står redan i toppraden. Sidrubriken säger vad sidan visar: "Kvitton", "Sortera kvittona", "Deklarationsunderlag".
 
 Startskärmen är undantaget: den har ingen sidrubrik alls, eftersom den aktiva fliken redan heter "Översikt".
 
 Aktiv flik markeras med ytskillnad, aldrig med orange.
 
-**Inställningar är inte en likvärdig flik.** Den är en plats man besöker sällan och ska inte konkurrera med de fyra som används dagligen. Den visas som ett tunt kugghjul i `--text-sekundar` längst till höger i toppraden – på både mobil och skrivbord.
+**Inställningar är inte en likvärdig flik.** Den är en plats man besöker sällan och ska inte konkurrera med de tre som används dagligen. Den visas som ett tunt kugghjul i `--text-sekundar` längst till höger i toppraden – på både mobil och skrivbord.
 
-Kugghjulet hör aldrig hemma i bottenraden. Etiketten "Inställningar" är dubbelt så bred som de andra fliktexterna och gör raden ojämn, och en femte flik trängs mot kanten på en smal skärm. Bottenraden är fyra jämnbreda flikar, ingenting annat. I toppraden balanserar kugghjulet dessutom logotypen på motsatt sida.
+Kugghjulet hör aldrig hemma i bottenraden. Etiketten "Inställningar" är dubbelt så bred som de andra fliktexterna och gör raden ojämn, och en fjärde flik tar plats från de andra på en smal skärm. Bottenraden är tre jämnbreda flikar, ingenting annat. I toppraden balanserar kugghjulet dessutom logotypen på motsatt sida.
 
-**Flikordningen är Översikt, Kvitton, Högar, Deklaration.** Fliken Högar ersatte Projekt 2026-12-21, beslutat av Kristoffer. Ordningen följer hur ofta man går dit: kvittolistan är näst efter översikten den man använder mest, medan grupperingarna besöks sällan och deklarationen först vid försäljning.
+**Flikordningen är Översikt, Kvitton, Deklaration.** Fliken Högar togs bort 2026-12-21, beslutat av Kristoffer: sorteringen nås från kvittolistan, och deklarationen leder dit själv. Sorteringens sidor och ett arbetes egen sida hör till fliken Kvitton. Ordningen följer hur ofta man går dit: kvittolistan är näst efter översikten den man använder mest, och deklarationen besöks först vid försäljning.
 
 **Bottenraden har ikon och etikett på varje flik.** Det är den etablerade mobilkonventionen och den användare känner igen från alla andra appar. Ikonen gör att man hittar rätt utan att läsa; etiketten gör att man förstår vad man hittat.
 
@@ -512,13 +512,13 @@ På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gå
 
 **Ingången är ett kort, inte en rad** – ändrat 2026-11-13. Den var en rad med åtgärdsprick, och den sa vad som väntade men inte varför någon skulle bry sig. Den första riktiga användaren la in tjugo kvitton, kände sig klar och gick aldrig vidare.
 
-Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton utan hög"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
+Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton att sortera"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
 
 **Kortet räknar som knuffen på deklarationen – beslutat av Kristoffer 2026-12-20.** Talet är kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte – i kvittolistan, i projektlistan och på översikten. Till dess räknade kortet också kvitton med svaret *Räkna inte med det*, och samma bostad kunde visa två olika tal på två skärmar. Kortet visas fortfarande från två kvitton.
 
 **Meningen löd till 2026-12-18 *"Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."*** Den var inte sann: ett kvitto utan projekt räknas inte alls, och före en försäljning visar appen inga tal i underlaget. Styckena nedan om konsekvensen är skrivna för den meningen.
 
-**Hela kortet är tryckytan, och det leder till *Högar*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
+**Hela kortet är tryckytan, och det leder till *Sortera kvittona*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
 
 **Konsekvensen är sann och står i specen:** utan projekt visar årssumman allt som lagts in, inte bara det som är avdragsgillt, och femårshorisonten går inte att skilja ut. Kortet lovar alltså inte en känsla av ordning, det säger vad talen saknar.
 
@@ -929,7 +929,7 @@ Inget av talen heter "Totalt avdragsgillt" eller något i den stilen. Det är et
 
 **Primärknappen ligger ovanför kvittolistan, inte under.** Att lägga till ett kvitto är skälet att appen finns och den handling som utförs oftast – den ska inte kräva att man scrollar förbi sex rader för att nås. Knappen ligger direkt under nyckeltalen, i full bredd. Sedan 2026-12-13 direkt under bostadskortet, se *Översikten, ny form*.
 
-**Högkortet ligger mellan knappen och kvittolistan.** Rubriken "Högar", en länk "Visa alla" högerställd i samma rad, och **de tre senast skapade** högarna med namn, år och vad de räknas som – samma rader som i *Kvittona i högar*.
+**Startsidan har inget kort för de sorterade kvittona – borttaget 2026-12-21, beslutat av Kristoffer.** Sorteringen nås från fliken Kvitton. Till dess stod här ett kort *Högar* mellan knappen och kvittolistan, med de tre senast skapade högarna. Styckena nedan om det kortet är historia.
 
 Tre, inte "de senaste": ett antal som inte står skrivet glider. Ordningen är när projektet skapades, som kvittokortet ovanför, och av samma skäl – kortet bekräftar det du nyss gjorde.
 
@@ -1805,7 +1805,7 @@ I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>
 >
 > Svara på några frågor medan du minns svaren
 >
-> Kvitton som hör ihop läggs i samma hög. Frågorna är enkla i dag och omöjliga om åtta år.
+> Kvitton som hör till samma arbete sorteras ihop. Frågorna är enkla i dag och omöjliga om åtta år.
 >
 > Underlaget är klart den dag du säljer
 >
@@ -2321,7 +2321,7 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 **En såld bostad – beslutat av Kristoffer 2026-12-15.** Efter försäljningen är det hon ska göra att deklarera, inte att samla kvitton. Därför:
 
 - **Översikten har ingen Lägg till kvitto när bostaden är såld – beslutat av Kristoffer 2026-12-16.** Knappen är borta under bostadskortet och i kortet nedan; bostadskortet, projekten och kvittolistan står kvar. En faktura som kommer efter försäljningen läggs in från fliken *Kvitton*, som behåller sin knapp, och checklistan frågar om kvitton daterade efter försäljningen. Från 2026-12-15 till 2026-12-16 var knappen en sandknapp efter försäljningen, och dessförinnan först när deklarationen var klar.
-- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. **Finns kvitton kvar att lägga i en hög heter knappen "Fortsätt med kvittona"** och leder till *Kvittona i högar* – beslutat av Kristoffer 2026-12-21. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
+- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. **Finns kvitton kvar att sortera heter knappen "Fortsätt med kvittona"** och leder till *Sortera kvittona* – beslutat av Kristoffer 2026-12-21. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
 - **En såld bostad visar aldrig förstaskärmen.** Den är skriven för den som ska börja samla kvitton, och *"Spara kvittona nu, dra av dem när du säljer"* är fel besked till den som redan har sålt. Saknar en såld bostad kvitton, och har slutförsäljningens deklaration frågor kvar, står i stället ett kort med rubriken i rubrikstil och en rad i dämpad text, utan knapp:
 
 | Del | Text |
@@ -2335,11 +2335,11 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt före försäljningen, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
 
-**Efter försäljningen är kvitton utan projekt inget nästa steg – beslutat av Kristoffer 2026-12-21.** De är frågor i slutförsäljningens deklaration och sorteras i *Kvittona i högar*, och deklarationens kort leder dit. Två kort om samma kvitton är ett för mycket. Före försäljningen står kortet kvar tills vidare.
+**Efter försäljningen är kvitton utan projekt inget nästa steg – beslutat av Kristoffer 2026-12-21.** De är frågor i slutförsäljningens deklaration och sorteras i *Sortera kvittona*, och deklarationens kort leder dit. Två kort om samma kvitton är ett för mycket. Före försäljningen står kortet kvar tills vidare.
 
 **Finns fler än två visas en samlad rad** efter de två: en mörk rund bricka med antalet, "N saker till" i fetstil och under det vad de är, åtskilda med " · " (till exempel "Inbjudan från Sara · 4 kvitton utan projekt · Ali har inte svarat"), och en nedåtpil. Yta yta-nedsankt, rundad 14 px. Ett tryck fäller ut korten på plats i samma ordning, och raden blir "Visa färre". Ingenting försvinner, det fälls bara ihop.
 
-**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Har deklarationen kvitton kvar att lägga i en hög är raden i stället *"3 kvitton kvar att lägga i en hög"*, och kortet leder till dess *Kvittona i högar*. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
+**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Har deklarationen kvitton kvar att sortera är raden i stället *"3 kvitton kvar att sortera"*, och kortet leder till dess *Sortera kvittona*. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
 
 **Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: ett dokument för kvitton som saknar belopp, en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
 
@@ -2454,7 +2454,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 
 | Var | Text |
 |---|---|
-| Högen byts | *"Projektets kvitton, 24 000 kr, flyttar från Förbättring och reparation till Reparation."* |
+| Kategorin byts | *"Arbetets kvitton, 24 000 kr, flyttar från Förbättring och reparation till Reparation och underhåll."* |
 | Merkostnaden tas bort | *"Merkostnaden: ditt svar 15 000 kr tas bort."* |
 | Skicket vid köpet tas bort | *"Skicket vid köpet: ditt svar 2 tas bort."* |
 | Skicket vid försäljningen används inte längre | *"Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka."* |
@@ -2504,11 +2504,31 @@ Foten har *Nästa*. *Vad och var*, där ett befintligt projekt ändras, har kvar
 
 Regeln från kvittosidorna gäller också här: varje skärm har högst en orange knapp.
 
-### Högarna ersätter projekten – beslutat av Kristoffer 2026-12-21
+### Sortera kvittona – beslutat av Kristoffer 2026-12-21
 
-Fliken *Högar* leder till *Kvittona i högar*, som går att använda före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma sak och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Det som redan ligger i en hög står under, per hög, och leder till högens sida, där svaren går att ändra. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till högarna. Ett projekt i databasen är en hög. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 högarna.
+*Sortera kvittona* nås från kvittolistan och från deklarationen, före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma arbete och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till sorteringen. Ett projekt i databasen är ett sorterat arbete. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 sorteringen.
 
-**Texten under rubriken *Kvittona i högar* är:** *"Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Högen sparas när du trycker Lägg i högen. Lämnar du mitt i finns dina svar kvar i den här webbläsaren."* Godkänt av Kristoffer 2026-12-21, efter genomklickningen på ett testkonto: högen sparas först när hon trycker *Lägg i högen*, och svaren dessförinnan ligger kvar i webbläsaren tills dess eller tills hon trycker *Börja om*. Den tidigare texten sa att allt sparas direkt, vilket inte stämde.
+**Ordet hög står inte i något hon läser – beslutat av Kristoffer 2026-12-21.** Hon *sorterar* kvitton, och en sorterad grupp heter *arbete* där appen måste tala om den. Kategorierna heter *Förbättring*, *Förbättring och reparation* och *Reparation och underhåll*. Deklarationen behåller sina ord.
+
+**Sidan är en lista.** Överst, när kvitton inte är sorterade, ett kort med raden, meningen och den orange knappen. Knappen öppnar valet av kvitton, första skärmen i flödet, och därefter frågorna. Ett arbete vars frågor väntar står i ett eget kort med pricken och *"Frågorna väntar på svar"*. Sedan ett kort per kategori, i ordningen ovan, med kategorin som rubrik och en rad per arbete med namnet hon gav det, året och beloppet. Kvitton som saknar belopp eller datum kompletteras från kvittolistan och deklarationens frågor. Överst står *← Kvitton*.
+
+**Kvittolistans ingång.** Kortet *N kvitton att sortera* leder till sorteringen vid två eller fler. Annars står länken *"Sortera kvittona"* ovanför listan, dämpad och högerställd. Den rör inte raderna.
+
+| Var | Text |
+|---|---|
+| Sidans rubrik och kvittolistans länk | *"Sortera kvittona"* |
+| Raden överst, ett kvitto | *"1 kvitto är inte sorterat."* |
+| Raden överst, flera, exempel | *"3 kvitton är inte sorterade."* |
+| Raden överst, meningen | *"De räknas inte med förrän de är det."* |
+| Raden överst, knappen | *"Sortera"* |
+| Tom sida | *"Här står kvittona när du sorterat dem."* |
+| Flödets titel | *"Sortera kvitton"* |
+| Knappen på valet av kvitton | *"Svara på frågorna"* |
+| Flödets sista knapp | *"Spara"* |
+| Flödets rad om kategorin | *"Sorteras under"* |
+| Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
+
+**Texten överst på valet av kvitton är:** *"Välj ett eller flera kvitton som gäller samma arbete och svara för dem på en gång. Inget sparas förrän du trycker Spara. Lämnar du mitt i finns dina svar kvar i den här webbläsaren."* Godkänt av Kristoffer 2026-12-21. Arbetet sparas först när hon trycker *Spara*, och svaren dessförinnan ligger kvar i webbläsaren tills dess eller tills hon trycker *Börja om*.
 
 ### Ett kort i taget överst på startskärmen
 
@@ -4089,11 +4109,11 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 | Var | Text |
 |---|---|
-| Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du lagt det i en hög och svarat på vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
+| Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du sorterat det och svarat på vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
 | Deklarationen före försäljningen, ensam ägare | *"Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags."* |
 | Deklarationen före försäljningen, delägare | *"Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags."* |
-| Knuffen på deklarationen, rubrik, ett kvitto | *"1 kvitto saknar projekt"* |
-| Knuffen på deklarationen, rubrik, flera, exempel | *"2 kvitton saknar projekt"* |
+| Knuffen på deklarationen, rubrik, ett kvitto | *"1 kvitto att sortera"* |
+| Knuffen på deklarationen, rubrik, flera, exempel | *"2 kvitton att sortera"* |
 | Knuffen på deklarationen, ett kvitto | *"Det räknas inte med i deklarationen förrän du berättat vad det gällde."* |
 | Knuffen på deklarationen, flera | *"De räknas inte med i deklarationen förrän du berättat vad de gällde."* |
 
@@ -4190,12 +4210,12 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 - **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt projekt"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
 - **Utan belopp eller datum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
-- **Projektet väntar på sina frågor:** primärknappen *Svara på projektets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
+- **Projektet väntar på sina frågor:** primärknappen *Svara på arbetets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
 - Under de tre första ett dämpat *eller* och valraden *Räkna inte med det*, med sin hjälptext under
 
 | Text | Lydelse |
 |---|---|
-| Hjälptext, utan projekt | *"Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation."* |
+| Hjälptext, utan projekt | *"Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation."* |
 | Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, projektet väntar | *"Projektet räknas när du har svarat på dess frågor."* |
@@ -4350,14 +4370,14 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Startsidan har ett kort överst för varje deklaration med frågor kvar.** Vit yta, tunn kant i `--linje`, ingen orange yta. Rubriken är deklarationens rubrik och läget står till höger i `--accent`, som i listan över deklarationer. Under rubriken en rad i sekundär ton, och sedan en rad per obesvarad fråga med *Svara* till höger, högst tre; finns fler leder en sista rad till checklistan. Varje rad leder dit frågan besvaras. Kortet visar inga belopp och försvinner när deklarationen är klar. Det står efter kortet om ägarandelen och före inbjudningskortet. *(Historik för ordningen och formen, ersatt 2026-12-13: se* Översikten, ny form*.)*
 
-**Kvitton utan hög blir en enda rad – beslutat av Kristoffer 2026-12-21.** I stället för en rad per kvitto står *"N kvitton kvar att lägga i en hög"* med *Svara*, och raden leder till deklarationens *Kvittona i högar* – slutförsäljningens eller delförsäljningens. Den räknas som en av de tre raderna och står där det första av kvittona stod i checklistans ordning.
+**Kvitton att sortera blir en enda rad – beslutat av Kristoffer 2026-12-21.** I stället för en rad per kvitto står *"N kvitton kvar att sortera"* med *Svara*, och raden leder till deklarationens *Sortera kvittona* – slutförsäljningens eller delförsäljningens. Den räknas som en av de tre raderna och står där det första av kvittona stod i checklistans ordning.
 
 | Var | Text |
 |---|---|
 | Startsidans rad under rubriken | *"Beloppen räknas fram när frågorna är besvarade."* |
 | Startsidans sista rad vid fler än tre | *"Alla frågor"* |
-| Startsidans rad för kvitton utan hög | *"3 kvitton kvar att lägga i en hög"*, och vid ett *"1 kvitto kvar att lägga i en hög"* |
-| Knappen när kvitton är kvar att lägga i en hög | *"Fortsätt med kvittona"* |
+| Startsidans rad för kvitton att sortera | *"3 kvitton kvar att sortera"*, och vid ett *"1 kvitto kvar att sortera"* |
+| Knappen när kvitton är kvar att sortera | *"Fortsätt med kvittona"* |
 
 #### Så räknar Skatteverket resultatet
 
