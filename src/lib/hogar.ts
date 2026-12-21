@@ -10,6 +10,11 @@
 
 import type { Atgardstyp } from "@/doman/typer";
 
+/** Sorteringsflodets titel (docs/design.md, "Sortera kvittona"). */
+export const SORTERA_KVITTON = "Sortera kvitton";
+/** Knappen pa valet av kvitton. */
+export const SVARA_PA_FRAGORNA = "Svara på frågorna";
+
 /** Slutforsaljningens hogar, dit sorteringen leder tillbaka. */
 export const HOGARNAS_ADRESS = "/hogar";
 
@@ -50,7 +55,7 @@ export function hogFor(p: { atgardstyp: Atgardstyp | null; battre_kvalitet: bool
 export const HOGENS_NAMN: Record<Hog, string> = {
   forbattring: "Förbättring",
   delvis: "Förbättring och reparation",
-  reparation: "Reparation",
+  reparation: "Reparation och underhåll",
   vantar: "Väntar på svar",
 };
 

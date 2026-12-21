@@ -116,10 +116,10 @@ const SIDORNA = {
  *  kvitton (/hogar/valj) säga samma tal i Att sortera. */
 async function hogarnasTal(): Promise<number | null> {
   const s = await sida(HogarSida());
-  const rader = [...s.querySelectorAll("h2")].filter((h) => /ligger inte i en hög$/.test(ren(h.textContent)));
+  const rader = [...s.querySelectorAll("h2")].filter((h) => / (?:är inte sorterat|är inte sorterade)\.$/.test(ren(h.textContent)));
   if (rader.length === 0) return null;
   if (rader.length !== 1) throw new Error(`${rader.length} rader om kvitton utan hög, väntade en`);
-  const m = ren(rader[0].textContent).match(/^(\d+) kvitto(?:n)? ligger inte i en hög$/);
+  const m = ren(rader[0].textContent).match(/^(\d+) kvitto(?:n)? är inte (?:sorterat|sorterade)\.$/);
   if (!m) throw new Error(`raden är "${ren(rader[0].textContent)}"`);
   const valet = await sida(ValjKvittonSida());
   const rubrik = valet.querySelector("#att-sortera");
@@ -135,7 +135,7 @@ function kortetsTal(s: HTMLElement): number | null {
   if (!kort) return null;
   const rubriker = kort.querySelectorAll("h2");
   if (rubriker.length !== 1) throw new Error(`kortet har ${rubriker.length} rubriker, väntade en`);
-  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitton utan hög$/);
+  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitton att sortera$/);
   if (!m) throw new Error(`kortets rubrik är "${ren(rubriker[0].textContent)}"`);
   return Number(m[1]);
 }
@@ -145,7 +145,7 @@ async function knuffensTal(): Promise<number | null> {
   const s = await sida(DeklarationSida());
   const k = s.querySelector("[data-knuff-projekt]");
   if (!k) return null;
-  const m = ren(k.querySelector("h2")?.textContent).match(/^(\d+) kvitto(?:n)? saknar projekt$/);
+  const m = ren(k.querySelector("h2")?.textContent).match(/^(\d+) kvitto(?:n)? att sortera$/);
   if (!m) throw new Error(`knuffens rubrik är "${ren(k.querySelector("h2")?.textContent)}"`);
   return Number(m[1]);
 }

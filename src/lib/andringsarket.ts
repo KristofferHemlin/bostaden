@@ -57,7 +57,7 @@ export function andringarVidSparande({
   const hogFore = hogFor(fore);
   const hogEfter = hogFor(efter);
   if (hogFore !== hogEfter && hogEfter !== "vantar") {
-    rader.push(`Projektets kvitton, ${formateraKronor(belopp)}, flyttar från ${HOGENS_NAMN[hogFore]} till ${HOGENS_NAMN[hogEfter]}.`);
+    rader.push(`Arbetets kvitton, ${formateraKronor(belopp)}, flyttar från ${HOGENS_NAMN[hogFore]} till ${HOGENS_NAMN[hogEfter]}.`);
   }
   const merkostnadOrord = belopp === 0 && efter.battre_kvalitet === true;
   if (fore.merkostnad !== null && efter.merkostnad === null && !merkostnadOrord) {

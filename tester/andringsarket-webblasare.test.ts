@@ -104,7 +104,7 @@ describe("arket i Frågorna, i Chrome", () => {
     await tryck("Ja, det är helt nytt");
     await tryck("Spara ändringar");
     expect(await arket()).toEqual([
-      "Projektets kvitton, 111 570 kr, flyttar från Reparation till Förbättring.",
+      "Arbetets kvitton, 111 570 kr, flyttar från Reparation och underhåll till Förbättring.",
       "Skicket vid köpet: ditt svar 1 tas bort.",
       "Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka.",
     ]);

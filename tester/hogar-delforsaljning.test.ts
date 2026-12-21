@@ -157,7 +157,7 @@ describe("delforsaljningens hogar", () => {
     const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
     expect(stang?.[1]).toBe(`/export/delforsaljning/${d.id}`);
     // Raden overst leder till delforsaljningens val av kvitton.
-    const knapp = html.match(/<a[^>]*href="([^"]*)"[^>]*>Lägg i en hög<\/a>/);
+    const knapp = html.match(/<a[^>]*href="([^"]*)"[^>]*>Sortera<\/a>/);
     expect(knapp?.[1]).toBe(`/hogar/${d.id}/valj`);
     // Valet: kvittona star med leverantoren (KvittoKryssLista), och Stäng
     // leder tillbaka till delforsaljningens hogar.
@@ -218,7 +218,7 @@ describe("delforsaljningens hogar", () => {
     if (!kort) throw new Error("delförsäljningens kort finns inte på översikten");
     expect(kort[0]).toContain(`href="/hogar/${d.id}"`);
     const text = kort[0].replace(/<[^>]+>/g, "|").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
-    expect(text).toContain("|1 kvitto kvar att lägga i en hög|");
+    expect(text).toContain("|1 kvitto kvar att sortera|");
     // Slutforsaljningens kort leder till sina egna hogar.
     expect(html).toMatch(/<a[^>]*data-startsidans-deklaration="slut"[^>]*href="\/hogar"|<a[^>]*href="\/hogar"[^>]*data-startsidans-deklaration="slut"/);
   });

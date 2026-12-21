@@ -10,6 +10,7 @@ import { PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { FastFot } from "@/components/kvitto/topprad";
 import { KvittoKryssLista, type ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { formateraKronor } from "@/lib/format";
+import { SVARA_PA_FRAGORNA } from "@/lib/hogar";
 
 export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[]; deklarationId?: string }) {
   const [valda, setValda] = useState<Set<string>>(new Set());
@@ -52,11 +53,11 @@ export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[];
           </p>
           {valdaKvitton.length > 0 ? (
             <Link href={href} className={`${PRIMARKNAPP_KLASS} w-full`}>
-              Lägg i en hög
+              {SVARA_PA_FRAGORNA}
             </Link>
           ) : (
             <button type="button" disabled className={`${PRIMARKNAPP_KLASS} w-full`}>
-              Lägg i en hög
+              {SVARA_PA_FRAGORNA}
             </button>
           )}
         </div>

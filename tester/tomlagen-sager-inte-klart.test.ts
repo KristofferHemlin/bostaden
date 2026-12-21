@@ -146,7 +146,7 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     const s = await sida(HogarSida());
     // Förutsättningarna: inget projekt väntar på svar, och två kvitton har ingen hög.
     expect(s.textContent).not.toContain("Frågorna väntar på svar");
-    expect(s.textContent).toContain("2 kvitton ligger inte i en hög");
+    expect(s.textContent).toContain("2 kvitton är inte sorterade.");
     expect(h.db.tabell("radfordelning")).toHaveLength(1);
     expect(h.db.tabell("kostnad")).toHaveLength(3);
     expect(lasbarText(s)).not.toMatch(KLART);

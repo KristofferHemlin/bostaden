@@ -266,8 +266,8 @@ describe("listan Kvittona i högar", () => {
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
     // Raden overst: ett kvitto utan hog, och knappen till valet.
-    expect(text).toContain("|1 kvitto ligger inte i en hög|De räknas inte med förrän de gör det.|Lägg i en hög|");
-    expect(html).toMatch(/<a[^>]*href="\/hogar\/valj"[^>]*>Lägg i en hög<\/a>/);
+    expect(text).toContain("|1 kvitto är inte sorterat.|De räknas inte med förrän de är det.|Sortera|");
+    expect(html).toMatch(/<a[^>]*href="\/hogar\/valj"[^>]*>Sortera<\/a>/);
     // Valet: bara kakelkvittot.
     const v = await valet();
     expect(v.text).toContain("|Att sortera · 1|");
@@ -275,7 +275,7 @@ describe("listan Kvittona i högar", () => {
     expect(v.text).not.toContain("Bauhaus");
     // Listan: hogen med vad den raknas som, och Räknas inte med det
     // blandade kvittot och dess belopp.
-    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
+    expect(text).toMatch(/\|Förbättring\|Badrummet\|[0-9–]+\|/);
     expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
     // Ocksa efter forsaljningen hor hogarna till fliken Kvitton (fliken
     // Högar togs bort 2026-12-21), inte ett steg med Stäng tillbaka till
@@ -288,22 +288,22 @@ describe("listan Kvittona i högar", () => {
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { text } = await listan();
     // Bara listan: ingen rad om kvitton utan hog, och ingen knapp.
-    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
-    expect(text).not.toContain("ligger inte i en hög");
-    expect(text).not.toContain("Lägg i en hög");
+    expect(text).toMatch(/\|Förbättring\|Badrummet\|[0-9–]+\|/);
+    expect(text).not.toContain("är inte sorter");
+    expect(text).not.toContain("|Sortera|");
   });
 
   // Alternativ C (2026-12-21): sidan ar en lista over hogarna. Raden overst
   // med den orange knappen finns bara nar kvitton saknar hog, och valet av
   // kvitton ar en egen skarm.
   it("en orange knapp när kvitton saknar hög, ingen när alla ligger i en", async () => {
-    const orange = (html: string) => (html.match(/class="[^"]*\bbg-accent\b[^"]*"[^>]*>Lägg i en hög</g) ?? []).length;
+    const orange = (html: string) => (html.match(/class="[^"]*\bbg-accent\b[^"]*"[^>]*>Sortera</g) ?? []).length;
     const fore = await listan();
-    expect(fore.text).toContain("|3 kvitton ligger inte i en hög|");
+    expect(fore.text).toContain("|3 kvitton är inte sorterade.|");
     expect(orange(fore.html)).toBe(1);
     await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
     const efter = await listan();
-    expect(efter.text).not.toContain("ligger inte i en hög");
+    expect(efter.text).not.toContain("är inte sorter");
     expect(orange(efter.html)).toBe(0);
   });
 
@@ -315,9 +315,9 @@ describe("listan Kvittona i högar", () => {
   it("utan högar och utan kvitton att välja säger sidan var högarna kommer att stå", async () => {
     await raknaInteMedKvittona({}, formular({}, [ROR, KAKEL, BLANDAT]));
     const { text } = await listan();
-    expect(text).toContain("|Här står dina högar när du lagt kvitton i dem.|");
+    expect(text).toContain("|Här står kvittona när du sorterat dem.|");
     expect(text).toContain("|Räknas inte|");
-    expect(text).not.toContain("ligger inte i en hög");
+    expect(text).not.toContain("är inte sorter");
   });
 
   // Hogarna ersatte fliken Projekt 2026-12-21 (beslutat av Kristoffer,
@@ -327,12 +327,12 @@ describe("listan Kvittona i högar", () => {
     await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
-    expect(text).toContain("|1 kvitto ligger inte i en hög|");
+    expect(text).toContain("|1 kvitto är inte sorterat.|");
     const v = await valet();
     expect(v.text).toContain("|Att sortera · 1|");
     expect(v.text).toContain("|Badrummet|");
     expect(v.text).not.toContain("Bauhaus");
-    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
+    expect(text).toMatch(/\|Förbättring\|Badrummet\|[0-9–]+\|/);
     expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
     // Fliken, inte ett steg i deklarationen: flikraden med Kvitton aktiv,
     // och ingen Stäng tillbaka till en deklaration som inte finns.

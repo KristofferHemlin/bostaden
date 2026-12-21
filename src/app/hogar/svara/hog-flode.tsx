@@ -32,7 +32,7 @@ import { FALTFEL_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS }
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { atgardFranSvar } from "@/doman/fragetradet";
-import { HOGARNAS_ADRESS, HOGENS_NAMN, hogFor } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, HOGENS_NAMN, SORTERA_KVITTON, hogFor } from "@/lib/hogar";
 import { formateraKronor } from "@/lib/format";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
@@ -194,7 +194,7 @@ export function HogFlode({
   return (
     <>
       <Topprad
-        titel="Lägg i en hög"
+        titel={SORTERA_KVITTON}
         avbryt={
           <Link href={hogarna} className={AVBRYT_KLASS}>
             Stäng
@@ -274,7 +274,7 @@ export function HogFlode({
               ) : null}
               {atgard ? (
                 <p className="flex items-baseline justify-between gap-3 border-t border-linje pt-3 font-granssnitt text-sm text-text-sekundar" data-hamnar-i="">
-                  <span>Hamnar i</span>
+                  <span>Sorteras under</span>
                   <span className="font-medium text-text-primar">{HOGENS_NAMN[hogFor(atgard)]}</span>
                 </p>
               ) : null}
@@ -330,7 +330,7 @@ export function HogFlode({
               ) : null}
               {sista ? (
                 <button key="spara" type="submit" disabled={pagar || klar} className={`${PRIMARKNAPP_KLASS} flex-1`}>
-                  {pagar || klar ? "Sparar…" : "Lägg i högen"}
+                  {pagar || klar ? "Sparar…" : "Spara"}
                 </button>
               ) : aktuellBesvarad ? (
                 <button

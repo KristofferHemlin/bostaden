@@ -166,7 +166,7 @@ async function skriv(falt: HTMLInputElement, text: string) {
 }
 
 async function spara() {
-  await act(async () => knapp("Lägg i högen").closest("form")!.requestSubmit(knapp("Lägg i högen")));
+  await act(async () => knapp("Spara").closest("form")!.requestSubmit(knapp("Spara")));
 }
 
 /** Elementet vars hela text ar `text`, synligt. */

@@ -231,7 +231,9 @@ describe("högarna: inget år utan kvitton", () => {
   beforeEach(() => seeda());
 
   it("ett projekt med ett kvitto från 2019 och etiketten 2020 heter 2019", async () => {
-    expect(await hogarnasRad(VARDAGSRUMMET)).toContain(`2019 · ${UTBYTT}`);
+    // Kategorin star i kortets rubrik sedan 2026-12-21 (docs/design.md,
+    // "Sortera kvittona"); raden bar aret.
+    expect(await hogarnasRad(VARDAGSRUMMET)).toContain("2019");
   });
 
   it("ett projekt utan kvitton visar bara vad det räknas som – inte 2026", async () => {
@@ -241,28 +243,11 @@ describe("högarna: inget år utan kvitton", () => {
   });
 });
 
-describe("startskärmen och projektsidan: inget år utan kvitton", () => {
+describe("projektsidan: inget år utan kvitton", () => {
   beforeEach(() => seeda());
 
-  async function startkortet(id: string): Promise<string[]> {
-    const behallare = document.createElement("div");
-    behallare.innerHTML = renderToStaticMarkup(
-      (await Oversikt({ searchParams: Promise.resolve({}) })) as ReactElement,
-    );
-    const lank = behallare.querySelector(`a[href="/projekt/${id}"]`);
-    expect(lank, `projektet ${id} på startskärmen`).not.toBeNull();
-    return texter(lank!);
-  }
-
-  it("startskärmens kort: golven heter 2020, inte etikettens 2026", async () => {
-    expect(await startkortet(GOLVEN)).toContain(`2020 · ${UTBYTT}`);
-  });
-
-  it("startskärmens kort: ett projekt utan kvitton visar bara vad det räknas som", async () => {
-    const kort = await startkortet(TOMT);
-    expect(kort).toContain(UTBYTT);
-    expect(kort.filter((t) => /\b20\d\d\b/.test(t)), "ett år på kortet").toEqual([]);
-  });
+  // Startsidans kort for de sorterade kvittona togs bort 2026-12-21
+  // (startsidan-projektkort.test.ts provar att det inte finns).
 
   async function projektsidan(id: string): Promise<string[]> {
     const behallare = document.createElement("div");

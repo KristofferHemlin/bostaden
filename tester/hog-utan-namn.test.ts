@@ -259,7 +259,8 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     const html = renderToStaticMarkup((await HogarSida()) as ReactElement);
     const i = html.indexOf(`href="/projekt/${FONSTER}"`);
     if (i < 0) throw new Error("projektet saknas i listan");
-    const ar = html.slice(i).match(/>(\d{4}(?:[–,] ?\d{4})*) · [^<]+</)?.[1];
+    // Raden bar bara aret sedan kategorin blev kortets rubrik 2026-12-21.
+    const ar = html.slice(i).match(/>(\d{4}(?:[–,] ?\d{4})*)</)?.[1];
     if (!ar) throw new Error("listans rad bär inget år");
     return ar;
   }
@@ -295,11 +296,7 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     expect(delar.length).toBeGreaterThanOrEqual(1);
     expect(new Set(delar)).toEqual(new Set([`${ar} · Fönstren`]));
 
-    // Startskärmens projektkort: statusraden börjar med året.
-    const start = renderToStaticMarkup((await Oversikt({ searchParams: Promise.resolve({}) })) as ReactElement);
-    const projektkort = start.slice(start.indexOf(`href="/projekt/${FONSTER}"`));
-    expect(projektkort.length, "projektet saknas på startskärmen").toBeLessThan(start.length);
-    expect(projektkort.match(/>(\d{4}(?:[–,] ?\d{4})*) · [^<]+</)?.[1]).toBe(ar);
+    // Startskärmens kort togs bort 2026-12-21.
 
     // Projektsidan: raden År, etikett och värde.
     const sidan = renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: FONSTER }), searchParams: Promise.resolve({}) })) as ReactElement);

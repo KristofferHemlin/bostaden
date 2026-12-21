@@ -1,6 +1,6 @@
 import { HogarVy } from "./hogar-vy";
 
-export const metadata = { title: "Kvittona i högar" };
+export const metadata = { title: "Sortera kvittona" };
 
 export const dynamic = "force-dynamic";
 

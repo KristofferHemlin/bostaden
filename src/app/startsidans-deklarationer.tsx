@@ -118,9 +118,9 @@ export function StartsidansDeklaration({
 
 export const FORTSATT_MED_KVITTONA = "Fortsätt med kvittona";
 
-/** "3 kvitton kvar att lägga i en hög" – raden som ersätter en fråga per kvitto. */
+/** "3 kvitton kvar att sortera" – raden som ersätter en fråga per kvitto. */
 export function attSorteraText(antal: number): string {
-  return `${antal === 1 ? "1 kvitto" : `${antal} kvitton`} kvar att lägga i en hög`;
+  return `${antal === 1 ? "1 kvitto" : `${antal} kvitton`} kvar att sortera`;
 }
 
 function Hograd({ antal, href }: { antal: number; href: string }) {

@@ -171,11 +171,11 @@ describe("fragorna for en hog, i Chrome", () => {
     await svara("1 – Dåligt skick");
     // Sista skarmen: inget fragekort, merkostnaden och hogen.
     expect(await fragan()).toBeNull();
-    expect(await text("[data-hamnar-i]")).toBe("Hamnar i Förbättring och reparation");
+    expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring och reparation");
     await webblasare.utvardera(`(() => { const f = document.querySelector('input[inputmode="decimal"], input[name="likvardigt_text"], input[type="text"]'); f.focus(); })()`);
     await webblasare.cdp("Input.insertText", { text: "30 000" });
     await bild("sista");
-    await tryck("Lägg i högen");
+    await tryck("Spara");
     await vanta(300);
     const skickat = await webblasare.utvardera<Record<string, string[]>[]>("window.__inskickat");
     expect(skickat).toHaveLength(1);
@@ -194,7 +194,7 @@ describe("fragorna for en hog, i Chrome", () => {
     await oppna();
     await svara("Ja, det är helt nytt");
     expect(await fragan()).toBeNull();
-    expect(await text("[data-hamnar-i]")).toBe("Hamnar i Förbättring");
+    expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring");
   }, 60_000);
 
   it("Det hör inte till bostaden skickar de valda kvittona och inget av svaren", async () => {
@@ -238,14 +238,14 @@ describe("utkastet for en hog, i Chrome", () => {
     expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(false);
   }, 60_000);
 
-  it("utkastet ar borta efter Lägg i högen, aven nar sidan leder bort innan svaret kommer", async () => {
+  it("utkastet ar borta efter Spara, aven nar sidan leder bort innan svaret kommer", async () => {
     // Uppmatt i genomklickningen 2026-12-21: sparandet lyckades, sidan
     // skickade vidare till hogarna, och utkastet lag kvar i webblasaren.
     await oppna();
     await webblasare.utvardera(`localStorage.setItem("ledBort", "1")`);
     await svara("Ja, det är helt nytt");
     expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`), "förutsättningen föll: inget utkast sparades").toBe(true);
-    await tryck("Lägg i högen");
+    await tryck("Spara");
     await vanta(800);
     expect(await webblasare.utvardera<string>("location.search"), "förutsättningen föll: sidan ledde inte bort").toBe("?bort=1");
     expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(false);
@@ -256,7 +256,7 @@ describe("utkastet for en hog, i Chrome", () => {
     // igenom: det hon svarat ska ligga kvar.
     await oppna();
     await svara("Ja, det är helt nytt");
-    await tryck("Lägg i högen");
+    await tryck("Spara");
     await vanta(800);
     expect(await webblasare.utvardera<number>("window.__inskickat.length"), "förutsättningen föll: inget skickades").toBe(1);
     expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(true);
@@ -351,8 +351,8 @@ describe("hogflodets kontroller och orange, raknade i Chrome", () => {
     expect(steg[0][1].utanfor).toContain(DET_HOR_INTE);
 
     expect(steg.map(([, l]) => l.topprad)).toEqual([["Stäng"], ["Stäng"], ["Stäng"], ["Stäng"]]);
-    expect(steg.map(([, l]) => l.navigering)).toEqual([[], ["Tillbaka"], ["Nästa"], ["Tillbaka", "Lägg i högen"]]);
-    expect(steg.map(([, l]) => l.orange)).toEqual([[], [], ["BUTTON: Nästa"], ["BUTTON: Lägg i högen"]]);
+    expect(steg.map(([, l]) => l.navigering)).toEqual([[], ["Tillbaka"], ["Nästa"], ["Tillbaka", "Spara"]]);
+    expect(steg.map(([, l]) => l.orange)).toEqual([[], [], ["BUTTON: Nästa"], ["BUTTON: Spara"]]);
   }, 60_000);
 
   it("fran ett utkast: Börja om syns och ar varken navigering eller orange", async () => {

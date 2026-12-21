@@ -17,7 +17,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Kort, Skarm } from "@/components/skarm";
 import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
-import { HOGARNAS_ADRESS, HOGARNAS_ORDNING, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, HOGARNAS_ORDNING, HOGENS_NAMN, SORTERA_KVITTON, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
+import { SORTERA_KVITTONA as SORTERA_KVITTONA_RUBRIK } from "@/app/kostnad/kvitton-utan-projekt";
 import { deklarationensAdress } from "@/lib/tillbaka";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
@@ -38,19 +39,24 @@ import { HogLista } from "./hog-lista";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { AngraRaknasInte } from "./angra-raknas-inte";
 
-/** Texten overst pa valet av kvitton (docs/design.md, "Högarna ersätter projekten"). */
-export const HOGARNAS_TEXT =
-  "Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Högen sparas när du trycker Lägg i högen. Lämnar du mitt i finns dina svar kvar i den här webbläsaren.";
+// Texterna star i docs/design.md, "Sortera kvittona" (ordet hög togs bort ur
+// det hon laser 2026-12-21, beslutat av Kristoffer).
 
-/** Raden overst nar kvitton saknar hog (docs/design.md, "Högarna ersätter projekten"). */
+/** Texten overst pa valet av kvitton. */
+export const HOGARNAS_TEXT =
+  "Välj ett eller flera kvitton som gäller samma arbete och svara för dem på en gång. Inget sparas förrän du trycker Spara. Lämnar du mitt i finns dina svar kvar i den här webbläsaren.";
+
+/** Raden overst nar kvitton inte ar sorterade. */
 export function utanHogRubrik(antal: number): string {
-  return antal === 1 ? "1 kvitto ligger inte i en hög" : `${antal} kvitton ligger inte i en hög`;
+  return antal === 1 ? "1 kvitto är inte sorterat." : `${antal} kvitton är inte sorterade.`;
 }
-export const UTAN_HOG_RAD = "De räknas inte med förrän de gör det.";
-/** Raden under en hog vars fragor vantar pa svar. */
+export const UTAN_HOG_RAD = "De räknas inte med förrän de är det.";
+/** Knappen pa raden overst. */
+export const SORTERA = "Sortera";
+/** Raden under ett arbete vars fragor vantar pa svar. */
 export const VANTAR_RAD = "Frågorna väntar på svar";
-/** Sidan utan hogar och utan kvitton att lagga i en. */
-export const INGA_HOGAR = "Här står dina högar när du lagt kvitton i dem.";
+/** Sidan utan sorterade kvitton och utan kvitton att sortera. */
+export const INGA_HOGAR = "Här står kvittona när du sorterat dem.";
 
 /** Hogarna: fliken (utan `deklarationId`) – slutforsaljningens efter
  *  forsaljningen, annars bostadens – eller en delforsaljnings med
@@ -118,7 +124,7 @@ export async function HogarValjVy({ deklarationId }: { deklarationId?: string })
   return (
     <div className="min-h-screen w-full bg-yta-bas">
       <Topprad
-        titel="Lägg i en hög"
+        titel={SORTERA_KVITTON}
         avbryt={
           <Link href={hogarna} className={AVBRYT_KLASS}>
             Stäng
@@ -168,7 +174,9 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
     return {
       underrad: obesvarat
         ? [/^\d{4}/.test(ar) ? ar : null, obesvaratKortText(obesvarat, atgardKategoriText(null, null))].filter(Boolean).join(" · ")
-        : underrad,
+        : /^\d{4}/.test(ar)
+          ? ar
+          : underrad,
       obesvarat: obesvarat !== undefined,
       belopp: harKvitton ? formateraKronor(projektSumma(data.kostnader, p)) : null,
       varav: varav > 0 ? varavRaknasInteText(varav) : null,
@@ -176,7 +184,11 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
   };
   const { hogarna: adress, valj } = adresserna(dekl);
   const tillbaka = encodeURIComponent(adress);
-  const listade = HOGARNAS_ORDNING.flatMap((hog) => perHog.get(hog) ?? []);
+  const perKategori = HOGARNAS_ORDNING.flatMap((hog): [Hog, typeof vy.projektval][] => {
+    const rader = perHog.get(hog) ?? [];
+    return rader.length > 0 ? [[hog, rader]] : [];
+  });
+  const listade = perKategori.flatMap(([, rader]) => rader);
 
   const innehall = (
         <div className="flex flex-col gap-5">
@@ -187,69 +199,84 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
                 <p className="text-sm text-text-sekundar">{UTAN_HOG_RAD}</p>
               </div>
               <Link href={valj} className={`${PRIMARKNAPP_KLASS} w-full`}>
-                Lägg i en hög
+                {SORTERA}
               </Link>
             </Kort>
           ) : null}
 
           {vantar.length > 0 || listade.length > 0 ? (
-            <Kort className="px-4">
-              <ul className="divide-y divide-linje">
-                {/* En hog vars fragor vantar pa svar star forst, med pricken,
-                    och leder till fragorna. */}
-                {vantar.map((p) => (
-                  <li key={p.id} className="font-granssnitt" data-projektrad="">
-                    <Link
-                      href={`/projekt/${p.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${tillbaka}`}
-                      className="flex min-h-[44px] items-center justify-between gap-3 py-2"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-text-primar">{p.namn}</span>
-                        <span className="flex items-center gap-1.5 text-sm text-text-sekundar">
-                          <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" data-atgardsprick="" />
-                          <span>{VANTAR_RAD}</span>
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-text-sekundar">
-                        ›
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-                {listade.map((p) => {
-                  const info = radInfo(p.id, p.underrad);
-                  return (
-                    <li key={p.id} className="font-granssnitt" data-projektrad="">
-                      <Link
-                        href={`/projekt/${p.id}`}
-                        className="flex min-h-[44px] items-center justify-between gap-3 py-2"
-                      >
-                        <span className="min-w-0">
-                          <span className="block text-text-primar">{p.namn}</span>
-                          {info.varav ? <span className="block text-sm text-text-sekundar">{info.varav}</span> : null}
-                          <span className="flex items-center gap-1.5 text-sm text-text-sekundar">
-                            {info.obesvarat ? (
+            <>
+              {/* Ett arbete vars fragor vantar pa svar star forst, med
+                  pricken, och leder till fragorna. */}
+              {vantar.length > 0 ? (
+                <Kort className="px-4">
+                  <ul className="divide-y divide-linje">
+                    {vantar.map((p) => (
+                      <li key={p.id} className="font-granssnitt" data-projektrad="">
+                        <Link
+                          href={`/projekt/${p.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${tillbaka}`}
+                          className="flex min-h-[44px] items-center justify-between gap-3 py-2"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-text-primar">{p.namn}</span>
+                            <span className="flex items-center gap-1.5 text-sm text-text-sekundar">
                               <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" data-atgardsprick="" />
-                            ) : null}
-                            <span>{info.underrad}</span>
+                              <span>{VANTAR_RAD}</span>
+                            </span>
                           </span>
-                        </span>
-                        <span className="flex shrink-0 items-center gap-2">
-                          {info.belopp ? (
-                            <span className="font-rubrik text-base tabular-nums text-text-primar">{info.belopp}</span>
-                          ) : (
-                            <span className="text-sm text-text-sekundar">Inga kvitton än</span>
-                          )}
                           <span aria-hidden className="text-text-sekundar">
                             ›
                           </span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Kort>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Kort>
+              ) : null}
+              {/* De sorterade, under sin kategori (docs/design.md, "Sortera
+                  kvittona"): namnet hon gav och aret pa raden. */}
+              {perKategori.map(([hog, rader]) => (
+                <Kort key={hog} className="px-4 pt-3">
+                  <h2 className="font-rubrik text-lg text-text-primar" data-kategorirubrik="">
+                    {HOGENS_NAMN[hog]}
+                  </h2>
+                  <ul className="mt-1 divide-y divide-linje">
+                    {rader.map((p) => {
+                      const info = radInfo(p.id, p.underrad);
+                      return (
+                        <li key={p.id} className="font-granssnitt" data-projektrad="">
+                          <Link
+                            href={`/projekt/${p.id}`}
+                            className="flex min-h-[44px] items-center justify-between gap-3 py-2"
+                          >
+                            <span className="min-w-0">
+                              <span className="block text-text-primar">{p.namn}</span>
+                              {info.varav ? <span className="block text-sm text-text-sekundar">{info.varav}</span> : null}
+                              <span className="flex items-center gap-1.5 text-sm text-text-sekundar">
+                                {info.obesvarat ? (
+                                  <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" data-atgardsprick="" />
+                                ) : null}
+                                <span>{info.underrad}</span>
+                              </span>
+                            </span>
+                            <span className="flex shrink-0 items-center gap-2">
+                              {info.belopp ? (
+                                <span className="font-rubrik text-base tabular-nums text-text-primar">{info.belopp}</span>
+                              ) : (
+                                <span className="text-sm text-text-sekundar">Inga kvitton än</span>
+                              )}
+                              <span aria-hidden className="text-text-sekundar">
+                                ›
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Kort>
+              ))}
+            </>
           ) : attSortera.length === 0 ? (
             <p className="px-1 font-granssnitt text-base text-text-sekundar">{INGA_HOGAR}</p>
           ) : null}
@@ -281,7 +308,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
     return (
       <div className="min-h-screen w-full bg-yta-bas">
         <Topprad
-          titel="Kvittona i högar"
+          titel={SORTERA_KVITTONA_RUBRIK}
           avbryt={
             <Link href={deklarationensAdress(dekl)} className={AVBRYT_KLASS}>
               Stäng
@@ -294,7 +321,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
   }
   return (
     // egnaKort: listan har sitt eget kort, och raden overst sitt.
-    <Skarm bostadsnamn={bostadsnamn} rubrik="Kvittona i högar" egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} rubrik={SORTERA_KVITTONA_RUBRIK} bakLank={{ href: "/kostnad", text: "Kvitton" }} egnaKort>
       {innehall}
     </Skarm>
   );

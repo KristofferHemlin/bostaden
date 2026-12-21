@@ -105,7 +105,7 @@ function kortetsOrd(antal: number): { rubrik: string; rad: string } {
   // Rubriken star i Kvittolistans text, meningen i tabellen under "Varför
   // projekt, och knuffen från deklarationen" (2026-12-18).
   const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
-  const r = design.match(/Rubriken är \*"\d+( kvitton utan hög)"\*/);
+  const r = design.match(/Rubriken är \*"\d+( kvitton att sortera)"\*/);
   if (!r) throw new Error("design.md saknar ingangskortets rubrik under Kvittolistan");
   const m = design.match(/^\| Kortet om kvitton utan projekt, kvittolistan och översikten \| \*"(.+)"\* \|$/m);
   if (!m) throw new Error("design.md saknar ingangskortets mening i tabellen under Varför projekt");
@@ -210,7 +210,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
     const topp = e => e.getBoundingClientRect().top + window.scrollY;
     const main = document.querySelector('main');
     const tryckbara = [...main.querySelectorAll('a, summary, button')].filter(synlig);
-    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan hög')));
+    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton att sortera')));
     const knappEl = tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)});
     const rubrikEl = kortEl?.querySelector('h2');
     const radEl = kortEl?.querySelector('p');
@@ -221,7 +221,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
         href: kortEl.getAttribute('href'),
         topp: topp(kortEl),
       } : null,
-      namns: main.textContent.includes('kvitton utan hög') || main.textContent.includes(${JSON.stringify(rad)}),
+      namns: main.textContent.includes('kvitton att sortera') || main.textContent.includes(${JSON.stringify(rad)}),
       knapp: knappEl ? topp(knappEl) : null,
       ovriga: tryckbara.filter(e => e !== kortEl && e !== knappEl).map(e => ({ text: e.textContent.trim().slice(0, 40), topp: topp(e) })),
       oense,
@@ -268,7 +268,7 @@ async function matBlock(sida: string): Promise<Blockmatning> {
       // I den ordning de star pa sidan sedan 2026-12-13: knappen i
       // rubrikraden, kortet, listan.
       ['knappen', tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)})],
-      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton utan hög')))],
+      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton att sortera')))],
       ['listan', main.querySelector('summary')],
     ].filter(([, e]) => e);
     // Den gemensamma forfadern, och varje dels block: forfadern narmast under den.

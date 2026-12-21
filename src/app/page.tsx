@@ -23,16 +23,13 @@ import {
   Avdelningsrubrik,
   Bekraftelseruta,
   Kort,
-  Listrad,
   PRIMARKNAPP_KLASS,
   Skarm,
 } from "@/components/skarm";
 import { UtkastRaderaKnapp } from "@/app/kostnad/utkast-radera";
 import { inlagtArsbelopp, samlatBelopp } from "@/doman/berakningar";
-import { atgardKategoriText } from "@/doman/fragetradet";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
-import { projektarTextKarta } from "@/lib/projektar";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
@@ -170,9 +167,7 @@ export default async function Oversikt({
   // och den gamla nas i vaxlaren ("Att äga flera bostäder"). Inbjudningar
   // till en bostad hen redan ar medlem i visas inte (se utestaendeInbjudningar).
   const inbjudningar = await utestaendeInbjudningar(anvandare.epost, anvandare.id);
-  const { bostad, kostnader, projektRader, kostnadRader } = await hamtaBostadsdata(bostadId);
-  // Samma arstext som projektlistan och projektsidan (projektarTextKarta).
-  const projektar = projektarTextKarta(projektRader, kostnadRader);
+  const { bostad, kostnader, kostnadRader } = await hamtaBostadsdata(bostadId);
   // Inbjudningar FRAN den har bostaden som annu inte besvarats: en kompakt
   // rad hogt upp, ett pastaende och ingen uppmaning. Besvarade inbjudningar
   // visas inte – vilka som har tillgang hor hemma i installningarna.
@@ -278,20 +273,6 @@ export default async function Oversikt({
   // bostadstipsens statistik (src/lib/bostadstips/statistik.ts).
   if (visaNyBostadRad) await sparaSteget(anvandareId, bostadId, "rad_visad");
 
-  // Projektkortet: det hon gjort ska synas dar hon landar. Bara projekt vars
-  // fragor ar besvarade, inga belopp. Aret ar kvittonas betaldatum, som pa
-  // projektets sida (docs/design.md, "Startskärmen med innehåll").
-  const senasteProjekt = projektRader
-    .filter((p) => p.atgardstyp !== null)
-    .sort((a, b) => b.skapad_at.getTime() - a.skapad_at.getTime())
-    .slice(0, ANTAL_PROJEKT_PA_STARTSIDAN)
-    .map((p) => ({
-      id: p.id,
-      namn: p.namn,
-      status: [projektar.get(p.id), atgardKategoriText(p.atgardstyp, p.battre_kvalitet)]
-        .filter(Boolean)
-        .join(" · "),
-    }));
 
   // Korten ovanfor bostadskortet (docs/design.md, "Översikten, ny form"), i
   // ordningen som avgor vilka tva som syns: deklarationer med fragor kvar,
@@ -455,27 +436,8 @@ export default async function Oversikt({
               såld bostad", 2026-12-16). */}
           {sald ? null : laggTillKvitto}
 
-          {/* Hogkortet, mellan knappen och kvittolistan. Finns inga
-              projekt visas det inte alls – ett tomt kort vore en paminnelse
-              om nagot ogjort (docs/design.md, "Startskarmen med innehall"). */}
-          {senasteProjekt.length > 0 ? (
-            <Kort>
-              <div className="flex items-start justify-between gap-3 border-b border-linje p-4">
-                <h2 className="font-rubrik text-base text-text-primar">Högar</h2>
-                <Link
-                  href="/hogar"
-                  className="shrink-0 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
-                >
-                  Visa alla
-                </Link>
-              </div>
-              <div className="divide-y divide-linje">
-                {senasteProjekt.map((p) => (
-                  <Listrad key={p.id} href={`/projekt/${p.id}`} namn={p.namn} status={p.status} />
-                ))}
-              </div>
-            </Kort>
-          ) : null}
+          {/* Startsidans kort Högar togs bort 2026-12-21, beslutat av
+              Kristoffer: sorteringen nas fran fliken Kvitton. */}
 
           <Kort>
             <div className="flex items-start justify-between gap-3 border-b border-linje p-4">
@@ -550,9 +512,6 @@ export default async function Oversikt({
   );
 }
 
-// Hur manga projekt kortet visar (docs/design.md, "Startskärmen med
-// innehåll": de tre senast skapade).
-const ANTAL_PROJEKT_PA_STARTSIDAN = 3;
 
 type NastaSteg =
   | { slag: "utan_belopp"; ider: string[]; sammanfattning: string }

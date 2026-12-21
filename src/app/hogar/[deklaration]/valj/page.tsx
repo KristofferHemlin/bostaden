@@ -2,7 +2,7 @@
 
 import { HogarValjVy } from "../../hogar-vy";
 
-export const metadata = { title: "Lägg i en hög" };
+export const metadata = { title: "Sortera kvitton" };
 
 export const dynamic = "force-dynamic";
 

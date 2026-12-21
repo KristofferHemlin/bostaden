@@ -304,15 +304,15 @@ describe("korten ovanför bostadskortet", () => {
     if (!hograd) throw new Error("raden om högarna saknas");
     expect(hograd.getAttribute("href")).toBe("/hogar");
     // Lydelserna ur design.md, "Startsidans kort för deklarationer".
-    expect(ren(hograd.firstElementChild?.textContent)).toBe(ur(/\| Startsidans rad för kvitton utan hög \| \*"([^"]+)"/));
+    expect(ren(hograd.firstElementChild?.textContent)).toBe(ur(/\| Startsidans rad för kvitton att sortera \| \*"([^"]+)"/));
     const knapp = sida.querySelector("[data-fortsatt-med-kvittona]");
     expect(knapp?.getAttribute("href")).toBe("/hogar");
-    expect(ren(knapp?.textContent)).toBe(ur(/\| Knappen när kvitton är kvar att lägga i en hög \| \*"([^"]+)"/));
+    expect(ren(knapp?.textContent)).toBe(ur(/\| Knappen när kvitton är kvar att sortera \| \*"([^"]+)"/));
     expect(sida.querySelector("[data-svara-pa-fragorna]")).toBeNull();
   });
 
   it("raden for ett kvitto utan hog har design.md:s lydelse i singular", () => {
-    expect(attSorteraText(1)).toBe(ur(/\| Startsidans rad för kvitton utan hög \| [^|]*vid ett \*"([^"]+)"/));
+    expect(attSorteraText(1)).toBe(ur(/\| Startsidans rad för kvitton att sortera \| [^|]*vid ett \*"([^"]+)"/));
   });
 
   it("bekräftelsen efter anslutning räknas inte bland korten", async () => {

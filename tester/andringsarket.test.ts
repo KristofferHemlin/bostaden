@@ -56,14 +56,14 @@ const NYBYGGT: Svarslage = { atgardstyp: "nybyggnad", battre_kvalitet: null, mer
 describe("arkets rader", () => {
   it("F7: battre till liknande – hogen byts och merkostnaden tas bort, skicket star kvar", () => {
     expect(rader({ fore: BATTRE, efter: LIKNANDE, belopp: 2_400_000, skickForsaljning: null })).toEqual([
-      "Projektets kvitton, 24 000 kr, flyttar från Förbättring och reparation till Reparation.",
+      "Arbetets kvitton, 24 000 kr, flyttar från Förbättring och reparation till Reparation och underhåll.",
       "Merkostnaden: ditt svar 15 000 kr tas bort.",
     ]);
   });
 
   it("F8: reparation till nybyggt efter forsaljningen – skicket vid kopet tas bort, skicket vid forsaljningen star kvar", () => {
     expect(rader({ fore: LIKNANDE, efter: NYBYGGT, belopp: 11_157_000, skickForsaljning: 4 })).toEqual([
-      "Projektets kvitton, 111 570 kr, flyttar från Reparation till Förbättring.",
+      "Arbetets kvitton, 111 570 kr, flyttar från Reparation och underhåll till Förbättring.",
       "Skicket vid köpet: ditt svar 2 tas bort.",
       "Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka.",
     ]);
@@ -167,7 +167,7 @@ describe("arkets lydelser ar de som star i design.md", () => {
     const fore: Svarslage = { atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 1_500_000, skick_forvarv: 2 };
     const efter: Svarslage = { atgardstyp: "utbytt", battre_kvalitet: false, merkostnad: null, skick_forvarv: 2 };
     expect(rader({ fore, efter, belopp: 2_400_000, skickForsaljning: null })).toEqual([
-      designRad("Högen byts"),
+      designRad("Kategorin byts"),
       designRad("Merkostnaden tas bort"),
     ]);
   });

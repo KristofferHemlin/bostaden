@@ -70,7 +70,7 @@ export const INGEN_DEKLARATION_DELAD =
 
 /** Knuffen till projekt pa deklarationssidan fore forsaljningen. */
 export function knuffProjektRubrik(antal: number): string {
-  return antal === 1 ? "1 kvitto saknar projekt" : `${antal} kvitton saknar projekt`;
+  return antal === 1 ? "1 kvitto att sortera" : `${antal} kvitton att sortera`;
 }
 export function knuffProjektRad(antal: number): string {
   return antal === 1
@@ -199,7 +199,7 @@ export function kvittofragansText(k: Kvittofraga): string {
   }
 }
 export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
-  utan_hog: "Ett kvitto räknas först när det hör till ett projekt. Det är projektet som avgör om det är en förbättring eller en reparation.",
+  utan_hog: "Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation.",
   utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
   utan_datum: "Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
   vantar_pa_fragor: "Projektet räknas när du har svarat på dess frågor.",
@@ -217,7 +217,7 @@ export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
 export const RAKNAS_INTE_MED_HJALP =
   "Du har valt att inte räkna med kvittot. Lägg det i ett projekt, eller räkna med det igen, så kommer frågan tillbaka.";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
-export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på projektets frågor";
+export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =
   "Projektet väntar på svaret om merkostnaden. Lägg till kvittot från projektets sida, så frågas det där.";
 

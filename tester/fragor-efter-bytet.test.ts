@@ -208,11 +208,11 @@ describe("sidan efter ett projekt", () => {
   };
   const nastaI = (div: HTMLElement) =>
     div.querySelector<HTMLInputElement>('input[name="nasta"]')?.value ?? null;
-  const bakLank = (div: HTMLElement) => [...div.querySelectorAll("a")].find((a) => a.textContent?.includes("Högar"));
+  const bakLank = (div: HTMLElement) => [...div.querySelectorAll("a")].find((a) => a.textContent?.includes("Kvitton"));
 
-  it("bakåtlänken heter Högar och leder till högarna (fliken som ersatte Projekt 2026-12-21)", async () => {
+  it("bakåtlänken heter Kvitton och leder till kvittolistan (fliken Högar togs bort 2026-12-21)", async () => {
     const div = await sida({ fran: "projekt" });
-    expect(bakLank(div)?.getAttribute("href")).toBe("/hogar");
+    expect(bakLank(div)?.getAttribute("href")).toBe("/kostnad");
     expect(nastaI(div)).toBe("projekt");
   });
 

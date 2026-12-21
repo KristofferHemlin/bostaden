@@ -3,19 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 
-// Projektkortet pa startsidan (docs/design.md, "Startskärmen med innehåll").
-// Uppmatt 2026-11-05: kvitto in, genomgangen besvarad, 18 000 kr pa vag till
-// ruta 4 – och startskarmen sag likadan ut som innan. Provat pa sidan som den
-// renderas, med den falska databasen:
-//
-//   1. Kortet finns, mellan primarknappen och kvittolistan, med rubriken och
-//      "Visa alla" ur design.md.
-//   2. Raden har projektets namn, aret och vad det raknas som – hela texten.
-//   3. Inga belopp pa kortet, fast beloppet finns pa sidan.
-//   4. Inga projekt: inget kort alls.
-//   5. Ingen ingang till fragorna och ingen rad om att berätta vad du gjort.
-//
-// design.md lases inne i testet, aldrig nar filen laddas (CLAUDE.md, Tester).
+// Startsidans kort Högar togs bort 2026-12-21, beslutat av Kristoffer
+// (docs/design.md, "Startskärmen med innehåll"): sorteringen nas fran fliken
+// Kvitton. Provat pa sidan som den renderas, med den falska databasen.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -54,16 +44,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import { atgardKategoriText } from "@/doman/fragetradet";
-import { formateraKronor } from "@/lib/format";
 
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-
-/** Kortets rubrik och lank, ur meningen som beskriver dem. */
-function kortetsOrd(): { rubrik: string; lank: string } {
-  const m = design().match(/\*\*Högkortet ligger mellan knappen och kvittolistan\.\*\* Rubriken "([^"]+)", en länk "([^"]+)"/);
-  if (!m) throw new Error("design.md saknar projektkortets rubrik och lank");
-  return { rubrik: m[1], lank: m[2] };
-}
 
 const ANNA = "a0000000-0000-4000-8000-0000000000e1";
 const BOSTAD = "b0000000-0000-4000-8000-0000000000e1";
@@ -112,74 +94,20 @@ async function startsidan(): Promise<string> {
 
 const utanTaggar = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-/** Kortet som det renderas: fran dess rubrik till nasta korts rubrik, eller null. */
-function kortet(html: string): string | null {
-  const { rubrik } = kortetsOrd();
-  const start = html.indexOf(`>${rubrik}</h2>`);
-  if (start === -1) return null;
-  const slut = html.indexOf("Senaste kvitton", start);
-  return html.slice(start, slut === -1 ? undefined : slut);
-}
+describe("startsidan har inget kort for de sorterade kvittona", () => {
+  it("design.md säger att kortet är borttaget", () => {
+    expect(design()).toContain("**Startsidan har inget kort för de sorterade kvittona – borttaget 2026-12-21, beslutat av Kristoffer.**");
+  });
 
-describe("projektkortet pa startsidan", () => {
-  it("finns, mellan Lägg till kvitto och Senaste kvitton, med rubriken och Visa alla ur design.md", async () => {
+  it("ett sorterat arbete ger ingen rubrik Högar och ingen länk till arbetet eller sorteringen", async () => {
     seeda({ projekt: "klassificerat" });
     const html = await startsidan();
-    const { rubrik, lank } = kortetsOrd();
-
-    const knapp = html.indexOf(">Lägg till kvitto</a>");
-    const kort = html.indexOf(`>${rubrik}</h2>`);
-    const kvitton = html.indexOf(">Senaste kvitton</h2>");
-    expect(knapp).toBeGreaterThan(-1);
-    expect(kort).toBeGreaterThan(knapp);
-    expect(kvitton).toBeGreaterThan(kort);
-
-    const visaAlla = kortet(html)!.match(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
-    expect(visaAlla?.[2]).toBe(lank);
-    // Visa alla leder till fliken Högar, som ersatte projektlistan 2026-12-21.
-    expect(visaAlla?.[1]).toBe("/hogar");
-  });
-
-  it("raden ar projektets namn, aret ur betaldatumet och vad det raknas som", async () => {
-    seeda({ projekt: "klassificerat" });
-    const kort = kortet(await startsidan())!;
-    const rad = kort.match(/<a[^>]*href="\/projekt\/([^"]+)"[^>]*>(.*?)<\/a>/);
-    expect(rad?.[1]).toBe(PROJEKT);
-    expect(utanTaggar(rad![2])).toBe(`Ny altan 2025 · ${atgardKategoriText("nybyggnad", null)}`);
-  });
-
-  it("visar inga belopp, fast beloppet star pa sidan", async () => {
-    seeda({ projekt: "klassificerat" });
-    const html = await startsidan();
-    // Forutsattningen: beloppet ar renderat nagonstans pa sidan, sa att det
-    // hade synts om kortet bar det.
-    expect(utanTaggar(html)).toContain(utanTaggar(formateraKronor(BELOPP)));
-    const kort = utanTaggar(kortet(html)!);
-    expect(kort).not.toContain(utanTaggar(formateraKronor(BELOPP)));
-    expect(kort).not.toMatch(/\bkr\b/);
-  });
-
-  it("utan projekt finns inget kort alls", async () => {
-    seeda({ projekt: "inget" });
-    const html = await startsidan();
-    // Forutsattningen: startsidan med innehall, inte forstaskarmen.
-    expect(html).toContain(">Senaste kvitton</h2>");
-    expect(kortet(html)).toBeNull();
-  });
-
-  it("en hog som vantar pa fragor ger inget kort – den har inget svar att visa", async () => {
-    seeda({ projekt: "hog" });
-    const html = await startsidan();
-    expect(html).toContain(">Senaste kvitton</h2>");
-    expect(kortet(html)).toBeNull();
-  });
-
-  it("har ingen ingang till fragorna och ingen rad om att berätta vad du gjort", async () => {
-    for (const projekt of ["klassificerat", "hog"] as const) {
-      seeda({ projekt });
-      const html = await startsidan();
-      expect(html).not.toMatch(/href="\/genomgang/);
-      expect(utanTaggar(html)).not.toMatch(/Berätta|Väntar på frågor/);
-    }
+    // Forutsattningen: sidan renderade med kvittot, sa att fraanvaron betyder nagot.
+    expect(utanTaggar(html)).toContain("Lägg till kvitto");
+    expect(utanTaggar(html)).toContain("Senaste kvitton");
+    expect(html).not.toContain(">Högar</h2>");
+    expect(html).not.toContain(`href="/projekt/${PROJEKT}"`);
+    expect(html).not.toContain('href="/hogar"');
+    expect(utanTaggar(html)).not.toContain(atgardKategoriText("nybyggnad", null));
   });
 });

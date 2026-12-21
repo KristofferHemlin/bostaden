@@ -193,7 +193,7 @@ describe("vad en halvfärdig användare ser", () => {
     const lankar = [...projektet.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
     // Med vägen tillbaka till frågan, sedan 2026-12-16 (CLAUDE.md, "Kvittona
     // efter försäljningen"): sparandet leder dit och inte till projektet.
-    const svara = lankar.filter(([t]) => t === "Svara på projektets frågor").map(([, href]) => new URL(href ?? "", "https://bostad.test"));
+    const svara = lankar.filter(([t]) => t === "Svara på arbetets frågor").map(([, href]) => new URL(href ?? "", "https://bostad.test"));
     expect(svara.map((u) => u.pathname)).toEqual([`/projekt/${GAMMAL}/redigera`]);
     expect(svara[0].searchParams.get("fran")).toBe("aterstar");
     expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
