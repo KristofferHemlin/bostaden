@@ -29,9 +29,12 @@ import type { ReactNode } from "react";
 import {
   AVSLUTNING,
   FORBATTRINGSUTGIFT,
+  GUIDE_UNDER_SVARET,
+  GUIDERNA_BANDET,
   HJALTEN,
   KVITTON_FORSVINNER,
   MENYN,
+  MENYNS_GUIDER,
   PRISRAD,
   PRISRAD_KORT,
   RAKNAREN,
@@ -39,6 +42,8 @@ import {
   VANLIGA_FRAGOR,
   VEM_STAR_BAKOM,
 } from "@/innehall/landningssida";
+import { Guidekort } from "@/components/guide-sida";
+import { GUIDER } from "@/innehall/guider";
 import { LOGOTYP_SOKVAG, TJANSTENS_NAMN } from "@/lib/kontakt";
 import { jsonForSkript, landningssidansSchema } from "@/lib/landningssida-schema";
 import { webbadress } from "@/lib/webbadress";
@@ -158,6 +163,12 @@ export function Landningssida() {
                 {m.text}
               </a>
             ))}
+            <Link
+              href={MENYNS_GUIDER.sokvag}
+              className="-my-3 py-3 font-granssnitt text-[15px] text-text-sekundar hover:text-text-primar"
+            >
+              {MENYNS_GUIDER.text}
+            </Link>
           </nav>
           {/* En knapp med kant, aldrig orange: den orange ar sidans arende.
               ::after drar ut tryckytan till 44 px. */}
@@ -376,12 +387,45 @@ export function Landningssida() {
                 <p data-svar="" className="max-w-[40em] px-0.5 pb-[22px] font-granssnitt text-base text-text-sekundar">
                   {svar}
                 </p>
+                {GUIDE_UNDER_SVARET[fraga] && (
+                  <p className="-mt-3 px-0.5 pb-[22px] font-granssnitt text-base">
+                    <Link
+                      href={GUIDE_UNDER_SVARET[fraga].sokvag}
+                      data-guidelank=""
+                      className="font-medium text-text-primar underline underline-offset-[3px] hover:text-accent-mork"
+                    >
+                      {GUIDE_UNDER_SVARET[fraga].text}
+                    </Link>
+                  </p>
+                )}
               </details>
             ))}
           </div>
         </Band>
 
-        {/* 7. Slutet: morkt och centrerat */}
+        {/* 7. Guiderna: efter fragorna, pa bakgrunden, med guidekorten */}
+        <Band yta="bas">
+          <RubrikMedStorRad id={GUIDERNA_BANDET.id} rubrik={GUIDERNA_BANDET.rubrik} stor={GUIDERNA_BANDET.stor} yta="bas" />
+          <p data-lydelse="" className={ingress("bas")}>
+            {GUIDERNA_BANDET.ingress}
+          </p>
+          <div className="mt-9 grid gap-3.5 md:grid-cols-3">
+            {GUIDER.map((g) => (
+              <Guidekort key={g.sokvag} guide={g} />
+            ))}
+          </div>
+          <p className="mt-6 font-granssnitt text-base">
+            <Link
+              href="/guider"
+              data-lydelse=""
+              className="font-medium text-text-primar underline underline-offset-[3px] hover:text-accent-mork"
+            >
+              {GUIDERNA_BANDET.alla}
+            </Link>
+          </p>
+        </Band>
+
+        {/* 8. Slutet: morkt och centrerat */}
         <Band yta="mork" smal doljKlister>
           <div className="text-center">
             <h2 id={AVSLUTNING.id} className={storRad("mork")}>
@@ -405,6 +449,10 @@ export function Landningssida() {
         <div className={`${SPALT} flex flex-wrap justify-between gap-x-6 gap-y-3`}>
           <span>© {aretISverige()} {TJANSTENS_NAMN}</span>
           <span className="flex flex-wrap gap-x-2">
+            <Link href="/guider" className="underline hover:text-text-primar">
+              Guider
+            </Link>
+            <span aria-hidden>·</span>
             <Link href="/integritetspolicy" className="underline hover:text-text-primar">
               Integritetspolicy
             </Link>

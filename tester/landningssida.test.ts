@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Landningssida } from "@/app/landningssida";
 import { jsonForSkript } from "@/lib/landningssida-schema";
+import { GUIDER } from "@/innehall/guider";
 import { arBaraForUtloggade, arOskyddadSokvag } from "@/lib/oskyddade-sokvagar";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -112,6 +113,21 @@ function menyn(): string[] {
   return etiketter;
 }
 
+/** Stycket "Vagen till guiderna" i design.md, till nasta rubrik. */
+function vagenTillGuiderna(): string {
+  const rader = designRader();
+  const start = radIndex(rader, "### Vägen till guiderna");
+  const slut = radIndex(rader, /^### /, start + 1);
+  return rader.slice(start, slut).join("\n");
+}
+
+/** Lankarna under svaren, ur listan "Fragan → Lanken" i design.md. */
+function guidelankarna(): { fraga: string; lank: string }[] {
+  const ut = [...vagenTillGuiderna().matchAll(/^- \*([^*]+)\* → \*([^*]+)\*$/gm)].map((m) => ({ fraga: m[1], lank: m[2] }));
+  expect(ut.length, "design.md: listan med länkar under svaren").toBeGreaterThan(0);
+  return ut;
+}
+
 /** Bandens ytor i ordning, ur meningen "Ordningen är:" i design.md. */
 function bandensYtor(): string[] {
   const rad = designRader().find((r) => r.startsWith("**Ordningen är:**"));
@@ -183,7 +199,7 @@ describe("landningssidan – det som ligger ovanför knappen", () => {
   it("mellan toppen och knappen står toppraden och hjälten, ordagrant – och ingenting annat", () => {
     const { dok } = sida();
     expect(fore(dok, hjaltensKnapp(dok)).text).toBe(
-      normalisera(["Kvittobo", ...menyn(), "Logga in", ...hjalten()].join(" ")),
+      normalisera(["Kvittobo", ...menyn(), "Guider", "Logga in", ...hjalten()].join(" ")),
     );
   });
 
@@ -233,7 +249,7 @@ describe("landningssidan – under vikningen", () => {
   it("avsnitten i design.md:s ordning, ett h2 vardera", () => {
     const { dok } = sida();
     const h2 = [...dok.querySelectorAll("h2")].map(text);
-    expect(avsnitten()).toHaveLength(7);
+    expect(avsnitten()).toHaveLength(8);
     expect(h2).toEqual(avsnitten().map((a) => a.rubrik));
   });
 
@@ -262,15 +278,42 @@ describe("landningssidan – under vikningen", () => {
     expect(pasidan).toEqual(svaren());
   });
 
+  it("under tre svar står en länk till guiden, med texten i design.md, utanför svaret", () => {
+    const { dok } = sida();
+    const pasidan = [...dok.querySelectorAll("[data-fraga]")]
+      .map((f) => ({ fraga: text(f.querySelector("summary h3")), lank: f.querySelector("[data-guidelank]") }))
+      .filter((f) => f.lank)
+      .map((f) => ({ fraga: f.fraga, lank: text(f.lank) }));
+    expect(pasidan).toEqual(guidelankarna());
+    for (const a of dok.querySelectorAll("[data-guidelank]")) {
+      expect(a.getAttribute("href")).toMatch(/^\/guider\/[a-z-]+$/);
+      expect(a.closest("[data-svar]"), "länken står utanför svaret").toBeNull();
+    }
+  });
+
+  it("guidebandet: ett guidekort per guide, varje kort till sin guide, och Alla guider till listan", () => {
+    const { dok } = sida();
+    const band = avsnittet(dok, "Guider om avdrag vid bostadsförsäljning");
+    const kort = [...band.querySelectorAll("[data-guidekort]")].map((k) => k.getAttribute("href"));
+    expect(kort).toEqual(GUIDER.map((g) => g.sokvag));
+    expect(forsta(dok, "a", "Alla guider").getAttribute("href")).toBe("/guider");
+  });
+
   it("vem som står bakom: stycket i design.md står ordagrant i sitt avsnitt", () => {
     const { dok } = sida();
     const [stycket] = stycken(citat("### Vem står bakom"));
     expect(lydelser(avsnittet(dok, "Vem står bakom Kvittobo"))).toContain(stycket);
   });
 
-  it("menyn: tre ankarlänkar med etiketterna i design.md, var och en till ett h2 som finns", () => {
+  it("menyn: tre ankarlänkar med etiketterna i design.md, var och en till ett h2 som finns, och sist Guider", () => {
     const { dok } = sida();
-    const lankar = [...dok.querySelectorAll("nav a")];
+    const alla = [...dok.querySelectorAll("nav a")];
+    const lankar = alla.slice(0, -1);
+    const sista = alla.at(-1)!;
+    const toppraden = designRader().find((r) => r.startsWith("**Efter ankarlänkarna står länken *Guider***"));
+    expect(toppraden, "design.md: raden om länken Guider efter ankarlänkarna").toBeDefined();
+    expect(toppraden).toContain("till `/guider`");
+    expect([text(sista), sista.getAttribute("href")]).toEqual(["Guider", "/guider"]);
     expect(lankar.map(text)).toEqual(menyn());
     for (const a of lankar) {
       const mal = a.getAttribute("href") ?? "";
@@ -294,10 +337,15 @@ describe("landningssidan – under vikningen", () => {
     expect(text(dok.body)).not.toMatch(/kräver att du kan visa|bara om du kan visa/);
   });
 
-  it("sidfoten: integritetspolicyn, villkoren och inloggningen", () => {
+  it("sidfoten: guiderna, integritetspolicyn, villkoren och inloggningen, i design.md:s ordning", () => {
     const { dok } = sida();
     const fot = dok.querySelector("footer")!;
+    const rad = designRader().find((r) => r.startsWith("**Sidfoten** står på sidans bakgrund:"));
+    expect(rad, "design.md: raden om sidfoten").toBeDefined();
+    const iDesign = [...rad!.split("till vänster, och")[1].split(" som understrukna")[0].matchAll(/\*([^*]+)\*/g)].map((m) => m[1]);
+    expect([...fot.querySelectorAll("a")].map(text)).toEqual(iDesign);
     expect([...fot.querySelectorAll("a")].map((a) => [text(a), a.getAttribute("href")])).toEqual([
+      ["Guider", "/guider"],
       ["Integritetspolicy", "/integritetspolicy"],
       ["Användarvillkor", "/villkor"],
       ["Logga in", "/login"],
@@ -445,7 +493,7 @@ describe("den klistrade knappen", () => {
 });
 
 describe("avsnitten är band", () => {
-  it("sju band, vart och ett med sin spalt, i ytornas ordning i design.md", () => {
+  it("åtta band, vart och ett med sin spalt, i ytornas ordning i design.md", () => {
     const { dok } = sida();
     const band = [...dok.querySelectorAll("section")];
     expect(band.map((s) => s.getAttribute("data-band"))).toEqual(bandensYtor());

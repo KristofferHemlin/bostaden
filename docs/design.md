@@ -1747,6 +1747,8 @@ Förstaskärmens lydelse är därför: *"Renoveringar och förbättringar sänke
 
 **Menyns uppgift är att säga att sidan har delar**, inte att vara ett sätt att ta sig fram. Därför är det bara tre, och därför får etiketten vara kortare än rubriken den pekar på — *Vad är det värt?* för räknarens rubrik — så länge den inte går att ta för något annat. Till 2026-12-12 var etiketterna *Så fungerar*, *Reglerna* och *Vanliga frågor*.
 
+**Efter ankarlänkarna står länken *Guider***, till `/guider`, sedan 2026-12-21. Den är en vanlig länk och inte ett ankare, eftersom guiderna är egna sidor. Se *Vägen till guiderna*.
+
 **På telefon står bara ordmärket och `Logga in`.** Toppraden rymmer två saker vid 375 px, och tre länkar till skulle antingen krympa träffytorna under det som går att träffa eller tvinga fram en rad till. Ankarlänkarna visas från surfplattans brytpunkt och uppåt. Det är den enda ytan på landningssidan där telefonen får mindre än den breda skärmen, och skälet är plats, inte prioritet.
 
 ### Tre beslut som ändrades 2026-10-23
@@ -1917,7 +1919,17 @@ Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens må
 
 **Frågorna kan få en egen sida, men inte ännu.** Övervägt 2026-11-10 och uppskjutet med avsikt: de sju svaren tog då 1 463 px på telefon, så en egen rutt skulle ha kortat startsidan rejält – sedan de blev fällbara är det skälet mindre. Domänen är ny, och vi vet ännu inte om sidan får visningar på frågeorden alls. **Att dela en ny domäns tyngd på två sidor innan mätningen säger vilken som drar är att gissa.** Beslutet tas om när Search Console har siffror, i god tid före deklarationssäsongen.
 
-**7. Börja med nästa kvitto**
+**7. Guider om avdrag vid bostadsförsäljning**
+
+> Reglerna, en fråga i taget
+>
+> Korta guider om vad du får dra av när du säljer. Kontrollerade mot Skatteverket.
+>
+> Alla guider
+
+**Ett band med guidekorten**, sedan 2026-12-21. Sökfrasen är `<h2>` som liten överrubrik, och *Reglerna, en fråga i taget* är den stora raden. Mellan ingressen och *Alla guider* står ett guidekort per guide (se *Guiderna*), under varandra på telefon och tre i rad från `md:`. *Alla guider* är en understruken textlänk till `/guider`. Se *Vägen till guiderna*.
+
+**8. Börja med nästa kvitto**
 
 > Inte alla gamla. Bara nästa. Resten kan du lägga in när du har tid.
 >
@@ -1927,7 +1939,7 @@ Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens må
 
 **Ett mörkt band, centrerat.** Det ber om en sak, inte om en vana: nästa kvitto, inte alla de gamla. Länken till integritetspolicyn flyttade 2026-12-12 till sidfoten.
 
-**Sidfoten** står på sidans bakgrund: *© 2026 Kvittobo* till vänster, och *Integritetspolicy*, *Användarvillkor* och *Logga in* som understrukna länkar till höger.
+**Sidfoten** står på sidans bakgrund: *© 2026 Kvittobo* till vänster, och *Guider*, *Integritetspolicy*, *Användarvillkor* och *Logga in* som understrukna länkar till höger. *Guider* kom till 2026-12-21.
 
 **Den klistrade knappen på telefon:**
 
@@ -1941,7 +1953,7 @@ Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens må
 
 **Uppmätt i produktionen 2026-10-24:** alla sex avsnitten under vikningen hade genomskinlig bakgrund och exakt 72 px mellan sig. Sidan läste därför som ett enda långt dokument i en spalt, inte som en sida med delar. En tunn linje mellan dem prövades och räckte inte: Kristoffer läste sidan 2026-11-10 och sa att den fortfarande var rörig, *"tydligare sektioner så man förstår att inte allt hänger samman"*. **Avsnitten har sedan dess varsitt band i fullbredd**, och sedan 2026-12-12 är banden tre ytor: `--yta-upphojd`, sidans bakgrund och mörkt, `--text-primar`.
 
-**Ordningen är:** räknaren upphöjd, *Så fungerar Kvittobo* på bakgrunden, tidslinjen mörk, reglerna upphöjda, *Vem står bakom* på bakgrunden, frågorna upphöjda och slutet mörkt. Hjältedelen ligger på sidans bakgrund. **Två ytor som möts är aldrig samma**, och därför behövs ingen linje någonstans. Två avgränsningar på samma ställe läser som en ram, inte som en gräns.
+**Ordningen är:** räknaren upphöjd, *Så fungerar Kvittobo* på bakgrunden, tidslinjen mörk, reglerna upphöjda, *Vem står bakom* på bakgrunden, frågorna upphöjda, guiderna på bakgrunden och slutet mörkt. Hjältedelen ligger på sidans bakgrund. **Två ytor som möts är aldrig samma**, och därför behövs ingen linje någonstans. Två avgränsningar på samma ställe läser som en ram, inte som en gräns.
 
 **Det mörka bandet är två avsnitt, inte ett tema.** Appen har inget mörkt läge, och det här är inte ett: det är en yta för de två ställen sidan vill att läsaren stannar – varför det är bråttom, och vad hon ska göra. Text på det mörka bandet är `--yta-bas`, rubriker `--yta-upphojd`, brödtext `--linje` och överrubriken `--sand`. Ingen ny färg.
 
@@ -2028,6 +2040,24 @@ De är sidans tyngsta innehåll. En språkmodell som får frågan *"vilka renove
 
 `lang="sv"`. All text som riktig text i HTML – ingenting som bara finns i en bild, ingenting som bara renderas efter att JavaScript kört. Räknarens förvalda belopp och utfall står också i HTML.
 
+### Vägen till guiderna
+
+**Startsidan har fyra ingångar till guiderna**, beslutat av Kristoffer 2026-12-21. På telefonen syns inte menyn, så bandet och länkarna i vanliga frågor bär det mesta där. Länkarna i menyn och sidfoten hjälper också sökmotorerna att hitta guiderna.
+
+**1. Ett eget band, avsnitt 7,** med guidekorten och länken *Alla guider*. Lydelsen står under avsnitt 7 ovan.
+
+**Bandet står efter *Vanliga frågor*, inte före.** Designförslaget lade det före, på sidans bakgrund. Men *Vem står bakom* står redan på bakgrunden direkt före frågorna, och två ytor som möts får aldrig vara samma. Efter frågorna möter det de upphöjda frågorna och det mörka slutet, och ingen annan yta behöver ändras. Det passar också läsningen: den som läst ett svar och vill veta mer har guiderna direkt under.
+
+**2. Länkar under svaren i *Vanliga frågor*.** Svaren står kvar som de är, också i den strukturerade datan. Under ett svar som har en guide står en understruken textlänk till den, utanför svarets stycke:
+
+- *Vilka renoveringar får jag dra av?* → *Läs guiden om förbättringsutgifter*
+- *Hur långt tillbaka i tiden räknas det?* → *Läs guiden om reparationer och underhåll*
+- *Måste jag ha kvar kvittot?* → *Läs guiden om kvitton som saknas*
+
+**3. Sidfoten** har *Guider* först (se *Sidfoten* ovan).
+
+**4. Menyn** har *Guider* sist, efter de tre ankarlänkarna (se *Toppraden* ovan).
+
 ### Landningssidans luft
 
 **Avsikten först, eftersom talet nedan är ett ombud för den:** läsaren ska aldrig möta en stopp-punkt som inte är knappen. Sidans ärende är förlusten först och enkelheten som svar – att knappen syns hjälper ingen som inte läst styckena. Det som förstör sidan är därför inte att man måste rulla, utan att den ser färdig ut innan den är slut.
@@ -2080,6 +2110,27 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 **Rotlayoutens titelmall gäller inte sidan på `/`.** Next tillämpar mallen bara på sidor i segmenten under layouten, inte på den som delar segment med den. Uppmätt 2026-10-23: den inloggade översiktens flik hade därför alltid hetat bara *Översikt*, utan tjänstens namn, och landningssidans titel saknade samma tillägg. Båda sätts nu med `absolute` och skriver ut namnet själva.
 
 **Och en bildfil i `src/app` vinner över sidans egen metadata.** Rotens delningsbild låg där, och eftersom landningssidan delar segment med roten kunde den aldrig få en egen. Filen ligger nu i `public/` i stället. Båda felen är av samma slag: ramverket tog tyst över, och ingenting i testerna sa ifrån — det var mätningen av den renderade sidan som hittade dem.
+
+### Guiderna
+
+**Guiderna är publika sidor under `/guider`, en fråga per sida, beslutat av Kristoffer 2026-12-21.** De är skrivna för att synas i sökresultat och i AI-tjänsters svar, och för att kunna länkas till från forum och annonser. Texten står i `src/innehall/guider.ts`. Talen i den hämtas ur regelparametrarna, skickskalan och vinstskatten och skrivs aldrig av.
+
+**En guide ska gå att skumma.** Ordningen uppifrån:
+
+1. Länken *Guider* tillbaka till listan, rubriken (h1) och en rad med lästid och datumet då texten senast kontrollerades mot Skatteverket
+2. **Kort svar:** två meningar i en ruta med orange vänsterkant. Det är det stycke en sökmotor eller AI-tjänst citerar, och det ska gå att förstå utan resten av sidan
+3. **Tre faktarutor** med det tal eller ord som avgör mest, och vad det gäller
+4. En innehållslista med avsnittens rubriker
+5. Avsnitten, med korta stycken. Exempel står i egna rutor i andelsfärgen, med resultatet i Fraunces
+6. En mörk avslutning med en orange knapp till `/registrera`. Den enda orange knappen på sidan
+7. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
+8. *Fler guider*, som guidekort
+
+**Lästiden räknas ur texten**, 200 ord i minuten, och skrivs aldrig för hand.
+
+**Guidekortet** har guidens rubrik i Fraunces, en mening om vad den handlar om, lästiden och *Läs →*. Samma kort står på guidelistan, under *Fler guider* och på startsidan.
+
+**Guiderna hänvisar till Skatteverkets upplysningstjänst, och det är inte en avskrift av friskrivningen.** Raden säger att guiden är allmän information. Guiderna visar inga tal ur appen, så det är inte friskrivningen om vad ett tal är. Provet för friskrivningens ställen räknar guiderna som ett känt undantag, tillagt 2026-12-21.
 
 ### Registreringsflödet
 

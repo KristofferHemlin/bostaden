@@ -193,6 +193,33 @@ export const VANLIGA_FRAGOR: { id: string; rubrik: string; fragor: Fraga[] } = {
   ],
 };
 
+// Guiderna pa startsidan (docs/design.md, "Vagen till guiderna", 2026-12-21).
+// Bandet star efter fragorna: fore dem hade det mott "Vem star bakom" pa samma
+// yta. Lanken under ett svar star utanfor svaret, sa FAQPage ar oforandrad.
+export const GUIDERNA_BANDET = {
+  id: "guider",
+  rubrik: "Guider om avdrag vid bostadsförsäljning",
+  stor: "Reglerna, en fråga i taget",
+  ingress: "Korta guider om vad du får dra av när du säljer. Kontrollerade mot Skatteverket.",
+  alla: "Alla guider",
+};
+
+/** Fragan i Vanliga fragor, och lanken till guiden under svaret. */
+export const GUIDE_UNDER_SVARET: Record<string, { text: string; sokvag: string }> = {
+  "Vilka renoveringar får jag dra av?": {
+    text: "Läs guiden om förbättringsutgifter",
+    sokvag: "/guider/forbattringsutgift",
+  },
+  "Hur långt tillbaka i tiden räknas det?": {
+    text: "Läs guiden om reparationer och underhåll",
+    sokvag: "/guider/reparationer-och-underhall",
+  },
+  "Måste jag ha kvar kvittot?": { text: "Läs guiden om kvitton som saknas", sokvag: "/guider/kvitton-saknas" },
+};
+
+/** Menyns lank efter ankarlankarna: en egen sida, inte ett ankare. */
+export const MENYNS_GUIDER = { text: "Guider", sokvag: "/guider" };
+
 export const AVSLUTNING = {
   id: "kom-igang",
   rubrik: "Börja med nästa kvitto",

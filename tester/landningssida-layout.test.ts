@@ -214,7 +214,7 @@ describe("banden: centrerade, i sidans bredd, med brödtexten i sitt mått", () 
     const [SIDANS_BREDD] = tal(/Banden har sidans bredd, (\d+) px/, '"Banden har sidans bredd, … px"');
     expect([TEXTENS_MATT, SIDANS_BREDD]).toEqual([680, 1152]);
     const { spalter, stycken, fonsterBredd } = await mat(bredd, hojd);
-    expect(spalter, "sju band, vart och ett med sin spalt").toHaveLength(7);
+    expect(spalter, "åtta band, vart och ett med sin spalt").toHaveLength(8);
     for (const s of spalter) {
       expect(s.bredd).toBeLessThanOrEqual(SIDANS_BREDD);
       // Lika mycket luft pa bada sidor, inom en pixels avrundning.
@@ -228,21 +228,21 @@ describe("banden: centrerade, i sidans bredd, med brödtexten i sitt mått", () 
   }, 60_000);
 });
 
-// Menyn i toppraden: tre ankarlankar fran surfplattans brytpunkt, och inga pa
-// telefon – dar rymmer raden tva saker.
+// Menyn i toppraden: tre ankarlankar och Guider fran surfplattans brytpunkt,
+// och inga pa telefon – dar rymmer raden tva saker.
 describe("menyn i toppraden", () => {
   it("syns inte vid 375 × 812", async () => {
     const { meny } = await mat(375, 812);
-    expect(meny).toHaveLength(3);
+    expect(meny).toHaveLength(4);
     expect(meny.filter((l) => l.syns)).toEqual([]);
   }, 60_000);
 
   it.each([
     [768, 1024],
     [1440, 900],
-  ])("syns vid %i × %i, alla tre", async (bredd, hojd) => {
+  ])("syns vid %i × %i, alla fyra", async (bredd, hojd) => {
     const { meny } = await mat(bredd, hojd);
-    expect(meny.map((l) => l.syns)).toEqual([true, true, true]);
+    expect(meny.map((l) => l.syns)).toEqual([true, true, true, true]);
   }, 60_000);
 });
 
@@ -255,7 +255,7 @@ describe("avsnitten är band", () => {
     [1440, 900],
   ])("vid %i × %i: varje gräns är ett ytbyte, ingen linje, och tre ytor", async (bredd, hojd) => {
     const { band, hjaltensBakgrund } = await mat(bredd, hojd);
-    expect(band).toHaveLength(7);
+    expect(band).toHaveLength(8);
     band.forEach((b, i) => {
       const fore = i === 0 ? hjaltensBakgrund : band[i - 1].bakgrund;
       expect({ band: i + 1, sammaYta: b.bakgrund === fore, linje: b.linje }).toEqual({ band: i + 1, sammaYta: false, linje: false });

@@ -59,8 +59,8 @@ describe("friskrivningen: en text, två återgivningar", () => {
     // upplysningstjänsten").
     // Guiderna (src/innehall/guider.ts, 2026-12-21) hanvisar ocksa dit, i en
     // rad om att de ar allman information. De visar inga tal ur appen, sa
-    // det ar inte friskrivningen om vad ett tal ar. Undantaget ar inte
-    // nedskrivet i docs/design.md an.
+    // det ar inte friskrivningen om vad ett tal ar (docs/design.md,
+    // "Guiderna").
     expect(filer((t) => BAR_TEXTEN.test(t))).toEqual(
       [KALLAN, "src/innehall/anvandarvillkor.md", "src/innehall/guider.ts"].sort(),
     );
