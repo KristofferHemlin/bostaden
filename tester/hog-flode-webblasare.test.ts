@@ -83,9 +83,16 @@ afterAll(async () => {
   await webblasare?.stang();
 });
 
-async function oppna() {
+/** Oppnar flodet. Utan behallUtkast toms webblasarens lagring forst, sa att
+ *  ett utkast fran ett tidigare prov inte foljer med. */
+async function oppna({ behallUtkast = false } = {}) {
   await webblasare.cdp("Emulation.setDeviceMetricsOverride", { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
   await webblasare.cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
+  if (!behallUtkast) {
+    await webblasare.cdp("Page.navigate", { url: `${webblasare.adress}hog` });
+    await vanta(300);
+    await webblasare.utvardera("localStorage.clear()");
+  }
   await webblasare.cdp("Page.navigate", { url: `${webblasare.adress}hog` });
   await vanta(500);
 }
@@ -190,5 +197,143 @@ describe("fragorna for en hog, i Chrome", () => {
     await vanta(300);
     expect(await webblasare.utvardera("window.__inteMed")).toEqual([KVITTON.map((k) => k.id)]);
     expect(await webblasare.utvardera("window.__inskickat")).toEqual([]);
+  }, 60_000);
+});
+
+// Utkastet (src/lib/hogens-utkast.ts): det hon besvarat ligger kvar om hon
+// lamnar mitt i, och ett utkast gar alltid att kasta (docs/design.md, "Och
+// ett utkast går alltid att kasta"). Att lamna ar har att ladda sidan pa
+// nytt, som nar hon stanger fliken eller trycker Stäng och kommer tillbaka.
+const UTKASTET = "Det här är ett utkast du började på tidigare.";
+const NYCKEL = `kvittobo:hog:${KVITTON.map((k) => k.id).sort().join(",")}`;
+
+describe("utkastet for en hog, i Chrome", () => {
+  it("svaren ligger kvar efter att hon lamnat, med fragan hon stod pa, och Börja om kastar dem", async () => {
+    await oppna();
+    expect(await text("[data-utkast]"), "ett utkast låg kvar fast lagringen tömts").toBeNull();
+    await svara("Nej");
+    await svara("Nej");
+    expect(await fragan()).toBe("Satte du in något nytt, eller bytte du ut något som fanns?");
+    // Forutsattningen: nagot sparades i webblasaren.
+    expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(true);
+
+    await oppna({ behallUtkast: true });
+    expect(await text("[data-utkast]")).toBe(UTKASTET);
+    expect(await fragan()).toBe("Satte du in något nytt, eller bytte du ut något som fanns?");
+    // De tidigare svaren ar kvar: Tillbaka visar dem valda.
+    await tryck("Tillbaka");
+    expect(await fragan()).toBe("Ändrade du planlösningen?");
+    expect(await webblasare.utvardera<string[]>(`[...document.querySelectorAll('[aria-pressed="true"]')].map(e => e.textContent.trim())`)).toEqual(["Nej"]);
+
+    await tryck("Börja om");
+    expect(await text("[data-utkast]")).toBeNull();
+    expect(await fragan()).toBe("Byggde du något nytt som inte fanns tidigare?");
+    expect(await webblasare.utvardera<string[]>(`[...document.querySelectorAll('[aria-pressed="true"]')].map(e => e.textContent.trim())`)).toEqual([]);
+    expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(false);
+  }, 60_000);
+
+  it("ett utkast for andra kvitton laddas inte", async () => {
+    await oppna();
+    await webblasare.utvardera(`localStorage.setItem("kvittobo:hog:ett-annat-kvitto", JSON.stringify({ svar: { byggdeNytt: "nej" }, fragaNr: 1, sista: false }))`);
+    await oppna({ behallUtkast: true });
+    expect(await text("[data-utkast]")).toBeNull();
+    expect(await fragan()).toBe("Byggde du något nytt som inte fanns tidigare?");
+  }, 60_000);
+});
+
+// docs/design.md, "Ett flöde har två sorters kontroller, inte tre": att röra
+// sig i flodet ar Nästa med Tillbaka, och att lamna det ar Stäng i huvudet.
+// Och "Orange markerar att man går framåt": hogst ett orange element per
+// steg, och det ar knappen vidare.
+//
+// Hur kontrollerna raknas: varje synlig <a href> och <button> utanfor
+// toppraden, enligt checkVisibility() med appens byggda CSS. Utanfor
+// rakningen star det som hor till fragan och inte flyttar henne:
+// svarsalternativen (aria-pressed) och allt i en fieldset, som hjalprutans
+// lank. "Det hör inte till bostaden" raknas ocksa till fragan: det ar ett
+// svar pa om kvittona hor hit, inte ett steg i flodet. Toppraden provas for
+// sig: den har Stäng och ingenting annat.
+//
+// Orange: varje synligt element vars bakgrund, text eller kant ar nagon av de
+// tre orange tonerna, lasta ur sidans egna tokens.
+const DET_HOR_INTE = "Det hör inte till bostaden";
+
+interface Lage {
+  navigering: string[];
+  utanfor: string[];
+  topprad: string[];
+  orange: string[];
+  tonerLasta: number;
+}
+
+async function lage(): Promise<Lage> {
+  return webblasare.utvardera<Lage>(`(() => {
+    const rot = document.getElementById("rot");
+    const kontroller = [...rot.querySelectorAll("a[href], button")].filter((e) => e.checkVisibility());
+    const namn = (e) => e.getAttribute("aria-label") ?? e.textContent.trim();
+    const iTopprad = (e) => e.closest("[data-topprad]") !== null;
+    const horTillFragan = (e) =>
+      e.hasAttribute("aria-pressed") || e.closest("fieldset") !== null || namn(e) === ${JSON.stringify(DET_HOR_INTE)};
+    const prov = document.createElement("div");
+    document.body.appendChild(prov);
+    const toner = new Set(["--accent", "--accent-mork", "--accent-ljus"].map((t) => {
+      prov.style.color = "var(" + t + ")";
+      return getComputedStyle(prov).color;
+    }));
+    prov.remove();
+    const orange = [];
+    for (const el of rot.querySelectorAll("*")) {
+      if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const st = getComputedStyle(el);
+      if ([st.backgroundColor, st.color, st.borderTopColor].some((f) => toner.has(f)))
+        orange.push(el.tagName + ": " + el.textContent.trim().slice(0, 30));
+    }
+    return {
+      navigering: kontroller.filter((e) => !iTopprad(e) && !horTillFragan(e)).map(namn),
+      utanfor: kontroller.filter((e) => !iTopprad(e) && horTillFragan(e)).map(namn),
+      topprad: kontroller.filter(iTopprad).map(namn),
+      orange,
+      tonerLasta: toner.size,
+    };
+  })()`);
+}
+
+describe("hogflodets kontroller och orange, raknade i Chrome", () => {
+  it("Nästa och Tillbaka i flodet, Stäng i huvudet, och bara knappen vidare ar orange", async () => {
+    await oppna();
+    const steg: [string, Lage][] = [["fraga 1 obesvarad", await lage()]];
+    await svara("Nej");
+    steg.push(["fraga 2 obesvarad", await lage()]);
+    await tryck("Tillbaka");
+    steg.push(["fraga 1 besvarad", await lage()]);
+    await tryck("Nästa");
+    await svara("Ja");
+    expect(await fragan(), "förutsättningen föll: flödet kom inte till sista skärmen").toBeNull();
+    steg.push(["sista", await lage()]);
+    for (const [namn, l] of steg) console.log(`hog ${namn}: ${l.navigering.join(", ")} · orange ${l.orange.join(" | ")}`);
+
+    // Forutsattningarna: tonerna gick att lasa, och urvalet lamnade nagot
+    // utanfor rakningen dar det finns svarsalternativ.
+    for (const [, l] of steg) expect(l.tonerLasta).toBe(3);
+    for (const [namn, l] of steg.slice(0, 3)) expect(l.utanfor.length, `${namn}: inga svarsalternativ utanför räkningen`).toBeGreaterThan(0);
+    expect(steg[0][1].utanfor).toContain(DET_HOR_INTE);
+
+    expect(steg.map(([, l]) => l.topprad)).toEqual([["Stäng"], ["Stäng"], ["Stäng"], ["Stäng"]]);
+    expect(steg.map(([, l]) => l.navigering)).toEqual([[], ["Tillbaka"], ["Nästa"], ["Tillbaka", "Lägg i högen"]]);
+    expect(steg.map(([, l]) => l.orange)).toEqual([[], [], ["BUTTON: Nästa"], ["BUTTON: Lägg i högen"]]);
+  }, 60_000);
+
+  it("fran ett utkast: Börja om syns och ar varken navigering eller orange", async () => {
+    await oppna();
+    await svara("Nej");
+    await oppna({ behallUtkast: true });
+    const l = await lage();
+    expect(l.utanfor.concat(l.navigering), "förutsättningen föll: utkastet laddades inte").toContain("Börja om");
+    // Börja om ar ett eget slags handling (docs/design.md, "Och undantaget
+    // som inte är ett"): den ska inte ga att forvaxla med Nästa.
+    expect(l.navigering.filter((n) => n !== "Börja om")).toEqual(["Tillbaka"]);
+    expect(l.orange).toEqual([]);
   }, 60_000);
 });

@@ -7,8 +7,10 @@
 // sparas ar ett projekt, med samma tolkning och samma transaktion som
 // projektflodet (laggIHog), sa talen blir desamma.
 //
-// "Stäng" leder till listan; ingenting ar sparat forran hon trycker Lägg i
-// högen, och listan har kvar kvittona. "Tillbaka" gar en fraga bakat.
+// "Stäng" leder till listan; ingenting ar sparat i databasen forran hon
+// trycker Lägg i högen, och listan har kvar kvittona. Det hon besvarat ligger
+// kvar i webblasaren som ett utkast (src/lib/hogens-utkast.ts) och gar att
+// kasta med Börja om. "Tillbaka" gar en fraga bakat.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,7 +28,7 @@ import {
   type FragetradetUIState,
 } from "@/app/projekt/fragetradet";
 import { ForsakringDoldaFalt, Forsakringsfragan } from "@/app/projekt/forsakringsfragan";
-import { FALTFEL_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
+import { FALTFEL_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { atgardFranSvar } from "@/doman/fragetradet";
@@ -37,10 +39,16 @@ import { useFormularfel } from "@/lib/formularfel-klient";
 import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
 import { forsakringValidering, type ForsakringUIState } from "@/lib/forsakring-formdata";
 import { FORDROJNING_MS } from "@/lib/fordrojning";
+import {
+  TOM_FORSAKRING,
+  glomHogensUtkast,
+  hogensUtkastNyckel,
+  lasHogensUtkast,
+  sparaHogensUtkast,
+} from "@/lib/hogens-utkast";
 
 const START: SkapaProjektResultat = {};
 const START_INTE: RaknasInteResultat = {};
-const TOM_FORSAKRING: ForsakringUIState = { arende: "", text: "" };
 const TEXTLANK_KLASS =
   "min-h-[44px] font-granssnitt text-base text-text-primar underline underline-offset-2 hover:text-text-sekundar";
 const STEGKORT_KLASS = "flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5";
@@ -66,6 +74,11 @@ export function HogFlode({
   const [fragaNr, setFragaNr] = useState(0);
   const [sista, setSista] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nyckel = hogensUtkastNyckel(kvitton.map((k) => k.id));
+  const [utkastLast, setUtkastLast] = useState(false);
+  // Flodet borjade pa ett sparat utkast. Da sager skarmen det och erbjuder
+  // Börja om (docs/design.md, "Och ett utkast går alltid att kasta").
+  const [franUtkast, setFranUtkast] = useState(false);
 
   const fragor = fragetradetsFragor(svar, flerAgare);
   const nr = Math.min(fragaNr, fragor.length - 1);
@@ -96,12 +109,34 @@ export function HogFlode({
     },
   });
 
+  // Bara vid start: ett utkast som andras medan flodet ar oppet ar vart eget.
   useEffect(() => {
-    if (resultat.skapat) router.replace(resultat.nasta ?? hogarna);
-  }, [resultat.skapat, resultat.nasta, router, hogarna]);
+    const u = lasHogensUtkast(nyckel);
+    if (u) {
+      setSvar(u.svar);
+      setForsakring(u.forsakring);
+      setFragaNr(u.fragaNr);
+      setSista(u.sista);
+      setFranUtkast(true);
+    }
+    setUtkastLast(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
-    if (inte.klar) router.replace(hogarna);
-  }, [inte.klar, router, hogarna]);
+    if (!utkastLast || klar) return;
+    sparaHogensUtkast(nyckel, { svar, forsakring, fragaNr: nr, sista });
+  }, [utkastLast, klar, nyckel, svar, forsakring, nr, sista]);
+
+  useEffect(() => {
+    if (!resultat.skapat) return;
+    glomHogensUtkast(nyckel);
+    router.replace(resultat.nasta ?? hogarna);
+  }, [resultat.skapat, resultat.nasta, router, hogarna, nyckel]);
+  useEffect(() => {
+    if (!inte.klar) return;
+    glomHogensUtkast(nyckel);
+    router.replace(hogarna);
+  }, [inte.klar, router, hogarna, nyckel]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [nr, sista]);
@@ -126,6 +161,18 @@ export function HogFlode({
     avbryt();
     const fran = nr;
     timer.current = setTimeout(() => framat(nytt, fran), FORDROJNING_MS);
+  }
+
+  /** Kastar utkastet och borjar fran forsta fragan med tomma svar. */
+  function borjaOm() {
+    glomHogensUtkast(nyckel);
+    avbryt();
+    rensa();
+    setSvar(TOMMA_SVAR);
+    setForsakring(TOM_FORSAKRING);
+    setFragaNr(0);
+    setSista(false);
+    setFranUtkast(false);
   }
 
   function tillbaka() {
@@ -165,6 +212,12 @@ export function HogFlode({
           noValidate
           className="flex flex-col gap-5"
         >
+          {franUtkast ? (
+            <div data-utkast="">
+              <Meddelanderuta>Det här är ett utkast du började på tidigare.</Meddelanderuta>
+            </div>
+          ) : null}
+
           <p className="font-granssnitt text-sm text-text-sekundar" data-valda="">
             {rubrik} · {kvitton.length === 1 ? "1 kvitto" : `${kvitton.length} kvitton`} ·{" "}
             {formateraKronor(kvitton.reduce((s, k) => s + k.belopp, 0))}
@@ -244,6 +297,14 @@ export function HogFlode({
               className={`${TEXTLANK_KLASS} self-start`}
             >
               Det hör inte till bostaden
+            </button>
+          ) : null}
+          {/* Börja om star kvar: ett utkast ska alltid ga att kasta. Den
+              flyttar henne inte i flodet och ar ingen navigering
+              (docs/design.md, "Och undantaget som inte är ett"). */}
+          {franUtkast ? (
+            <button type="button" onClick={borjaOm} className={`${TEXTLANK_KLASS} self-start`}>
+              Börja om
             </button>
           ) : null}
           {inte.fel ? (
