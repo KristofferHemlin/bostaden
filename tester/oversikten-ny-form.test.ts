@@ -57,7 +57,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
-import { deklarationerMedFragorKvar } from "@/app/startsidans-deklarationer";
+import { attSorteraText, deklarationerMedFragorKvar } from "@/app/startsidans-deklarationer";
 import { BostadsvalProvider, ToppradAdress } from "@/components/bostadsvaxlare";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
 import type { Deklaration } from "@/doman/deklarationer";
@@ -110,6 +110,13 @@ function kvittoUtanProjekt(dag = "2025-05-02") {
     dokumentdatum: datum(dag), betaldatum: datum(dag), skapad_at: new Date(Date.UTC(2025, 0, 1, 0, 0, n)),
   });
   h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp: 120_000 });
+}
+
+/** Ett kvitto utan projekt med svaret Räkna inte med det: sidan har ett
+ *  kvitto, och deklarationen ingen fråga om det. */
+function kvittoSomInteRaknas() {
+  kvittoUtanProjekt();
+  h.db.tabell("kostnad").at(-1)!.raknas_inte_med = true;
 }
 
 /** En inbjudan till Anna från Bertils bostad. */
@@ -211,9 +218,10 @@ describe("korten ovanför bostadskortet", () => {
   });
 
   it("fyra kort: de två första i ordningen, sedan den samlade raden med de andra två", async () => {
-    seeda();
-    kvittoUtanProjekt();
-    kvittoUtanProjekt();
+    // Nästa steg är köpeskillingen: efter försäljningen står kvitton utan
+    // projekt i deklarationens kort, inte i nästa steg (2026-12-21).
+    seeda({ kopeskilling: null });
+    kvittoSomInteRaknas();
     saltMedFragorKvar();
     inbjudanTillMig();
     minVantandeInbjudan();
@@ -222,12 +230,12 @@ describe("korten ovanför bostadskortet", () => {
     const rad = sida.querySelector<HTMLButtonElement>("[data-samlad-rad]")!;
     expect(rad.getAttribute("aria-expanded")).toBe("false");
     // Brickan, "2 saker till" och vad de är, åtskilda med " · ".
-    expect(ord(rad)).toBe("2 2 saker till 2 kvitton utan projekt · Doris har inte svarat");
+    expect(ord(rad)).toBe("2 2 saker till Köpeskillingen saknas · Doris har inte svarat");
   });
 
   it("fler än ett kort: alla kompakta, ingen framstegsrad och ingen anslutknapp", async () => {
     seeda();
-    kvittoUtanProjekt();
+    kvittoSomInteRaknas();
     saltMedFragorKvar();
     inbjudanTillMig();
     const sida = await sidan();
@@ -247,9 +255,10 @@ describe("korten ovanför bostadskortet", () => {
   });
 
   it("den samlade raden fäller ut korten på plats och blir Visa färre", async () => {
-    seeda();
-    kvittoUtanProjekt();
-    kvittoUtanProjekt();
+    // Nästa steg är köpeskillingen: efter försäljningen står kvitton utan
+    // projekt i deklarationens kort, inte i nästa steg (2026-12-21).
+    seeda({ kopeskilling: null });
+    kvittoSomInteRaknas();
     saltMedFragorKvar();
     inbjudanTillMig();
     minVantandeInbjudan();
@@ -276,6 +285,34 @@ describe("korten ovanför bostadskortet", () => {
       act(() => rot.unmount());
       behallare.remove();
     }
+  });
+
+  it("efter försäljningen: kvitton utan projekt är en rad i deklarationens kort och inget nästa steg", async () => {
+    seeda();
+    kvittoUtanProjekt();
+    kvittoUtanProjekt();
+    kvittoUtanProjekt();
+    const fore = await sidan();
+    // Före försäljningen står de i nästa steg, som förut.
+    expect(kortenOverst(fore)).toEqual(["nästa steg"]);
+    saltMedFragorKvar();
+    const sida = await sidan();
+    expect(kortenOverst(sida)).toEqual(["deklaration"]);
+    const rader = [...sida.querySelectorAll("[data-startsidans-fraga]")];
+    expect(rader.filter((r) => r.getAttribute("data-startsidans-fraga") === "kvitto")).toEqual([]);
+    const hograd = sida.querySelector('[data-startsidans-fraga="hogar"] a');
+    if (!hograd) throw new Error("raden om högarna saknas");
+    expect(hograd.getAttribute("href")).toBe("/export/hogar");
+    // Lydelserna ur design.md, "Startsidans kort för deklarationer".
+    expect(ren(hograd.firstElementChild?.textContent)).toBe(ur(/\| Startsidans rad för kvitton utan hög \| \*"([^"]+)"/));
+    const knapp = sida.querySelector("[data-fortsatt-med-kvittona]");
+    expect(knapp?.getAttribute("href")).toBe("/export/hogar");
+    expect(ren(knapp?.textContent)).toBe(ur(/\| Knappen när kvitton är kvar att lägga i en hög \| \*"([^"]+)"/));
+    expect(sida.querySelector("[data-svara-pa-fragorna]")).toBeNull();
+  });
+
+  it("raden for ett kvitto utan hog har design.md:s lydelse i singular", () => {
+    expect(attSorteraText(1)).toBe(ur(/\| Startsidans rad för kvitton utan hög \| [^|]*vid ett \*"([^"]+)"/));
   });
 
   it("bekräftelsen efter anslutning räknas inte bland korten", async () => {

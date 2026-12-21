@@ -59,7 +59,10 @@ import {
   StartsidansDeklaration,
   besvaradeText,
   deklarationerMedFragorKvar,
+  antalAttSortera,
+  attSorteraText,
 } from "@/app/startsidans-deklarationer";
+import { hogarnasAdress } from "@/lib/hogar";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { deklarationensRubrik, fragorKvar } from "@/lib/deklaration-text";
 import { deklarationensAdress } from "@/lib/tillbaka";
@@ -295,11 +298,16 @@ export default async function Oversikt({
   // den aldsta forsaljningen forst; inbjudan till mig; nasta steg; mina
   // vantande inbjudningar. Ar de fler an ett blir alla kompakta.
   const deklarationerKvar = deklarationerMedFragorKvar(dekl.deklarationer);
-  const nastaSteg = nastaStegFor(
+  // Efter forsaljningen ar kvitton utan projekt fragor i slutforsaljningens
+  // deklaration och sorteras i hogarna; deklarationens kort leder dit
+  // (docs/design.md, "Översikten, ny form", beslutat av Kristoffer
+  // 2026-12-21). Nasta steg upprepar dem inte.
+  const nastaStegForst = nastaStegFor(
     utanBelopp.map((k) => k.id),
     antalUtanProjekt,
     { kopeskilling: bostad.kopeskilling, agarandel },
   );
+  const nastaSteg = nastaStegForst?.slag === "kvitton" && sald ? null : nastaStegForst;
   const antalOverst =
     deklarationerKvar.length + inbjudningar.length + (nastaSteg ? 1 : 0) + vantandeInbjudningar.length;
   const kompakt = antalOverst > 1;
@@ -310,14 +318,14 @@ export default async function Oversikt({
       sammanfattning: `${deklarationensRubrik(d)}, ${fragorKvar(d.kvar)}`,
       innehall: kompakt ? (
         <KompaktKort
-          href={deklarationensAdress(d)}
+          href={antalAttSortera(d) > 0 ? hogarnasAdress(d) : deklarationensAdress(d)}
           ikon={
             <Ikonruta>
               <ChecklistaIkon />
             </Ikonruta>
           }
           rubrik={deklarationensRubrik(d)}
-          rad={`${fragorKvar(d.kvar)} · ${besvaradeText(d)}`}
+          rad={antalAttSortera(d) > 0 ? attSorteraText(antalAttSortera(d)) : `${fragorKvar(d.kvar)} · ${besvaradeText(d)}`}
           data={{ "data-startsidans-deklaration": d.slag }}
         />
       ) : (

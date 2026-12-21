@@ -2321,7 +2321,7 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 **En såld bostad – beslutat av Kristoffer 2026-12-15.** Efter försäljningen är det hon ska göra att deklarera, inte att samla kvitton. Därför:
 
 - **Översikten har ingen Lägg till kvitto när bostaden är såld – beslutat av Kristoffer 2026-12-16.** Knappen är borta under bostadskortet och i kortet nedan; bostadskortet, projekten och kvittolistan står kvar. En faktura som kommer efter försäljningen läggs in från fliken *Kvitton*, som behåller sin knapp, och checklistan frågar om kvitton daterade efter försäljningen. Från 2026-12-15 till 2026-12-16 var knappen en sandknapp efter försäljningen, och dessförinnan först när deklarationen var klar.
-- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
+- **Skärmens orange element är deklarationens.** Står slutförsäljningens deklarationskort ensamt med frågor kvar, har det sist en primärknapp, **"Svara på frågorna"**, som leder till checklistan. **Finns kvitton kvar att lägga i en hög heter knappen "Fortsätt med kvittona"** och leder till *Kvittona i högar* – beslutat av Kristoffer 2026-12-21. När deklarationen är klar är det *Öppna underlaget*, som ovan. Är korten kompakta har skärmen inget orange element: ett kompakt kort har ingen knapp. Ett kort för en delförsäljning får aldrig knappen. Det gäller sålda bostäder med och utan kvitton.
 - **En såld bostad visar aldrig förstaskärmen.** Den är skriven för den som ska börja samla kvitton, och *"Spara kvittona nu, dra av dem när du säljer"* är fel besked till den som redan har sålt. Saknar en såld bostad kvitton, och har slutförsäljningens deklaration frågor kvar, står i stället ett kort med rubriken i rubrikstil och en rad i dämpad text, utan knapp:
 
 | Del | Text |
@@ -2333,11 +2333,13 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **När deklarationen är klar visas kortet inte – beslutat av Kristoffer 2026-12-16.** Då säger deklarationskortet samma sak under talen (se *Den klara deklarationen*), och två kort med samma besked under varandra är ett för mycket. Kortet hade till dess *Lägg till kvitto* som sandknapp och stod kvar också när deklarationen var klar.
 
-**Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
+**Högst två kort ovanför bostadskortet.** Ordningen avgör vilka två: 1) deklarationer med frågor kvar, den äldsta försäljningen först, en per deklaration och aldrig ihopslagna, eftersom varje försäljning har sina egna svar; 2) inbjudan till mig; 3) nästa steg (N kvitton som saknar belopp, annars N kvitton utan projekt före försäljningen, annars köpeskillingen, annars ägarandelen, som förut ett i taget); 4) mina väntande inbjudningar. Bekräftelsen efter anslutning räknas inte, den är tillfällig och går att stänga.
+
+**Efter försäljningen är kvitton utan projekt inget nästa steg – beslutat av Kristoffer 2026-12-21.** De är frågor i slutförsäljningens deklaration och sorteras i *Kvittona i högar*, och deklarationens kort leder dit. Två kort om samma kvitton är ett för mycket. Före försäljningen står kortet kvar tills vidare.
 
 **Finns fler än två visas en samlad rad** efter de två: en mörk rund bricka med antalet, "N saker till" i fetstil och under det vad de är, åtskilda med " · " (till exempel "Inbjudan från Sara · 4 kvitton utan projekt · Ali har inte svarat"), och en nedåtpil. Yta yta-nedsankt, rundad 14 px. Ett tryck fäller ut korten på plats i samma ordning, och raden blir "Visa färre". Ingenting försvinner, det fälls bara ihop.
 
-**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
+**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Har deklarationen kvitton kvar att lägga i en hög är raden i stället *"3 kvitton kvar att lägga i en hög"*, och kortet leder till dess *Kvittona i högar*. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
 
 **Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: ett dokument för kvitton som saknar belopp, en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
 
@@ -4335,10 +4337,14 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Startsidan har ett kort överst för varje deklaration med frågor kvar.** Vit yta, tunn kant i `--linje`, ingen orange yta. Rubriken är deklarationens rubrik och läget står till höger i `--accent`, som i listan över deklarationer. Under rubriken en rad i sekundär ton, och sedan en rad per obesvarad fråga med *Svara* till höger, högst tre; finns fler leder en sista rad till checklistan. Varje rad leder dit frågan besvaras. Kortet visar inga belopp och försvinner när deklarationen är klar. Det står efter kortet om ägarandelen och före inbjudningskortet. *(Historik för ordningen och formen, ersatt 2026-12-13: se* Översikten, ny form*.)*
 
+**Kvitton utan hög blir en enda rad – beslutat av Kristoffer 2026-12-21.** I stället för en rad per kvitto står *"N kvitton kvar att lägga i en hög"* med *Svara*, och raden leder till deklarationens *Kvittona i högar* – slutförsäljningens eller delförsäljningens. Den räknas som en av de tre raderna och står där det första av kvittona stod i checklistans ordning.
+
 | Var | Text |
 |---|---|
 | Startsidans rad under rubriken | *"Beloppen räknas fram när frågorna är besvarade."* |
 | Startsidans sista rad vid fler än tre | *"Alla frågor"* |
+| Startsidans rad för kvitton utan hög | *"3 kvitton kvar att lägga i en hög"*, och vid ett *"1 kvitto kvar att lägga i en hög"* |
+| Knappen när kvitton är kvar att lägga i en hög | *"Fortsätt med kvittona"* |
 
 #### Så räknar Skatteverket resultatet
 

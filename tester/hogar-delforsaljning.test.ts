@@ -53,6 +53,7 @@ import { laggIHog } from "@/app/export/hogar/actions";
 import DelforsaljningensHogarSida from "@/app/export/hogar/[deklaration]/page";
 import SvaraForHogSida from "@/app/export/hogar/svara/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
+import OversiktSida from "@/app/page";
 import { svarsvagFor } from "@/app/export/svarsvag";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { hogarnasAdress } from "@/lib/hogar";
@@ -197,5 +198,19 @@ describe("delforsaljningens hogar", () => {
       (await SvaraForHogSida({ searchParams: Promise.resolve({ k: GAMMALT, d: "../projekt" }) })) as ReactElement,
     );
     expect(html).toContain('name="hogarna" value="/export/hogar"');
+  });
+
+  it("oversikten: delforsaljningens kort sager hur manga kvitton som ar kvar och leder till dess hogar", async () => {
+    await seeda();
+    const { d } = await delen();
+    const html = renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve({}) })) as ReactElement);
+    // Tva deklarationer med fragor kvar: korten ar kompakta.
+    const kort = html.match(/<a[^>]*data-startsidans-deklaration="del"[^>]*>[\s\S]*?<\/a>/);
+    if (!kort) throw new Error("delförsäljningens kort finns inte på översikten");
+    expect(kort[0]).toContain(`href="/export/hogar/${d.id}"`);
+    const text = kort[0].replace(/<[^>]+>/g, "|").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
+    expect(text).toContain("|1 kvitto kvar att lägga i en hög|");
+    // Slutforsaljningens kort leder till sina egna hogar.
+    expect(html).toMatch(/<a[^>]*data-startsidans-deklaration="slut"[^>]*href="\/export\/hogar"|<a[^>]*href="\/export\/hogar"[^>]*data-startsidans-deklaration="slut"/);
   });
 });

@@ -16,6 +16,7 @@ import type { Deklaration } from "@/doman/deklarationer";
 import { SVARA, deklarationensRubrik, fragansRadtext, lageText } from "@/lib/deklaration-text";
 import { STARTSIDAN_ALLA, STARTSIDAN_UNDERRAD } from "@/lib/foreningstal-text";
 import { deklarationensAdress } from "@/lib/tillbaka";
+import { hogarnasAdress } from "@/lib/hogar";
 import type { Svarsvag } from "@/app/export/checklista";
 
 const HOGST = 3;
@@ -51,8 +52,15 @@ export function StartsidansDeklaration({
    *  (docs/design.md, "En såld bostad", 2026-12-15). */
   primar?: boolean;
 }) {
-  const obesvarade = d.fragor.filter((f) => !f.besvarad);
   const checklistan = deklarationensAdress(d);
+  // Kvitton utan hog sorteras i deklarationens hogar, alla pa en gang
+  // (src/app/export/hogar): de blir en rad, och kortets knapp leder dit sa
+  // lange nagot ar kvar att sortera (docs/design.md, "Startsidans kort för
+  // deklarationer" och "En såld bostad", beslutat av Kristoffer 2026-12-21).
+  const attSortera = antalAttSortera(d);
+  const obesvarade = d.fragor.filter((f) => !f.besvarad && !arHogfraga(f));
+  const forsta = d.fragor.findIndex((f) => !f.besvarad);
+  const hogradenForst = forsta >= 0 && arHogfraga(d.fragor[forsta]);
   return (
     <Kort>
       <section className="p-4" data-startsidans-deklaration={d.slag}>
@@ -64,7 +72,8 @@ export function StartsidansDeklaration({
           {besvaradeText(d)}. {STARTSIDAN_UNDERRAD}
         </p>
         <ul className="mt-2 divide-y divide-linje border-t border-linje">
-          {obesvarade.slice(0, HOGST).map((f, i) => {
+          {attSortera > 0 && hogradenForst ? <Hograd antal={attSortera} href={hogarnasAdress(d)} /> : null}
+          {obesvarade.slice(0, attSortera > 0 ? HOGST - 1 : HOGST).map((f, i) => {
             const v = vag(f);
             const href = v.slag === "sida" ? v.href : checklistan;
             return (
@@ -81,7 +90,8 @@ export function StartsidansDeklaration({
               </li>
             );
           })}
-          {obesvarade.length > HOGST ? (
+          {attSortera > 0 && !hogradenForst ? <Hograd antal={attSortera} href={hogarnasAdress(d)} /> : null}
+          {obesvarade.length > (attSortera > 0 ? HOGST - 1 : HOGST) ? (
             <li data-startsidans-alla="">
               <Link
                 href={checklistan}
@@ -92,7 +102,11 @@ export function StartsidansDeklaration({
             </li>
           ) : null}
         </ul>
-        {primar ? (
+        {primar && attSortera > 0 ? (
+          <Link href={hogarnasAdress(d)} className={`${PRIMARKNAPP_KLASS} mt-4`} data-fortsatt-med-kvittona="">
+            {FORTSATT_MED_KVITTONA}
+          </Link>
+        ) : primar ? (
           <Link href={checklistan} className={`${PRIMARKNAPP_KLASS} mt-4`} data-svara-pa-fragorna="">
             {SVARA_PA_FRAGORNA}
           </Link>
@@ -100,4 +114,37 @@ export function StartsidansDeklaration({
       </section>
     </Kort>
   );
+}
+
+export const FORTSATT_MED_KVITTONA = "Fortsätt med kvittona";
+
+/** "3 kvitton kvar att lägga i en hög" – raden som ersätter en fråga per kvitto. */
+export function attSorteraText(antal: number): string {
+  return `${antal === 1 ? "1 kvitto" : `${antal} kvitton`} kvar att lägga i en hög`;
+}
+
+function Hograd({ antal, href }: { antal: number; href: string }) {
+  return (
+    <li data-startsidans-fraga="hogar">
+      <Link
+        href={href}
+        className="flex min-h-[44px] items-center justify-between gap-3 py-2 font-granssnitt text-sm hover:bg-yta-hover"
+      >
+        <span className="min-w-0 text-text-primar">{attSorteraText(antal)}</span>
+        <span className="whitespace-nowrap font-medium text-text-primar">
+          <span className="underline underline-offset-2">{SVARA}</span> <span aria-hidden>→</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function arHogfraga(f: Deklaration["fragor"][number]): boolean {
+  return f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog";
+}
+
+/** Deklarationens obesvarade kvitton utan hog – de som sorteras i dess
+ *  hogar, slutforsaljningens eller en delforsaljnings. */
+export function antalAttSortera(d: Pick<Deklaration, "fragor">): number {
+  return d.fragor.filter((f) => !f.besvarad && arHogfraga(f)).length;
 }
