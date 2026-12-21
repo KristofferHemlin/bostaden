@@ -183,10 +183,10 @@ describe("högarnas rader", () => {
       // Skälet står efter pricken och året, i stället för vad det räknas som.
       return prick ? prick.nextElementSibling!.textContent!.trim() : null;
     };
-    // Ett projekt utan svar står under Väntar på svar, inte i en hög.
-    const vantar = s.div.querySelector('section[aria-labelledby="vantar"]');
-    expect(vantar?.textContent ?? "").toContain("Rivning");
-    expect(() => listrad(s.div, "Rivning")).toThrow("Ingen rad för Rivning");
+    // Ett projekt utan svar står i listan med pricken och raden om frågorna
+    // (alternativ C, 2026-12-21), och leder till frågorna.
+    expect(skalet("Rivning")).toBe("Frågorna väntar på svar");
+    expect(listrad(s.div, "Rivning").querySelector("a")!.getAttribute("href")).toMatch(/\/redigera\?/);
     expect(skalet("Målade fasaden")).toBe(`2024 · ${lydelse("Merkostnaden behöver ett svar")}`);
     expect(skalet("Bytte fönster")).toBeNull();
     expect(skalet("Byggde förråd")).toBeNull();

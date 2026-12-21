@@ -52,7 +52,7 @@ import { laggTillKvitton } from "@/app/projekt/[id]/kvitton/actions";
 import LaggTillSida from "@/app/projekt/[id]/kvitton/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import ProjektSida from "@/app/projekt/[id]/page";
-import HogarSida from "@/app/hogar/page";
+import ValjKvittonSida from "@/app/hogar/valj/page";
 import { likvardigtMasteAngesFel, likvardigtOverBeloppetFel } from "@/lib/fragetradet-formdata";
 import { LIKVARDIGT_ETIKETT } from "@/app/projekt/fragetradet";
 import { MERKOSTNAD_ANDRAD_FRAGA } from "@/doman/regeltext";
@@ -210,9 +210,9 @@ describe("sidan", () => {
   }
 
   // Högarnas lista ersatte projektskapandets sista steg 2026-12-21.
-  it("är samma lista som högarnas Att sortera, rad för rad", async () => {
+  it("är samma lista som högarnas val av kvitton, rad för rad", async () => {
     const lagg = await rendera(LaggTillSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
-    const hogar = await rendera(HogarSida());
+    const hogar = await rendera(ValjKvittonSida());
     const lista = (div: HTMLElement) => div.querySelector('ul:has(input[type="checkbox"])')!.outerHTML;
     // Förutsättningen: listan har rader, och samma rader som urvalet säger.
     expect(lagg.div.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);

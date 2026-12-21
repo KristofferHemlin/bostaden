@@ -52,6 +52,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import HogarSida from "@/app/hogar/page";
+import ValjKvittonSida from "@/app/hogar/valj/page";
 import DeklarationSida from "@/app/export/page";
 
 const ren = (t: string | null | undefined) => (t ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
@@ -110,14 +111,21 @@ const SIDORNA = {
   översikten: () => sida(OversiktSida({ searchParams: Promise.resolve({}) })),
 } as const;
 
-/** Talet i högarnas Att sortera (fliken som ersatte projektlistan
- *  2026-12-21), eller null när listan inte visas. */
+/** Talet i högarnas rad överst (fliken som ersatte projektlistan
+ *  2026-12-21), eller null när raden inte visas. Visas den ska valet av
+ *  kvitton (/hogar/valj) säga samma tal i Att sortera. */
 async function hogarnasTal(): Promise<number | null> {
   const s = await sida(HogarSida());
-  const rubrik = s.querySelector("#att-sortera");
-  if (!rubrik) return null;
-  const m = ren(rubrik.textContent).match(/^Att sortera · (\d+)$/);
-  if (!m) throw new Error(`rubriken är "${ren(rubrik.textContent)}"`);
+  const rader = [...s.querySelectorAll("h2")].filter((h) => /ligger inte i en hög$/.test(ren(h.textContent)));
+  if (rader.length === 0) return null;
+  if (rader.length !== 1) throw new Error(`${rader.length} rader om kvitton utan hög, väntade en`);
+  const m = ren(rader[0].textContent).match(/^(\d+) kvitto(?:n)? ligger inte i en hög$/);
+  if (!m) throw new Error(`raden är "${ren(rader[0].textContent)}"`);
+  const valet = await sida(ValjKvittonSida());
+  const rubrik = valet.querySelector("#att-sortera");
+  const v = ren(rubrik?.textContent).match(/^Att sortera · (\d+)$/);
+  if (!v) throw new Error(`valets rubrik är "${ren(rubrik?.textContent)}"`);
+  expect(Number(v[1]), "valet och raden säger olika").toBe(Number(m[1]));
   return Number(m[1]);
 }
 

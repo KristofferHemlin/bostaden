@@ -90,7 +90,7 @@ const { createRoot } = await import("react-dom/client");
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { default: Oversikt } = await import("@/app/page");
 const { default: KvittolistaSida } = await import("@/app/kostnad/page");
-const { default: HogarSida } = await import("@/app/hogar/page");
+const { default: ValjKvittonSida } = await import("@/app/hogar/valj/page");
 const { default: ProjektSida } = await import("@/app/projekt/[id]/page");
 const { default: KvittonaSida } = await import("@/app/projekt/[id]/kvitton/andra/page");
 const { Avdelningsrubrik } = await import("@/components/skarm");
@@ -230,7 +230,9 @@ beforeAll(async () => {
   const kroppar: Record<string, string> = Object.fromEntries(
     Object.entries(sidor).map(([namn, vy]) => [namn, renderToStaticMarkup(vy)]),
   );
-  kroppar.hogar = renderToStaticMarkup(await HogarSida());
+  // Kryssrutelistan star sedan alternativ C (2026-12-21) pa valet av
+  // kvitton, forsta skarmen i hogflodet.
+  kroppar.hogar = renderToStaticMarkup(await ValjKvittonSida());
   for (const [namn, kropp] of Object.entries(kroppar)) {
     // Bada anteckningarna maste finnas pa sidan – annars mats ingenting.
     // Det besvarade projektet har inga kvitton; det finns for delarnas rubriker.
@@ -423,12 +425,12 @@ describe("projektsidans tre delar har rubriker av samma form", () => {
   }, 60_000);
 });
 
-// Hogarnas forklarande text star pa sidans bakgrund, i linje med rubriken –
-// inte inne i ett kort med texten tatt mot kortets vansterkant (uppmatt i
-// genomklickningen 2026-12-21). Matt i Chrome med appens CSS vid skrivbords-
-// och telefonbredd: textens vanstra kant mot rubrikens, och att ingen
-// forfader mellan texten och <main> har en synlig kant.
-describe("högarnas förklarande text står i linje med rubriken, utanför kort", () => {
+// Hogarnas forklarande text star pa sidans bakgrund – inte inne i ett kort
+// med texten tatt mot kortets vansterkant (uppmatt i genomklickningen
+// 2026-12-21). Sedan alternativ C star den pa valet av kvitton. Matt i
+// Chrome med appens CSS vid skrivbords- och telefonbredd: att ingen forfader
+// har en synlig kant, och textens vanstra kant mot Att sorteras.
+describe("högarnas förklarande text står utanför kort, i linje med listans rubrik", () => {
   it.each([1280, 390])("vid %s px", async (bredd) => {
     await cdp("Emulation.setDeviceMetricsOverride", { width: bredd, height: 900, deviceScaleFactor: 1, mobile: bredd < 768 });
     await cdp("Page.navigate", { url: `${adress}hogar` });
@@ -437,19 +439,19 @@ describe("högarnas förklarande text står i linje med rubriken, utanför kort"
       awaitPromise: true,
       returnByValue: true,
       expression: `(async () => {
-        const p = [...document.querySelectorAll('main p')].find(e => e.textContent.trim().startsWith('Välj ett eller flera kvitton'));
-        const h1 = [...document.querySelectorAll('main h1')].find(e => e.textContent.trim() === 'Kvittona i högar');
+        const p = [...document.querySelectorAll('p')].find(e => e.textContent.trim().startsWith('Välj ett eller flera kvitton'));
+        const h1 = document.querySelector('#att-sortera');
         if (!p || !h1) return { finns: false, textVanster: 0, rubrikVanster: 0, kantade: [] };
         const vanster = (el) => { const r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getClientRects()[0].left); };
         const kantade = [];
-        for (let el = p.parentElement; el && el.tagName !== 'MAIN'; el = el.parentElement) {
+        for (let el = p.parentElement; el && el !== document.body; el = el.parentElement) {
           if (parseFloat(getComputedStyle(el).borderLeftWidth) > 0) kantade.push(el.tagName + '.' + el.className.slice(0, 40));
         }
         return { finns: true, textVanster: vanster(p), rubrikVanster: vanster(h1), kantade };
       })()`,
     });
     const m = svar.result.value;
-    expect(m.finns, "texten eller rubriken hittades inte på högarna").toBe(true);
+    expect(m.finns, "texten eller Att sortera hittades inte på valet av kvitton").toBe(true);
     expect(m.kantade, "texten ligger i ett kort").toEqual([]);
     expect(m.textVanster).toBe(m.rubrikVanster);
   }, 60_000);

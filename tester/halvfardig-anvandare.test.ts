@@ -168,9 +168,11 @@ describe("vad en halvfärdig användare ser", () => {
   it("högarna: det gamla projektet heter som sina kvitton och väntar, det tomma har inget fel", async () => {
     const s = await sida(HogarSida());
     inget(s, "högarna");
-    const sektion = (id: string) => s.querySelector(`section[aria-labelledby="${id}"]`)?.textContent ?? "";
-    expect(sektion("vantar")).toContain(NAMNET);
-    expect(sektion("i-hog")).not.toContain(NAMNET);
+    // Sedan alternativ C (2026-12-21) star det vantande projektet i listan
+    // med raden om fragorna, och bara en gang.
+    const medNamnet = [...s.querySelectorAll("[data-projektrad]")].filter((r) => r.textContent?.includes(NAMNET));
+    expect(medNamnet).toHaveLength(1);
+    expect(medNamnet[0].textContent).toContain("Frågorna väntar på svar");
     const rad = [...s.querySelectorAll("[data-projektrad]")].find((r) => r.textContent?.startsWith("Badrum 2022"));
     expect(rad?.textContent).toContain("Grundförbättring och reparation");
   });

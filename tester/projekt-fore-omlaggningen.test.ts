@@ -212,15 +212,18 @@ describe("redigeringen", () => {
 describe("listan och underlaget", () => {
   // Hogarna ersatte projektlistan 2026-12-21: det gamla projektet star
   // under Väntar på svar och leder till redigeringen, och bara det.
-  it("högarna visar det gamla projektet under Väntar på svar, och bara det", async () => {
+  it("högarna visar det gamla projektet som väntande, och bara det", async () => {
     const s = await dom(HogarSida());
-    const sektion = (id: string) => s.querySelector(`section[aria-labelledby="${id}"]`);
-    const vantar = sektion("vantar");
-    if (!vantar) throw new Error("sektionen Väntar på svar finns inte");
-    const lankar = [...vantar.querySelectorAll("a")];
-    expect(lankar.map((a) => a.textContent?.replace("›", "").trim())).toEqual([NAMNET]);
-    expect(new URL(lankar[0].getAttribute("href")!, "https://bostad.test").pathname).toBe(`/projekt/${HOG}/redigera`);
-    expect(sektion("i-hog")?.textContent ?? "").toContain("Ny altan");
+    // Sedan alternativ C (2026-12-21) star det i listan, med pricken och
+    // raden om fragorna, och leder till fragorna.
+    const rader = [...s.querySelectorAll("li[data-projektrad]")];
+    const vantar = rader.filter((li) => li.textContent?.includes("Frågorna väntar på svar"));
+    expect(vantar).toHaveLength(1);
+    const lank = vantar[0].querySelector("a")!;
+    expect(lank.querySelector("span span")?.textContent).toBe(NAMNET);
+    expect(vantar[0].querySelector("[data-atgardsprick]")).not.toBeNull();
+    expect(new URL(lank.getAttribute("href")!, "https://bostad.test").pathname).toBe(`/projekt/${HOG}/redigera`);
+    expect(rader.some((li) => li.textContent?.includes("Ny altan") && !li.textContent.includes("Frågorna väntar"))).toBe(true);
   });
 
   it("deklarationens fråga leder från det gamla projektet till redigeringen", async () => {

@@ -50,6 +50,7 @@ import { laggIHog, raknaInteMedKvittona } from "@/app/hogar/actions";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { renderToStaticMarkup } from "react-dom/server";
 import HogarSida from "@/app/hogar/page";
+import ValjKvittonSida from "@/app/hogar/valj/page";
 import { writeFileSync } from "node:fs";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000e7";
@@ -255,24 +256,27 @@ describe("listan Kvittona i högar", () => {
     if (process.env.HOGAR_HTML) writeFileSync(process.env.HOGAR_HTML, html);
     return { html, text: ren(html) };
   }
+  async function valet() {
+    const html = renderToStaticMarkup(await ValjKvittonSida());
+    return { html, text: ren(html) };
+  }
 
   it("osorterade kvitton att valja, hogarna och Räknas inte, var for sig", async () => {
     await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
-    // Att sortera: bara kakelkvittot.
-    expect(text).toContain("|Att sortera · 1|");
-    const sektion = (id: string) => {
-      const m = html.match(new RegExp(`<section aria-labelledby="${id}"[\\s\\S]*?</section>`));
-      if (!m) throw new Error(`sektionen ${id} finns inte`);
-      return ren(m[0]);
-    };
-    expect(sektion("att-sortera")).toContain("|Badrummet|");
-    expect(sektion("att-sortera")).not.toContain("Bauhaus");
-    // Ligger i en hog: hogen Förbättring med projektet, och Räknas inte med
-    // det blandade kvittot och dess belopp.
-    expect(sektion("i-hog")).toContain("|Förbättring|Badrummet|");
-    expect(sektion("i-hog")).toContain("|Räknas inte|Bauhaus|10 000 kr|");
+    // Raden overst: ett kvitto utan hog, och knappen till valet.
+    expect(text).toContain("|1 kvitto ligger inte i en hög|De räknas inte med förrän de gör det.|Lägg i en hög|");
+    expect(html).toMatch(/<a[^>]*href="\/hogar\/valj"[^>]*>Lägg i en hög<\/a>/);
+    // Valet: bara kakelkvittot.
+    const v = await valet();
+    expect(v.text).toContain("|Att sortera · 1|");
+    expect(v.text).toContain("|Badrummet|");
+    expect(v.text).not.toContain("Bauhaus");
+    // Listan: hogen med vad den raknas som, och Räknas inte med det
+    // blandade kvittot och dess belopp.
+    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
+    expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
     // Ocksa efter forsaljningen ar hogarna fliken (2026-12-21), inte ett
     // steg med Stäng tillbaka till deklarationen.
     expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);
@@ -282,8 +286,37 @@ describe("listan Kvittona i högar", () => {
     await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { text } = await listan();
-    expect(text).toContain("|Alla kvitton ligger i en hög.|");
-    expect(text).not.toContain("Att sortera");
+    // Bara listan: ingen rad om kvitton utan hog, och ingen knapp.
+    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
+    expect(text).not.toContain("ligger inte i en hög");
+    expect(text).not.toContain("Lägg i en hög");
+  });
+
+  // Alternativ C (2026-12-21): sidan ar en lista over hogarna. Raden overst
+  // med den orange knappen finns bara nar kvitton saknar hog, och valet av
+  // kvitton ar en egen skarm.
+  it("en orange knapp när kvitton saknar hög, ingen när alla ligger i en", async () => {
+    const orange = (html: string) => (html.match(/class="[^"]*\bbg-accent\b[^"]*"[^>]*>Lägg i en hög</g) ?? []).length;
+    const fore = await listan();
+    expect(fore.text).toContain("|3 kvitton ligger inte i en hög|");
+    expect(orange(fore.html)).toBe(1);
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
+    const efter = await listan();
+    expect(efter.text).not.toContain("ligger inte i en hög");
+    expect(orange(efter.html)).toBe(0);
+  });
+
+  it("valet av kvitton leder till högarna när inget kvitto är kvar att välja", async () => {
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
+    await expect(ValjKvittonSida()).rejects.toThrow("NEXT_REDIRECT /hogar");
+  });
+
+  it("utan högar och utan kvitton att välja säger sidan var högarna kommer att stå", async () => {
+    await raknaInteMedKvittona({}, formular({}, [ROR, KAKEL, BLANDAT]));
+    const { text } = await listan();
+    expect(text).toContain("|Här står dina högar när du lagt kvitton i dem.|");
+    expect(text).toContain("|Räknas inte|");
+    expect(text).not.toContain("ligger inte i en hög");
   });
 
   // Hogarna ersatte fliken Projekt 2026-12-21 (beslutat av Kristoffer,
@@ -293,16 +326,13 @@ describe("listan Kvittona i högar", () => {
     await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
-    const sektion = (id: string) => {
-      const m = html.match(new RegExp(`<section aria-labelledby="${id}"[\\s\\S]*?</section>`));
-      if (!m) throw new Error(`sektionen ${id} finns inte`);
-      return ren(m[0]);
-    };
-    expect(text).toContain("|Att sortera · 1|");
-    expect(sektion("att-sortera")).toContain("|Badrummet|");
-    expect(sektion("att-sortera")).not.toContain("Bauhaus");
-    expect(sektion("i-hog")).toContain("|Förbättring|Badrummet|");
-    expect(sektion("i-hog")).toContain("|Räknas inte|Bauhaus|10 000 kr|");
+    expect(text).toContain("|1 kvitto ligger inte i en hög|");
+    const v = await valet();
+    expect(v.text).toContain("|Att sortera · 1|");
+    expect(v.text).toContain("|Badrummet|");
+    expect(v.text).not.toContain("Bauhaus");
+    expect(text).toMatch(/\|Badrummet\|[0-9–]+ · Grundförbättring\|/);
+    expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
     // Fliken, inte ett steg i deklarationen: flikraden med Högar aktiv,
     // och ingen Stäng tillbaka till en deklaration som inte finns.
     expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);

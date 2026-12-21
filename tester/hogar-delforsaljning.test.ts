@@ -51,6 +51,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { laggIHog } from "@/app/hogar/actions";
 import DelforsaljningensHogarSida from "@/app/hogar/[deklaration]/page";
+import DelforsaljningensValjSida from "@/app/hogar/[deklaration]/valj/page";
 import SvaraForHogSida from "@/app/hogar/svara/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import OversiktSida from "@/app/page";
@@ -153,11 +154,19 @@ describe("delforsaljningens hogar", () => {
     const html = renderToStaticMarkup(
       (await DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
     );
-    // Kvittona star med leverantoren i listan (KvittoKryssLista).
-    expect(html).toContain("Gamla Färghandeln");
-    expect(html, "ett kvitto efter delförsäljningen hör till slutförsäljningen").not.toContain("Byggmax");
     const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
     expect(stang?.[1]).toBe(`/export/delforsaljning/${d.id}`);
+    // Raden overst leder till delforsaljningens val av kvitton.
+    const knapp = html.match(/<a[^>]*href="([^"]*)"[^>]*>Lägg i en hög<\/a>/);
+    expect(knapp?.[1]).toBe(`/hogar/${d.id}/valj`);
+    // Valet: kvittona star med leverantoren (KvittoKryssLista), och Stäng
+    // leder tillbaka till delforsaljningens hogar.
+    const valet = renderToStaticMarkup(
+      (await DelforsaljningensValjSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
+    );
+    expect(valet).toContain("Gamla Färghandeln");
+    expect(valet, "ett kvitto efter delförsäljningen hör till slutförsäljningen").not.toContain("Byggmax");
+    expect(valet.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/)?.[1]).toBe(`/hogar/${d.id}`);
   });
 
   it("en adress som inte ar lasarens delforsaljning leder till deklarationerna", async () => {
