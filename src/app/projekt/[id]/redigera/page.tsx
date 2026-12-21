@@ -151,6 +151,13 @@ export default async function RedigeraProjektSida({
               ? String(projekt.skick_forsaljning)
               : ""
         }
+        sparat={{
+          atgardstyp: projekt.atgardstyp,
+          battre_kvalitet: projekt.battre_kvalitet,
+          merkostnad: projekt.merkostnad,
+          skick_forvarv: projekt.skick_forvarv,
+        }}
+        sparatSkickForsaljning={bostad.forsaljningsdatum === null ? null : projekt.skick_forsaljning}
         varden={{
           namn: projekt.namn,
           ...harledFragetradetSvar(projekt.atgardstyp, projekt.battre_kvalitet),

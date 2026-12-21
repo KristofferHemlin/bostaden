@@ -9,7 +9,7 @@
 // fas 2, sa fragorna aldrig glider isar mellan flodena.
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState, type FormEvent } from "react";
 import { redigeraProjekt, type ProjektResultat } from "../../actions";
 import {
   FragetradetFalt,
@@ -24,9 +24,18 @@ import {
   FALTFEL_KLASS,
   Meddelanderuta,
   PRIMARKNAPP_KLASS,
+  SEKUNDARKNAPP_KLASS,
 } from "@/components/skarm";
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
+import { tolkaFragetradetSvaren } from "@/lib/fragetradet-formdata";
+import {
+  ARKETS_RUBRIK,
+  BEHALL_SOM_DET_VAR,
+  SPARA_ANDRINGEN,
+  andringarVidSparande,
+  type Svarslage,
+} from "@/lib/andringsarket";
 
 const START: ProjektResultat = {};
 
@@ -44,7 +53,14 @@ export function RedigeraProjektForm({
   flerAgare,
   forsakring,
   titel,
+  sparat,
+  sparatSkickForsaljning = null,
 }: {
+  /** De sparade svaren – arket "Det här ändras om du sparar" jamfor med dem
+   *  (src/lib/andringsarket.ts). */
+  sparat: Svarslage;
+  /** Det sparade skicket vid forsaljningen, null utan svar. */
+  sparatSkickForsaljning?: number | null;
   /** Topradens titel: "Frågorna", eller "Berätta vad du gjort" for ett
    *  projekt utan svar. */
   titel: string;
@@ -94,6 +110,35 @@ export function RedigeraProjektForm({
       (forsakring ? forsakringValidering(forsakring.betalt)(formData) : null),
   });
 
+  // Arket (designforslaget "Hela resan", F7–F8): visas i stallet for att
+  // spara nar andringen far foljder, och sparar forst nar hon bekraftat.
+  const [ark, setArk] = useState<string[] | null>(null);
+  const bekraftat = useRef(false);
+  function hanteraSubmit(e: FormEvent<HTMLFormElement>) {
+    if (!bekraftat.current) {
+      const tolkat = tolkaFragetradetSvaren(new FormData(e.currentTarget), {
+        belopp: projektetsBelopp,
+        harRot: projektetHarRot,
+      });
+      // Ett svar som inte gar att tolka visas som fel av den vanliga vagen.
+      if (!("fel" in tolkat)) {
+        const rader = andringarVidSparande({
+          fore: sparat,
+          efter: tolkat,
+          belopp: projektetsBelopp,
+          skickForsaljning: sparatSkickForsaljning,
+        });
+        if (rader.length > 0) {
+          e.preventDefault();
+          setArk(rader);
+          return;
+        }
+      }
+    }
+    bekraftat.current = false;
+    hanteraSparaSubmit(e);
+  }
+
   return (
     <>
       {/* Topprad med Avbryt och titeln, Spara fast i foten (docs/design.md,
@@ -110,7 +155,7 @@ export function RedigeraProjektForm({
         <form
           ref={formRef}
           action={spara}
-          onSubmit={hanteraSparaSubmit}
+          onSubmit={hanteraSubmit}
           noValidate
           className="flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5"
         >
@@ -131,7 +176,11 @@ export function RedigeraProjektForm({
           <FragetradetFalt
             initial={varden}
             fel={faltfel}
-            onAndring={rensaFel}
+            onAndring={() => {
+              rensaFel();
+              // Ett nytt svar gor arket inaktuellt.
+              setArk(null);
+            }}
             helaBeloppet={projektetsSumma}
             // Utan belopp att vaga den mot skjuts merkostnadsfragan upp
             // (docs/design.md, "Att skapa ett projekt"); ett givet svar star kvar.
@@ -158,6 +207,7 @@ export function RedigeraProjektForm({
                 fel={faltfel?.falt === "forsakringsersattning" ? faltfel.fel : undefined}
                 onChange={(nytt) => {
                   setForsakringSvar(nytt);
+                  setArk(null);
                   rensaFel();
                 }}
               />
@@ -178,11 +228,49 @@ export function RedigeraProjektForm({
             </p>
           ) : null}
 
-          <FastFot>
-            <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
-              {sparar ? "Sparar…" : "Spara ändringar"}
-            </button>
-          </FastFot>
+          {ark ? (
+            <section
+              role="dialog"
+              aria-modal="false"
+              aria-labelledby="andringsarket"
+              className="fixed inset-x-0 bottom-0 z-30 border-t border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)] shadow-lg"
+              data-andringsark=""
+            >
+              <div className="mx-auto flex max-w-md flex-col gap-3 px-4 py-4">
+                <h2 id="andringsarket" className="font-rubrik text-lg text-text-primar">
+                  {ARKETS_RUBRIK}
+                </h2>
+                <ul className="flex flex-col gap-2 font-granssnitt text-base text-text-primar">
+                  {ark.map((r) => (
+                    <li key={r} className="border-l-2 border-sand-mork pl-3">
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  disabled={sparar}
+                  onClick={() => {
+                    bekraftat.current = true;
+                    setArk(null);
+                    formRef.current?.requestSubmit();
+                  }}
+                  className={PRIMARKNAPP_KLASS}
+                >
+                  {SPARA_ANDRINGEN}
+                </button>
+                <Link href={tillbaka} className={SEKUNDARKNAPP_KLASS}>
+                  {BEHALL_SOM_DET_VAR}
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <FastFot>
+              <button type="submit" disabled={sparar} className={PRIMARKNAPP_KLASS}>
+                {sparar ? "Sparar…" : "Spara ändringar"}
+              </button>
+            </FastFot>
+          )}
         </form>
       </ToppradInnehall>
     </>
