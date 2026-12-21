@@ -324,7 +324,7 @@ Entiteten heter fortfarande `kostnad` i kod, tabeller och rutter. Användarens s
 |---|---|
 | Klassificera det du lagt in | **Berätta vad du gjort** |
 | Hög 1 av 4 | **1 av 4** |
-| Ligger inte i någon hög | **Hör inte till något projekt än** |
+| Ligger inte i någon hög | **Inte sorterat än** |
 | Kategori | **Räknas som** |
 
 Tabellen hade 2026-10-02 fyra rader till, alla räknare för fas 1 och fas 2 – *N kvitton kvar*, *KVITTON ATT GÅ IGENOM*, *Inget väntar på frågor*, *N projekt väntar på frågor*. De skärmarna finns inte längre. Raderna står inte kvar som lydelser att återinföra.
@@ -397,7 +397,7 @@ Raden visar beskrivningen, orsaken **"Saknar belopp"** och en väg till komplett
 
 > **Det här har du lagt in, men det ingår inte i talen ovan.**
 
-**Raden bär skälet, rubriken bär bara fakta.** Det är därför rubriken inte ska kompensera med en andra mening om att det mesta går att rätta: *"Hör inte till något projekt än"* och *"Daterat före tillträdet"* säger redan vilket slag varje rad är, och en rubrik som sammanfattar två olika slag blir sann om inget av dem.
+**Raden bär skälet, rubriken bär bara fakta.** Det är därför rubriken inte ska kompensera med en andra mening om att det mesta går att rätta: *"Inte sorterat än"* och *"Daterat före tillträdet"* säger redan vilket slag varje rad är, och en rubrik som sammanfattar två olika slag blir sann om inget av dem.
 
 **En kolumn visar vad den heter.** *Belopp* är vad kvittot kostade. *Avdragsgill del* är vad som går till deklarationen. Faller en åtgärd bort — femårsregeln, tröskeln — är den avdragsgilla delen noll, men **beloppet är oförändrat och ska stå kvar**.
 
@@ -785,7 +785,7 @@ Kortet inleds med en rubrik i stil med "Spara kvittona nu, dra av dem när du s�
 
 > **Så fungerar det**
 > Fota kvittot eller ladda upp fakturan. Appen läser av belopp, datum och leverantör.
-> Berätta vad du gjorde när du har tid. Kvitton som hörde ihop samlas i ett projekt, och några frågor om det gör talen i underlaget exakta.
+> Berätta vad du gjorde när du har tid. Kvitton som hörde ihop sorteras till ett arbete, och några frågor om det gör talen i underlaget exakta.
 
 **Tredje raden är struken 2026-11-22:** *"Allt ligger kvar tills du behöver det. Även om det dröjer tjugo år."*
 
@@ -895,7 +895,7 @@ Platsen är given av att frågan är densamma, bara i sin hela form: *hörde det
 
 Raden ska i stället bära leverantör och datum som varje annan rad, tillståndstexten *Hör inte till bostaden*, och beloppet dämpat. Ingen ROT-rad, ingen privatrad: när ingenting räknas finns inget att dra av från.
 
-**Och ett projekt som därmed blir tomt raderas inte.** Fas 1 städade bort tomma högar automatiskt. Ett projekt utan kvitton är sedan omläggningen en giltig sak — ett namn, ett år och en beskrivning i väntan på kvitton — så en automatisk radering skulle ta bort något användaren kan ha skapat med flit. Det står kvar och tas bort av henne på sin redigeringssida.
+**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, eftersom ett tomt arbete inte längre har någon knapp att ta bort det med. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
 
 **Läsläget visar aldrig ett tomt formulär.** Det var det gamla felet: varje kvitto man öppnade slutade med en obesvarad fråga, ett tomt fält och en sparaknapp utan något att spara. En post ska se ut som en post.
 
@@ -1395,7 +1395,7 @@ Jämför med Skatteverkets egen lydelse, *"Beloppet måste vara mindre än kostn
 
 **Svaret är lika med eller större än projektets belopp.** Två lydelser, som hjälptexten, eftersom *före ROT-avdraget* är brus när det inte finns något ROT:
 
-> **Ange ett belopp lägre än 24 000 kr – det är vad projektet kostade. Kostade ett likvärdigt byte lika mycket är svaret på kvalitetsfrågan ”Liknande som tidigare”.**
+> **Ange ett belopp lägre än 24 000 kr – det är vad arbetet kostade. Kostade ett likvärdigt byte lika mycket är svaret på kvalitetsfrågan ”Liknande som tidigare”.**
 
 > **Ange ett belopp lägre än 60 812,50 kr – det är vad arbetet kostade före ROT-avdraget. Kostade ett likvärdigt byte lika mycket är svaret på kvalitetsfrågan ”Liknande som tidigare”.**
 
@@ -1405,7 +1405,7 @@ Andra meningen finns därför att det här felet nästan alltid betyder att hon 
 
 **Utan ROT:**
 
-> **Ange vad ett likvärdigt byte hade kostat, mer än 0 kr och lägre än 24 000 kr – det är vad projektet kostade. Uppskatta om du inte vet exakt.**
+> **Ange vad ett likvärdigt byte hade kostat, mer än 0 kr och lägre än 24 000 kr – det är vad arbetet kostade. Uppskatta om du inte vet exakt.**
 
 **Med ROT:**
 
@@ -1419,7 +1419,7 @@ Den argumenterar inte om att ett gratis byte vore omöjligt. Den säger vad fäl
 
 **Samma regel gäller en upplysning om ett tal appen räknat om åt användaren.** Upplysningen i exporten när taket slagit till, uppmätt i produktionen 2026-10-18 och värd att behålla ordagrant:
 
-> **Merkostnaden för ”Bytte fönster på framsidan till treglas”, 12 000 kr, är inte mindre än vad projektet kostade, 10 000 kr. Den räknas som högst 10 000 kr tills du ändrat svaret.**
+> **Merkostnaden för ”Bytte fönster på framsidan till treglas”, 12 000 kr, är inte mindre än vad arbetet kostade, 10 000 kr. Den räknas som högst 10 000 kr tills du ändrat svaret.**
 
 Tre tal och ett projektnamn i en mening, och sista satsen säger att det är tillfälligt och vad som avslutar det. Den som läser den vet vad som hände, varför, och vad hon ska göra – utan att öppna något.
 
@@ -2462,11 +2462,11 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 | Skicket vid köpet tas bort | *"Skicket vid köpet: ditt svar 2 tas bort."* |
 | Skicket vid försäljningen används inte längre | *"Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka."* |
 
-**Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i projektet än."**
+**Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i arbetet än."**
 
 **En svarsrad som inte ryms på en rad har etiketten överst och svaret under, med *Ändra* efter svaret.** Varken etiketten eller svaret bryts mitt i, och *Ändra* står aldrig mellan dem. Det gäller varje svarsrad, också i sammanfattningen när ett projekt skapas. Beslutat 2026-12-14, efter att *Skick vid försäljningen* setts hopträngd vid 375 px.
 
-**Vad och var** har inte längre raden *Namn*: namnet är sidans rubrik. *Projektet rörde* står kvar. *Ändra* ändrar namn och del som förut, och *Ta bort projektet* står kvar sist där.
+**Vad och var** har inte längre raden *Namn*: namnet är sidans rubrik. *Arbetet rörde* står kvar. *Ändra* ändrar namn och del som förut. *Ta bort projektet* finns inte sedan 2026-12-21: ett arbete som blir tomt tas bort av sig självt.
 
 En kolumn också på datorn, med samma bredd som andra sidor, 680 px.
 
@@ -2523,6 +2523,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Raden överst, ett kvitto | *"1 kvitto är inte sorterat."* |
 | Raden överst, flera, exempel | *"3 kvitton är inte sorterade."* |
 | Raden överst, meningen | *"De räknas inte med förrän de är det."* |
+| Raden överst, meningen, ett kvitto | *"Det räknas inte med förrän det är sorterat."* |
 | Raden överst, knappen | *"Sortera"* |
 | Tom sida | *"Här står kvittona när du sorterat dem."* |
 | Flödets titel | *"Sortera kvitton"* |
@@ -3030,7 +3031,7 @@ Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas me
 Hjälptexten har två lydelser, eftersom *före ROT* är brus när ROT inte finns:
 
 > **Vad hade ett likvärdigt byte kostat?**
-> Uppskatta vad samma arbete hade kostat utan den högre kvaliteten. Projektet kostade 24 000 kr, och mellanskillnaden är den del som räknas som grundförbättring.
+> Uppskatta vad samma arbete hade kostat utan den högre kvaliteten. Arbetet kostade 24 000 kr, och mellanskillnaden är den del som räknas som grundförbättring.
 
 > **Vad hade ett likvärdigt byte kostat?**
 > Uppskatta vad samma arbete hade kostat utan den högre kvaliteten. Jämför med vad arbetet kostade före ROT-avdraget, 60 812,50 kr – mellanskillnaden är den del som räknas som grundförbättring. ROT-avdraget minskar sedan båda delarna lika mycket.
@@ -3041,7 +3042,7 @@ Hjälptexten har två lydelser, eftersom *före ROT* är brus när ROT inte finn
 
 Upplysningens två lydelser delar första meningen:
 
-> Hur mycket som var merkostnad är inte angivet än. Frågan kommer när projektet har ett belopp.
+> Hur mycket som var merkostnad är inte angivet än. Frågan kommer när arbetet har ett belopp.
 
 > Hur mycket som var merkostnad är inte angivet än. **Svara på frågan**
 
@@ -3063,7 +3064,7 @@ Upplysningens två lydelser delar första meningen:
 Alternativen är **"Ja, försäkringen betalade"** och **"Nej"**. Ja fäller ut beloppsfältet:
 
 > **Hur mycket betalade försäkringen?**
-> Beloppet står i ersättningsbeskedet. Självrisken räknas inte – den betalade du själv. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här.
+> Beloppet står i ersättningsbeskedet. Självrisken räknas inte – den betalade du själv. Har skadan delats på flera arbeten: skriv den del av ersättningen som gäller det här.
 
 **Under fältet står vad som blir kvar**, så snart talet går att läsa: *"Du betalade själv 120 000 kr. 40 000 kr räknas med."* Det första talet är vad hon betalade för projektet efter ROT, alltså gränsen. Raden visar resultatet i stället för att gissa en gräns, som ROT-raden.
 
@@ -3073,13 +3074,13 @@ Alternativen är **"Ja, försäkringen betalade"** och **"Nej"**. Ja fäller ut 
 
 **Ett belopp större än det hon betalade avvisas**, och meningen säger först det vanligaste skälet, sedan det ovanliga:
 
-> Det är mer än du betalade för projektet, 120 000 kr. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här. Betalade försäkringen mer än arbetet kostade, skriv 120 000 kr – det som blev över minskar bostadens inköpspris när du säljer, och det räknar appen inte ut.
+> Det är mer än du betalade för arbetet, 120 000 kr. Har skadan delats på flera arbeten: skriv den del av ersättningen som gäller det här. Betalade försäkringen mer än arbetet kostade, skriv 120 000 kr – det som blev över minskar bostadens inköpspris när du säljer, och det räknar appen inte ut.
 
 **På projektsidan står svaret under *Frågorna*, på raden *Försäkringen*:** *"Betalade 80 000 kr"* eller *"Nej"*. Obesvarat ger ingen rad.
 
 **Ändras projektets kvitton efter svaret ställs frågan igen**, med samma form som merkostnadens upplysning, på projektsidan och överst i *Frågorna*:
 
-> Projektet har ändrats sedan du svarade. Stämmer försäkringsersättningen fortfarande? **Svara på frågan**
+> Arbetet har ändrats sedan du svarade. Stämmer försäkringsersättningen fortfarande? **Svara på frågan**
 
 Länken står bara på projektsidan; i *Frågorna* står frågan redan nedanför. Att spara räknas som svaret, även om ingenting ändrades.
 
@@ -3158,7 +3159,7 @@ Till 2026-11-04 var det förifyllt med anteckningen fram till första skiljeteck
 
 #### Vad projektet rörde
 
-Efter namnet kommer **"Vad rörde projektet?"** – knappar att trycka på, flera går att välja, och *Annat* öppnar ett fritextfält.
+Efter namnet kommer **"Vad rörde arbetet?"** – knappar att trycka på, flera går att välja, och *Annat* öppnar ett fritextfält.
 
 **Frågan hette *"Vilken del av bostaden?"* till 2026-11-20, och det namnet var två fel i ett.**
 
@@ -3195,15 +3196,15 @@ Här stod först bara att den *"står under båda grupperna"*, vilket går att l
 
 **Grupprubrikerna är etiketter, inte rubriker.** Dämpade och utan versaler, i samma storlek som brödtexten – **aldrig under golvet på 14 px**, som agenten föreslog genom att göra dem ett steg mindre än frågan. Regeln i den här filen räknar upp fyrtiofem ställen som en gång låg under golvet; den här skulle ha blivit nummer fyrtiosex.
 
-**Ordningen bärs av avståndet, inte av vikten.** Här stod först *"frågan står över dem genom sin vikt"*, och agenten såg att det inte går ihop: frågan *"Vad rörde projektet?"* är själv en fältetikett i samma stil, så en vikt som skiljer den från grupperna skiljer den också från *"Vad gjorde du?"* en rad upp. **Två fältetiketter på samma skärm får inte väga olika**, och att göra varje etikett i appen halvfet är en ommålning ingen bett om för att lösa ett avstånd.
+**Ordningen bärs av avståndet, inte av vikten.** Här stod först *"frågan står över dem genom sin vikt"*, och agenten såg att det inte går ihop: frågan *"Vad rörde arbetet?"* är själv en fältetikett i samma stil, så en vikt som skiljer den från grupperna skiljer den också från *"Vad gjorde du?"* en rad upp. **Två fältetiketter på samma skärm får inte väga olika**, och att göra varje etikett i appen halvfet är en ommålning ingen bett om för att lösa ett avstånd.
 
 Grupprubriken sitter därför **tätt mot sina knappar och har luft ovanför** – samma grepp som under *Så fungerar det* på startskärmen, där mellanrummet upp till rubriken är ungefär dubbelt så stort som mellanrummet mellan raderna. **Närhet gör grupperna till grupper utan att något byter storlek, vikt eller färg.** Uppmätt 2026-11-20 vid 393 px: 12 px ovanför varje grupprubrik, 6 px under.
 
-**Frågan har samma mellanrum ned till första gruppen som grupperna har till varandra, och det är avsiktligt.** Agenten tog bort frågans egen nederkantsmarginal för att de två grupperna skulle få lika mycket luft, vilket var rätt — men det gör också att frågan inte skiljs ut av avståndet. **Den skiljs ut av att den är en fråga.** *"Vad rörde projektet?"* slutar med frågetecken och står först; grupperna är substantiv. Att i stället ge frågan mer luft hade gjort den till en rubrik över två jämnstora grupper, och då hade den första gruppen sett ut att höra till något annat än den andra.
+**Frågan har samma mellanrum ned till första gruppen som grupperna har till varandra, och det är avsiktligt.** Agenten tog bort frågans egen nederkantsmarginal för att de två grupperna skulle få lika mycket luft, vilket var rätt — men det gör också att frågan inte skiljs ut av avståndet. **Den skiljs ut av att den är en fråga.** *"Vad rörde arbetet?"* slutar med frågetecken och står först; grupperna är substantiv. Att i stället ge frågan mer luft hade gjort den till en rubrik över två jämnstora grupper, och då hade den första gruppen sett ut att höra till något annat än den andra.
 
 **Att varje knapp måste tillhöra en grupp är en kompilatorsak, inte en lista.** Agentens lösning: varje kod utom *Annat* kräver en grupp, och en ny kod utan grupp går inte att bygga. **Det är uppräkningsregeln löst i typsystemet** i stället för i ett test — det billigaste stället av alla, eftersom felet då aldrig hinner existera.
 
-**Svaret syns på projektets egen sida**, som raden **"Projektet rörde"** bredvid *Räknas som*. **En rad, inte två** – grupperingen hjälper när hon väljer och är brus när hon läser, och en rad som heter *Delar och system* skulle bära tillbaka precis den antydan namnbytet tog bort. Ett fält som samlas in och visas ingenstans är precis det regeln under *Hjälptexter under fält* förbjuder – och raden gör frågan till något hon kan rätta i stället för något hon bara matat in.
+**Svaret syns på projektets egen sida**, som raden **"Arbetet rörde"** bredvid *Räknas som*. **En rad, inte två** – grupperingen hjälper när hon väljer och är brus när hon läser, och en rad som heter *Delar och system* skulle bära tillbaka precis den antydan namnbytet tog bort. Ett fält som samlas in och visas ingenstans är precis det regeln under *Hjälptexter under fält* förbjuder – och raden gör frågan till något hon kan rätta i stället för något hon bara matat in.
 
 **Frågan finns därför också i projektets redigering.** Ett sparat svar som ligger utanför upplåtelseformens knappar visas ändå där – annars försvinner det tyst nästa gång hon sparar något helt annat. En bostad kan ha bytt form i registreringen, och ett svar hon gett ska inte raderas av en lista hon aldrig såg.
 
@@ -3317,7 +3318,7 @@ Tomläget är alltså det vanliga: en rubrik som är en uppmaning, en till två 
 
 **Varje del sparar bara sina egna fält, också på servern.** Att *Frågorna* inte skriver namnet är inte en följd av att skärmen saknar fältet — det ska gälla även om fältet skulle skickas med. En skärm som kan skriva något den inte visar är en skärm som skriver i blindo.
 
-***Ta bort projektet* står på *Vad och var*.** Agentens val, och rätt: läsvyn ändrar ingenting, så knappen kan inte ligga där, och den del som bär projektets identitet är den som kan ta bort den. Den står sist på skärmen och aldrig intill *Spara*.
+***Ta bort projektet* stod till 2026-12-21 på *Vad och var*.** Knappen är borttagen: ett arbete som blir tomt tas bort av sig självt (se *Ett arbete som blir tomt tas bort*).
 
 **Summan står kvar i *Kvittona*s rubrik, med *Ändra* högerställd i samma rad.** Samma form som projektkortets *Visa alla* på startskärmen.
 
@@ -3445,7 +3446,7 @@ Här stod *"Ändra projekt"* till 2026-11-19, kvar från när redigeringen var e
 | Den gröna raden, fetstil | *"Såld {datum}"* |
 | Den gröna raden, efter datumet | *"Försäljningen och underlaget finns under Deklaration."* |
 | Under upplåtelseformen efter försäljningen | *"Låst efter försäljningen"* |
-| Personens rad, andelen sedan tillträdet | *"Från tillträdet"* |
+| Personens rad, andelen sedan tillträdet | *"Från köpet"* |
 | Personens rad, köpt av läsaren | *"Köpte av dig {år}"* |
 | Personens rad, köpt av någon annan | *"Köpte av {e-postadress} {år}"* |
 | Personens rad, köpt av den som inte går att veta | *"Köpte {år}"* |
@@ -4169,7 +4170,7 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 
 **Svaret under frågan** är det som sparats, kort:
 
-- Tillträde och köpeskilling: *"{datum} · {belopp}"*
+- Köpekontrakt och köpeskilling: *"{datum} · {belopp}"*
 - Köpkostnaderna, försäljningsutgifterna: beloppet
 - Första ägaren, samma del, redan deklarerad, arbetet före försäljningen: *Ja* eller *Nej*
 - Ägarandelen: läsarens andel, *"{andel} %"*
@@ -4231,7 +4232,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **Väljer hon ett projekt vars merkostnad ändras av kvittot kopplas ingenting**, och meningen om merkostnaden står under valen. Frågan om merkostnaden ställs på projektets sida, mot projektets nya belopp, som när ett kvitto läggs till där.
 
-**Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Hör inte till något projekt än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
+**Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Inte sorterat än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
 
 **På kvittots sida.** Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Inte sorterat"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
 
@@ -4243,7 +4244,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 ***Ett nytt projekt* från kvittots sida leder tillbaka till kvittot**, efter sparandet och vid *Avbryt* – beslutat av Kristoffer 2026-12-16, till dess ledde sparandet till projektlistan. Hon började vid kvittot och ska se det i sitt projekt. Går sparandet till frågorna om bostaden går de först, som efter varje byte.
 
-**Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka."*, primärknappen *Sortera kvittot* och länken *"Räkna med det igen"*.
+**Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka."*, före försäljningen *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen."*, eftersom det inte finns någon fråga som kan komma tillbaka förrän bostaden är såld, primärknappen *Sortera kvittot* och länken *"Räkna med det igen"*.
 
 **I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat har kvar raden *räknas med* tills vidare.
 
@@ -4267,10 +4268,10 @@ Raderna, ordagrant, i den här ordningen:
 
 | Skäl | Ett | Flera |
 |---|---|---|
-| Väntar på frågor | 1 projekt väntar på frågor och räknas inte | {n} projekt väntar på frågor och räknas inte |
+| Väntar på frågor | 1 arbete väntar på frågor och räknas inte | {n} arbeten väntar på frågor och räknas inte |
 | Saknar belopp | 1 kvitto saknar belopp och räknas inte | {n} kvitton saknar belopp och räknas inte |
 | Saknar datum | 1 kvitto saknar datum och räknas inte | {n} kvitton saknar datum och räknas inte |
-| Hör inte till något projekt än | 1 kvitto hör inte till något projekt och räknas inte | {n} kvitton hör inte till något projekt och räknas inte |
+| Inte sorterat än | 1 kvitto är inte sorterat och räknas inte | {n} kvitton är inte sorterade och räknas inte |
 | Daterat efter försäljningen, obesvarat | 1 kvitto daterat efter försäljningen väntar på ditt svar | {n} kvitton daterade efter försäljningen väntar på ditt svar |
 
 Antalet är antalet kvitton, eller projekt, inte antalet rader under *Återstår*. Det sista skälet kan inte stå i en klar deklaration, eftersom frågan är obligatorisk, men raden finns så att varje skäl som ger ordet också har ord.
@@ -4311,7 +4312,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Gruppen om försäljningen | *"Försäljningen"* |
 | Gruppen om skicket vid slutförsäljningen | *"Skicket när bostaden såldes"* |
 | Gruppen om skicket vid en delförsäljning | *"Skicket när du sålde andelen"* |
-| Frågan om tillträdet | *"Tillträde och köpeskilling"* |
+| Frågan om tillträdet | *"Köpekontrakt och köpeskilling"* |
 | Frågan om köpkostnaderna | *"Köpkostnader när du köpte"* |
 | Frågan om första ägaren | *"Var du första ägaren?"* |
 | Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
@@ -4323,6 +4324,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
 | Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
 | Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
+| Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden har fler än en medlem | *"Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0."* |
 | När försäljningsutgifterna saknas | *"Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0."* |
 | Köpkostnaderna, vad, småhus | *"Lagfart (stämpelskatt), pantbrev och provision."* |
 | Köpkostnaderna, vad, bostadsrätt | *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* |
@@ -4518,7 +4520,7 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 > Bostaden är inte såld
 
-**Den frågar innan något händer**, i flödet under länken, som *Ta bort projektet*:
+**Den frågar innan något händer**, i flödet under länken, som när ett kvitto tas bort:
 
 > Ta bort försäljningen? Försäljningsdatum, pris och försäljningsutgifter försvinner, liksom skicket vid försäljningen och svaren om samma del av bostaden och om kvitton daterade efter försäljningen. Varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.
 
@@ -4553,7 +4555,7 @@ Meddelanderutan överst under *Försäljningsuppgifter* lovar därför bara datu
 **En kvittorad under *Återstår* som gäller hela kvittot visar kvittots totalbelopp**, med samma dämpade rader under skälet som kvittolistan: ROT-raden, den privata delen och *… räknas med*, i den ordningen. Samma funktion som kvittolistan ger raderna, så att de inte kan få två lydelser. Det gäller ett kvitto utan betaldatum, ett daterat före tillträdet och ett som inte hör till något projekt alls.
 
 > SNICKERI NORD AB · 2026 · 50 287,50 kr
-> Hör inte till något projekt än
+> Inte sorterat än
 > varav ROT 6 480 kr, avgår
 > 43 807,50 kr räknas med
 
@@ -4674,22 +4676,23 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 | Var | Text |
 |---|---|
-| Frågan om nycklarna | *"Fick delägaren nycklarna samma dag som du?"* |
+| Frågan om nycklarna | *"Fick delägaren sin andel samma dag som du köpte?"* |
 | Svaret samma dag | *"Ja, samma dag"* |
 | Svaret senare | *"Nej, senare"* |
 | Frågan om hur | *"Hur fick delägaren sin andel?"* |
 | Svaret köp | *"Köpte av mig"* |
 | Svaret annat | *"På annat sätt"* |
-| Meningen vid annat | *"Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från tillträdet."* |
+| Meningen vid annat | *"Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från köpet."* |
 | Frågan om datum | *"När fick delägaren sin andel?"* |
+| Hjälptexten till datum | *"Dagen ni skrev under."* |
 | Frågan om pris | *"Vad betalade delägaren för sin andel?"* |
-| Förklaringen bakom informationsknappen vid nycklarna | *"Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter ditt tillträde."* |
+| Förklaringen bakom informationsknappen vid nycklarna | *"Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter att du köpte."* |
 | Förklaringen bakom informationsknappen vid hur | *"Köpte delägaren andelen av dig blir det en egen försäljning för dig, med ett eget år att deklarera."* |
-| Informationsknappens namn vid nycklarna | *"Om frågan om nycklarna"* |
+| Informationsknappens namn vid nycklarna | *"Om frågan om samma dag"* |
 | Informationsknappens namn vid hur | *"Om frågan om hur delägaren fick sin andel"* |
-| Felet utan svar om nycklarna | *"Välj om delägaren fick nycklarna samma dag som du."* |
+| Felet utan svar om nycklarna | *"Välj om delägaren fick sin andel samma dag som du köpte."* |
 | Felet utan svar om hur | *"Välj hur delägaren fick sin andel."* |
-| Felet när datumet inte ligger efter tillträdet | *"Datumet måste ligga efter ditt tillträde. Var det samma dag, välj Ja, samma dag."* |
+| Felet när datumet inte ligger efter tillträdet | *"Datumet måste ligga efter ditt köp. Var det samma dag, välj Ja, samma dag."* |
 | Kortets rubrik | *"Kvar att dra av från tiden innan du sålde en andel"* |
 | Kortets mening per åtgärd, Sara | *"Badrum 2023 kostade 100 000 kr. När du sålde hälften av bostaden 2024 hörde den delen till den försäljningen. Resten drar du av nu."* |
 | Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
@@ -4721,7 +4724,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Tre saker ligger aldrig bakom knappen:** ett felmeddelande, en mening som säger att appen räknar annorlunda än hon kan tro – som meningen om bodelning, gåva och arv – och en text utan vilken hon inte kan svara rätt.
 
-**Inte varje fråga får en knapp.** Den står där frågan går att missförstå. I inbjudan står den bara vid frågan om nycklarna och frågan om hur delägaren fick sin andel. E-post, andel, datum och pris har ingen, och ingen hjälptext heller.
+**Inte varje fråga får en knapp.** Den står där frågan går att missförstå. I inbjudan står den bara vid frågan om samma dag och frågan om hur delägaren fick sin andel. E-post, andel, datum och pris har ingen, och ingen hjälptext heller.
 
 #### Steget Bjud in en delägare
 
@@ -4729,7 +4732,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 - **Ett kort med andelen:** en cirkel på 64 px där den mörka delen är hennes andel (`--text-primar`, resten `--yta-nedsankt`), talet i rubrikstil och meningen *Din andel är sparad. Ditt underlag visar din del.* under. Cirkeln följer talet och döljs för uppläsare – talet bredvid säger samma sak
 - **Rubriken** *Vill ni dela arkivet?*, sidans enda `h1`, och under den en rad med en bock: *Ni ser samma kvitton och underlag, och båda kan lägga in nya.*
-- **Formuläret i ett kort:** delägarens e-post, delägarens andel och frågan om nycklarna, utan förval. Under det tomma andelsfältet står ett märke med det som är kvar, *Resten: 50 %*; det försvinner när hon skriver. Vid *Nej, senare* frågan om hur, och vid *Köpte av mig* datum och pris. Hennes egen andel är inget fält här – den skickas med som den sparades
+- **Formuläret i ett kort:** delägarens e-post, delägarens andel och frågan om samma dag, utan förval. Under det tomma andelsfältet står ett märke med det som är kvar, *Resten: 50 %*; det försvinner när hon skriver. Vid *Nej, senare* frågan om hur, och vid *Köpte av mig* datum och pris. Hennes egen andel är inget fält här – den skickas med som den sparades
 - **Knapparna sist i formuläret:** en orange *Skapa inbjudan* och under den textknappen *Inte nu*, som leder dit *Spara ägarandelen* annars leder. De står inte i en fast fot, eftersom menyn ligger i nederkanten på telefonen
 
 **Skapa inbjudan är avstängd tills varje fråga som syns är besvarad** och andelarna tillsammans är högst 100 %. Frågorna som saknar svar syns ovanför knappen, så knappen behöver ingen egen förklaring. Servern prövar samma sak och avvisar med felen i tabellen under *Delägare som fick sina andelar vid olika tillfällen*.
