@@ -219,7 +219,7 @@ Den kostar dessutom yta i överkanten, där den är som dyrast – uppmätt till
 
 **På skrivbord ligger logotyp, bostadsnamn och flikar på en och samma rad.** Inte logotyp på en våning och menyn på nästa – det ger tre horisontella band innan innehållet börjar och gör sidan tung i överkant.
 
-**Sidrubriken upprepar aldrig bostadens adress.** Det står redan i toppraden. Sidrubriken säger vad sidan visar: "Kvitton", "Projekt", "Deklarationsunderlag".
+**Sidrubriken upprepar aldrig bostadens adress.** Det står redan i toppraden. Sidrubriken säger vad sidan visar: "Kvitton", "Högar", "Deklarationsunderlag".
 
 Startskärmen är undantaget: den har ingen sidrubrik alls, eftersom den aktiva fliken redan heter "Översikt".
 
@@ -229,7 +229,7 @@ Aktiv flik markeras med ytskillnad, aldrig med orange.
 
 Kugghjulet hör aldrig hemma i bottenraden. Etiketten "Inställningar" är dubbelt så bred som de andra fliktexterna och gör raden ojämn, och en femte flik trängs mot kanten på en smal skärm. Bottenraden är fyra jämnbreda flikar, ingenting annat. I toppraden balanserar kugghjulet dessutom logotypen på motsatt sida.
 
-**Flikordningen är Översikt, Kvitton, Projekt, Deklaration.** Ordningen följer hur ofta man går dit: kvittolistan är näst efter översikten den man använder mest, medan grupperingarna besöks sällan och deklarationen först vid försäljning.
+**Flikordningen är Översikt, Kvitton, Högar, Deklaration.** Fliken Högar ersatte Projekt 2026-12-21, beslutat av Kristoffer. Ordningen följer hur ofta man går dit: kvittolistan är näst efter översikten den man använder mest, medan grupperingarna besöks sällan och deklarationen först vid försäljning.
 
 **Bottenraden har ikon och etikett på varje flik.** Det är den etablerade mobilkonventionen och den användare känner igen från alla andra appar. Ikonen gör att man hittar rätt utan att läsa; etiketten gör att man förstår vad man hittat.
 
@@ -512,13 +512,13 @@ På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gå
 
 **Ingången är ett kort, inte en rad** – ändrat 2026-11-13. Den var en rad med åtgärdsprick, och den sa vad som väntade men inte varför någon skulle bry sig. Den första riktiga användaren la in tjugo kvitton, kände sig klar och gick aldrig vidare.
 
-Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton utan projekt"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
+Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton utan hög"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
 
 **Kortet räknar som knuffen på deklarationen – beslutat av Kristoffer 2026-12-20.** Talet är kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte – i kvittolistan, i projektlistan och på översikten. Till dess räknade kortet också kvitton med svaret *Räkna inte med det*, och samma bostad kunde visa två olika tal på två skärmar. Kortet visas fortfarande från två kvitton.
 
 **Meningen löd till 2026-12-18 *"Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."*** Den var inte sann: ett kvitto utan projekt räknas inte alls, och före en försäljning visar appen inga tal i underlaget. Styckena nedan om konsekvensen är skrivna för den meningen.
 
-**Hela kortet är tryckytan, och det leder till *Skapa projekt*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
+**Hela kortet är tryckytan, och det leder till *Högar*.** Ingen egen knapp inuti – kortet har pilen, och en orange knapp här skulle konkurrera med *Lägg till kvitto* några pixlar under. Rubriken namnger dessutom ett tillstånd, inte en uppgift: kvittona *saknar* något, hon är inte skyldig appen ett svar.
 
 **Konsekvensen är sann och står i specen:** utan projekt visar årssumman allt som lagts in, inte bara det som är avdragsgillt, och femårshorisonten går inte att skilja ut. Kortet lovar alltså inte en känsla av ordning, det säger vad talen saknar.
 
@@ -1805,7 +1805,7 @@ I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>
 >
 > Svara på några frågor medan du minns svaren
 >
-> Kvitton som hör ihop samlas i ett projekt. Frågorna är enkla i dag och omöjliga om åtta år.
+> Kvitton som hör ihop läggs i samma hög. Frågorna är enkla i dag och omöjliga om åtta år.
 >
 > Underlaget är klart den dag du säljer
 >
@@ -2494,6 +2494,10 @@ Foten har *Nästa*. *Vad och var*, där ett befintligt projekt ändras, har kvar
 #### En orange knapp per skärm
 
 Regeln från kvittosidorna gäller också här: varje skärm har högst en orange knapp.
+
+### Högarna ersätter projekten – beslutat av Kristoffer 2026-12-21
+
+Fliken *Högar* leder till *Kvittona i högar*, som går att använda före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma sak och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Det som redan ligger i en hög står under, per hög, och leder till högens sida, där svaren går att ändra. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till högarna. Ett projekt i databasen är en hög. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 högarna.
 
 ### Ett kort i taget överst på startskärmen
 
@@ -4074,9 +4078,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 | Var | Text |
 |---|---|
-| Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du berättat vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
-| Kortet om kvitton utan projekt, projektlistan | *"Ett kvitto räknas med först när du berättat vad det gällde."* |
-| Projektlistans tomläge, meningen om frågorna | *"Frågorna avgör om det räknas som förbättring eller reparation, och därmed hur mycket som får dras av när du säljer."* |
+| Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du lagt det i en hög och svarat på vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
 | Deklarationen före försäljningen, ensam ägare | *"Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags."* |
 | Deklarationen före försäljningen, delägare | *"Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags."* |
 | Knuffen på deklarationen, rubrik, ett kvitto | *"1 kvitto saknar projekt"* |
