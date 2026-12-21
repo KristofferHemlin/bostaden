@@ -2508,7 +2508,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 *Sortera kvittona* nås från kvittolistan och från deklarationen, före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma arbete och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till sorteringen. Ett projekt i databasen är ett sorterat arbete. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 sorteringen.
 
-**Ordet hög står inte i något hon läser – beslutat av Kristoffer 2026-12-21.** Hon *sorterar* kvitton, och en sorterad grupp heter *arbete* där appen måste tala om den. Kategorierna heter *Förbättring*, *Förbättring och reparation* och *Reparation och underhåll*. Deklarationen behåller sina ord.
+**Ordet hög står inte i något hon läser – beslutat av Kristoffer 2026-12-21.** Hon *sorterar* kvitton, och en sorterad grupp heter *arbete* där appen måste tala om den. Kategorierna heter *Förbättring*, *Förbättring och reparation* och *Reparation och underhåll*, på sorteringen och överst på ett arbetes egen sida. Deklarationen och underlaget behåller sina ord.
 
 **Sidan är en lista.** Överst, när kvitton inte är sorterade, ett kort med raden, meningen och den orange knappen. Knappen öppnar valet av kvitton, första skärmen i flödet, och därefter frågorna. Ett arbete vars frågor väntar står i ett eget kort med pricken och *"Frågorna väntar på svar"*. Sedan ett kort per kategori, i ordningen ovan, med kategorin som rubrik och en rad per arbete med namnet hon gav det, året och beloppet. Kvitton som saknar belopp eller datum kompletteras från kvittolistan och deklarationens frågor. Överst står *← Kvitton*.
 
@@ -2526,6 +2526,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Knappen på valet av kvitton | *"Svara på frågorna"* |
 | Flödets sista knapp | *"Spara"* |
 | Flödets rad om kategorin | *"Sorteras under"* |
+| Ett arbetes sida, kategorin överst, exempel | *"Förbättring och reparation"* |
 | Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
 
 **Texten överst på valet av kvitton är:** *"Välj ett eller flera kvitton som gäller samma arbete och svara för dem på en gång. Inget sparas förrän du trycker Spara. Lämnar du mitt i finns dina svar kvar i den här webbläsaren."* Godkänt av Kristoffer 2026-12-21. Arbetet sparas först när hon trycker *Spara*, och svaren dessförinnan ligger kvar i webbläsaren tills dess eller tills hon trycker *Börja om*.
