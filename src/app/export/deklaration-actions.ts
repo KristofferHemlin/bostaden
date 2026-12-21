@@ -221,7 +221,7 @@ export async function kopplaKvittotTillProjektet(
   return { sparat: true };
 }
 
-const PROJEKTET_OKANT = "Projektet hittades inte.";
+const PROJEKTET_OKANT = "Arbetet hittades inte.";
 
 function omladdaKvittot(kostnadId: string) {
   revalidatePath("/");

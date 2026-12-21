@@ -37,6 +37,7 @@ import {
   taBortBilaga,
 } from "@/lib/lagring/bilagor";
 import { serverfelMeddelande } from "@/lib/databas-fel";
+import { arbetenForKvittot, taBortTommaArbeten } from "@/lib/tomma-arbeten";
 import { fortidigtDatumFel, TIDIGASTE_DATUM } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
 import {
@@ -209,7 +210,7 @@ export async function redigeraKostnad(
       falt: "totalbelopp",
     };
   }
-  // Projektkopplingen: "– inget projekt –" skickar en tom strang och kopplar
+  // Projektkopplingen: "– inget arbete –" skickar en tom strang och kopplar
   // loss med avsikt. Saknas faltet helt har granssnittet inte visat det, och
   // da ligger den befintliga kopplingen kvar – annars kopplas kvittot tyst
   // loss fran sitt projekt av en sparning som bara rattade datumet.
@@ -327,6 +328,9 @@ export async function redigeraKostnad(
       }),
     ),
   ]);
+  // Flyttades kvittot fran ett arbete och var det det sista, tas arbetet bort
+  // (src/lib/tomma-arbeten.ts).
+  await taBortTommaArbeten(prisma, bostadId, foreArbeten(kostnad));
 
   revalideraKostnadsvyer(id);
   // Ingen redirect har heller – se kommentaren i grenen ovan.
@@ -406,6 +410,9 @@ export async function delaUppKostnad(
     }
   }
 
+  // Arbetena kvittot horde till fore uppdelningen: blir nagot tomt tas det
+  // bort efterat (src/lib/tomma-arbeten.ts).
+  const arbetenFore = await arbetenForKvittot(prisma, bostadId, id);
   await prisma.$transaction([
     // I ett projekt galler inte svaret "Räkna inte med det" langre
     // (CLAUDE.md, "Kvittona efter försäljningen").
@@ -432,6 +439,7 @@ export async function delaUppKostnad(
       }),
     ),
   ]);
+  await taBortTommaArbeten(prisma, bostadId, arbetenFore);
 
   revalideraKostnadsvyer(id);
   redirect(`/kostnad/${id}`);
@@ -464,9 +472,11 @@ export async function sattHorInteTillBostaden(
   try {
     await prisma.$transaction(async (tx) => {
       if (horInte) {
+        const arbeten = await arbetenForKvittot(tx, bostadId, kostnadId);
         await tx.radfordelning.deleteMany({
           where: { projekt_id: { not: null }, kostnadsrad: { kostnad_id: kostnadId, kostnad: { bostad_id: bostadId } } },
         });
+        await taBortTommaArbeten(tx, bostadId, arbeten);
       }
       await tx.kostnad.updateMany({
         where: { id: kostnadId, bostad_id: bostadId },
@@ -503,7 +513,12 @@ async function taBortKostnadIntern(
     return { fel: bilagor.fel ?? "Kunde inte ta bort bilagorna." };
   }
 
+  // Var kvittot ett arbetes sista tas arbetet bort med det
+  // (src/lib/tomma-arbeten.ts): ett tomt arbete har ingen vag ut sedan
+  // knappen Ta bort projektet togs bort.
+  const arbeten = await arbetenForKvittot(prisma, bostadId, id);
   await prisma.kostnad.delete({ where: { id } });
+  await taBortTommaArbeten(prisma, bostadId, arbeten);
 
   revalidatePath("/");
   revalidatePath("/kostnad");
@@ -568,4 +583,9 @@ export async function taBortBilagaAction(
 
   revalidatePath(`/kostnad/${kostnadId}`);
   return { ok: true };
+}
+
+/** Arbetena ett inlast kvitto var fordelat pa fore en andring. */
+function foreArbeten(kostnad: { rader: { fordelningar: { projekt_id: string | null }[] }[] }): string[] {
+  return [...new Set(kostnad.rader.flatMap((r) => r.fordelningar.flatMap((f) => (f.projekt_id ? [f.projekt_id] : []))))];
 }

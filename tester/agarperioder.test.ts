@@ -287,7 +287,7 @@ describe("skicket före arbetet gäller alla som ägde bostaden då", () => {
     );
     expect(ex.ruta5_individuellt).toBe(0);
     expect(ex.sida2.rader[0].varningar).toEqual([
-      'Projekt "Fasadmålning": frågan om skick vid förvärvet är inte besvarad.',
+      'Arbetet "Fasadmålning": frågan om skick vid förvärvet är inte besvarad.',
     ]);
   });
 });

@@ -645,7 +645,7 @@ function Forstaskarmen() {
 // att sluta.
 const SA_FUNGERAR_DET = [
   "Fota kvittot eller ladda upp fakturan. Appen läser av belopp, datum och leverantör.",
-  "Berätta vad du gjorde när du har tid. Kvitton som hörde ihop samlas i ett projekt, och några frågor om det gör talen i underlaget exakta.",
+  "Berätta vad du gjorde när du har tid. Kvitton som hörde ihop sorteras till ett arbete, och några frågor om det gör talen i underlaget exakta.",
 ] as const;
 
 /** Den lilla bilden overst i forstaskarmens kort: ett kvitto pa --yta-bas med

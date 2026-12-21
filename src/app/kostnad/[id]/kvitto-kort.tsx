@@ -101,6 +101,7 @@ interface LasVarden {
    *  "Vad gällde kvittot?" under huvudkortet. Null for alla andra. */
   utanProjekt: {
     raknasInte: boolean;
+    sald: boolean;
     projekt: { id: string; namn: string; underrad: string | null }[];
   } | null;
   /** "Tillagt av …" (src/lib/samagande.ts), eller null – ensam agare, eller
@@ -258,6 +259,7 @@ function LasVy({
         <VadGalldeKvittot
           kostnadId={kostnadId}
           raknasInte={varden.utanProjekt.raknasInte}
+          sald={varden.utanProjekt.sald}
           projekt={varden.utanProjekt.projekt}
         />
       ) : null}
@@ -596,12 +598,12 @@ export function RedigeraVy({
 
         {/* Projektkopplingen visas bara nar bostaden har minst ett projekt
             (docs/design.md, "Ett kvitto ar en skarm, inte tva"): en rullista
-            vars enda alternativ ar "– inget projekt –" gar inte att anvanda
+            vars enda alternativ ar "– inget arbete –" gar inte att anvanda
             och star bara i vagen for den som vill ratta ett belopp. Finns
             inga projekt visas INGEN rullista alls – inte ens ett meddelande
             i dess stalle. */}
         {beloppsgruppRedigerbar && projekt.length > 0 ? (
-          <Falt etikett="Koppla till projekt" fel={felFor("projekt_id")}>
+          <Falt etikett="Arbete" fel={felFor("projekt_id")}>
             <select
               name="projekt_id"
               {...markering("projekt_id")}

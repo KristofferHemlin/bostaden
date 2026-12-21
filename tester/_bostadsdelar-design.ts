@@ -1,4 +1,4 @@
-// Knapparna for "Vad rörde projektet?", ur tabellen i docs/design.md ("Vad
+// Knapparna for "Vad rörde arbetet?", ur tabellen i docs/design.md ("Vad
 // projektet rörde"): tva grupper per upplatelseform, med rubrikerna ur
 // tabellens huvud. Delas av proven av domanen och av den renderade fragan,
 // sa att bada laser tabellen pa samma satt.

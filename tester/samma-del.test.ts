@@ -366,7 +366,7 @@ describe("svaret prövas", () => {
   });
   it("en markering utanför kandidaterna avvisas", () => {
     expect(sammaDelSvarsfel({ ja: true, markerade: ["x"], kandidater })).toBe(
-      "Ett av projekten går inte att markera längre. Ladda om sidan och svara igen.",
+      "Ett av arbetena går inte att markera längre. Ladda om sidan och svara igen.",
     );
   });
   it("de äldre markerade, den senaste kvar", () => {

@@ -65,7 +65,7 @@ export async function skapaInbjudan(params: {
   egenAndel: string;
   /** Den inbjudnas andel, som text ur faltet. Maste anges. */
   inbjudenAndel: string;
-  /** "Fick delägaren nycklarna samma dag som du?" – "samma" eller "senare".
+  /** "Fick delägaren sin andel samma dag som du köpte?" – "samma" eller "senare".
    *  Utelamnat ar ett fel: fragan har inget forval sedan 2026-12-18. */
   nycklar?: string;
   /** "kop" eller "annat". Bara nar nycklar ar "senare". */

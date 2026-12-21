@@ -344,12 +344,18 @@ export function RegistreraFlode({
 
             {/* Losenordet doljs medan rutan visas, men bar sitt varde.
                 Attributet hidden och ingen layoutklass: en klass som satter
-                display skulle vinna over attributet. */}
+                display skulle vinna over attributet.
+                Avstangt utanfor steg 1: ett avstangt falt skickas inte, sa
+                losenordet foljer inte med bostaden i steg 2 – kontot ar
+                redan skapat och servern laser det inte dar (fynd 13,
+                testrundan 2026-12-21). Vardet ligger kvar i tillstandet om
+                hon gar tillbaka. */}
             <div hidden={upptagen}>
               <LosenordFalt
                 etikett="Lösenord"
                 fel={felFor("losenord")}
                 name="losenord"
+                disabled={steg !== 1}
                 autoComplete="new-password"
                 {...markering("losenord")}
                 value={losenord}

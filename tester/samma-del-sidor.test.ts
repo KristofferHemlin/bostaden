@@ -356,7 +356,7 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
     koptIn();
     somDoris();
     const svar = await sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] }));
-    expect(svar).toEqual({ fel: "Ett av projekten går inte att markera längre. Ladda om sidan och svara igen." });
+    expect(svar).toEqual({ fel: "Ett av arbetena går inte att markera längre. Ladda om sidan och svara igen." });
     expect(projekt(FASAD).tidigare_gang_samma_del).toBeNull();
   });
 
@@ -567,6 +567,26 @@ describe("ändrade försäljningsuppgifter leder tillbaka till deklarationen", (
     const [skarm] = elementFor(vy, "Skarm");
     expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklaration" });
   });
+
+  // Fynd 11 i testrundan 2026-12-21: "Markera som såld" hade "← Översikt".
+  // Hon kommer dit fran Deklaration eller Oversikt, bada flikar, och en
+  // tillbakalank till en flik visas inte (docs/design.md, Navigation).
+  it("en osåld bostad utan väg tillbaka har ingen tillbakalänk", async () => {
+    bostaden().forsaljningsdatum = null;
+    bostaden().forsaljningspris = null;
+    const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
+    const [skarm] = elementFor(vy, "Skarm");
+    expect(skarm.props.rubrik, "förutsättningen: sidan för en osåld bostad").toBe("Markera som såld");
+    expect(skarm.props.bakLank).toBeUndefined();
+  });
+
+  it("en osåld bostad från en deklaration leder tillbaka dit", async () => {
+    bostaden().forsaljningsdatum = null;
+    bostaden().forsaljningspris = null;
+    const vy = await ForsaljningSida({ searchParams: Promise.resolve({ tillbaka: deklarationen }) });
+    const [skarm] = elementFor(vy, "Skarm");
+    expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklaration" });
+  });
 });
 
 describe("formuläret", () => {
@@ -770,5 +790,24 @@ describe("från checklistan tillbaka till checklistan", () => {
       sparaSammaDel({}, fd({ svar: "nej", tillbaka: "https://exempel.se/export/forsaljning" })),
     );
     expect(till).not.toContain("exempel.se");
+  });
+});
+
+// Fynd 22, motprovet till tester/hogar-delforsaljning.test.ts: en ensam
+// agare far den vanliga texten, eftersom det inte finns nagon del att rakna.
+describe("hjälptexten till försäljningsutgifterna, ensam ägare", () => {
+  it("är den vanliga, utan hela bostaden", async () => {
+    seeda();
+    const { hamtaDeklarationerna } = await import("@/lib/deklarationer");
+    const { svarsvagFor } = await import("@/app/export/svarsvag");
+    const { UTGIFTER_HJALP } = await import("@/lib/deklaration-text");
+    const vy = await hamtaDeklarationerna(X, ANNA, 100);
+    const slut = vy.deklarationer.find((x) => x.slag === "slut");
+    if (!slut) throw new Error("Slutförsäljningen finns inte");
+    const f = slut.fragor.find((x) => x.nyckel === "utgifter");
+    if (!f) throw new Error("Frågan om försäljningsutgifter saknas");
+    const vag = svarsvagFor(slut, vy)(f);
+    if (vag.slag !== "utgifter") throw new Error(`Frågan leder till ${vag.slag}`);
+    expect(vag.hjalp).toBe(UTGIFTER_HJALP);
   });
 });

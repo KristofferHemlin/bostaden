@@ -53,11 +53,14 @@ export default async function ForsaljningSida({
   // Andrade uppgifter leder tillbaka till deklarationen (docs/design.md,
   // "Ändrade försäljningsuppgifter leder tillbaka till deklarationen",
   // Kristoffer 2026-12-12), och rutan lovar bara datum och pris.
+  // En osald bostad nas fran Deklaration och Oversikt, bada flikar: ingen
+  // tillbakalank, eftersom flikraden alltid ligger inom rackhall
+  // (docs/design.md, Navigation; fynd 11 i testrundan 2026-12-21).
   const bakLank = tillbaka
     ? { href: tillbaka, text: "Deklaration" }
     : redanSald
       ? { href: deklarationensAdress({ slag: "slut" }), text: "Deklaration" }
-      : { href: "/", text: "Översikt" };
+      : undefined;
 
   return (
     <Skarm

@@ -58,6 +58,7 @@ import OversiktSida from "@/app/page";
 import { svarsvagFor } from "@/app/export/svarsvag";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { hogarnasAdress } from "@/lib/hogar";
+import { UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f1";
 const DORIS = "a0000000-0000-4000-8000-0000000000f2";
@@ -221,5 +222,33 @@ describe("delforsaljningens hogar", () => {
     expect(text).toContain("|1 kvitto kvar att sortera|");
     // Slutforsaljningens kort leder till sina egna hogar.
     expect(html).toMatch(/<a[^>]*data-startsidans-deklaration="slut"[^>]*href="\/hogar"|<a[^>]*href="\/hogar"[^>]*data-startsidans-deklaration="slut"/);
+  });
+});
+
+// Fynd 22 i testrundan 2026-12-21: vid en delad slutforsaljning visste
+// delagaren inte om utgifterna var hela bostadens eller hennes del. De ar hela
+// bostadens, och hon ser sin andel (CLAUDE.md, Deklarationerna). En
+// delforsaljnings utgifter ar saljarens egna, och den texten ar oforandrad.
+describe("hjälptexten till försäljningsutgifterna", () => {
+  const hjalpFor = (d: Awaited<ReturnType<typeof hamtaDeklarationerna>>["deklarationer"][number], vy: Awaited<ReturnType<typeof hamtaDeklarationerna>>) => {
+    const f = d.fragor.find((x) => x.nyckel === "utgifter");
+    if (!f) throw new Error(`Frågan om försäljningsutgifter saknas i ${d.slag}`);
+    const vag = svarsvagFor(d, vy)(f);
+    if (vag.slag !== "utgifter") throw new Error(`Frågan leder till ${vag.slag}, inte till beloppsfältet`);
+    return vag.hjalp;
+  };
+
+  it("slutförsäljningen i en delad bostad säger att beloppet gäller hela bostaden", async () => {
+    await seeda();
+    const vy = await hamtaDeklarationerna(X, ANNA, 50);
+    const slut = vy.deklarationer.find((x) => x.slag === "slut");
+    if (!slut) throw new Error("Slutförsäljningen finns inte");
+    expect(hjalpFor(slut, vy)).toBe(UTGIFTER_HJALP_DELAD);
+  });
+
+  it("delförsäljningen behåller säljarens egen text", async () => {
+    await seeda();
+    const { vy, d } = await delen();
+    expect(hjalpFor(d, vy)).toBe(UTGIFTER_HJALP);
   });
 });

@@ -72,8 +72,8 @@ export const BOSTADSDEL_ETIKETT: Record<Bostadsdel, string> = {
  *  bostaden?" till 2026-11-20: namnet krockade med forsaljningens fraga om
  *  samma del, som star kvar ordagrant. Koden heter fortfarande bostadsdel –
  *  anvandarens sprak och kodens behover inte vara samma. */
-export const BOSTADSDEL_FRAGA = "Vad rörde projektet?";
-export const BOSTADSDEL_RAD = "Projektet rörde";
+export const BOSTADSDEL_FRAGA = "Vad rörde arbetet?";
+export const BOSTADSDEL_RAD = "Arbetet rörde";
 
 /** De tva axlarna knapparna star under (docs/design.md, "Lösningen är att
  *  namnge axlarna, inte att välja en"). Bara dar hon valjer – raden pa

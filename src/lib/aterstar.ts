@@ -28,7 +28,7 @@ export const ATERSTAR_ORSAK: Record<
   string
 > = {
   vantar_pa_fragor: "Väntar på frågor",
-  utan_hog: "Hör inte till något projekt än",
+  utan_hog: "Inte sorterat än",
   utan_datum: "Saknar datum",
   utan_belopp: "Saknar belopp",
   fore_tilltradet: "Daterat före tillträdet",
@@ -176,8 +176,8 @@ export function paminnelser(
 /** Radens lydelse, ordagrant ur docs/design.md. */
 export const PAMINNELSE_TEXT: Record<Paminnelse["skal"], { ett: string; flera: string } | null> = {
   vantar_pa_fragor: {
-    ett: "1 projekt väntar på frågor och räknas inte",
-    flera: "{n} projekt väntar på frågor och räknas inte",
+    ett: "1 arbete väntar på frågor och räknas inte",
+    flera: "{n} arbeten väntar på frågor och räknas inte",
   },
   utan_belopp: {
     ett: "1 kvitto saknar belopp och räknas inte",
@@ -188,8 +188,8 @@ export const PAMINNELSE_TEXT: Record<Paminnelse["skal"], { ett: string; flera: s
     flera: "{n} kvitton saknar datum och räknas inte",
   },
   utan_hog: {
-    ett: "1 kvitto hör inte till något projekt och räknas inte",
-    flera: "{n} kvitton hör inte till något projekt och räknas inte",
+    ett: "1 kvitto är inte sorterat och räknas inte",
+    flera: "{n} kvitton är inte sorterade och räknas inte",
   },
   efter_forsaljningen_obesvarad: {
     ett: "1 kvitto daterat efter försäljningen väntar på ditt svar",

@@ -693,3 +693,23 @@ describe("valutan: tystnad är kronor, en annan valuta blockerar", () => {
     expect(tolkaDokumentsvar(svar({ ...KVITTO, valuta: 978 })).totalbelopp).toBe(null);
   });
 });
+
+// Fynd 7 i testrundan 2026-12-21: "TOTALT 6 380,00 / varav moms 1 276,00".
+// Modellen lade totalsumman i netto, och kontrollen lamnade beloppet tomt –
+// med ratt, eftersom 6 380 + 1 276 inte ar 6 380. Rattelsen ligger i
+// instruktionen (src/lib/dokumentavlasning/analysera.ts): en "varav moms"-rad
+// betyder att ingen nettosumma ar tryckt. Kontrollen ar oforandrad, och de tva
+// fallen nedan vaktar bada sidorna av den.
+describe("tolkaDokumentsvar: kvitto med \"varav moms\" under totalsumman", () => {
+  it("netto null, som instruktionen ber om: totalsumman gäller", () => {
+    const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: 6380.0, netto: null, moms: 1276.0, valuta: "SEK" }));
+    expect(t.falt.totalbelopp).toBe(638000);
+    expect(t.avvikelser).toEqual([]);
+  });
+
+  it("totalsumman felaktigt som netto: beloppet lämnas tomt, som förut", () => {
+    const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: 6380.0, netto: 6380.0, moms: 1276.0, valuta: "SEK" }));
+    expect(t.falt.totalbelopp).toBeNull();
+    expect(t.avvikelser).toEqual(["netto+moms ≠ att_betala, med eller utan rot"]);
+  });
+});

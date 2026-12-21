@@ -214,6 +214,6 @@ describe("varningen om saknad merkostnad", () => {
     );
     expect(
       ex.varningar.filter((v) => v.includes("merkostnaden är inte ifylld")),
-    ).toEqual(['Projekt "Bytte fönster": merkostnaden är inte ifylld.']);
+    ).toEqual(['Arbetet "Bytte fönster": merkostnaden är inte ifylld.']);
   });
 });

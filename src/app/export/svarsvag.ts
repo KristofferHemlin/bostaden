@@ -5,7 +5,7 @@
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { hogarnasAdress } from "@/lib/hogar";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
-import { kopkostnadernasHjalp } from "@/lib/deklaration-text";
+import { kopkostnadernasHjalp, UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
 import type { Svarsvag } from "./checklista";
@@ -53,7 +53,11 @@ export function svarsvagFor(
           ? { slag: "sida", href: tb("/forsaljning") }
           : { slag: "sida", href: tb(`/export/delforsaljning/${d.id}/datum-pris`) };
       case "utgifter":
-        return { slag: "utgifter", utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null) };
+        return {
+          slag: "utgifter",
+          utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null),
+          hjalp: d.slag === "slut" && fakta.delad ? UTGIFTER_HJALP_DELAD : UTGIFTER_HJALP,
+        };
       case "redan_deklarerad":
         return { slag: "redan_deklarerad", svar: del?.redan_deklarerad ?? null };
       case "arbete_fore_forsaljning":

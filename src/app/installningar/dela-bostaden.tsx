@@ -45,6 +45,7 @@ import {
   FORKLARING_NYCKLAR,
   FRAGA_HUR,
   FRAGA_NAR,
+  HJALP_NAR,
   FRAGA_NYCKLAR,
   FRAGA_PRIS,
   INFO_HUR,
@@ -355,7 +356,7 @@ export function SkapaInbjudan({
       {nycklar === "senare" && hur === "annat" ? <p className="text-text-primar">{ANNAT_STODS_INTE}</p> : null}
       {nycklar === "senare" && hur === "kop" ? (
         <>
-          <Falt etikett={FRAGA_NAR}>
+          <Falt etikett={FRAGA_NAR} hjalp={HJALP_NAR}>
             <DatumFalt
               name="kopdatum"
               onChange={setKopdatum}

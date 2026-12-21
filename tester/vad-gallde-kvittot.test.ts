@@ -30,7 +30,7 @@ describe("Vad gällde kvittot?", () => {
     document.body.append(rot);
     const r = createRoot(rot);
     await act(async () => {
-      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: false, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
+      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: false, sald: false, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
     });
     expect(rot.querySelector("[data-nytt-projekt]"), "förutsättningen: länken syns inte före trycket").toBeNull();
     const knapp = [...rot.querySelectorAll("button")].find((b) => b.textContent === LAGG_I_ETT_PROJEKT);
@@ -45,5 +45,33 @@ describe("Vad gällde kvittot?", () => {
     expect(url.searchParams.getAll("k")).toEqual([ID]);
     expect(url.searchParams.get("tillbaka")).toBe(`/kostnad/${ID}`);
     await act(async () => r.unmount());
+  });
+});
+
+// Fynd 10 i testrundan 2026-12-21: "så kommer frågan tillbaka" lovar en fråga
+// som bara finns i en deklaration, alltså efter försäljningen.
+const T = await import("@/lib/deklaration-text");
+describe("Räknas inte med: hjälptexten före och efter försäljningen", () => {
+  async function hjalptext(sald: boolean): Promise<string> {
+    const rot = document.createElement("div");
+    document.body.append(rot);
+    const r = createRoot(rot);
+    await act(async () => {
+      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: true, sald, projekt: [] }));
+    });
+    const p = rot.querySelector("[data-vad-gallde-kvittot] h2 + p");
+    if (!p) throw new Error("Hjälptexten under rubriken finns inte");
+    const text = p.textContent ?? "";
+    await act(async () => r.unmount());
+    rot.remove();
+    return text;
+  }
+
+  it("före försäljningen lovar den ingen fråga", async () => {
+    expect(await hjalptext(false)).toBe(T.RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN);
+  });
+
+  it("efter försäljningen säger den att frågan kommer tillbaka", async () => {
+    expect(await hjalptext(true)).toBe(T.RAKNAS_INTE_MED_HJALP);
   });
 });

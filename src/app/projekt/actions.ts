@@ -13,7 +13,6 @@
 import { tolkaTillbaka, tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { kostnaderKoppladeTillProjekt } from "@/doman/berakningar";
 import { tolkaSkickForvarv } from "@/doman/fragetradet";
 import { beloppOmKopplade, betaltOmKoppladeOavrundat, harRotOmKopplade, kvittoGarAttKoppla } from "@/doman/kvittokoppling";
 import { tolkaForsakringFormData } from "@/lib/forsakring-formdata";
@@ -21,6 +20,8 @@ import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { kvittoDag } from "@/lib/projektar";
 import { tolkaBostadsdelar } from "@/doman/bostadsdel";
 import { serverfelMeddelande } from "@/lib/databas-fel";
+import { taBortTommaArbeten } from "@/lib/tomma-arbeten";
+import { HOGARNAS_ADRESS } from "@/lib/hogar";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { kopplaKvittonTillProjekt } from "@/lib/kvittokoppling";
 import { sparaBostadsdelar } from "@/lib/bostadsdel-lagring";
@@ -242,7 +243,7 @@ export async function redigeraProjekt(
     where: { id, bostad_id: bostadId },
     select: { id: true, atgardstyp: true },
   });
-  if (!projekt) return { fel: "Projektet hittades inte." };
+  if (!projekt) return { fel: "Arbetet hittades inte." };
 
   // Ett projekt utan svar ar skapat fore omlaggningen. Nar svaren ges sats
   // arsetiketten till tidigaste betaldatum bland kvittona, som den gamla
@@ -369,13 +370,13 @@ export async function sparaVadOchVar(
 ): Promise<ProjektResultat> {
   const { bostadId, anvandareId } = await kravBostad();
   const id = String(formData.get("projekt_id") ?? "");
-  if (!arGiltigtId(id)) return { fel: "Projektet hittades inte." };
+  if (!arGiltigtId(id)) return { fel: "Arbetet hittades inte." };
 
   const projekt = await prisma.projekt.findFirst({
     where: { id, bostad_id: bostadId },
     select: { id: true },
   });
-  if (!projekt) return { fel: "Projektet hittades inte." };
+  if (!projekt) return { fel: "Arbetet hittades inte." };
 
   const namn = tolkaNamn(formData);
   if (namn === null) return NAMN_SAKNAS;
@@ -429,12 +430,17 @@ export async function lyftUtKvitto(
   ]);
   if (!projekt || !kostnad) return { fel: "Kvittot hittades inte i projektet." };
 
+  let borttaget = false;
   try {
-    await prisma.radfordelning.deleteMany({
-      where: {
-        projekt_id: projekt.id,
-        kostnadsrad: { kostnad_id: kostnad.id, kostnad: { bostad_id: bostadId } },
-      },
+    borttaget = await prisma.$transaction(async (tx) => {
+      await tx.radfordelning.deleteMany({
+        where: {
+          projekt_id: projekt.id,
+          kostnadsrad: { kostnad_id: kostnad.id, kostnad: { bostad_id: bostadId } },
+        },
+      });
+      // Var det arbetets sista kvitto tas arbetet bort (src/lib/tomma-arbeten.ts).
+      return (await taBortTommaArbeten(tx, bostadId, [projekt.id])).length > 0;
     });
   } catch (fel) {
     return {
@@ -444,45 +450,8 @@ export async function lyftUtKvitto(
 
   revalideraProjektvyer(projekt.id);
   revalidatePath(`/projekt/${projekt.id}/kvitton/andra`);
+  // Arbetet finns inte langre: sidan hon star pa leder ingenstans.
+  if (borttaget) redirect(HOGARNAS_ADRESS);
   return {};
 }
 
-// Ett projekt med kopplade kostnader far inte tas bort forran de flyttats eller
-// kopplats loss – annars avklassificeras de tyst via cascaden pa radfordelning.
-// Sidan visar listan pa vad som blockerar; har ar det bara den sista grinden.
-export async function taBortProjekt(
-  _foreg: ProjektResultat,
-  formData: FormData,
-): Promise<ProjektResultat> {
-  const { bostadId } = await kravBostad();
-  const id = String(formData.get("projekt_id") ?? "");
-
-  const projekt = await prisma.projekt.findFirst({
-    where: { id, bostad_id: bostadId },
-    select: { id: true },
-  });
-  if (!projekt) return { fel: "Projektet hittades inte." };
-
-  const kostnadRader = await prisma.kostnad.findMany({
-    where: { bostad_id: bostadId },
-    include: { rader: { include: { fordelningar: true } } },
-  });
-  const blockerande = kostnaderKoppladeTillProjekt(
-    kostnadRader.map(tillDomanKostnad),
-    id,
-  );
-  if (blockerande.length > 0) {
-    return {
-      fel: "Projektet har kvitton kopplade. Flytta eller koppla loss dem först.",
-    };
-  }
-
-  await prisma.projekt.delete({ where: { id } });
-
-  revalidatePath("/");
-  revalidatePath("/hogar");
-  revalidatePath("/kostnad");
-  revalidatePath("/kostnad/[id]", "page");
-  revalidatePath("/export");
-  redirect("/hogar");
-}

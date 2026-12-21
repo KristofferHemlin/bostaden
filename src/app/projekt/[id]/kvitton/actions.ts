@@ -37,13 +37,13 @@ export async function laggTillKvitton(
 ): Promise<LaggTillKvittonResultat> {
   const { bostadId, anvandareId } = await kravBostad();
   const id = String(formData.get("projekt_id") ?? "");
-  if (!arGiltigtId(id)) return { fel: "Projektet hittades inte." };
+  if (!arGiltigtId(id)) return { fel: "Arbetet hittades inte." };
 
   const projekt = await prisma.projekt.findFirst({
     where: { id, bostad_id: bostadId },
     select: { id: true, namn: true, atgardstyp: true, battre_kvalitet: true, merkostnad: true },
   });
-  if (!projekt) return { fel: "Projektet hittades inte." };
+  if (!projekt) return { fel: "Arbetet hittades inte." };
 
   const kostnadIder = [
     ...new Set(formData.getAll("kostnad_ider").map(String).filter(arGiltigtId)),

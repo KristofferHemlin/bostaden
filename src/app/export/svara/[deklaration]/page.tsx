@@ -86,7 +86,7 @@ export default async function SvaraSida({
               {SVARA}
             </Link>
           ) : vag.slag === "utgifter" ? (
-            <UtgifterSvar key={nyckel} deklaration={d.id} utgifter={vag.utgifter} vidare={vidare} />
+            <UtgifterSvar key={nyckel} deklaration={d.id} utgifter={vag.utgifter} hjalp={vag.hjalp} vidare={vidare} />
           ) : vag.slag === "kopkostnader" ? (
             <KopkostnaderSvar key={nyckel} deklaration={d.id} kopkostnader={vag.kopkostnader} hjalp={vag.hjalp} vidare={vidare} />
           ) : vag.slag === "redan_deklarerad" ? (

@@ -23,7 +23,7 @@ import { pdfText } from "./_pdf-text";
 // var hålet finns, eftersom det första upptäcks av Skatteverket och det andra
 // av användaren."
 
-const MERKOSTNAD_SAKNAS = 'Projekt "Bytte fönster": merkostnaden är inte ifylld.';
+const MERKOSTNAD_SAKNAS = 'Arbetet "Bytte fönster": merkostnaden är inte ifylld.';
 
 function exportMed(projektlista: Projekt[], kostnader: Kostnad[]): K6aExport {
   return byggK6aExport({
@@ -78,7 +78,7 @@ describe("vad listan innehåller", () => {
       [kostnad({ id: "k", totalbelopp: 3_000_000, dokumentdatum: "2023-03-01", projekt_id: "g" })],
     );
     expect(ex.sida2.rader[0].varningar).toEqual([
-      'Projekt "Bytte golv": skick vid försäljningen är inte bekräftat.',
+      'Arbetet "Bytte golv": skick vid försäljningen är inte bekräftat.',
     ]);
     expect(ex.varningar).toEqual([]);
   });
@@ -190,7 +190,7 @@ describe("PDF:en har Återstår", () => {
     expect(inledning, "inledningsmeningen för Återstår i design.md").toBeTruthy();
     expect(text).toContain(inledning!);
     expect(text).toContain("Bauhaus Bromma");
-    expect(text).toContain("Hör inte till något projekt än");
+    expect(text).toContain("Inte sorterat än");
     expect(text).toContain("2024");
     expect(text).toContain("1\u00a0234\u00a0kr");
   });

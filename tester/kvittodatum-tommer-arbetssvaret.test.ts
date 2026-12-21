@@ -27,7 +27,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     kostnad: { findFirst: h.kostnadFindFirst, update: h.kostnadUpdate },
     kostnadsrad: { deleteMany: h.kostnadsradDeleteMany, create: h.kostnadsradCreate },
-    projekt: { findFirst: h.projektFindFirst },
+    // Ett arbete som blir tomt tas bort efter sparandet (src/lib/tomma-arbeten.ts);
+    // har blir inget tomt.
+    projekt: { findFirst: h.projektFindFirst, findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
     $transaction: h.transaction,
   },
 }));

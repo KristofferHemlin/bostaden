@@ -279,7 +279,7 @@ describe("Preliminärt vid en klar deklaration", () => {
     // översikten säger kortet också varför").
     const oversikt = await oversikten();
     expect(oversikt.html).toContain("data-paminnelser");
-    expect(oversikt.text).toContain("|1 kvitto hör inte till något projekt och räknas inte|");
+    expect(oversikt.text).toContain("|1 kvitto är inte sorterat och räknas inte|");
   });
 
   it("Räkna inte med det: ordet släcks, och talen är desamma", async () => {

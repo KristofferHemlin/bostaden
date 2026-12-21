@@ -55,18 +55,18 @@ export async function sparaSkickForsaljning(
       where: { id: projektId, bostad_id: bostadId },
       select: { atgardstyp: true, skick_forsaljning: true },
     });
-    if (!projekt) return { fel: "Projektet hittades inte." };
+    if (!projekt) return { fel: "Arbetet hittades inte." };
     if (projekt.atgardstyp !== "utbytt") {
-      return { fel: "Det här projektet har ingen reparationsdel att bedöma." };
+      return { fel: "Det här arbetet har ingen reparationsdel att bedöma." };
     }
     // Ett projekt fran fore hennes tilltrade ar inte hennes att svara pa –
     // samma urval som sidan (src/lib/agarperioder.ts, projektLasarenAgde).
     const agda = await projektLasarenAgde(bostadId, anvandareId, [projektId]);
     if (agda !== null && !agda.has(projektId)) {
-      return { fel: "Det här projektet är från före din tid, så skicket svarar en annan delägare på." };
+      return { fel: "Det här arbetet är från före din tid, så skicket svarar en annan delägare på." };
     }
     if (projekt.skick_forsaljning !== null) {
-      return { fel: "Skicket vid försäljningen är redan bedömt för det här projektet." };
+      return { fel: "Skicket vid försäljningen är redan bedömt för det här arbetet." };
     }
 
     await prisma.projekt.update({

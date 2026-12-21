@@ -181,7 +181,7 @@ describe("underlaget", () => {
   it("säger det en gång, i varningslistan, och räknar som förut", async () => {
     seeda({ kvitto: true });
     const ex = await exporten();
-    expect(ex.varningar).toEqual(['Projekt "Nytt golv": merkostnaden är inte ifylld.']);
+    expect(ex.varningar).toEqual(['Arbetet "Nytt golv": merkostnaden är inte ifylld.']);
     const rader = [...ex.sida1.rader, ...ex.sida2.rader];
     expect(rader.flatMap((r) => r.varningar)).not.toContain(MERKOSTNAD_SAKNAS);
     // Merkostnaden räknas som noll: hela kostnaden är reparationsunderlag.

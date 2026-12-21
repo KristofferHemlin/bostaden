@@ -34,7 +34,7 @@ import { svaraAdress } from "@/lib/tillbaka";
  *  fragar om och som besvaras i en fraga i taget. */
 export type Svarsvag =
   | { slag: "sida"; href: string }
-  | { slag: "utgifter"; utgifter: number | null }
+  | { slag: "utgifter"; utgifter: number | null; hjalp: string }
   | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }

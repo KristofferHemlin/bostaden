@@ -142,7 +142,7 @@ export function fragansText(
 ): string {
   switch (nyckel) {
     case "tilltrade":
-      return "Tillträde och köpeskilling";
+      return "Köpekontrakt och köpeskilling";
     case "kopkostnader":
       return "Köpkostnader när du köpte";
     case "forsta_agaren":
@@ -216,6 +216,10 @@ export const LAGG_I_ETT_PROJEKT = "Sortera kvittot";
 export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
 export const RAKNAS_INTE_MED_HJALP =
   "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka.";
+/** Fore forsaljningen finns ingen deklaration och ingen fraga som kan komma
+ *  tillbaka (fynd 10 i testrundan 2026-12-21). */
+export const RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN =
+  "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen.";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
 export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =
@@ -247,6 +251,11 @@ export function kopkostnadernasHjalp(
 
 export const UTGIFTER_FALT = "Belopp i kronor";
 export const UTGIFTER_HJALP = "Till exempel mäklararvode och styling. Hade du inga, skriv 0.";
+/** Slutforsaljningen nar bostaden har fler an en medlem: utgifterna galler hela
+ *  bostaden och lasaren ser sin andel (CLAUDE.md, Deklarationerna; fynd 22 i
+ *  testrundan 2026-12-21). En delforsaljnings utgifter ar saljarens egna. */
+export const UTGIFTER_HJALP_DELAD =
+  "Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0.";
 export const UTGIFTER_SAKNAS = "Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0.";
 
 export const SVARA = "Svara";

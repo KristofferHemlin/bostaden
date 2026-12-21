@@ -425,7 +425,7 @@ export default async function ProjektSida({
             varav={varav > 0 ? varavRaknasInteText(varav) : undefined}
           />
           {kostnader.length === 0 ? (
-            <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">Inga kvitton i projektet än.</p>
+            <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">Inga kvitton i arbetet än.</p>
           ) : (
             <div className="mt-2 divide-y divide-linje border-t border-linje">
               {kvittorader.slice(0, SYNLIGA_KVITTON)}

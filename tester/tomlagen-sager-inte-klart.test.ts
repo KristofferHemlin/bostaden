@@ -173,7 +173,7 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     for (const t of ["Allt är klart", "Du har berättat om allt du lagt in", "Inget väntar på frågor", "Inget mer att bedöma", "Allt är besvarat"]) {
       expect(t, t).toMatch(KLART);
     }
-    expect("Hör inte till något projekt än").not.toMatch(KLART);
+    expect("Inte sorterat än").not.toMatch(KLART);
     // Och läsningen bevarar ordgränsen mellan två intilliggande element.
     const div = document.createElement("div");
     div.innerHTML = "<p>Allt är klart</p><a>Lägg till kvitto</a>";

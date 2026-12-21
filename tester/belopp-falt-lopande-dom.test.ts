@@ -98,7 +98,7 @@ const FALLEN: Fall[] = [
     namn: "försäljningsutgifterna",
     falt: "forsaljningsutgifter",
     knapp: "Spara",
-    rendera: () => rendera(createElement(UtgifterSvar, { deklaration: "slut", utgifter: null })),
+    rendera: () => rendera(createElement(UtgifterSvar, { deklaration: "slut", utgifter: null, hjalp: "" })),
   },
 ];
 

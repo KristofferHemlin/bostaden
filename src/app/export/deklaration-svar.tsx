@@ -26,7 +26,6 @@ import {
   RAKNA_INTE_MED_HJALP,
   SVARA_PA_PROJEKTETS_FRAGOR,
   UTGIFTER_FALT,
-  UTGIFTER_HJALP,
 } from "@/lib/deklaration-text";
 import type { Kvittofraga } from "@/doman/deklarationer";
 import Link from "next/link";
@@ -86,10 +85,13 @@ function somText(oren: number | null): string {
 export function UtgifterSvar({
   deklaration,
   utgifter,
+  hjalp,
   vidare,
 }: {
   deklaration: string;
   utgifter: number | null;
+  /** UTGIFTER_HJALP, eller UTGIFTER_HJALP_DELAD vid en delad slutforsaljning. */
+  hjalp: string;
   vidare?: Vidare;
 }) {
   const [resultat, action, pagar] = useActionState(useMedVidare(sparaForsaljningsutgifter, vidare), START);
@@ -101,7 +103,7 @@ export function UtgifterSvar({
       <input type="hidden" name="deklaration" value={deklaration} />
       <Falt
         etikett={UTGIFTER_FALT}
-        hjalp={UTGIFTER_HJALP}
+        hjalp={hjalp}
         fel={resultat.fel}
       >
         <BeloppFalt

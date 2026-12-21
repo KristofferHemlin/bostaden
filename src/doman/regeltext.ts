@@ -93,7 +93,7 @@ export function reparationsfonstret(fonsterAr: number): string {
  *  Villkoret ar beloppet, inte att ett kvitto ar kopplat: ett projekt vars
  *  kvitton saknar betaldatum har kvitton men inget belopp. */
 export const MERKOSTNAD_SAKNAS_UTAN_BELOPP =
-  "Hur mycket som var merkostnad är inte angivet än. Frågan kommer när projektet har ett belopp.";
+  "Hur mycket som var merkostnad är inte angivet än. Frågan kommer när arbetet har ett belopp.";
 
 /** Samma upplysning nar projektet har ett belopp och fragan gar att besvara:
  *  forsta meningen, foljd av lanken "Svara på frågan" pa projektets sida. */
@@ -102,7 +102,7 @@ export const MERKOSTNAD_SAKNAS = "Hur mycket som var merkostnad är inte angivet
 /** Fragan ovanfor projektets fragor nar projektet andrats sedan merkostnaden
  *  besvarades – CLAUDE.md:s lydelse, ordagrant. */
 export const MERKOSTNAD_ANDRAD_FRAGA =
-  "Projektet har ändrats sedan du svarade. Stämmer merkostnaden fortfarande?";
+  "Arbetet har ändrats sedan du svarade. Stämmer merkostnaden fortfarande?";
 
 /**
  * Upplysningen nar projektet andrats sedan merkostnaden besvarades
@@ -141,7 +141,7 @@ export function merkostnadOverBeloppetText(
   merkostnadOren: number,
   beloppOren: number,
 ): string {
-  return `Merkostnaden för ”${projektnamn}”, ${kronorKort(merkostnadOren)}, är inte mindre än vad projektet kostade, ${kronorKort(beloppOren)}. Den räknas som högst ${kronorKort(beloppOren)} tills du ändrat svaret.`;
+  return `Merkostnaden för ”${projektnamn}”, ${kronorKort(merkostnadOren)}, är inte mindre än vad arbetet kostade, ${kronorKort(beloppOren)}. Den räknas som högst ${kronorKort(beloppOren)} tills du ändrat svaret.`;
 }
 
 /** Skalet pa sida 2 nar taket slagit till: hela kostnaden ar grundforbattring

@@ -193,7 +193,7 @@ export function tolkaFragetradetSvaren(
  *  ROT-avdraget" ar brus nar inget ROT finns (docs/design.md, "Svaret är noll
  *  eller tomt" och "Svaret är lika med eller större än projektets belopp"). */
 function vadBeloppetAr(harRot: boolean): string {
-  return harRot ? "det är vad arbetet kostade före ROT-avdraget" : "det är vad projektet kostade";
+  return harRot ? "det är vad arbetet kostade före ROT-avdraget" : "det är vad arbetet kostade";
 }
 
 /**

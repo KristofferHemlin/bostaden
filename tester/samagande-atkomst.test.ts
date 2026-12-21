@@ -161,7 +161,6 @@ import {
   redigeraProjekt,
   skapaProjekt,
   sparaVadOchVar,
-  taBortProjekt,
 } from "@/app/projekt/actions";
 import { laggTillKvitton } from "@/app/projekt/[id]/kvitton/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
@@ -493,7 +492,6 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => redigeraProjekt(START, formular({ projekt_id: PX, namn: "Kapat", byggde_nytt: "ja" })),
     avslag: "fel",
   },
-  { vag: "taBortProjekt", anrop: () => taBortProjekt(START, formular({ projekt_id: PX })), avslag: "fel" },
   // Projektsidans delar (docs/design.md, "Projektsidan ändras i delar").
   { vag: "sida /projekt/[id]/vad-och-var", anrop: () => VadOchVarSida(params(PX)), avslag: "sidan finns inte" },
   {

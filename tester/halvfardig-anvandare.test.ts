@@ -181,7 +181,7 @@ describe("vad en halvfärdig användare ser", () => {
     const s = await sida(ProjektSida({ params: Promise.resolve({ id: TOMT }), searchParams: Promise.resolve({}) }));
     inget(s, "projektet utan kvitton");
     expect(s.textContent).toContain(MERKOSTNAD_SAKNAS_UTAN_BELOPP);
-    expect(s.textContent).toContain("Inga kvitton i projektet än.");
+    expect(s.textContent).toContain("Inga kvitton i arbetet än.");
     const lagg = [...s.querySelectorAll("a")].find((a) => a.textContent === "Välj bland dina kvitton");
     expect(lagg?.getAttribute("href")).toBe(`/projekt/${TOMT}/kvitton`);
   });

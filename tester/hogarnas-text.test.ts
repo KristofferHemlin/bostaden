@@ -6,6 +6,7 @@ import {
   SORTERA,
   UTAN_HOG_RAD,
   utanHogRubrik,
+  utanHogRad,
 } from "@/app/hogar/hogar-vy";
 import { SORTERA_KVITTONA } from "@/app/kostnad/kvitton-utan-projekt";
 import { HOGENS_NAMN, SORTERA_KVITTON, SVARA_PA_FRAGORNA } from "@/lib/hogar";
@@ -39,6 +40,8 @@ describe("sorteringens texter står i docs/design.md", () => {
     ["Raden överst, ett kvitto", () => utanHogRubrik(1)],
     ["Raden överst, flera, exempel", () => utanHogRubrik(3)],
     ["Raden överst, meningen", () => UTAN_HOG_RAD],
+    ["Raden överst, meningen, ett kvitto", () => utanHogRad(1)],
+    ["Raden överst, meningen", () => utanHogRad(3)],
     ["Raden överst, knappen", () => SORTERA],
     ["Tom sida", () => INGA_HOGAR],
     ["Flödets titel", () => SORTERA_KVITTON],

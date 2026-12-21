@@ -3,7 +3,6 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RaderaBilagaFraga } from "@/app/kostnad/[id]/bilagor";
 import { RaderaKvittoFraga } from "@/app/kostnad/[id]/kvitto-kort";
-import { RaderaProjektFraga } from "@/app/projekt/[id]/ta-bort-projektet";
 import {
   BytKortRuta,
   BytUpplatelseformFraga,
@@ -45,15 +44,6 @@ const RADERINGSRUTOR: [string, ReactElement][] = [
     "Ta bort kvittot och alla dess bilagor",
     createElement(RaderaKvittoFraga, {
       kostnadId: "k1",
-      action: ingenting,
-      raderar: false,
-      onAvbryt: ingenting,
-    }),
-  ],
-  [
-    "Ta bort projektet",
-    createElement(RaderaProjektFraga, {
-      projektId: "p1",
       action: ingenting,
       raderar: false,
       onAvbryt: ingenting,

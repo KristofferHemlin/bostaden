@@ -1058,7 +1058,7 @@ describe("en delägare som köpte sin andel senare", () => {
   it("ett köpdatum före tillträdet, eller utan pris, avvisas och ingenting sparas", async () => {
     loggaIn(ANNA);
     const fore = await skapaInbjudanAction({}, kopformular({ kopdatum: "2019-06-01" }));
-    expect((fore as { fel: string }).fel).toContain("efter ditt tillträde");
+    expect((fore as { fel: string }).fel).toContain("efter ditt köp");
     const utanPris = await skapaInbjudanAction({}, kopformular({ kop_pris: "" }));
     expect((utanPris as { fel: string }).fel).toBe("Ange vad delägaren betalade för sin andel.");
     expect(h.db.tabell("inbjudan")).toHaveLength(0);
@@ -1400,7 +1400,7 @@ describe("en delägare som köpte sin andel senare", () => {
         it("Doris kan inte svara på köket, och svaret sparas inte", async () => {
           loggaIn(DORIS);
           const svar = await sparaSkickForsaljning({}, formular({ projekt_id: KOK, skick_forsaljning: "5" }));
-          expect(svar.fel).toBe("Det här projektet är från före din tid, så skicket svarar en annan delägare på.");
+          expect(svar.fel).toBe("Det här arbetet är från före din tid, så skicket svarar en annan delägare på.");
           expect(h.db.tabell("projekt").find((p) => p.id === KOK)?.skick_forsaljning ?? null).toBeNull();
         });
       });

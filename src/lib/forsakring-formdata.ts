@@ -20,13 +20,13 @@ export const FORSAKRING_NEJ = "Nej";
 export const FORSAKRING_ETIKETT = "Hur mycket betalade försäkringen?";
 /** docs/design.md, "Försäkringsärendet": beloppsfaltets hjalptext. */
 export const FORSAKRING_HJALPTEXT =
-  "Beloppet står i ersättningsbeskedet. Självrisken räknas inte – den betalade du själv. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här.";
+  "Beloppet står i ersättningsbeskedet. Självrisken räknas inte – den betalade du själv. Har skadan delats på flera arbeten: skriv den del av ersättningen som gäller det här.";
 
 /** docs/design.md, "Försäkringsärendet": upplysningen nar projektets
  *  kvitton andrats efter svaret. Lanken "Svara på frågan" star bara pa
  *  projektsidan. */
 export const FORSAKRING_ANDRAD =
-  "Projektet har ändrats sedan du svarade. Stämmer försäkringsersättningen fortfarande?";
+  "Arbetet har ändrats sedan du svarade. Stämmer försäkringsersättningen fortfarande?";
 
 /** Raden under faltet: "Du betalade själv 120 000 kr. 40 000 kr räknas med."
  *  (docs/design.md, "Försäkringsärendet"). Raknas med ar aldrig under noll. */
@@ -55,7 +55,7 @@ export const FORSAKRING_MASTE_ANGES =
 /** docs/design.md, "Försäkringsärendet": beloppet ar storre an det hon betalade. */
 export function forsakringOverBetaltFel(betalt: number): string {
   const tal = formateraKronor(betalt);
-  return `Det är mer än du betalade för projektet, ${tal}. Har skadan delats på flera projekt: skriv den del av ersättningen som gäller det här. Betalade försäkringen mer än arbetet kostade, skriv ${tal} – det som blev över minskar bostadens inköpspris när du säljer, och det räknar appen inte ut.`;
+  return `Det är mer än du betalade för arbetet, ${tal}. Har skadan delats på flera arbeten: skriv den del av ersättningen som gäller det här. Betalade försäkringen mer än arbetet kostade, skriv ${tal} – det som blev över minskar bostadens inköpspris när du säljer, och det räknar appen inte ut.`;
 }
 
 /** Gransen 0 < ersattning ≤ betalt for ett Ja (CLAUDE.md). Ett nej sparas som 0. */

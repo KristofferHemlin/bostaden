@@ -3,19 +3,15 @@
 // och tillbaka till projektsidan. Fragetradet stalls inte har; den som vill
 // ratta ett namn ska inte ga igenom fragorna for det.
 //
-// Borttagningen av projektet ligger sist, eftersom det ar projektet som helhet
-// som tas bort (src/app/projekt/[id]/ta-bort-projektet.tsx).
+// Har finns ingen borttagning: ett arbete som blir tomt tas bort av sig sjalvt
+// (src/lib/tomma-arbeten.ts, fynd 24 i testrundan 2026-12-21).
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VadOchVarForm } from "./form";
-import { TaBortProjektet } from "../ta-bort-projektet";
 import { Skarm } from "@/components/skarm";
-import { kostnaderKoppladeTillProjekt } from "@/doman/berakningar";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { bostadHeader } from "@/lib/bostad-header";
-import { tillDomanKostnad } from "@/lib/doman-fran-db";
-import { formateraKronor } from "@/lib/format";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
@@ -46,17 +42,6 @@ export default async function VadOchVarSida({
   ]);
   if (!projekt) notFound();
 
-  const kostnader = kostnadRader.map(tillDomanKostnad);
-  const blockerande = kostnaderKoppladeTillProjekt(kostnader, id).map((k) => {
-    const original = kostnadRader.find((x) => x.id === k.id)!;
-    return {
-      id: k.id,
-      // Ett utkast kan inte vara kopplat (det har inga rader) – falten ar satta.
-      leverantor: original.leverantor ?? "",
-      belopp: formateraKronor(original.totalbelopp ?? 0),
-    };
-  });
-
   return (
     <Skarm
       bostadsnamn={bostadHeader(bostad).bostadsnamn}
@@ -70,7 +55,6 @@ export default async function VadOchVarSida({
         namn={projekt.namn}
         bostadsdel={{ upplatelseform: bostad.upplatelseform, initial: projekt.bostadsdelar }}
       />
-      <TaBortProjektet projektId={id} blockerande={blockerande} />
     </Skarm>
   );
 }

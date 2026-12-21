@@ -75,6 +75,7 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     const text = avsnitt();
     expect(text).toContain(`*"${T.HOR_INTE_TILL_NAGOT_PROJEKT}"*`);
     expect(text).toContain(`*"${T.RAKNAS_INTE_MED_HJALP}"*`);
+    expect(text).toContain(`*"${T.RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN}"*`);
     expect(text).toContain(`*"${T.RAKNA_MED_DET_IGEN}"*`);
     expect(text).toContain(`*"+ ${T.ETT_NYTT_PROJEKT}"*`);
     expect(text).toContain(`*${T.FYLL_I_KVITTOT}*`);

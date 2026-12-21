@@ -224,7 +224,7 @@ describe("projektets sida", () => {
     expect(kortet.querySelector("[data-huvudsumma]"), "ingen summa").toBeNull();
     expect([...kortet.querySelectorAll("p")].map((p) => p.textContent)).toContain(lydelse("Inga kvitton än"));
     expect(kortet.textContent).not.toContain("räknas med i underlaget");
-    expect(s.div.textContent).toContain(lydelse("Inga kvitton i projektet än."));
+    expect(s.div.textContent).toContain(lydelse("Inga kvitton i arbetet än."));
     s.stang();
   });
 

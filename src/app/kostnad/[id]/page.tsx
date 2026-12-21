@@ -213,6 +213,7 @@ export default async function KostnadSida({
             !raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad))
               ? {
                   raknasInte: kostnad.raknas_inte_med === true,
+                  sald: bostad.forsaljningsdatum !== null,
                   projekt: projekt.map((p) => ({ id: p.id, namn: p.namn, underrad: p.arText })),
                 }
               : null,

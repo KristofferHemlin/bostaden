@@ -403,7 +403,7 @@ describe("ett tal som inte är färdigt säger det vid talet", () => {
     const s = await sidan();
     const rad = [...s.querySelectorAll("li")].find((l) => l.textContent?.includes("Färg till hallen"));
     if (!rad) throw new Error("förutsättningen: Färg till hallen står under Återstår");
-    expect(rad.textContent).toContain("Hör inte till något projekt än · räknas inte med");
+    expect(rad.textContent).toContain("Inte sorterat än · räknas inte med");
     for (const u of [SIDA1, SIDA2]) expect(summan(s, u)).toMatch(/^\d[\d ]* kr$/);
     expect(s.textContent).not.toContain(ordet());
   });

@@ -281,7 +281,7 @@ describe("läsvyn: tre delar med var sin Ändra", () => {
 
   it("ett projekt utan kvitton har ingen Ändra under Kvitton – det finns inget att lyfta ut", async () => {
     const s = await sidan(GAMMALT);
-    expect(del(s.div, "Kvittona").textContent).toContain("Inga kvitton i projektet än.");
+    expect(del(s.div, "Kvittona").textContent).toContain("Inga kvitton i arbetet än.");
     expect(lankar(del(s.div, "Kvittona"), "Ändra")).toEqual([]);
     s.stang();
   });
@@ -348,20 +348,13 @@ describe("Vad och var", () => {
     expect(delarna()).toEqual(["FONSTER"]);
   });
 
-  // docs/design.md: "Den står sist på skärmen och aldrig intill Spara."
-  it("Ta bort projektet står sist, med Avbryt mellan den och Spara", async () => {
+  // Fynd 24 i testrundan 2026-12-21: ett arbete som blir tomt tas bort av sig
+  // självt, så skärmen har ingen borttagning. Spara och Avbryt står sist.
+  it("har ingen borttagning: Spara och Avbryt står sist", async () => {
     const s = await rendera(VadOchVarSida({ params: Promise.resolve({ id: GAMMALT }) }));
     const kontroller = [...s.div.querySelectorAll("main button, main a")].map((e) => e.textContent);
-    const i = kontroller.indexOf("Ta bort projektet");
-    expect(i, "knappen Ta bort projektet").toBeGreaterThanOrEqual(0);
-    expect(i, "sist på skärmen").toBe(kontroller.length - 1);
-    expect(kontroller.slice(-3)).toEqual(["Spara ändringar", "Avbryt", "Ta bort projektet"]);
-    s.stang();
-  });
-
-  it("borttagningen ligger här, och säger vilka kvitton som hindrar den", async () => {
-    const s = await skarmen();
-    expect(s.div.textContent).toContain("Projektet går inte att ta bort så länge kvitton är kopplade hit.");
+    expect(kontroller.slice(-2)).toEqual(["Spara ändringar", "Avbryt"]);
+    expect(s.div.textContent).not.toMatch(/Ta bort (projektet|arbetet)/);
     s.stang();
   });
 });
@@ -377,9 +370,7 @@ describe("Frågorna", () => {
     const f = formular(s.div);
     expect(f.has("namn")).toBe(false);
     expect(f.has("bostadsdel_fragad")).toBe(false);
-    // Borttagningen hör till Vad och var.
-    expect(s.div.textContent).not.toContain("Ta bort projektet");
-    expect(s.div.textContent).not.toContain("Projektet går inte att ta bort");
+    expect(s.div.textContent).not.toMatch(/Ta bort (projektet|arbetet)/);
     s.stang();
   });
 
@@ -452,8 +443,8 @@ describe("Kvittona: att lyfta ut ett kvitto", () => {
 
   it("varje rad säger vart kvittot tar vägen", async () => {
     const s = await skarmen();
-    expect(knappFor(s.div, "Fönsterfabriken").textContent).toBe("Lyft ut till kvitton utan projekt");
-    expect(knappFor(s.div, "Montage AB").textContent).toBe("Lyft ut till kvitton utan projekt");
+    expect(knappFor(s.div, "Fönsterfabriken").textContent).toBe("Lyft ut till osorterade kvitton");
+    expect(knappFor(s.div, "Montage AB").textContent).toBe("Lyft ut till osorterade kvitton");
     // Det delade kvittot hamnar inte bland kvitton utan projekt.
     expect(knappFor(s.div, "Byggmax").textContent).toBe("Lyft ut – resten ligger kvar i ”Målade fasaden”");
     expect(s.div.textContent).toContain("Ett kvitto du lyfter ut raderas inte.");

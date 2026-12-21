@@ -43,8 +43,8 @@ export async function sparaSkickVidDelforsaljning(
       prisma.projekt.findFirst({ where: { id: projektId, bostad_id: bostadId }, select: { atgardstyp: true } }),
       hamtaAgarperioder(bostadId, anvandareId),
     ]);
-    if (!projekt) return { fel: "Projektet hittades inte." };
-    if (projekt.atgardstyp !== "utbytt") return { fel: "Det här projektet har ingen reparationsdel att bedöma." };
+    if (!projekt) return { fel: "Arbetet hittades inte." };
+    if (projekt.atgardstyp !== "utbytt") return { fel: "Det här arbetet har ingen reparationsdel att bedöma." };
     if (!perioder.some((p) => p.forvarvssatt === "salde_del" && p.fran === datum)) {
       return { fel: "Du sålde ingen andel den dagen." };
     }

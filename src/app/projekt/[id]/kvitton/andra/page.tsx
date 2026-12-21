@@ -114,7 +114,7 @@ export default async function KvittonaSida({
 
       {kostnader.length === 0 ? (
         <p className="px-4 py-3 font-granssnitt text-sm text-text-sekundar">
-          Inga kvitton i projektet än.
+          Inga kvitton i arbetet än.
         </p>
       ) : (
         <ul className="divide-y divide-linje">
@@ -138,7 +138,7 @@ export default async function KvittonaSida({
                     text={
                       annat
                         ? `Lyft ut – resten ligger kvar i ”${andraNamn.get(annat) ?? ""}”`
-                        : "Lyft ut till kvitton utan projekt"
+                        : "Lyft ut till osorterade kvitton"
                     }
                   />
                 </div>

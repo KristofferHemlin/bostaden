@@ -108,7 +108,7 @@ export function sammaDelSvarsfel({
     return "Markera de tidigare gångerna, eller svara nej.";
   }
   if (markerade.some((id) => !kandidater.includes(id))) {
-    return "Ett av projekten går inte att markera längre. Ladda om sidan och svara igen.";
+    return "Ett av arbetena går inte att markera längre. Ladda om sidan och svara igen.";
   }
   if (new Set(markerade).size >= kandidater.length) {
     return "Den senaste gången lämnar du omarkerad.";
@@ -127,6 +127,6 @@ export const SAMMA_DEL_MARKERA =
 export const SAMMA_DEL_SKAL =
   "Samma del av bostaden gjordes om senare, och bara den senaste gången räknas.";
 export const SAMMA_DEL_ANDRAD =
-  "Projekten med en reparationsdel har ändrats sedan du svarade. Stämmer svaret fortfarande?";
+  "Arbetena med en reparationsdel har ändrats sedan du svarade. Stämmer svaret fortfarande?";
 export const SAMMA_DEL_OBESVARAD =
   "Frågan om du gjort om samma del av bostaden mer än en gång är inte besvarad. Har du det räknas bara den senaste gången.";

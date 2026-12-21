@@ -734,7 +734,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     ) {
       // Merkostnaden ar ett svar for hela projektet – varningen star en gang
       // per projekt, inte en gang per ar.
-      const varning = `Projekt "${p.namn}": merkostnaden är inte ifylld.`;
+      const varning = `Arbetet "${p.namn}": merkostnaden är inte ifylld.`;
       if (!varningar.includes(varning)) varningar.push(varning);
     }
 
@@ -798,12 +798,12 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         // till) – de tva ar olika saker.
         if (p.skick_forvarv === null) {
           radVarningar.push(
-            `Projekt "${p.namn}": frågan om skick vid förvärvet är inte besvarad.`,
+            `Arbetet "${p.namn}": frågan om skick vid förvärvet är inte besvarad.`,
           );
           avdragsgillDelBrutto = 0;
         } else if (p.skick_forsaljning === null) {
           radVarningar.push(
-            `Projekt "${p.namn}": skick vid försäljningen är inte bekräftat.`,
+            `Arbetet "${p.namn}": skick vid försäljningen är inte bekräftat.`,
           );
           avdragsgillDelBrutto = 0;
         } else {

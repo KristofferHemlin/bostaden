@@ -188,6 +188,6 @@ describe("Återstår visar kvittots belopp före avräkning, med samma avgår-ra
     expect(efter("SNICKERI NORD AB", 5)).toEqual([
       "2026", "50 287,50 kr", "Daterat före tillträdet", "varav ROT 6 480 kr, avgår", "Rörfirman",
     ]);
-    expect(efter("Rörfirman", 4)).toEqual(["2026", "4 000 kr", "Hör inte till något projekt än", "varav ROT 1 200 kr, avgår"]);
+    expect(efter("Rörfirman", 4)).toEqual(["2026", "4 000 kr", "Inte sorterat än", "varav ROT 1 200 kr, avgår"]);
   });
 });

@@ -80,6 +80,7 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
     ["Frågan om redan deklarerad", T.fragansText("redan_deklarerad", true)],
     ["Fältet för försäljningsutgifterna", T.UTGIFTER_FALT],
     ["Hjälptexten till försäljningsutgifterna", T.UTGIFTER_HJALP],
+    ["Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden har fler än en medlem", T.UTGIFTER_HJALP_DELAD],
     ["När försäljningsutgifterna saknas", T.UTGIFTER_SAKNAS],
     ["Frågan om köpkostnaderna", T.fragansText("kopkostnader", true)],
     ["Köpkostnaderna, vad, småhus", T.KOPKOSTNADER_VAD.fastighet],

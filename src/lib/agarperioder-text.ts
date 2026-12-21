@@ -6,22 +6,24 @@ import { andelIOrd } from "@/doman/agarperioder";
 import { formateraAndel } from "@/lib/samagande";
 import { formateraKronor } from "@/lib/format";
 
-export const FRAGA_NYCKLAR = "Fick delägaren nycklarna samma dag som du?";
+export const FRAGA_NYCKLAR = "Fick delägaren sin andel samma dag som du köpte?";
 export const SVAR_SAMMA_DAG = "Ja, samma dag";
 export const SVAR_SENARE = "Nej, senare";
 export const FRAGA_HUR = "Hur fick delägaren sin andel?";
 export const SVAR_KOP = "Köpte av mig";
 export const SVAR_ANNAT = "På annat sätt";
 export const ANNAT_STODS_INTE =
-  "Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från tillträdet.";
+  "Bodelning, gåva och arv stöds inte än. Andelen räknas då som om delägaren hade den från köpet.";
 export const FRAGA_NAR = "När fick delägaren sin andel?";
+/** Overlatelseavtalets datum (CLAUDE.md, Datumen; fynd 19 i testrundan 2026-12-21). */
+export const HJALP_NAR = "Dagen ni skrev under.";
 export const FRAGA_PRIS = "Vad betalade delägaren för sin andel?";
 
 // Informationsknapparna vid nyckelfragan och fragan om hur (docs/design.md,
 // "Informationsknappen vid en fråga"). Ingen annan fraga i inbjudan har en.
-export const INFO_NYCKLAR = "Om frågan om nycklarna";
+export const INFO_NYCKLAR = "Om frågan om samma dag";
 export const FORKLARING_NYCKLAR =
-  "Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter ditt tillträde.";
+  "Samma dag: ni köpte tillsammans och har samma inköp och samma deklaration. Senare: delägaren fick sin andel efter att du köpte.";
 export const INFO_HUR = "Om frågan om hur delägaren fick sin andel";
 export const FORKLARING_HUR =
   "Köpte delägaren andelen av dig blir det en egen försäljning för dig, med ett eget år att deklarera.";
@@ -29,11 +31,11 @@ export const FORKLARING_HUR =
 // Serverns fel nar en fraga saknar svar. Fragorna har inget forval sedan
 // 2026-12-18; knappen ar avstangd tills de ar besvarade, och servern provar
 // samma sak.
-export const FEL_NYCKLAR = "Välj om delägaren fick nycklarna samma dag som du.";
+export const FEL_NYCKLAR = "Välj om delägaren fick sin andel samma dag som du köpte.";
 export const FEL_HUR = "Välj hur delägaren fick sin andel.";
 /** Datumet for kopet ligger pa eller fore bostadens tilltrade. Visas vid
  *  faltet sa snart datumet ar ifyllt, och servern provar samma sak. */
-export const FEL_FORE_TILLTRADET = "Datumet måste ligga efter ditt tillträde. Var det samma dag, välj Ja, samma dag.";
+export const FEL_FORE_TILLTRADET = "Datumet måste ligga efter ditt köp. Var det samma dag, välj Ja, samma dag.";
 
 /** Sant nar ett ifyllt datum for kopet inte ligger efter tilltradet. Samma
  *  jamforelse som servern gor (src/lib/agarperioder.ts). */
@@ -106,7 +108,7 @@ export const DELFORS_SAKNAS = "saknas";
  *  hennes forsta period inte ar ett kop – vid tilltradet, pa annat satt eller
  *  utan agarperiod. `saljare` ar "du" nar lasaren salde, e-posten annars, och
  *  null nar det inte gar att veta. */
-export const FRAN_TILLTRADET = "Från tillträdet";
+export const FRAN_TILLTRADET = "Från köpet";
 export function hurAndelenKomText(kop: { ar: number; saljare: "du" | string | null } | null): string {
   if (!kop) return FRAN_TILLTRADET;
   if (kop.saljare === "du") return `Köpte av dig ${kop.ar}`;
