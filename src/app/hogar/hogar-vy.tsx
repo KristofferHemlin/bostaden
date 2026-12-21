@@ -121,7 +121,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
 
   const innehall = (
         <div className="flex flex-col gap-5">
-          <p className="font-granssnitt text-base text-text-sekundar">
+          <p className="px-1 font-granssnitt text-base text-text-sekundar" data-hogarnas-text="">
             Välj ett eller flera kvitton som gäller samma sak och svara för dem på en gång. Allt du svarar sparas
             direkt.
           </p>
@@ -282,7 +282,10 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
     select: { adress: true, upplatelseform: true },
   });
   return (
-    <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} rubrik="Kvittona i högar">
+    // egnaKort: listorna har sina egna kort. Utan det lag hela sidan, ocksa
+    // den forklarande texten, i Skarms kort, och texten stod tatt mot dess
+    // vansterkant (uppmatt i genomklickningen 2026-12-21).
+    <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} rubrik="Kvittona i högar" egnaKort>
       {innehall}
     </Skarm>
   );

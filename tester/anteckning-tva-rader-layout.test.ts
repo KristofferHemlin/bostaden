@@ -422,3 +422,35 @@ describe("projektsidans tre delar har rubriker av samma form", () => {
     expect(kvitton).toEqual(vad);
   }, 60_000);
 });
+
+// Hogarnas forklarande text star pa sidans bakgrund, i linje med rubriken –
+// inte inne i ett kort med texten tatt mot kortets vansterkant (uppmatt i
+// genomklickningen 2026-12-21). Matt i Chrome med appens CSS vid skrivbords-
+// och telefonbredd: textens vanstra kant mot rubrikens, och att ingen
+// forfader mellan texten och <main> har en synlig kant.
+describe("högarnas förklarande text står i linje med rubriken, utanför kort", () => {
+  it.each([1280, 390])("vid %s px", async (bredd) => {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: bredd, height: 900, deviceScaleFactor: 1, mobile: bredd < 768 });
+    await cdp("Page.navigate", { url: `${adress}hogar` });
+    await vanta(500);
+    const svar = await cdp<{ result: { value: { finns: boolean; textVanster: number; rubrikVanster: number; kantade: string[] } } }>("Runtime.evaluate", {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `(async () => {
+        const p = [...document.querySelectorAll('main p')].find(e => e.textContent.trim().startsWith('Välj ett eller flera kvitton'));
+        const h1 = [...document.querySelectorAll('main h1')].find(e => e.textContent.trim() === 'Kvittona i högar');
+        if (!p || !h1) return { finns: false, textVanster: 0, rubrikVanster: 0, kantade: [] };
+        const vanster = (el) => { const r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getClientRects()[0].left); };
+        const kantade = [];
+        for (let el = p.parentElement; el && el.tagName !== 'MAIN'; el = el.parentElement) {
+          if (parseFloat(getComputedStyle(el).borderLeftWidth) > 0) kantade.push(el.tagName + '.' + el.className.slice(0, 40));
+        }
+        return { finns: true, textVanster: vanster(p), rubrikVanster: vanster(h1), kantade };
+      })()`,
+    });
+    const m = svar.result.value;
+    expect(m.finns, "texten eller rubriken hittades inte på högarna").toBe(true);
+    expect(m.kantade, "texten ligger i ett kort").toEqual([]);
+    expect(m.textVanster).toBe(m.rubrikVanster);
+  }, 60_000);
+});
