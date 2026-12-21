@@ -30,7 +30,7 @@ Mobilanpassad webb är förstahandsmålet. All inmatning sker i telefon.
 
 Svenska genomgående – tabeller, kolumner, variabler, komponenter, funktioner. Domänen är svensk skattelagstiftning och engelska översättningar av `förbättringsutgift` eller `upplåtelseform` blir missvisande.
 
-Translitterera till ASCII i identifierare: `tilltradesdatum`, inte `tillträdesdatum`. Åäö endast i UI-text och kommentarer.
+Translitterera till ASCII i identifierare: `forsaljningsdatum`, inte `försäljningsdatum`. Åäö endast i UI-text och kommentarer.
 
 Ramverkens egna begrepp behåller sina engelska namn (`page.tsx`, `useState`, `layout`).
 
@@ -347,6 +347,10 @@ Inga avdrag för grundförbättringar i småhus före 1952, eller i bostadsrätt
 **Köpet och försäljningen har köpekontraktets datum, inte tillträdets.** Dagen köparen och säljaren skrev under. Skatteverket: *"Avyttringen sker genom köpekontraktets undertecknande"* och *"Avtal om annan tillträdesdag än datum för köpekontraktet saknar också betydelse"* (rättslig vägledning 2728), och för bostadsrätt *"Överlåtelsen anses ha skett, när avtalet har undertecknats av både köpare och säljare"* (2747). K5 och K6 frågar efter *"Inköpsdatum enligt köpekontrakt"* och *"Försäljningsdatum enligt köpekontrakt"*. Tillträdesdagen sparas inte. Vid fälten står *"Dagen ni skrev under."*
 
 **En delförsäljning, och den som köper in sig, har överlåtelseavtalets datum.** Samma skäl.
+
+**Obetald faktura finns inte längre**, beslutat av Kristoffer 2026-12-21. Inget tal hänger på betalningen, och appen visar inte heller betalningen som en påminnelse.
+
+**Kolumnen heter `bostad.inkopsdatum`**, efter blankettens *"Inköpsdatum enligt köpekontrakt"*. Den hette `tilltradesdatum`, och namnbytet är en ren omdöpning (migreringen `20261221120000_inkopsdatum`): sparade värden behålls som kontraktsdatum, inga ändras eller raderas. Den som angett sitt tillträdesdatum kan rätta det i inställningarna.
 
 **Där den här filen säger tillträdet om köpets gräns, eller försäljningsdatum, menas sedan 2026-12-21 köpekontraktets datum.** Stycken som beskriver vad som hände före 2026-12-21 står kvar med sina gamla ord, eftersom de är historia.
 
