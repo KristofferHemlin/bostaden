@@ -188,6 +188,10 @@ describe("vilka sidor som går att nå utan inloggning", () => {
   it("är exakt dessa", () => {
     expect(publika.map((r) => visa(r.sokvag)).sort()).toEqual([
       "/",
+      "/guider",
+      "/guider/forbattringsutgift",
+      "/guider/kvitton-saknas",
+      "/guider/reparationer-och-underhall",
       "/inbjudan/[id]",
       "/integritetspolicy",
       "/login",

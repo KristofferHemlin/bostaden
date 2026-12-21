@@ -1,0 +1,362 @@
+// De publika guiderna under /guider: en fraga per sida, skrivna for att svara
+// pa det folk soker pa och for att kunna citeras av en sokmotor eller en
+// AI-tjanst. Varje guide borjar med ett rakt svar i ett stycke.
+//
+// Talen hamtas ur samma kallor som berakningen – regelparametrarna i
+// src/doman/seeddata.ts (de varden som seedas in i tabellen regelparameter),
+// skickskalans ord i src/doman/fragetradet.ts och vinstskatten i
+// src/innehall/landningssida.ts – och skrivs aldrig av har. CLAUDE.md:
+// "Står ett tal på två ställen kommer de förr eller senare att säga olika."
+// Varje regel ar dessutom last mot Skatteverkets egna sidor det datum som
+// star i KONTROLLERAD, och kallorna star sist i varje guide.
+//
+// Guiderna ger ingen skatteradgivning (CLAUDE.md, "Uttryckligen utanför
+// scope"): varje sida slutar med att hanvisa till Skatteverkets
+// upplysningstjanst.
+
+import { SEED_REGELPARAMETRAR } from "@/doman/seeddata";
+import { slaUppRegelparameter } from "@/doman/regelparameter";
+import { SKICK_ORD } from "@/doman/fragetradet";
+import { formateraKronor } from "@/lib/format";
+import { VINSTSKATT_PROCENT, sankning } from "@/innehall/landningssida";
+
+/** Dagen guiderna senast lastes mot Skatteverket. Talen slas upp for den dagen. */
+export const KONTROLLERAD = "2026-12-21";
+
+function parameter(nyckel: string): number {
+  return slaUppRegelparameter(SEED_REGELPARAMETRAR, nyckel, KONTROLLERAD);
+}
+
+/** "5 000 kr" – tröskeln per kalenderår, ur regelparametern. */
+export const TROSKEL = formateraKronor(parameter("troskelbelopp"));
+/** 5 – antalet kalenderår före försäljningsåret som en reparation räknas. */
+export const FONSTER_AR = parameter("reparationsfonster_ar");
+export const BAKRE_GRANS_FASTIGHET = parameter("bakre_grans_fastighet");
+export const BAKRE_GRANS_BOSTADSRATT = parameter("bakre_grans_bostadsratt");
+
+/** Fem som ord, sa att meningarna laser som text. Faller tillbaka pa siffran. */
+const FONSTER_ORD = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio"][FONSTER_AR] ?? String(FONSTER_AR);
+
+// Skickexemplet ar uppmatt i Skatteverkets e-tjanst 2026-10-18 (CLAUDE.md,
+// "Skickskalan"): 10 000 kr, skick 1 vid kopet och 4 vid forsaljningen, gav
+// 6 000 kr. Faktorn raknas har ur skalan, sa att exemplet foljer regeln.
+const SKICK_EXEMPEL = { belopp: 1_000_000, fore: 1, efter: 4 };
+const SKICK_EXEMPEL_RESULTAT =
+  (SKICK_EXEMPEL.belopp * (SKICK_EXEMPEL.efter - SKICK_EXEMPEL.fore)) / (SKICK_ORD.length - 1);
+
+// Badrumsexemplet: Skatteverkets eget exempel pa en ombyggnad ar ett badrum
+// dar det tidigare fanns ett forrad.
+const BADRUM_KRONOR = 150_000;
+
+export type Block =
+  | { typ: "stycke"; text: string }
+  | { typ: "lista"; punkter: string[] }
+  | { typ: "exempel"; rubrik: string; text: string };
+
+export interface Avsnitt {
+  rubrik: string;
+  block: Block[];
+}
+
+export interface Kalla {
+  text: string;
+  url: string;
+}
+
+export interface Guide {
+  /** Sokvagen, t.ex. "/guider/forbattringsutgift". */
+  sokvag: string;
+  /** Sidans h1 och titel. Under 60 tecken med " – Kvittobo". */
+  titel: string;
+  /** Beskrivningen i sokresultatet. Under 155 tecken. */
+  beskrivning: string;
+  /** Det raka svaret, sidans forsta stycke. */
+  svar: string;
+  avsnitt: Avsnitt[];
+  kallor: Kalla[];
+}
+
+const SKV_FORBATTRINGSUTGIFTER: Kalla = {
+  text: "Skatteverket: Avdrag för renoveringar och nybyggnad",
+  url: "https://skatteverket.se/f%C3%B6rb%C3%A4ttringsutgifter",
+};
+const SKV_GRUNDFORBATTRINGAR: Kalla = {
+  text: "Skatteverket: Grundförbättringar",
+  url: "https://www.skatteverket.se/privat/fastigheterochbostad/forsaljningavbostad/avdragforrenoveringarochnybyggnad/grundforbattringar",
+};
+const SKV_REPARATIONER: Kalla = {
+  text: "Skatteverket: Reparationer och underhåll",
+  url: "https://skatteverket.se/privat/fastigheterochbostad/forsaljningavbostad/forbattringsutgifter/reparationerochunderhall.4.12815e4f14a62bc048f627.html",
+};
+const SKV_RAKNA_AVDRAG: Kalla = {
+  text: "Skatteverket: Räkna ut avdrag för renoveringar och nybyggnation (e-tjänst)",
+  url: "https://www.skatteverket.se/privat/etjansterochblanketter/allaetjanster/tjanster/raknautavdragforrenoveringarochnybyggnation.4.4a4d586616058d860bcce18.html",
+};
+
+export const FORBATTRINGSUTGIFT: Guide = {
+  sokvag: "/guider/forbattringsutgift",
+  titel: "Vad räknas som förbättringsutgift?",
+  beskrivning:
+    "Grundförbättringar räknas alltid, reparationer bara under en begränsad tid. Så vet du vad du får dra av när du säljer bostaden.",
+  svar: `En förbättringsutgift är det du har lagt på att göra bostaden bättre, och den dras av från vinsten när du säljer. Det finns två sorter. Grundförbättringar, som att bygga nytt, bygga till eller bygga om, räknas oavsett hur länge sedan de gjordes. Reparationer och underhåll räknas bara under försäljningsåret och de ${FONSTER_ORD} kalenderåren före, och bara om bostaden är i bättre skick när du säljer än när du köpte den. Dessutom måste du ha lagt minst ${TROSKEL} under ett och samma kalenderår.`,
+  avsnitt: [
+    {
+      rubrik: "Grundförbättringar räknas alltid",
+      block: [
+        {
+          typ: "stycke",
+          text: "En grundförbättring gör bostaden till något den inte var förut. Den räknas med hela beloppet, och det spelar ingen roll om den gjordes för två år sedan eller för tjugo.",
+        },
+        {
+          typ: "lista",
+          punkter: [
+            "Du bygger något nytt, till exempel ett garage, en carport, en friggebod eller en tillbyggnad.",
+            "Du bygger om, till exempel ett badrum där det tidigare fanns ett förråd, eller ändrar planlösningen.",
+            "Du sätter in något som inte fanns, till exempel en braskamin eller en luftvärmepump som extra värmekälla.",
+          ],
+        },
+        {
+          typ: "stycke",
+          text: `Det finns en bakre gräns: för ett småhus räknas grundförbättringar från ${BAKRE_GRANS_FASTIGHET} och framåt, och för en bostadsrätt från ${BAKRE_GRANS_BOSTADSRATT} och framåt.`,
+        },
+      ],
+    },
+    {
+      rubrik: "Byter du till något bättre räknas merkostnaden",
+      block: [
+        {
+          typ: "stycke",
+          text: "Byter du ut något mot något av bättre kvalitet är det bara prisskillnaden mot ett likvärdigt byte som är grundförbättring. Resten räknas som reparation.",
+        },
+        {
+          typ: "exempel",
+          rubrik: "Skatteverkets eget exempel",
+          text: `Du byter ett plastgolv mot parkett för ${formateraKronor(800_000)}. Ett nytt plastgolv hade kostat ${formateraKronor(300_000)}. Skillnaden, ${formateraKronor(500_000)}, är en grundförbättring.`,
+        },
+        {
+          typ: "stycke",
+          text: "Att något är bättre bara för att tekniken har gått framåt räknas inte. En ny kyl eller värmepump som drar mindre ström än den gamla är ett vanligt byte, alltså underhåll.",
+        },
+      ],
+    },
+    {
+      rubrik: "Reparationer och underhåll räknas en begränsad tid",
+      block: [
+        {
+          typ: "stycke",
+          text: `Att måla om, byta ett trasigt tak eller renovera ett slitet badrum till samma standard som förut är reparation och underhåll. Det räknas bara om utgiften hör till försäljningsåret eller de ${FONSTER_ORD} kalenderåren närmast före, och bara till den del bostaden blivit bättre än när du köpte den.`,
+        },
+      ],
+    },
+    {
+      rubrik: `Minst ${TROSKEL} per kalenderår`,
+      block: [
+        {
+          typ: "stycke",
+          text: `Allt du lagt på bostaden under ett kalenderår räknas ihop, grundförbättringar och reparationer tillsammans. Blir summan mindre än ${TROSKEL} räknas inget alls från det året, inte bara det som saknas upp till gränsen. Gränsen gäller för hela bostaden, inte för varje delägare.`,
+        },
+        {
+          typ: "stycke",
+          text: "Vilket år en utgift hör till avgörs av datumet på fakturan eller kvittot, inte av när du betalade.",
+        },
+      ],
+    },
+    {
+      rubrik: "Det här räknas inte",
+      block: [
+        {
+          typ: "lista",
+          punkter: [
+            "Ditt eget arbete. Materialet räknas, och hyr du en maskin för jobbet räknas hyran.",
+            "Verktyg du köper, arbetskläder, mat och dryck.",
+            "Lös inredning som du tar med dig när du flyttar.",
+            "Den del av kostnaden som du fått tillbaka som ROT-avdrag.",
+            "Det som en försäkring har betalat.",
+            "I en bostadsrätt: det som föreningen står för.",
+          ],
+        },
+      ],
+    },
+    {
+      rubrik: "Vad är det värt?",
+      block: [
+        {
+          typ: "stycke",
+          text: `Vinsten när du säljer en privatbostad beskattas i praktiken med ${VINSTSKATT_PROCENT} procent, eftersom 30 procent skatt tas ut på 22/30 av vinsten. Varje krona i förbättringsutgifter minskar vinsten med en krona.`,
+        },
+        {
+          typ: "exempel",
+          rubrik: "Räkneexempel",
+          text: `Du bygger ett badrum där det förut var ett förråd, för ${formateraKronor(BADRUM_KRONOR * 100)}. Det är en grundförbättring. Säljer du bostaden med vinst kan skatten bli upp till ${formateraKronor(sankning(BADRUM_KRONOR) * 100)} lägre, om kvittona finns kvar.`,
+        },
+      ],
+    },
+  ],
+  kallor: [SKV_GRUNDFORBATTRINGAR, SKV_FORBATTRINGSUTGIFTER, SKV_REPARATIONER],
+};
+
+export const FEMARSREGELN: Guide = {
+  sokvag: "/guider/reparationer-och-underhall",
+  titel: "Reparationer och underhåll vid försäljning",
+  beskrivning: `Reparationer dras bara av om de gjorts försäljningsåret eller ${FONSTER_ORD} år före, och bara den del som gjort bostaden bättre. Så räknar du.`,
+  svar: `Reparationer och underhåll får bara dras av om utgiften hör till det år du säljer eller något av de ${FONSTER_ORD} kalenderåren närmast före. Dessutom måste det du reparerat vara i bättre skick när du säljer än när du köpte bostaden, och avdraget blir bara den del som motsvarar förbättringen. Har du reparerat samma sak flera gånger räknas bara den senaste.`,
+  avsnitt: [
+    {
+      rubrik: "Vilka år räknas?",
+      block: [
+        {
+          typ: "stycke",
+          text: `Säljer du 2027 räknas reparationer från 2022 till och med 2027. Vilket år en utgift hör till avgörs av datumet på fakturan eller kvittot, inte av när du betalade. En faktura daterad i december 2026 som du betalar i januari 2027 hör alltså till 2026.`,
+        },
+        {
+          typ: "stycke",
+          text: "Gränsen gäller bara reparationer och underhåll. Grundförbättringar, som en tillbyggnad eller ett nytt badrum där det förut var ett förråd, räknas oavsett hur länge sedan de gjordes.",
+        },
+      ],
+    },
+    {
+      rubrik: "Bara förbättringen räknas",
+      block: [
+        {
+          typ: "stycke",
+          text: `I Skatteverkets e-tjänst anger du skicket på det du reparerat på en skala från 0 till ${SKICK_ORD.length - 1}, en gång för när du köpte bostaden och en gång för när du säljer. Skalan går från ${SKICK_ORD[0].toLowerCase()} till ${SKICK_ORD[SKICK_ORD.length - 1].toLowerCase()}. Avdraget är skillnaden mellan de två delad med ${SKICK_ORD.length - 1}, gånger det du betalade. Är skicket lika eller sämre när du säljer blir avdraget noll.`,
+        },
+        {
+          typ: "exempel",
+          rubrik: "Räkneexempel",
+          text: `Du renoverar ett badrum till samma standard som förut för ${formateraKronor(SKICK_EXEMPEL.belopp)}. När du köpte var det i ${SKICK_ORD[SKICK_EXEMPEL.fore].toLowerCase()} (${SKICK_EXEMPEL.fore}), och när du säljer är det i ${SKICK_ORD[SKICK_EXEMPEL.efter].toLowerCase()} (${SKICK_EXEMPEL.efter}). Avdraget blir (${SKICK_EXEMPEL.efter} − ${SKICK_EXEMPEL.fore}) / ${SKICK_ORD.length - 1} av ${formateraKronor(SKICK_EXEMPEL.belopp)}, alltså ${formateraKronor(SKICK_EXEMPEL_RESULTAT)}.`,
+        },
+      ],
+    },
+    {
+      rubrik: "Samma sak reparerad flera gånger",
+      block: [
+        {
+          typ: "stycke",
+          text: "Har du reparerat eller bytt samma del av bostaden flera gånger får du bara dra av den senaste utgiften. Målar du om fasaden 2022 och igen 2025, och säljer 2026, räknas bara målningen 2025.",
+        },
+      ],
+    },
+    {
+      rubrik: "Köpte du bostaden nybyggd?",
+      block: [
+        {
+          typ: "stycke",
+          text: "Var bostaden nybyggd när du köpte den får du inte dra av reparationer och underhåll alls. Undantaget är en bostadsrätt som du köpte när huset ombildades från hyresrätt, eftersom lägenheten då redan var använd. Grundförbättringar räknas som vanligt.",
+        },
+      ],
+    },
+    {
+      rubrik: `Tidsgränsen före gränsen på ${TROSKEL}`,
+      block: [
+        {
+          typ: "stycke",
+          text: `Allt du lagt på bostaden under ett kalenderår måste bli minst ${TROSKEL} för att något från det året ska räknas. En reparation som ligger utanför de ${FONSTER_ORD} åren räknas inte in i den summan. Skicket räknas däremot först efteråt, så en reparation räknas in med hela sitt belopp när gränsen prövas, även om avdraget sedan blir mindre.`,
+        },
+      ],
+    },
+  ],
+  kallor: [SKV_REPARATIONER, SKV_FORBATTRINGSUTGIFTER, SKV_RAKNA_AVDRAG],
+};
+
+export const KVITTON_SAKNAS: Guide = {
+  sokvag: "/guider/kvitton-saknas",
+  titel: "Kvittona saknas – kan jag ändå få avdrag?",
+  beskrivning:
+    "Utan kvitto kan du ändå få avdrag med ett skäligt belopp, om du kan visa att arbetet gjorts. Så visar du det, och vad du ska undvika.",
+  svar: "Ja, ofta. Skatteverket kan godta ett skäligt belopp även utan kvitton, om du med annat underlag kan visa att förbättringen gjorts, hur omfattande den var och när. Men det är du som ska visa det, och en uppskattning blir sällan lika hög som det du kan styrka med kvitton.",
+  avsnitt: [
+    {
+      rubrik: "Försök få en kopia först",
+      block: [
+        {
+          typ: "stycke",
+          text: "Det enklaste är ofta att få fram kvittot igen. Ju närmare i tiden arbetet gjordes, desto större chans.",
+        },
+        {
+          typ: "lista",
+          punkter: [
+            "Be hantverkaren eller firman om en kopia av fakturan.",
+            "Titta i bygghandelns kundkonto eller medlemsprogram, där köpen ofta finns sparade.",
+            "Sök i din e-post och i internetbanken efter fakturor och betalningar.",
+          ],
+        },
+      ],
+    },
+    {
+      rubrik: "Annat som kan visa vad du gjort",
+      block: [
+        {
+          typ: "stycke",
+          text: "Går kvittot inte att få fram behöver du annat underlag som visar att arbetet gjorts, hur stort det var och när. Skatteverket nämner bland annat:",
+        },
+        {
+          typ: "lista",
+          punkter: [
+            "Foton före, under och efter arbetet.",
+            "Ritningar och handlingar från bygglovet.",
+            "Kontoutdrag och lånehandlingar, till exempel ett lån som togs för renoveringen.",
+            "Din fastighetsdeklaration.",
+          ],
+        },
+        {
+          typ: "stycke",
+          text: "Kostnaden kan du uppskatta från kontoutdrag, lånehandlingar eller prisstatistik. SCB redovisar vad det i genomsnitt kostar att bygga per kvadratmeter. Gjorde du jobbet själv drar du bort en uppskattad kostnad för ditt eget arbete, eftersom det inte räknas.",
+        },
+      ],
+    },
+    {
+      rubrik: "Spelar taxeringsvärdet någon roll?",
+      block: [
+        {
+          typ: "stycke",
+          text: "Taxeringsvärdet är inget avdrag, och att det har höjts ger dig inget avdrag i sig. Men handlingarna från fastighetstaxeringen kan visa att något har byggts, till exempel att boytan har ökat eller att standarden har höjts. Därför nämner Skatteverket fastighetsdeklarationen som underlag.",
+        },
+        {
+          typ: "stycke",
+          text: "I rättsfallet RÅ 2002 ref. 73 hade säljaren tappat sina kvitton på ett nybygge. Domstolen fann att arbetet var visat men inte vad det kostat, och uppskattade kostnaden till ett skäligt belopp. Underlaget var bland annat byggnadsvärdet i fastighetstaxeringen, ett lånebeslut, foton från bygget och SCB:s statistik över byggkostnader.",
+        },
+      ],
+    },
+    {
+      rubrik: "Var försiktig med uppskattningar",
+      block: [
+        {
+          typ: "stycke",
+          text: "Spara underlaget och dina uträkningar. Ett belopp som är svårt att förklara kan granskas, och drar du av kostnader du inte haft kan du få betala skattetillägg. Ett rimligt belopp som du kan visa hur du kom fram till är bättre än ett högt som du inte kan försvara.",
+        },
+      ],
+    },
+    {
+      rubrik: "Så slipper du nästa gång",
+      block: [
+        {
+          typ: "stycke",
+          text: "Spara kvittot när du har det i handen, och sortera det efter år. Det är vad Kvittobo gör: du fotar kvittot, appen läser av belopp, datum och leverantör och håller ordning på vad som räknas tills du säljer. Har du inget kvitto kan du ändå lägga in kostnaden och skriva vad du har för underlag.",
+        },
+      ],
+    },
+  ],
+  kallor: [
+    SKV_FORBATTRINGSUTGIFTER,
+    {
+      text: "RÅ 2002 ref. 73 (lagen.nu)",
+      url: "https://lagen.nu/dom/ra/2002:73",
+    },
+  ],
+};
+
+/** Alla guider, i den ordning de visas pa /guider. */
+export const GUIDER: Guide[] = [FORBATTRINGSUTGIFT, FEMARSREGELN, KVITTON_SAKNAS];
+
+export const GUIDERNAS_SIDA = {
+  sokvag: "/guider",
+  titel: "Guider om avdrag när du säljer bostaden",
+  beskrivning:
+    "Korta guider om vad du får dra av när du säljer villa, radhus eller bostadsrätt: förbättringsutgifter, reparationer och kvitton som saknas.",
+  ingress:
+    "Det du lagt på bostaden kan sänka skatten när du säljer. Här är reglerna, en fråga i taget, kontrollerade mot Skatteverket.",
+};
+
+export const FRISKRIVNING =
+  "Det här är allmän information, inte skatterådgivning. Är du osäker på vad som gäller för dig, fråga Skatteverkets upplysningstjänst.";

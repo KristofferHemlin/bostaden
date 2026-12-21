@@ -12,7 +12,19 @@
 //   /losenord/glomt  ett verktyg for den som redan har konto, inget att soka fram
 //   /losenord/nytt   nas bara via aterstallningsmejlets lank
 
-export const SOKBARA_SIDOR = ["/", "/registrera", "/login", "/integritetspolicy", "/villkor"] as const;
+// Guiderna (src/innehall/guider.ts) tillagda 2026-12-21: de ar skrivna for att
+// synas i sokresultat och i AI-tjansters svar.
+export const SOKBARA_SIDOR = [
+  "/",
+  "/registrera",
+  "/login",
+  "/integritetspolicy",
+  "/villkor",
+  "/guider",
+  "/guider/forbattringsutgift",
+  "/guider/reparationer-och-underhall",
+  "/guider/kvitton-saknas",
+] as const;
 
 /**
  * Det robots.txt slapper fram utover de sokbara sidorna: sitemappen den sjalv

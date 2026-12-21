@@ -57,7 +57,13 @@ describe("friskrivningen: en text, två återgivningar", () => {
     // Det ar en annan text med ett annat arende – avtalet, inte ett tal – och
     // inte en avskrift (docs/design.md, "Användarvillkoren nämner också
     // upplysningstjänsten").
-    expect(filer((t) => BAR_TEXTEN.test(t))).toEqual([KALLAN, "src/innehall/anvandarvillkor.md"].sort());
+    // Guiderna (src/innehall/guider.ts, 2026-12-21) hanvisar ocksa dit, i en
+    // rad om att de ar allman information. De visar inga tal ur appen, sa
+    // det ar inte friskrivningen om vad ett tal ar. Undantaget ar inte
+    // nedskrivet i docs/design.md an.
+    expect(filer((t) => BAR_TEXTEN.test(t))).toEqual(
+      [KALLAN, "src/innehall/anvandarvillkor.md", "src/innehall/guider.ts"].sort(),
+    );
   });
 
   it("konstanten läses av komponenten och av PDF:en, och av inget annat", () => {
