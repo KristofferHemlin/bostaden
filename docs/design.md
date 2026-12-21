@@ -2115,19 +2115,25 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 
 **Guiderna är publika sidor under `/guider`, en fråga per sida, beslutat av Kristoffer 2026-12-21.** De är skrivna för att synas i sökresultat och i AI-tjänsters svar, och för att kunna länkas till från forum och annonser. Texten står i `src/innehall/guider.ts`. Talen i den hämtas ur regelparametrarna, skickskalan och vinstskatten och skrivs aldrig av.
 
+**Guiderna har startsidans topprad och sidfot**, inte appens, beslutat av Kristoffer 2026-12-21. Toppraden har ordmärket till vänster och *Guider* och *Logga in* till höger; *Guider* syns från surfplattans brytpunkt, som startsidans meny. Sidfoten har samma länkar som startsidans. Guiderna är en del av sajten, inte av appen, och ska se ut så.
+
+**Guiderna är breda på en stor skärm, och läses som en artikel**, beslutat samma dag. Sidan har startsidans bredd, 1152 px. Rubriken, det korta svaret, regelbilden och faktan står i 760 px, bilden i högst 920 och brödtexten i 680. Från `lg:` står innehållslistan i en egen spalt till vänster om avsnitten och följer med när man skrollar. **Färre rutor än i appen:** det korta svaret och faktan står utan ram, så att sidan inte ser ut som en mall där allt ligger i likadana kort.
+
 **En guide ska gå att skumma.** Ordningen uppifrån:
 
-1. Länken *Guider* tillbaka till listan, rubriken (h1) och en rad med lästid och datumet då texten senast kontrollerades mot Skatteverket
-2. **Kort svar:** två meningar i en ruta med orange vänsterkant. Det är det stycke en sökmotor eller AI-tjänst citerar, och det ska gå att förstå utan resten av sidan
-3. **Regelbilden**, se nedan
-4. **Tre faktarutor** med det tal eller ord som avgör mest, och vad det gäller
-5. En innehållslista med avsnittens rubriker
-6. Avsnitten, med korta stycken. Exempel står i egna rutor i andelsfärgen, med resultatet i Fraunces
-7. En mörk avslutning med en orange knapp till `/registrera`. Den enda orange knappen på sidan
-8. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
-9. *Fler guider*, som guidekort
+1. Länken *Guider* tillbaka till listan och rubriken (h1)
+2. **Det korta svaret** som ingress, i större text och utan ram. Det är det stycke en sökmotor eller AI-tjänst citerar, och det ska gå att förstå utan resten av sidan
+3. Avsändaren: *Kvittobo*, lästiden och datumet då texten senast kontrollerades mot Skatteverket. Inget personnamn – att tjänsten drivs av en privatperson står inte på de publika sidorna (se *Vem står bakom*)
+4. **Bilden**, se nedan
+5. **Regelbilden**, se nedan
+6. **Faktaraden:** tre tal eller ord som avgör mest och vad de gäller, åtskilda av tunna linjer, utan rutor
+7. Innehållslistan med avsnittens rubriker, på stor skärm i spalten till vänster
+8. Avsnitten, med korta stycken. Exempel står i egna rutor i andelsfärgen, med resultatet i Fraunces
+9. En mörk avslutning med en orange knapp till `/registrera`. Den enda orange knappen på sidan
+10. Källorna, länkade till Skatteverket, och raden om att guiden är allmän information
+11. *Fler guider*, som guidekort, två i bredd från `md:`
 
-**En ritad bild står mellan raden med lästiden och det korta svaret**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Bilden visar problemet och förklarar ingen regel: ett nybyggt badrum för förbättringsutgift, en vägg som är halvt nymålad och halvt flagnande för reparationer, och en kökslåda med blekta kvitton för kvitton som saknas. **Den är ritad, inte fotograferad eller genererad**, i appens färger och med samma platta former som telefonen i hjälten. Tumstocken i kökslådan är gul, eftersom en tumstock är gul. Bilderna ligger som SVG under `public/guider/`, står i sina riktiga mått så att sidan inte hoppar, och har en alt-text som säger vad de visar. **En guide utan bild visar ingenting där**, aldrig en tom ruta eller en platshållare.
+**En ritad bild står under avsändaren**, beslutat av Kristoffer 2026-12-21 efter designförslaget *Bilder och ikoner i guiderna*. Bilden visar problemet och förklarar ingen regel: ett nybyggt badrum för förbättringsutgift, en vägg som är halvt nymålad och halvt flagnande för reparationer, och en kökslåda med blekta kvitton för kvitton som saknas. **Den är ritad, inte fotograferad eller genererad**, i appens färger och med samma platta former som telefonen i hjälten. Tumstocken i kökslådan är gul, eftersom en tumstock är gul. Bilderna ligger som SVG under `public/guider/`, står i sina riktiga mått så att sidan inte hoppar, och har en alt-text som säger vad de visar. **En guide utan bild visar ingenting där**, aldrig en tom ruta eller en platshållare.
 
 **Lästiden räknas ur texten**, 200 ord i minuten, och skrivs aldrig för hand.
 
@@ -2135,7 +2141,7 @@ Där gäller avsikten i stället: **vikningen ska falla mitt i ett stycke, aldri
 
 **Varje guide har en egen ikon**, beslutat av Kristoffer 2026-12-21: förbättringsutgift ett hus med ett plus, reparationer en målarroller och kvitton som saknas ett kvitto vars sista rad bleknar. Samma stil som husmärket: mörka linjer och en detalj i tegel, på en rundad ruta i andelsfärgen. Ikonen är dold för uppläsare, eftersom rubriken bredvid säger samma sak.
 
-**Regelbilden ritar regeln, den pyntar inte**, beslutat samma dag. Den står direkt under det korta svaret, i en upphöjd ruta, och är ritad i HTML ur appens färger, med riktig text som går att läsa upp och söka i. Talen i den hämtas ur samma regler som texten.
+**Regelbilden ritar regeln, den pyntar inte**, beslutat samma dag. Den står under bilden, i en upphöjd ruta, och är ritad i HTML ur appens färger, med riktig text som går att läsa upp och söka i. Talen i den hämtas ur samma regler som texten.
 
 - *Förbättringsutgift:* det som räknas alltid (grundförbättring, i andelsfärgen) ovanför det som räknas en tid (reparation och underhåll), och under dem meningen om ett dyrare golv
 - *Reparationer:* en tidslinje där försäljningsåret och åren i femårsfönstret är markerade och äldre år bleknar, och skickskalan 0–5 med exemplet 10 000 kr från skick 1 till 4, som ger 6 000 kr

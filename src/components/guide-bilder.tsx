@@ -207,7 +207,7 @@ function Bevisen({ bild }: { bild: Extract<Regelbild, { typ: "bevis" }> }) {
 /** Regelbilden under det korta svaret. */
 export function RegelbildVy({ bild }: { bild: Regelbild }) {
   return (
-    <figure data-regelbild={bild.typ} className="mt-3 rounded-[14px] border border-linje bg-yta-upphojd p-3.5">
+    <figure data-regelbild={bild.typ} className="rounded-[14px] border border-linje bg-yta-upphojd p-3.5 sm:p-5">
       {bild.typ === "tva-spalter" ? <TvaSpalter bild={bild} /> : bild.typ === "tidslinje" ? <Tidslinje bild={bild} /> : <Bevisen bild={bild} />}
     </figure>
   );
@@ -222,7 +222,7 @@ export function GuideFoto({ foto }: { foto: Foto }) {
       alt={foto.alt}
       width={foto.bredd}
       height={foto.hojd}
-      className="mt-4 h-auto w-full rounded-xl object-cover"
+      className="mt-8 h-auto w-full max-w-[920px] rounded-2xl object-cover lg:mt-10"
     />
   );
 }

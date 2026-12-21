@@ -21,11 +21,9 @@ const UNDANTAG: Record<string, string> = {
   // Inget fel: deklarationens läge, i samma ton som listan över deklarationer.
   // Orden – "3 frågor kvar" – bär beskedet, och färgen förstärker det.
   "src/app/startsidans-deklarationer.tsx#text-accent": "deklarationens läge på startsidan – orden säger frågor kvar",
-  // Inget fel: guidernas dekor i accentfärgen (docs/design.md, "Guiderna").
-  // Pilen på guidekortet är dold för uppläsare, och "Kort svar" är en etikett
-  // över guidens första stycke. Ingen av dem säger att något gått fel.
+  // Inget fel: pilen på guidekortet, i accentfärgen och dold för uppläsare
+  // (docs/design.md, "Guiderna").
   "src/components/guide-sida.tsx#font-semibold text-accent": "guidekortets pil, dold för uppläsare",
-  "src/components/guide-sida.tsx#tracking-[0.06em] text-accent": "etiketten Kort svar på en guide",
   // Bakom BILAGEPAKET_SYNLIGT, som är av: ingen användare når dem.
   "src/app/export/paket/flode.tsx#": "bilagepaketet, bakom en avstängd flagga",
 };

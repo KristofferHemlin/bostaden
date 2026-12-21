@@ -48,9 +48,10 @@ const SKICK_EXEMPEL_RESULTAT =
 // dar det tidigare fanns ett forrad.
 const BADRUM_KRONOR = 150_000;
 
-// Tidslinjen i regelbilden: en forsaljning det ar guiden kontrollerades,
-// fonstret ur regelparametern och tre ar fore det, som faller bort.
-const EXEMPEL_FORSALJNINGSAR = Number(KONTROLLERAD.slice(0, 4));
+// Exemplet i femarsguiden, i texten och i tidslinjen: en forsaljning aret
+// efter att guiden kontrollerades, fonstret ur regelparametern och tre ar fore
+// det, som faller bort. Samma ar pa bada stallena, aldrig avskrivet.
+export const EXEMPEL_FORSALJNINGSAR = Number(KONTROLLERAD.slice(0, 4)) + 1;
 const FORSTA_RAKNADE_AR = EXEMPEL_FORSALJNINGSAR - FONSTER_AR;
 
 export type Block =
@@ -325,7 +326,7 @@ export const FEMARSREGELN: Guide = {
       block: [
         {
           typ: "stycke",
-          text: `Säljer du 2027 räknas reparationer från 2022 till och med 2027. Vilket år en utgift hör till avgörs av datumet på fakturan eller kvittot, inte av när du betalade. En faktura daterad i december 2026 som du betalar i januari 2027 hör alltså till 2026.`,
+          text: `Säljer du ${EXEMPEL_FORSALJNINGSAR} räknas reparationer från ${FORSTA_RAKNADE_AR} till och med ${EXEMPEL_FORSALJNINGSAR}. Vilket år en utgift hör till avgörs av datumet på fakturan eller kvittot, inte av när du betalade. En faktura daterad i december ${EXEMPEL_FORSALJNINGSAR - 1} som du betalar i januari ${EXEMPEL_FORSALJNINGSAR} hör alltså till ${EXEMPEL_FORSALJNINGSAR - 1}.`,
         },
         {
           typ: "stycke",

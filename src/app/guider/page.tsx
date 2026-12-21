@@ -24,14 +24,20 @@ export const metadata: Metadata = {
 export default function GuiderSida() {
   return (
     <GuideSkal>
-      <h1 className="font-rubrik text-[28px] font-semibold leading-tight text-text-primar">{GUIDERNAS_SIDA.titel}</h1>
-      <p className="mt-3 text-lg leading-relaxed text-text-sekundar">{GUIDERNAS_SIDA.ingress}</p>
-      <div className="mt-6 space-y-2.5">
+      <div className="max-w-[760px]">
+        <h1 className="text-balance font-rubrik text-[30px] font-semibold leading-[1.12] text-text-primar sm:text-[36px] lg:text-[44px]">
+          {GUIDERNAS_SIDA.titel}
+        </h1>
+        <p className="mt-4 text-[19px] leading-relaxed text-text-sekundar lg:text-[21px]">{GUIDERNAS_SIDA.ingress}</p>
+      </div>
+      <div className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {GUIDER.map((g) => (
           <Guidekort key={g.sokvag} guide={g} />
         ))}
       </div>
-      <p className="mt-6 text-sm text-text-sekundar">{GUIDERNAS_SIDA.vem} {FRISKRIVNING}</p>
+      <p className="mt-8 max-w-[680px] text-sm text-text-sekundar">
+        {GUIDERNAS_SIDA.vem} {FRISKRIVNING}
+      </p>
     </GuideSkal>
   );
 }

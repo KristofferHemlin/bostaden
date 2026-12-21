@@ -22,7 +22,6 @@ import {
   TROSKEL,
   FORBATTRINGSUTGIFT,
   FEMARSREGELN,
-  KONTROLLERAD,
   KVITTON_SAKNAS,
   ankare,
   lasminuter,
@@ -178,15 +177,16 @@ describe("bilderna i guiderna", () => {
     }
   });
 
-  it("regelbilden står direkt efter det korta svaret, före faktarutorna", () => {
+  it("ordningen överst: rubriken, det korta svaret, avsändaren, bilden, regelbilden och faktan", () => {
     for (const g of GUIDER) {
       const d = sida(g);
-      const kortSvar = d.querySelector("[data-kort-svar]");
-      const bild = d.querySelector("[data-regelbild]");
-      expect(bild, g.sokvag).not.toBeNull();
-      expect(bild!.getAttribute("data-regelbild")).toBe(g.regelbild.typ);
-      expect(kortSvar!.nextElementSibling, g.sokvag).toBe(bild);
-      expect(bild!.nextElementSibling?.hasAttribute("data-fakta"), g.sokvag).toBe(true);
+      const ordning = [...d.querySelectorAll("h1, [data-kort-svar], [data-guidefoto], [data-regelbild], [data-fakta], article h2")]
+        .slice(0, 6)
+        .map((e) => (e.tagName === "H1" ? "h1" : e.tagName === "H2" ? "h2" : [...e.attributes].find((a) => a.name.startsWith("data-"))!.name));
+      expect(ordning, g.sokvag).toEqual(["h1", "data-kort-svar", "data-guidefoto", "data-regelbild", "data-fakta", "h2"]);
+      expect(d.querySelector("[data-regelbild]")!.getAttribute("data-regelbild")).toBe(g.regelbild.typ);
+      // Avsändaren och datumet står direkt efter det korta svaret.
+      expect(normal(d.querySelector("[data-kort-svar]")!.nextElementSibling?.textContent)).toMatch(/^Kvittobo · \d+ min läsning · Kontrollerad mot Skatteverket/);
     }
   });
 
@@ -194,7 +194,11 @@ describe("bilderna i guiderna", () => {
     const d = sida(FEMARSREGELN);
     const ar = [...d.querySelectorAll("[data-ar]")].map((e) => Number(e.getAttribute("data-ar")));
     const raknas = [...d.querySelectorAll("[data-ar][data-raknas]")].map((e) => Number(e.getAttribute("data-ar")));
-    const forsaljningsar = Number(KONTROLLERAD.slice(0, 4));
+    // Samma år som exemplet i texten: "Säljer du … räknas reparationer från … till och med …".
+    const m = text(renderToStaticMarkup(createElement(GuideSida, { guide: FEMARSREGELN }))).match(/Säljer du (\d{4}) räknas reparationer från (\d{4}) till och med (\d{4})/);
+    expect(m, "exemplet i texten").not.toBeNull();
+    const forsaljningsar = Number(m![1]);
+    expect([Number(m![2]), Number(m![3])]).toEqual([raknas[0], raknas.at(-1)]);
     const fonster = SEED_REGELPARAMETRAR.find((p) => p.nyckel === "reparationsfonster_ar")!.varde;
     expect(raknas).toEqual(Array.from({ length: fonster + 1 }, (_, i) => forsaljningsar - fonster + i));
     expect(ar.length, "förutsättningen: det finns år som inte räknas").toBeGreaterThan(raknas.length);
@@ -220,10 +224,21 @@ describe("bilderna i guiderna", () => {
     expect(d.querySelectorAll("article img")).toHaveLength(0);
   });
 
-  it("ett foto står mellan metaraden och det korta svaret, med sin alt-text och sina mått", () => {
-    const foto = { fil: "/guider/prov.jpg", alt: "En kökslåda med blekta kvitton", bredd: 1200, hojd: 640 };
-    const d = sida({ ...KVITTON_SAKNAS, foto });
-    const img = d.querySelector("[data-guidefoto]");
+  it("har startsidans topprad och sidfot: Guider och Logga in högst upp, och sidfotens länkar", () => {
+    const d = sida();
+    const lankar = (el: Element | null) => [...(el?.querySelectorAll("a") ?? [])].map((a) => [normal(a.textContent), a.getAttribute("href")]);
+    expect(lankar(d.querySelector("header"))).toEqual([["Kvittobo", "/"], ["Guider", "/guider"], ["Logga in", "/login"]]);
+    expect(lankar(d.querySelector("footer"))).toEqual([
+      ["Guider", "/guider"],
+      ["Integritetspolicy", "/integritetspolicy"],
+      ["Användarvillkor", "/villkor"],
+      ["Logga in", "/login"],
+    ]);
+  });
+
+  it("bilden står med sin alt-text och sina mått, så att sidan inte hoppar", () => {
+    const foto = { fil: "/guider/prov.svg", alt: "En kökslåda med blekta kvitton", bredd: 1200, hojd: 640 };
+    const img = sida({ ...KVITTON_SAKNAS, foto }).querySelector("[data-guidefoto]");
     expect(img).not.toBeNull();
     expect([img!.getAttribute("src"), img!.getAttribute("alt"), img!.getAttribute("width"), img!.getAttribute("height")]).toEqual([
       foto.fil,
@@ -231,7 +246,6 @@ describe("bilderna i guiderna", () => {
       "1200",
       "640",
     ]);
-    expect(img!.nextElementSibling?.hasAttribute("data-kort-svar")).toBe(true);
   });
 
   it("varje bild som en guide pekar på finns i public/, i de mått guiden anger", () => {
