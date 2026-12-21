@@ -112,14 +112,14 @@ Ordningen är bindande.
     reparationsunderlag = avdragsgrundande - grundforbattringsdel
 
 3.  Bortfall:
-      reparationsunderlag = 0 om betaldatum ligger utanför
+      reparationsunderlag = 0 om kvittots datum ligger utanför
         försäljningsåret plus de fem närmast föregående kalenderåren
       reparationsunderlag = 0 om bostaden var nybyggd vid förvärvet och
         inte köptes vid ombildning från hyresrätt (se nedan)
-      grundforbattringsdel = 0 om betaldatum ligger före den bakre
+      grundforbattringsdel = 0 om kvittots datum ligger före den bakre
         gränsen för upplåtelseformen (se nedan)
-      båda delarna = 0 om kvittots datum ligger före bostadens
-        tilltradesdatum (se nedan)
+      båda delarna = 0 om kvittots datum ligger före köpekontraktets
+        datum (se nedan)
       båda delarna = 0 om kvittots datum ligger efter
         forsaljningsdatum och hon inte svarat att arbetet gjordes
         före försäljningen (se nedan)
@@ -212,7 +212,7 @@ Skriven 2026-10-18 efter att agenten byggde taket och frågade vilket tal det sk
 
 **Kostnader som faller bort senare får ändå sin del.** Steg 2 går före steg 3, så ett kvitto daterat före tillträdet tilldelas sin andel av merkostnaden och den andelen nollas sedan med resten av kostnaden. Det är avsiktligt: premien hänger på utgiften, och en utgift som inte var din bär en premie som inte heller var din. Att koncentrera merkostnaden på de kostnader som överlever vore att yrka avdrag på pengar användaren inte lagt ut som ägare.
 
-**Arkiverade kostnader och kostnader utan betaldatum deltar inte i fördelningen.** De har ingen rad i exporten, så deras del skulle försvinna utan att summan stämde.
+**Arkiverade kostnader och kostnader utan datum deltar inte i fördelningen.** De har ingen rad i exporten, så deras del skulle försvinna utan att summan stämde.
 
 **Delarna måste summera till exakt merkostnaden.** Går fördelningen inte jämnt upp läggs resten på den största kostnaden, så att ingen öre försvinner eller tillkommer. Summan är det användaren svarat, och den får inte ändras av att den delas.
 
@@ -222,15 +222,15 @@ Skriven 2026-10-18, efter att en genomklickning visade motsatsen: merkostnaden r
 
 Skriven 2026-10-18, efter att en genomklickning visade att ingen beräkning läste `tilltradesdatum` trots att den här filen redan kallade det *"gränsen för vilka utgifter som är dina"*. Ett kvitto på 45 250 kr daterat 2019 mot ett tillträde 2022 hamnade i sin helhet på sida 1. Meningen fanns; koden gjorde det inte.
 
-**Gränsen prövar kvittots datum, inte betaldatumet.** Det avviker från resten av beräkningen och är samma val som notisen gör, av samma skäl: det är inköpsögonblicket som avgör om utgiften var din. Konsekvensen måste vara densamma som det notisen lovar, annars säger appen en sak och räknar en annan.
+**Gränsen prövar kvittots datum mot köpekontraktets datum**, samma datum som resten av beräkningen använder (se *Datumen*). Det är inköpsögonblicket som avgör om utgiften var din, och för bostaden är det dagen köpekontraktet skrevs under. Konsekvensen måste vara densamma som det notisen lovar, annars säger appen en sak och räknar en annan.
 
-**Känd lucka, medvetet olöst:** material som köps dagarna före tillträdet och hör till bostaden faller ut med den här regeln. Fallet är ovanligt, och kvittot försvinner inte – det ligger i arkivet och redovisas under *Återstår* med sitt skäl, där användaren ser det. Att lösa det kräver en branch på betaldatum eller ett bekräftat undantag, och ingen av dem är genomtänkt. Det står här för att ingen senare ska tro att fallet var avgjort.
+**Känd lucka, mindre sedan 2026-12-21:** material som köps före köpekontraktets datum och hör till bostaden faller ut med den här regeln. Sedan gränsen är kontraktsdatumet och inte tillträdet räknas allt som köps mellan kontrakt och tillträde med, så luckan gäller bara köp innan bostaden var köpt. Kvittot försvinner inte – det ligger i arkivet och redovisas under *Återstår* med sitt skäl.
 
 **Försäljningsgränsen — beslutad av Kristoffer 2026-12-07.** Ett kvitto daterat efter `forsaljningsdatum` kan vara två saker: en faktura för arbete gjort medan bostaden var hennes, som kom eller betalades efter försäljningen, eller arbete gjort efter den. Det första är en förbättringsutgift — Skatteverket medger avdrag för förbättringar *"som skett på fastigheten under innehavet"* (Handledning för beskattning av inkomst, kap. 27) — och det andra är det inte. **Datumet kan inte skilja dem åt, bara hon kan.**
 
 **Därför frågar appen, en gång per sådant kvitto:** *gjordes arbetet innan du sålde?* Svaret sparas på kvittot, i `kostnad.arbete_fore_forsaljning`. **Ja** räknar kvittot som vanligt. **Nej** ger båda delarna noll, i steg 3, av samma skäl som tillträdesgränsen: en utgift som inte var hennes kan inte lyfta året över tröskeln. **Obesvarat räknas som nej i beräkningen**, och frågan står i slutförsäljningens checklista, så inga belopp visas förrän den är besvarad (se *Deklarationerna*). Riktningen är den trygga: ett obesvarat kvitto kan inte blåsa upp ett yrkande.
 
-**Gränsen prövar kvittots datum, som tillträdesgränsen** — dokumentdatumet. Ett kvitto utan dokumentdatum prövas inte, som vid tillträdet. Gränsen finns bara när bostaden är såld.
+**Gränsen prövar kvittots datum mot försäljningens kontraktsdatum**, som köpets gräns. Ett kvitto utan datum prövas inte. Gränsen finns bara när bostaden är såld.
 
 **Ändras kvittots eget datum töms svaret** – beslutat av Kristoffer 2026-12-08. Svaret gällde kvittot som det var daterat; ligger det fortfarande efter försäljningsdatumet kommer frågan igen. Samma datum rör det inte.
 
@@ -338,9 +338,17 @@ Bytet gjordes före lansering med flit. Lagrade svar är heltal, så byter etike
 
 Inga avdrag för grundförbättringar i småhus före 1952, eller i bostadsrätt före 1974. Gränsen beror alltså på upplåtelseform och lagras som två regelparametrar, inte som en konstant.
 
-### Året bestäms av betaldatum
+### Datumen
 
-Aldrig av fakturadatum eller dokumentdatum. Skatteverkets verktyg frågar efter det år åtgärden utfördes; vår regel valdes medvetet och är oftast samma sak. Se den öppna frågan i `docs/regelkallor.md`.
+**Beslutat av Kristoffer 2026-12-21.** Ersätter regeln *Året bestäms av betaldatum*, som var fel: varken lagen eller Skatteverket nämner betaldagen.
+
+**Ett kvitto har ett enda datum: kvittots eller fakturans.** Det avgör året för tröskeln, femårsfönstret och den bakre gränsen, och det prövas mot köpets och försäljningens datum. Inget betaldatum sparas och inget tal räknas på det. Lagen, ordagrant: förbättringsutgifter *"hänförs normalt till det år då räkning eller faktura på det utförda arbetet har erhållits"* (45 kap. 11 § inkomstskattelagen för fastighet, 46 kap. 8 § för bostadsrätt). Skatteverkets rättsliga vägledning säger detsamma (avsnitt 2730 och 2748, lästa 2026-12-21). För ett butikskvitto är kvittot räkningen, och dess datum är köpdagen.
+
+**Köpet och försäljningen har köpekontraktets datum, inte tillträdets.** Dagen köparen och säljaren skrev under. Skatteverket: *"Avyttringen sker genom köpekontraktets undertecknande"* och *"Avtal om annan tillträdesdag än datum för köpekontraktet saknar också betydelse"* (rättslig vägledning 2728), och för bostadsrätt *"Överlåtelsen anses ha skett, när avtalet har undertecknats av både köpare och säljare"* (2747). K5 och K6 frågar efter *"Inköpsdatum enligt köpekontrakt"* och *"Försäljningsdatum enligt köpekontrakt"*. Tillträdesdagen sparas inte. Vid fälten står *"Dagen ni skrev under."*
+
+**En delförsäljning, och den som köper in sig, har överlåtelseavtalets datum.** Samma skäl.
+
+**Där den här filen säger tillträdet om köpets gräns, eller försäljningsdatum, menas sedan 2026-12-21 köpekontraktets datum.** Stycken som beskriver vad som hände före 2026-12-21 står kvar med sina gamla ord, eftersom de är historia.
 
 ### Räknas inte med
 
@@ -402,7 +410,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 - Den del hon ägde då men inte äger nu hör till den försäljning där hon sålde den. Den delen deklareras med den försäljningen, inte med nästa
 - Den del hon äger nu men inte ägde då ingår i priset hon betalade för sin andel
 
-**Kvittots datum är samma datum som tillträdesgränsen prövar** – dokumentdatumet, och betaldatumet när det saknas. Andelen vid försäljningen är medlemskapets `agarandel`.
+**Kvittots datum är samma datum som köpets gräns prövar** – datumet på kvittot eller fakturan. Hennes andel börjar på överlåtelseavtalets datum, inte på tillträdet. Andelen vid försäljningen är medlemskapets `agarandel`.
 
 **Allt annat räknas för hela bostaden som förut, också skicket** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
 
@@ -478,7 +486,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 Frågorna som alltid gäller:
 
-- tillträdesdatum och köpeskilling
+- köpekontraktets datum och köpeskilling
 - köpkostnaderna för läsarens förvärv (se *Köpkostnaderna*)
 - upplåtelseform – den sätts vid registreringen och är därför alltid besvarad, men den avgör blanketten och den bakre tidsgränsen och hör till listan
 - första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade`
@@ -492,7 +500,7 @@ Frågorna per försäljning:
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
-- för varje kvitto som saknar projekt, belopp eller betaldatum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
+- för varje kvitto som saknar projekt, belopp eller datum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
 
 **Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
 
@@ -502,7 +510,7 @@ Frågorna per försäljning:
 
 #### Kvittona efter försäljningen
 
-**Beslutat av Kristoffer 2026-12-16.** Efter en försäljning måste varje kvitto på bostaden som saknar projekt, belopp eller betaldatum, eller som är ett utkast, ha ett svar innan deklarationen är klar. Svaret är att kvittot kompletteras eller läggs i ett projekt, eller att det inte räknas med. Svaret går alltid att ändra. Kvitton är fortfarande aldrig ett krav, och en bostad utan kvitton kan bli klar.
+**Beslutat av Kristoffer 2026-12-16.** Efter en försäljning måste varje kvitto på bostaden som saknar projekt, belopp eller datum, eller som är ett utkast, ha ett svar innan deklarationen är klar. Svaret är att kvittot kompletteras eller läggs i ett projekt, eller att det inte räknas med. Svaret går alltid att ändra. Kvitton är fortfarande aldrig ett krav, och en bostad utan kvitton kan bli klar.
 
 **Detsamma gäller ett projekt som väntar på sina frågor**, också beslutat 2026-12-16: svaret är att frågorna besvaras. Ett sådant projekt har inget *räknas inte med*.
 
@@ -554,7 +562,7 @@ Frågorna per försäljning:
 
 **Null är obesvarat och 0 kr är ett svar**, samma skäl som för försäljningsutgifterna. Frågan står i varje deklaration läsaren har: i delförsäljningen eftersom dess inköpspris bär sin del av köpkostnaderna, och i slutförsäljningen eftersom resten följer med dit.
 
-**Inköpspriset omfattar inte schablonen för köp före 1952 respektive 1974** som Skatteverket anvisar för mycket gamla förvärv. Den byggs inte – **beslutat av Kristoffer 2026-12-12**. I stället tar appen inte emot en bostad med tillträde före 1974, oavsett upplåtelseform: `TIDIGASTE_DATUM` i `src/lib/datum.ts` är 1974-01-01, och fältet säger *"Appen kan inte hantera bostäder som köptes före 1974."* Luckan från 2026-12-04 är därmed stängd genom spärren. Den inre reparationsfonden vid köpet av en bostadsrätt räknar Skatteverket med ur föreningens kontrolluppgift, se *Bostadsrättens föreningstal*.
+**Inköpspriset omfattar inte schablonen för köp före 1952 respektive 1974** som Skatteverket anvisar för mycket gamla förvärv. Den byggs inte – **beslutat av Kristoffer 2026-12-12**. I stället tar appen inte emot en bostad med köpekontrakt före 1974, oavsett upplåtelseform: `TIDIGASTE_DATUM` i `src/lib/datum.ts` är 1974-01-01, och fältet säger *"Appen kan inte hantera bostäder som köptes före 1974."* Luckan från 2026-12-04 är därmed stängd genom spärren. Den inre reparationsfonden vid köpet av en bostadsrätt räknar Skatteverket med ur föreningens kontrolluppgift, se *Bostadsrättens föreningstal*.
 
 ### Bostadsrättens föreningstal
 
@@ -690,11 +698,11 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 
 **Tid och datum**
 
-- Faktura daterad 2026-12-20, betald 2027-01-08, tillhör kalenderår 2027
-- Reparation betald 2026 ingår inte i underlaget vid försäljning 2032
-- Grundförbättring betald 2015 ingår i underlaget vid försäljning 2032
-- Grundförbättring i småhus betald 1951 ger 0 kr; betald 1953 ger avdrag
-- Grundförbättring i bostadsrätt betald 1973 ger 0 kr; betald 1975 ger avdrag
+- Faktura daterad 2026-12-20, betald 2027-01-08, tillhör kalenderår 2026 (ändrat 2026-12-21, se *Datumen*)
+- Reparation daterad 2026 ingår inte i underlaget vid försäljning 2032
+- Grundförbättring daterad 2015 ingår i underlaget vid försäljning 2032
+- Grundförbättring i småhus daterad 1951 ger 0 kr; daterad 1953 ger avdrag
+- Grundförbättring i bostadsrätt daterad 1973 ger 0 kr; daterad 1975 ger avdrag
 - Regelparameteruppslag för ett datum 2015 returnerar ett värde, kastar inte fel
 - Kvitto på 10 000 kr daterat 2026-09-10, försäljning 2026-09-01: obesvarat ger 0 kr och en obesvarad fråga, ja ger 10 000 kr, nej ger 0 kr. Daterat 2026-08-31 ger 10 000 kr utan fråga
 
@@ -716,7 +724,7 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - Rad fördelad till 60 % på ett projekt bidrar med 60 % av beloppet, inte hela
 - Kvittorad markerad som privat ingår inte i något projekt
 - Kostnad utan projektkoppling räknas inte in i årssumman
-- Kostnad utan betaldatum räknas inte in i årssumman
+- Kostnad utan datum räknas inte in i årssumman
 
 **Bostadens egenskaper**
 
@@ -755,13 +763,13 @@ Datum lagras som `date`, inte `timestamp`. Tidszon är irrelevant för alla dom�
 
 Projekt och kostnader hänger på `bostad_id`, aldrig direkt på användaren. Kopplingen användare–bostad går via en medlemskapstabell. Flera bostäder per användare och två personer per hushåll ska kunna läggas till utan migrering.
 
-`projekt.ar` är en etikett för gruppering. Allt som räknas – tröskel, femårsfönster, exportrader – utgår från kostnadernas `betaldatum`. Ett projekt vars kostnader spänner över ett årsskifte ger två rader i exporten automatiskt.
+`projekt.ar` är en etikett för gruppering. Allt som räknas – tröskel, femårsfönster, exportrader – utgår från kvittonas datum (se *Datumen*). Ett projekt vars kostnader spänner över ett årsskifte ger två rader i exporten automatiskt.
 
 Inga flöden får blockera. Ofullständiga uppgifter sparas som öppna poster i stället för att stoppa användaren.
 
 **Regeln gäller inmatningen.** Den skrevs för den som står i en byggvaruhandel: stoppas hen läggs kvittot aldrig in, och ett kvitto som inte finns är dyrare än ett kvitto med luckor. Inställningssidan är inte det läget – där sitter användaren lugnt med köpekontraktet framme.
 
-`tilltradesdatum` är därför obligatoriskt i inställningarna. Det är baslinjen för skickbedömningen och gränsen för vilka utgifter som är dina; utan det blir underlaget fel i stället för ofullständigt. Datumet sätts redan vid registreringen, så kravet skapar aldrig ett dödläge – det hindrar bara att fältet töms.
+Köpekontraktets datum är därför obligatoriskt i inställningarna. Det är baslinjen för skickbedömningen och gränsen för vilka utgifter som är dina; utan det blir underlaget fel i stället för ofullständigt. Datumet sätts redan vid registreringen, så kravet skapar aldrig ett dödläge – det hindrar bara att fältet töms.
 
 **Men det ska hindra det på rätt sätt, ändrat 2026-11-23.** Ett tomt tillträdesfält avvisade hela kortet, alltså också de ändringar hon gjort på andra rader. **Kravet gäller värdet, inte sparandet:** ett tomt fält lämnar det sparade datumet orört och resten av kortet sparas. Datumet kan fortfarande inte bli tomt — det är det kravet betyder.
 
@@ -781,7 +789,7 @@ Regeln gäller varje formulär som skickar något, inte bara kvittoinmatningen. 
 
 **Regelparametrar versioneras.** Tröskelbeloppet och liknande värden lagras i tabellen `regelparameter` med giltighetsperiod, aldrig som konstanter. All beräkning slår upp värdet för det aktuella datumet. Ändras tröskeln 2029 ska poster från 2026 fortfarande räknas mot det belopp som gällde då.
 
-**Tillstånd härleds, lagras inte.** På `kostnad` är `arkiverad` det enda lagrade tillståndet. Obetald, okopplad och kopplad beräknas ur `betaldatum` och radernas fördelningar. Betalning och projektkoppling är oberoende – en faktura kan vara både obetald och okopplad.
+**Tillstånd härleds, lagras inte.** På `kostnad` är `arkiverad` det enda lagrade tillståndet. Okopplad och kopplad beräknas ur radernas fördelningar. Sedan 2026-12-21 finns inget betaldatum, och därmed inget obetalt tillstånd som påverkar ett tal.
 
 **Ägarandel ligger på medlemskapet**, inte på bostaden. Andelen tillhör relationen mellan person och bostad.
 
@@ -1004,7 +1012,7 @@ Mätningen läser nu nod för nod, med ett eget prov för att läsningen bevarar
 
 **Det är inte en glidning mellan två kopior.** Båda sidorna har samma fel, så de är överens — om fel dag. **Två ställen som gör samma fel ser ut som en bekräftelse och är en upprepning.**
 
-**Regeln:** ett datum i den här appen är en **dag i en svensk kalender**, aldrig ett ögonblick. Tillträde, betaldag, kvittodatum, försäljningsdag och gränsen *idag* hör alla till `Europe/Stockholm`. **Räknas *idag* i UTC flyttas dygnsgränsen en eller två timmar in i natten**, och appen avvisar ett sant datum precis när hon skrivit det.
+**Regeln:** ett datum i den här appen är en **dag i en svensk kalender**, aldrig ett ögonblick. Köpekontraktets datum, kvittodatum, försäljningsdag och gränsen *idag* hör alla till `Europe/Stockholm`. **Räknas *idag* i UTC flyttas dygnsgränsen en eller två timmar in i natten**, och appen avvisar ett sant datum precis när hon skrivit det.
 
 **Och felet är osynligt för oss.** Ingen av oss sitter och lägger in kvitton 00:30, så det kan bara hittas genom läsning eller genom att ställa klockan. **Ett fel som bara finns under en timme om dygnet blir aldrig rapporterat — det blir en person som ger upp.**
 
