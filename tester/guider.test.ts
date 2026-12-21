@@ -19,6 +19,8 @@ import {
   TROSKEL,
   FORBATTRINGSUTGIFT,
   FEMARSREGELN,
+  ankare,
+  lasminuter,
 } from "@/innehall/guider";
 import { SEED_REGELPARAMETRAR } from "@/doman/seeddata";
 import { SKICK_ORD } from "@/doman/fragetradet";
@@ -86,6 +88,31 @@ describe("sidan", () => {
     }
   });
 
+  it("visar de tre faktarutorna och lästiden räknad ur texten", () => {
+    for (const g of GUIDER) {
+      const t = text(renderToStaticMarkup(createElement(GuideSida, { guide: g })));
+      for (const f of g.fakta) expect(t, f.galler).toContain(f.varde.replace(/\u00a0/g, " "));
+      expect(t).toContain(`${lasminuter(g)} min`);
+    }
+  });
+
+  it("lästiden följer texten: dubbelt så mycket text ger längre lästid", () => {
+    const g = FORBATTRINGSUTGIFT;
+    const dubbel = { ...g, avsnitt: [...g.avsnitt, ...g.avsnitt] };
+    expect(lasminuter(dubbel)).toBeGreaterThan(lasminuter(g));
+    expect(lasminuter(g)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("innehållslistan pekar på avsnitt som finns", () => {
+    for (const g of GUIDER) {
+      const html = renderToStaticMarkup(createElement(GuideSida, { guide: g }));
+      for (const a of g.avsnitt) {
+        expect(html, a.rubrik).toContain(`href="#${ankare(a.rubrik)}"`);
+        expect(html, a.rubrik).toContain(`id="${ankare(a.rubrik)}"`);
+      }
+    }
+  });
+
   it("bär en Article med guidens rubrik och adress", () => {
     const schema = guidensSchema(FORBATTRINGSUTGIFT, new URL("https://kvittobo.test"));
     expect(schema["@type"]).toBe("Article");
@@ -106,7 +133,7 @@ describe("talen kommer ur regelparametrarna", () => {
   });
 
   it("tröskeln och de bakre gränserna står i texten om förbättringsutgifter", () => {
-    expect(FORBATTRINGSUTGIFT.svar).toContain(TROSKEL);
+    expect(FORBATTRINGSUTGIFT.fakta.map((f) => f.varde)).toContain(TROSKEL);
     const allt = JSON.stringify(FORBATTRINGSUTGIFT);
     expect(allt).toContain(`från ${BAKRE_GRANS_FASTIGHET} och framåt`);
     expect(allt).toContain(`från ${BAKRE_GRANS_BOSTADSRATT} och framåt`);
@@ -121,6 +148,7 @@ describe("talen kommer ur regelparametrarna", () => {
     expect(t).toMatch(/för 10 000 kr\./);
     expect(t).toContain(SKICK_ORD[1].toLowerCase());
     expect(t).toContain(SKICK_ORD[4].toLowerCase());
-    expect(t).toMatch(/alltså 6 000 kr\.$/);
+    const resultat = exempel && exempel.typ === "exempel" ? (exempel.resultat ?? "").replace(/\u00a0/g, " ") : "";
+    expect(resultat).toBe("6 000 kr i avdrag");
   });
 });

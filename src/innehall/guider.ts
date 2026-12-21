@@ -51,7 +51,13 @@ const BADRUM_KRONOR = 150_000;
 export type Block =
   | { typ: "stycke"; text: string }
   | { typ: "lista"; punkter: string[] }
-  | { typ: "exempel"; rubrik: string; text: string };
+  | { typ: "exempel"; rubrik: string; text: string; resultat?: string };
+
+/** En av de tre faktarutorna under det korta svaret: ett tal eller ord, och vad det galler. */
+export interface Fakta {
+  varde: string;
+  galler: string;
+}
 
 export interface Avsnitt {
   rubrik: string;
@@ -70,8 +76,12 @@ export interface Guide {
   titel: string;
   /** Beskrivningen i sokresultatet. Under 155 tecken. */
   beskrivning: string;
-  /** Det raka svaret, sidans forsta stycke. */
+  /** Det korta svaret overst, tva meningar. Det en sokmotor eller AI-tjanst citerar. */
   svar: string;
+  /** Tre rutor under svaret med de tal eller ord som avgor mest. */
+  fakta: [Fakta, Fakta, Fakta];
+  /** En mening om guiden, pa guidekorten. */
+  kort: string;
   avsnitt: Avsnitt[];
   kallor: Kalla[];
 }
@@ -98,14 +108,20 @@ export const FORBATTRINGSUTGIFT: Guide = {
   titel: "Vad räknas som förbättringsutgift?",
   beskrivning:
     "Grundförbättringar räknas alltid, reparationer bara under en begränsad tid. Så vet du vad du får dra av när du säljer bostaden.",
-  svar: `En förbättringsutgift är det du har lagt på att göra bostaden bättre, och den dras av från vinsten när du säljer. Det finns två sorter. Grundförbättringar, som att bygga nytt, bygga till eller bygga om, räknas oavsett hur länge sedan de gjordes. Reparationer och underhåll räknas bara under försäljningsåret och de ${FONSTER_ORD} kalenderåren före, och bara om bostaden är i bättre skick när du säljer än när du köpte den. Dessutom måste du ha lagt minst ${TROSKEL} under ett och samma kalenderår.`,
+  svar: "Det du har lagt på att göra bostaden bättre dras av från vinsten när du säljer. Grundförbättringar räknas alltid, reparationer bara en begränsad tid och bara till den del bostaden blivit bättre.",
+  fakta: [
+    { varde: "Alltid", galler: "Grundförbättringar" },
+    { varde: `${FONSTER_AR} år`, galler: `Reparationer: säljåret och ${FONSTER_ORD} år före` },
+    { varde: TROSKEL, galler: "Minst per kalenderår" },
+  ],
+  kort: "Grundförbättringar räknas alltid, reparationer bara en tid.",
   avsnitt: [
     {
       rubrik: "Grundförbättringar räknas alltid",
       block: [
         {
           typ: "stycke",
-          text: "En grundförbättring gör bostaden till något den inte var förut. Den räknas med hela beloppet, och det spelar ingen roll om den gjordes för två år sedan eller för tjugo.",
+          text: "En grundförbättring gör bostaden till något den inte var förut. Den räknas med hela beloppet, oavsett om den gjordes för två år sedan eller för tjugo.",
         },
         {
           typ: "lista",
@@ -131,7 +147,8 @@ export const FORBATTRINGSUTGIFT: Guide = {
         {
           typ: "exempel",
           rubrik: "Skatteverkets eget exempel",
-          text: `Du byter ett plastgolv mot parkett för ${formateraKronor(800_000)}. Ett nytt plastgolv hade kostat ${formateraKronor(300_000)}. Skillnaden, ${formateraKronor(500_000)}, är en grundförbättring.`,
+          text: `Du byter ett plastgolv mot parkett för ${formateraKronor(800_000)}. Ett nytt plastgolv hade kostat ${formateraKronor(300_000)}.`,
+          resultat: `${formateraKronor(500_000)} är grundförbättring`,
         },
         {
           typ: "stycke",
@@ -187,7 +204,8 @@ export const FORBATTRINGSUTGIFT: Guide = {
         {
           typ: "exempel",
           rubrik: "Räkneexempel",
-          text: `Du bygger ett badrum där det förut var ett förråd, för ${formateraKronor(BADRUM_KRONOR * 100)}. Det är en grundförbättring. Säljer du bostaden med vinst kan skatten bli upp till ${formateraKronor(sankning(BADRUM_KRONOR) * 100)} lägre, om kvittona finns kvar.`,
+          text: `Du bygger ett badrum där det förut var ett förråd, för ${formateraKronor(BADRUM_KRONOR * 100)}. Det är en grundförbättring. Säljer du med vinst, och kvittona finns kvar, blir skatten upp till`,
+          resultat: `${formateraKronor(sankning(BADRUM_KRONOR) * 100)} lägre`,
         },
       ],
     },
@@ -199,7 +217,13 @@ export const FEMARSREGELN: Guide = {
   sokvag: "/guider/reparationer-och-underhall",
   titel: "Reparationer och underhåll vid försäljning",
   beskrivning: `Reparationer dras bara av om de gjorts försäljningsåret eller ${FONSTER_ORD} år före, och bara den del som gjort bostaden bättre. Så räknar du.`,
-  svar: `Reparationer och underhåll får bara dras av om utgiften hör till det år du säljer eller något av de ${FONSTER_ORD} kalenderåren närmast före. Dessutom måste det du reparerat vara i bättre skick när du säljer än när du köpte bostaden, och avdraget blir bara den del som motsvarar förbättringen. Har du reparerat samma sak flera gånger räknas bara den senaste.`,
+  svar: `Reparationer och underhåll dras bara av om de hör till försäljningsåret eller de ${FONSTER_ORD} kalenderåren närmast före. Och bara den del som gjort bostaden bättre än när du köpte den räknas.`,
+  fakta: [
+    { varde: `${FONSTER_AR} år`, galler: `Säljåret och ${FONSTER_ORD} år före` },
+    { varde: `0–${SKICK_ORD.length - 1}`, galler: "Skicket när du köpte och när du säljer" },
+    { varde: "Senaste", galler: "Gången samma del lagades" },
+  ],
+  kort: "Femårsregeln, och varför bara förbättringen räknas.",
   avsnitt: [
     {
       rubrik: "Vilka år räknas?",
@@ -224,7 +248,8 @@ export const FEMARSREGELN: Guide = {
         {
           typ: "exempel",
           rubrik: "Räkneexempel",
-          text: `Du renoverar ett badrum till samma standard som förut för ${formateraKronor(SKICK_EXEMPEL.belopp)}. När du köpte var det i ${SKICK_ORD[SKICK_EXEMPEL.fore].toLowerCase()} (${SKICK_EXEMPEL.fore}), och när du säljer är det i ${SKICK_ORD[SKICK_EXEMPEL.efter].toLowerCase()} (${SKICK_EXEMPEL.efter}). Avdraget blir (${SKICK_EXEMPEL.efter} − ${SKICK_EXEMPEL.fore}) / ${SKICK_ORD.length - 1} av ${formateraKronor(SKICK_EXEMPEL.belopp)}, alltså ${formateraKronor(SKICK_EXEMPEL_RESULTAT)}.`,
+          text: `Du renoverar ett badrum till samma standard som förut för ${formateraKronor(SKICK_EXEMPEL.belopp)}. När du köpte var det i ${SKICK_ORD[SKICK_EXEMPEL.fore].toLowerCase()} (${SKICK_EXEMPEL.fore}), och när du säljer är det i ${SKICK_ORD[SKICK_EXEMPEL.efter].toLowerCase()} (${SKICK_EXEMPEL.efter}). Avdraget blir (${SKICK_EXEMPEL.efter} − ${SKICK_EXEMPEL.fore}) / ${SKICK_ORD.length - 1} av ${formateraKronor(SKICK_EXEMPEL.belopp)}.`,
+          resultat: `${formateraKronor(SKICK_EXEMPEL_RESULTAT)} i avdrag`,
         },
       ],
     },
@@ -264,14 +289,20 @@ export const KVITTON_SAKNAS: Guide = {
   titel: "Kvittona saknas – kan jag ändå få avdrag?",
   beskrivning:
     "Utan kvitto kan du ändå få avdrag med ett skäligt belopp, om du kan visa att arbetet gjorts. Så visar du det, och vad du ska undvika.",
-  svar: "Ja, ofta. Skatteverket kan godta ett skäligt belopp även utan kvitton, om du med annat underlag kan visa att förbättringen gjorts, hur omfattande den var och när. Men det är du som ska visa det, och en uppskattning blir sällan lika hög som det du kan styrka med kvitton.",
+  svar: "Ja, ofta. Skatteverket kan godta ett skäligt belopp utan kvitton, om du med annat underlag kan visa att arbetet gjorts, hur stort det var och när.",
+  fakta: [
+    { varde: "Skäligt", galler: "Belopp kan godtas utan kvitto" },
+    { varde: "Du", galler: "Ska visa att arbetet gjorts" },
+    { varde: "Spara", galler: "Underlaget och din uträkning" },
+  ],
+  kort: "Så visar du vad du gjort, och vad du ska undvika.",
   avsnitt: [
     {
       rubrik: "Försök få en kopia först",
       block: [
         {
           typ: "stycke",
-          text: "Det enklaste är ofta att få fram kvittot igen. Ju närmare i tiden arbetet gjordes, desto större chans.",
+          text: "Det är du som ska visa vad du lagt ut, och en uppskattning blir sällan lika hög som det du kan styrka med kvitton. Det enklaste är därför ofta att få fram kvittot igen.",
         },
         {
           typ: "lista",
@@ -355,8 +386,37 @@ export const GUIDERNAS_SIDA = {
   beskrivning:
     "Korta guider om vad du får dra av när du säljer villa, radhus eller bostadsrätt: förbättringsutgifter, reparationer och kvitton som saknas.",
   ingress:
-    "Det du lagt på bostaden kan sänka skatten när du säljer. Här är reglerna, en fråga i taget, kontrollerade mot Skatteverket.",
+    "Det du lagt på bostaden kan sänka skatten när du säljer. Här är reglerna, en fråga i taget.",
+  vem: "Skrivna av oss som bygger Kvittobo och kontrollerade mot Skatteverkets egna sidor.",
 };
 
 export const FRISKRIVNING =
   "Det här är allmän information, inte skatterådgivning. Är du osäker på vad som gäller för dig, fråga Skatteverkets upplysningstjänst.";
+
+/** Ord per minut for lastiden – en vanlig siffra for lasning pa skarm. */
+const ORD_PER_MINUT = 200;
+
+/** Guidens lastid i hela minuter, raknad ur dess ord och aldrig skriven for hand. */
+export function lasminuter(guide: Guide): number {
+  const texter = [
+    guide.svar,
+    ...guide.avsnitt.flatMap((a) => [
+      a.rubrik,
+      ...a.block.flatMap((b) =>
+        b.typ === "lista" ? b.punkter : b.typ === "exempel" ? [b.rubrik, b.text, b.resultat ?? ""] : [b.text],
+      ),
+    ]),
+  ];
+  const ord = texter.join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(ord / ORD_PER_MINUT));
+}
+
+/** Ankaret for ett avsnitt i innehallslistan: "Minst 5 000 kr per kalenderår" -> "minst-5-000-kr-per-kalenderar". */
+export function ankare(rubrik: string): string {
+  return rubrik
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}

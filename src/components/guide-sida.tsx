@@ -12,7 +12,8 @@ import { KOLUMN_KLASS } from "@/components/skarm";
 import { LOGOTYP_SOKVAG, TJANSTENS_NAMN } from "@/lib/kontakt";
 import { jsonForSkript } from "@/lib/landningssida-schema";
 import { webbadress } from "@/lib/webbadress";
-import { FRISKRIVNING, GUIDER, KONTROLLERAD, type Block, type Guide } from "@/innehall/guider";
+import { LANDNINGSKNAPP_LITEN_KLASS } from "@/app/landningssida-knapp";
+import { FRISKRIVNING, GUIDER, KONTROLLERAD, ankare, lasminuter, type Block, type Guide } from "@/innehall/guider";
 
 /** Metadata for en guide: titeln fran mallen i rotlayouten, egen beskrivning och kanonisk adress. */
 export function guidensMetadata(guide: Guide): Metadata {
@@ -79,12 +80,35 @@ function BlockVy({ block }: { block: Block }) {
       );
     case "exempel":
       return (
-        <div className="mt-4 rounded-lg border border-linje bg-yta-bas p-4">
-          <p className="text-sm font-medium text-text-primar">{block.rubrik}</p>
-          <p className="mt-1 text-base leading-relaxed text-text-primar">{block.text}</p>
+        <div data-exempel="" className="mt-4 rounded-xl border border-andel-kant bg-andel-yta p-4">
+          <p className="text-sm font-semibold text-accent-mork">{block.rubrik}</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-text-primar">{block.text}</p>
+          {block.resultat ? (
+            <p className="mt-1.5 font-rubrik text-xl font-semibold tabular-nums text-text-primar">{block.resultat}</p>
+          ) : null}
         </div>
       );
   }
+}
+
+/** Ett guidekort: rubrik, en mening och lastid. Pa guidelistan och, nar det byggs, pa startsidan. */
+export function Guidekort({ guide }: { guide: Guide }) {
+  return (
+    <Link
+      href={guide.sokvag}
+      data-guidekort=""
+      className="group block rounded-[14px] border border-linje bg-yta-upphojd px-4 pb-3 pt-3.5 transition-colors hover:bg-yta-hover"
+    >
+      <span className="block font-rubrik text-[17px] font-semibold leading-tight text-text-primar">{guide.titel}</span>
+      <span className="mt-1 block text-[15px] leading-snug text-text-sekundar">{guide.kort}</span>
+      <span className="mt-2 flex justify-between text-sm text-text-dampad">
+        <span>{lasminuter(guide)} min</span>
+        <span aria-hidden className="font-semibold text-accent">
+          Läs →
+        </span>
+      </span>
+    </Link>
+  );
 }
 
 /** Toppraden och den upphojda ytan, delade av guiderna och guidesidan. */
@@ -100,7 +124,7 @@ export function GuideSkal({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <main className={`${KOLUMN_KLASS} px-4 py-6 sm:py-10`}>
-        <div className="overflow-hidden rounded-xl border border-linje bg-yta-upphojd p-5 sm:p-8">{children}</div>
+        {children}
       </main>
     </div>
   );
@@ -116,63 +140,85 @@ export function GuideSida({ guide }: { guide: Guide }) {
       />
       <article>
         <p className="text-sm text-text-sekundar">
-          <Link href="/guider" className="underline underline-offset-2">
+          <Link href="/guider" className="underline underline-offset-2 hover:text-text-primar">
             Guider
           </Link>
         </p>
-        <h1 className="mt-2 font-rubrik text-2xl text-text-primar">{guide.titel}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-text-primar">{guide.svar}</p>
+        <h1 className="mt-2 font-rubrik text-[28px] font-semibold leading-tight text-text-primar">{guide.titel}</h1>
+        <p className="mt-2 text-sm text-text-dampad">
+          {lasminuter(guide)} min · Kontrollerad mot Skatteverket{" "}
+          <time dateTime={KONTROLLERAD}>{datumIText(KONTROLLERAD)}</time>
+        </p>
+
+        <div data-kort-svar="" className="mt-5 rounded-xl border border-l-4 border-linje border-l-accent bg-yta-upphojd p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-accent">Kort svar</p>
+          <p className="mt-1.5 text-[17px] leading-relaxed text-text-primar">{guide.svar}</p>
+        </div>
+
+        <dl data-fakta="" className="mt-3 grid grid-cols-3 gap-2">
+          {guide.fakta.map((f) => (
+            <div key={f.galler} className="flex flex-col-reverse rounded-[10px] border border-linje bg-yta-upphojd px-2.5 py-2">
+              <dt className="text-xs leading-snug text-text-sekundar">{f.galler}</dt>
+              <dd className="font-rubrik text-lg font-semibold tabular-nums text-text-primar">{f.varde}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <nav aria-label="Innehåll" className="mt-6 border-y border-linje">
+          <ul>
+            {guide.avsnitt.map((a) => (
+              <li key={a.rubrik} className="border-t border-linje first:border-t-0">
+                <a href={`#${ankare(a.rubrik)}`} className="block py-2 text-[15px] text-text-primar hover:text-accent-mork">
+                  {a.rubrik}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {guide.avsnitt.map((avsnitt) => (
           <section key={avsnitt.rubrik}>
-            <h2 className="mt-8 font-rubrik text-lg text-text-primar">{avsnitt.rubrik}</h2>
+            <h2 id={ankare(avsnitt.rubrik)} className="mt-9 scroll-mt-4 font-rubrik text-xl font-semibold text-text-primar">
+              {avsnitt.rubrik}
+            </h2>
             {avsnitt.block.map((block, i) => (
               <BlockVy key={i} block={block} />
             ))}
           </section>
         ))}
 
-        <section>
-          <h2 className="mt-8 font-rubrik text-lg text-text-primar">Källor</h2>
-          <ul className="mt-3 space-y-1.5 text-base text-text-primar">
+        <section data-avslutning="" className="mt-10 rounded-[14px] bg-text-primar p-5 text-yta-bas">
+          <h2 className="font-rubrik text-xl font-semibold text-yta-upphojd">Spara kvittot medan du har det</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-linje">
+            {TJANSTENS_NAMN} sparar kvittona för det du lägger på bostaden och har underlaget klart den dag du säljer.
+            Gratis, utan kort och utan bindning.
+          </p>
+          <Link href="/registrera" className={`${LANDNINGSKNAPP_LITEN_KLASS} mt-4`}>
+            Spara ditt första kvitto
+          </Link>
+        </section>
+
+        <section className="mt-6">
+          <h2 className="font-rubrik text-lg font-semibold text-text-primar">Källor</h2>
+          <ul className="mt-2 space-y-1 text-[15px] text-text-sekundar">
             {guide.kallor.map((k) => (
               <li key={k.url}>
-                <a href={k.url} rel="noopener" className="underline underline-offset-2 hover:text-accent-mork">
+                <a href={k.url} rel="noopener" className="underline underline-offset-2 hover:text-text-primar">
                   {k.text}
                 </a>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-text-sekundar">
-            Kontrollerad mot Skatteverket <time dateTime={KONTROLLERAD}>{datumIText(KONTROLLERAD)}</time>.{" "}
-            {FRISKRIVNING}
-          </p>
-        </section>
-
-        <section className="mt-8 border-t border-linje pt-6">
-          <h2 className="font-rubrik text-lg text-text-primar">Spara kvittona medan du har dem</h2>
-          <p className="mt-2 text-base leading-relaxed text-text-primar">
-            {TJANSTENS_NAMN} sparar kvittona för det du lägger på bostaden och har underlaget klart den dag du säljer.
-            Gratis, utan kort och utan bindning.
-          </p>
-          <p className="mt-3">
-            <Link href="/registrera" className="underline underline-offset-2 hover:text-accent-mork">
-              Skapa ett konto
-            </Link>
-          </p>
+          <p className="mt-3 text-sm text-text-sekundar">{FRISKRIVNING}</p>
         </section>
 
         <nav aria-label="Fler guider" className="mt-8">
-          <h2 className="font-rubrik text-lg text-text-primar">Fler guider</h2>
-          <ul className="mt-3 space-y-1.5 text-base">
+          <h2 className="font-rubrik text-lg font-semibold text-text-primar">Fler guider</h2>
+          <div className="mt-3 space-y-2.5">
             {andra.map((g) => (
-              <li key={g.sokvag}>
-                <Link href={g.sokvag} className="underline underline-offset-2 hover:text-accent-mork">
-                  {g.titel}
-                </Link>
-              </li>
+              <Guidekort key={g.sokvag} guide={g} />
             ))}
-          </ul>
+          </div>
         </nav>
       </article>
     </GuideSkal>
