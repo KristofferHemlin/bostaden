@@ -4,17 +4,19 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normalisera } from "./_merkostnadslydelser";
 
-// Försäkringsfrågan i projektflödet, prövad på det som renderas
-// (docs/design.md, "Försäkringsärendet"; CLAUDE.md, 2026-12-09). Den riktiga
-// sidan körs mot en falsk databas; bara server-actionen är utbytt, så att
-// provet ser vad som skickas. Lydelserna läses ur designfilen inne i provet.
+// Försäkringsfrågan i flödet där kvitton läggs i en hög, prövad på det som
+// renderas (docs/design.md, "Försäkringsärendet"; CLAUDE.md, 2026-12-09).
+// Högarna ersatte Nytt projekt 2026-12-21 (beslutat av Kristoffer,
+// alternativ A), och frågan står i högflödets sista skärm. Den riktiga sidan
+// körs mot en falsk databas; bara server-actionen är utbytt, så att provet
+// ser vad som skickas. Lydelserna läses ur designfilen inne i provet.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
   return {
     db: skapaFalskDatabas(),
     inloggad: null as { id: string; email: string } | null,
-    skapaProjekt: vi.fn(async (_f: unknown, _d: FormData): Promise<{ skapat?: string; nasta?: string; fel?: string; falt?: string }> => ({})),
+    laggIHog: vi.fn(async (_f: unknown, _d: FormData): Promise<{ skapat?: string; nasta?: string; fel?: string; falt?: string }> => ({})),
     ersatt: vi.fn(),
   };
 });
@@ -27,7 +29,7 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
-  usePathname: () => "/projekt/nytt",
+  usePathname: () => "/hogar/svara",
   useRouter: () => ({ push: () => {}, refresh: () => {}, replace: h.ersatt }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -43,12 +45,11 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: { getUser: async () => ({ data: { user: h.inloggad } }) },
   }),
 }));
-vi.mock("@/app/projekt/actions", () => ({ skapaProjekt: h.skapaProjekt }));
+vi.mock("@/app/hogar/actions", () => ({ laggIHog: h.laggIHog, raknaInteMedKvittona: vi.fn(async () => ({})) }));
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import NyttProjektSida from "@/app/projekt/nytt/page";
-import { utkastNyckel } from "@/app/projekt/nytt/flode";
+import SvaraForHogSida from "@/app/hogar/svara/page";
 import {
   FORSAKRING_ETIKETT,
   FORSAKRING_FRAGA,
@@ -97,8 +98,8 @@ let rot: Root;
 
 beforeEach(() => {
   seeda();
-  h.skapaProjekt.mockReset();
-  h.skapaProjekt.mockResolvedValue({});
+  h.laggIHog.mockReset();
+  h.laggIHog.mockResolvedValue({});
   h.ersatt.mockReset();
   window.localStorage.clear();
   vi.stubGlobal("scrollTo", () => {});
@@ -114,7 +115,7 @@ afterEach(() => {
 });
 
 async function rendera() {
-  const vy = await NyttProjektSida({ searchParams: Promise.resolve({}) });
+  const vy = await SvaraForHogSida({ searchParams: Promise.resolve({ k: fargId }) });
   await act(async () => rot.render(vy));
 }
 
@@ -129,18 +130,6 @@ function synligText(): string {
   return kopia.textContent ?? "";
 }
 
-/** Framsteget som "N av M". */
-function framsteg(): string {
-  // Stegindikatorns aktuella steg av alla dess steg (docs/design.md,
-  // "Projektsidorna, ny form"). Stannar om den saknas.
-  const indikatorer = behallare.querySelectorAll("[data-stegindikator]");
-  expect(indikatorer, "stegindikatorn ska stå en gång").toHaveLength(1);
-  const steg = [...indikatorer[0].querySelectorAll("li")];
-  const aktuella = steg.filter((li) => li.getAttribute("aria-current") === "step");
-  expect(aktuella, "ett aktuellt steg").toHaveLength(1);
-  return `${steg.indexOf(aktuella[0]) + 1} av ${steg.length}`;
-}
-
 function knapp(text: string): HTMLButtonElement {
   const k = [...behallare.querySelectorAll("button")].find((b) => synlig(b) && b.textContent === text);
   if (!k) throw new Error(`Ingen synlig knapp "${text}"`);
@@ -151,23 +140,12 @@ async function tryck(text: string) {
   await act(async () => knapp(text).click());
 }
 
-async function skrivNamn(namn: string) {
-  const falt = behallare.querySelector<HTMLInputElement>('input[type="text"]')!;
-  const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  await act(async () => {
-    satt.call(falt, namn);
-    falt.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-}
-
 function synligaLarm(): string[] {
   return [...behallare.querySelectorAll('[role="alert"]')].filter(synlig).map((e) => e.textContent!);
 }
 
 
 async function svaraBygghNytt() {
-  await skrivNamn("Badrummet efter vattenskadan");
-  await tryck("Nästa");
   await tryck("Ja, det är helt nytt");
   await tryck("Nästa");
 }
@@ -187,12 +165,8 @@ async function skriv(falt: HTMLInputElement, text: string) {
   });
 }
 
-async function kryssa() {
-  await act(async () => behallare.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
-}
-
 async function spara() {
-  await act(async () => knapp("Spara projektet").closest("form")!.requestSubmit(knapp("Spara projektet")));
+  await act(async () => knapp("Lägg i högen").closest("form")!.requestSubmit(knapp("Lägg i högen")));
 }
 
 /** Elementet vars hela text ar `text`, synligt. */
@@ -247,63 +221,50 @@ describe("lydelserna är designfilens", () => {
 });
 
 describe("frågan i flödet", () => {
-  it("står i kvittosteget först när ett kvitto med något hon betalat är valt", async () => {
+  it("står i sista skärmen, och inget beloppsfält före Ja", async () => {
     await rendera();
+    expect(finns(FORSAKRING_FRAGA), "inte vid den första frågan").toBe(false);
     await svaraBygghNytt();
-    expect(framsteg()).toBe("3 av 3");
-    expect(finns(FORSAKRING_FRAGA), "ingen fråga utan valt kvitto").toBe(false);
-    await kryssa();
-    expect(finns(FORSAKRING_FRAGA), "frågan när kvittot valts").toBe(true);
+    expect(finns(FORSAKRING_FRAGA), "frågan i sista skärmen").toBe(true);
     expect(forsakringsfalt(), "inget beloppsfält före Ja").toBeNull();
-  });
-
-  it("utan valt kvitto skickas inget svar", async () => {
-    await rendera();
-    await svaraBygghNytt();
-    await spara();
-    expect(h.skapaProjekt).toHaveBeenCalledTimes(1);
-    expect(h.skapaProjekt.mock.calls[0][1].has("forsakringsarende")).toBe(false);
   });
 
   it("obesvarad går att spara, och skickas som obesvarad", async () => {
     await rendera();
     await svaraBygghNytt();
-    await kryssa();
     await spara();
-    expect(h.skapaProjekt).toHaveBeenCalledTimes(1);
-    expect(h.skapaProjekt.mock.calls[0][1].get("forsakringsarende")).toBe("");
+    expect(h.laggIHog).toHaveBeenCalledTimes(1);
+    expect(h.laggIHog.mock.calls[0][1].get("forsakringsarende")).toBe("");
   });
 
   it("Nej skickas som nej", async () => {
     await rendera();
     await svaraBygghNytt();
-    await kryssa();
     await tryck(FORSAKRING_NEJ);
     await spara();
-    expect(h.skapaProjekt.mock.calls[0][1].get("forsakringsarende")).toBe("nej");
+    expect(h.laggIHog.mock.calls[0][1].get("forsakringsarende")).toBe("nej");
   });
 
   it("Ja kräver ett belopp större än noll och högst det hon betalade, 791,95 kr", async () => {
     // Bauhaus-kvittot: 1 020,95 kr, varav 229 kr privat och ingen ROT.
     await rendera();
     await svaraBygghNytt();
-    await kryssa();
     await tryck(FORSAKRING_JA);
     await spara();
-    expect(h.skapaProjekt).not.toHaveBeenCalled();
+    expect(h.laggIHog).not.toHaveBeenCalled();
     expect(synligaLarm()).toEqual([FORSAKRING_MASTE_ANGES]);
 
     await skriv(forsakringsfalt()!, "791,96");
     await spara();
-    expect(h.skapaProjekt).not.toHaveBeenCalled();
+    expect(h.laggIHog).not.toHaveBeenCalled();
     expect(synligaLarm()).toEqual([forsakringOverBetaltFel(79_195)]);
 
     await skriv(forsakringsfalt()!, "500");
     expect(finns(forsakringResultatRad(79_195, 50_000)), "raden under fältet").toBe(true);
     expect(normalisera(forsakringResultatRad(79_195, 50_000))).toBe("Du betalade själv 791,95 kr. 291,95 kr räknas med.");
     await spara();
-    expect(h.skapaProjekt).toHaveBeenCalledTimes(1);
-    const data = h.skapaProjekt.mock.calls[0][1];
+    expect(h.laggIHog).toHaveBeenCalledTimes(1);
+    const data = h.laggIHog.mock.calls[0][1];
     expect(data.get("forsakringsarende")).toBe("ja");
     expect(data.get("forsakringsersattning")).toBe("500");
   });
@@ -311,22 +272,9 @@ describe("frågan i flödet", () => {
   it("lika med det hon betalade går igenom", async () => {
     await rendera();
     await svaraBygghNytt();
-    await kryssa();
     await tryck(FORSAKRING_JA);
     await skriv(forsakringsfalt()!, "791,95");
     await spara();
-    expect(h.skapaProjekt).toHaveBeenCalledTimes(1);
-  });
-
-  it("svaret ligger kvar i utkastet", async () => {
-    await rendera();
-    await svaraBygghNytt();
-    await kryssa();
-    await tryck(FORSAKRING_JA);
-    await skriv(forsakringsfalt()!, "400");
-    act(() => rot.unmount());
-    rot = createRoot(behallare);
-    await rendera();
-    expect(forsakringsfalt()?.value).toBe("400");
+    expect(h.laggIHog).toHaveBeenCalledTimes(1);
   });
 });

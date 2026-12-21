@@ -389,7 +389,7 @@ export default async function ExportSida() {
                 ))}
               </ul>
               {behoverKlassificering ? (
-                <Link href="/projekt/nytt" className={`${SEKUNDARKNAPP_KLASS} mt-3`}>
+                <Link href="/hogar" className={`${SEKUNDARKNAPP_KLASS} mt-3`}>
                   Skapa projekt
                 </Link>
               ) : null}

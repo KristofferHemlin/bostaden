@@ -7,11 +7,6 @@ import tailwindKonfig from "../tailwind.config";
 import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 import { paketera } from "./_paketera";
 
-// Flodets egen nyckel for utkastet, ur samma kalla som koden. Server-actionen
-// den drar in hor inte till det som provas.
-vi.mock("@/app/projekt/actions", () => ({ skapaProjekt: async () => ({}) }));
-const { utkastNyckel } = await import("@/app/projekt/nytt/flode");
-
 // docs/design.md, "Ett flöde har två sorters kontroller, inte tre": att röra
 // sig i flödet är Nästa, med Tillbaka under, och att lämna det är
 // tillbakalänken i huvudet. "Regeln gäller varje flöde" – försäljningens
@@ -35,31 +30,12 @@ const { utkastNyckel } = await import("@/app/projekt/nytt/flode");
 // projektflödet toppraden med Avbryt (docs/design.md, "Projektsidorna, ny
 // form") – prövas inte här.
 //
-// Stegen nås med riktiga klick via CDP, som i
-// tester/projekt-nytt-steg4-webblasare.test.ts.
+// Stegen nås med riktiga klick via CDP. Projektflödet mättes här till
+// 2026-12-21, då högarna ersatte Nytt projekt (beslutat av Kristoffer).
 
 const ROT = process.cwd();
 const BORJA_OM = "Börja om";
 const BOSTAD_ID = "b0000000-0000-4000-8000-000000000001";
-
-const KVITTO = {
-  id: "d0000000-0000-4000-8000-000000000001",
-  rubrik: "Bytte avloppsstammen under köksbänken",
-  anteckning: true,
-  underrad: "Rörfirman · 2025-05-02",
-  belopp: 2_850_000,
-  bidrag: 2_000_000,
-  avgar: ["varav ROT 8 500 kr, avgår", "20 000 kr räknas med"],
-};
-
-const PROJEKT_INGANG = `
-import { createRoot } from "react-dom/client";
-import { NyttProjektFlode } from "@/app/projekt/nytt/flode";
-(window as unknown as { __inskickat: unknown[] }).__inskickat = [];
-createRoot(document.getElementById("rot")!).render(
-  <NyttProjektFlode bostadId="${BOSTAD_ID}" upplatelseform="bostadsratt" kvitton={${JSON.stringify([KVITTO])}} flerAgare={false} />,
-);
-`;
 
 const SKICK_INGANG = `
 import { createRoot } from "react-dom/client";
@@ -91,7 +67,7 @@ beforeAll(async () => {
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head>
 <body class="font-granssnitt"><main class="mx-auto max-w-md"><div id="rot"></div></main><script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
   webblasare = await startaWebblasare(
-    { projekt: sida(await paketera(PROJEKT_INGANG)), skick: sida(await paketera(SKICK_INGANG)) },
+    { skick: sida(await paketera(SKICK_INGANG)) },
     "kvittobo-navigering-",
   );
 }, 60_000);
@@ -107,19 +83,6 @@ async function oppna(namn: string) {
   await webblasare.cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
   await webblasare.cdp("Page.navigate", { url: `${webblasare.adress}${namn}` });
   await vanta(500);
-}
-
-/** Projektflödet utan något kvar i webbläsaren: ingen början på ett utkast
- *  från ett annat prov. Lagringen hör till sidans ursprung, så sidan öppnas
- *  först och töms sedan. */
-async function oppnaProjektflodetTomt() {
-  await oppna("projekt");
-  await webblasare.utvardera("localStorage.clear()");
-  await oppna("projekt");
-}
-
-async function harUtkast(): Promise<boolean> {
-  return webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(utkastNyckel(BOSTAD_ID))}) !== null`);
 }
 
 /** Ett tryck som användarens, på den synliga knappen med texten. */
@@ -176,71 +139,6 @@ function logga(flode: string, steg: Lage[]) {
 }
 
 describe("flödenas navigeringskontroller, räknade i Chrome", () => {
-  it("projektflödet: Nästa, och Tillbaka där det finns något att gå tillbaka till – inget mer", async () => {
-    await oppnaProjektflodetTomt();
-    expect(await harUtkast(), "ett utkast låg kvar fast lagringen tömts – flödet börjar inte från början").toBe(false);
-    const steg: Lage[] = [await lage()];
-    await webblasare.utvardera(`document.querySelector('input[type="text"]').focus()`);
-    await webblasare.cdp("Input.insertText", { text: "Nytt avlopp i köket" });
-    await tryck("Nästa");
-    steg.push(await lage());
-    // Den enda frågan efter ett ja: valet går själv vidare till kvittona
-    // efter en kort stund. Tillbaka visar den sedan besvarad – utan en
-    // väntande övergång, så att mätningen inte hänger på tajming.
-    await tryck("Ja, det är helt nytt");
-    await vanta(800);
-    const kvittosteget = await lage();
-    await tryck("Tillbaka");
-    steg.push(await lage(), kvittosteget);
-    logga("projekt", steg);
-
-    // Forutsattningen: klicken tog flodet genom alla tre stegen.
-    expect(steg.map((s) => s.framsteg)).toEqual(["1 av 3", "2 av 3", "2 av 3", "3 av 3"]);
-    // Och urvalet lamnade verkligen nagot utanfor – faltet for delen och
-    // svarsalternativen.
-    expect(steg[0].utanfor.length, "steg 1: inget utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
-    expect(steg[1].utanfor.length, "steg 2: inga svarsalternativ utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
-    // Tillbaka och Nästa bredvid varandra i foten (docs/design.md,
-    // "Projektsidorna, ny form"); en obesvarad fråga har bara Tillbaka.
-    expect(steg.map((s) => s.navigering)).toEqual([
-      ["Nästa"],
-      ["Tillbaka"],
-      ["Tillbaka", "Nästa"],
-      ["Tillbaka", "Spara projektet"],
-    ]);
-  }, 60_000);
-
-  it("projektflödet från ett utkast: Börja om syns och räknas inte som navigering", async () => {
-    // Provet lagger dit sitt eget utkast, som hon gor: borjar fran tomt,
-    // skriver ett namn och gar till sista steget. Utkastet ar forutsattningen
-    // och provas for sig, sa att ett saknat utkast sager just det – inte att
-    // Borja om ar borta.
-    await oppnaProjektflodetTomt();
-    await webblasare.utvardera(`document.querySelector('input[type="text"]').focus()`);
-    await webblasare.cdp("Input.insertText", { text: "Nytt avlopp i köket" });
-    await tryck("Nästa");
-    await tryck("Ja, det är helt nytt");
-    await vanta(800);
-    expect(await harUtkast(), "förutsättningen föll: inget utkast sparades i webbläsaren – Börja om kan inte prövas").toBe(true);
-
-    // Samma adress igen laddar utkastet, med steget det stod pa. Tillbaka
-    // tar det genom alla tre.
-    await oppna("projekt");
-    const steg: Lage[] = [await lage()];
-    await tryck("Tillbaka");
-    steg.push(await lage());
-    await tryck("Tillbaka");
-    steg.push(await lage());
-    logga("projekt (utkast)", steg);
-
-    expect(steg[0].framsteg, "utkastet fanns men laddades inte – flödet stod inte på sitt sparade steg").toBe("3 av 3");
-    expect(steg.map((s) => s.framsteg)).toEqual(["3 av 3", "2 av 3", "1 av 3"]);
-    // Utkastet ar laddat, sa Borja om ska synas i varje steg – annars provar
-    // undantaget ingenting, och det ar da ett fel i flodet.
-    for (const s of steg) expect(s.utanfor, `${s.framsteg}: utkastet är laddat men Börja om syns inte`).toContain(BORJA_OM);
-    expect(steg.map((s) => s.navigering)).toEqual([["Tillbaka", "Spara projektet"], ["Tillbaka", "Nästa"], ["Nästa"]]);
-  }, 60_000);
-
   it("skickflödet: Spara och nästa med Hoppa över, i varje steg – inget mer", async () => {
     await oppna("skick");
     const steg: Lage[] = [await lage()];

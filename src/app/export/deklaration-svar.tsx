@@ -11,7 +11,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState } from "react";
-import { FORDROJNING_MS } from "@/app/projekt/nytt/flode";
+import { FORDROJNING_MS } from "@/lib/fordrojning";
 import { Kortval } from "@/app/projekt/fragetradet";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { Falt, INPUT_KLASS, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";

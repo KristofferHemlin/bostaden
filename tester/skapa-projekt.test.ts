@@ -154,7 +154,7 @@ describe("skapaProjekt sparar allt på en gång", () => {
     const svar = await skapaProjekt({}, formular(MALA, [bauhausId], ["YTSKIKT"]));
 
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/hogar" });
     expect(p).toMatchObject({
       bostad_id: BOSTAD,
       namn: "Måla sovrummet",
@@ -238,7 +238,7 @@ describe("kvittovalet är frivilligt", () => {
   it("ett projekt utan kvitton sparas, med året i dag som etikett", async () => {
     const svar = await skapaProjekt({}, formular({ namn: "Ny altan", byggde_nytt: "ja" }));
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/hogar" });
     expect(p).toMatchObject({ namn: "Ny altan", atgardstyp: "nybyggnad", ar: new Date().getUTCFullYear() });
     expect(fordelningarTill(p.id)).toEqual([]);
   });
@@ -296,7 +296,7 @@ describe("merkostnaden prövas mot de valda kvittonas belopp", () => {
   ])("utan kvitton skjuts merkostnaden upp, %s", async (_fall, merkostnad) => {
     const svar = await skapaProjekt({}, formular(battre(merkostnad)));
     const [p] = nyaProjekt();
-    expect(svar).toEqual({ skapat: p.id, nasta: "/projekt" });
+    expect(svar).toEqual({ skapat: p.id, nasta: "/hogar" });
     expect(p).toMatchObject({
       atgardstyp: "utbytt",
       battre_kvalitet: true,

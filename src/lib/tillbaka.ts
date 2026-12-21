@@ -12,9 +12,9 @@
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 // Deklarationens adress, eller dess fraga i taget (docs/design.md,
 // "Checklistan", 2026-12-16) med antalet fragor nar hon borjade, eller
-// en deklarations hogar (src/app/export/hogar).
+// en deklarations hogar (src/app/hogar).
 const MONSTER = new RegExp(
-  `^/export/(forsaljning|hogar|hogar/${UUID}|delforsaljning/${UUID}|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?)$`,
+  `^(/hogar(/${UUID})?|/export/(forsaljning|delforsaljning/${UUID}|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
 );
 
 /** En deklarations adress, eller null for allt annat. */

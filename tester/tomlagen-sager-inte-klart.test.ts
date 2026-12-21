@@ -58,7 +58,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittolistaSida from "@/app/kostnad/page";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import { behoverSkickForsaljning } from "@/doman/fragetradet";
 import { formateraKronor } from "@/lib/format";
@@ -140,11 +140,13 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     expect(lasbarText(s)).not.toMatch(KLART);
   });
 
-  it("projektlistan, när varje projekt är besvarat men kvitton står utan projekt", async () => {
+  // Hogarna ersatte projektlistan 2026-12-21.
+  it("högarna, när varje projekt är besvarat men kvitton står utan hög", async () => {
     seeda({ friaKvitton: 2 });
-    const s = await sida(ProjektlistaSida());
-    // Förutsättningarna: inget projekt väntar på frågor, och två kvitton har inget projekt.
-    expect(s.textContent).not.toContain("Väntar på frågor");
+    const s = await sida(HogarSida());
+    // Förutsättningarna: inget projekt väntar på svar, och två kvitton har ingen hög.
+    expect(s.textContent).not.toContain("Väntar på svar");
+    expect(s.textContent).toContain("Att sortera · 2");
     expect(h.db.tabell("radfordelning")).toHaveLength(1);
     expect(h.db.tabell("kostnad")).toHaveLength(3);
     expect(lasbarText(s)).not.toMatch(KLART);

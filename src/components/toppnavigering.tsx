@@ -1,6 +1,6 @@
 "use client";
 
-// Huvudmeny for alla inloggade sidor: Oversikt, Kvitton, Projekt, Deklaration.
+// Huvudmeny for alla inloggade sidor: Oversikt, Kvitton, Hogar, Deklaration.
 // Ordningen foljer hur ofta man gar dit (docs/design.md, Navigation): kvitto-
 // listan ar nast efter oversikten den man anvander mest, grupperingarna besoks
 // sallan och deklarationen forst vid forsaljning.
@@ -50,9 +50,11 @@ const POSTER: NavPost[] = [
     Ikon: KvittoIkon,
   },
   {
-    href: "/projekt",
-    text: "Projekt",
-    aktiv: (s) => s === "/projekt" || s.startsWith("/projekt/"),
+    // Hogarna ersatte Projekt 2026-12-21 (beslutat av Kristoffer). En hogs
+    // egen sida ligger kvar under /projekt/[id] och hor till fliken.
+    href: "/hogar",
+    text: "Högar",
+    aktiv: (s) => s === "/hogar" || s.startsWith("/hogar/") || s === "/projekt" || s.startsWith("/projekt/"),
     Ikon: MappIkon,
   },
   {

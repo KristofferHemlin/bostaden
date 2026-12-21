@@ -63,7 +63,11 @@ describe("fliken Deklaration på deklarationssidorna", () => {
     ["/", "Översikt"],
     ["/kostnad", "Kvitton"],
     ["/kostnad/x0000000-0000-4000-8000-000000000001", "Kvitton"],
-    ["/projekt", "Projekt"],
+    // Fliken Högar ersatte Projekt 2026-12-21; en högs egen sida ligger
+    // kvar under /projekt och hör till fliken.
+    ["/hogar", "Högar"],
+    ["/hogar/svara", "Högar"],
+    ["/projekt/c0000000-0000-4000-8000-000000000001", "Högar"],
   ])("%s markerar %s, inte Deklaration", (sokvag, flik) => {
     expect(aktivaFlikar(sokvag)).toEqual([flik]);
   });

@@ -11,10 +11,10 @@
 import type { Atgardstyp } from "@/doman/typer";
 
 /** Slutforsaljningens hogar, dit sorteringen leder tillbaka. */
-export const HOGARNAS_ADRESS = "/export/hogar";
+export const HOGARNAS_ADRESS = "/hogar";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const HOGARNAS_MONSTER = new RegExp(`^/export/hogar(/${UUID})?$`);
+const HOGARNAS_MONSTER = new RegExp(`^/hogar(/${UUID})?$`);
 
 /** Hogarna for en deklaration: slutforsaljningens, eller en delforsaljnings
  *  med dess id i adressen. */
@@ -26,6 +26,15 @@ export function hogarnasAdress(d: { slag: "slut" | "del"; id?: string }): string
  *  vardet styr en omdirigering och far inte kunna peka nagon annanstans. */
 export function tolkaHogarnasAdress(varde: unknown): string | null {
   return typeof varde === "string" && HOGARNAS_MONSTER.test(varde) ? varde : null;
+}
+
+const KVITTOTS_MONSTER = new RegExp(`^/kostnad/${UUID}$`);
+
+/** Dit hogflodet leder efter svaret eller Stäng: hogarna hon kom fran, eller
+ *  kvittots sida nar hon borjade dar ("+ Ett nytt projekt", vagen tillbaka
+ *  beslutad av Kristoffer 2026-12-16). Allt annat ar null. */
+export function tolkaHogflodetsRetur(varde: unknown): string | null {
+  return tolkaHogarnasAdress(varde) ?? (typeof varde === "string" && KVITTOTS_MONSTER.test(varde) ? varde : null);
 }
 
 export type Hog = "forbattring" | "delvis" | "reparation" | "vantar";

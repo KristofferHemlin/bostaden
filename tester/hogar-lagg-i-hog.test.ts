@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
 
-// Att lagga kvitton i en hog (src/app/export/hogar/actions.ts) ska ge exakt
+// Att lagga kvitton i en hog (src/app/hogar/actions.ts) ska ge exakt
 // samma databas och exakt samma deklaration som att skapa ett projekt med
 // samma svar i projektflodet – utom projektets namn, som hogen tar ur
 // kvittona. Bada korningarna startar fran samma rader, med samma id, och
@@ -27,6 +27,10 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  // Fliken renderas i bostadens skarm med flikraden.
+  usePathname: () => "/hogar",
+  useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
@@ -42,10 +46,10 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { skapaProjekt } from "@/app/projekt/actions";
-import { laggIHog, raknaInteMedKvittona } from "@/app/export/hogar/actions";
+import { laggIHog, raknaInteMedKvittona } from "@/app/hogar/actions";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { renderToStaticMarkup } from "react-dom/server";
-import HogarSida from "@/app/export/hogar/page";
+import HogarSida from "@/app/hogar/page";
 import { writeFileSync } from "node:fs";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000e7";
@@ -156,7 +160,7 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     await seeda();
     const viaHog = await laggIHog({}, formular(svar, kvitton));
     expect(viaHog.fel).toBeUndefined();
-    expect(viaHog.nasta).toBe("/export/hogar");
+    expect(viaHog.nasta).toBe("/hogar");
     // Namnet ar det enda som far skilja; det provas for sig nedan. Har satts
     // det till projektflodets, sa att resten jamfors.
     const projekt = h.db.tabell("projekt");
@@ -195,6 +199,18 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     const r = await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
     expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  // Fran kvittots sida (+ Ett nytt projekt) leder svaret tillbaka dit, som
+  // projektflodet gjorde (beslutat av Kristoffer 2026-12-16). Bara appens
+  // egna adresser godtas, eftersom vardet styr en omdirigering.
+  it("fran kvittots sida leder svaret dit, och en frammande adress till hogarna", async () => {
+    const kvittot = `/kostnad/${ROR}`;
+    expect((await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: kvittot }, [ROR]))).nasta).toBe(kvittot);
+    for (const frammande of ["https://exempel.se", "//exempel.se", `${kvittot}/../../projekt`, "/kostnad/inte-ett-id", "/projekt"]) {
+      await seeda();
+      expect((await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: frammande }, [ROR]))).nasta, frammande).toBe("/hogar");
+    }
   });
 
   it("utan valda kvitton skapas ingenting", async () => {
@@ -257,7 +273,9 @@ describe("listan Kvittona i högar", () => {
     // det blandade kvittot och dess belopp.
     expect(sektion("i-hog")).toContain("|Förbättring|Badrummet|");
     expect(sektion("i-hog")).toContain("|Räknas inte|Bauhaus|10 000 kr|");
-    expect(html).toContain('href="/export/forsaljning"');
+    // Ocksa efter forsaljningen ar hogarna fliken (2026-12-21), inte ett
+    // steg med Stäng tillbaka till deklarationen.
+    expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);
   });
 
   it("utan nagot kvar: alla kvitton ligger i en hög", async () => {
@@ -268,8 +286,26 @@ describe("listan Kvittona i högar", () => {
     expect(text).not.toContain("Att sortera");
   });
 
-  it("en osald bostad har inga hogar: sidan leder till deklarationen", async () => {
+  // Hogarna ersatte fliken Projekt 2026-12-21 (beslutat av Kristoffer,
+  // alternativ A): de gar att anvanda fore forsaljningen.
+  it("en osald bostad har sina hogar i fliken: att sortera, i en hög och Räknas inte", async () => {
     h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = null;
-    await expect(HogarSida()).rejects.toThrow("NEXT_REDIRECT /export");
+    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
+    await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
+    const { html, text } = await listan();
+    const sektion = (id: string) => {
+      const m = html.match(new RegExp(`<section aria-labelledby="${id}"[\\s\\S]*?</section>`));
+      if (!m) throw new Error(`sektionen ${id} finns inte`);
+      return ren(m[0]);
+    };
+    expect(text).toContain("|Att sortera · 1|");
+    expect(sektion("att-sortera")).toContain("|Badrummet|");
+    expect(sektion("att-sortera")).not.toContain("Bauhaus");
+    expect(sektion("i-hog")).toContain("|Förbättring|Badrummet|");
+    expect(sektion("i-hog")).toContain("|Räknas inte|Bauhaus|10 000 kr|");
+    // Fliken, inte ett steg i deklarationen: flikraden med Högar aktiv,
+    // och ingen Stäng tillbaka till en deklaration som inte finns.
+    expect(html).toMatch(/<a[^>]*href="\/hogar"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/hogar"/);
+    expect(text).not.toContain("|Stäng|");
   });
 });

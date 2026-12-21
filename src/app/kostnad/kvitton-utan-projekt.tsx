@@ -44,7 +44,7 @@ export function KvittonUtanProjektKort({
   // etiketten (docs/design.md, "Kvittosidorna, ny form").
   return (
     <KompaktKort
-      href="/projekt/nytt"
+      href="/hogar"
       ikon={
         <Ikonruta>
           <MappPlusIkon />

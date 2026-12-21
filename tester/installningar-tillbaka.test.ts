@@ -105,7 +105,7 @@ describe("kugghjulet skickar med fliken hon stod i", () => {
     ["/kostnad", "/installningar?fran=kvitton"],
     ["/kostnad/d0000000-0000-4000-8000-000000000001", "/installningar?fran=kvitton"],
     ["/kostnad/nytt", "/installningar?fran=kvitton"],
-    ["/projekt", "/installningar?fran=projekt"],
+    ["/hogar", "/installningar?fran=projekt"],
     ["/projekt/c0000000-0000-4000-8000-000000000001/redigera", "/installningar?fran=projekt"],
     ["/export", "/installningar?fran=deklaration"],
     ["/forsaljning/skick", "/installningar?fran=deklaration"],
@@ -124,7 +124,7 @@ describe("kugghjulet skickar med fliken hon stod i", () => {
 describe("bakatlanken pa installningssidan namnger fliken", () => {
   it.each([
     ["kvitton", "/kostnad"],
-    ["projekt", "/projekt"],
+    ["projekt", "/hogar"],
     ["deklaration", "/export"],
   ])("fran=%s ger en lank till %s med flikens namn", async (fran, href) => {
     expect(await bakatlankar(fran)).toEqual([flik(href)]);

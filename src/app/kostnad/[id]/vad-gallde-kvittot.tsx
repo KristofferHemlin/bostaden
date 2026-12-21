@@ -80,7 +80,7 @@ export function VadGalldeKvittot({
           ))}
           <Link
             // Sparandet och Avbryt leder tillbaka hit (src/lib/tillbaka.ts).
-            href={`/projekt/nytt?kvitto=${kostnadId}&tillbaka=${encodeURIComponent(`/kostnad/${kostnadId}`)}`}
+            href={`/hogar/svara?k=${kostnadId}&tillbaka=${encodeURIComponent(`/kostnad/${kostnadId}`)}`}
             className="rounded-lg border-2 border-dashed border-linje px-4 py-3 font-granssnitt text-base text-text-primar hover:border-text-dampad"
             data-nytt-projekt=""
           >

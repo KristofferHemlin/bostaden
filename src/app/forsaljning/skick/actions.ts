@@ -29,7 +29,7 @@ function revalideraSkickvyer(projektId: string): void {
   revalidatePath("/export");
   revalidatePath("/forsaljning");
   revalidatePath("/forsaljning/skick");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath(`/projekt/${projektId}`);
 }
 

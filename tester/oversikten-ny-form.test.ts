@@ -302,11 +302,11 @@ describe("korten ovanför bostadskortet", () => {
     expect(rader.filter((r) => r.getAttribute("data-startsidans-fraga") === "kvitto")).toEqual([]);
     const hograd = sida.querySelector('[data-startsidans-fraga="hogar"] a');
     if (!hograd) throw new Error("raden om högarna saknas");
-    expect(hograd.getAttribute("href")).toBe("/export/hogar");
+    expect(hograd.getAttribute("href")).toBe("/hogar");
     // Lydelserna ur design.md, "Startsidans kort för deklarationer".
     expect(ren(hograd.firstElementChild?.textContent)).toBe(ur(/\| Startsidans rad för kvitton utan hög \| \*"([^"]+)"/));
     const knapp = sida.querySelector("[data-fortsatt-med-kvittona]");
-    expect(knapp?.getAttribute("href")).toBe("/export/hogar");
+    expect(knapp?.getAttribute("href")).toBe("/hogar");
     expect(ren(knapp?.textContent)).toBe(ur(/\| Knappen när kvitton är kvar att lägga i en hög \| \*"([^"]+)"/));
     expect(sida.querySelector("[data-svara-pa-fragorna]")).toBeNull();
   });

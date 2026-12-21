@@ -443,7 +443,7 @@ describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px",
     expect(m.kort, "kortet ska synas").not.toBeNull();
     expect(m.kort!.rubrik).toBe(ord.rubrik);
     expect(m.kort!.rad).toBe(ord.rad);
-    expect(m.kort!.href).toBe("/projekt/nytt");
+    expect(m.kort!.href).toBe("/hogar");
     expect(m.knapp, "knappen ska synas").not.toBeNull();
     expect(m.ovriga.length, "listan ska ha något att trycka på").toBeGreaterThan(0);
     expect(m.knapp!).toBeLessThan(m.kort!.topp);
@@ -491,12 +491,13 @@ describe("kortet N kvitton utan projekt och knappen, mätt i Chrome vid 393 px",
       await w.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: punkt!.x, y: punkt!.y }] });
       await w.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       let sida = "";
-      for (let i = 0; i < 40 && sida !== "/projekt/nytt"; i++) {
+      for (let i = 0; i < 40 && sida !== "/hogar"; i++) {
         await new Promise((r) => setTimeout(r, 50));
         sida = await w.utvardera<string>("location.pathname").catch(() => "");
       }
       console.log(`tryck på "${rubrik}" ledde till ${sida}`);
-      expect(sida, "trycket ska leda till Skapa projekt").toBe("/projekt/nytt");
+      // Högarna ersatte Skapa projekt 2026-12-21.
+      expect(sida, "trycket ska leda till högarna").toBe("/hogar");
     } finally {
       await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
     }

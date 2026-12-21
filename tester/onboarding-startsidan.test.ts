@@ -287,7 +287,7 @@ describe("kortet är inte en spärr", () => {
       const html = await startsidan();
       const k = kvittokortet(html);
       expect(k).not.toBeNull();
-      expect(k).toContain('href="/projekt/nytt"');
+      expect(k).toContain('href="/hogar"');
       expect(text(k!)).toContain("2 kvitton utan projekt");
       expect(kortetsFraga(html)).toBeNull();
       expect(html.indexOf("data-kvitton-utan-projekt")).toBeLessThan(html.indexOf('href="/kostnad/nytt?fran=/"'));

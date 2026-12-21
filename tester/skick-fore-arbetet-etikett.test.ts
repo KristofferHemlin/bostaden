@@ -48,7 +48,6 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProjektSida from "@/app/projekt/[id]/page";
 import SkickSida from "@/app/forsaljning/skick/page";
-import { Projektsammanfattning } from "@/app/projekt/nytt/sammanfattning";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000d1";
@@ -112,19 +111,4 @@ describe.each([
     expect(t).not.toContain(`|${lydelse(inte)}|`);
   });
 
-  it("sammanfattningen i projektflödets sista steg", () => {
-    const t = text(
-      renderToStaticMarkup(
-        createElement(Projektsammanfattning, {
-          namn: "Nya fönster",
-          bostadsdelar: [],
-          svar: { byggdeNytt: "nej", andradePlanlosning: "nej", nyttEllerBytt: "bytt", battreEllerLiknande: "liknande", merkostnad: null },
-          skickForvarv: "1",
-          flerAgare: flera,
-        }),
-      ),
-    );
-    expect(t).toContain(`|${lydelse(ska)}|1 – Dåligt skick|`);
-    expect(t).not.toContain(`|${lydelse(inte)}|`);
-  });
 });

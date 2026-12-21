@@ -290,7 +290,7 @@ export default async function ProjektSida({
     !!besvaratAv;
 
   return (
-    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: "/projekt", text: "Projekt" }} egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: "/hogar", text: "Högar" }} egnaKort>
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
           "Kvittosidorna, ny form"). */}
       {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}

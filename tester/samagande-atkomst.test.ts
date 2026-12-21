@@ -116,10 +116,10 @@ import KopeskillingSida from "@/app/bostaden/kopeskilling/page";
 import ForsaljningAndelSida from "@/app/forsaljning/andel/page";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
-import HogarSida from "@/app/export/hogar/page";
-import DelforsaljningensHogarSida from "@/app/export/hogar/[deklaration]/page";
-import SvaraForHogSida from "@/app/export/hogar/svara/page";
-import { laggIHog, raknaInteMedKvittona } from "@/app/export/hogar/actions";
+import HogarSida from "@/app/hogar/page";
+import DelforsaljningensHogarSida from "@/app/hogar/[deklaration]/page";
+import SvaraForHogSida from "@/app/hogar/svara/page";
+import { laggIHog, raknaInteMedKvittona } from "@/app/hogar/actions";
 import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
@@ -510,7 +510,7 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => lyftUtKvitto(START, formular({ projekt_id: HY, kostnad_id: KX })),
     avslag: "fel",
   },
-  // Kvittona i hogar (src/app/export/hogar): kvittona maste vara bostadens.
+  // Kvittona i hogar (src/app/hogar): kvittona maste vara bostadens.
   {
     vag: "laggIHog (annans kvitto)",
     anrop: () => laggIHog(START, formular({ byggde_nytt: "ja", kostnad_ider: K3X })),
@@ -524,7 +524,7 @@ const VAGAR_MED_ID: Vag[] = [
   // Ett id fran en annan bostad finns inte bland de valbara: sidan leder
   // tillbaka till listan utan att visa nagot.
   {
-    vag: "sida /export/hogar/svara (annans kvitto)",
+    vag: "sida /hogar/svara (annans kvitto)",
     anrop: () => SvaraForHogSida({ searchParams: Promise.resolve({ k: K3X }) }),
     avslag: "ingen verkan",
   },
@@ -737,7 +737,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /export", anrop: () => DeklarationSida(), avslag: "fel" },
   { vag: "sida /export/forsaljning", anrop: () => SlutforsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /export/forsaljning/kvitton", anrop: () => ExportSida(), avslag: "fel" },
-  { vag: "sida /export/hogar", anrop: () => HogarSida(), avslag: "fel" },
+  { vag: "sida /hogar", anrop: () => HogarSida(), avslag: "fel" },
   { vag: "sida /export/paket", anrop: () => BilagepaketSida(), avslag: "fel" },
   { vag: "sida /forsaljning", anrop: () => ForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /forsaljning/skick", anrop: () => SkickForsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
@@ -1378,7 +1378,7 @@ describe("en delförsäljning är bara säljarens", () => {
     expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
   });
 
-  // Delforsaljningens hogar (src/app/export/hogar/[deklaration]) foljer
+  // Delforsaljningens hogar (src/app/hogar/[deklaration]) foljer
   // deklarationen: den som inte salde leds till deklarationerna, och
   // ingenting ur X lases ut.
   const hogarna = () => DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: DX }) });
@@ -1636,8 +1636,9 @@ describe("vaxlaren", () => {
     // bostadens adress (docs/design.md, "Kvittosidorna, ny form" och
     // "Projektsidorna, ny form"). Bostadstipsens frågor har samma ram som en
     // ny bostad, med Avbryt i stället för adressen (docs/design.md,
-    // "Bostadstips efter försäljningen").
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /export/hogar", "sida /kostnad/nytt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    // "Bostadstips efter försäljningen"). Projektlistan och Nytt projekt
+    // leder sedan 2026-12-21 till högarna, som har bostadens topprad.
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt", "sida /projekt/nytt"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1684,7 +1685,7 @@ const EGNA_PROV: Record<string, string> = {
   "sida /bostader/ny": "läser bara hennes egna bostäder – 'att lägga till en bostad'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
   "sida /export/svara/[deklaration]": "en fråga i taget – 'en delförsäljning är bara säljarens'",
-  "sida /export/hogar/[deklaration]": "delförsäljningens högar – 'en delförsäljning är bara säljarens'",
+  "sida /hogar/[deklaration]": "delförsäljningens högar – 'en delförsäljning är bara säljarens'",
   "sida /export/delforsaljning/[id]/datum-pris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
   "action sparaDelforsaljningensDatumOchPris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
 };

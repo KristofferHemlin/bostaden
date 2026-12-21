@@ -7,7 +7,7 @@
 // kunna peka nagon annanstans. Allt annat ar null, och sidan gor som forut.
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const MONSTER = new RegExp(`^(/|/kostnad|/projekt/${UUID}|/export/forsaljning|/export/hogar|/export/hogar/${UUID}|/export/delforsaljning/${UUID})$`);
+const MONSTER = new RegExp(`^(/|/kostnad|/projekt/${UUID}|/export/forsaljning|/hogar|/hogar/${UUID}|/export/delforsaljning/${UUID})$`);
 
 /** En godkand ursprungsadress, eller null for allt annat. */
 export function tolkaUrsprung(varde: unknown): string | null {

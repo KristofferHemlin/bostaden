@@ -216,7 +216,7 @@ export async function kopplaKvittotTillProjektet(
     return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "kopplaKvittotTillProjektet", anvandareId }) };
   }
   omladdaKvittot(kostnadId);
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath(`/projekt/${projektId}`);
   return { sparat: true };
 }

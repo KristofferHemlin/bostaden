@@ -59,7 +59,7 @@ export async function sparaFragorOmBostaden(
   }
   const efterProjekt = tolkaNastaEfterProjekt(nasta);
   if (efterProjekt) {
-    revalidatePath("/projekt");
+    revalidatePath("/hogar");
     const projekt =
       efterProjekt.projektId === null
         ? null
@@ -71,7 +71,7 @@ export async function sparaFragorOmBostaden(
       revalidatePath(`/projekt/${projekt.id}`);
       redirect(`/projekt/${projekt.id}`);
     }
-    redirect("/projekt");
+    redirect("/hogar");
   }
   const { forsaljningsdatum } = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },

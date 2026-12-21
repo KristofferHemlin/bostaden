@@ -80,7 +80,7 @@ function revalideraKostnadsvyer(kostnadId: string): void {
   revalidatePath("/");
   revalidatePath("/kostnad");
   revalidatePath(`/kostnad/${kostnadId}`);
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath("/projekt/[id]", "page");
   revalidatePath("/export");
 }
@@ -507,7 +507,7 @@ async function taBortKostnadIntern(
 
   revalidatePath("/");
   revalidatePath("/kostnad");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath("/projekt/[id]", "page");
   revalidatePath("/export");
   return {};

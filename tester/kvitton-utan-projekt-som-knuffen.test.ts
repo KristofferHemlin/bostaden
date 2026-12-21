@@ -51,7 +51,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import DeklarationSida from "@/app/export/page";
 
 const ren = (t: string | null | undefined) => (t ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
@@ -108,8 +108,18 @@ async function sida(vy: unknown): Promise<HTMLElement> {
 const SIDORNA = {
   kvittolistan: () => sida(KvittolistaSida({ searchParams: Promise.resolve({}) })),
   översikten: () => sida(OversiktSida({ searchParams: Promise.resolve({}) })),
-  projektlistan: () => sida(ProjektlistaSida()),
 } as const;
+
+/** Talet i högarnas Att sortera (fliken som ersatte projektlistan
+ *  2026-12-21), eller null när listan inte visas. */
+async function hogarnasTal(): Promise<number | null> {
+  const s = await sida(HogarSida());
+  const rubrik = s.querySelector("#att-sortera");
+  if (!rubrik) return null;
+  const m = ren(rubrik.textContent).match(/^Att sortera · (\d+)$/);
+  if (!m) throw new Error(`rubriken är "${ren(rubrik.textContent)}"`);
+  return Number(m[1]);
+}
 
 /** Talet i kortets rubrik, eller null när kortet inte visas. */
 function kortetsTal(s: HTMLElement): number | null {
@@ -159,5 +169,35 @@ describe.each(Object.keys(SIDORNA) as (keyof typeof SIDORNA)[])("kortet på %s r
     kvitto();
     kvitto();
     expect(kortetsTal(await SIDORNA[namn]())).toBe(2);
+  });
+});
+
+describe("högarnas Att sortera räknar som knuffen", () => {
+  it("arkiverade, kopplade, Räkna inte med det och tomma utkast räknas inte: 2, som knuffen", async () => {
+    seeda({ projekt: true });
+    kvitto();
+    kvitto();
+    kvitto({ projekt: true });
+    kvitto({ arkiverad: true });
+    kvitto({ raknasInte: true });
+    kvitto({ raknasInte: true });
+    tomtUtkast();
+    expect(await hogarnasTal()).toBe(2);
+    expect(await knuffensTal()).toBe(2);
+  });
+
+  it("ett utan hög och ett som inte räknas med: 1, som knuffen", async () => {
+    seeda({ projekt: true });
+    kvitto();
+    kvitto({ raknasInte: true });
+    expect(await hogarnasTal()).toBe(1);
+    expect(await knuffensTal()).toBe(1);
+  });
+
+  it("inget kvar: ingen lista, och ingen knuff", async () => {
+    seeda({ projekt: true });
+    kvitto({ projekt: true });
+    expect(await hogarnasTal()).toBeNull();
+    expect(await knuffensTal()).toBeNull();
   });
 });

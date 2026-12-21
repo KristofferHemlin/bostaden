@@ -65,7 +65,7 @@ export default async function FragorOmBostadenSida({
         franAndel
           ? TILL_OVERSIKTEN
           : franProjekt
-            ? { href: "/projekt", text: "Projekt" }
+            ? { href: "/hogar", text: "Högar" }
             : { href: tillbaka ?? "/export", text: "Deklaration" }
       }
     >

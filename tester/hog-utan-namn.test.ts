@@ -66,7 +66,7 @@ vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: 
 
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import DelaUppSida from "@/app/kostnad/[id]/dela/page";
@@ -170,11 +170,10 @@ function aretForst(html: string) {
 beforeEach(seeda);
 
 describe("en hog utan namn heter som i fas 1, overallt", () => {
-  it("projektlistan", async () => {
-    // Hela sidan renderad: raderna ar sedan 2026-12-13 inga Listrad
-    // (docs/design.md, "Projektsidorna, ny form"), och provet ska inte veta
-    // vilken komponent som ritar dem.
-    const html = rendera(await ProjektlistaSida());
+  it("högarna", async () => {
+    // Hela sidan renderad: hogarna ersatte projektlistan 2026-12-21, och
+    // provet ska inte veta vilken komponent som ritar raderna.
+    const html = rendera(await HogarSida());
     expect(html).toContain(NAMN_A);
     expect(html).toContain(NAMN_B);
     expect(html).toContain("Altanen");
@@ -253,11 +252,11 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     kvitto(K_FONSTER_2, "Fönsterbolaget", "2025-02-03", FONSTER);
   }
 
-  /** Projektlistans år för projektet: statusraden på dess rad, det första
-   *  elementet efter länken vars hela text börjar med ett år (docs/design.md,
-   *  "året står på raden"). Stannar om projektet eller året saknas. */
+  /** Högarnas år för projektet (fliken som ersatte projektlistan
+   *  2026-12-21): det första elementet efter länken vars hela text börjar
+   *  med ett år. Stannar om projektet eller året saknas. */
   async function aretIListan(): Promise<string> {
-    const html = renderToStaticMarkup((await ProjektlistaSida()) as ReactElement);
+    const html = renderToStaticMarkup((await HogarSida()) as ReactElement);
     const i = html.indexOf(`href="/projekt/${FONSTER}"`);
     if (i < 0) throw new Error("projektet saknas i listan");
     const ar = html.slice(i).match(/>(\d{4}(?:[–,] ?\d{4})*) · [^<]+</)?.[1];

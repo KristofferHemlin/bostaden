@@ -36,7 +36,7 @@ import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
 import { forsakringValidering, type ForsakringUIState } from "@/lib/forsakring-formdata";
-import { FORDROJNING_MS } from "@/app/projekt/nytt/flode";
+import { FORDROJNING_MS } from "@/lib/fordrojning";
 
 const START: SkapaProjektResultat = {};
 const START_INTE: RaknasInteResultat = {};

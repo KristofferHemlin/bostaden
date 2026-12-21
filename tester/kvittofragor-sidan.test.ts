@@ -52,7 +52,7 @@ import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import OversiktSida from "@/app/page";
-import NyttProjektSida from "@/app/projekt/nytt/page";
+import SvaraForHogSida from "@/app/hogar/svara/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
@@ -147,8 +147,8 @@ describe("Villagatan: ett kvitto utan projekt efter försäljningen", () => {
     expect(text, "inga belopp").not.toContain(RAD_INKOPSPRIS);
 
     // Fragan i taget leder till hogarna sedan 2026-12-21
-    // (src/app/export/hogar), dar kvittot sorteras.
-    await expect(fragan()).rejects.toThrow("NEXT_REDIRECT /export/hogar");
+    // (src/app/hogar), dar kvittot sorteras.
+    await expect(fragan()).rejects.toThrow("NEXT_REDIRECT /hogar");
   });
 
   it("Räkna inte med det: deklarationen är klar, och talen är desamma som när kvittot bara saknade projekt", async () => {
@@ -309,22 +309,32 @@ describe("vägen tillbaka, renderad", () => {
     return m[1].replace(/&amp;/g, "&");
   };
 
-  it("ett nytt projekt med kvittots sida som väg tillbaka: Avbryt och det dolda fältet leder dit", async () => {
+  // Hogflodet ersatte Nytt projekt 2026-12-21; vagen tillbaka till kvittots
+  // sida ar kvar, och dess Stäng ar flodets Avbryt.
+  const stang = (html: string) => {
+    const m = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
+    if (!m) throw new Error("Stäng finns inte");
+    return m[1].replace(/&amp;/g, "&");
+  };
+
+  it("en hög från kvittots sida: Stäng och det dolda fältet leder dit", async () => {
     await seeda();
     const html = renderToStaticMarkup(
-      (await NyttProjektSida({ searchParams: Promise.resolve({ kvitto: SNICKERI, tillbaka: `/kostnad/${SNICKERI}` }) })) as ReactElement,
+      (await SvaraForHogSida({ searchParams: Promise.resolve({ k: SNICKERI, tillbaka: `/kostnad/${SNICKERI}` }) })) as ReactElement,
     );
-    expect(avbryt(html)).toBe(`/kostnad/${SNICKERI}`);
-    expect(html).toContain(`name="tillbaka" value="/kostnad/${SNICKERI}"`);
+    expect(stang(html)).toBe(`/kostnad/${SNICKERI}`);
+    expect(html).toContain(`name="hogarna" value="/kostnad/${SNICKERI}"`);
   });
 
-  it("en främmande adress ger varken länk eller fält", async () => {
+  it("en främmande adress styr ingenting: Stäng och fältet leder till högarna", async () => {
     await seeda();
-    const html = renderToStaticMarkup(
-      (await NyttProjektSida({ searchParams: Promise.resolve({ kvitto: SNICKERI, tillbaka: "https://exempel.se" }) })) as ReactElement,
-    );
-    expect(avbryt(html)).toBe("/projekt");
-    expect(html).not.toContain('name="tillbaka"');
+    for (const tillbaka of ["https://exempel.se", "//exempel.se", `/kostnad/${SNICKERI}/../../projekt`, "/kostnad/inte-ett-id"]) {
+      const html = renderToStaticMarkup(
+        (await SvaraForHogSida({ searchParams: Promise.resolve({ k: SNICKERI, tillbaka }) })) as ReactElement,
+      );
+      expect(stang(html), tillbaka).toBe("/hogar");
+      expect(html, tillbaka).toContain('name="hogarna" value="/hogar"');
+    }
   });
 
   it("ett projekt som väntar: frågan leder till redigeringen med vägen tillbaka, och redigeringen bär den", async () => {

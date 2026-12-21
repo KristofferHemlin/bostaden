@@ -56,7 +56,7 @@ export default async function SvaraSida({
   const f = andra ? fragor.find((x) => fragansId(x) === sok.fraga) : fragor.find((x) => !x.besvarad);
   if (!f) redirect(andra ? `${adress}?fragor=1` : adress);
   // Kvitton utan hog besvaras alla pa en gang, i deklarationens hogar
-  // (src/app/export/hogar), i stallet for ett i taget.
+  // (src/app/hogar), i stallet for ett i taget.
   if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog") {
     redirect(hogarnasAdress(d));
   }

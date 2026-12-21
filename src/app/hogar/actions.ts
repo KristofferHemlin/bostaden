@@ -12,7 +12,7 @@ import { kvittoGarAttKoppla } from "@/doman/kvittokoppling";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { arGiltigtId } from "@/lib/giltigt-id";
-import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, namnForHog, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 
@@ -40,13 +40,16 @@ export async function laggIHog(_foreg: SkapaProjektResultat, formData: FormData)
   const data = new FormData();
   for (const [k, v] of formData.entries()) if (k !== "namn" && k !== "tillbaka") data.append(k, v);
   data.set("namn", namnForHog(kvitton));
-  // Tillbaka till de hogar hon kom fran: slutforsaljningens eller en
-  // delforsaljnings (src/lib/hogar.ts).
-  const hogarna = tolkaHogarnasAdress(formData.get("hogarna")) ?? HOGARNAS_ADRESS;
+  // Tillbaka dit hon kom fran: hogarna, en delforsaljnings hogar eller
+  // kvittots sida (src/lib/hogar.ts).
+  const hogarna = tolkaHogflodetsRetur(formData.get("hogarna")) ?? HOGARNAS_ADRESS;
   data.delete("hogarna");
   data.set("tillbaka", hogarna);
   const resultat = await skapaProjekt(_foreg, data);
-  if (resultat.skapat) revalidatePath(hogarna);
+  if (resultat.skapat) {
+    revalidatePath(hogarna);
+    revalidatePath(HOGARNAS_ADRESS);
+  }
   return resultat;
 }
 
@@ -84,9 +87,10 @@ export async function raknaInteMedKvittona(_foreg: RaknasInteResultat, formData:
       return { fel: "Ett av kvittona hann ändras. Ladda om sidan och välj igen." };
     }
   } catch (fel) {
-    return { fel: serverfelMeddelande(fel, { sida: "export/hogar", anrop: "raknaInteMedKvittona", anvandareId }) };
+    return { fel: serverfelMeddelande(fel, { sida: "hogar", anrop: "raknaInteMedKvittona", anvandareId }) };
   }
-  revalidatePath(tolkaHogarnasAdress(formData.get("hogarna")) ?? HOGARNAS_ADRESS);
+  revalidatePath(tolkaHogflodetsRetur(formData.get("hogarna")) ?? HOGARNAS_ADRESS);
+  revalidatePath(HOGARNAS_ADRESS);
   revalidatePath("/export/forsaljning");
   revalidatePath("/kostnad");
   revalidatePath("/");

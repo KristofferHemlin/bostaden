@@ -17,7 +17,7 @@ export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[];
   const valdaKvitton = kvitton.filter((k) => valda.has(k.id));
   const summa = valdaKvitton.reduce((s, k) => s + k.belopp, 0);
   // En delforsaljnings hogar skickar med sitt id, sa att svaren leder dit.
-  const href = `/export/hogar/svara?${[
+  const href = `/hogar/svara?${[
     ...valdaKvitton.map((k) => `k=${k.id}`),
     ...(deklarationId ? [`d=${deklarationId}`] : []),
   ].join("&")}`;

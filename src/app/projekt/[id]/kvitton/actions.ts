@@ -99,7 +99,7 @@ export async function laggTillKvitton(
   }
 
   revalidatePath("/");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath(`/projekt/${id}`);
   revalidatePath("/kostnad");
   revalidatePath("/kostnad/[id]", "page");

@@ -64,7 +64,7 @@ import { redigeraProjekt } from "@/app/projekt/actions";
 import Oversikt from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
@@ -164,13 +164,15 @@ describe("vad en halvfärdig användare ser", () => {
     expect(s.textContent).toContain("Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.");
   });
 
-  it("projektlistan: det gamla projektet heter som sina kvitton och väntar, det tomma har inget fel", async () => {
-    const s = await sida(ProjektlistaSida());
-    inget(s, "projektlistan");
-    const rad = (namn: string) =>
-      [...s.querySelectorAll("a")].find((a) => a.textContent?.startsWith(namn))?.closest("div")?.textContent ?? "";
-    expect(rad(NAMNET)).toContain("Väntar på frågor");
-    expect(rad("Badrum 2022")).toContain("Grundförbättring och reparation");
+  // Hogarna ersatte projektlistan 2026-12-21.
+  it("högarna: det gamla projektet heter som sina kvitton och väntar, det tomma har inget fel", async () => {
+    const s = await sida(HogarSida());
+    inget(s, "högarna");
+    const sektion = (id: string) => s.querySelector(`section[aria-labelledby="${id}"]`)?.textContent ?? "";
+    expect(sektion("vantar")).toContain(NAMNET);
+    expect(sektion("i-hog")).not.toContain(NAMNET);
+    const rad = [...s.querySelectorAll("[data-projektrad]")].find((r) => r.textContent?.startsWith("Badrum 2022"));
+    expect(rad?.textContent).toContain("Grundförbättring och reparation");
   });
 
   it("projektet utan kvitton: säger att merkostnaden väntar, och att kvitton går att lägga till", async () => {
@@ -194,13 +196,13 @@ describe("vad en halvfärdig användare ser", () => {
     expect(svara[0].searchParams.get("fran")).toBe("aterstar");
     expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
 
-    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/export/hogar):
+    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/hogar):
     // fragan leder dit i stallet for till ett nytt projekt.
     const kvittot = await sida(Fragan(`kvitto-${ids.fri}`));
     inget(kvittot, "frågan om kvittot");
     expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
     const tillHogarna = [...kvittot.querySelectorAll("a")].filter((a) => a.textContent === "Svara").map((a) => a.getAttribute("href"));
-    expect(tillHogarna).toEqual(["/export/hogar"]);
+    expect(tillHogarna).toEqual(["/hogar"]);
   });
 });
 
@@ -228,8 +230,8 @@ describe("det gamla projektet", () => {
     const efter = await sida(ProjektSida({ params: Promise.resolve({ id: GAMMAL }), searchParams: Promise.resolve({}) }));
     expect([...efter.querySelectorAll("h1")].map((x) => x.textContent)).toEqual(["Kakel i hallen"]);
     expect([...efter.querySelectorAll("a")].some((a) => a.textContent === "Svara på frågorna")).toBe(false);
-    const lista = await sida(ProjektlistaSida());
-    expect(lista.textContent).not.toContain("Väntar på frågor");
+    const lista = await sida(HogarSida());
+    expect(lista.textContent).not.toContain("Väntar på svar");
     expect(h.db.tabell("projekt").find((p) => p.id === GAMMAL)).toMatchObject({ ar: 2025, atgardstyp: "utbytt" });
   });
 });

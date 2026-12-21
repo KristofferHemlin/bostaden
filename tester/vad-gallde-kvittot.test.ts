@@ -40,8 +40,9 @@ describe("Vad gällde kvittot?", () => {
     if (!lank) throw new Error("+ Ett nytt projekt finns inte");
     expect(lank.textContent).toBe(`+ ${ETT_NYTT_PROJEKT}`);
     const url = new URL(lank.getAttribute("href")!, "https://bostad.test");
-    expect(url.pathname).toBe("/projekt/nytt");
-    expect(url.searchParams.get("kvitto")).toBe(ID);
+    // Hogflodet ersatte Nytt projekt 2026-12-21, med samma vag tillbaka.
+    expect(url.pathname).toBe("/hogar/svara");
+    expect(url.searchParams.getAll("k")).toEqual([ID]);
     expect(url.searchParams.get("tillbaka")).toBe(`/kostnad/${ID}`);
     await act(async () => r.unmount());
   });

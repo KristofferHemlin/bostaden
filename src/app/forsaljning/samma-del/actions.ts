@@ -108,5 +108,6 @@ export async function sparaSammaDel(
   revalidatePath("/export");
   revalidatePath("/forsaljning/samma-del");
   revalidatePath("/projekt", "layout");
+  revalidatePath("/hogar");
   redirect(tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del")));
 }

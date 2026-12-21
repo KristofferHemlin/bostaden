@@ -54,7 +54,7 @@ export function StartsidansDeklaration({
 }) {
   const checklistan = deklarationensAdress(d);
   // Kvitton utan hog sorteras i deklarationens hogar, alla pa en gang
-  // (src/app/export/hogar): de blir en rad, och kortets knapp leder dit sa
+  // (src/app/hogar): de blir en rad, och kortets knapp leder dit sa
   // lange nagot ar kvar att sortera (docs/design.md, "Startsidans kort för
   // deklarationer" och "En såld bostad", beslutat av Kristoffer 2026-12-21).
   const attSortera = antalAttSortera(d);

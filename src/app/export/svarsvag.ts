@@ -62,7 +62,7 @@ export function svarsvagFor(
         const k = f.kvittofraga;
         if (!k) return { slag: "inget" };
         // Kvitton utan hog sorteras i deklarationens hogar, alla pa en gang
-        // (src/app/export/hogar).
+        // (src/app/hogar).
         if (k.skal === "utan_hog") return { slag: "sida", href: hogarnasAdress(d) };
         // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
         // betaldatum kompletteras pa sin egen skarm, som fran Återstår; ett
@@ -74,7 +74,7 @@ export function svarsvagFor(
               ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`
               : k.skal === "utan_datum"
                 ? `/kostnad/${k.id}?fran=${encodeURIComponent(deklarationensAdress(d))}`
-                : `/projekt/nytt?kvitto=${k.id}&tillbaka=${encodeURIComponent(tillbaka)}`;
+                : `/hogar/svara?k=${k.id}${d.slag === "del" ? `&d=${d.id}` : ""}`;
         return { slag: "kvitto", kvitto: k, projekt: vy.projektval, href };
       }
       case "samma_del":

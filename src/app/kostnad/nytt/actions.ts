@@ -53,7 +53,7 @@ export interface KostnadResultat {
 function revalideraKostnadsvyer(): void {
   revalidatePath("/");
   revalidatePath("/kostnad");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath("/projekt/[id]", "page");
   revalidatePath("/export");
 }

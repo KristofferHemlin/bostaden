@@ -52,8 +52,7 @@ import { laggTillKvitton } from "@/app/projekt/[id]/kvitton/actions";
 import LaggTillSida from "@/app/projekt/[id]/kvitton/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import ProjektSida from "@/app/projekt/[id]/page";
-import NyttProjektSida from "@/app/projekt/nytt/page";
-import { utkastNyckel } from "@/app/projekt/nytt/flode";
+import HogarSida from "@/app/hogar/page";
 import { likvardigtMasteAngesFel, likvardigtOverBeloppetFel } from "@/lib/fragetradet-formdata";
 import { LIKVARDIGT_ETIKETT } from "@/app/projekt/fragetradet";
 import { MERKOSTNAD_ANDRAD_FRAGA } from "@/doman/regeltext";
@@ -210,21 +209,16 @@ describe("sidan", () => {
     return { div, stang: () => { act(() => rot.unmount()); div.remove(); } };
   }
 
-  it("är samma lista som projektskapandets sista steg, rad för rad", async () => {
+  // Högarnas lista ersatte projektskapandets sista steg 2026-12-21.
+  it("är samma lista som högarnas Att sortera, rad för rad", async () => {
     const lagg = await rendera(LaggTillSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
-    window.localStorage.setItem(utkastNyckel(X), JSON.stringify({
-      steg: 4, namn: "Nytt golv", bostadsdelar: [],
-      svar: { byggdeNytt: "ja", andradePlanlosning: "", nyttEllerBytt: "", battreEllerLiknande: "", merkostnad: null, likvardigtText: "", skickForvarv: "", motivering: "" },
-      valda: [],
-    }));
-    const nytt = await rendera(NyttProjektSida({ searchParams: Promise.resolve({}) }));
+    const hogar = await rendera(HogarSida());
     const lista = (div: HTMLElement) => div.querySelector('ul:has(input[type="checkbox"])')!.outerHTML;
     // Förutsättningen: listan har rader, och samma rader som urvalet säger.
     expect(lagg.div.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
-    expect(lista(lagg.div)).toBe(lista(nytt.div));
+    expect(lista(lagg.div)).toBe(lista(hogar.div));
     lagg.stang();
-    nytt.stang();
-    window.localStorage.clear();
+    hogar.stang();
   });
 
   it("merkostnadsfältet kommer när ett valt kvitto ger projektet ett belopp", async () => {

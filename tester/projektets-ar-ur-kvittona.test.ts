@@ -61,7 +61,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Oversikt from "@/app/page";
 import ProjektSida from "@/app/projekt/[id]/page";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import SkickSida from "@/app/forsaljning/skick/page";
 import { projektvalText } from "@/components/projektval";
 import { atgardKategoriText, SKICK_ORD } from "@/doman/fragetradet";
@@ -149,13 +149,14 @@ function skickflodetsUnderrad(s: HTMLElement, namn: string): string {
   return under!.textContent ?? "";
 }
 
-/** Projektlistans rad för ett projekt: texterna i dess kort. */
-async function projektlistansRad(id: string): Promise<string[]> {
+/** Högarnas rad för ett projekt (fliken som ersatte projektlistan
+ *  2026-12-21): texterna i dess länk. */
+async function hogarnasRad(id: string): Promise<string[]> {
   const behallare = document.createElement("div");
-  behallare.innerHTML = renderToStaticMarkup(await ProjektlistaSida());
-  const lank = behallare.querySelector(`a[href="/projekt/${id}"]`);
-  expect(lank, `projektet ${id} i projektlistan`).not.toBeNull();
-  return texter(lank!.closest("div.relative")!);
+  behallare.innerHTML = renderToStaticMarkup(await HogarSida());
+  const lankar = behallare.querySelectorAll(`a[href="/projekt/${id}"]`);
+  expect(lankar, `projektet ${id} en gång i högarna`).toHaveLength(1);
+  return texter(lankar[0]);
 }
 
 const SKICKET = `Skick vid förvärvet: 1 – ${SKICK_ORD[1]}`;
@@ -226,15 +227,15 @@ describe("räknaren i skickflödet: nämnaren står still", () => {
   });
 });
 
-describe("projektlistan: inget år utan kvitton", () => {
+describe("högarna: inget år utan kvitton", () => {
   beforeEach(() => seeda());
 
   it("ett projekt med ett kvitto från 2019 och etiketten 2020 heter 2019", async () => {
-    expect(await projektlistansRad(VARDAGSRUMMET)).toContain(`2019 · ${UTBYTT}`);
+    expect(await hogarnasRad(VARDAGSRUMMET)).toContain(`2019 · ${UTBYTT}`);
   });
 
   it("ett projekt utan kvitton visar bara vad det räknas som – inte 2026", async () => {
-    const rad = await projektlistansRad(TOMT);
+    const rad = await hogarnasRad(TOMT);
     expect(rad).toContain(UTBYTT);
     expect(rad.filter((t) => /\b20\d\d\b/.test(t)), "ett år på raden").toEqual([]);
   });

@@ -53,7 +53,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
 import ValjSida from "@/app/projekt/[id]/kvitton/page";
@@ -143,7 +143,9 @@ async function rendera(vy: Promise<unknown>): Promise<{ div: HTMLDivElement; sta
 }
 
 const sidan = (id: string) => rendera(ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) }));
-const listan = () => rendera(ProjektlistaSida());
+// Hogarna ersatte projektlistan 2026-12-21, och hogens rad bar det
+// projektlistans rad bar: beloppet, och pricken med skalet.
+const listan = () => rendera(HogarSida());
 
 /** Texten hon ser: utan det som bara finns för uppläsare och utan dolt. */
 function synligText(e: Element): string {
@@ -155,13 +157,13 @@ function synligText(e: Element): string {
 /** Projektets rad i listan, hittad på namnet hon läser. */
 function listrad(div: HTMLElement, namn: string): HTMLElement {
   const rad = [...div.querySelectorAll<HTMLElement>("[data-projektrad]")].find((r) =>
-    [...r.querySelectorAll("a")].some((a) => a.textContent === namn),
+    [...r.querySelectorAll("a span")].some((a) => a.textContent === namn),
   );
   if (!rad) throw new Error(`Ingen rad för ${namn}`);
   return rad;
 }
 
-describe("projektlistan", () => {
+describe("högarnas rader", () => {
   it("ett projekt utan kvitton har Inga kvitton än i beloppets plats, aldrig 0 kr", async () => {
     const s = await listan();
     const rad = listrad(s.div, "Byggde förråd");
@@ -181,7 +183,10 @@ describe("projektlistan", () => {
       // Skälet står efter pricken och året, i stället för vad det räknas som.
       return prick ? prick.nextElementSibling!.textContent!.trim() : null;
     };
-    expect(skalet("Rivning")).toBe("2024 · Väntar på frågor");
+    // Ett projekt utan svar står under Väntar på svar, inte i en hög.
+    const vantar = s.div.querySelector('section[aria-labelledby="vantar"]');
+    expect(vantar?.textContent ?? "").toContain("Rivning");
+    expect(() => listrad(s.div, "Rivning")).toThrow("Ingen rad för Rivning");
     expect(skalet("Målade fasaden")).toBe(`2024 · ${lydelse("Merkostnaden behöver ett svar")}`);
     expect(skalet("Bytte fönster")).toBeNull();
     expect(skalet("Byggde förråd")).toBeNull();

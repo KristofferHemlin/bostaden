@@ -13,7 +13,8 @@
 
 export const FLIKAR_TILLBAKA = {
   kvitton: { href: "/kostnad", text: "Kvitton" },
-  projekt: { href: "/projekt", text: "Projekt" },
+  // Fliken Hogar ersatte Projekt 2026-12-21; nyckeln ar kvar.
+  projekt: { href: "/hogar", text: "Högar" },
   deklaration: { href: "/export", text: "Deklaration" },
 } as const;
 
@@ -23,7 +24,7 @@ export type FlikTillbaka = keyof typeof FLIKAR_TILLBAKA;
 export function flikForSokvag(sokvag: string): FlikTillbaka | null {
   const under = (rot: string) => sokvag === rot || sokvag.startsWith(`${rot}/`);
   if (under("/kostnad")) return "kvitton";
-  if (under("/projekt")) return "projekt";
+  if (under("/hogar") || under("/projekt")) return "projekt";
   if (under("/export") || under("/forsaljning")) return "deklaration";
   return null;
 }

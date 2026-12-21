@@ -73,7 +73,7 @@ import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import ProjektSida from "@/app/projekt/[id]/page";
-import NyttProjektSida from "@/app/projekt/nytt/page";
+import SvaraForHogSida from "@/app/hogar/svara/page";
 import RedigeraProjektSida from "@/app/projekt/[id]/redigera/page";
 import {
   SAMMA_DEL_FRAGA,
@@ -434,8 +434,15 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
   // Fråga 6:s hjälptext följer antalet medlemmar (docs/design.md, beslutat
   // av Kristoffer 2026-12-05); komponenten prövas i skick-forvarv-hjalp.test.ts.
   it("sidorna där fråga 6 ställs säger till frågeträdet att bostaden har flera ägare", async () => {
+    // Ett kvitto utan hog, sa att hogflodet (som ersatte Nytt projekt
+    // 2026-12-21) har nagot att fraga om.
+    const fritt = h.db.lagg("kostnad", {
+      bostad_id: X, leverantor: "Färghandeln", totalbelopp: 100_000,
+      dokumentdatum: datum("2025-09-01"), betaldatum: datum("2025-09-01"),
+    });
+    h.db.lagg("kostnadsrad", { kostnad_id: fritt.id, artikel: "Färg", belopp: 100_000 });
     const flerAgare = async () => [
-      elementFor(await NyttProjektSida({ searchParams: Promise.resolve({}) }), "NyttProjektFlode")[0]?.props.flerAgare,
+      elementFor(await SvaraForHogSida({ searchParams: Promise.resolve({ k: fritt.id as string }) }), "HogFlode")[0]?.props.flerAgare,
       elementFor(
         await RedigeraProjektSida({ params: Promise.resolve({ id: FASAD }), searchParams: Promise.resolve({}) } as never),
         "RedigeraProjektForm",

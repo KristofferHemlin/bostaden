@@ -33,14 +33,9 @@ import {
 // klippningen avslagen pa en kopia – annars kunde testet passera for att
 // texten rakade rymmas pa en rad.
 //
-// Kryssrutelistan dar kvitton valjs till ett nytt projekt (src/app/projekt/
-// nytt) ar den viktigaste av listorna (docs/design.md) och syns forst i
-// flodets sista steg. Den renderas darfor i en DOM med ett utkast som star pa
-// det steget – samma vag som nar hon kommer tillbaka till flodet – och det
-// som da star skickas till Chrome. Samma sidor mats for att bara en sak ar
-// orange per steg (docs/design.md, "Orange betyder handling").
-// jsdom raknar ingenting – den bar bara tillstandet fram till webblasaren
-// som mater.
+// Kryssrutelistan dar kvitton valjs ar den viktigaste av listorna
+// (docs/design.md). Sedan 2026-12-21 star den pa hogarna (src/app/hogar),
+// som ersatte Nytt projekt, och mats dar.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -95,12 +90,11 @@ const { createRoot } = await import("react-dom/client");
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { default: Oversikt } = await import("@/app/page");
 const { default: KvittolistaSida } = await import("@/app/kostnad/page");
-const { default: NyttProjektSida } = await import("@/app/projekt/nytt/page");
+const { default: HogarSida } = await import("@/app/hogar/page");
 const { default: ProjektSida } = await import("@/app/projekt/[id]/page");
 const { default: KvittonaSida } = await import("@/app/projekt/[id]/kvitton/andra/page");
 const { Avdelningsrubrik } = await import("@/components/skarm");
 const { createElement } = await import("react");
-const { utkastNyckel } = await import("@/app/projekt/nytt/flode");
 
 const ROT = process.cwd();
 
@@ -117,7 +111,7 @@ const OK_KORT = "Nytt ekgolv i sovrummet och hall, det gamla var uppsvallat";
 const OK_LANG =
   "Bytte tre fönster mot gården till treglas, de gamla var tvåglas från 70-talet och drog kallt hela vintern";
 const AV_KORT = "Ny kaffebryggare, den gamla läckte vatten";
-// Projektflodets kryssrutelista har sin egen kolumnbredd. Den korta texten
+// Kryssrutelistan pa hogarna har sin egen kolumnbredd. Den korta texten
 // ovan behover tre rader dar redan utan klippning (uppmatt 2026-11-13), sa
 // listan far ett eget par.
 const NY_KORT = "Slipade parketten i hallen, den var full av repor";
@@ -236,14 +230,14 @@ beforeAll(async () => {
   const kroppar: Record<string, string> = Object.fromEntries(
     Object.entries(sidor).map(([namn, vy]) => [namn, renderToStaticMarkup(vy)]),
   );
-  for (const steg of [1, 2, 3] as const) kroppar[`nytt-${steg}`] = await nyttProjektVidSteg(steg);
+  kroppar.hogar = renderToStaticMarkup(await HogarSida());
   for (const [namn, kropp] of Object.entries(kroppar)) {
     // Bada anteckningarna maste finnas pa sidan – annars mats ingenting.
     // Det besvarade projektet har inga kvitton; det finns for delarnas rubriker.
     const vantade =
       namn === "projekt-besvarat"
         ? []
-        : namn.startsWith("nytt-")
+        : namn === "hogar"
           ? [NY_KORT, NY_LANG]
           : [KORT, LANG];
     for (const t of vantade) expect(kropp, `${namn}: "${t}" renderades inte`).toContain(t);
@@ -261,49 +255,6 @@ afterAll(async () => {
   await webblasare?.stang();
 });
 
-
-/** Projektflodet renderat i en DOM, med ett utkast som star pa `steg`: namnet
- *  skrivet, fragetradet besvarat (utbytt mot liknande) och ett kvitto valt. */
-async function nyttProjektVidSteg(steg: 1 | 2 | 3): Promise<string> {
-  const valt = h.db.tabell("kostnad").find((k) => k.anteckning === OK_KORT)!.id;
-  window.localStorage.setItem(
-    utkastNyckel(X),
-    JSON.stringify({
-      // Utkast i tre steg (2026-11-19): 3 ar kvittosteget.
-      version: 2,
-      steg,
-      namn: "Nytt golv",
-      bostadsdelar: [],
-      svar: {
-        byggdeNytt: "nej", andradePlanlosning: "nej", nyttEllerBytt: "bytt",
-        battreEllerLiknande: "liknande", merkostnad: null, likvardigtText: "",
-        skickForvarv: "1", motivering: "",
-      },
-      valda: [valt],
-    }),
-  );
-  const vy = await NyttProjektSida({ searchParams: Promise.resolve({}) });
-  const behallare = document.createElement("div");
-  document.body.appendChild(behallare);
-  const rot = createRoot(behallare);
-  await act(async () => rot.render(vy));
-  // Stegindikatorns aktuella steg (docs/design.md, "Projektsidorna, ny form").
-  const stegen = [...behallare.querySelectorAll("[data-stegindikator] li")];
-  const aktuellt = stegen.findIndex((li) => li.getAttribute("aria-current") === "step");
-  expect(stegen, "stegindikatorn med tre steg").toHaveLength(3);
-  expect(aktuellt + 1, "utkastet ska ha ställt flödet på steget").toBe(steg);
-  // React satter en kontrollerad rutas `checked` som egenskap, inte som
-  // attribut, och innerHTML bar bara attribut – utan det har ser Chrome
-  // aldrig en ikryssad ruta, och orangemätningen nedan provar ingenting.
-  const ikryssade = [...behallare.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].filter((i) => i.checked);
-  expect(ikryssade, "det valda kvittot ska vara ikryssat").toHaveLength(1);
-  for (const i of ikryssade) i.setAttribute("checked", "");
-  const html = behallare.innerHTML;
-  act(() => rot.unmount());
-  behallare.remove();
-  window.localStorage.clear();
-  return html;
-}
 
 interface Rad {
   /** Rader som visas. */
@@ -420,54 +371,8 @@ describe("anteckningen får två rader där den är radens huvudtext, vid 390 px
     expect(svar.result.value).toEqual(vantat);
   }, 60_000);
 
-  it("projektflödet, kryssrutelistan där kvitton väljs till projektet", async () => {
-    provaParet("nytt projekt, kryssrutelistan", await mat("nytt-3", NY_KORT), await mat("nytt-3", NY_LANG));
-  }, 60_000);
-});
-
-describe("projektflödet har ett orange element per steg, och det är knappen vidare", () => {
-  // Varje synligt element i sidans innehall vars bakgrund, text, kant eller
-  // accentfarg (en ikryssad ruta) ar nagon av de tre orange tonerna, lasta ur
-  // sidans egna tokens. En ikryssad ruta finns i sista steget.
-  it.each([
-    [1, "Nästa"],
-    [2, "Nästa"],
-    [3, "Spara projektet"],
-  ] as const)("steg %s: bara %s", async (steg, knapp) => {
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await cdp("Page.navigate", { url: `${adress}nytt-${steg}` });
-    await vanta(500);
-    const svar = await cdp<{ result: { value: { orange: string[]; tonerLasta: number; ikryssade: number } } }>("Runtime.evaluate", {
-      awaitPromise: true,
-      returnByValue: true,
-      expression: `(async () => {
-        for (let i = 0; i < 100 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 100));
-        const prov = document.createElement('div');
-        document.body.appendChild(prov);
-        const toner = new Set(['--accent', '--accent-mork', '--accent-ljus'].map(t => {
-          prov.style.color = 'var(' + t + ')';
-          return getComputedStyle(prov).color;
-        }));
-        prov.remove();
-        const orange = [];
-        for (const el of document.querySelectorAll('body *')) {
-          if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-          const r = el.getBoundingClientRect();
-          if (r.width === 0 || r.height === 0) continue;
-          const s = getComputedStyle(el);
-          const farger = [s.backgroundColor, s.color, s.borderTopColor];
-          if (el.matches('input:checked')) farger.push(s.accentColor);
-          if (farger.some(f => toner.has(f))) orange.push(el.tagName + ': ' + el.textContent.trim().slice(0, 30));
-        }
-        return { orange, tonerLasta: toner.size, ikryssade: [...document.querySelectorAll('input:checked')].filter(i => i.checkVisibility()).length };
-      })()`,
-    });
-    const { orange, tonerLasta, ikryssade } = svar.result.value;
-    // Sista steget ska ha en synlig ikryssad ruta, annars provas inte rutans farg.
-    expect(ikryssade, "synliga ikryssade rutor").toBe(steg === 3 ? 1 : 0);
-    console.log(`nytt projekt, steg ${steg}: ${orange.length} orange – ${orange.join(" | ")}`);
-    expect(tonerLasta, "tre olika orange toner ska gå att läsa ur sidan").toBe(3);
-    expect(orange).toEqual([`BUTTON: ${knapp}`]);
+  it("högarna, kryssrutelistan där kvitton väljs till en hög", async () => {
+    provaParet("högarna, kryssrutelistan", await mat("hogar", NY_KORT), await mat("hogar", NY_LANG));
   }, 60_000);
 });
 
@@ -515,111 +420,5 @@ describe("projektsidans tre delar har rubriker av samma form", () => {
     expect(gammal, "förutsättningen: sektionsetiketten mäts annorlunda").not.toEqual(vad);
     expect(fragor).toEqual(vad);
     expect(kvitton).toEqual(vad);
-  }, 60_000);
-});
-
-// docs/design.md, "Namnet och delen av bostaden står på samma skärm": båda
-// på första steget, och ingen av dem efter det. Mätt i Chrome med sidans
-// riktiga CSS, för det är där det kan gå fel: i Tailwind 3 skriver `.flex`
-// över attributet `hidden`, och ett steg med båda syns då på varje skärm.
-// jsdom och en sida utan CSS ser bara attributet.
-//
-// Metoden: två oberoende mått per element – checkVisibility() och en yta
-// större än noll – som måste vara överens, annars faller testet (CLAUDE.md,
-// "Mät rätt egenskap, och låt två oberoende mått vara överens").
-describe("namnet och delen av bostaden syns på första steget och inget annat", () => {
-  it.each([
-    [1, true],
-    [2, false],
-    [3, false],
-  ] as const)("steg %s: syns %s", async (steg, syns) => {
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await cdp("Page.navigate", { url: `${adress}nytt-${steg}` });
-    await vanta(500);
-    const svar = await cdp<{ result: { value: { namn: boolean[] | null; delen: boolean[] | null } } }>("Runtime.evaluate", {
-      awaitPromise: true,
-      returnByValue: true,
-      expression: `(async () => {
-        for (let i = 0; i < 100 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 100));
-        const matt = (el) => {
-          if (!el) return null;
-          const r = el.getBoundingClientRect();
-          return [el.checkVisibility({ visibilityProperty: true, opacityProperty: true }), r.width > 0 && r.height > 0];
-        };
-        const etikett = [...document.querySelectorAll('label')].find((l) => l.textContent.startsWith('Vad gjorde du?'));
-        return { namn: matt(etikett ? etikett.querySelector('input') : null), delen: matt(document.querySelector('[data-bostadsdel]')) };
-      })()`,
-    });
-    const { namn, delen } = svar.result.value;
-    // Ett uteblivet fynd är ett fel: båda ska finnas på varje steg, synliga
-    // eller inte.
-    expect(namn, "namnfältet finns inte på sidan").not.toBeNull();
-    expect(delen, "delfrågan finns inte på sidan").not.toBeNull();
-    expect(namn![0], "namnfältet: måtten är oense").toBe(namn![1]);
-    expect(delen![0], "delfrågan: måtten är oense").toBe(delen![1]);
-    expect([namn![0], delen![0]]).toEqual([syns, syns]);
-  }, 60_000);
-});
-
-// docs/design.md, "Sammanfattningen ligger på kortets egen yta, inte på
-// `--yta-nedsankt`": den nedsänkta ytan är årsrubrikernas band, och
-// sammanfattningen ska se ut som projektsidans faktaruta. Faktarutan är
-// sedan 2026-12-13 projektsidans huvudkort (docs/design.md, "Projektsidorna,
-// ny form"), och det är den ytan som jämförs. Färgen mäts i
-// Chrome, inte ur ett klassnamn (CLAUDE.md, "En klass är inte en layout").
-//
-// Metoden: den yta som syns bakom ett element är dess egen bakgrund om den
-// inte är genomskinlig, annars närmaste förälders. Två mått ska stämma: att
-// sammanfattningen inte har någon egen bakgrund, och att ytan som syns bakom
-// den är densamma som bakom projektsidans faktaruta. Förutsättningen prövas
-// först: --yta-nedsankt måste vara en annan färg än kortets yta, annars kan
-// mätningen inte skilja dem åt.
-describe("sammanfattningen ligger på kortets egen yta, som projektsidans faktaruta", () => {
-  async function ytor(sida: string, hitta: string): Promise<{ egen: string; synlig: string; nedsankt: string; hittad: boolean }> {
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await cdp("Page.navigate", { url: `${adress}${sida}` });
-    await vanta(500);
-    const svar = await cdp<{ result: { value: { egen: string; synlig: string; nedsankt: string; hittad: boolean } } }>("Runtime.evaluate", {
-      awaitPromise: true,
-      returnByValue: true,
-      expression: `(async () => {
-        for (let i = 0; i < 100 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 100));
-        const el = (${hitta})();
-        const prov = document.createElement('div');
-        prov.style.backgroundColor = 'var(--yta-nedsankt)';
-        document.body.appendChild(prov);
-        const nedsankt = getComputedStyle(prov).backgroundColor;
-        prov.remove();
-        if (!el) return { egen: '', synlig: '', nedsankt, hittad: false };
-        const genomskinlig = (f) => f === 'transparent' || /rgba\\(.*,\\s*0\\)$/.test(f);
-        let n = el, synlig = '';
-        while (n) {
-          const f = getComputedStyle(n).backgroundColor;
-          if (!genomskinlig(f)) { synlig = f; break; }
-          n = n.parentElement;
-        }
-        return { egen: getComputedStyle(el).backgroundColor, synlig, nedsankt, hittad: true };
-      })()`,
-    });
-    return svar.result.value;
-  }
-
-  it("ingen egen bakgrund, och samma yta bakom som bakom faktarutan", async () => {
-    const sammanfattning = await ytor("nytt-3", `() => document.querySelector('[aria-label="Det du svarat"]')`);
-    const faktaruta = await ytor(
-      "projekt",
-      // Huvudkortet, med projektets namn som rubrik – det står alltid där,
-      // också för projektet i den här riggen, som saknar svar.
-      `() => [...document.querySelectorAll('h1')].find(e => e.textContent.trim() !== '')?.parentElement ?? null`,
-    );
-    console.log(`sammanfattning: egen ${sammanfattning.egen}, synlig ${sammanfattning.synlig}; faktaruta: synlig ${faktaruta.synlig}; nedsänkt ${sammanfattning.nedsankt}`);
-    expect(sammanfattning.hittad, "sammanfattningen på sista steget").toBe(true);
-    expect(faktaruta.hittad, "projektsidans faktaruta").toBe(true);
-    // Förutsättningen: den nedsänkta ytan går att skilja från kortets.
-    expect(faktaruta.synlig).not.toBe("");
-    expect(faktaruta.synlig).not.toBe(sammanfattning.nedsankt);
-    // Två mått som ska stämma överens.
-    expect(sammanfattning.egen).toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/);
-    expect(sammanfattning.synlig).toBe(faktaruta.synlig);
   }, 60_000);
 });

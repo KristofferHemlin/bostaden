@@ -463,7 +463,7 @@ export default async function Oversikt({
               <div className="flex items-start justify-between gap-3 border-b border-linje p-4">
                 <h2 className="font-rubrik text-base text-text-primar">Projekt</h2>
                 <Link
-                  href="/projekt"
+                  href="/hogar"
                   className="shrink-0 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
                 >
                   Visa alla
@@ -602,7 +602,7 @@ function NastaStegKort({ steg }: { steg: NastaSteg }) {
       />
     ) : steg.slag === "kvitton" ? (
       <KompaktKort
-        href="/projekt/nytt"
+        href="/hogar"
         ikon={
           <Ikonruta>
             <MappPlusIkon />

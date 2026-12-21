@@ -60,7 +60,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { redigeraProjekt } from "@/app/projekt/actions";
 import ProjektSida from "@/app/projekt/[id]/page";
 import RedigeraSida from "@/app/projekt/[id]/redigera/page";
-import ProjektlistaSida from "@/app/projekt/page";
+import HogarSida from "@/app/hogar/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 
 // Efter forsaljningen ar ett projekt som vantar pa sina fragor en fraga i
@@ -210,12 +210,17 @@ describe("redigeringen", () => {
 });
 
 describe("listan och underlaget", () => {
-  it("projektlistan visar Väntar på frågor för det gamla projektet, och bara för det", async () => {
-    const s = await dom(ProjektlistaSida());
-    const rad = (namn: string) =>
-      [...s.querySelectorAll("a")].find((a) => a.textContent?.startsWith(namn))?.closest("div")?.textContent ?? "";
-    expect(rad(NAMNET)).toContain("Väntar på frågor");
-    expect(rad("Ny altan")).not.toContain("Väntar på frågor");
+  // Hogarna ersatte projektlistan 2026-12-21: det gamla projektet star
+  // under Väntar på svar och leder till redigeringen, och bara det.
+  it("högarna visar det gamla projektet under Väntar på svar, och bara det", async () => {
+    const s = await dom(HogarSida());
+    const sektion = (id: string) => s.querySelector(`section[aria-labelledby="${id}"]`);
+    const vantar = sektion("vantar");
+    if (!vantar) throw new Error("sektionen Väntar på svar finns inte");
+    const lankar = [...vantar.querySelectorAll("a")];
+    expect(lankar.map((a) => a.textContent?.replace("›", "").trim())).toEqual([NAMNET]);
+    expect(new URL(lankar[0].getAttribute("href")!, "https://bostad.test").pathname).toBe(`/projekt/${HOG}/redigera`);
+    expect(sektion("i-hog")?.textContent ?? "").toContain("Ny altan");
   });
 
   it("deklarationens fråga leder från det gamla projektet till redigeringen", async () => {

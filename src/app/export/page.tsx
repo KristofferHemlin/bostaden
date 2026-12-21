@@ -107,7 +107,7 @@ export default async function DeklarationSida() {
           (CLAUDE.md, "Deklarationerna"). */}
       {!sald && utanProjekt > 0 ? (
         <KompaktKort
-          href="/projekt/nytt"
+          href="/hogar"
           ikon={
             <Ikonruta>
               <MappPlusIkon />

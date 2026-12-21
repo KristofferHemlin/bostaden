@@ -7,7 +7,7 @@ import tailwindKonfig from "../tailwind.config";
 import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 import { paketera } from "./_paketera";
 
-// Fragorna for en hog (src/app/export/hogar/svara/hog-flode.tsx), klickade
+// Fragorna for en hog (src/app/hogar/svara/hog-flode.tsx), klickade
 // med riktiga tryck i Chrome och appens byggda CSS: en fraga per skarm,
 // Tillbaka en fraga bakat, sista skarmen med merkostnaden och hogen svaren
 // leder till, och att det som skickas ar fragetradets falt och de valda
@@ -56,7 +56,7 @@ export async function raknaInteMedKvittona(_foreg, formData) {
 
 const INGANG = `
 import { createRoot } from "react-dom/client";
-import { HogFlode } from "@/app/export/hogar/svara/hog-flode";
+import { HogFlode } from "@/app/hogar/svara/hog-flode";
 (window as unknown as { __inskickat: unknown[] }).__inskickat = [];
 (window as unknown as { __inteMed: unknown[] }).__inteMed = [];
 createRoot(document.getElementById("rot")!).render(<HogFlode kvitton={${JSON.stringify(KVITTON)}} flerAgare={false} />);
@@ -72,7 +72,7 @@ beforeAll(async () => {
       from: join(ROT, "src/app/globals.css"),
     })
   ).css;
-  const skript = await paketera(INGANG, { "app/export/hogar/actions.ts": STUB });
+  const skript = await paketera(INGANG, { "app/hogar/actions.ts": STUB });
   const sida = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head>
 <body class="font-granssnitt"><div id="rot"></div><script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;

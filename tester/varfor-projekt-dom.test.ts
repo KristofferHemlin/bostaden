@@ -56,7 +56,6 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
-import ProjektlistaSida from "@/app/projekt/page";
 import DeklarationSida from "@/app/export/page";
 import { RUTA_SAMMA_DAG } from "@/lib/deklaration-text";
 
@@ -155,21 +154,6 @@ describe("kortet om kvitton utan projekt säger att de inte räknas med", () => 
       lydelse("Kortet om kvitton utan projekt, kvittolistan och översikten"),
     );
   });
-
-  it("projektlistan har den korta meningen", async () => {
-    seeda();
-    kvitto();
-    kvitto();
-    const s = await sida(ProjektlistaSida());
-    expect(kortetsRad(s, "data-kvitton-utan-projekt")).toBe(lydelse("Kortet om kvitton utan projekt, projektlistan"));
-  });
-
-  it("projektlistans tomläge säger vad frågorna avgör", async () => {
-    seeda();
-    const s = await sida(ProjektlistaSida());
-    const stycken = [...s.querySelectorAll("p")].map((p) => ren(p.textContent));
-    expect(stycken).toContain(lydelse("Projektlistans tomläge, meningen om frågorna"));
-  });
 });
 
 describe("deklarationen före försäljningen", () => {
@@ -225,7 +209,7 @@ describe("deklarationen före försäljningen", () => {
     tomtUtkast();
     const s = await deklarationen();
     expect(knuffen(s)).toEqual({
-      href: "/projekt/nytt",
+      href: "/hogar",
       rubrik: lydelse("Knuffen på deklarationen, rubrik, flera, exempel"),
       rad: lydelse("Knuffen på deklarationen, flera"),
     });
@@ -242,7 +226,7 @@ describe("deklarationen före försäljningen", () => {
     kvitto({ projekt: true });
     const s = await deklarationen();
     expect(knuffen(s)).toEqual({
-      href: "/projekt/nytt",
+      href: "/hogar",
       rubrik: lydelse("Knuffen på deklarationen, rubrik, ett kvitto"),
       rad: lydelse("Knuffen på deklarationen, ett kvitto"),
     });

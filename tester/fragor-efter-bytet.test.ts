@@ -115,27 +115,27 @@ describe("att skapa ett projekt", () => {
     expect(svar).toEqual({ skapat: p.id, nasta: FRAGORNA });
   });
 
-  it("ett byte när frågorna är besvarade leder till projektlistan – de ställs inte igen", async () => {
+  it("ett byte när frågorna är besvarade leder till högarna – de ställs inte igen", async () => {
     seeda({ nybyggd: false });
     const svar = await skapaProjekt({}, formular(BYTE));
-    expect(svar).toEqual({ skapat: nyaProjekt()[0].id, nasta: "/projekt" });
+    expect(svar).toEqual({ skapat: nyaProjekt()[0].id, nasta: "/hogar" });
   });
 
-  it("något nytt leder till projektlistan, också med obesvarade frågor", async () => {
+  it("något nytt leder till högarna, också med obesvarade frågor", async () => {
     const svar = await skapaProjekt({}, formular(NYTT));
-    expect(svar).toEqual({ skapat: nyaProjekt()[0].id, nasta: "/projekt" });
+    expect(svar).toEqual({ skapat: nyaProjekt()[0].id, nasta: "/hogar" });
   });
 
   it("en bostadsrätt med första ägaren ja men ombildningen obesvarad är inte besvarad", async () => {
     seeda({ nybyggd: true, ombildning: null });
     expect((await skapaProjekt({}, formular(BYTE))).nasta).toBe(FRAGORNA);
     seeda({ nybyggd: true, ombildning: false });
-    expect((await skapaProjekt({}, formular(BYTE))).nasta).toBe("/projekt");
+    expect((await skapaProjekt({}, formular(BYTE))).nasta).toBe("/hogar");
   });
 
   it("en fastighet med första ägaren ja är besvarad – ombildningen ställs inte där", async () => {
     seeda({ upplatelseform: "fastighet", nybyggd: true, ombildning: null });
-    expect((await skapaProjekt({}, formular(BYTE))).nasta).toBe("/projekt");
+    expect((await skapaProjekt({}, formular(BYTE))).nasta).toBe("/hogar");
   });
 
   it("ett avvisat svar sparar inget och leder ingenstans", async () => {
@@ -176,8 +176,8 @@ describe("efter svaret", () => {
     return f;
   }
 
-  it("efter ett skapat projekt: projektlistan, och svaret är sparat", async () => {
-    await expect(sparaFragorOmBostaden({}, svara("projekt"))).rejects.toThrow("NEXT_REDIRECT /projekt");
+  it("efter ett skapat projekt: högarna, och svaret är sparat", async () => {
+    await expect(sparaFragorOmBostaden({}, svara("projekt"))).rejects.toThrow("NEXT_REDIRECT /hogar");
     expect(h.db.tabell("bostad").find((b) => b.id === BOSTAD)!.nybyggd_vid_forvarv).toBe(false);
   });
 
@@ -187,9 +187,9 @@ describe("efter svaret", () => {
     );
   });
 
-  it("en annan bostads projekt ger projektlistan, aldrig dess sida", async () => {
+  it("en annan bostads projekt ger högarna, aldrig dess sida", async () => {
     await expect(sparaFragorOmBostaden({}, svara(`projekt/${ANNANS_PROJEKT}`))).rejects.toThrow(
-      /^NEXT_REDIRECT \/projekt$/,
+      /^NEXT_REDIRECT \/hogar$/,
     );
   });
 
@@ -208,11 +208,11 @@ describe("sidan efter ett projekt", () => {
   };
   const nastaI = (div: HTMLElement) =>
     div.querySelector<HTMLInputElement>('input[name="nasta"]')?.value ?? null;
-  const bakLank = (div: HTMLElement) => [...div.querySelectorAll("a")].find((a) => a.textContent?.includes("Projekt"));
+  const bakLank = (div: HTMLElement) => [...div.querySelectorAll("a")].find((a) => a.textContent?.includes("Högar"));
 
-  it("bakåtlänken heter Projekt och leder till projektlistan", async () => {
+  it("bakåtlänken heter Högar och leder till högarna (fliken som ersatte Projekt 2026-12-21)", async () => {
     const div = await sida({ fran: "projekt" });
-    expect(bakLank(div)?.getAttribute("href")).toBe("/projekt");
+    expect(bakLank(div)?.getAttribute("href")).toBe("/hogar");
     expect(nastaI(div)).toBe("projekt");
   });
 
@@ -250,10 +250,10 @@ describe("vägen tillbaka efter sparandet", () => {
     }
   });
 
-  it("en främmande adress styr ingenting – sparandet leder till projektlistan", async () => {
+  it("en främmande adress styr ingenting – sparandet leder till högarna", async () => {
     seeda({ nybyggd: false });
     for (const tillbaka of FRAMMANDE) {
-      expect((await skapaProjekt({}, formular({ ...NYTT, tillbaka }))).nasta, tillbaka).toBe("/projekt");
+      expect((await skapaProjekt({}, formular({ ...NYTT, tillbaka }))).nasta, tillbaka).toBe("/hogar");
     }
   });
 

@@ -136,7 +136,8 @@ describe("projektkortet pa startsidan", () => {
 
     const visaAlla = kortet(html)!.match(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
     expect(visaAlla?.[2]).toBe(lank);
-    expect(visaAlla?.[1]).toBe("/projekt");
+    // Visa alla leder till fliken Högar, som ersatte projektlistan 2026-12-21.
+    expect(visaAlla?.[1]).toBe("/hogar");
   });
 
   it("raden ar projektets namn, aret ur betaldatumet och vad det raknas som", async () => {

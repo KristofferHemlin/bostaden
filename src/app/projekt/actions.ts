@@ -46,7 +46,7 @@ export interface ProjektResultat {
 
 function revalideraProjektvyer(projektId: string): void {
   revalidatePath("/");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath(`/projekt/${projektId}`);
   revalidatePath("/kostnad");
   revalidatePath("/kostnad/[id]", "page");
@@ -214,7 +214,7 @@ export async function skapaProjekt(
   // Fran deklarationens kvittofraga eller kvittots sida leder sparandet
   // tillbaka dit (CLAUDE.md, "Kvittona efter försäljningen");
   // bostadsfragorna gar fore.
-  return { skapat: projektId, nasta: fragor ?? tolkaTillbakaFranProjekt(formData.get("tillbaka")) ?? "/projekt" };
+  return { skapat: projektId, nasta: fragor ?? tolkaTillbakaFranProjekt(formData.get("tillbaka")) ?? "/hogar" };
 }
 
 // Omklassificering andrar atgardstyp/battre_kvalitet/merkostnad/skick_forvarv,
@@ -480,9 +480,9 @@ export async function taBortProjekt(
   await prisma.projekt.delete({ where: { id } });
 
   revalidatePath("/");
-  revalidatePath("/projekt");
+  revalidatePath("/hogar");
   revalidatePath("/kostnad");
   revalidatePath("/kostnad/[id]", "page");
   revalidatePath("/export");
-  redirect("/projekt");
+  redirect("/hogar");
 }
