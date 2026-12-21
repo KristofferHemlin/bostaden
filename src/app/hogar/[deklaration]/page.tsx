@@ -2,7 +2,7 @@
 // med delforsaljningens kvittofragor. En adress som inte ar en av lasarens
 // delforsaljningar leder till deklarationerna.
 
-import { HogarVy } from "../page";
+import { HogarVy } from "../hogar-vy";
 
 export const metadata = { title: "Kvittona i högar" };
 

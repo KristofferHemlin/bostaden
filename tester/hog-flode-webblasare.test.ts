@@ -43,6 +43,12 @@ const KVITTON = [
 
 const STUB = `
 export async function laggIHog(_foreg, formData) {
+  // Som nar sidan skickar vidare medan sparandet pagar: svaret nar aldrig
+  // flodet.
+  if (localStorage.getItem("ledBort")) {
+    location.href = location.pathname + "?bort=1";
+    return new Promise(() => {});
+  }
   const falt = {};
   for (const [k, v] of formData.entries()) (falt[k] ??= []).push(String(v));
   window.__inskickat.push(falt);
@@ -230,6 +236,30 @@ describe("utkastet for en hog, i Chrome", () => {
     expect(await fragan()).toBe("Byggde du något nytt som inte fanns tidigare?");
     expect(await webblasare.utvardera<string[]>(`[...document.querySelectorAll('[aria-pressed="true"]')].map(e => e.textContent.trim())`)).toEqual([]);
     expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(false);
+  }, 60_000);
+
+  it("utkastet ar borta efter Lägg i högen, aven nar sidan leder bort innan svaret kommer", async () => {
+    // Uppmatt i genomklickningen 2026-12-21: sparandet lyckades, sidan
+    // skickade vidare till hogarna, och utkastet lag kvar i webblasaren.
+    await oppna();
+    await webblasare.utvardera(`localStorage.setItem("ledBort", "1")`);
+    await svara("Ja, det är helt nytt");
+    expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`), "förutsättningen föll: inget utkast sparades").toBe(true);
+    await tryck("Lägg i högen");
+    await vanta(800);
+    expect(await webblasare.utvardera<string>("location.search"), "förutsättningen föll: sidan ledde inte bort").toBe("?bort=1");
+    expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(false);
+  }, 60_000);
+
+  it("gar sparandet inte igenom finns utkastet kvar", async () => {
+    // Provets laggIHog svarar utan skapat, som ett sparande som inte gick
+    // igenom: det hon svarat ska ligga kvar.
+    await oppna();
+    await svara("Ja, det är helt nytt");
+    await tryck("Lägg i högen");
+    await vanta(800);
+    expect(await webblasare.utvardera<number>("window.__inskickat.length"), "förutsättningen föll: inget skickades").toBe(1);
+    expect(await webblasare.utvardera<boolean>(`localStorage.getItem(${JSON.stringify(NYCKEL)}) !== null`)).toBe(true);
   }, 60_000);
 
   it("ett utkast for andra kvitton laddas inte", async () => {

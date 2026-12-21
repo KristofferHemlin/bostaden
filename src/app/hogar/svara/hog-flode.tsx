@@ -122,10 +122,13 @@ export function HogFlode({
     setUtkastLast(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Sparas vid varje andring, och pa nytt nar ett sandande kom tillbaka med
+  // ett fel: utkastet glomdes nar hon skickade (nedan), och det hon svarat
+  // ska finnas kvar om sparandet inte gick igenom.
   useEffect(() => {
     if (!utkastLast || klar) return;
     sparaHogensUtkast(nyckel, { svar, forsakring, fragaNr: nr, sista });
-  }, [utkastLast, klar, nyckel, svar, forsakring, nr, sista]);
+  }, [utkastLast, klar, nyckel, svar, forsakring, nr, sista, resultat, inte]);
 
   useEffect(() => {
     if (!resultat.skapat) return;
@@ -208,6 +211,11 @@ export function HogFlode({
               return;
             }
             hanteraSubmit(e);
+            // Utkastet glomms nar hon skickar, inte nar svaret kommer: ett
+            // lyckat sparande kan leda bort fran sidan innan svaret nar hit
+            // (sidan skickar vidare nar kvittona inte langre ar valbara), och
+            // da glomdes det aldrig. Uppmatt i genomklickningen 2026-12-21.
+            if (!e.defaultPrevented) glomHogensUtkast(nyckel);
           }}
           noValidate
           className="flex flex-col gap-5"
@@ -340,7 +348,7 @@ export function HogFlode({
             </div>
           </FastFot>
         </form>
-        <form id="raknas-inte" action={inteAction} hidden>
+        <form id="raknas-inte" action={inteAction} onSubmit={() => glomHogensUtkast(nyckel)} hidden>
           {kvitton.map((k) => (
             <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
           ))}
