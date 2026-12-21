@@ -117,6 +117,7 @@ import ForsaljningAndelSida from "@/app/forsaljning/andel/page";
 import SammaDelSida from "@/app/forsaljning/samma-del/page";
 import ExportSida from "@/app/export/forsaljning/kvitton/page";
 import HogarSida from "@/app/export/hogar/page";
+import DelforsaljningensHogarSida from "@/app/export/hogar/[deklaration]/page";
 import SvaraForHogSida from "@/app/export/hogar/svara/page";
 import { laggIHog, raknaInteMedKvittona } from "@/app/export/hogar/actions";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -1377,6 +1378,33 @@ describe("en delförsäljning är bara säljarens", () => {
     expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
   });
 
+  // Delforsaljningens hogar (src/app/export/hogar/[deklaration]) foljer
+  // deklarationen: den som inte salde leds till deklarationerna, och
+  // ingenting ur X lases ut.
+  const hogarna = () => DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: DX }) });
+
+  it("hogarna: Bertil i Y och Doris i X leds bort, och ingenting ur X visas", async () => {
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    // Bertil har en egen delforsaljning i Y, sa att en sida som slarvar med
+    // id:t visar hans i stallet for att leda bort.
+    h.db.lagg("agarperiod", { bostad_id: Y, anvandare_id: BERTIL, fran: datum("2021-03-15"), andel: 100, forvarvssatt: "samma_dag" });
+    for (const vem of [BERTIL, DORIS]) {
+      loggaIn(vem);
+      const sett: string[] = [];
+      h.db.lyssna((_modell, svar) => strangar(svar, sett));
+      const utfall = await kor(hogarna);
+      expect("kastat" in utfall && utfall.kastat, vem).toBeInstanceOf(h.Omdirigering);
+      expect(("kastat" in utfall && (utfall.kastat as Error).message) || "", vem).toContain("/export");
+      if (vem === BERTIL) expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+    }
+  });
+
+  it("hogarna, forutsattningen: Anna, som salde, oppnar dem", async () => {
+    loggaIn(ANNA);
+    const utfall = await kor(hogarna);
+    expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
+  });
+
   // En fraga i taget (docs/design.md, "Checklistan", 2026-12-16) foljer
   // deklarationen pa samma satt. Provas for varje fraga i Annas deklarationer,
   // och for fyra som inte ska se dem: Bertil i Y, som har en egen
@@ -1656,6 +1684,7 @@ const EGNA_PROV: Record<string, string> = {
   "sida /bostader/ny": "läser bara hennes egna bostäder – 'att lägga till en bostad'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
   "sida /export/svara/[deklaration]": "en fråga i taget – 'en delförsäljning är bara säljarens'",
+  "sida /export/hogar/[deklaration]": "delförsäljningens högar – 'en delförsäljning är bara säljarens'",
   "sida /export/delforsaljning/[id]/datum-pris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
   "action sparaDelforsaljningensDatumOchPris": "delförsäljningens datum och pris – 'en delförsäljning är bara säljarens'",
 };

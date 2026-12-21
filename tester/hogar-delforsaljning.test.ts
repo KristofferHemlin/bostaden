@@ -1,0 +1,201 @@
+import { describe, expect, it, vi } from "vitest";
+import { REGELPARAMETRAR } from "./_hjalp";
+import { gorDeklarationenKlar } from "./_klar-deklaration";
+
+// Delforsaljningens hogar (designforslaget "Hela resan", 2026-12-21): en
+// delforsaljning fragar om kvittona fram till sin dag, och kvitton utan hog
+// sorteras i dess egna hogar – samma lista och samma fragor som
+// slutforsaljningens, med vagen tillbaka till delforsaljningen. Talen ar
+// desamma, eftersom en hog sparas med skapaProjekt (hogar-lagg-i-hog.test.ts).
+//
+// Fallet: Anna salde halften till Doris 2024-03-01, och Gamla Färghandeln
+// fran 2022 har inget projekt. Det ar en fraga i Annas delforsaljning.
+
+const h = await vi.hoisted(async () => {
+  const { skapaFalskDatabas } = await import("./_falsk-databas");
+  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  usePathname: () => "/export/forsaljning",
+  useRouter: () => ({ push: () => {}, refresh: () => {}, replace: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "bostad.test", "x-forwarded-proto": "https" }),
+  cookies: async () => ({ getAll: () => [], get: () => undefined, set: vi.fn() }),
+}));
+vi.mock("@/app/bostadsval/actions", () => ({ bytBostad: vi.fn(async () => ({})), hamtaBostadsval: vi.fn(async () => null) }));
+vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({
+  supabaseKonfigurerad: () => true,
+  skapaServerklient: async () => ({ auth: { getUser: async () => ({ data: { user: h.inloggad } }) } }),
+}));
+vi.mock("@/lib/lagring/klient", () => ({
+  BILAGOR_BUCKET: "bilagor",
+  bilagelager: () => ({ createSignedUrls: vi.fn(async () => ({ data: [], error: null })) }),
+  lagringsklient: () => ({
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null }), createSignedUrls: async () => ({ data: [] }) }) },
+  }),
+}));
+
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { laggIHog } from "@/app/export/hogar/actions";
+import DelforsaljningensHogarSida from "@/app/export/hogar/[deklaration]/page";
+import SvaraForHogSida from "@/app/export/hogar/svara/page";
+import SvaraSida from "@/app/export/svara/[deklaration]/page";
+import { svarsvagFor } from "@/app/export/svarsvag";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { hogarnasAdress } from "@/lib/hogar";
+
+const ANNA = "a0000000-0000-4000-8000-0000000000f1";
+const DORIS = "a0000000-0000-4000-8000-0000000000f2";
+const X = "b0000000-0000-4000-8000-0000000000f1";
+const INBJUDAN = "e0000000-0000-4000-8000-0000000000f1";
+const GAMMALT = "d0000000-0000-4000-8000-0000000000f3";
+const SENARE = "d0000000-0000-4000-8000-0000000000f4";
+const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+async function seeda() {
+  const { db } = h;
+  db.nollstall();
+  for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
+  db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
+  db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
+  db.lagg("bostad", {
+    id: X, adress: "Villagatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
+    forsaljningsdatum: datum("2026-09-01"),
+  });
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 50 });
+  db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+  db.lagg("inbjudan", {
+    id: INBJUDAN, bostad_id: X, epost: "doris@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
+  });
+  db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+  db.lagg("agarperiod", {
+    bostad_id: X, anvandare_id: ANNA, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "salde_del",
+  });
+  db.lagg("agarperiod", {
+    bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "kop",
+    inkopspris: 150_000_000n,
+  });
+  // Delforsaljningens egna svar: utgifterna, och att den inte redan ar deklarerad.
+  const salde = db.tabell("agarperiod").find((p) => p.forvarvssatt === "salde_del")!;
+  salde.forsaljningsutgifter = 0n;
+  salde.redan_deklarerad = false;
+  db.lagg("kostnad", {
+    id: GAMMALT, bostad_id: X, leverantor: "Gamla Färghandeln", anteckning: "Fasaden", totalbelopp: 1_200_000,
+    dokumentdatum: datum("2022-05-01"), betaldatum: datum("2022-05-01"), skapad_at: datum("2022-05-01"),
+  });
+  db.lagg("kostnadsrad", { kostnad_id: GAMMALT, artikel: "Färg", belopp: 1_200_000 });
+  // Efter delforsaljningen: en fraga i slutforsaljningen, aldrig i delforsaljningen.
+  db.lagg("kostnad", {
+    id: SENARE, bostad_id: X, leverantor: "Byggmax", totalbelopp: 300_000,
+    dokumentdatum: datum("2025-05-01"), betaldatum: datum("2025-05-01"), skapad_at: datum("2025-05-02"),
+  });
+  db.lagg("kostnadsrad", { kostnad_id: SENARE, artikel: "Trall", belopp: 300_000 });
+  h.inloggad = { id: ANNA, email: "anna@exempel.se" };
+  await gorDeklarationenKlar(db, X, { kvitton: false });
+}
+
+async function delen() {
+  const vy = await hamtaDeklarationerna(X, ANNA, 50);
+  const d = vy.deklarationer.find((x) => x.slag === "del");
+  if (!d || d.slag !== "del") throw new Error("Annas delförsäljning finns inte");
+  return { vy, d };
+}
+
+const kvittofragor = (d: Awaited<ReturnType<typeof delen>>["d"]) =>
+  d.fragor.flatMap((f) => (f.nyckel === "kvitto" && f.kvittofraga && !f.besvarad ? [f.kvittofraga.id] : []));
+
+function formular(svar: Record<string, string>, kvitton: string[]): FormData {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(svar)) f.set(k, v);
+  for (const k of kvitton) f.append("kostnad_ider", k);
+  f.set("forsakringsarende", "nej");
+  return f;
+}
+
+describe("delforsaljningens hogar", () => {
+  it("forutsattningen: det gamla kvittot ar en fraga i delforsaljningen, det senare inte", async () => {
+    await seeda();
+    const { d } = await delen();
+    expect(kvittofragor(d)).toEqual([GAMMALT]);
+    // Och ingen annan fraga ar obesvarad: en fraga i taget borjar med den.
+    expect(d.fragor.filter((f) => !f.besvarad).map((f) => f.nyckel)).toEqual(["kvitto"]);
+  });
+
+  it("checklistans rad och en fraga i taget leder till delforsaljningens hogar", async () => {
+    await seeda();
+    const { vy, d } = await delen();
+    const adress = `/export/hogar/${d.id}`;
+    expect(hogarnasAdress(d)).toBe(adress);
+    const f = d.fragor.find((x) => x.nyckel === "kvitto" && !x.besvarad)!;
+    expect(svarsvagFor(d, vy)(f)).toEqual({ slag: "sida", href: adress });
+    await expect(
+      SvaraSida({ params: Promise.resolve({ deklaration: d.id }), searchParams: Promise.resolve({}) }),
+    ).rejects.toThrow(`NEXT_REDIRECT ${adress}`);
+  });
+
+  it("listan visar delforsaljningens kvitton, och Stäng leder till delforsaljningen", async () => {
+    await seeda();
+    const { d } = await delen();
+    const html = renderToStaticMarkup(
+      (await DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
+    );
+    // Kvittona star med leverantoren i listan (KvittoKryssLista).
+    expect(html).toContain("Gamla Färghandeln");
+    expect(html, "ett kvitto efter delförsäljningen hör till slutförsäljningen").not.toContain("Byggmax");
+    const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
+    expect(stang?.[1]).toBe(`/export/delforsaljning/${d.id}`);
+  });
+
+  it("en adress som inte ar lasarens delforsaljning leder till deklarationerna", async () => {
+    await seeda();
+    await expect(
+      DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: "e0000000-0000-4000-8000-0000000000ff" }) }),
+    ).rejects.toThrow("NEXT_REDIRECT /export");
+    // Doris kopte, hon salde ingenting: Annas delforsaljning ar inte hennes.
+    const { d } = await delen();
+    h.inloggad = { id: DORIS, email: "doris@exempel.se" };
+    await expect(DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: d.id }) })).rejects.toThrow(
+      "NEXT_REDIRECT /export",
+    );
+  });
+
+  it("svaren leder tillbaka till delforsaljningens hogar, och fragan ar besvarad", async () => {
+    await seeda();
+    const { d } = await delen();
+    const adress = `/export/hogar/${d.id}`;
+    const html = renderToStaticMarkup(
+      (await SvaraForHogSida({ searchParams: Promise.resolve({ k: GAMMALT, d: d.id }) })) as ReactElement,
+    );
+    expect(html).toContain(`name="hogarna" value="${adress}"`);
+    const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
+    expect(stang?.[1]).toBe(adress);
+    const f = formular({ byggde_nytt: "ja", hogarna: adress }, [GAMMALT]);
+    const svar = await laggIHog({}, f);
+    expect(svar.nasta).toBe(adress);
+    expect(kvittofragor((await delen()).d)).toEqual([]);
+  });
+
+  it("en hogaradress som inte ar en ger slutforsaljningens hogar", async () => {
+    await seeda();
+    const svar = await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: "https://exempel.se/export/hogar" }, [GAMMALT]));
+    expect(svar.nasta).toBe("/export/hogar");
+    await seeda();
+    const html = renderToStaticMarkup(
+      (await SvaraForHogSida({ searchParams: Promise.resolve({ k: GAMMALT, d: "../projekt" }) })) as ReactElement,
+    );
+    expect(html).toContain('name="hogarna" value="/export/hogar"');
+  });
+});

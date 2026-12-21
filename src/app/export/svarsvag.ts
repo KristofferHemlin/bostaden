@@ -3,7 +3,7 @@
 // besvaras pa raden.
 
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
-import { HOGARNAS_ADRESS } from "@/lib/hogar";
+import { hogarnasAdress } from "@/lib/hogar";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
@@ -61,9 +61,9 @@ export function svarsvagFor(
       case "kvitto": {
         const k = f.kvittofraga;
         if (!k) return { slag: "inget" };
-        // Slutforsaljningens kvitton utan hog sorteras i hogarna, alla pa en
-        // gang (src/app/export/hogar).
-        if (d.slag === "slut" && k.skal === "utan_hog") return { slag: "sida", href: HOGARNAS_ADRESS };
+        // Kvitton utan hog sorteras i deklarationens hogar, alla pa en gang
+        // (src/app/export/hogar).
+        if (k.skal === "utan_hog") return { slag: "sida", href: hogarnasAdress(d) };
         // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
         // betaldatum kompletteras pa sin egen skarm, som fran Återstår; ett
         // projekt som vantar pa fragor besvarar dem i sin redigering.

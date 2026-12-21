@@ -11,12 +11,16 @@ import { FastFot } from "@/components/kvitto/topprad";
 import { KvittoKryssLista, type ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { formateraKronor } from "@/lib/format";
 
-export function HogLista({ kvitton }: { kvitton: ValbartKvitto[] }) {
+export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[]; deklarationId?: string }) {
   const [valda, setValda] = useState<Set<string>>(new Set());
   if (kvitton.length === 0) return null;
   const valdaKvitton = kvitton.filter((k) => valda.has(k.id));
   const summa = valdaKvitton.reduce((s, k) => s + k.belopp, 0);
-  const href = `/export/hogar/svara?${valdaKvitton.map((k) => `k=${k.id}`).join("&")}`;
+  // En delforsaljnings hogar skickar med sitt id, sa att svaren leder dit.
+  const href = `/export/hogar/svara?${[
+    ...valdaKvitton.map((k) => `k=${k.id}`),
+    ...(deklarationId ? [`d=${deklarationId}`] : []),
+  ].join("&")}`;
 
   function vaxla(id: string) {
     setValda((f) => {

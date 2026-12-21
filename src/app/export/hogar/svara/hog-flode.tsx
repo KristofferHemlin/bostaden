@@ -45,7 +45,17 @@ const TEXTLANK_KLASS =
   "min-h-[44px] font-granssnitt text-base text-text-primar underline underline-offset-2 hover:text-text-sekundar";
 const STEGKORT_KLASS = "flex flex-col gap-6 rounded-xl border border-linje bg-yta-upphojd p-5";
 
-export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; flerAgare: boolean }) {
+export function HogFlode({
+  kvitton,
+  flerAgare,
+  hogarna = HOGARNAS_ADRESS,
+}: {
+  kvitton: ValbartKvitto[];
+  flerAgare: boolean;
+  /** De hogar hon kom fran: slutforsaljningens eller en delforsaljnings
+   *  (src/lib/hogar.ts). Stang och sparandet leder dit. */
+  hogarna?: string;
+}) {
   const router = useRouter();
   const [resultat, action, pagar] = useActionState(laggIHog, START);
   const [inte, inteAction, intePagar] = useActionState(raknaInteMedKvittona, START_INTE);
@@ -87,11 +97,11 @@ export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; fle
   });
 
   useEffect(() => {
-    if (resultat.skapat) router.replace(resultat.nasta ?? HOGARNAS_ADRESS);
-  }, [resultat.skapat, resultat.nasta, router]);
+    if (resultat.skapat) router.replace(resultat.nasta ?? hogarna);
+  }, [resultat.skapat, resultat.nasta, router, hogarna]);
   useEffect(() => {
-    if (inte.klar) router.replace(HOGARNAS_ADRESS);
-  }, [inte.klar, router]);
+    if (inte.klar) router.replace(hogarna);
+  }, [inte.klar, router, hogarna]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [nr, sista]);
@@ -136,7 +146,7 @@ export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; fle
       <Topprad
         titel="Lägg i en hög"
         avbryt={
-          <Link href={HOGARNAS_ADRESS} className={AVBRYT_KLASS}>
+          <Link href={hogarna} className={AVBRYT_KLASS}>
             Stäng
           </Link>
         }
@@ -215,6 +225,7 @@ export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; fle
           {kvitton.map((k) => (
             <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
           ))}
+          <input type="hidden" name="hogarna" value={hogarna} />
 
           {formularfel ? (
             <p role="alert" tabIndex={-1} {...{ [FORMULARFEL_ATTRIBUT]: "" }} className={`${FALTFEL_KLASS} outline-none`}>
@@ -272,6 +283,7 @@ export function HogFlode({ kvitton, flerAgare }: { kvitton: ValbartKvitto[]; fle
           {kvitton.map((k) => (
             <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
           ))}
+          <input type="hidden" name="hogarna" value={hogarna} />
         </form>
       </ToppradInnehall>
     </>

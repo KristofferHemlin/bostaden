@@ -5,7 +5,7 @@
 
 import { redirect } from "next/navigation";
 import { HogFlode } from "./hog-flode";
-import { HOGARNAS_ADRESS } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, tolkaHogarnasAdress } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function SvaraForHogSida({
   searchParams,
 }: {
-  searchParams: Promise<{ k?: string | string[] }>;
+  searchParams: Promise<{ k?: string | string[]; d?: string }>;
 }) {
   const { bostadId } = await kravBostad();
   const sok = await searchParams;
@@ -27,10 +27,13 @@ export default async function SvaraForHogSida({
     prisma.medlemskap.count({ where: { bostad_id: bostadId } }),
   ]);
   const urval = kvitton.filter((k) => valda.has(k.id));
-  if (urval.length === 0) redirect(HOGARNAS_ADRESS);
+  // `d` ar en delforsaljnings id; allt som inte ar ett id ger
+  // slutforsaljningens hogar.
+  const hogarna = (typeof sok.d === "string" ? tolkaHogarnasAdress(`${HOGARNAS_ADRESS}/${sok.d}`) : null) ?? HOGARNAS_ADRESS;
+  if (urval.length === 0) redirect(hogarna);
   return (
     <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} />
+      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} />
     </div>
   );
 }

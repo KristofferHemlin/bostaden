@@ -12,7 +12,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Kort, Meddelanderuta } from "@/components/skarm";
 import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
-import { HOGARNAS_ADRESS, HOGARNAS_ORDNING, HOGENS_NAMN, hogFor, type Hog } from "@/lib/hogar";
+import { HOGARNAS_ORDNING, HOGENS_NAMN, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
+import { deklarationensAdress } from "@/lib/tillbaka";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { kravBostad } from "@/lib/session";
@@ -25,16 +26,24 @@ export const metadata = { title: "Kvittona i högar" };
 
 export const dynamic = "force-dynamic";
 
-const SLUT = "/export/forsaljning";
-
 export default async function HogarSida() {
+  return HogarVy({});
+}
+
+/** Hogarna for slutforsaljningen, eller for delforsaljningen med
+ *  `deklarationId` (./[deklaration]). Urvalet ar den deklarationens
+ *  kvittofragor – en delforsaljning fragar om kvittona fram till sin dag. */
+export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
-  const slut = vy.deklarationer.find((d) => d.slag === "slut");
-  // Hogarna hor till forsaljningen: utan den finns inget att sortera for.
-  if (!slut) redirect("/export");
+  const dekl =
+    deklarationId === undefined
+      ? vy.deklarationer.find((d) => d.slag === "slut")
+      : vy.deklarationer.find((d) => d.slag === "del" && d.id === deklarationId);
+  // Hogarna hor till en forsaljning: utan den finns inget att sortera for.
+  if (!dekl) redirect("/export");
 
-  const kvittofragor = slut.fragor.flatMap((f) => (f.nyckel === "kvitto" && f.kvittofraga ? [f.kvittofraga] : []));
+  const kvittofragor = dekl.fragor.flatMap((f) => (f.nyckel === "kvitto" && f.kvittofraga ? [f.kvittofraga] : []));
   const attSorteraIder = new Set(kvittofragor.filter((k) => k.skal === "utan_hog" && !k.raknasInte).map((k) => k.id));
   const raknasInte = kvittofragor.filter((k) => k.raknasInte);
   const attKomplettera = kvittofragor.filter((k) => !k.raknasInte && (k.skal === "utan_belopp" || k.skal === "utan_datum"));
@@ -55,14 +64,14 @@ export default async function HogarSida() {
     perHog.set(hog, [...(perHog.get(hog) ?? []), p]);
   }
   const iHog = [...perHog.values()].reduce((s, l) => s + l.length, 0);
-  const tillbaka = encodeURIComponent(HOGARNAS_ADRESS);
+  const tillbaka = encodeURIComponent(hogarnasAdress(dekl));
 
   return (
     <div className="min-h-screen w-full bg-yta-bas">
       <Topprad
         titel="Kvittona i högar"
         avbryt={
-          <Link href={SLUT} className={AVBRYT_KLASS}>
+          <Link href={deklarationensAdress(dekl)} className={AVBRYT_KLASS}>
             Stäng
           </Link>
         }
@@ -106,7 +115,7 @@ export default async function HogarSida() {
             </section>
           ) : null}
 
-          <HogLista kvitton={attSortera} />
+          <HogLista kvitton={attSortera} deklarationId={dekl.slag === "del" ? dekl.id : undefined} />
 
           {vantar.length > 0 ? (
             <section aria-labelledby="vantar" className="flex flex-col gap-2">

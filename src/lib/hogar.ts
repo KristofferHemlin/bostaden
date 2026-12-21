@@ -13,6 +13,21 @@ import type { Atgardstyp } from "@/doman/typer";
 /** Slutforsaljningens hogar, dit sorteringen leder tillbaka. */
 export const HOGARNAS_ADRESS = "/export/hogar";
 
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const HOGARNAS_MONSTER = new RegExp(`^/export/hogar(/${UUID})?$`);
+
+/** Hogarna for en deklaration: slutforsaljningens, eller en delforsaljnings
+ *  med dess id i adressen. */
+export function hogarnasAdress(d: { slag: "slut" | "del"; id?: string }): string {
+  return d.slag === "slut" ? HOGARNAS_ADRESS : `${HOGARNAS_ADRESS}/${d.id}`;
+}
+
+/** En hogaradress ur formular eller adressfalt, eller null for allt annat –
+ *  vardet styr en omdirigering och far inte kunna peka nagon annanstans. */
+export function tolkaHogarnasAdress(varde: unknown): string | null {
+  return typeof varde === "string" && HOGARNAS_MONSTER.test(varde) ? varde : null;
+}
+
 export type Hog = "forbattring" | "delvis" | "reparation" | "vantar";
 
 /** Hogen ett projekt ligger i, harledd ur fragetradets svar. "vantar" ar ett
