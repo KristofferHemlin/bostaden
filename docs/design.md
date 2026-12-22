@@ -895,7 +895,7 @@ Platsen är given av att frågan är densamma, bara i sin hela form: *hörde det
 
 Raden ska i stället bära leverantör och datum som varje annan rad, tillståndstexten *Hör inte till bostaden*, och beloppet dämpat. Ingen ROT-rad, ingen privatrad: när ingenting räknas finns inget att dra av från.
 
-**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, eftersom ett tomt arbete inte längre har någon knapp att ta bort det med. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
+**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
 
 **Läsläget visar aldrig ett tomt formulär.** Det var det gamla felet: varje kvitto man öppnade slutade med en obesvarad fråga, ett tomt fält och en sparaknapp utan något att spara. En post ska se ut som en post.
 
@@ -2892,9 +2892,9 @@ Det är inte en prydnad: årtalet står bredvid frågan *"hur var skicket när d
 
 **Ordningen kommer ur samma tal som visas.** Skrivet 2026-11-20, sedan agenten sett att skickflödet och frågan om samma del **sorterade** på det lagrade året medan de **visade** kvittonas. Då kan en lista stå i en ordning som motsäger årtalen bredvid raderna, och den som läser tror att sorteringen är sönder. Båda är ändrade, och projekt utan kvitton hamnar sist. **Samma krav gäller varje annan lista som sorterar på ett projektår** — talet och ordningen får inte komma ur olika källor.
 
-**Och ett projekt utan kvitton visar inget år alls**, inte innevarande. Ett projekt utan kvitton har inget belopp — regeln står direkt nedan — och av samma skäl har det inget år. *2026* på ett nyskapat tomt projekt är ett påstående appen inte har täckning för.
+**Och ett projekt utan kvitton visar inget år alls**, inte innevarande. Ett projekt utan kvitton har inget belopp, och av samma skäl har det inget år. Sedan 2026-12-21 tas ett arbete som blir tomt bort, så stycket gäller bara ett tomt projekt från tiden före det. *2026* på ett nyskapat tomt projekt är ett påstående appen inte har täckning för.
 
-**Ett projekt ska gå att skapa av ett enda kvitto, och av inget kvitto alls.** Allt man gör består inte av flera inköp, och ordet får inte göra ett bytt blandare till något större än det var. Ett projekt utan kvitton har inget belopp; summan uppstår när kvitton kopplas till det.
+**Ett arbete har ett eller flera kvitton, aldrig inget.** Allt man gör består inte av flera inköp, och ordet får inte göra ett bytt blandare till något större än det var, så ett arbete kan ha ett enda kvitto. Det skapas när kvitton sorteras, och blir det tomt tas det bort (se *Ett arbete som blir tomt tas bort*). Summan är kvittonas. Till 2026-12-21 stod här att ett projekt skulle gå att skapa av inget kvitto alls.
 
 **Skickfrågan vid förvärvet måste dyka upp när svaret på fråga 4 är att något byttes ut.** Den är villkorad, inte borttagen – utan den kan en reparations avdragsrätt inte avgöras, och det är hela skälet till att frågorna ställs.
 
@@ -3537,15 +3537,15 @@ Beslutet att ta emot decimaler togs 2026-11-09 och kräver att kolumnen byter ty
 
 | Var | Text |
 |---|---|
-| Kortets ingress, den som köpt in sig | *"Ditt köp gäller bara dig. Bostadens tillträde och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden."* |
+| Kortets ingress, den som köpt in sig | *"Ditt köp gäller bara dig. Bostadens köpekontrakt och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden."* |
 | Raden om hennes köp | *"Ditt köp"* |
 | Raden om hennes pris | *"Ditt pris för andelen"* |
 | Raden om hennes köpkostnader | *"Dina köpkostnader"* |
-| Raden om bostadens tillträde, den som köpt in sig | *"Tillträde när bostaden köptes"* |
+| Raden om bostadens tillträde, den som köpt in sig | *"Köpekontrakt när bostaden köptes"* |
 | Raden om bostadens köpeskilling, den som köpt in sig | *"Köpeskilling när bostaden köptes"* |
 | Meningen under hennes köp | *"Datumet och priset kan bara sara@exempel.se ändra, eftersom det var den som sålde andelen."* |
 | Samma mening utan säljarens adress | *"Datumet och priset kan bara den som sålde andelen ändra."* |
-| Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig | *"Tillträdet och köpeskillingen kan bara ändras av den som ägde bostaden från tillträdet."* |
+| Meningen under bostadens tillträde och köpeskilling när kortet ändras, den som köpt in sig | *"Köpekontraktet och köpeskillingen kan bara ändras av den som ägde bostaden från köpet."* |
 
 Att flytta de fyra till medlemskapet är rätt på sikt men ändrar vad beräkningen läser – tillträdesdatum är baslinjen för hela skickbedömningen – och det hänger på den öppna rättsfrågan om delägare som tillträtt vid olika tidpunkter i `docs/regelkallor.md`. Det görs med försäljningssteget, inte före.
 
@@ -4663,7 +4663,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 | Rutans mening om datumet | *"Kvitton från tiden mellan det gamla och det nya datumet byter deklaration, för er båda."* |
 | Rutans mening om priset | *"Priset är också inköpspriset i köparens deklaration."* |
 | Felet utan datum | *"Ange datumet för försäljningen."* |
-| Felet före tillträdet | *"Datumet måste ligga efter tillträdet."* |
+| Felet före tillträdet | *"Datumet måste ligga efter köpet."* |
 | Felet i framtiden | *"Datumet kan inte ligga i framtiden."* |
 | Felet efter försäljningen | *"Datumet måste ligga före försäljningen av bostaden."* |
 | Felet mot ägandets andra ändringar | *"Datumet måste ligga mellan de andra ändringarna av ägandet."* |

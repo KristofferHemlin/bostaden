@@ -61,7 +61,7 @@ Skattefrågorna hör till åtgärden, inte till kvittot – med hundra kvitton o
 
 Två andra vägar in är beslutade men byggs senare: en överblick på kvittosidan över kvitton utan projekt, och möjligheten att välja projekt när ett kvitto läggs in.
 
-**Ett projekt utan kvitton har inget belopp.** Det är ett namn, ett år och en beskrivning; summan uppstår när kvitton kopplas till det. Det gör det möjligt att skriva upp *kök 2022* innan kvittona är framletade — men **det är inte den retroaktiva listan**, som är en fråga appen ställer och ligger efter lansering.
+**Ett arbete har alltid minst ett kvitto.** Det skapas när kvitton sorteras, och blir det tomt tas det bort – se *Ett arbete som blir tomt tas bort* i `docs/design.md`. Summan är kvittonas. Till 2026-12-21 stod här att ett projekt utan kvitton var ett namn, ett år och en beskrivning, så att *kök 2022* kunde skrivas upp innan kvittona var framletade. Det går inte längre. Den retroaktiva listan, en fråga appen ställer, ligger fortfarande efter lansering.
 
 **Därför ställs merkostnadsfrågan bara när det finns ett belopp.** Den är den enda frågan i trädet som väger ett svar mot en summa, och spärren `0 < merkostnad < belopp` går inte att pröva mot noll. Utan kvitton skjuts frågan upp och bärs av en upplysning tills ett kvitto kopplas till projektet — se `docs/design.md` under *Att skapa ett projekt*. Spärren lättas inte.
 
