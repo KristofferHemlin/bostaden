@@ -26,7 +26,7 @@ export const BEKRAFTELSE_DATUM =
 export const BEKRAFTELSE_PRIS = "Priset är också inköpspriset i köparens deklaration.";
 
 export const FEL_DATUM_SAKNAS = "Ange datumet för försäljningen.";
-export const FEL_DATUM_FORE_TILLTRADET = "Datumet måste ligga efter tillträdet.";
+export const FEL_DATUM_FORE_TILLTRADET = "Datumet måste ligga efter köpet.";
 export const FEL_DATUM_I_FRAMTIDEN = "Datumet kan inte ligga i framtiden.";
 export const FEL_DATUM_EFTER_FORSALJNINGEN = "Datumet måste ligga före försäljningen av bostaden.";
 export const FEL_DATUM_ANDRA_ANDRINGAR = "Datumet måste ligga mellan de andra ändringarna av ägandet.";
@@ -42,7 +42,7 @@ export function baraSaljarenAndrar(saljare: string | null): string {
 
 /** Meningen under bostadens tilltrade och kopeskilling, for den som kopt in sig. */
 export const BARA_FORSTA_AGARNA_ANDRAR =
-  "Tillträdet och köpeskillingen kan bara ändras av den som ägde bostaden från tillträdet.";
+  "Köpekontraktet och köpeskillingen kan bara ändras av den som ägde bostaden från köpet.";
 
 /**
  * Provar ett nytt datum. `ovriga` ar de andra periodernas startdatum, for

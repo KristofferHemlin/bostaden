@@ -718,11 +718,11 @@ function ForvarvetIntro({ koptIn, delad }: { koptIn: boolean; delad: boolean }) 
 // Den som kopt in sig (docs/design.md, "Den som köpt in sig ser sitt eget köp
 // först", beslutat av Kristoffer 2026-12-05).
 const FORVARVET_INGRESS_KOPT_IN =
-  "Ditt köp gäller bara dig. Bostadens tillträde och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden.";
+  "Ditt köp gäller bara dig. Bostadens köpekontrakt och köpeskilling gäller den som köpte först, och delas av alla som har tillgång till bostaden.";
 const RAD_DITT_KOP = "Ditt köp";
 const RAD_DITT_PRIS = "Ditt pris för andelen";
 const RAD_DINA_KOPKOSTNADER = "Dina köpkostnader";
-const RAD_BOSTADENS_TILLTRADE = "Tillträde när bostaden köptes";
+const RAD_BOSTADENS_TILLTRADE = "Köpekontrakt när bostaden köptes";
 const RAD_BOSTADENS_KOPESKILLING = "Köpeskilling när bostaden köptes";
 
 const oren = (v: number | null) => (v === null ? null : BigInt(v));

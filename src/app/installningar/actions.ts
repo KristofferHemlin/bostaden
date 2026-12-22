@@ -271,7 +271,7 @@ export async function sparaForvarvet(
   const tilltradetTomt = inkopsdatum === "" && las(formData, `inkopsdatum${PABORJAT_SUFFIX}`) === "";
   if (!tilltradetTomt) {
     if (!DATUM.test(inkopsdatum)) {
-      return { fel: "Fyll i hela tillträdesdatumet: år, månad och dag.", falt: "inkopsdatum" };
+      return { fel: "Fyll i hela datumet på köpekontraktet: år, månad och dag.", falt: "inkopsdatum" };
     }
     if (inkopsdatum < TIDIGASTE_DATUM) {
       return { fel: TILLTRADE_FORE_GRANSEN, falt: "inkopsdatum" };
