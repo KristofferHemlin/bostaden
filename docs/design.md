@@ -895,7 +895,7 @@ Platsen är given av att frågan är densamma, bara i sin hela form: *hörde det
 
 Raden ska i stället bära leverantör och datum som varje annan rad, tillståndstexten *Hör inte till bostaden*, och beloppet dämpat. Ingen ROT-rad, ingen privatrad: när ingenting räknas finns inget att dra av från.
 
-**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
+**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, beslutat av Kristoffer 2026-12-22. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
 
 **Läsläget visar aldrig ett tomt formulär.** Det var det gamla felet: varje kvitto man öppnade slutade med en obesvarad fråga, ett tomt fält och en sparaknapp utan något att spara. En post ska se ut som en post.
 
@@ -1219,7 +1219,7 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Två fall, två texter.** De betyder olika saker och får inte dela formulering.
 
-> Före tillträdet: **Före tillträdet 2020-05-14. Kontrollera året.**
+> Före köpet: **Före köpet 2020-05-14. Kontrollera året.**
 >
 > Efter försäljningen: **Datumet ligger efter försäljningen 2026-09-01. Det kan stämma – en faktura för arbete du gjorde innan räknas ändå.**
 
@@ -1237,9 +1237,9 @@ Följden går inte förlorad: **rutan vid sparandet säger den, och den går int
 
 Sparas ett kvitto daterat före tillträdet ställs en fråga. En enda, med båda talen i:
 
-> **Datumet ligger före tillträdet**
+> **Datumet ligger före köpet**
 >
-> Du tillträdde bostaden 2022-02-02, och kvittot är daterat 2019-05-08. Stämmer det?
+> Du köpte bostaden 2022-02-02, och kvittot är daterat 2019-05-08. Stämmer det?
 >
 > Utgifter från innan du ägde bostaden räknas inte med i deklarationsunderlaget. Kvittot sparas ändå och syns under *Återstår*.
 >
@@ -2961,7 +2961,7 @@ Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas me
 
 **Och det är en osanning av det slag som kostar.** Hon lämnar det i tron att en sak återstår, och den saken finns inte. Raden ska i det läget säga vad som faktiskt gäller:
 
-> **Daterat före tillträdet · räknas&nbsp;inte i underlaget**
+> **Daterat före köpet · räknas&nbsp;inte i underlaget**
 
 **Alltså samma rad som ovan, och det är rätt att de blir lika**: båda säger att kvittot inte räknas, och det ena skälet är starkare än det andra. **Tillträdet avgör först; betalningen spelar ingen roll när datumet redan är utanför.**
 
@@ -2973,7 +2973,7 @@ Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas me
 
 > nytt klinkergolv i badrummet, det gamla var sprucket sedan vi flyttade in
 > SNICKERI NORD AB · 2026-03-14
-> **Daterat före tillträdet · räknas&nbsp;inte i underlaget**
+> **Daterat före köpet · räknas&nbsp;inte i underlaget**
 > varav ROT 6 480 kr, avgår
 > *50 287,50 kr* (dämpat)
 
@@ -3108,7 +3108,7 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 
 #### Ett kvitto före tillträdet räknas inte med någonstans
 
-**Beslutat av Kristoffer 2026-11-27, efter agentens test i produktionen 2026-11-26.** Ett kvitto daterat före tillträdet stod som *Daterat före tillträdet* under *Återstår* och samtidigt med raden *"… räknas med"* under sig. Samma sak på kvittolistan, startskärmens sex senaste, kvittosidan och listan att välja kvitton till ett projekt. **Två rader på samma kvitto som säger emot varandra.** Talen i underlaget var rätta; det var raden som ljög.
+**Beslutat av Kristoffer 2026-11-27, efter agentens test i produktionen 2026-11-26.** Ett kvitto daterat före tillträdet stod som *Daterat före köpet* under *Återstår* och samtidigt med raden *"… räknas med"* under sig. Samma sak på kvittolistan, startskärmens sex senaste, kvittosidan och listan att välja kvitton till ett projekt. **Två rader på samma kvitto som säger emot varandra.** Talen i underlaget var rätta; det var raden som ljög.
 
 **Ett kvitto daterat före tillträdet får aldrig raden *räknas med*.** Det räknas inte i deklarationsunderlaget, hur det än betalas och vilket projekt det än ligger i. Utgiften gjordes innan bostaden var hennes.
 
@@ -3116,7 +3116,7 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 
 > nytt klinkergolv i badrummet, det gamla var sprucket sedan vi flyttade in
 > SNICKERI NORD AB · 2019-03-14
-> **Daterat före tillträdet · räknas&nbsp;inte i underlaget**
+> **Daterat före köpet · räknas&nbsp;inte i underlaget**
 > varav ROT 6 480 kr, avgår
 > *50 287,50 kr* (dämpat)
 
@@ -3124,7 +3124,7 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 
 **I listan att välja kvitton till ett projekt står tillståndet först bland de dämpade raderna**, före ROT. Hon ska se det innan hon kryssar i, inte efter.
 
-**Under *Återstår* räcker skälet.** Raden *Daterat före tillträdet* säger redan samma sak, så där tas bara *räknas med* bort. **Kvittosidan** visar sin egen notis om datumet och tappar likaså bara raden.
+**Under *Återstår* räcker skälet.** Raden *Daterat före köpet* säger redan samma sak, så där tas bara *räknas med* bort. **Kvittosidan** visar sin egen notis om datumet och tappar likaså bara raden.
 
 **Det går fortfarande att lägga ett sådant kvitto i ett projekt**, valt av Kristoffer 2026-11-27 framför en spärr. Regeln *Aldrig en spärr* under *Datum* står kvar, och ett tillträdesdatum som ändras i inställningarna gör gamla kvitton till sådana i efterhand, vilket ingen spärr fångar.
 
