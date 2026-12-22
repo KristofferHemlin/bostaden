@@ -273,7 +273,7 @@ const HJALP_BATTRE_ELLER_LIKNANDE = (
 );
 
 const HJALP_SKICK_FORVARV =
-  "Jämför med hur det såg ut den dag du tillträdde bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.";
+  "Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.";
 /** Med fler an en medlem: svaret galler alla som agde bostaden nar arbetet
  *  gjordes (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
  *  gjordes"; docs/design.md, beslutat av Kristoffer 2026-12-05). */

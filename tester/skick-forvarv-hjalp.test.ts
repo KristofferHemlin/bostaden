@@ -42,9 +42,10 @@ describe("hjälptexten till skicket vid förvärvet", () => {
     expect(texter).not.toContain(lydelse("Hjälptexten till skicket vid förvärvet, ensam ägare"));
   });
 
-  it("ensam ägare: den dag du tillträdde, som förut", () => {
+  it("ensam ägare: när du köpte bostaden (Kristoffer 2026-12-22), inte tillträdet", () => {
     const texter = fraga6(false);
     expect(texter).toContain(lydelse("Hjälptexten till skicket vid förvärvet, ensam ägare"));
+    expect(texter.some((t) => t.includes("tillträdde"))).toBe(false);
     expect(texter).not.toContain(lydelse("Hjälptexten till skicket vid förvärvet, flera ägare"));
   });
 });
