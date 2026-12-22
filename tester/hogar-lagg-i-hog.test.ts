@@ -151,6 +151,20 @@ const FALL: [string, Record<string, string>, string[]][] = [
 
 beforeEach(seeda);
 
+// Ett sparat svar leder vidare med en omdirigering fran servern, inte med ett
+// svar som flodet sedan skickar vidare pa: sidan /hogar/svara renderas om i
+// samma svar, och dess egen omdirigering till hogarna (kvittot ar inte
+// osorterat langre) hann fore, sa att fragorna om bostaden aldrig kom (fynd 1,
+// testrundan 2026-12-21). Ett fel kommer fortfarande som ett svar.
+async function lagg(f: FormData): Promise<{ fel?: string; nasta?: string; omdirigerad?: boolean }> {
+  try {
+    return await laggIHog({}, f);
+  } catch (fel) {
+    if (fel instanceof h.Omdirigering) return { nasta: fel.url, omdirigerad: true };
+    throw fel;
+  }
+}
+
 describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
   it.each(FALL)("%s", async (_namn, svar, kvitton) => {
     const viaProjekt = await skapaProjekt({}, formular({ ...svar, namn: "Projektets namn" }, kvitton));
@@ -159,9 +173,9 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     const fore = await avlasning();
 
     await seeda();
-    const viaHog = await laggIHog({}, formular(svar, kvitton));
+    const viaHog = await lagg(formular(svar, kvitton));
     expect(viaHog.fel).toBeUndefined();
-    expect(viaHog.nasta).toBe("/hogar");
+    expect(viaHog).toEqual({ nasta: "/hogar", omdirigerad: true });
     // Namnet ar det enda som far skilja; det provas for sig nedan. Har satts
     // det till projektflodets, sa att resten jamfors.
     const projekt = h.db.tabell("projekt");
@@ -177,27 +191,37 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     expect(efter).toEqual(fore);
   });
 
+  it("det första bytet leder till frågorna om bostaden, med en omdirigering från servern", async () => {
+    const bostad = h.db.tabell("bostad").find((b) => b.id === X)!;
+    bostad.nybyggd_vid_forvarv = null;
+    bostad.ombildning_fran_hyresratt = null;
+    const svar = await lagg(formular({ byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "liknande", skick_forvarv: "3", forsakringsarende: "nej" }, [ROR]));
+    expect(svar).toEqual({ nasta: "/bostaden/fragor?fran=projekt", omdirigerad: true });
+    expect(h.db.tabell("projekt")).toHaveLength(1);
+  });
+
   it("namnet kommer ur kvittonas Vad gällde det?", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     expect(h.db.tabell("projekt")[0]!.namn).toBe("Badrummet");
   });
 
   it("utan anteckning: leverantoren", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [BLANDAT]));
+    await lagg(formular({ byggde_nytt: "ja" }, [BLANDAT]));
     expect(h.db.tabell("projekt")[0]!.namn).toBe("Bauhaus");
   });
 
   it("ett kvitto fran en annan bostad avvisas och ingenting skapas", async () => {
     const fore = h.db.ogonblick();
-    const r = await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, FRAMMANDE]));
+    const r = await lagg(formular({ byggde_nytt: "ja" }, [ROR, FRAMMANDE]));
+    expect(r.omdirigerad).toBeUndefined();
     expect(r.fel).toBe("Ett av kvittona hittades inte. Ladda om sidan och välj igen.");
     expect(h.db.ogonblick()).toEqual(fore);
   });
 
   it("ett kvitto som redan ligger i en hog avvisas och ingenting skapas", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [KAKEL]));
+    await lagg(formular({ byggde_nytt: "ja" }, [KAKEL]));
     const fore = h.db.ogonblick();
-    const r = await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    const r = await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
     expect(h.db.ogonblick()).toEqual(fore);
   });
@@ -207,16 +231,16 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
   // egna adresser godtas, eftersom vardet styr en omdirigering.
   it("fran kvittots sida leder svaret dit, och en frammande adress till hogarna", async () => {
     const kvittot = `/kostnad/${ROR}`;
-    expect((await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: kvittot }, [ROR]))).nasta).toBe(kvittot);
+    expect((await lagg(formular({ byggde_nytt: "ja", hogarna: kvittot }, [ROR]))).nasta).toBe(kvittot);
     for (const frammande of ["https://exempel.se", "//exempel.se", `${kvittot}/../../projekt`, "/kostnad/inte-ett-id", "/projekt"]) {
       await seeda();
-      expect((await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: frammande }, [ROR]))).nasta, frammande).toBe("/hogar");
+      expect((await lagg(formular({ byggde_nytt: "ja", hogarna: frammande }, [ROR]))).nasta, frammande).toBe("/hogar");
     }
   });
 
   it("utan valda kvitton skapas ingenting", async () => {
     const fore = h.db.ogonblick();
-    expect(await laggIHog({}, formular({ byggde_nytt: "ja" }, []))).toEqual({ fel: "Välj minst ett kvitto." });
+    expect(await lagg(formular({ byggde_nytt: "ja" }, []))).toEqual({ fel: "Välj minst ett kvitto." });
     expect(h.db.ogonblick()).toEqual(fore);
   });
 });
@@ -240,7 +264,7 @@ describe("det hör inte till bostaden", () => {
   });
 
   it("ett kvitto som redan ligger i en hog avvisas", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [KAKEL]));
+    await lagg(formular({ byggde_nytt: "ja" }, [KAKEL]));
     const fore = h.db.ogonblick();
     const r = await raknaInteMedKvittona({}, formular({}, [ROR, KAKEL]));
     expect(r.fel).toBe("Ett av kvittona hann ändras. Ladda om sidan och välj igen.");
@@ -262,7 +286,7 @@ describe("listan Kvittona i högar", () => {
   }
 
   it("osorterade kvitton att valja, hogarna och Räknas inte, var for sig", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
     // Raden overst: ett kvitto utan hog, och knappen till valet.
@@ -284,7 +308,7 @@ describe("listan Kvittona i högar", () => {
   });
 
   it("utan nagot kvar: alla kvitton ligger i en hög", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { text } = await listan();
     // Bara listan: ingen rad om kvitton utan hog, och ingen knapp.
@@ -301,14 +325,14 @@ describe("listan Kvittona i högar", () => {
     const fore = await listan();
     expect(fore.text).toContain("|3 kvitton är inte sorterade.|");
     expect(orange(fore.html)).toBe(1);
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
     const efter = await listan();
     expect(efter.text).not.toContain("är inte sorter");
     expect(orange(efter.html)).toBe(0);
   });
 
   it("valet av kvitton leder till högarna när inget kvitto är kvar att välja", async () => {
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
     await expect(ValjKvittonSida()).rejects.toThrow("NEXT_REDIRECT /hogar");
   });
 
@@ -324,7 +348,7 @@ describe("listan Kvittona i högar", () => {
   // alternativ A): de gar att anvanda fore forsaljningen.
   it("en osald bostad har sina hogar i fliken: att sortera, i en hög och Räknas inte", async () => {
     h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = null;
-    await laggIHog({}, formular({ byggde_nytt: "ja" }, [ROR]));
+    await lagg(formular({ byggde_nytt: "ja" }, [ROR]));
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
     expect(text).toContain("|1 kvitto är inte sorterat.|");

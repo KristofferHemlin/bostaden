@@ -50,6 +50,18 @@ vi.mock("@/lib/lagring/klient", () => ({
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { laggIHog } from "@/app/hogar/actions";
+
+// Ett sparat svar leder vidare med en omdirigering fran servern (fynd 1,
+// testrundan 2026-12-21; se tester/hogar-lagg-i-hog.test.ts).
+async function lagg(f: FormData): Promise<{ fel?: string; nasta?: string }> {
+  try {
+    return await laggIHog({}, f);
+  } catch (fel) {
+    const m = fel instanceof Error ? /^NEXT_REDIRECT (.+)$/.exec(fel.message) : null;
+    if (m) return { nasta: m[1] };
+    throw fel;
+  }
+}
 import DelforsaljningensHogarSida from "@/app/hogar/[deklaration]/page";
 import DelforsaljningensValjSida from "@/app/hogar/[deklaration]/valj/page";
 import SvaraForHogSida from "@/app/hogar/svara/page";
@@ -194,14 +206,14 @@ describe("delforsaljningens hogar", () => {
     const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
     expect(stang?.[1]).toBe(adress);
     const f = formular({ byggde_nytt: "ja", hogarna: adress }, [GAMMALT]);
-    const svar = await laggIHog({}, f);
+    const svar = await lagg(f);
     expect(svar.nasta).toBe(adress);
     expect(kvittofragor((await delen()).d)).toEqual([]);
   });
 
   it("en hogaradress som inte ar en ger slutforsaljningens hogar", async () => {
     await seeda();
-    const svar = await laggIHog({}, formular({ byggde_nytt: "ja", hogarna: "https://exempel.se/hogar" }, [GAMMALT]));
+    const svar = await lagg(formular({ byggde_nytt: "ja", hogarna: "https://exempel.se/hogar" }, [GAMMALT]));
     expect(svar.nasta).toBe("/hogar");
     await seeda();
     const html = renderToStaticMarkup(

@@ -7,6 +7,7 @@
 // namnet kommer ur kvittona i stallet for ur en fraga.
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { skapaProjekt, type SkapaProjektResultat } from "@/app/projekt/actions";
 import { kvittoGarAttKoppla } from "@/doman/kvittokoppling";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -46,11 +47,16 @@ export async function laggIHog(_foreg: SkapaProjektResultat, formData: FormData)
   data.delete("hogarna");
   data.set("tillbaka", hogarna);
   const resultat = await skapaProjekt(_foreg, data);
-  if (resultat.skapat) {
-    revalidatePath(hogarna);
-    revalidatePath(HOGARNAS_ADRESS);
-  }
-  return resultat;
+  if (!resultat.skapat) return resultat;
+  revalidatePath(hogarna);
+  revalidatePath(HOGARNAS_ADRESS);
+  // Vidare med en omdirigering harifran, inte med ett svar som flodet
+  // skickar vidare pa. Svaret pa en action renderar om sidan den kom fran,
+  // och /hogar/svara skickar till hogarna nar kvittona inte langre ar
+  // osorterade. Den omdirigeringen hann fore flodets, sa att fragorna om
+  // bostaden efter det forsta bytet aldrig kom (fynd 1, testrundan
+  // 2026-12-21, sett i svaret pa sparandet).
+  redirect(resultat.nasta ?? hogarna);
 }
 
 export interface RaknasInteResultat {
