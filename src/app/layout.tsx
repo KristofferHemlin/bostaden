@@ -5,6 +5,8 @@ import { BostadsvalProvider, type Bostadslista } from "@/components/bostadsvaxla
 import { hamtaAktivBostad, hamtaAnvandare } from "@/lib/session";
 import { TJANSTENS_NAMN } from "@/lib/kontakt";
 import { webbadress } from "@/lib/webbadress";
+import { SKRIPTETS_ADRESS, koOchFilter } from "@/lib/besoksmatning";
+import { SOKBARA_SIDOR } from "@/lib/publika-sidor";
 
 // Varje sida har sin egen titel, "<Sidans namn> – Kvittobo": utan den gar
 // flikar inte att skilja at, och en skarmlasare meddelar samma titel vid
@@ -56,6 +58,14 @@ export default async function RootLayout({
             landningssidan. Faller tillbaka pa Georgia/system-ui om filerna
             inte nas. */}
         <link href="/typsnitt/typsnitt.css" rel="stylesheet" />
+        {/* Besoksmatningen (src/lib/besoksmatning.ts): bara for den som inte
+            ar inloggad, och bara for de sokbara sidorna. Ingen kaka. */}
+        {anvandare ? null : (
+          <>
+            <script data-besoksmatning="" dangerouslySetInnerHTML={{ __html: koOchFilter(SOKBARA_SIDOR) }} />
+            <script defer src={SKRIPTETS_ADRESS} />
+          </>
+        )}
       </head>
       <body className="font-granssnitt">
         <SentryAnvandare id={anvandare?.id ?? null} />
