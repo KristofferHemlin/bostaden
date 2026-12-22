@@ -46,7 +46,7 @@ export function kvittodatumNotis(
   // reserverade ytan ar en rad hog (docs/design.md, "Följden står i rutan,
   // inte i notisen" och "Vad som får plats reserverad").
   if (dateratForeTilltradet(dokumentdatum, granser.inkopsdatum)) {
-    return `Före tillträdet ${granser.inkopsdatum}. Kontrollera året.`;
+    return `Före köpet ${granser.inkopsdatum}. Kontrollera året.`;
   }
 
   if (

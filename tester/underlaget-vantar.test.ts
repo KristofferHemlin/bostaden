@@ -484,7 +484,7 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
     seeda({ nybyggd: false, fri: false, till: ["fore_tilltradet"] });
     const s = await sidan();
     expect(aterstarSkal(s, "Virke före tillträdet"), "förutsättningen: raden står under Återstår").toContain(
-      "Daterat före tillträdet",
+      "Daterat före köpet",
     );
     const t = summan(s);
     expect(t.text).toMatch(/^\d[\d ]* kr$/);
@@ -515,7 +515,7 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
     it(`blandningen ${namn}, med svaret Räkna inte med det: varken ordet eller dämpningen`, async () => {
       seeda({ nybyggd: false, fri, till });
       const s = await sidan();
-      expect(aterstarSkal(s, "Virke före tillträdet"), "förutsättningen").toContain("Daterat före tillträdet");
+      expect(aterstarSkal(s, "Virke före tillträdet"), "förutsättningen").toContain("Daterat före köpet");
       expect(s.textContent, "förutsättningen: det andra kvittot bär svaret").toContain("· räknas inte med");
       const t = summan(s);
       expect(t.text).toMatch(/^\d[\d ]* kr$/);

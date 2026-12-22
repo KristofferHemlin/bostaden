@@ -84,7 +84,7 @@ export function bostadsstegetsFel(
 
   const tilltrade = las(formData, "inkopsdatum");
   if (!DATUM.test(tilltrade)) {
-    return { falt: "inkopsdatum", fel: "Fyll i tillträdesdatum." };
+    return { falt: "inkopsdatum", fel: "Fyll i datumet på köpekontraktet." };
   }
   if (tilltrade < TIDIGASTE_DATUM) {
     return { falt: "inkopsdatum", fel: TILLTRADE_FORE_GRANSEN };

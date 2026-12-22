@@ -214,7 +214,7 @@ describe("försäljningen: formuläret skickas inte, och beskedet står vid fäl
   });
 
   it("serverns besked om datumet står vid fältet, inte överst", async () => {
-    const fel = "Försäljningsdatum kan inte ligga före tillträdet (2021-03-01).";
+    const fel = "Försäljningsdatum kan inte ligga före köpet (2021-03-01).";
     h.markeraSald.mockResolvedValue({ fel, falt: "forsaljningsdatum" });
     await SKARMARNA[0].oppna();
     await skrivDatum(TILLTRADESFALTETS_ETIKETT, "2020-01-01");

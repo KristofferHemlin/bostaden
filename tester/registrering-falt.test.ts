@@ -167,9 +167,9 @@ describe("formuläret visar meningen vid fältet", () => {
   });
 
   it("tillträdesdatum: bundet i datumfältet", () => {
-    const html = rendera({ fel: "Fyll i tillträdesdatum.", falt: "inkopsdatum" }, true);
+    const html = rendera({ fel: "Fyll i datumet på köpekontraktet.", falt: "inkopsdatum" }, true);
     const ar = html.match(/<input[^>]*aria-label="[^"]*, år"[^>]*>/)![0];
-    arBundet(html, ar, "Fyll i tillträdesdatum.");
+    arBundet(html, ar, "Fyll i datumet på köpekontraktet.");
   });
 
   it("upplåtelseformen: två knappar – meningen meddelas, utan aria-invalid", () => {

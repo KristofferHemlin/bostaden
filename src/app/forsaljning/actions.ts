@@ -54,7 +54,7 @@ export async function markeraSald(
   if (datumfel) return { fel: datumfel, falt: "forsaljningsdatum" };
   if (forsaljningsdatum < tilltrade) {
     return {
-      fel: `Försäljningsdatum kan inte ligga före tillträdet (${tilltrade}).`,
+      fel: `Försäljningsdatum kan inte ligga före köpet (${tilltrade}).`,
       falt: "forsaljningsdatum",
     };
   }

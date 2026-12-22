@@ -41,7 +41,7 @@ export async function skapaBilagepaket(
 
   const inkopsdatum = las("inkopsdatum");
   if (!DATUM.test(inkopsdatum) || inkopsdatum < TIDIGASTE_DATUM) {
-    return { ok: false, fel: "Ange ett giltigt tillträdesdatum." };
+    return { ok: false, fel: "Ange ett giltigt datum på köpekontraktet." };
   }
 
   const identifieringText = las("identifiering");

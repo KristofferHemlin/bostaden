@@ -304,7 +304,7 @@ describe("exportvyn visar facit", () => {
     expect(ater, "Återstår på sidan").toBeGreaterThanOrEqual(0);
     const i = t.indexOf(a.namn, ater);
     expect(i, `${a.namn} under Återstår`).toBeGreaterThan(ater);
-    expect(t.slice(i, i + 4)).toEqual([a.namn, "Daterat före tillträdet", String(fore.ar), kronor(fore.belopp)]);
+    expect(t.slice(i, i + 4)).toEqual([a.namn, "Daterat före köpet", String(fore.ar), kronor(fore.belopp)]);
     // Och inte på någon av sidorna.
     expect(t.slice(0, ater)).not.toContain(a.namn);
   });

@@ -1882,12 +1882,12 @@ function TilltradeDialog({
   return (
     <Sparfraga
       id="tilltrade-rubrik"
-      rubrik="Datumet ligger före tillträdet"
+      rubrik="Datumet ligger före köpet"
       primar={{ text: "Ändra datumet", onClick: onAndra }}
       dampade={[{ text: "Datumet stämmer", onClick: onStammer }]}
     >
       <p className={SPARFRAGA_TEXT}>
-        Du tillträdde bostaden {inkopsdatum}, och kvittot är daterat{" "}
+        Du köpte bostaden {inkopsdatum}, och kvittot är daterat{" "}
         {kvittodatum}. Stämmer det?
       </p>
       <p className={SPARFRAGA_TEXT}>

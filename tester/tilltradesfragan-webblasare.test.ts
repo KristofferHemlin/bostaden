@@ -116,7 +116,7 @@ async function lage(): Promise<Lage> {
         const v = [...l.querySelectorAll('input[aria-label$=", år"], input[aria-label$=", månad"], input[aria-label$=", dag"]')].map((i) => i.value).join("-");
         return l.querySelector("span").textContent.replace(/\\*$/, "").trim() + " " + v;
       });
-    const rubrik = [...document.querySelectorAll("h2, h3, p")].find((e) => syns(e) && e.textContent.trim() === "Datumet ligger före tillträdet");
+    const rubrik = [...document.querySelectorAll("h2, h3, p")].find((e) => syns(e) && e.textContent.trim() === "Datumet ligger före köpet");
     const fragan = rubrik ? rubrik.parentElement.closest("div").textContent.replace(/\\s+/g, " ").trim() : null;
     const aktiv = document.activeElement;
     const etikett = aktiv && aktiv.closest("label") ? aktiv.closest("label").querySelector("span").textContent.replace(/\\*$/, "").trim() : null;

@@ -30,7 +30,7 @@ describe("kvittodatumNotis", () => {
 
   it("varnar for ett datum fore tilltradet", () => {
     expect(kvittodatumNotis("2019-12-31", GRANSER_UTAN_FORSALJNING)).toBe(
-      "Före tillträdet 2020-05-14. Kontrollera året.",
+      "Före köpet 2020-05-14. Kontrollera året.",
     );
   });
 
@@ -64,7 +64,7 @@ describe("kvittodatumNotis", () => {
         inkopsdatum: "2020-05-14",
         forsaljningsdatum: "2018-01-01",
       }),
-    ).toBe("Före tillträdet 2020-05-14. Kontrollera året.");
+    ).toBe("Före köpet 2020-05-14. Kontrollera året.");
   });
 });
 
@@ -76,7 +76,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
 
   it("tander notisen for 2019-05-08 mot ett tilltrade 2022-02-02", () => {
     expect(kvittodatumNotis("2019-05-08", TILLTRADD_2022)).toBe(
-      "Före tillträdet 2022-02-02. Kontrollera året.",
+      "Före köpet 2022-02-02. Kontrollera året.",
     );
   });
 
@@ -87,7 +87,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
       }),
     );
     expect(html).toContain(
-      "Före tillträdet 2022-02-02. Kontrollera året.",
+      "Före köpet 2022-02-02. Kontrollera året.",
     );
     expect(html).toContain("text-text-sekundar");
     // Ingen reserverad yta sedan 2026-12-13 (docs/design.md, "Kvittosidorna,
@@ -110,7 +110,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
 // (kvittobo.com/kostnad/nytt, Instrument Sans 14 px, 2026-10-18):
 //
 //   * Tillganglig bredd for raden: 286 px vid 360 px, 316 px vid 390 px.
-//   * 45 tecken ("Före tillträdet 2022-02-02. Kontrollera året."): 276 px.
+//   * 45 tecken ("Före köpet 2022-02-02. Kontrollera året."): 276 px.
 //     Bredaste verkliga datum (2000-09-30) ger 281,6 px. Av 7 776 provade
 //     datum 1950–2030 bryter inget raden vid 360 px. En rad fran 360 px och
 //     uppat, tva vid 320 px – leverantorsfaltet flyttas 0 px vid 390 px.

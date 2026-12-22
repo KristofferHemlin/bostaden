@@ -30,7 +30,7 @@ import { formateraKronor, sparadDag } from "@/lib/format";
 // "räknas inte": annars bryts raden vid 360 px som "… · räknas" / "inte i
 // underlaget", och forsta raden lases som sin motsats bredvid beloppet
 // (docs/design.md, "Tillträdesraden bryter på negationen").
-export const RAKNAS_INTE_FORE_TILLTRADET = "Daterat före tillträdet · räknas\u00a0inte i underlaget";
+export const RAKNAS_INTE_FORE_TILLTRADET = "Daterat före köpet · räknas\u00a0inte i underlaget";
 
 // Obesvarat eller nej pa fragan om arbetet gjordes fore forsaljningen
 // (docs/design.md, "Kvittodatum utanför innehavet", 2026-12-07). Samma harda

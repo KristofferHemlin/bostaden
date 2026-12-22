@@ -31,7 +31,7 @@ export const ATERSTAR_ORSAK: Record<
   utan_hog: "Inte sorterat än",
   utan_datum: "Saknar datum",
   utan_belopp: "Saknar belopp",
-  fore_tilltradet: "Daterat före tillträdet",
+  fore_tilltradet: "Daterat före köpet",
   // docs/design.md, "Kvittodatum utanför innehavet", tabellen (2026-12-07).
   efter_forsaljningen_obesvarad: "Daterat efter försäljningen",
   efter_forsaljningen: "Arbetet gjordes efter försäljningen",

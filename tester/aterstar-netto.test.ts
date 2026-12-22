@@ -149,7 +149,7 @@ describe("Återstår visar kvittots belopp före avräkning, med samma avgår-ra
     const r = rad(await aterstar(), "SNICKERI NORD AB");
     expect(mellanslag(r.belopp ?? "")).toBe("50 287,50 kr");
     // Till 2026-11-27 stod "43 807,50 kr räknas med" här, under skälet
-    // "Daterat före tillträdet" – två rader som sa emot varandra.
+    // "Daterat före köpet" – två rader som sa emot varandra.
     expect(r.avgar).toEqual(["varav ROT 6 480 kr, avgår"]);
     expect(r.avgar).toEqual(kvittolistansRader(snickeri));
   });
@@ -186,7 +186,7 @@ describe("Återstår visar kvittots belopp före avräkning, med samma avgår-ra
     };
     // Namn, år, belopp, skäl och avgår-raderna, i den ordning de ritas.
     expect(efter("SNICKERI NORD AB", 5)).toEqual([
-      "2026", "50 287,50 kr", "Daterat före tillträdet", "varav ROT 6 480 kr, avgår", "Rörfirman",
+      "2026", "50 287,50 kr", "Daterat före köpet", "varav ROT 6 480 kr, avgår", "Rörfirman",
     ]);
     expect(efter("Rörfirman", 4)).toEqual(["2026", "4 000 kr", "Inte sorterat än", "varav ROT 1 200 kr, avgår"]);
   });
