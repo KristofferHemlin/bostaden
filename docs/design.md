@@ -1591,7 +1591,7 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 | Var | Text |
 |---|---|
-| Hjälptexten till skicket vid förvärvet, ensam ägare | *"Jämför med hur det såg ut den dag du tillträdde bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
+| Hjälptexten till skicket vid förvärvet, ensam ägare | *"Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
 | Hjälptexten till skicket vid förvärvet, flera ägare | *"Hur såg det ut innan arbetet? Svaret gäller alla som ägde bostaden då."* |
 
 **Detsamma gäller hjälptexten till skicket vid försäljningen.** Beslutat av Kristoffer 2026-12-07, efter testet med Sara och Ali i produktionen: Ali fick *"när du köpte bostaden … Ditt svar då visas ovan"*, men svaret ovan var Saras, och hon köpte ett annat år än han. Med fler än en medlem jämförs med skicket före arbetet, som är det tal skickfaktorn räknar från. Frågans rubrik är densamma, i skickflödet och i projektets ändringsläge.
