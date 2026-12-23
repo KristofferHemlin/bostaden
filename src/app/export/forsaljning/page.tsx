@@ -25,6 +25,7 @@ import { Checklista } from "../checklista";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
+import { fragelistansAdress } from "@/lib/tillbaka";
 import { kortSvar } from "../kortsvar";
 
 export const metadata = { title: "Deklaration" };
@@ -57,7 +58,9 @@ export default async function SlutforsaljningSida({
           delad={vy.fakta.delad}
           antalKvitton={vy.fakta.antalKvitton}
           antalProjekt={vy.underlag.projektRader.length}
-          svarsvag={svarsvagFor(slut, vy)}
+          // Visas fragorna i en klar deklaration leder ett andrat svar
+          // tillbaka hit, till fragorna (docs/design.md, 2026-12-23).
+          svarsvag={svarsvagFor(slut, vy, sok?.fragor === "1" ? fragelistansAdress(slut) : undefined)}
           svar={(f) => kortSvar(f, slut, vy)}
           beloppen="/export/forsaljning"
         />

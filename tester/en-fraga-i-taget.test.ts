@@ -69,7 +69,7 @@ import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import type { Deklaration } from "@/doman/deklarationer";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
-import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
+import { deklarationensAdress, svaraAdress, tolkaTillbaka } from "@/lib/tillbaka";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000f1";
 const DORIS = "a0000000-0000-4000-8000-0000000000f2";
@@ -377,8 +377,13 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     const el = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
     const lista = dom(renderToStaticMarkup(el as ReactElement));
     const href = lista.querySelector('li[data-fraga="skick"] a')?.getAttribute("href");
-    const adress = "/export/forsaljning";
+    // Webbgenomgången 2026-12-23: sparandet ledde till beloppen, inte till
+    // frågelistan där hon tryckte på Ändra (Kristoffer 2026-12-23).
+    const adress = "/export/forsaljning?fragor=1";
     expect(href).toBe(`/forsaljning/skick?projekt=${PROJ}&tillbaka=${encodeURIComponent(adress)}`);
+    expect(tolkaTillbaka(adress)).toBe(adress);
+    expect(tolkaTillbaka("/export/forsaljning?fragor=2")).toBeNull();
+    expect(tolkaTillbaka("/export/forsaljning?fragor=1&x=1")).toBeNull();
 
     const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
     const knapp = design.match(/med svaret markerat – och knappen \*"([^"]+)"\*/)?.[1];
@@ -408,6 +413,15 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     fd.set("andra", "1");
     await expect(sparaSkickForsaljning({}, fd)).rejects.toThrow(`NEXT_REDIRECT ${adress}`);
     expect(p.skick_forsaljning).toBe(4);
+  });
+
+  it("i en delförsäljnings frågelista leder en fråga med egen sida tillbaka till frågelistan", async () => {
+    const el = await DelforsaljningSida({ params: Promise.resolve({ id: SALDE }), searchParams: Promise.resolve({ fragor: "1" }) });
+    const lista = dom(renderToStaticMarkup(el as ReactElement));
+    const href = lista.querySelector('li[data-fraga="datum_pris"] a')?.getAttribute("href");
+    const adress = `/export/delforsaljning/${SALDE}?fragor=1`;
+    expect(href).toBe(`/export/delforsaljning/${SALDE}/datum-pris?tillbaka=${encodeURIComponent(adress)}`);
+    expect(tolkaTillbaka(adress)).toBe(adress);
   });
 
   it("en fråga som inte finns i deklarationen leder tillbaka till listan, och en främmande deklaration ger 404", async () => {

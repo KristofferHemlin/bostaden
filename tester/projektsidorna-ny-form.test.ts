@@ -208,6 +208,26 @@ describe("projektets sida", () => {
     s.stang();
   });
 
+  // Webbgenomgången 2026-12-23: Saras fasad stod som 60 000 kr räknas med,
+  // fast hennes andel är hälften (Kristoffer 2026-12-23). Raden läses ur
+  // design.md; summan är densamma.
+  it("med flera ägare säger raden under summan att den gäller hela bostaden", async () => {
+    const d = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const rad = d.match(/^\| Arbetets sida, under summan, när bostaden har flera ägare \| \*"([^"]+)"\* \|$/m)?.[1];
+    if (!rad) throw new Error("design.md saknar raden för flera ägare");
+    const ensam = await sidan(FONSTER);
+    const summaEnsam = ensam.div.querySelector("[data-huvudsumma]")?.textContent;
+    expect(ensam.div.querySelector("[data-raknas-med]")?.textContent).toBe("räknas med i underlaget");
+    ensam.stang();
+
+    h.db.lagg("anvandare", { id: "a0000000-0000-4000-8000-0000000000f9", epost: "bo@exempel.se" });
+    h.db.lagg("medlemskap", { anvandare_id: "a0000000-0000-4000-8000-0000000000f9", bostad_id: X, agarandel: 50 });
+    const delad = await sidan(FONSTER);
+    expect(delad.div.querySelector("[data-raknas-med]")?.textContent).toBe(rad);
+    expect(delad.div.querySelector("[data-huvudsumma]")?.textContent).toBe(summaEnsam);
+    delad.stang();
+  });
+
   // Testrundan 2026-12-21: badrummet stod som 66 380, 65 090 och 53 090 kr
   // utan förklaring (Kristoffer 2026-12-23). Lydelsens form läses ur
   // design.md; talen räknas av beräkningen, och raden prövar att de visas.

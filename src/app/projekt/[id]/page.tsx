@@ -31,7 +31,7 @@ import {
   projektetsBelopp,
 } from "@/doman/atgardsberakning";
 import { BOSTADSDEL_RAD, bostadsdelText } from "@/doman/bostadsdel";
-import { antalKvittonText, arbetetsAvdragsRad } from "@/lib/kvittolista";
+import { antalKvittonText, arbetetsAvdragsRad, arbetetsRaknasMedRad } from "@/lib/kvittolista";
 import { obesvaratIProjektet } from "@/lib/projektets-svar";
 import { ATGARDSTYP_TEXT, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
 import { BYT_NAMN, HOGENS_NAMN, hogFor } from "@/lib/hogar";
@@ -354,7 +354,7 @@ export default async function ProjektSida({
               {oklassificerad ? (
                 <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">på kvittona</p>
               ) : (
-                <p className="mt-0.5 font-granssnitt text-sm text-text-klart">räknas med i underlaget</p>
+                <p className="mt-0.5 font-granssnitt text-sm text-text-klart" data-raknas-med="">{arbetetsRaknasMedRad(flerAgare)}</p>
               )}
               {/* Talet pa kvittona och vad som avgar, sa att summan har inte
                   ser ut som ett annat arbete an i sorteringen och andringen

@@ -657,8 +657,8 @@ describe("från checklistan tillbaka till checklistan", () => {
   const SLUT = "/export/forsaljning";
   const DEL = "/export/delforsaljning/e0000000-0000-4000-8000-000000000001";
 
-  async function checklistansLankar(): Promise<string[]> {
-    const vy = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
+  async function checklistansLankar(fragor: boolean = true): Promise<string[]> {
+    const vy = await SlutforsaljningSida({ searchParams: Promise.resolve(fragor ? { fragor: "1" } : {}) });
     return [...dom(renderToStaticMarkup(vy as never)).querySelectorAll("[data-fraga] a")].map(
       (a) => a.getAttribute("href") ?? "",
     );
@@ -687,8 +687,12 @@ describe("från checklistan tillbaka till checklistan", () => {
     // inte finns: forsta agaren var hela tiden besvarad har, och dess lank var
     // "Ändra". Det provas nu som det ar.
     const tb = `tillbaka=${encodeURIComponent(SLUT)}`;
-    // Besvarad: "Ändra" leder till sidan och tillbaka till checklistan.
-    expect(await checklistansLankar()).toContain(`/forsaljning?${tb}`);
+    // Besvarad: "Ändra" leder till sidan och tillbaka till checklistan –
+    // till frågelistan när den öppnades med Ändra svaren (?fragor=1),
+    // annars till deklarationen, som då själv visar frågorna
+    // (docs/design.md, Kristoffer 2026-12-23).
+    expect(await checklistansLankar(false)).toContain(`/forsaljning?${tb}`);
+    expect(await checklistansLankar()).toContain(`/forsaljning?tillbaka=${encodeURIComponent(`${SLUT}?fragor=1`)}`);
     // Ändra en fråga: tillbaka till checklistan.
     expect((await svaraLank("forsta_agaren")).href).toBe(`/bostaden/fragor?fran=export&${tb}`);
     expect((await svaraLank(`skick-${FASAD_IGEN}`)).href).toBe(`/forsaljning/skick?${tb}`);

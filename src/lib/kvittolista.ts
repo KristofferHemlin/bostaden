@@ -134,6 +134,13 @@ export function sorteringensPrivatRad(privatBelopp: number): string | undefined 
   return `utan ${formateraKronor(privatBelopp)} som inte hörde till bostaden`;
 }
 
+/** Under summan pa ett arbetes sida (docs/design.md, "Projektets sida").
+ *  Har bostaden flera agare ar summan hela bostadens, och raden sager det
+ *  (Kristoffer 2026-12-23). Inget tal andras. */
+export function arbetetsRaknasMedRad(flerAgare: boolean): string {
+  return flerAgare ? "räknas med i underlaget, för hela bostaden" : "räknas med i underlaget";
+}
+
 /** Under "räknas med i underlaget" pa ett arbetes sida, nar ROT eller
  *  forsakringen drar ner summan (docs/design.md, "Projektets sida",
  *  2026-12-23): talet pa kvittona och vad som avgar. Ingen rad utan avdrag. */

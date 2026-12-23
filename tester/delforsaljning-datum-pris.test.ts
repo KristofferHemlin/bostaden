@@ -137,7 +137,9 @@ describe("raden i delförsäljningens checklista leder till sidan", () => {
     const rad = html.match(/<li[^>]*data-fraga="datum_pris"[^>]*>([\s\S]*?)<\/li>/);
     if (!rad) throw new Error("checklistan saknar raden datum_pris");
     expect(rad[1]).toContain(
-      `href="/export/delforsaljning/${SALDE}/datum-pris?tillbaka=${encodeURIComponent(DEKLARATIONEN)}"`,
+      // Från frågelistan i en klar deklaration tillbaka till frågelistan
+      // (docs/design.md, Kristoffer 2026-12-23).
+      `href="/export/delforsaljning/${SALDE}/datum-pris?tillbaka=${encodeURIComponent(`${DEKLARATIONEN}?fragor=1`)}"`,
     );
   });
 });

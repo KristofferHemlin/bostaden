@@ -1103,15 +1103,18 @@ describe("en delägare som köpte sin andel senare", () => {
 
     // Testrundan 2026-12-21: Ali såg "Hela bostaden 190 000 kr · din andel 50 %"
     // under 45 000 kr (Kristoffer 2026-12-23). Meningen läses ur design.md.
-    it("Doris: under ruta 4 står varför talet är hennes, inte hela bostaden gånger andelen", async () => {
+    it("Doris: under den sista summan står en gång varför talet är hennes, inte hela bostaden gånger andelen", async () => {
       loggaIn(DORIS);
       const vy = await ExportSida();
-      const html = renderToStaticMarkup(elementFor(vy, "RutaCallout")[0]).replace(/[\u00a0\u202f]/g, " ");
+      const rutor = elementFor(vy, "RutaCallout").map((e) => renderToStaticMarkup(e).replace(/[\u00a0\u202f]/g, " "));
       const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-      const mening = design.match(/\| Under ruta 4 och 5, den som köpt in sig \| \*"([^"]+)"\* \|/)?.[1];
-      if (!mening) throw new Error("design.md saknar meningen under ruta 4 och 5 för den som köpt in sig");
-      expect(html).toContain(mening);
-      expect(html).not.toContain("Hela bostaden");
+      const mening = design.match(/\| Under den sista summan, den som köpt in sig \| \*"([^"]+)"\* \|/)?.[1];
+      if (!mening) throw new Error("design.md saknar meningen under den sista summan för den som köpt in sig");
+      // Webbgenomgången 2026-12-23: meningen stod under båda summorna. Den
+      // står en gång, under den sista (Kristoffer 2026-12-23).
+      expect(rutor.length, "två summor när bostaden är såld").toBe(2);
+      expect(rutor.map((r) => r.split(mening).length - 1)).toEqual([0, 1]);
+      for (const r of rutor) expect(r).not.toContain("Hela bostaden");
     });
 
     it("Anna, som sålde en andel: ingen rad om hela bostaden och ingen mening om köpet", async () => {

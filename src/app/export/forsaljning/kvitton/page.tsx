@@ -337,7 +337,10 @@ export default async function ExportSida() {
             preliminart={preliminart}
             iKortet={andelIKortet !== null}
             olikaTillfallen={olikaTillfallen}
-            kopteIn={kopteIn}
+            // Meningen galler bada rutorna och star en gang, under den sista
+            // summan: sida 2 nar bostaden ar sald (docs/design.md,
+            // Kristoffer 2026-12-23).
+            kopteIn={kopteIn && !ex.sald}
           />
         </Kort>
 

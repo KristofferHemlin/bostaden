@@ -10,11 +10,13 @@
 // som forut.
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-// Deklarationens adress, eller dess fraga i taget (docs/design.md,
+// Deklarationens adress, med eller utan sin fragelista (?fragor=1, dit en
+// rad som andrats i en klar deklaration leder tillbaka; docs/design.md,
+// Kristoffer 2026-12-23), eller dess fraga i taget (docs/design.md,
 // "Checklistan", 2026-12-16) med antalet fragor nar hon borjade, eller
 // en deklarations hogar (src/app/hogar).
 const MONSTER = new RegExp(
-  `^(/hogar(/${UUID})?|/export/(forsaljning|delforsaljning/${UUID}|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
+  `^(/hogar(/${UUID})?|/export/((forsaljning|delforsaljning/${UUID})(\\?fragor=1)?|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
 );
 
 /** En deklarations adress, eller null for allt annat. */
@@ -44,6 +46,12 @@ export function deklarationensAdress(d: { slag: "slut" | "del"; id?: string }): 
 export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: number): string {
   const bas = `/export/svara/${d.slag === "slut" ? "forsaljning" : d.id}`;
   return av === undefined ? bas : `${bas}?av=${av}`;
+}
+
+/** Deklarationens fragelista: adressen med ?fragor=1, dar en klar
+ *  deklaration visar sina fragor i stallet for beloppen. */
+export function fragelistansAdress(d: { slag: "slut" | "del"; id?: string }): string {
+  return `${deklarationensAdress(d)}?fragor=1`;
 }
 
 /** `href` med `tillbaka` som sokparameter, eller `href` som den ar utan. */
