@@ -2453,6 +2453,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 
 - **← Projekt** överst, tillbaka dit hon kom ifrån som förut.
 - **Ett huvudkort** i stället för faktarutan: överst vad projektet räknas som, som dämpad text utan etikett och utan *Ändra*. Under det namnet som sidans rubrik, och under namnet *{delen av bostaden} · {år} · {antal kvitton}* – delen utelämnas när den inte är vald. Efter en linje summan stort i Fraunces med **"räknas med i underlaget"** under. **Ett projekt utan svar har i stället **"på kvittona"** under summan**, eftersom det inte räknas med förrän frågorna är besvarade – *räknas med i underlaget* där vore motsatsen till det rutan under säger. Beslutat 2026-12-13, efter att bygget visade motsägelsen. *Varav … räknas inte* står på en egen rad under det när det gäller. Ett projekt utan kvitton har **"Inga kvitton än"** dämpat i summans plats.
+- **Har bostaden flera ägare står *räknas med i underlaget, för hela bostaden***, eftersom summan är hela bostadens och inte läsarens del. Ensam ägare ser raden som förut. Inget tal ändras, och ingen del räknas ut här: före försäljningen visas inga avdragsbelopp, och läsarens del per kvitto står i underlaget. Beslutat av Kristoffer 2026-12-23, efter webbgenomgången där Saras fasad stod som 60 000 kr fast hennes andel är hälften.
 - **Under *räknas med i underlaget* står talet på kvittona och vad som avgår**, när ROT eller försäkringen gör att summan är lägre än kvittona: *"{belopp} på kvittona, varav ROT {belopp} avgår"*, *"… varav försäkringen {belopp} avgår"* eller *"… varav ROT {belopp} och försäkringen {belopp} avgår"*. Talet på kvittona är utan det som inte hörde till bostaden, samma tal som sorteringen och ändringen av arbetets kvitton visar. Utan avdrag står ingen rad. Beslutat av Kristoffer 2026-12-23, efter att badrummet i testrundan stod med tre olika belopp och ingen förklaring. Bara visning: inget tal räknas annorlunda.
 - **Behöver något ett svar står det i en enda ruta direkt under huvudkortet**, på ljust orange bakgrund med den orange pricken, med dagens text och dagens länk. Ett projekt utan svar har texten *"Frågorna om det här är inte besvarade än. Det tas med i underlaget när du svarat på dem."* och den orange knappen *Svara på frågorna* i rutan; knappen *Lägg till kvitto* är då sandfärgad. **Samma fråga märks bara där**, inte också med en prick under *Frågorna*.
 - Sedan delarna i ordningen **Frågorna, Kvittona, Vad och var**, var och en ett eget kort med rubrik och *Ändra* till höger. Det ersätter ordningen *Vad och var, Frågorna, Kvittona*.
@@ -2538,6 +2539,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Flödets rad om kategorin | *"Sorteras under"* |
 | Under flödets rad om de valda kvittona, när en del inte hörde till bostaden | *"utan {belopp} som inte hörde till bostaden"* |
 | Arbetets sida, under det som räknas med, exempel | *"65 090 kr på kvittona, varav ROT 12 000 kr avgår"* |
+| Arbetets sida, under summan, när bostaden har flera ägare | *"räknas med i underlaget, för hela bostaden"* |
 | Ett arbetes sida, kategorin överst, exempel | *"Förbättring och reparation"* |
 | Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
 
@@ -4210,7 +4212,7 @@ Finns inget att visa står bara frågan.
 
 **Ändra öppnar samma vy för just den frågan**, med svaret ifyllt eller markerat, och sparandet leder tillbaka till deklarationen. En fråga med en egen sida öppnar den sidan, som förut.
 
-**Ändra vid skicket vid slutförsäljningen** öppnar skickfrågan för just det arbetet – samma skärm som när skicket var obesvarat, med svaret markerat – och knappen *"Spara och gå tillbaka"* sparar och leder tillbaka till deklarationen. *Hoppa över* och räknaren *1 av N* finns inte där. Till 2026-12-23 ledde Ändra till arbetets sida, där skicket låg bakom *Visa alla svar* och sparandet stannade kvar. Svaret står fortfarande också på arbetets sida. Beslutat av Kristoffer 2026-12-23, efter testrundan.
+**Ändra vid skicket vid slutförsäljningen** öppnar skickfrågan för just det arbetet – samma skärm som när skicket var obesvarat, med svaret markerat – och knappen *"Spara och gå tillbaka"* sparar och leder tillbaka dit hon tryckte på Ändra: till frågelistan när deklarationen är klar och frågorna visas med *Ändra svaren*, annars till deklarationen. Detsamma gäller varje fråga med en egen sida som öppnas därifrån. Till 2026-12-23 ledde sparandet i en klar deklaration till beloppen, och hon fick trycka på *Ändra svaren* igen. *Hoppa över* och räknaren *1 av N* finns inte där. Till 2026-12-23 ledde Ändra till arbetets sida, där skicket låg bakom *Visa alla svar* och sparandet stannade kvar. Svaret står fortfarande också på arbetets sida. Beslutat av Kristoffer 2026-12-23, efter testrundan.
 
 **Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
 
@@ -4668,11 +4670,11 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Kortet *Det här förs till* har ingen växel** när andelarna fåtts vid olika tillfällen. Det visar läsarens egna belopp och ett tips som säger hennes inköpspris, i stället för tipsen i *Två sätt att redovisa*.
 
-**Raden *Hela bostaden … · din andel …* under ruta 4 och 5 visas inte när andelarna fåtts vid olika tillfällen.** Andelen gäller då inte varje kvitto lika, och hela bostadens tal gånger andelen ger ett annat tal än det som står ovanför. För den som köpt in sig står i stället en mening om varför talet är hennes eget; för den som sålt en andel står ingen rad. Beslutat av Kristoffer 2026-12-23, efter testrundan där Ali såg *Hela bostaden 190 000 kr · din andel 50 %* under 45 000 kr.
+**Raden *Hela bostaden … · din andel …* under ruta 4 och 5 visas inte när andelarna fåtts vid olika tillfällen.** Andelen gäller då inte varje kvitto lika, och hela bostadens tal gånger andelen ger ett annat tal än det som står ovanför. För den som köpt in sig står i stället en mening om varför talet är hennes eget; för den som sålt en andel står ingen rad. Meningen gäller båda rutorna och står en gång, under den sista summan – sida 2 när bostaden är såld. Till 2026-12-23 stod den under båda summorna. Beslutat av Kristoffer 2026-12-23, efter testrundan där Ali såg *Hela bostaden 190 000 kr · din andel 50 %* under 45 000 kr.
 
 | Var | Text |
 |---|---|
-| Under ruta 4 och 5, den som köpt in sig | *"Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig."* |
+| Under den sista summan, den som köpt in sig | *"Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig."* |
 
 **Den som köpt in sig får inga egna skickfrågor.** Skicket före arbetet är projektets, besvarat av den som skapade projektet, och skicket vid försäljningen är bostadens; båda gäller varje delägare som ägde bostaden när arbetet gjordes. Skickflödet vid försäljningen ser likadant ut för henne som för alla andra, men visar bara projekt med ett kvitto från hennes tid – projekt från före hennes tillträde svarar den andra delägaren på. Beslutat av Kristoffer 2026-12-03 14:05.
 
