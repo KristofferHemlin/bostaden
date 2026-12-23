@@ -514,7 +514,7 @@ På startskärmen finns ingen sådan sektion. Att möta en påminnelse varje gå
 
 Kortet har samma form som andelskortet på startskärmen – rubrik, en dämpad mening, pil åt höger – och säger konsekvensen i stället för uppmaningen. Rubriken är *"14 kvitton att sortera"*, och meningen står under *Varför projekt, och knuffen från deklarationen*.
 
-**Kortet räknar som knuffen på deklarationen – beslutat av Kristoffer 2026-12-20.** Talet är kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte – i kvittolistan, i projektlistan och på översikten. Till dess räknade kortet också kvitton med svaret *Räkna inte med det*, och samma bostad kunde visa två olika tal på två skärmar. Kortet visas fortfarande från två kvitton.
+**Kortet räknar som knuffen på deklarationen – beslutat av Kristoffer 2026-12-20.** Talet är kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte – i kvittolistan, i projektlistan och på översikten. Till dess räknade kortet också kvitton med svaret *Räkna inte med det*, och samma bostad kunde visa två olika tal på två skärmar. Kortet visas från första kvittot sedan 2026-12-23 (se *Kvittolistans ingång*).
 
 **Meningen löd till 2026-12-18 *"Tills du berättat vad de gällde är talen i ditt underlag ungefärliga."*** Den var inte sann: ett kvitto utan projekt räknas inte alls, och före en försäljning visar appen inga tal i underlaget. Styckena nedan om konsekvensen är skrivna för den meningen.
 
@@ -2317,7 +2317,7 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Bostadskortet ersätter de tre metrikrutorna.** Samma tre tal och samma etiketter, men i ett kort i text-primar med ljus text: "Utgifter totalt" som etikett och beloppet stort i Fraunces (omkring 34 px på telefon, får aldrig brytas), under en tunn linje "Utgifter {år}" och "Antal kvitton" bredvid varandra, och "Visa alla →" nere till höger. Hela kortet leder till /kostnad som förut. En mjuk ljus form i övre högra hörnet, som på landningssidans mörka band. Skälet: det stora talet är det man öppnar appen för att se, och tre lika rutor gjorde att "kr" bröts på egen rad.
 
-**Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto står då inte på översikten (se *En såld bostad* nedan).
+**Efter en försäljning blir bostadskortet grönt** (text-klart som yta) och etiketten blir "Såld {datum} · Utgifter totalt", med datumet fetstilt. Under linjen står då bara "Antal kvitton", inte "Utgifter {år}": efter försäljningsåret kan det talet bara bli 0 kr. Beslutat av Kristoffer 2026-12-23, efter testrundan där en bostad såld 2025 visade "Utgifter 2026: 0 kr". Det löser förbättringslistans punkt 5. När deklarationen är klar visar deklarationskortet talen att föra in (förbättringsutgifter och vinst eller förlust, ur beräkningen) och knappen "Öppna underlaget" som skärmens orange element. Lägg till kvitto står då inte på översikten (se *En såld bostad* nedan).
 
 **Lägg till kvitto har en kameraikon** och står direkt under bostadskortet. Den är skärmens enda orange element. **En såld bostad har ingen sådan knapp på översikten** (nedan). Till 2026-12-15 stod här *utom i läget ovan*, alltså först när deklarationen var klar, och 2026-12-15–16 blev knappen en sandknapp efter försäljningen.
 
@@ -2384,6 +2384,11 @@ Kvittolistan, översiktens sex senaste och projektets egen kvittolista visar ett
 - **Andra raden** är leverantör och datum, skilda av en mittpunkt, i rak stil. Datumet bryts aldrig.
 - **Beloppet till höger.** På översikten står *räknas med* under beloppet. I kvittolistan och projektets lista står avdragsraderna kvar under andra raden, med dagens lydelse (*"varav ROT 6 000 kr, avgår"*), och *räknas med* står sist på den sista av dem, efter en mittpunkt, i `--text-klart`. **Mittpunkten följer avdraget, och *{belopp} räknas med* bryts aldrig från sitt belopp**: ryms det inte flyttar det helt till nästa rad, så att *räknas med* aldrig står ensamt och ingen rad börjar med mittpunkten. Beslutat 2026-12-14, efter att raden setts bruten vid 375 px.
 - **Projektets lista har ingen *räknas med*.** Talet räknas för hela kvittot och inte för den del som hör till projektet, så det vore fel tal där.
+- **Ett kvitto som inte är sorterat har ingen *räknas med***, i kvittolistan och bland startskärmens senaste kvitton. Det bär i stället tillståndsraden *Inte sorterat*, i samma form som de andra tillståndsraderna: beloppet dämpat, ROT och privat del kvar. Ett kvitto räknas med först när det är sorterat, och raden sa annars emot påminnelsen ovanför. Ett utkast och ett kvitto med svaret *Räkna inte med det* har sina egna rader. Beslutat av Kristoffer 2026-12-23, efter testrundan där ett osorterat kvitto visade *48 000 kr räknas med*.
+
+| Var | Text |
+|---|---|
+| Kvittots rad i listorna, inte sorterat | *"Inte sorterat"* |
 - Tillstånden och deras texter är oförändrade.
 
 Den kursiva andra raden och märket sist på den är borta: ikonrutan bär bilagan.
@@ -2448,6 +2453,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 
 - **← Projekt** överst, tillbaka dit hon kom ifrån som förut.
 - **Ett huvudkort** i stället för faktarutan: överst vad projektet räknas som, som dämpad text utan etikett och utan *Ändra*. Under det namnet som sidans rubrik, och under namnet *{delen av bostaden} · {år} · {antal kvitton}* – delen utelämnas när den inte är vald. Efter en linje summan stort i Fraunces med **"räknas med i underlaget"** under. **Ett projekt utan svar har i stället **"på kvittona"** under summan**, eftersom det inte räknas med förrän frågorna är besvarade – *räknas med i underlaget* där vore motsatsen till det rutan under säger. Beslutat 2026-12-13, efter att bygget visade motsägelsen. *Varav … räknas inte* står på en egen rad under det när det gäller. Ett projekt utan kvitton har **"Inga kvitton än"** dämpat i summans plats.
+- **Under *räknas med i underlaget* står talet på kvittona och vad som avgår**, när ROT eller försäkringen gör att summan är lägre än kvittona: *"{belopp} på kvittona, varav ROT {belopp} avgår"*, *"… varav försäkringen {belopp} avgår"* eller *"… varav ROT {belopp} och försäkringen {belopp} avgår"*. Talet på kvittona är utan det som inte hörde till bostaden, samma tal som sorteringen och ändringen av arbetets kvitton visar. Utan avdrag står ingen rad. Beslutat av Kristoffer 2026-12-23, efter att badrummet i testrundan stod med tre olika belopp och ingen förklaring. Bara visning: inget tal räknas annorlunda.
 - **Behöver något ett svar står det i en enda ruta direkt under huvudkortet**, på ljust orange bakgrund med den orange pricken, med dagens text och dagens länk. Ett projekt utan svar har texten *"Frågorna om det här är inte besvarade än. Det tas med i underlaget när du svarat på dem."* och den orange knappen *Svara på frågorna* i rutan; knappen *Lägg till kvitto* är då sandfärgad. **Samma fråga märks bara där**, inte också med en prick under *Frågorna*.
 - Sedan delarna i ordningen **Frågorna, Kvittona, Vad och var**, var och en ett eget kort med rubrik och *Ändra* till höger. Det ersätter ordningen *Vad och var, Frågorna, Kvittona*.
 
@@ -2515,7 +2521,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 **Sidan är en lista.** Överst, när kvitton inte är sorterade, ett kort med raden, meningen och den orange knappen. Knappen öppnar valet av kvitton, första skärmen i flödet, och därefter frågorna. Ett arbete vars frågor väntar står i ett eget kort med pricken och *"Frågorna väntar på svar"*. Sedan ett kort per kategori, i ordningen ovan, med kategorin som rubrik och en rad per arbete med namnet hon gav det, året och beloppet. Kvitton som saknar belopp eller datum kompletteras från kvittolistan och deklarationens frågor. Överst står *← Kvitton*.
 
-**Kvittolistans ingång.** Kortet *N kvitton att sortera* leder till sorteringen vid två eller fler. Annars står länken *"Sortera kvittona"* ovanför listan, dämpad och högerställd. Den rör inte raderna.
+**Kvittolistans ingång.** Kortet *N kvitton att sortera* leder till sorteringen från första kvittot, och med ett kvitto heter det *1 kvitto att sortera*. Ett utkast räknas inte, eftersom det inte går att sortera förrän det har ett belopp; utkasten har sin egen rad i listan. Gränsen var två till 2026-12-23, och då sa kvittolistan ingenting medan deklarationen sa *1 kvitto att sortera* (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23). Utan kvitton att sortera står länken *"Sortera kvittona"* ovanför listan, dämpad och högerställd. Den rör inte raderna.
 
 | Var | Text |
 |---|---|
@@ -2530,8 +2536,21 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Knappen på valet av kvitton | *"Svara på frågorna"* |
 | Flödets sista knapp | *"Spara"* |
 | Flödets rad om kategorin | *"Sorteras under"* |
+| Under flödets rad om de valda kvittona, när en del inte hörde till bostaden | *"utan {belopp} som inte hörde till bostaden"* |
+| Arbetets sida, under det som räknas med, exempel | *"65 090 kr på kvittona, varav ROT 12 000 kr avgår"* |
 | Ett arbetes sida, kategorin överst, exempel | *"Förbättring och reparation"* |
 | Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
+
+**Frågan i deklarationen om ett osorterat kvitto leder direkt till sorteringen av just det kvittot**, inte till listan. Där finns båda vägarna: frågorna, och sist på första frågan *Räkna inte med det* med valets hjälptext under – samma ord och samma hjälptext som på kvittots sida och i en fråga i taget. Till 2026-12-23 ledde frågan till listan, två steg från valet, och valet hette *Det hör inte till bostaden* i sorteringen. Beslutat av Kristoffer 2026-12-23, efter testrundan.
+
+**Flödet visar namnet arbetet får, från första frågan – beslutat av Kristoffer 2026-12-23.** Överst står *"Arbetet kommer att heta"* och under det namnet appen föreslår, ur kvittonas anteckningar eller leverantör som förut, med länken *"Byt namn"*. Länken öppnar ett fält med namnet ifyllt, och det hon skriver där är det namn som sparas. Ett tomt fält är inget namn, och då sparas förslaget. Under namnet står antalet kvitton och beloppet. Någon egen fråga om namnet ställs inte. Till 2026-12-23 visade raden *"{första kvittot} och {n} till"*, och arbetet fick ett annat namn när det sparades. På arbetets sida står *"Byt namn"* under rubriken och leder till *Vad och var*, där namnet ändras.
+
+| Var | Text |
+|---|---|
+| Flödet, ovanför namnet | *"Arbetet kommer att heta"* |
+| Flödet och arbetets sida, länken vid namnet | *"Byt namn"* |
+
+**Beloppet på flödets rad om de valda kvittona är det frågorna räknar med** – kvittona utan det som inte hörde till bostaden, före ROT – och inte kvittonas totalsumma. Det är samma tal som merkostnadsfrågan jämför med och som ändringen av arbetets kvitton visar. Skiljer det sig från kvittona står skälet på raden under. Beslutat av Kristoffer 2026-12-23; till dess visade raden totalsumman, och badrummet stod som 66 380 kr där och 65 090 kr i frågan.
 
 **Texten överst på valet av kvitton är:** *"Välj ett eller flera kvitton som gäller samma arbete och svara för dem på en gång. Inget sparas förrän du trycker Spara. Lämnar du mitt i finns dina svar kvar i den här webbläsaren."* Godkänt av Kristoffer 2026-12-21. Arbetet sparas först när hon trycker *Spara*, och svaren dessförinnan ligger kvar i webbläsaren tills dess eller tills hon trycker *Börja om*.
 
@@ -2543,7 +2562,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 **Överst på startskärmen står ett kort, aldrig två, i den här ordningen:**
 
-1. **Kvitton utan projekt** – *N kvitton utan projekt*, samma kort och samma gräns som i kvittolistan: det visas vid två eller fler.
+1. **Kvitton utan projekt** – *N kvitton utan projekt*: det visas vid två eller fler. I kvittolistan visas samma kort från första kvittot sedan 2026-12-23, men här står det i tur med köpeskillingen och andelen, och ett kvitto ska inte skjuta undan dem.
 2. **Frågan om bostaden** – köpeskillingen om den saknas, annars ägarandelen. Den visas när kvittokortet inte gör det, **också på en tom startskärm**, ovanför välkomstkortet.
 
 Kortet om kvittona går först eftersom det är det som gör talen rätt för det hon redan lagt in. Andelsfrågan väntar inte för att den är mindre viktig, utan för att två kort i rad på skärmens topp drar blicken från *Lägg till kvitto* och läses som en att-göra-lista.
@@ -2702,7 +2721,13 @@ Storlek hör hemma i inställningar, inte här. Den används inte i någon berä
 
 **Uppslagningen fyller i orten, men skriver aldrig över det användaren skrivit.** Ändrat 2026-10-20, efter att *Enköping* blev *Älta* utan ett ord. Den fyller i när fältet är tomt, och när det som står där kom från en tidigare uppslagning — annars skulle ett andra adressval behålla den första adressens ort. Uppslagningen är asynkron, så fältet läses när svaret kommer och inte när adressen valdes; en ort som skrivs medan svaret är på väg överlever också.
 
-**Priset är att en sparad ort räknas som användarens.** I inställningarnas kort *Bostaden* vet fältet inte varifrån orten en gång kom, så den som byter till en adress i en annan ort får byta orten själv. Det är rätt pris: **att aldrig skriva över ett skrivet värde är värt mer än att slippa ett extra fält ibland.**
+**En sparad ort ersätts när hon väljer ett förslag, en ort hon skrivit nu gör det inte.** Beslutat av Kristoffer 2026-12-23, efter att Svartbäcksgatan 15 i Uppsala fick stå kvar med orten Borås i inställningarnas kort *Bostaden*. Att välja ett förslag är att välja en adress i en ort, och en sparad ort som står kvar ger en bostad med två orter. Det hon skrivit i ortfältet sedan sidan öppnades rör uppslagningen fortfarande aldrig, och skriver hon adressen fritt rörs orten inte alls. När uppslagningen bytt en ort som stod där står en mening under ortfältet. Till 2026-12-23 räknades en sparad ort som hennes, och den som bytte till en adress i en annan ort fick byta orten själv.
+
+**Förslagslistan öppnas bara medan adressfältet har fokus.** Ett svar som kommer efter att hon lämnat fältet öppnar den inte, och en sökning som väntar avbryts när hon lämnar det. Till 2026-12-23 kunde ett sent svar öppna listan över nästa fält, i registreringen över datumfältet (testrundan 2026-12-21). Listan stängs av Escape, av att hon lämnar fältet och av att hon väljer, i registreringen och i inställningarna.
+
+| Var | Text |
+|---|---|
+| Under ortfältet, när ett valt förslag bytt orten | *"Orten är ifylld från förslaget du valde."* |
 
 **En flytande lista får aldrig täcka en knapp som utför något.** Förslagslistan ligger `absolute` och utanför flödet, så den flyttar ingenting när den stängs — men med fyra eller fem förslag är den hög nog att lägga sig över *Spara bostad*. Ett tryck där **väljer ett förslag i stället för att spara**, och eftersom adressen byts och listan stängs ser det ut som att ingenting hände. Nästa tryck sparar, och användaren har lärt sig att appen behöver två tryck.
 
@@ -4174,6 +4199,7 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 - Köpkostnaderna, försäljningsutgifterna: beloppet
 - Första ägaren, samma del, redan deklarerad, arbetet före försäljningen: *Ja* eller *Nej*
 - Ägarandelen: läsarens andel, *"{andel} %"*
+- Ägarandelen i en delförsäljning: vad hon ägde före och vad hon sålde, till vem och vilken dag, *"Du ägde {före} och sålde {såld} till {köpare} {datum}"*, till exempel *Du ägde 100 % och sålde 50 % till ali@exempel.se 2024-01-01*. Till 2026-12-23 stod bara *50 %*, som kunde läsas som att hon sålde en del av sin halva (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23)
 - Datum och försäljningspris: *"{datum} · {belopp}"*
 - Skicket vid slutförsäljningen: *"{före} {ord} → {efter} {ord}"*, med skalans ord, till exempel *1 Dåligt skick → 4 Nästan nytt skick*; saknas skicket före arbetet bara det efter
 - Skicket när andelen såldes: *"{skick} {ord}"*
@@ -4183,6 +4209,8 @@ Finns inget att visa står bara frågan.
 **En fråga i taget.** *Svara på frågorna* öppnar de obesvarade frågorna en i taget, i rutans ordning, på en egen sida med deklarationens rubrik som tillbakalänk. Överst *Fråga N av M*, där M är antalet som återstod när hon började. Frågan står i rubrikstil, och under den samma fält, hjälptexter och svar som förut, sparade med samma serveråtgärder. **En valfråga går vidare av sig själv**: ett tryck på *Ja* eller *Nej* sparar och visar nästa fråga, som i projektets frågeflöde. **En beloppsfråga har *Nästa*** som primärknapp. En fråga med en egen sida – tillträdet, första ägaren, andelen, datum och pris, samma del och skicket vid slutförsäljningen – står som de andra, med primärknappen *Svara* under, som öppnar den sidan. De sidor som redan leder tillbaka till checklistan leder då vidare i flödet; tillträdet och en obesvarad andel sparas i inställningarna, som förut. **Flödet hoppar inte själv till en annan sida**: sidans tillbakalänk leder till flödet, och ett flöde som skickade henne vidare direkt skulle skicka henne tillbaka dit igen. Skicket när andelen såldes har sex kortval och går vidare av sig själv. När ingen fråga återstår leder flödet till deklarationen.
 
 **Ändra öppnar samma vy för just den frågan**, med svaret ifyllt eller markerat, och sparandet leder tillbaka till deklarationen. En fråga med en egen sida öppnar den sidan, som förut.
+
+**Ändra vid skicket vid slutförsäljningen** öppnar skickfrågan för just det arbetet – samma skärm som när skicket var obesvarat, med svaret markerat – och knappen *"Spara och gå tillbaka"* sparar och leder tillbaka till deklarationen. *Hoppa över* och räknaren *1 av N* finns inte där. Till 2026-12-23 ledde Ändra till arbetets sida, där skicket låg bakom *Visa alla svar* och sparandet stannade kvar. Svaret står fortfarande också på arbetets sida. Beslutat av Kristoffer 2026-12-23, efter testrundan.
 
 **Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
 
@@ -4246,7 +4274,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka."*, före försäljningen *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen."*, eftersom det inte finns någon fråga som kan komma tillbaka förrän bostaden är såld, primärknappen *Sortera kvittot* och länken *"Räkna med det igen"*.
 
-**I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat har kvar raden *räknas med* tills vidare.
+**I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat bär sedan 2026-12-23 tillståndet *Inte sorterat* (se *Listrader*).
 
 #### Den klara deklarationen
 
@@ -4640,6 +4668,12 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Kortet *Det här förs till* har ingen växel** när andelarna fåtts vid olika tillfällen. Det visar läsarens egna belopp och ett tips som säger hennes inköpspris, i stället för tipsen i *Två sätt att redovisa*.
 
+**Raden *Hela bostaden … · din andel …* under ruta 4 och 5 visas inte när andelarna fåtts vid olika tillfällen.** Andelen gäller då inte varje kvitto lika, och hela bostadens tal gånger andelen ger ett annat tal än det som står ovanför. För den som köpt in sig står i stället en mening om varför talet är hennes eget; för den som sålt en andel står ingen rad. Beslutat av Kristoffer 2026-12-23, efter testrundan där Ali såg *Hela bostaden 190 000 kr · din andel 50 %* under 45 000 kr.
+
+| Var | Text |
+|---|---|
+| Under ruta 4 och 5, den som köpt in sig | *"Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig."* |
+
 **Den som köpt in sig får inga egna skickfrågor.** Skicket före arbetet är projektets, besvarat av den som skapade projektet, och skicket vid försäljningen är bostadens; båda gäller varje delägare som ägde bostaden när arbetet gjordes. Skickflödet vid försäljningen ser likadant ut för henne som för alla andra, men visar bara projekt med ett kvitto från hennes tid – projekt från före hennes tillträde svarar den andra delägaren på. Beslutat av Kristoffer 2026-12-03 14:05.
 
 **Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
@@ -4763,7 +4797,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 - **Vägen tillbaka** är *← Inställningar*, och textknappen under *Skapa inbjudan* är *Avbryt*. Båda leder tillbaka till inställningarna utan att spara. Här har hon själv valt att bjuda in, så det är ett avbrott och inget erbjudande hon tackar nej till
 - **Rubriken** är *Bjud in någon till bostaden*, samma ord som knappen
 - **Hennes egen andel är ett fält**, *Din andel*, först bland andelarna och förifyllt med andelen ur *Förvärvet*, med hjälptexten *Ändra den om ni delar på ägandet.* Är andelen inte angiven är fältet tomt. Den ändrade andelen sparas när inbjudan skapas, som förut
-- **Cirkeln följer fälten medan hon skriver:** hennes del i `--text-primar`, delägarens i en ljusare ton av samma färg, övriga delägares och väntande inbjudningars i en ännu ljusare, och resten `--yta-nedsankt`. Talet bredvid är hennes andel som den står i fältet, och under det står *Din andel*. Är fältet tomt eller ogiltigt står *–*
+- **Cirkeln följer fälten medan hon skriver:** hennes del i `--text-primar`, delägarens i en ljusare ton av samma färg, övriga delägares och väntande inbjudningars i en ännu ljusare, och resten `--yta-nedsankt`. Talet bredvid är hennes andel som den står i fältet, och under det står *Din andel*. Är fältet tomt eller ogiltigt står i stället för talet en uppmaning i brödtextens storlek, *Fyll i andelarna nedan*. Till 2026-12-23 stod där ett ensamt *–* i rubrikens storlek, som lästes som en rubrik (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23)
 - **Övriga delägare och väntande inbjudningar räknas in** i märket *Resten* och i rutan vid över 100 %, som i kortet *Tillgång*
 
 **Efter Skapa inbjudan** visar sidan koden och länken med rubriken *Inbjudan är skapad*, som steget, och textknappen *Klar* leder tillbaka till inställningarna. Sidan skickar aldrig vidare för att en inbjudan finns – det är den som visar koden för den inbjudan hon just skapade.
@@ -4772,6 +4806,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 |---|---|
 | Inställningarnas inbjudningssida, rubrik | *"Bjud in någon till bostaden"* |
 | Inställningarnas inbjudningssida, raden under andelen | *"Din andel"* |
+| Inställningarnas inbjudningssida, i stället för talet när andelen saknas | *"Fyll i andelarna nedan"* |
 | Inställningarnas inbjudningssida, fältet för den egna andelen | *"Din andel"* |
 | Inställningarnas inbjudningssida, hjälptexten under den egna andelen | *"Ändra den om ni delar på ägandet."* |
 | Inställningarnas inbjudningssida, textknappen | *"Avbryt"* |
