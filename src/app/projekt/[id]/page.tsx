@@ -31,10 +31,10 @@ import {
   projektetsBelopp,
 } from "@/doman/atgardsberakning";
 import { BOSTADSDEL_RAD, bostadsdelText } from "@/doman/bostadsdel";
-import { antalKvittonText } from "@/lib/kvittolista";
+import { antalKvittonText, arbetetsAvdragsRad } from "@/lib/kvittolista";
 import { obesvaratIProjektet } from "@/lib/projektets-svar";
 import { ATGARDSTYP_TEXT, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
-import { HOGENS_NAMN, hogFor } from "@/lib/hogar";
+import { BYT_NAMN, HOGENS_NAMN, hogFor } from "@/lib/hogar";
 import {
   merkostnadUpplysning,
 } from "@/doman/regeltext";
@@ -168,6 +168,16 @@ export default async function ProjektSida({
   const forsakringIRutan = forsakringAndrad;
   const namn = projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn;
   const summa = kostnader.length > 0 ? formateraKronor(projektSumma(kostnader, projekt)) : null;
+  // ROT och forsakringen var for sig: summan utan forsakringen ar kvittonas
+  // efter ROT. Bara visning; talen ar beraknings egna.
+  const utanForsakring = projektSumma(kostnader, { id, forsakringsersattning: null });
+  const avdragsRad = oklassificerad
+    ? undefined
+    : arbetetsAvdragsRad(
+        belopp,
+        Math.round(belopp - utanForsakring),
+        Math.round(utanForsakring - projektSumma(kostnader, projekt)),
+      );
   // Under namnet: delen, aret och antalet kvitton – det som saknas utelamnas.
   // Varje del ar ett eget element. Aret bar en etikett for uppläsaren, som
   // raden År hade: utan den ar ett ensamt "2025" bara ett tal.
@@ -312,6 +322,15 @@ export default async function ProjektSida({
             omlaggningen heter som sina kvitton (docs/design.md, "Projekt som
             skapades före omläggningen"). */}
         <h1 className="mt-1 break-words font-rubrik text-2xl text-text-primar">{namn}</h1>
+        {/* Namnet andras i Vad och var (docs/design.md, "Sortera kvittona",
+            2026-12-23). */}
+        <Link
+          href={`/projekt/${id}/vad-och-var`}
+          className="-my-2 inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+          data-byt-namn=""
+        >
+          {BYT_NAMN}
+        </Link>
         {metadelar.length > 0 ? (
           <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-metarad="">
             {metadelar.map((d, i) => (
@@ -337,6 +356,14 @@ export default async function ProjektSida({
               ) : (
                 <p className="mt-0.5 font-granssnitt text-sm text-text-klart">räknas med i underlaget</p>
               )}
+              {/* Talet pa kvittona och vad som avgar, sa att summan har inte
+                  ser ut som ett annat arbete an i sorteringen och andringen
+                  (docs/design.md, "Projektets sida", 2026-12-23). */}
+              {avdragsRad ? (
+                <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-avdragsrad="">
+                  {avdragsRad}
+                </p>
+              ) : null}
               {/* Summan krymper inte for ett kvitto som inte ger avdrag – det
                   ar kvar i fordelningens bas – men den sager hur mycket av den
                   som inte raknas (docs/design.md, "Och summan säger vad den

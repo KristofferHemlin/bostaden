@@ -208,6 +208,53 @@ describe("projektets sida", () => {
     s.stang();
   });
 
+  // Testrundan 2026-12-21: badrummet stod som 66 380, 65 090 och 53 090 kr
+  // utan förklaring (Kristoffer 2026-12-23). Lydelsens form läses ur
+  // design.md; talen räknas av beräkningen, och raden prövar att de visas.
+  it("under räknas med står talet på kvittona och vad som avgår, och ingen rad utan avdrag", async () => {
+    const d = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const exempel = d.match(/^\| Arbetets sida, under det som räknas med, exempel \| \*"([^"]+)"\* \|$/m)?.[1];
+    if (!exempel) throw new Error("design.md saknar exemplet för arbetets sida");
+    const form = exempel.replace(/\d[\d\u00a0 ]*kr/g, "{belopp}");
+    expect(form).toBe("{belopp} på kvittona, varav ROT {belopp} avgår");
+
+    // Färghuset: 10 000 kr, varav 2 000 kr ROT och 1 000 kr som inte hörde till bostaden.
+    const { db } = h;
+    const k = db.lagg("kostnad", {
+      bostad_id: X, leverantor: "Måleri AB", totalbelopp: 1_000_000, rot_utnyttjat: 200_000,
+      dokumentdatum: datum("2024-06-02"), betaldatum: datum("2024-06-02"), skapad_av: ANNA,
+    });
+    const r1 = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Målning", belopp: 900_000 });
+    db.lagg("radfordelning", { kostnadsrad_id: r1.id, projekt_id: MALADE, privat: false, andel: 1 });
+    const r2 = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Grill", belopp: 100_000 });
+    db.lagg("radfordelning", { kostnadsrad_id: r2.id, projekt_id: null, privat: true, andel: 1 });
+
+    const s = await sidan(MALADE);
+    const rad = s.div.querySelector("[data-avdragsrad]");
+    // 5 000 + 9 000 kr på kvittona; ROT 2 000 kr ligger helt på bostadens 9 000.
+    expect(rad?.textContent).toBe(
+      form.replace("{belopp}", "14\u00a0000\u00a0kr").replace("{belopp}", "2\u00a0000\u00a0kr"),
+    );
+    expect(s.div.querySelector("[data-huvudsumma]")?.textContent).toBe("12\u00a0000\u00a0kr");
+    s.stang();
+
+    const f = await sidan(FONSTER);
+    expect(f.div.querySelector("[data-avdragsrad]"), "utan avdrag ingen rad").toBeNull();
+    f.stang();
+  });
+
+  it("Byt namn står under rubriken och leder till Vad och var", async () => {
+    const d = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const text = d.match(/^\| Flödet och arbetets sida, länken vid namnet \| \*"([^"]+)"\* \|$/m)?.[1];
+    if (!text) throw new Error("design.md saknar länken vid namnet");
+    const s = await sidan(FONSTER);
+    const rubrik = s.div.querySelector("[data-huvudkort] h1");
+    const lank = rubrik?.nextElementSibling;
+    expect(lank?.textContent).toBe(text);
+    expect(lank?.getAttribute("href")).toBe(`/projekt/${FONSTER}/vad-och-var`);
+    s.stang();
+  });
+
   it("ett projekt utan svar säger på kvittona under summan, aldrig räknas med i underlaget", async () => {
     const s = await sidan(HOG);
     const kortet = s.div.querySelector<HTMLElement>("[data-huvudkort]")!;

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
@@ -317,6 +319,27 @@ describe("vägen tillbaka, renderad", () => {
     return m[1].replace(/&amp;/g, "&");
   };
 
+  // Valet hette "Det hör inte till bostaden" i sorteringen till 2026-12-23
+  // (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23): nu samma ord
+  // och hjälptext som på kvittots sida, ur design.md.
+  it("sorteringens första fråga har valet Räkna inte med det, med valets hjälptext", async () => {
+    await seeda();
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const rad = (var_: string) => {
+      const m = design.match(new RegExp(`^\\| ${var_} \\| \\*"([^"]+)"\\* \\|$`, "m"));
+      if (!m) throw new Error(`design.md saknar raden ${var_}`);
+      return m[1];
+    };
+    const html = renderToStaticMarkup(
+      (await SvaraForHogSida({ searchParams: Promise.resolve({ k: SNICKERI }) })) as ReactElement,
+    );
+    const div = html.match(/<div[^>]*data-rakna-inte-med=""[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    if (!div) throw new Error("valet Räkna inte med det finns inte på första frågan");
+    const delar = [...div.matchAll(/>([^<>]+)</g)].map((m) => m[1].replace(/&#x27;|&quot;/g, "")).filter((t) => t.trim());
+    expect(delar).toEqual([rad("Valet"), rad("Valets hjälptext")]);
+    expect(html).not.toContain("Det hör inte till bostaden");
+  });
+
   it("en hög från kvittots sida: Stäng och det dolda fältet leder dit", async () => {
     await seeda();
     const html = renderToStaticMarkup(
@@ -386,8 +409,27 @@ describe("listornas rad för ett kvitto som inte räknas med", () => {
     return m[1].split(" ").includes("text-text-sekundar");
   };
 
-  it("obesvarat: raden säger räknas med som förut, med beloppet odämpat", async () => {
+  // Till 2026-12-23 sade ett osorterat kvitto "räknas med" (testrundan
+  // 2026-12-21, beslutat av Kristoffer 2026-12-23): nu "Inte sorterat", ur
+  // design.md, och beloppet dämpat.
+  it("osorterat och obesvarat: raden säger Inte sorterat, och beloppet dämpat", async () => {
     await seeda();
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const text = design.match(/\| Kvittots rad i listorna, inte sorterat \| \*"([^"]+)"\* \|/)?.[1];
+    if (!text) throw new Error("design.md saknar raden för ett kvitto som inte är sorterat");
+    for (const html of [(await oversikten()).html, await listan()]) {
+      const r = raden(html);
+      expect(r.html).not.toContain("data-raknas-med");
+      const t = r.html.match(/<p[^>]*data-tillstand=""[^>]*>([^<]*)<\/p>/)?.[1];
+      expect(t).toBe(text);
+      expect(beloppetDampat(r.html)).toBe(true);
+    }
+  });
+
+  it("sorterat: raden säger räknas med som förut, med beloppet odämpat", async () => {
+    await seeda();
+    const sn = h.db.tabell("kostnadsrad").find((r) => r.kostnad_id === SNICKERI)!;
+    h.db.lagg("radfordelning", { kostnadsrad_id: sn.id, projekt_id: FONSTREN, andel: 1 });
     for (const html of [(await oversikten()).html, await listan()]) {
       const r = raden(html);
       // "{x} räknas med" i två delar som var för sig inte bryts (kvittorad.tsx).

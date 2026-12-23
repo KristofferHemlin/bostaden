@@ -34,12 +34,16 @@ export const dynamic = "force-dynamic";
 export default async function SkickForsaljningSida({
   searchParams,
 }: {
-  searchParams: Promise<{ tillbaka?: string }>;
+  searchParams: Promise<{ tillbaka?: string; projekt?: string }>;
 }) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const sok = await searchParams;
   // Fran en rad i en deklarations checklista: dit efter svaren, inte vidare
   // i forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
-  const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
+  const tillbaka = tolkaTillbaka(sok.tillbaka);
+  // "Ändra" vid ett besvarat skick: samma fraga for just det projektet, med
+  // svaret valt (docs/design.md, Kristoffer 2026-12-23).
+  const andraProjekt = typeof sok.projekt === "string" ? sok.projekt : null;
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
@@ -93,6 +97,24 @@ export default async function SkickForsaljningSida({
     },
   });
   const arText = projektarTextKarta(kandidater, kvitton);
+
+  if (andraProjekt !== null) {
+    const p = kandidater.find((x) => x.id === andraProjekt && x.skick_forsaljning !== null);
+    if (!p) redirect(tillbaka ?? "/export");
+    return (
+      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}>
+        <SkickForsaljningFlode
+          atgarder={[{ id: p.id, namn: p.namn, arText: arText.get(p.id) ?? null, skickForvarv: p.skick_forvarv, forval: p.skick_forsaljning }]}
+          antal={1}
+          besvarade={0}
+          tillbaka={tillbaka}
+          andra
+          flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
+          nasta={{ href: tillbaka ?? "/export", text: "Till deklarationen" }}
+        />
+      </Skarm>
+    );
+  }
   // I kvittonas ordning, inte etikettens: aret star bredvid varje atgard.
   const atgarder = iKvittonasArsordning(kandidater, kvitton)
     .filter(behoverSkickForsaljning)

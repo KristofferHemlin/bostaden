@@ -18,7 +18,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { hogarnasAdress } from "@/lib/hogar";
+import { sorteringAvKvittot } from "@/lib/hogar";
 import { NASTA, SVARA, deklarationensRubrik, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
@@ -55,10 +55,11 @@ export default async function SvaraSida({
   const andra = typeof sok.fraga === "string";
   const f = andra ? fragor.find((x) => fragansId(x) === sok.fraga) : fragor.find((x) => !x.besvarad);
   if (!f) redirect(andra ? `${adress}?fragor=1` : adress);
-  // Kvitton utan hog besvaras alla pa en gang, i deklarationens hogar
-  // (src/app/hogar), i stallet for ett i taget.
+  // Ett kvitto utan hog leder direkt till sorteringen av just det kvittot,
+  // dar fragorna och "Räkna inte med det" finns (docs/design.md, Kristoffer
+  // 2026-12-23; till dess till listan over hogar).
   if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog") {
-    redirect(hogarnasAdress(d));
+    redirect(sorteringAvKvittot(f.kvittofraga.id, d));
   }
 
   const angivet = Number(sok.av);

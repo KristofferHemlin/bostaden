@@ -27,6 +27,13 @@ export function hogarnasAdress(d: { slag: "slut" | "del"; id?: string }): string
   return d.slag === "slut" ? HOGARNAS_ADRESS : `${HOGARNAS_ADRESS}/${d.id}`;
 }
 
+/** Sorteringen av just ett kvitto, fran deklarationens fraga om det. Efter
+ *  sparandet leder den till deklarationens hogar (docs/design.md, Kristoffer
+ *  2026-12-23). */
+export function sorteringAvKvittot(kostnadId: string, d: { slag: "slut" | "del"; id?: string }): string {
+  return `${HOGARNAS_ADRESS}/svara?k=${kostnadId}${d.slag === "del" ? `&d=${d.id}` : ""}`;
+}
+
 /** En hogaradress ur formular eller adressfalt, eller null for allt annat –
  *  vardet styr en omdirigering och far inte kunna peka nagon annanstans. */
 export function tolkaHogarnasAdress(varde: unknown): string | null {
@@ -66,14 +73,26 @@ export const HOGARNAS_ORDNING: Hog[] = ["forbattring", "delvis", "reparation", "
  *  bryter listan. */
 const MAX_NAMN = 80;
 
+/** Ovanfor namnet i sorteringen (docs/design.md, "Sortera kvittona"). */
+export const ARBETET_KOMMER_ATT_HETA = "Arbetet kommer att heta";
+/** Lanken vid namnet i sorteringen och pa arbetets sida. */
+export const BYT_NAMN = "Byt namn";
+
 /**
  * Det dolda projektets namn, ur kvittona hon valde (designforslaget, avsnittet
  * Datamodellen): kvittonas gemensamma "Vad gällde det?", annars det forsta
  * kvittots, annars leverantoren, annars "Kvitton". Namnet visas bara som
  * rubrik dar en hog listas; det avgor inget tal.
  */
-export function namnForHog(kvitton: readonly { anteckning: string | null; leverantor: string | null }[]): string {
+export function namnForHog(
+  kvitton: readonly { anteckning: string | null; leverantor: string | null }[],
+  /** Namnet hon skrev under "Byt namn". Tomt ar inget namn, och da galler
+   *  forslaget (docs/design.md, "Sortera kvittona", 2026-12-23). */
+  eget?: string | null,
+): string {
   const rensa = (s: string | null) => (s ?? "").trim().replace(/\s+/g, " ");
+  const egetRensat = rensa(eget ?? null);
+  if (egetRensat !== "") return egetRensat.length > MAX_NAMN ? `${egetRensat.slice(0, MAX_NAMN - 1).trimEnd()}…` : egetRensat;
   const anteckningar = kvitton.map((k) => rensa(k.anteckning)).filter((s) => s !== "");
   const gemensam =
     anteckningar.length === kvitton.length && anteckningar.length > 0 && anteckningar.every((a) => a === anteckningar[0])

@@ -27,6 +27,9 @@ import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 
 const START: SkickForsaljningResultat = {};
 
+/** Knappen nar ett svar andras (docs/design.md, "Ändra vid skicket"). */
+export const SKICK_ANDRA_KNAPP = "Spara och gå tillbaka";
+
 
 interface Atgard {
   id: string;
@@ -37,6 +40,8 @@ interface Atgard {
    *  atgard med atgardstyp "utbytt" – fragetradet kraver det innan hogen kan
    *  klassificeras (src/lib/fragetradet-formdata.ts). */
   skickForvarv: number | null;
+  /** Svaret som andras, nar sidan oppnats fran "Ändra". */
+  forval?: number | null;
 }
 
 export function SkickForsaljningFlode({
@@ -46,7 +51,10 @@ export function SkickForsaljningFlode({
   nasta,
   tillbaka,
   flerAgare,
+  andra = false,
 }: {
+  /** Fran "Ändra": ett projekt, svaret valt, och sparandet leder tillbaka. */
+  andra?: boolean;
   /** Fler an en medlem: hjalptexten jamfor med skicket fore arbetet. */
   flerAgare: boolean;
   /** De obesvarade, i tur och ordning. */
@@ -92,6 +100,7 @@ export function SkickForsaljningFlode({
       onHoppaOver={() => setIndex((i) => i + 1)}
       tillbaka={tillbaka}
       flerAgare={flerAgare}
+      andra={andra}
     />
   );
 }
@@ -103,7 +112,9 @@ function AtgardFormular({
   onHoppaOver,
   tillbaka,
   flerAgare,
+  andra,
 }: {
+  andra: boolean;
   flerAgare: boolean;
   atgard: Atgard;
   antal: number;
@@ -112,16 +123,20 @@ function AtgardFormular({
   tillbaka: string | null;
 }) {
   const [resultat, action, pagar] = useActionState(sparaSkickForsaljning, START);
-  const [skick, setSkick] = useState("");
+  const [skick, setSkick] = useState(atgard.forval == null ? "" : String(atgard.forval));
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
 
   return (
     <div className="flex flex-col">
-      <div className="border-b border-linje px-4 py-3">
-        <Avdelningsrubrik>
-          {position} av {antal}
-        </Avdelningsrubrik>
-      </div>
+      {/* Ingen raknare nar ett svar andras: det ar en fraga, inte en av flera
+          (docs/design.md, "Ändra vid skicket"). */}
+      {andra ? null : (
+        <div className="border-b border-linje px-4 py-3" data-raknare="">
+          <Avdelningsrubrik>
+            {position} av {antal}
+          </Avdelningsrubrik>
+        </div>
+      )}
 
       <div className="border-b border-linje px-4 py-3">
         <p className="font-rubrik text-lg text-text-primar">{atgard.namn}</p>
@@ -139,6 +154,7 @@ function AtgardFormular({
 
       <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-6 p-5">
         <input type="hidden" name="projekt_id" value={atgard.id} />
+        {andra ? <input type="hidden" name="andra" value="1" /> : null}
         {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
 
         <Fraga
@@ -164,16 +180,18 @@ function AtgardFormular({
         ) : null}
 
         <button type="submit" disabled={pagar || skick === ""} className={PRIMARKNAPP_KLASS}>
-          {pagar ? "Sparar…" : "Spara och nästa"}
+          {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : "Spara och nästa"}
         </button>
 
-        <button
-          type="button"
-          onClick={onHoppaOver}
-          className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
-        >
-          Hoppa över
-        </button>
+        {andra ? null : (
+          <button
+            type="button"
+            onClick={onHoppaOver}
+            className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+          >
+            Hoppa över
+          </button>
+        )}
 
         {/* Ingen Avbryt har (docs/design.md, "Regeln gäller varje flöde"):
             Hoppa over gar vidare och hor till Spara och nasta, medan att

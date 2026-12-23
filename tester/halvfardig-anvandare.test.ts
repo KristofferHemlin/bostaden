@@ -198,13 +198,14 @@ describe("vad en halvfärdig användare ser", () => {
     expect(svara[0].searchParams.get("fran")).toBe("aterstar");
     expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
 
-    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/hogar):
-    // fragan leder dit i stallet for till ett nytt projekt.
+    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/hogar),
+    // och fragan leder sedan 2026-12-23 direkt till sorteringen av just det
+    // kvittot, inte till listan (Kristoffer, docs/design.md).
     const kvittot = await sida(Fragan(`kvitto-${ids.fri}`));
     inget(kvittot, "frågan om kvittot");
     expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
     const tillHogarna = [...kvittot.querySelectorAll("a")].filter((a) => a.textContent === "Svara").map((a) => a.getAttribute("href"));
-    expect(tillHogarna).toEqual(["/hogar"]);
+    expect(tillHogarna).toEqual([`/hogar/svara?k=${ids.fri}`]);
   });
 });
 

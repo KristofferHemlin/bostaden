@@ -194,6 +194,18 @@ describe("bostadskortet", () => {
     expect(ren(k.querySelector("b")!.textContent)).toBe(ren(dag));
   });
 
+  // Testrundan 2026-12-21: en bostad såld 2025 visade "Utgifter 2026: 0 kr"
+  // (Kristoffer 2026-12-23). Meningen i design.md säger vad som står kvar.
+  it("efter en försäljning: bara Antal kvitton under linjen, inte årets utgifter", async () => {
+    seeda();
+    kvittoUtanProjekt();
+    saltMedFragorKvar();
+    expect(ur(/Under linjen står då bara "(Antal kvitton)", inte "Utgifter \{år\}"/)).toBe("Antal kvitton");
+    const k = (await sidan()).querySelector<HTMLElement>("[data-bostadskort]")!;
+    expect(ord(k)).not.toMatch(/Utgifter \d{4}/);
+    expect(ord(k)).toContain("Antal kvitton 1");
+  });
+
   it("osåld: inget Såld någonstans", async () => {
     seeda();
     kvittoUtanProjekt();

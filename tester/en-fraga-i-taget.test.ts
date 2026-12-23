@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 import { gorDeklarationenKlar } from "./_klar-deklaration";
@@ -62,6 +64,8 @@ import {
   sparaRedanDeklarerad,
 } from "@/app/export/deklaration-actions";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
+import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
+import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import type { Deklaration } from "@/doman/deklarationer";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
@@ -321,9 +325,10 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
           expect(sida!.querySelector("form"), f.nyckel).not.toBeNull();
           // Ingen "Fråga N av M" när hon ändrar ett svar.
           expect(sida!.querySelector("[data-fraga-nr]")).toBeNull();
-        } else if (f.nyckel !== "tilltrade" && f.nyckel !== "andelar" && !(f.nyckel === "skick" && href.startsWith("/projekt/"))) {
-          // Tillträdet och andelen ändras i inställningarna, och ett bedömt
-          // skick på projektets sida, som förut.
+        } else if (f.nyckel !== "tilltrade" && f.nyckel !== "andelar") {
+          // Tillträdet och andelen ändras i inställningarna. Ett bedömt skick
+          // ändras sedan 2026-12-23 i skickfrågan och leder tillbaka hit; till
+          // dess på projektets sida, utan väg tillbaka.
           expect(href, f.nyckel).toContain(`tillbaka=${encodeURIComponent(adress)}`);
         }
       }
@@ -350,6 +355,59 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     // Allt besvarat: ingen ruta med det som återstår, och länken till beloppen.
     expect(lista.querySelector("[data-att-svara-pa]")).toBeNull();
     expect(lista.querySelector("[data-raknare]")?.textContent).toBe("8 av 8 besvarade");
+  });
+
+  // Testrundan 2026-12-21: delförsäljningens svar var bara "50 %"
+  // (Kristoffer 2026-12-23). Mallen läses ur design.md.
+  it("delförsäljningens svar om andelarna säger vad hon ägde, vad hon sålde, till vem och när", async () => {
+    const el = await DelforsaljningSida({ params: Promise.resolve({ id: SALDE }), searchParams: Promise.resolve({ fragor: "1" }) });
+    const lista = dom(renderToStaticMarkup(el as ReactElement));
+    const svar = lista.querySelector('li[data-fraga="andelar"] [data-svaret]')?.textContent?.replace(/[\u00a0\u202f]/g, " ");
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const mall = design.match(/delförsäljning: vad hon ägde före och vad hon sålde, till vem och vilken dag, \*"([^"]+)"\*/)?.[1];
+    if (!mall) throw new Error("design.md saknar mallen för delförsäljningens andelar");
+    expect(svar).toBe(
+      mall.replace("{före}", "100 %").replace("{såld}", "50 %").replace("{köpare}", "doris@exempel.se").replace("{datum}", "2024-03-01"),
+    );
+  });
+
+  // Testrundan 2026-12-21: Ändra vid skicket ledde till arbetets sida
+  // (Kristoffer 2026-12-23). Knappens ord läses ur design.md.
+  it("Ändra vid skicket öppnar skickfrågan för arbetet med svaret valt, och sparandet leder tillbaka", async () => {
+    const el = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
+    const lista = dom(renderToStaticMarkup(el as ReactElement));
+    const href = lista.querySelector('li[data-fraga="skick"] a')?.getAttribute("href");
+    const adress = "/export/forsaljning";
+    expect(href).toBe(`/forsaljning/skick?projekt=${PROJ}&tillbaka=${encodeURIComponent(adress)}`);
+
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const knapp = design.match(/med svaret markerat – och knappen \*"([^"]+)"\*/)?.[1];
+    if (!knapp) throw new Error("design.md saknar knappen för Ändra vid skicket");
+    const sida = dom(
+      renderToStaticMarkup(
+        (await SkickForsaljningSida({ searchParams: Promise.resolve({ projekt: PROJ, tillbaka: adress }) })) as ReactElement,
+      ),
+    );
+    const knappar = [...sida.querySelectorAll("button")].map((b) => b.textContent);
+    expect(knappar).toContain(knapp);
+    expect(knappar).not.toContain("Hoppa över");
+    expect(sida.querySelector("[data-raknare]"), "ingen räknare när ett svar ändras").toBeNull();
+    expect(sida.querySelector('input[name="andra"]')?.getAttribute("value")).toBe("1");
+    expect(sida.querySelector('input[name="skick_forsaljning"]')?.getAttribute("value")).not.toBe("");
+
+    const p = h.db.tabell("projekt").find((x) => x.id === PROJ)!;
+    const fore = p.skick_forsaljning;
+    expect(fore).not.toBe(4);
+    const fd = new FormData();
+    fd.set("projekt_id", PROJ);
+    fd.set("skick_forsaljning", "4");
+    fd.set("tillbaka", adress);
+    // Utan andra=1 är ett svar som redan finns ett dubbelinskick.
+    expect(await sparaSkickForsaljning({}, fd)).toEqual({ fel: "Skicket vid försäljningen är redan bedömt för det här arbetet." });
+    expect(p.skick_forsaljning).toBe(fore);
+    fd.set("andra", "1");
+    await expect(sparaSkickForsaljning({}, fd)).rejects.toThrow(`NEXT_REDIRECT ${adress}`);
+    expect(p.skick_forsaljning).toBe(4);
   });
 
   it("en fråga som inte finns i deklarationen leder tillbaka till listan, och en främmande deklaration ger 404", async () => {

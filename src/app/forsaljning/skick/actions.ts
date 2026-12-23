@@ -65,7 +65,9 @@ export async function sparaSkickForsaljning(
     if (agda !== null && !agda.has(projektId)) {
       return { fel: "Det här arbetet är från före din tid, så skicket svarar en annan delägare på." };
     }
-    if (projekt.skick_forsaljning !== null) {
+    // Ett andrat svar kommer fran "Ändra" i deklarationen; annars ar ett
+    // svar som redan finns ett dubbelinskick (docs/design.md, 2026-12-23).
+    if (projekt.skick_forsaljning !== null && formData.get("andra") !== "1") {
       return { fel: "Skicket vid försäljningen är redan bedömt för det här arbetet." };
     }
 
@@ -86,7 +88,10 @@ export async function sparaSkickForsaljning(
   }
 
   revalideraSkickvyer(projektId);
+  const tillbaka = tolkaTillbaka(formData.get("tillbaka"));
+  // Ett andrat svar leder tillbaka till deklarationen direkt.
+  if (formData.get("andra") === "1") redirect(tillbaka ?? "/export");
   // Fran en rad i checklistan: kvar i skickfragorna med vagen tillbaka
   // (src/lib/tillbaka.ts).
-  redirect(medTillbaka("/forsaljning/skick", tolkaTillbaka(formData.get("tillbaka"))));
+  redirect(medTillbaka("/forsaljning/skick", tillbaka));
 }

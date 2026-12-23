@@ -60,12 +60,16 @@ export function Bostadskort({
           {formateraKronor(samlat)}
         </span>
         <span className="mt-4 grid grid-cols-2 gap-3 border-t border-[color-mix(in_srgb,var(--yta-upphojd)_22%,transparent)] pt-3">
-          <span className="block min-w-0">
-            <span className={`block font-granssnitt text-sm ${etikett}`}>{`Utgifter ${ar}`}</span>
-            <span className="mt-0.5 block whitespace-nowrap font-rubrik text-lg tabular-nums">
-              {formateraKronor(arsbelopp)}
+          {/* En sald bostad visar inte arets utgifter: talet kan bara bli 0 kr
+              efter forsaljningsaret (docs/design.md, Kristoffer 2026-12-23). */}
+          {saldDatum ? null : (
+            <span className="block min-w-0" data-arets-utgifter="">
+              <span className={`block font-granssnitt text-sm ${etikett}`}>{`Utgifter ${ar}`}</span>
+              <span className="mt-0.5 block whitespace-nowrap font-rubrik text-lg tabular-nums">
+                {formateraKronor(arsbelopp)}
+              </span>
             </span>
-          </span>
+          )}
           <span className="block min-w-0">
             <span className={`block font-granssnitt text-sm ${etikett}`}>Antal kvitton</span>
             <span className="mt-0.5 block whitespace-nowrap font-rubrik text-lg tabular-nums">

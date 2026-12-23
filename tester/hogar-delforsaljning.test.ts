@@ -149,11 +149,15 @@ describe("delforsaljningens hogar", () => {
     expect(d.fragor.filter((f) => !f.besvarad).map((f) => f.nyckel)).toEqual(["kvitto"]);
   });
 
-  it("checklistans rad och en fraga i taget leder till delforsaljningens hogar", async () => {
+  // Till 2026-12-23 ledde raden till listan över högar, två steg från valet
+  // (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23). Nu direkt till
+  // sorteringen av just det kvittot, som efter sparandet leder till
+  // delförsäljningens högar.
+  it("checklistans rad och en fraga i taget leder direkt till sorteringen av kvittot", async () => {
     await seeda();
     const { vy, d } = await delen();
-    const adress = `/hogar/${d.id}`;
-    expect(hogarnasAdress(d)).toBe(adress);
+    expect(hogarnasAdress(d)).toBe(`/hogar/${d.id}`);
+    const adress = `/hogar/svara?k=${GAMMALT}&d=${d.id}`;
     const f = d.fragor.find((x) => x.nyckel === "kvitto" && !x.besvarad)!;
     expect(svarsvagFor(d, vy)(f)).toEqual({ slag: "sida", href: adress });
     await expect(

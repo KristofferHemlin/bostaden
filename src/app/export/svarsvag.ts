@@ -3,13 +3,13 @@
 // besvaras pa raden.
 
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
-import { hogarnasAdress } from "@/lib/hogar";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp, UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
 import type { Svarsvag } from "./checklista";
 import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
+import { sorteringAvKvittot } from "@/lib/hogar";
 
 const INSTALLNINGARNA = "/installningar?fran=deklaration";
 
@@ -65,9 +65,12 @@ export function svarsvagFor(
       case "kvitto": {
         const k = f.kvittofraga;
         if (!k) return { slag: "inget" };
-        // Kvitton utan hog sorteras i deklarationens hogar, alla pa en gang
-        // (src/app/hogar).
-        if (k.skal === "utan_hog") return { slag: "sida", href: hogarnasAdress(d) };
+        // Ett kvitto utan hog leder direkt till sorteringen av just det
+        // kvittot, dar bada vagarna finns: fragorna och "Räkna inte med det"
+        // (docs/design.md, Kristoffer 2026-12-23; till dess till listan).
+        if (k.skal === "utan_hog") {
+          return { slag: "sida", href: sorteringAvKvittot(k.id, d) };
+        }
         // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
         // betaldatum kompletteras pa sin egen skarm, som fran Återstår; ett
         // projekt som vantar pa fragor besvarar dem i sin redigering.
@@ -88,9 +91,10 @@ export function svarsvagFor(
         if (d.slag === "del") {
           return { slag: "skick_del", skick: del?.skick.find((s) => s.projekt_id === id)?.skick ?? null };
         }
-        // Skickflodet visar bara obesvarade projekt; ett svar andras pa
-        // projektets sida.
-        return { slag: "sida", href: f.besvarad ? `/projekt/${id}` : tb("/forsaljning/skick") };
+        // Ett svar andras i samma fraga, for just det projektet, och
+        // sparandet leder tillbaka till deklarationen (docs/design.md,
+        // Kristoffer 2026-12-23; till dess pa projektets sida).
+        return { slag: "sida", href: f.besvarad ? tb(`/forsaljning/skick?projekt=${id}`) : tb("/forsaljning/skick") };
       }
     }
   };

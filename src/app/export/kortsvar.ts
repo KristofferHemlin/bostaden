@@ -8,7 +8,7 @@
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { SKICK_ORD } from "@/doman/fragetradet";
 import type { Deklarationsvy } from "@/lib/deklarationer";
-import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
+import { KOPAREN_UTAN_EPOST, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { formateraKronor } from "@/lib/format";
 
 const jaNej = (v: boolean | null | undefined): string | null => (v === true ? "Ja" : v === false ? "Nej" : null);
@@ -18,6 +18,12 @@ const skick = (n: number | null | undefined): string | null =>
 const procent = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 const parad = (a: string | null, b: string | null): string | null =>
   a === null && b === null ? null : [a, b].filter((x) => x !== null).join(" · ");
+
+/** "Du ägde 100 % och sålde 50 % till ali@exempel.se 2024-01-01" (docs/design.md,
+ *  "Svaret under frågan"). */
+export function delforsaljningensAndelar(p: { fore: number; sald: number; kopare: string; datum: string }): string {
+  return `Du ägde ${procent.format(p.fore)} % och sålde ${procent.format(p.sald)} % till ${p.kopare} ${p.datum}`;
+}
 
 export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsvy): string | null {
   const { fakta } = vy;
@@ -30,8 +36,24 @@ export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsv
       return kronor(fakta.kopkostnader);
     case "forsta_agaren":
       return jaNej(bostad.nybyggd_vid_forvarv);
-    case "andelar":
+    case "andelar": {
+      // I en delforsaljning hela forandringen: vad hon agde fore, vad hon
+      // salde, till vem och vilken dag (docs/design.md, "Svaret under
+      // frågan", Kristoffer 2026-12-23).
+      if (d.slag === "del") {
+        const salt = vy.delforsaljningar.get(d.id);
+        const period = vy.underlag.agarperioder.find((p) => p.id === d.id);
+        if (salt && period) {
+          return delforsaljningensAndelar({
+            fore: period.andel + salt.sald_andel,
+            sald: salt.sald_andel,
+            kopare: vy.kopare.get(d.id) ?? KOPAREN_UTAN_EPOST,
+            datum: salt.datum,
+          });
+        }
+      }
       return vy.andel === null ? null : `${procent.format(vy.andel)} %`;
+    }
     case "datum_pris":
       return d.slag === "slut"
         ? parad(fakta.forsaljningsdatum, kronor(fakta.forsaljningspris))

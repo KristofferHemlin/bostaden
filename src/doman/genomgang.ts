@@ -12,7 +12,7 @@
 //
 // Sammanslagningsforslagen (foreslaHogar) togs bort med genomgangen, med flit.
 
-import { harledKostnadstillstand } from "./berakningar";
+import { arUtkast, harledKostnadstillstand } from "./berakningar";
 import type { Kostnad } from "./typer";
 
 /**
@@ -33,7 +33,9 @@ export function arOklassificerad(kostnad: Kostnad): boolean {
  * borta ur listan anroparen skickar (src/lib/tomt-utkast.ts).
  */
 export function antalKvittonUtanProjekt(kostnader: readonly Kostnad[], raknasInteMed: ReadonlySet<string>): number {
-  return kostnader.filter((k) => arOklassificerad(k) && !raknasInteMed.has(k.id)).length;
+  // Ett utkast gar inte att sortera forran det har ett belopp, och raknas
+  // inte (docs/design.md, "Kvittolistans ingång", Kristoffer 2026-12-23).
+  return kostnader.filter((k) => arOklassificerad(k) && !arUtkast(k) && !raknasInteMed.has(k.id)).length;
 }
 
 /** Id:n for kvitton med svaret "Räkna inte med det" (kostnad.raknas_inte_med). */

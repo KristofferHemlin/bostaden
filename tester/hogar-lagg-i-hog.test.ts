@@ -51,6 +51,7 @@ import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { renderToStaticMarkup } from "react-dom/server";
 import HogarSida from "@/app/hogar/page";
 import ValjKvittonSida from "@/app/hogar/valj/page";
+import SvaraForHogSida from "@/app/hogar/svara/page";
 import { writeFileSync } from "node:fs";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000e7";
@@ -203,6 +204,28 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
   it("namnet kommer ur kvittonas Vad gällde det?", async () => {
     await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     expect(h.db.tabell("projekt")[0]!.namn).toBe("Badrummet");
+  });
+
+  // Testrundan 2026-12-21: namnet bytte skepnad mellan sorteringen och
+  // arbetets sida (Kristoffer 2026-12-23).
+  it("ett namn hon skrev under Byt namn sparas, och ett tomt ger förslaget", async () => {
+    await lagg(formular({ byggde_nytt: "ja", namn: "  Nytt   badrum " }, [ROR, KAKEL]));
+    expect(h.db.tabell("projekt")[0]!.namn).toBe("Nytt badrum");
+    await seeda();
+    await lagg(formular({ byggde_nytt: "ja", namn: "   " }, [ROR, KAKEL]));
+    expect(h.db.tabell("projekt")[0]!.namn).toBe("Badrummet");
+  });
+
+  it("flödet får det namn som sparas om hon inte byter det", async () => {
+    // Olika anteckningar, så att ordningen avgör förslaget: det äldsta kvittot.
+    h.db.tabell("kostnad").find((k) => k.id === KAKEL)!.anteckning = "Kakel i duschen";
+    const vy = (await SvaraForHogSida({ searchParams: Promise.resolve({ k: [KAKEL, ROR] }) })) as {
+      props: { children: { props: { namnForslag: string } } };
+    };
+    const forslag = vy.props.children.props.namnForslag;
+    await lagg(formular({ byggde_nytt: "ja" }, [KAKEL, ROR]));
+    expect(forslag).toBe(h.db.tabell("projekt")[0]!.namn);
+    expect(forslag).toBe("Badrummet");
   });
 
   it("utan anteckning: leverantoren", async () => {

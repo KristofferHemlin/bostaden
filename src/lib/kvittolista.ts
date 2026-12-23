@@ -126,6 +126,26 @@ export function forsakringAvgarRad(forsakring: number | null): string | undefine
   return `varav försäkringen ${formateraKronor(forsakring)}, avgår`;
 }
 
+/** Under sorteringens rad, nar en del av de valda kvittona inte horde till
+ *  bostaden: beloppet pa raden ar da utan den (docs/design.md, "Sortera
+ *  kvittona", 2026-12-23). Utan privat del ingen rad. */
+export function sorteringensPrivatRad(privatBelopp: number): string | undefined {
+  if (privatBelopp <= 0) return undefined;
+  return `utan ${formateraKronor(privatBelopp)} som inte hörde till bostaden`;
+}
+
+/** Under "räknas med i underlaget" pa ett arbetes sida, nar ROT eller
+ *  forsakringen drar ner summan (docs/design.md, "Projektets sida",
+ *  2026-12-23): talet pa kvittona och vad som avgar. Ingen rad utan avdrag. */
+export function arbetetsAvdragsRad(paKvittona: number, rot: number, forsakring: number): string | undefined {
+  const delar = [
+    ...(rot > 0 ? [`ROT ${formateraKronor(rot)}`] : []),
+    ...(forsakring > 0 ? [`försäkringen ${formateraKronor(forsakring)}`] : []),
+  ];
+  if (delar.length === 0) return undefined;
+  return `${formateraKronor(paKvittona)} på kvittona, varav ${delar.join(" och ")} avgår`;
+}
+
 /** Den dampade raden under en rad med privat del: "varav 1 000 kr hörde inte
  *  till bostaden, avgår" (docs/design.md, Listrader). Samma ord som valet
  *  "Hör inte till bostaden". Utan privat del ingen rad. */

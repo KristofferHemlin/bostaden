@@ -23,6 +23,9 @@ import { ortEfterUppslag } from "@/lib/ort-fran-uppslag";
 // Statisk access sa att Next kan inlina vardet i klientbunten.
 const NYCKEL = process.env.NEXT_PUBLIC_GOOGLE_PLACES_KEY?.trim() || undefined;
 
+/** Under ortfaltet nar ett valt forslag bytt orten (docs/design.md). */
+export const ORT_IFYLLD_FRAN_FORSLAGET = "Orten är ifylld från förslaget du valde.";
+
 const MIN_TECKEN = 3;
 const FORDROJNING_MS = 350;
 const MAX_FORSLAG = 5;
@@ -120,10 +123,16 @@ export function AdressFalt({
   // Ortfaltet just nu, och om det som star dar skrevs av en uppslagning.
   // Detaljerna kommer asynkront, sa uppslagningen maste lasa faltet nar svaret
   // kommer – inte nar adressen valdes – annars skrivs en ort som anvandaren
-  // hann skriva under tiden over anda. En sparad ort (forval) raknas som
-  // anvandarens: varifran den en gang kom vet faltet inte.
+  // hann skriva under tiden over anda. En sparad ort (forval) ersatts
+  // nar hon valjer ett forslag, men det hon skriver i ortfaltet nu ror
+  // uppslagningen aldrig (docs/design.md, Kristoffer 2026-12-23; till dess
+  // raknades en sparad ort som hennes, och Uppsala fick orten Borås).
   const ortRef = useRef(forval?.ort ?? "");
-  const ortFranUppslagRef = useRef(false);
+  const ortFranUppslagRef = useRef(Boolean(forval?.ort?.trim()));
+  // Sant nar en uppslagning bytt en ort som redan stod dar: meningen under
+  // ortfaltet sager det.
+  const [ortBytt, setOrtBytt] = useState(false);
+  const adressInputRef = useRef<HTMLInputElement | null>(null);
   const [platsId, setPlatsId] = useState(forval?.platsId ?? "");
   // Registreringens ortrad (ortSomRad): om hon lamnat adressfaltet med
   // fritext, om hon sjalv oppnat ortfaltet, och om uppslagningen efter ett
@@ -227,7 +236,9 @@ export function AdressFalt({
         }));
       setForslag(traffar);
       setAktiv(-1);
-      setOppen(traffar.length > 0);
+      // Bara medan faltet har fokus: ett sent svar oppnade annars listan over
+      // nasta falt (docs/design.md, Adressfaltet, 2026-12-23).
+      setOppen(traffar.length > 0 && document.activeElement === adressInputRef.current);
     } catch {
       // AbortError eller natverksfel – degradera tyst till fritext.
       setForslag([]);
@@ -288,6 +299,7 @@ export function AdressFalt({
             uppslagen: traff.longText,
           });
           if (ny !== ortRef.current) {
+            if (ortRef.current.trim() !== "") setOrtBytt(true);
             ortRef.current = ny;
             ortFranUppslagRef.current = true;
             setOrt(ny);
@@ -360,6 +372,7 @@ export function AdressFalt({
         </label>
         <div className="relative">
           <input
+            ref={adressInputRef}
             id="adress-falt"
             type="text"
             name="adress"
@@ -379,6 +392,7 @@ export function AdressFalt({
             }}
             onBlur={() => {
               setOppen(false);
+              avbrytSokning();
               if (adress.trim()) setAdressLamnad(true);
             }}
             className={inputKlass}
@@ -438,10 +452,16 @@ export function AdressFalt({
             onChange={(e) => {
               ortRef.current = e.target.value;
               ortFranUppslagRef.current = false;
+              setOrtBytt(false);
               setOrt(e.target.value);
             }}
             className={inputKlass}
           />
+          {ortBytt ? (
+            <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar" data-ort-ifylld="">
+              {ORT_IFYLLD_FRAN_FORSLAGET}
+            </p>
+          ) : null}
         </Falt>
       )}
 

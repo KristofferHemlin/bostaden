@@ -40,7 +40,9 @@ export async function laggIHog(_foreg: SkapaProjektResultat, formData: FormData)
   }
   const data = new FormData();
   for (const [k, v] of formData.entries()) if (k !== "namn" && k !== "tillbaka") data.append(k, v);
-  data.set("namn", namnForHog(kvitton));
+  // Namnet hon skrev under "Byt namn", annars forslaget ur kvittona
+  // (docs/design.md, "Sortera kvittona", 2026-12-23).
+  data.set("namn", namnForHog(kvitton, String(formData.get("namn") ?? "")));
   // Tillbaka dit hon kom fran: hogarna, en delforsaljnings hogar eller
   // kvittots sida (src/lib/hogar.ts).
   const hogarna = tolkaHogflodetsRetur(formData.get("hogarna")) ?? HOGARNAS_ADRESS;

@@ -210,7 +210,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
     const topp = e => e.getBoundingClientRect().top + window.scrollY;
     const main = document.querySelector('main');
     const tryckbara = [...main.querySelectorAll('a, summary, button')].filter(synlig);
-    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton att sortera')));
+    const kortEl = tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => /^\\d+ kvitto(n)? att sortera$/.test(h.textContent)));
     const knappEl = tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)});
     const rubrikEl = kortEl?.querySelector('h2');
     const radEl = kortEl?.querySelector('p');
@@ -221,7 +221,7 @@ async function mat(sida: string, rad: string): Promise<Matning> {
         href: kortEl.getAttribute('href'),
         topp: topp(kortEl),
       } : null,
-      namns: main.textContent.includes('kvitton att sortera') || main.textContent.includes(${JSON.stringify(rad)}),
+      namns: /\\d+ kvitto(n)? att sortera/.test(main.textContent) || main.textContent.includes(${JSON.stringify(rad)}),
       knapp: knappEl ? topp(knappEl) : null,
       ovriga: tryckbara.filter(e => e !== kortEl && e !== knappEl).map(e => ({ text: e.textContent.trim().slice(0, 40), topp: topp(e) })),
       oense,
@@ -268,7 +268,7 @@ async function matBlock(sida: string): Promise<Blockmatning> {
       // I den ordning de star pa sidan sedan 2026-12-13: knappen i
       // rubrikraden, kortet, listan.
       ['knappen', tryckbara.find(e => e.textContent.trim() === ${JSON.stringify(KNAPP)})],
-      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => h.textContent.endsWith(' kvitton att sortera')))],
+      ['kortet', tryckbara.find(e => [...e.querySelectorAll('h2')].some(h => /^\\d+ kvitto(n)? att sortera$/.test(h.textContent)))],
       ['listan', main.querySelector('summary')],
     ].filter(([, e]) => e);
     // Den gemensamma forfadern, och varje dels block: forfadern narmast under den.
@@ -461,16 +461,24 @@ describe("kortet N kvitton utan hög och knappen, mätt i Chrome vid 393 px", ()
     for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
   }, 60_000);
 
-  it("vid exakt ett oklassificerat finns inget kort, och knappen står överst", async () => {
+  // Till 2026-12-23 fanns inget kort vid ett enda kvitto, medan deklarationen
+  // sa "1 kvitto att sortera" (Kristoffer 2026-12-23, docs/design.md
+  // "Kvittolistans ingång"). Rubriken i ental läses ur samma stycke.
+  it("vid exakt ett oklassificerat står kortet i ental, efter knappen och före listan", async () => {
+    const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
+    const rubrik = design.match(/med ett kvitto heter det \*([^*]+)\*/)?.[1];
+    if (!rubrik) throw new Error("design.md saknar kortets rubrik för ett kvitto");
     const m = await mat("ett-kvar", kortetsOrd(1).rad);
-    console.log(`ett kvar: knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
+    console.log(`ett kvar: kortet ${m.kort?.topp} px, knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
     expect(m.oense).toEqual([]);
-    expect(m.kort, "kortet ska inte synas för ett enda kvitto").toBeNull();
-    expect(m.namns, "ingångens ord ska inte stå någonstans på sidan").toBe(false);
+    expect(m.kort, "kortet ska synas för ett enda kvitto").not.toBeNull();
+    expect(m.kort!.rubrik).toBe(rubrik);
+    expect(m.kort!.href).toBe("/hogar");
     expect(m.knapp, "knappen ska synas").not.toBeNull();
-    // Alla tre kvitton star i listan – sidan ar inte tom, den saknar kortet.
+    expect(m.knapp!).toBeLessThan(m.kort!.topp);
+    // Alla tre kvitton star i listan, under kortet.
     expect(m.ovriga.filter((o) => o.text.startsWith("Färg till") || o.text.startsWith("Penslar") || o.text.startsWith("Spackel")).length).toBe(3);
-    for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
+    for (const o of m.ovriga) expect(m.kort!.topp, `kortet före "${o.text}"`).toBeLessThan(o.topp);
   }, 60_000);
 
   it("ett tryck med fingret på kortet leder till högarna", async () => {

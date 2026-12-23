@@ -7,13 +7,16 @@
 // kvitto leder till oversikten var kortet annars osynligt dar hon landar, och
 // den forsta riktiga anvandaren la in tjugo kvitton och gick aldrig vidare.
 //
-// Visas forst vid tva eller fler: ett kort som fyller skarmens topp for en
-// enda post ar tyngre an vad posten ar vard.
+// I kvittolistan fran forsta kvittot, sedan 2026-12-23 (Kristoffer): med
+// gransen tva sa listan ingenting medan deklarationen sa "1 kvitto att
+// sortera". Pa startskarmen vid tva eller fler, som forut: dar star kortet i
+// tur med kopeskillingen och andelen (docs/design.md).
 
 import { Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { MappPlusIkon } from "@/components/oversiktsikoner";
 
 export const MINSTA_ANTAL_UTAN_PROJEKT = 2;
+export const MINSTA_ANTAL_I_KVITTOLISTAN = 1;
 
 /** Kvittolistans ingang till sorteringen nar kortet inte visas (fliken
  *  Högar togs bort 2026-12-21, beslutat av Kristoffer). */
@@ -23,10 +26,14 @@ export function visasKvittonUtanProjekt(antal: number): boolean {
   return antal >= MINSTA_ANTAL_UTAN_PROJEKT;
 }
 
+export function visasIKvittolistan(antal: number): boolean {
+  return antal >= MINSTA_ANTAL_I_KVITTOLISTAN;
+}
+
 /** Kortets rubrik: "4 kvitton att sortera" (docs/design.md, "Sortera
  *  kvittona"). */
 export function kvittonUtanProjektText(antal: number): string {
-  return `${antal} kvitton att sortera`;
+  return antal === 1 ? "1 kvitto att sortera" : `${antal} kvitton att sortera`;
 }
 
 /** Kortets rad: konsekvensen, inte uppmaningen (docs/design.md, "Varför
@@ -38,11 +45,13 @@ export const KVITTON_UTAN_PROJEKT_RAD =
 export function KvittonUtanProjektKort({
   antal,
   rad = KVITTON_UTAN_PROJEKT_RAD,
+  visas = visasKvittonUtanProjekt,
 }: {
   antal: number;
   rad?: string;
+  visas?: (antal: number) => boolean;
 }) {
-  if (!visasKvittonUtanProjekt(antal)) return null;
+  if (!visas(antal)) return null;
   // Kompakt kort med ikon, i samma form som oversiktens Nasta steg men utan
   // etiketten (docs/design.md, "Kvittosidorna, ny form").
   return (

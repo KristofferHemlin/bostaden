@@ -148,10 +148,15 @@ describe("sidan Bjud in från Inställningar", () => {
     expect(text).toContain(sidan("hjälptexten under den egna andelen"));
   });
 
-  it("en andel som inte ar angiven ger ett tomt falt och ett streck i kortet", async () => {
+  // Till 2026-12-23 stod ett ensamt streck i rubrikens storlek, som lastes
+  // som en rubrik (Kristoffer 2026-12-23).
+  it("en andel som inte ar angiven ger ett tomt falt och en uppmaning i kortet, inte ett streck", async () => {
     await sida({ egenAndel: null });
     expect(input("egen_andel").value).toBe("");
-    expect(andelstal()).toBe("–");
+    expect(andelstal()).toBe(sidan("i stället för talet när andelen saknas"));
+    expect(behallare.querySelector("[data-andelstal]")?.className).not.toContain("text-3xl");
+    await skriv(input("egen_andel"), "60");
+    expect(andelstal()).toBe("60 %");
   });
 
   it("kortet overst foljer den egna andelen, och raden under sager Din andel", async () => {

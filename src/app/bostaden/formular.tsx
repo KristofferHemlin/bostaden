@@ -161,6 +161,10 @@ export function Inbjudningserbjudande({
  * egna delen ar morkast; delagarens och ovrigas delar, nar de finns, star i
  * allt ljusare toner av samma farg.
  */
+/** I stallet for talet nar andelen saknas (docs/design.md, "Inställningarnas
+ *  inbjudningssida, i stället för talet när andelen saknas"). */
+export const ANDEL_SAKNAS_UPPMANING = "Fyll i andelarna nedan";
+
 export function Andelskort({
   egen,
   inbjuden = 0,
@@ -168,7 +172,7 @@ export function Andelskort({
   andra = [],
   text,
 }: {
-  /** null nar andelen inte ar angiven eller faltet ar ogiltigt: talet blir ett streck. */
+  /** null nar andelen inte ar angiven eller faltet ar ogiltigt: en uppmaning i stallet for talet. */
   egen: number | null;
   inbjuden?: number;
   ovriga?: number;
@@ -206,9 +210,18 @@ export function Andelskort({
         <div className="flex shrink-0 items-center gap-4">
           <div aria-hidden="true" data-andelscirkel="" className="h-16 w-16 shrink-0 rounded-full" style={{ background: bild }} />
           <div className="min-w-0">
-            <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
-              {egen === null ? "–" : formateraAndel(egen)}
-            </div>
+            {/* Utan andel star en uppmaning i brodtextens storlek, inte ett
+                streck i rubrikens: strecket lastes som en rubrik (docs/design.md,
+                Kristoffer 2026-12-23). */}
+            {egen === null ? (
+              <p data-andelstal="" data-andelstal-saknas="" className="font-granssnitt text-base text-text-primar">
+                {ANDEL_SAKNAS_UPPMANING}
+              </p>
+            ) : (
+              <div data-andelstal="" className="font-rubrik text-3xl leading-none text-text-primar">
+                {formateraAndel(egen)}
+              </div>
+            )}
             <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{text}</p>
           </div>
         </div>

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 // Kortet "N kvitton utan projekt" räknar som knuffen på deklarationen –
 // beslutat av Kristoffer 2026-12-20 (docs/design.md, Kvittolistan): kvitton
 // som varken är arkiverade, kopplade till ett projekt eller har svaret "Räkna
@@ -135,8 +137,11 @@ function kortetsTal(s: HTMLElement): number | null {
   if (!kort) return null;
   const rubriker = kort.querySelectorAll("h2");
   if (rubriker.length !== 1) throw new Error(`kortet har ${rubriker.length} rubriker, väntade en`);
-  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitton att sortera$/);
+  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitto(?:n)? att sortera$/);
   if (!m) throw new Error(`kortets rubrik är "${ren(rubriker[0].textContent)}"`);
+  if ((m[1] === "1") !== ren(rubriker[0].textContent).startsWith("1 kvitto att")) {
+    throw new Error(`kortets rubrik har fel numerus: "${ren(rubriker[0].textContent)}"`);
+  }
   return Number(m[1]);
 }
 
@@ -164,12 +169,25 @@ describe.each(Object.keys(SIDORNA) as (keyof typeof SIDORNA)[])("kortet på %s r
     expect(await knuffensTal()).toBe(2);
   });
 
-  it("två utan projekt där det ena inte räknas med: inget kort, och knuffen säger 1", async () => {
+  // Kvittolistan visar kortet från första kvittot sedan 2026-12-23
+  // (Kristoffer, docs/design.md "Kvittolistans ingång"); startskärmen vid två.
+  it("två utan projekt där det ena inte räknas med: knuffen säger 1, och kvittolistan också", async () => {
     seeda({ projekt: true });
     kvitto();
     kvitto({ raknasInte: true });
-    expect(kortetsTal(await SIDORNA[namn]())).toBeNull();
+    expect(kortetsTal(await SIDORNA[namn]())).toBe(namn === "kvittolistan" ? 1 : null);
     expect(await knuffensTal()).toBe(1);
+  });
+
+  it("ett utkast med bilaga räknas inte, eftersom det inte går att sortera", async () => {
+    seeda({ projekt: true });
+    kvitto();
+    kvitto();
+    const u = h.db.lagg("kostnad", { bostad_id: X, totalbelopp: null, skapad_at: stampel() });
+    h.db.lagg("bilaga", { kostnad_id: u.id, sokvag: `x/${u.id}.jpg`, filtyp: "image/jpeg" });
+    // På översikten går utkastet först, som ett kvitto utan belopp.
+    expect(kortetsTal(await SIDORNA[namn]())).toBe(namn === "kvittolistan" ? 2 : null);
+    expect(await knuffensTal()).toBe(2);
   });
 
   it("förutsättningen: två utan projekt utan svar ger kortet med 2", async () => {
@@ -217,9 +235,24 @@ describe("kvittolistans ingång till sorteringen", () => {
   const lankar = (s: HTMLElement) =>
     [...s.querySelectorAll("a")].filter((a) => a.getAttribute("href") === "/hogar").map((a) => ren(a.textContent));
 
-  it("ett kvitto utan hög: länken Sortera kvittona, inget kort", async () => {
+  // Till 2026-12-23: länken och inget kort vid ett kvitto, medan
+  // deklarationen sa "1 kvitto att sortera" (testrundan 2026-12-21).
+  it("ett kvitto utan hög: kortet 1 kvitto att sortera, och ingen länk bredvid", async () => {
     seeda({ projekt: true });
     kvitto();
+    const s = await SIDORNA.kvittolistan();
+    expect(kortetsTal(s)).toBe(1);
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const rubrik = design.match(/med ett kvitto heter det \*([^*]+)\*/)?.[1];
+    if (!rubrik) throw new Error("design.md saknar kortets rubrik för ett kvitto");
+    expect(ren(s.querySelector("[data-kvitton-utan-projekt] h2")?.textContent)).toBe(rubrik);
+    expect(await knuffensTal()).toBe(1);
+    expect(lankar(s).filter((t) => t === "Sortera kvittona")).toEqual([]);
+  });
+
+  it("inga kvitton att sortera: länken Sortera kvittona, inget kort", async () => {
+    seeda({ projekt: true });
+    kvitto({ projekt: true });
     const s = await SIDORNA.kvittolistan();
     expect(kortetsTal(s)).toBeNull();
     expect(lankar(s)).toEqual(["Sortera kvittona"]);

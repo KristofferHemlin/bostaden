@@ -209,6 +209,9 @@ export const RAKNA_INTE_MED = "Räkna inte med det";
 export const RAKNA_INTE_MED_HJALP =
   "Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.";
 export const RAKNAS_INTE_MED = "Räknas inte med";
+/** Tillstandsraden for ett kvitto som inte ar sorterat (docs/design.md,
+ *  "Kvittots rad i listorna, inte sorterat"). */
+export const INTE_SORTERAT = "Inte sorterat";
 /** Kvittots sida (docs/design.md, "Kvittona efter försäljningen"). */
 export const HOR_INTE_TILL_NAGOT_PROJEKT = "Inte sorterat";
 export const VAD_GALLDE_KVITTOT = "Vad gällde kvittot?";
@@ -272,3 +275,7 @@ export const ANDRA_SVAREN = "Ändra svaren";
 export function deklarerasNar(ar: number): string {
   return `Deklareras våren ${ar + 1}, för inkomståret ${ar}.`;
 }
+
+/** Under ruta 4 och 5 for den som kopt in sig (docs/design.md, "Delägare som
+ *  fick sina andelar vid olika tillfällen"). */
+export const KOPTE_IN_RUTRAD = "Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig.";

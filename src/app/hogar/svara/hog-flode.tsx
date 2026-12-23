@@ -28,12 +28,13 @@ import {
   type FragetradetUIState,
 } from "@/app/projekt/fragetradet";
 import { ForsakringDoldaFalt, Forsakringsfragan } from "@/app/projekt/forsakringsfragan";
-import { FALTFEL_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
+import { FALTFEL_KLASS, INPUT_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { atgardFranSvar } from "@/doman/fragetradet";
-import { HOGARNAS_ADRESS, HOGENS_NAMN, SORTERA_KVITTON, hogFor } from "@/lib/hogar";
+import { ARBETET_KOMMER_ATT_HETA, BYT_NAMN, HOGARNAS_ADRESS, HOGENS_NAMN, SORTERA_KVITTON, hogFor } from "@/lib/hogar";
 import { formateraKronor } from "@/lib/format";
+import { sorteringensPrivatRad } from "@/lib/kvittolista";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import type { FragetradetFaltnamn } from "@/lib/fragetradet-formdata";
@@ -46,6 +47,7 @@ import {
   lasHogensUtkast,
   sparaHogensUtkast,
 } from "@/lib/hogens-utkast";
+import { RAKNA_INTE_MED, RAKNA_INTE_MED_HJALP } from "@/lib/deklaration-text";
 
 const START: SkapaProjektResultat = {};
 const START_INTE: RaknasInteResultat = {};
@@ -57,7 +59,10 @@ export function HogFlode({
   kvitton,
   flerAgare,
   hogarna = HOGARNAS_ADRESS,
+  namnForslag,
 }: {
+  /** Namnet arbetet far om hon inte byter det (src/lib/hogar.ts, namnForHog). */
+  namnForslag: string;
   kvitton: ValbartKvitto[];
   flerAgare: boolean;
   /** De hogar hon kom fran: slutforsaljningens eller en delforsaljnings
@@ -87,6 +92,10 @@ export function HogFlode({
 
   const belopp = kvitton.reduce((s, k) => s + k.bidrag, 0);
   const harRot = kvitton.some((k) => k.rot);
+  // "Byt namn" oppnar faltet; tomt ar inget namn, och da sparas forslaget.
+  const [byterNamn, setByterNamn] = useState(false);
+  const [egetNamn, setEgetNamn] = useState(namnForslag);
+  const privatRad = sorteringensPrivatRad(Math.round(kvitton.reduce((s, k) => s + k.belopp, 0) - belopp));
   const betalt = Math.round(kvitton.reduce((s, k) => s + k.betalt, 0));
   const visaForsakring = betalt > 0;
   const atgard = atgardFranSvar(svar);
@@ -189,8 +198,6 @@ export function HogFlode({
     if (nr > 0) setFragaNr(nr - 1);
   }
 
-  const rubrik = kvitton.length === 1 ? kvitton[0].rubrik : `${kvitton[0].rubrik} och ${kvitton.length - 1} till`;
-
   return (
     <>
       <Topprad
@@ -226,10 +233,49 @@ export function HogFlode({
             </div>
           ) : null}
 
-          <p className="font-granssnitt text-sm text-text-sekundar" data-valda="">
-            {rubrik} · {kvitton.length === 1 ? "1 kvitto" : `${kvitton.length} kvitton`} ·{" "}
-            {formateraKronor(kvitton.reduce((s, k) => s + k.belopp, 0))}
-          </p>
+          {/* Beloppet ar det merkostnadsfragan och andringsarket raknar med:
+              kvittona utan det som inte horde till bostaden, fore ROT. Skiljer
+              det sig fran kvittona sager raden under varfor (docs/design.md,
+              "Sortera kvittona", 2026-12-23; till dess kvittonas totalsumma). */}
+          <div data-valda="">
+            {/* Namnet som sparas, fran forsta fragan (docs/design.md,
+                "Sortera kvittona", 2026-12-23; till dess "{forsta} och {n}
+                till", och arbetet fick ett annat namn nar det sparades). */}
+            <p className="font-granssnitt text-sm text-text-sekundar">{ARBETET_KOMMER_ATT_HETA}</p>
+            {byterNamn ? (
+              <input
+                type="text"
+                name="namn"
+                aria-label={ARBETET_KOMMER_ATT_HETA}
+                value={egetNamn}
+                onChange={(e) => setEgetNamn(e.target.value)}
+                autoFocus
+                className={`mt-1 ${INPUT_KLASS}`}
+                data-arbetets-namn-falt=""
+              />
+            ) : (
+              <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                <span className="break-words font-rubrik text-xl text-text-primar" data-arbetets-namn="">
+                  {namnForslag}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setByterNamn(true)}
+                  className="-my-3 inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+                >
+                  {BYT_NAMN}
+                </button>
+              </p>
+            )}
+            <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-valda-antal="">
+              {kvitton.length === 1 ? "1 kvitto" : `${kvitton.length} kvitton`} · {formateraKronor(belopp)}
+            </p>
+            {privatRad ? (
+              <p className="font-granssnitt text-sm text-text-sekundar" data-valda-privat="">
+                {privatRad}
+              </p>
+            ) : null}
+          </div>
 
           {!sista ? (
             <div className={STEGKORT_KLASS} data-fragekort="">
@@ -294,18 +340,22 @@ export function HogFlode({
             </p>
           ) : null}
 
-          {/* Andra vagen ut ur fragan: kvittona hor inte till bostaden. Samma
-              svar som "Räkna inte med det". Ett eget formular, sa att
-              fragetradets falt inte foljer med. */}
+          {/* Andra vagen ut ur fragan: "Räkna inte med det", samma ord och
+              hjalptext som pa kvittots sida och i deklarationen (docs/design.md,
+              Kristoffer 2026-12-23; till dess "Det hör inte till bostaden").
+              Ett eget formular, sa att fragetradets falt inte foljer med. */}
           {!sista && nr === 0 ? (
-            <button
-              type="submit"
-              form="raknas-inte"
-              disabled={intePagar || klar}
-              className={`${TEXTLANK_KLASS} self-start`}
-            >
-              Det hör inte till bostaden
-            </button>
+            <div className="flex flex-col items-start" data-rakna-inte-med="">
+              <button
+                type="submit"
+                form="raknas-inte"
+                disabled={intePagar || klar}
+                className={`${TEXTLANK_KLASS} self-start`}
+              >
+                {RAKNA_INTE_MED}
+              </button>
+              <p className="font-granssnitt text-sm text-text-sekundar">{RAKNA_INTE_MED_HJALP}</p>
+            </div>
           ) : null}
           {/* Börja om star kvar: ett utkast ska alltid ga att kasta. Den
               flyttar henne inte i flodet och ar ingen navigering

@@ -35,7 +35,7 @@ import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
 import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
-import { KvittonUtanProjektKort, SORTERA_KVITTONA, visasKvittonUtanProjekt } from "@/app/kostnad/kvitton-utan-projekt";
+import { KvittonUtanProjektKort, SORTERA_KVITTONA, visasIKvittolistan } from "@/app/kostnad/kvitton-utan-projekt";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -249,11 +249,11 @@ export default async function KvittolistaSida({
               etiketten "Nästa steg" (docs/design.md, "Kvittosidorna, ny
               form"). Faller bort vid noll och vid ett enda kvitto utan
               projekt. */}
-          <KvittonUtanProjektKort antal={antalOklassificerade} />
+          <KvittonUtanProjektKort antal={antalOklassificerade} visas={visasIKvittolistan} />
           {/* Ingangen till sorteringen nar kortet ovan inte visas (fliken
               Högar togs bort 2026-12-21, beslutat av Kristoffer): en tyst
               lank ovanfor listan, som inte ror raderna. */}
-          {!visasKvittonUtanProjekt(antalOklassificerade) ? (
+          {!visasIKvittolistan(antalOklassificerade) ? (
             <div className="-my-1 flex justify-end px-1">
               <Link
                 href="/hogar"

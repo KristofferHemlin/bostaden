@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Adressfaltets koppling, provad i en DOM: att valja ett forslag och se vad
@@ -22,6 +24,8 @@ const h = vi.hoisted(() => {
     orter: {} as Record<string, string>,
     /** Haller detaljsvaret tills testet slapper det, nar det behovs. */
     vanta: null as Promise<void> | null,
+    /** Haller forslagssvaret tills testet slapper det. */
+    vantaSok: null as Promise<void> | null,
   };
 });
 
@@ -46,10 +50,12 @@ let rot: Root;
 beforeEach(() => {
   h.orter = { "p-alta": "Älta", "p-solna": "Solna" };
   h.vanta = null;
+  h.vantaSok = null;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
       if (url.includes("places:autocomplete")) {
+        if (h.vantaSok) await h.vantaSok;
         return svar({
           suggestions: FORSLAG.map((f) => ({
             placePrediction: {
@@ -85,8 +91,11 @@ async function rendera() {
   await act(async () => rot.render(createElement(AdressFalt, { obligatoriskt: true })));
 }
 
-/** Skriver som en anvandare: ett input-event per tecken. */
+/** Skriver som en anvandare: faltet far fokus, sedan ett input-event per
+ *  tecken. Listan oppnas bara medan adressfaltet har fokus (2026-12-23), och
+ *  en anvandare som skriver har alltid fokus i faltet. */
 async function skriv(input: HTMLInputElement, text: string) {
+  await act(async () => input.focus());
   const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
   for (const tecken of text) {
     await act(async () => {
@@ -160,6 +169,99 @@ describe("uppslagningen och ortfaltet", () => {
       await new Promise((r) => setTimeout(r, 0));
     });
     expect(ortfalt().value).toBe("Enköping");
+  });
+});
+
+// Inställningarnas kort Bostaden, testrundan 2026-12-21: Svartbäcksgatan 15 i
+// Uppsala fick stå kvar med den sparade orten Borås (Kristoffer 2026-12-23).
+// Meningen under ortfältet läses ur design.md.
+describe("en sparad ort och ett valt förslag", () => {
+  const mening = () => {
+    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+    const m = design.match(/^\| Under ortfältet, när ett valt förslag bytt orten \| \*"([^"]+)"\* \|$/m);
+    if (!m) throw new Error("design.md saknar meningen under ortfältet");
+    return m[1];
+  };
+  async function renderaSparad() {
+    await act(async () =>
+      rot.render(createElement(AdressFalt, { obligatoriskt: true, forval: { adress: "Allégatan 30", ort: "Borås" } })),
+    );
+  }
+  const meningen = () => behallare.querySelector("[data-ort-ifylld]")?.textContent ?? null;
+
+  it("ett valt förslag ersätter den sparade orten, och meningen säger det", async () => {
+    await renderaSparad();
+    expect(meningen()).toBeNull();
+    await sokAdress("Storg");
+    await valjForslag("Solna");
+    expect(ortfalt().value).toBe("Solna");
+    expect(meningen()).toBe(mening());
+  });
+
+  it("fritext i adressen rör inte den sparade orten", async () => {
+    await renderaSparad();
+    await skriv(adressfalt(), "x");
+    expect(ortfalt().value).toBe("Borås");
+    expect(meningen()).toBeNull();
+  });
+
+  it("en ort hon skrivit nu står kvar, också över en sparad", async () => {
+    await renderaSparad();
+    const satt = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      satt.call(ortfalt(), "");
+      ortfalt().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await skriv(ortfalt(), "Enköping");
+    await sokAdress("Storg");
+    await valjForslag("Älta");
+    expect(ortfalt().value).toBe("Enköping");
+    expect(meningen()).toBeNull();
+  });
+});
+
+// Testrundan 2026-12-21: i registreringen låg listan kvar över datumfältet.
+// Mekanismen framkallas med flit: hon skriver och lämnar fältet innan svaret
+// kommit, och svaret kommer sedan.
+describe("ett sent svar", () => {
+  const sokningar = () =>
+    (fetch as unknown as { mock: { calls: [string][] } }).mock.calls.filter(([u]) => u.includes("places:autocomplete")).length;
+
+  it("lämnar hon fältet innan sökningen gått iväg, går den aldrig iväg", async () => {
+    await rendera();
+    await skriv(adressfalt(), "Storg");
+    await act(async () => adressfalt().blur());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(sokningar()).toBe(0);
+    expect(behallare.querySelector('[role="listbox"]')).toBeNull();
+  });
+
+  it("kommer svaret efter att hon lämnat fältet, öppnas inte listan", async () => {
+    let slapp!: () => void;
+    h.vantaSok = new Promise<void>((r) => {
+      slapp = r;
+    });
+    await rendera();
+    await skriv(adressfalt(), "Storg");
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(sokningar()).toBe(1);
+    await act(async () => adressfalt().blur());
+    await act(async () => {
+      slapp();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(behallare.querySelector('[role="listbox"]')).toBeNull();
+    expect(adressfalt().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("öppnar listan medan hon står kvar i fältet – förutsättningen", async () => {
+    await rendera();
+    await sokAdress("Storg");
+    expect(behallare.querySelector('[role="listbox"]')).not.toBeNull();
   });
 });
 

@@ -260,8 +260,12 @@ describe("sidan", () => {
     // 2026-12-13 (docs/design.md, "Kvittosidorna, ny form"), atskilt med " · ".
     const iListan = [...lista.querySelector(`a[href="/kostnad/${id}"]`)!.querySelectorAll("p")]
       .flatMap((p) => (p.textContent ?? "").split(" · ")).filter(avdrag);
-    // Förutsättningen: kvittolistan har alla tre raderna.
-    expect(iListan).toHaveLength(3);
+    // Förutsättningen: kvittolistan har båda avdragsraderna. Kvittot är inte
+    // sorterat, så kvittolistan säger "Inte sorterat" i stället för "räknas
+    // med" sedan 2026-12-23 (Kristoffer, docs/design.md). I kryssrutelistan,
+    // där varje kvitto är osorterat, står "räknas med" kvar: den säger vad
+    // kvittot räknas med när det läggs i arbetet.
+    expect(iListan).toHaveLength(2);
 
     const s = await rendera(LaggTillSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const etikett = [...s.div.querySelectorAll("label")].find((l) => l.textContent?.includes("Kvitto med avdrag"));
@@ -269,7 +273,9 @@ describe("sidan", () => {
     const iRutan = [...etikett!.querySelectorAll("span")]
       .filter((e) => e.children.length === 0)
       .map((e) => e.textContent ?? "").filter(avdrag);
-    expect(iRutan).toEqual(iListan);
+    expect(iRutan.slice(0, 2)).toEqual(iListan);
+    expect(iRutan).toHaveLength(3);
+    expect(iRutan[2]).toMatch(/ räknas med$/);
     s.stang();
   });
 

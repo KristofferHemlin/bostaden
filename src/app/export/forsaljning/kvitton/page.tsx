@@ -117,6 +117,8 @@ const ANDELSFRAGAN_FRAN_EXPORT = `${UPPGIFTENS_SOKVAG.agarandel}?fran=export`;
 
 export const metadata = { title: "Deklarationsunderlag" };
 
+import { KOPTE_IN_RUTRAD } from "@/lib/deklaration-text";
+
 export const dynamic = "force-dynamic";
 
 export default async function ExportSida() {
@@ -144,6 +146,7 @@ export default async function ExportSida() {
     inkopspris,
   } = vy.underlag;
   const medlemmar = andelar.medlemmar.length;
+  const kopteIn = olikaTillfallen && agarperioder.some((p) => p.forvarvssatt === "kop");
   const delad = arDeladBostad(medlemmar);
   // Bekraftad vid forsaljningen och oforandrad sedan (src/app/forsaljning/andel).
   const egenBekraftad =
@@ -333,6 +336,8 @@ export default async function ExportSida() {
             andelInteAngiven={andelInteAngiven}
             preliminart={preliminart}
             iKortet={andelIKortet !== null}
+            olikaTillfallen={olikaTillfallen}
+            kopteIn={kopteIn}
           />
         </Kort>
 
@@ -355,6 +360,8 @@ export default async function ExportSida() {
               andelInteAngiven={andelInteAngiven}
               preliminart={preliminart}
               iKortet={andelIKortet !== null}
+              olikaTillfallen={olikaTillfallen}
+              kopteIn={kopteIn}
             />
           ) : null}
         </Kort>
@@ -730,7 +737,13 @@ function RutaCallout({
   andelInteAngiven,
   preliminart,
   iKortet,
+  olikaTillfallen,
+  kopteIn,
 }: {
+  /** Andelarna fick vid olika tillfallen: raden med hela bostaden visas inte. */
+  olikaTillfallen: boolean;
+  /** Lasaren kopte in sig: meningen om varfor talet ar hennes eget. */
+  kopteIn: boolean;
   /** Etikett och tal ur rutorForLasaren: "Förs till" bara bredvid läsarens eget tal. */
   ruta: RutaForLasaren;
   underrad: string;
@@ -789,7 +802,15 @@ function RutaCallout({
           {AVRUNDAT_TILL_HELA_KRONOR}
         </p>
       ) : null}
-      {gemensam && agarandel !== null ? (
+      {/* Fick delagarna sina andelar vid olika tillfallen galler andelen inte
+          varje kvitto lika, och hela bostadens tal ganger andelen ar inte
+          talet ovan (docs/design.md, Kristoffer 2026-12-23). */}
+      {kopteIn ? (
+        <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-kopte-in-rad="">
+          {KOPTE_IN_RUTRAD}
+        </p>
+      ) : null}
+      {gemensam && agarandel !== null && !olikaTillfallen ? (
         <p className="mt-1 font-granssnitt text-sm tabular-nums text-text-sekundar">
           Hela bostaden {formateraKronor(brutto)} · din andel {formateraAndel(agarandel)}
         </p>

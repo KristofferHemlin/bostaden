@@ -65,7 +65,7 @@ import { createRoot } from "react-dom/client";
 import { HogFlode } from "@/app/hogar/svara/hog-flode";
 (window as unknown as { __inskickat: unknown[] }).__inskickat = [];
 (window as unknown as { __inteMed: unknown[] }).__inteMed = [];
-createRoot(document.getElementById("rot")!).render(<HogFlode kvitton={${JSON.stringify(KVITTON)}} flerAgare={false} />);
+createRoot(document.getElementById("rot")!).render(<HogFlode kvitton={${JSON.stringify(KVITTON)}} flerAgare={false} namnForslag="Badrummet" />);
 `;
 
 let webblasare: Webblasare;
@@ -153,7 +153,9 @@ async function bild(namn: string) {
 describe("fragorna for en hog, i Chrome", () => {
   it("bytt mot battre: en fraga i taget, Tillbaka, merkostnaden, hogen, och faltet som skickas", async () => {
     await oppna();
-    expect(await text("[data-valda]")).toBe("Badrummet och 1 till · 2 kvitton · 120 000 kr");
+    // Namnet som sparas och beloppet frågorna räknar med (2026-12-23).
+    expect(await text("[data-arbetets-namn]")).toBe("Badrummet");
+    expect(await text("[data-valda-antal]")).toBe("2 kvitton · 120 000 kr");
     expect(await fragan()).toBe("Byggde du något nytt som inte fanns tidigare?");
     await bild("fraga-1");
     await svara("Nej");
@@ -197,9 +199,9 @@ describe("fragorna for en hog, i Chrome", () => {
     expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring");
   }, 60_000);
 
-  it("Det hör inte till bostaden skickar de valda kvittona och inget av svaren", async () => {
+  it("Räkna inte med det skickar de valda kvittona och inget av svaren", async () => {
     await oppna();
-    await tryck("Det hör inte till bostaden");
+    await tryck("Räkna inte med det");
     await vanta(300);
     expect(await webblasare.utvardera("window.__inteMed")).toEqual([KVITTON.map((k) => k.id)]);
     expect(await webblasare.utvardera("window.__inskickat")).toEqual([]);
@@ -280,13 +282,15 @@ describe("utkastet for en hog, i Chrome", () => {
 // toppraden, enligt checkVisibility() med appens byggda CSS. Utanfor
 // rakningen star det som hor till fragan och inte flyttar henne:
 // svarsalternativen (aria-pressed) och allt i en fieldset, som hjalprutans
-// lank. "Det hör inte till bostaden" raknas ocksa till fragan: det ar ett
-// svar pa om kvittona hor hit, inte ett steg i flodet. Toppraden provas for
+// lank. "Räkna inte med det" raknas ocksa till fragan: det ar ett
+// svar pa om kvittona hor hit, inte ett steg i flodet. "Byt namn" vid
+// arbetets namn (2026-12-23) andrar namnet pa plats och flyttar henne inte,
+// sa det som star i raden om de valda kvittona raknas inte heller. Toppraden provas for
 // sig: den har Stäng och ingenting annat.
 //
 // Orange: varje synligt element vars bakgrund, text eller kant ar nagon av de
 // tre orange tonerna, lasta ur sidans egna tokens.
-const DET_HOR_INTE = "Det hör inte till bostaden";
+const DET_HOR_INTE = "Räkna inte med det";
 
 interface Lage {
   navigering: string[];
@@ -303,7 +307,7 @@ async function lage(): Promise<Lage> {
     const namn = (e) => e.getAttribute("aria-label") ?? e.textContent.trim();
     const iTopprad = (e) => e.closest("[data-topprad]") !== null;
     const horTillFragan = (e) =>
-      e.hasAttribute("aria-pressed") || e.closest("fieldset") !== null || namn(e) === ${JSON.stringify(DET_HOR_INTE)};
+      e.hasAttribute("aria-pressed") || e.closest("fieldset") !== null || e.closest("[data-valda]") !== null || namn(e) === ${JSON.stringify(DET_HOR_INTE)};
     const prov = document.createElement("div");
     document.body.appendChild(prov);
     const toner = new Set(["--accent", "--accent-mork", "--accent-ljus"].map((t) => {

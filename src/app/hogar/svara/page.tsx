@@ -5,7 +5,7 @@
 
 import { redirect } from "next/navigation";
 import { HogFlode } from "./hog-flode";
-import { HOGARNAS_ADRESS, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
@@ -34,9 +34,16 @@ export default async function SvaraForHogSida({
     tolkaHogflodetsRetur(sok.tillbaka) ??
     HOGARNAS_ADRESS;
   if (urval.length === 0) redirect(hogarna);
+  // Namnet som sparas om hon inte byter det: samma kvitton, i samma ordning,
+  // som sparandet (./actions.ts, laggIHog).
+  const namnKallor = await prisma.kostnad.findMany({
+    where: { id: { in: urval.map((k) => k.id) }, bostad_id: bostadId },
+    select: { anteckning: true, leverantor: true },
+    orderBy: [{ dokumentdatum: "asc" }, { id: "asc" }],
+  });
   return (
     <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} />
+      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} namnForslag={namnForHog(namnKallor)} />
     </div>
   );
 }

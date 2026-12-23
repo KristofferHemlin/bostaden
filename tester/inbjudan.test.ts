@@ -1101,6 +1101,27 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(html).toContain("Ditt inköpspris är 500 000 kr.");
     });
 
+    // Testrundan 2026-12-21: Ali såg "Hela bostaden 190 000 kr · din andel 50 %"
+    // under 45 000 kr (Kristoffer 2026-12-23). Meningen läses ur design.md.
+    it("Doris: under ruta 4 står varför talet är hennes, inte hela bostaden gånger andelen", async () => {
+      loggaIn(DORIS);
+      const vy = await ExportSida();
+      const html = renderToStaticMarkup(elementFor(vy, "RutaCallout")[0]).replace(/[\u00a0\u202f]/g, " ");
+      const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+      const mening = design.match(/\| Under ruta 4 och 5, den som köpt in sig \| \*"([^"]+)"\* \|/)?.[1];
+      if (!mening) throw new Error("design.md saknar meningen under ruta 4 och 5 för den som köpt in sig");
+      expect(html).toContain(mening);
+      expect(html).not.toContain("Hela bostaden");
+    });
+
+    it("Anna, som sålde en andel: ingen rad om hela bostaden och ingen mening om köpet", async () => {
+      loggaIn(ANNA);
+      const vy = await ExportSida();
+      const html = renderToStaticMarkup(elementFor(vy, "RutaCallout")[0]);
+      expect(html).not.toContain("Hela bostaden");
+      expect(html).not.toContain("data-kopte-in-rad");
+    });
+
     it("Anna: hälften av 2020 är kvar att dra av, och kortet säger varför", async () => {
       loggaIn(ANNA);
       const vy = await ExportSida();
