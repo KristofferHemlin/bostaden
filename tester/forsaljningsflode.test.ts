@@ -147,6 +147,7 @@ beforeEach(() => seeda());
 describe("ordningen, som ren funktion", () => {
   const allt: Forsaljningslage = {
     bostadsfragorBesvarade: false,
+    bostadsfragorKanAndra: true,
     reparationsgrenenSlackt: false,
     skickAttBedoma: true,
     sammaDelVisas: true,
@@ -169,6 +170,11 @@ describe("ordningen, som ren funktion", () => {
   it("en släckt reparationsgren hoppar över skicket, även med åtgärder som saknar svar", () => {
     const nybyggd = { ...allt, bostadsfragorBesvarade: true, reparationsgrenenSlackt: true, sammaDelVisas: false };
     expect(nastaForsaljningssteg("bostadsfragor", nybyggd)).toBe("andel");
+  });
+
+  it("utan en reparation som svaret kan ändra ställs bostadsfrågorna inte (Kristoffer 2026-12-22)", () => {
+    const utan = { ...allt, bostadsfragorKanAndra: false, skickAttBedoma: false, sammaDelVisas: false };
+    expect(nastaForsaljningssteg("datum", utan)).toBe("andel");
   });
 
   it("obesvarade bostadsfrågor kommer före skicket, aldrig efter", () => {

@@ -24,6 +24,7 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     kopkostnaderGaller: "bostaden",
     kopteTillsammans: false,
     bostadsfragorBesvarade: true,
+    bostadsfragorKanAndra: true,
     reparationsgrenenSlackt: false,
     delad: false,
     andelAngiven: true,
@@ -45,6 +46,7 @@ const SARAS_DEL: DelforsaljningsFakta = {
   forsaljningspris: 500_000 * KR,
   forsaljningsutgifter: 0,
   redan_deklarerad: false,
+  bostadsfragorKanAndra: true,
   skick: [],
   kvittofragor: [],
 };
@@ -82,6 +84,27 @@ describe("vilka deklarationer läsaren har", () => {
     const ds = deklarationer(fakta({ forsaljningsdatum: null, delad: true, delforsaljningar: [SARAS_DEL] }));
     expect(ds.map((d) => [d.slag, d.id])).toEqual([["del", "p-sara-2024"]]);
     expect(ds[0].lage).toBe("klar");
+  });
+});
+
+describe("frågan om första ägaren ställs bara när en reparation kan ändras av svaret (Kristoffer 2026-12-22)", () => {
+  it("slutförsäljningen med bara grundförbättringar: ingen fråga om första ägaren, och klar utan svaret", () => {
+    const [d] = deklarationer(fakta({ bostadsfragorBesvarade: false, bostadsfragorKanAndra: false }));
+    expect(d.fragor.map((f) => f.nyckel)).not.toContain("forsta_agaren");
+    expect(d).toMatchObject({ lage: "klar", kvar: 0 });
+  });
+
+  it("slutförsäljningen med en reparation: frågan står kvar och väntar på svaret", () => {
+    const [d] = deklarationer(fakta({ bostadsfragorBesvarade: false, bostadsfragorKanAndra: true }));
+    expect(obesvarade(d)).toEqual(["forsta_agaren"]);
+  });
+
+  it("delförsäljningen prövas för sig: frågan där beror på delförsäljningens egna kvitton", () => {
+    const utan = { ...SARAS_DEL, bostadsfragorKanAndra: false };
+    const med = { ...SARAS_DEL, bostadsfragorKanAndra: true };
+    const f = { forsaljningsdatum: null, delad: true, bostadsfragorBesvarade: false } as const;
+    expect(deklarationer(fakta({ ...f, delforsaljningar: [utan] }))[0]).toMatchObject({ lage: "klar", kvar: 0 });
+    expect(obesvarade(deklarationer(fakta({ ...f, delforsaljningar: [med] }))[0])).toEqual(["forsta_agaren"]);
   });
 });
 

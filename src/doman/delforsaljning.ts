@@ -36,6 +36,7 @@
 
 import { avrundaUppatTillKronor } from "./berakningar";
 import { andelPaDatum, bostadensAnskaffning, kopetsAnskaffning, type Agarperiod } from "./agarperioder";
+import { bostadsfragornaKanAndra } from "./forsta-agaren-fragan";
 import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "./export-k6a";
 import { medSvar } from "./vantande-underlag";
 
@@ -64,6 +65,9 @@ export interface Delforsaljning {
    *  ger henne ett underlag, med skicket den dag hon salde andelen. null =
    *  obesvarat: reparationen raknas med 0 kr tills dess. */
   skickfragor: { projekt_id: string; atgard: string; skick: number | null }[];
+  /** Svaret om forsta agaren kan andra ett tal i den har delforsaljningen
+   *  (src/doman/forsta-agaren-fragan.ts, Kristoffer 2026-12-22). */
+  bostadsfragorKanAndra: boolean;
   /** forsaljningspris - forsaljningsutgifter - inkopspris - forbattringar,
    *  i oren. Negativt ar en forlust. Null nar nagot av talen saknas. */
   resultat: number | null;
@@ -200,6 +204,7 @@ export function delforsaljningar(
       grundforbattringar: grund,
       reparationer: rep,
       skickfragor,
+      bostadsfragorKanAndra: bostadsfragornaKanAndra(del),
       resultat,
     });
   }

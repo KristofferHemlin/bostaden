@@ -39,6 +39,10 @@ export const FORSALJNINGSSTEG_SIDA: Record<Forsaljningssteg, string> = {
 export interface Forsaljningslage {
   /** Bostadsfragorna har ett svar for varje fraga som galler bostaden. */
   bostadsfragorBesvarade: boolean;
+  /** Svaret kan andra ett tal: en reparationsdel raknas
+   *  (src/doman/forsta-agaren-fragan.ts). Annars stalls fragorna inte, och
+   *  stegen efter dem vantar inte pa dem (Kristoffer 2026-12-22). */
+  bostadsfragorKanAndra: boolean;
   /** Bostaden var nybyggd vid forvarvet och kom inte ur en ombildning –
    *  reparationsgrenen ar slackt (src/doman/bostadsfragor.ts). */
   reparationsgrenenSlackt: boolean;
@@ -50,16 +54,20 @@ export interface Forsaljningslage {
   andelBekraftad: boolean;
 }
 
+/** Stegen efter bostadsfragorna vantar pa dem bara nar svaret kan andra ett
+ *  tal. */
+const utanVantan = (l: Forsaljningslage) => l.bostadsfragorBesvarade || !l.bostadsfragorKanAndra;
+
 function galler(steg: Forsaljningssteg, l: Forsaljningslage): boolean {
   switch (steg) {
     case "bostadsfragor":
-      return !l.bostadsfragorBesvarade;
+      return !l.bostadsfragorBesvarade && l.bostadsfragorKanAndra;
     case "skick":
       // Utan bostadsfragorna gar det inte att veta om grenen ar slackt – och
       // da kommer bostadsfragorna forst.
-      return l.bostadsfragorBesvarade && !l.reparationsgrenenSlackt && l.skickAttBedoma;
+      return utanVantan(l) && !l.reparationsgrenenSlackt && l.skickAttBedoma;
     case "samma_del":
-      return l.bostadsfragorBesvarade && l.sammaDelVisas;
+      return utanVantan(l) && l.sammaDelVisas;
     case "andel":
       return !l.andelBekraftad;
     case "export":

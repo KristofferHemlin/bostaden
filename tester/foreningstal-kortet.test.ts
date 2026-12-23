@@ -149,6 +149,7 @@ describe("delförsäljningens kort", () => {
   const bas = {
     id: null, datum: "2024-01-01", ar: 2024, sald_andel: 50, forsaljningspris: 50_000_000, inkopspris: 50_000_000,
     forsaljningsutgifter: 0, redan_deklarerad: false, grundforbattringar: 5_000_000, reparationer: 0, skickfragor: [],
+    bostadsfragorKanAndra: true,
   };
   async function rendera(bostadsratt: boolean, resultat: number) {
     const { DelforsaljningKort } = await import("@/app/export/delforsaljning");

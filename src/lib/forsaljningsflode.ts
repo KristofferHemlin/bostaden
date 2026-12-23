@@ -12,6 +12,19 @@ import { prisma } from "@/lib/prisma";
 import { arAndelenBekraftad } from "@/lib/samagande";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
+import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
+import type { K6aIndata } from "@/doman/export-k6a";
+import { bostadsfragornaKanAndra } from "@/doman/forsta-agaren-fragan";
+
+/** Om svaret om forsta agaren kan andra ett tal. Gar berakningen inte att
+ *  gora stalls fragan hellre an inte, som skickfragans urval. */
+function kanAndra(indata: K6aIndata): boolean {
+  try {
+    return bostadsfragornaKanAndra(indata);
+  } catch {
+    return true;
+  }
+}
 
 /** Lagets fakta for ordningen i src/doman/forsaljningsflode.ts. */
 export async function hamtaForsaljningslage(
@@ -35,15 +48,13 @@ export async function hamtaForsaljningslage(
   ]);
   // Samma urval som skickflodet: bara projekt som raknas for lasaren
   // (src/doman/skickfragan.ts).
-  const galler = await projektSkickfraganGaller(
-    bostadId,
-    anvandareId,
-    medlemskap === null ? null : lasAndel(medlemskap.agarandel),
-    utbytta.map((p) => p.id),
-  );
+  const egenAndel = medlemskap === null ? null : lasAndel(medlemskap.agarandel);
+  const { indata } = await hamtaUnderlagetsIndata(bostadId, egenAndel, anvandareId);
+  const galler = await projektSkickfraganGaller(bostadId, anvandareId, egenAndel, utbytta.map((p) => p.id), indata);
   const hennes = utbytta.filter((p) => galler.has(p.id));
   return {
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
+    bostadsfragorKanAndra: kanAndra(indata),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
     skickAttBedoma: hennes.some(behoverSkickForsaljning),
     sammaDelVisas: sammaDel !== null && sammaDel.status !== "visas_inte",

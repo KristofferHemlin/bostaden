@@ -1311,17 +1311,19 @@ describe("en delägare som köpte sin andel senare", () => {
     // vantar. Det laget finns inte langre: en obesvarad fraga om forsta
     // agaren ar en rad i varje deklarations checklista, och beloppen visas
     // forst nar den ar besvarad (CLAUDE.md, "Deklarationerna").
-    it("med obesvarade bostadsfrågor väntar delförsäljningen på frågan, och svaret ger beloppen", async () => {
+    // Till 2026-12-22 väntade delförsäljningen på frågan också här. Den har
+    // bara en grundförbättring, som svaret inte kan ändra, och frågan ställs
+    // sedan dess bara när en reparation kan ändras av svaret (beslutat av
+    // Kristoffer 2026-12-22). Att den väntar när en reparation finns prövas i
+    // tester/forsta-agaren-fragan.test.ts och tester/deklarationer.test.ts.
+    it("med obesvarade bostadsfrågor och bara en grundförbättring ställs frågan inte, och beloppen syns", async () => {
       await h.db.klient.bostad.update({
         where: { id: X },
         data: { kopeskilling: BigInt(200_000_000), nybyggd_vid_forvarv: null },
       });
       await svaraPaChecklistan();
-      const fore = await kortetPa();
-      expect(fore.d).toBeUndefined();
       const html = renderToStaticMarkup((await delforsaljningssidan()) as ReactElement);
-      expect(html).toMatch(/<li[^>]*data-fraga="forsta_agaren"(?![^>]*data-besvarad)[^>]*>/);
-      await h.db.klient.bostad.update({ where: { id: X }, data: { nybyggd_vid_forvarv: false } });
+      expect(html).not.toMatch(/data-fraga="forsta_agaren"/);
       expect((await kortetPa()).d).toMatchObject({ grundforbattringar: 500_000 });
     });
 

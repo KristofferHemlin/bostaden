@@ -148,6 +148,7 @@ describe("frågan i slutförsäljningens checklista", () => {
     kopkostnaderGaller: "bostaden",
     kopteTillsammans: false,
     bostadsfragorBesvarade: true,
+    bostadsfragorKanAndra: true,
     reparationsgrenenSlackt: false,
     delad: false,
     andelAngiven: true,

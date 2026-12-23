@@ -120,6 +120,9 @@ export interface DelforsaljningsFakta {
   forsaljningsutgifter: number | null;
   /** Null ar obesvarat. */
   redan_deklarerad: boolean | null;
+  /** Svaret om forsta agaren kan andra ett tal i delforsaljningen, provat
+   *  pa dess egna kvitton (src/doman/forsta-agaren-fragan.ts). */
+  bostadsfragorKanAndra: boolean;
   /** Atgarderna med en reparation fore delforsaljningen och skicket den dag
    *  andelen salde (src/doman/delforsaljning.ts, skickfragor). */
   skick: Skickfraga[];
@@ -151,6 +154,10 @@ export interface Deklarationsfakta {
   kopteTillsammans: boolean;
   /** bostadsfragornaBesvarade (src/doman/bostadsfragor.ts). */
   bostadsfragorBesvarade: boolean;
+  /** Svaret om forsta agaren kan andra ett tal i slutforsaljningen: en
+   *  reparationsdel raknas (src/doman/forsta-agaren-fragan.ts). Annars
+   *  stalls fragan inte (Kristoffer 2026-12-22). */
+  bostadsfragorKanAndra: boolean;
   /** Var bostaden nybyggd vid forvarvet utan ombildning: inga skickfragor. */
   reparationsgrenenSlackt: boolean;
   /** Bostaden har fler an en medlem. */
@@ -179,11 +186,14 @@ export interface Deklarationsfakta {
 
 const ar = (datum: string) => Number(datum.slice(0, 4));
 
-function bostadensFragor(f: Deklarationsfakta, slut: boolean): Deklarationsfraga[] {
+function bostadensFragor(f: Deklarationsfakta, slut: boolean, kanAndra: boolean): Deklarationsfraga[] {
   return [
     { nyckel: "tilltrade", grupp: "bostaden", besvarad: f.kopeskilling !== null },
     { nyckel: "kopkostnader", grupp: "bostaden", besvarad: f.kopkostnader !== null },
-    { nyckel: "forsta_agaren", grupp: "bostaden", besvarad: f.bostadsfragorBesvarade },
+    // Bara nar en reparation kan andras av svaret (Kristoffer 2026-12-22).
+    ...(kanAndra
+      ? [{ nyckel: "forsta_agaren" as const, grupp: "bostaden" as const, besvarad: f.bostadsfragorBesvarade }]
+      : []),
     {
       nyckel: "andelar",
       grupp: "bostaden",
@@ -222,7 +232,7 @@ function medLage(d: Omit<Deklaration, "lage" | "kvar">, redan = false): Deklarat
 export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
   if (f.forsaljningsdatum === null) return null;
   const fragor: Deklarationsfraga[] = [
-    ...bostadensFragor(f, true),
+    ...bostadensFragor(f, true, f.bostadsfragorKanAndra),
     { nyckel: "datum_pris", grupp: "forsaljningen", besvarad: f.forsaljningspris !== null },
     { nyckel: "utgifter", grupp: "forsaljningen", besvarad: f.forsaljningsutgifter !== null },
     ...(f.sammaDel === null
@@ -256,7 +266,7 @@ export function delforsaljningen(f: Deklarationsfakta, d: DelforsaljningsFakta):
   // Redan deklarerad: inga fragor och inga belopp, bara raden i listan.
   if (d.redan_deklarerad === true) return medLage({ ...bas, fragor: [] }, true);
   const fragor: Deklarationsfraga[] = [
-    ...bostadensFragor(f, false),
+    ...bostadensFragor(f, false, d.bostadsfragorKanAndra),
     { nyckel: "datum_pris", grupp: "forsaljningen", besvarad: d.forsaljningspris !== null },
     { nyckel: "utgifter", grupp: "forsaljningen", besvarad: d.forsaljningsutgifter !== null },
     { nyckel: "redan_deklarerad", grupp: "forsaljningen", besvarad: d.redan_deklarerad !== null },

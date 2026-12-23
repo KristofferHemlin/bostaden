@@ -17,6 +17,7 @@ import {
   type Skickfraga,
 } from "@/doman/deklarationer";
 import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
+import { bostadsfragornaKanAndra } from "@/doman/forsta-agaren-fragan";
 import { projektnamnKarta, raknasInteMedIder } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { kopteInSig } from "@/doman/agarperioder";
@@ -217,6 +218,7 @@ export async function hamtaDeklarationerna(
     kopkostnaderGaller: kopte ? "kopet" : "bostaden",
     kopteTillsammans: andelar.medlemmar.length - koptIn > 1,
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
+    bostadsfragorKanAndra: sald && bostadsfragornaKanAndra(indata),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
     delad: arDeladBostad(andelar.medlemmar.length),
     andelAngiven: egenAndel !== null,
@@ -234,6 +236,7 @@ export async function hamtaDeklarationerna(
         forsaljningspris: d.forsaljningspris,
         forsaljningsutgifter: d.forsaljningsutgifter,
         redan_deklarerad: d.redan_deklarerad,
+        bostadsfragorKanAndra: d.bostadsfragorKanAndra,
         skick: d.skickfragor.map((f) => ({ projekt_id: f.projekt_id, namn: f.atgard, skick: f.skick })),
         kvittofragor: kvittofragorFor({ till: d.datum }),
       })),

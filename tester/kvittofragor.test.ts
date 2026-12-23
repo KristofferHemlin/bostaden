@@ -36,6 +36,7 @@ function fakta(kvittofragor: Kvittofraga[]): Deklarationsfakta {
     kopkostnaderGaller: "bostaden",
     kopteTillsammans: false,
     bostadsfragorBesvarade: true,
+    bostadsfragorKanAndra: true,
     reparationsgrenenSlackt: false,
     delad: false,
     andelAngiven: true,
@@ -179,6 +180,7 @@ describe("klar först när varje kvitto har ett svar", () => {
       forsaljningspris: 500_000 * KR,
       forsaljningsutgifter: 0,
       redan_deklarerad: false,
+      bostadsfragorKanAndra: true,
       skick: [],
       kvittofragor: [fraga({ datum: "2023-05-01" })],
     };
