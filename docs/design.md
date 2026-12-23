@@ -3465,7 +3465,7 @@ Här ligger allt som beskriver bostaden. Sidan ska aldrig kännas som ett formul
 |---|---|---|
 | Ägarandel | *Inte angiven* | Kortet frågar efter den, och obesvarad är en fråga kvar i deklarationen |
 | Köpeskilling | *Inte angiven* | Kortet frågar efter den |
-| Första ägaren | *Inte angiven* | Frågas efter det första bytet och i deklarationen, och obesvarad blockerar hela reparationsgrenen |
+| Första ägaren | *Inte angiven* | Frågas efter det första bytet, och i deklarationen när det finns en reparation. Obesvarad blockerar hela reparationsgrenen |
 | Ombildning från hyresrätt | *Inte angiven* | Försäljningen frågar efter den – men bara när raden alls visas, alltså för en bostadsrätt där första ägaren är ja |
 | Köpkostnader | *Inte angiven* | Deklarationen frågar efter dem, sedan 2026-12-04 |
 | Allt annat | *Inte ifyllt* | Storlek och identifiering efterfrågas ingenstans |
@@ -4488,7 +4488,7 @@ Byggt 2026-11-13 i `522fd8b`: avdragsgill del, *Din andel*, förklaringen under 
 
 **Och lydelsen *"Sammanställningen går inte att göra"* används inte.** Den säger att appen misslyckades. Appen väntar på ett svar, och ett väntande tillstånd namnger det som fattas — regeln står under *Ett tillstånd är inte en kategori*.
 
-**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från fyra ställen: först av allt när bostaden markeras som såld, från deklarationens checklista, **direkt efter ägarandelen**, och **direkt efter det första projektet där något byttes ut** (2026-12-03). Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
+**Frågorna ligger på en egen sida, inte i försäljningsflödet.** Samma två frågor, samma lydelser, nådd från fyra ställen: först av allt när bostaden markeras som såld, från deklarationens checklista, **direkt efter ägarandelen**, och **direkt efter det första projektet där något byttes ut** (2026-12-03). Vid försäljningen och i checklistan ställs de bara när det finns en reparation som svaret kan ändra (beslutat av Kristoffer 2026-12-22). Sidans rubrik är **"Frågor om bostaden"** – en sida som heter *försäljning* och frågar den som inte sålt säger fel sak om varför den finns.
 
 **Att de följer på ägarandelen är det som gör dem besvarade.** Beslutat 2026-11-18. Alla tre är frågor om bostaden och ingen av dem om ett kvitto; ställda var för sig blir de tre avbrott, ställda i följd blir de ett ärende. Hon har dessutom just svarat på något av exakt samma slag, så sammanhanget bär.
 
@@ -4534,7 +4534,7 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 **Frågor som ändringen öppnar står i deklarationens checklista**, till exempel skicket för en reparation som kommit inom femårsfönstret eller ett kvitto som hamnat efter försäljningsdatumet, och inga belopp visas förrän de är besvarade. Kom hon från en rad i checklistan leder sparandet dit, som förut. Tillbakalänken överst leder också till deklarationen.
 
-**Första gången, under *Markera som såld*, går flödet vidare som förut**: bostadsfrågorna, skicket, samma del, andelen och underlaget.
+**Första gången, under *Markera som såld*, går flödet vidare som förut**: bostadsfrågorna när det finns en reparation, skicket, samma del, andelen och underlaget.
 
 Meddelanderutan överst under *Försäljningsuppgifter* lovar därför bara datum och pris:
 

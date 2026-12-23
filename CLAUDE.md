@@ -493,12 +493,12 @@ Frågorna som alltid gäller:
 - köpekontraktets datum och köpeskilling
 - köpkostnaderna för läsarens förvärv (se *Köpkostnaderna*)
 - upplåtelseform – den sätts vid registreringen och är därför alltid besvarad, men den avgör blanketten och den bakre tidsgränsen och hör till listan
-- första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade`
 - ägarandelarna och när var och en fick sin: läsarens andel är angiven och andelarna går ihop, och efter slutförsäljningen är andelen bekräftad när bostaden delas
 
 Frågorna per försäljning:
 
 - datum och försäljningspris
+- första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade` – bara när försäljningen har en reparationsdel som svaret kan ändra (se nedan)
 - försäljningsutgifter, till exempel mäklararvode
 - skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen och vid en delförsäljning de åtgärder som har ett reparationsunderlag kvar för läsaren efter tidsgränserna, tillträdet och tröskeln, steg 1–4 i *Beräkningen*
 - frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
@@ -507,6 +507,8 @@ Frågorna per försäljning:
 - för varje kvitto som saknar projekt, belopp eller datum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
 
 **Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
+
+**Frågan om första ägaren ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-22.** Svaret nollar bara reparationsdelar (steg 3), så en försäljning med bara grundförbättringar har ingen användning för det. Villkoret är beräkningens eget: frågan ställs när beräkningen med frågan obesvarad väntar på den, alltså när en reparationsdel räknas efter tidsgränserna och tillträdet. Detsamma gäller försäljningsflödet, som då går förbi *Frågor om bostaden*. Är frågan besvarad står raden kvar med sitt svar så länge en reparation finns, och läggs en reparation till senare kommer frågan tillbaka. Till 2026-12-22 hörde frågan till dem som alltid gäller.
 
 **Försäljningsutgifterna är null tills de besvarats, och 0 kr är ett svar.** Samma skäl som för ägarandelen: ett förval är ett svar ingen gav. Slutförsäljningens utgifter gäller hela bostaden, och läsaren ser sin andel av dem. En delförsäljnings utgifter är säljarens egna.
 

@@ -139,7 +139,7 @@ Frågorna ska gå att ändra i inställningarna efteråt, som allt annat om bost
 
 **De ställs när ett tal kräver dem, och det är alltid vid försäljningen — men inte bara då.** Rättat 2026-11-13, samma dag som flytten, efter att agenten såg konsekvensen: beräkningen kräver `nybyggd_vid_forvarv` oavsett om bostaden är såld, eftersom tröskeln prövas på båda slagen tillsammans och nybyggd-regeln nollar reparationsdelen innan tröskeln. Den som aldrig svarat fick alltså inget underlag under ägandet heller. Sedan 2026-12-03 får ingen ett underlag under ägandet.
 
-Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"**, nådd från försäljningsflödet, där de ställs först av allt, från deklarationens checklista, efter ägarandelen och efter det första projektet med ett byte. De hör fortfarande inte hemma i registreringen, och inte inne i projektflödet, av skälen ovan.
+Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"**, nådd från försäljningsflödet, där de ställs först av allt, från deklarationens checklista, efter ägarandelen och efter det första projektet med ett byte. Vid försäljningen och i checklistan ställs de bara när det finns en reparation. De hör fortfarande inte hemma i registreringen, och inte inne i projektflödet, av skälen ovan.
 
 **Vid försäljningen är ordningen härledd.** Är svaret att bostaden var nybyggd släcks hela reparationsgrenen, och då ska skickfrågan vid försäljningen inte ställas alls. Att fråga om skicket först och sedan upptäcka att svaret saknar verkan är att be om arbete i onödan. Sekvensen är därför:
 
