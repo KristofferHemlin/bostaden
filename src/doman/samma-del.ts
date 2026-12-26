@@ -23,6 +23,8 @@
 // star den markerade kvar nollad tills fragan besvarats igen – for lagt, det
 // ofarliga hallet – och upplysningen bar det.
 
+import { BOSTADSDELAR, BOSTADSDEL_ETIKETT, type Bostadsdel } from "./bostadsdel";
+
 export type SammaDelStatus =
   /** Inget svar kan andra ett tal: farre an tva kandidater och ingen
    *  markering som ligger kvar pa en av dem. Steget visas inte. */
@@ -116,17 +118,48 @@ export function sammaDelSvarsfel({
   return null;
 }
 
-/** Lydelserna (godkanda 2026-10-21). Ordet byggnadsdel anvands med flit
- *  inte – det ar Skatteverkets odefinierade term. */
-export const SAMMA_DEL_FRAGA =
-  "Har du bytt ut eller renoverat samma del av bostaden mer än en gång?";
+/** Lydelserna, forslag 2 – pa prov sedan 2026-12-26 (Kristoffer: "Vi testar
+ *  att kora forslag 2 så kan vi utvardera om det ar tydligt for
+ *  anvandaren"). Ordet byggnadsdel anvands med flit inte – det ar
+ *  Skatteverkets odefinierade term. */
+export const SAMMA_DEL_RUBRIK = "Gjort om något?";
+export const SAMMA_DEL_FRAGA = "Har du renoverat samma sak mer än en gång?";
 export const SAMMA_DEL_HJALP =
-  "Har samma del gjorts om flera gånger räknas bara den senaste, till exempel om en fasad målats om två gånger. Det som gjorde bostaden bättre än förut räknas ändå.";
-export const SAMMA_DEL_MARKERA =
-  "Markera de tidigare gångerna. Den senaste lämnar du omarkerad.";
+  "Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025.";
+export const SAMMA_DEL_MARKERA = "Bocka för det du gjorde om senare";
+export const SAMMA_DEL_RAKNAS = "Räknas";
+export const SAMMA_DEL_RAKNAS_INTE = "Räknas inte, gjordes om senare";
+export const SAMMA_DEL_OVRIGA = "Övriga arbeten";
 export const SAMMA_DEL_SKAL =
   "Samma del av bostaden gjordes om senare, och bara den senaste gången räknas.";
 export const SAMMA_DEL_ANDRAD =
   "Arbetena med en reparationsdel har ändrats sedan du svarade. Stämmer svaret fortfarande?";
 export const SAMMA_DEL_OBESVARAD =
   "Frågan om du gjort om samma del av bostaden mer än en gång är inte besvarad. Har du det räknas bara den senaste gången.";
+
+/**
+ * Ordnar fragans arbeten efter svaret pa "Vad rörde arbetet?" (docs/design.md,
+ * "Det svaret får alltså göra en sak"): arbeten som rorde samma del star
+ * tillsammans, overst, och resten under "Övriga arbeten". Appen sorterar,
+ * hon avgor – grupperingen tar aldrig bort ett arbete, markerar inget och
+ * staller ingen fraga av sig sjalv. Varje arbete star en gang.
+ *
+ * Ett arbete hamnar i den forsta delen, i delarnas ordning, som minst ett
+ * annat ej placerat arbete ocksa rorde. Annat grupperar aldrig: tva svar
+ * Annat sager inget om att de ror samma sak. Ett arbete utan svar hamnar
+ * bland ovriga. Ordningen inom en grupp ar den givna (aldst forst).
+ */
+export function grupperaSammaDel<T extends { id: string; delar: readonly Bostadsdel[] }>(
+  kandidater: readonly T[],
+): { grupper: { del: Bostadsdel; rubrik: string; kandidater: T[] }[]; ovriga: T[] } {
+  const placerade = new Set<string>();
+  const grupper: { del: Bostadsdel; rubrik: string; kandidater: T[] }[] = [];
+  for (const del of BOSTADSDELAR) {
+    if (del === "ANNAT") continue;
+    const med = kandidater.filter((k) => !placerade.has(k.id) && k.delar.includes(del));
+    if (med.length < 2) continue;
+    for (const k of med) placerade.add(k.id);
+    grupper.push({ del, rubrik: BOSTADSDEL_ETIKETT[del], kandidater: med });
+  }
+  return { grupper, ovriga: kandidater.filter((k) => !placerade.has(k.id)) };
+}

@@ -20,6 +20,7 @@ import {
   tillDomanRegelparameter,
 } from "@/lib/doman-fran-db";
 import { prisma } from "@/lib/prisma";
+import { arBostadsdel, type Bostadsdel } from "@/doman/bostadsdel";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 
 export interface SammaDelKandidat {
@@ -28,6 +29,9 @@ export interface SammaDelKandidat {
   /** Aret som text, samma harledning som overallt (projektarTextKarta). */
   ar: string | null;
   markerad: boolean;
+  /** Svaret pa "Vad rörde arbetet?" – tomt nar hon inte svarat. Bara for
+   *  ordningen i fragan (grupperaSammaDel), aldrig for ett tal. */
+  delar: Bostadsdel[];
 }
 
 export interface SammaDelVy {
@@ -52,6 +56,7 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
       prisma.projekt.findMany({
         where: { bostad_id: bostadId },
         orderBy: [{ ar: "asc" }, { skapad_at: "asc" }],
+        include: { bostadsdelar: { select: { del: true } } },
       }),
       prisma.kostnad.findMany({
         where: { bostad_id: bostadId },
@@ -91,6 +96,7 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
       namn: p.namn,
       ar: arText.get(p.id) ?? null,
       markerad: p.tidigare_gang_samma_del === true,
+      delar: p.bostadsdelar.map((d) => String(d.del)).filter(arBostadsdel),
     }));
 
   const ovriga = ex.samma_del_kandidater.filter((id) => !hennes(id));

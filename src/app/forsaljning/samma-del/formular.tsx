@@ -17,6 +17,10 @@ import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_HJALP,
   SAMMA_DEL_MARKERA,
+  SAMMA_DEL_OVRIGA,
+  SAMMA_DEL_RAKNAS,
+  SAMMA_DEL_RAKNAS_INTE,
+  grupperaSammaDel,
 } from "@/doman/samma-del";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import type { SammaDelKandidat } from "@/lib/samma-del-vy";
@@ -48,6 +52,8 @@ export function SammaDelFormular({
   );
   const [markerade, setMarkerade] = useState<string[]>(tidigareMarkerade);
 
+  const { grupper, ovriga } = grupperaSammaDel(kandidater);
+
   function vaxla(id: string) {
     setMarkerade((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   }
@@ -65,17 +71,28 @@ export function SammaDelFormular({
 
       {svar === "ja" ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 font-granssnitt text-sm text-text-sekundar">
+          <legend className="mb-1.5 font-granssnitt text-base font-medium text-text-primar">
             {SAMMA_DEL_MARKERA}
           </legend>
-          {kandidater.map((k) => (
-            <Kortval
-              key={k.id}
-              vald={markerade.includes(k.id)}
-              text={k.ar === null ? k.namn : `${k.ar} · ${k.namn}`}
-              onClick={() => vaxla(k.id)}
-            />
+          {/* Arbeten som rorde samma del star tillsammans, overst; resten
+              under Övriga arbeten (grupperaSammaDel). Appen sorterar, hon
+              avgor: ingenting tas bort och ingenting ar forvalt. */}
+          {grupper.map((g) => (
+            <div key={g.del} className="flex flex-col gap-2">
+              <p className={GRUPPRUBRIK_KLASS}>{g.rubrik}</p>
+              {g.kandidater.map((k) => (
+                <SammaDelVal key={k.id} kandidat={k} vald={markerade.includes(k.id)} onClick={() => vaxla(k.id)} />
+              ))}
+            </div>
           ))}
+          {ovriga.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {grupper.length > 0 ? <p className={GRUPPRUBRIK_KLASS}>{SAMMA_DEL_OVRIGA}</p> : null}
+              {ovriga.map((k) => (
+                <SammaDelVal key={k.id} kandidat={k} vald={markerade.includes(k.id)} onClick={() => vaxla(k.id)} />
+              ))}
+            </div>
+          ) : null}
           {markerade.map((id) => (
             <input key={id} type="hidden" name="markerad" value={id} />
           ))}
@@ -103,5 +120,37 @@ export function SammaDelFormular({
           (docs/design.md, "de två skärmarna vid försäljningen tappar också
           friskrivningen"). */}
     </form>
+  );
+}
+
+const GRUPPRUBRIK_KLASS =
+  "mt-2 font-granssnitt text-xs font-medium uppercase tracking-wider text-text-sekundar";
+
+/** Ett arbete att bocka for. Under namnet star vad bocken gor, sa att hon
+ *  ser foljden innan hon sparar (forslag 2, 2026-12-26). */
+function SammaDelVal({
+  kandidat,
+  vald,
+  onClick,
+}: {
+  kandidat: SammaDelKandidat;
+  vald: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={vald}
+      onClick={onClick}
+      className={[
+        "flex flex-col rounded-lg border-2 px-4 py-3 text-left font-granssnitt transition-colors",
+        vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
+      ].join(" ")}
+    >
+      <span className="text-base text-text-primar">
+        {kandidat.ar === null ? kandidat.namn : `${kandidat.ar} · ${kandidat.namn}`}
+      </span>
+      <span className="text-sm text-text-sekundar">{vald ? SAMMA_DEL_RAKNAS_INTE : SAMMA_DEL_RAKNAS}</span>
+    </button>
   );
 }

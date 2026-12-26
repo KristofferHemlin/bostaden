@@ -98,7 +98,16 @@ export function indataForDelforsaljning(
     bostad: { ...indata.bostad, forsaljningsdatum: forsaljning.datum },
     medlemskap: { agarandel: sald },
     // Skicket den dag andelen salde – aldrig skicket vid slutforsaljningen.
-    projekt: indata.projekt.map((p) => ({ ...p, skick_forsaljning: skick[p.id] ?? null })),
+    // Markeringen om samma del galler bara slutforsaljningen (Kristoffer
+    // 2026-12-26): nar andelen salde fanns inte de arbeten som gjordes
+    // senare, sa det som da var den senaste gangen kan ha blivit en tidigare
+    // gang forst efterat. Delforsaljningen fragar inte om samma del – en
+    // kand lucka nar samma del gjorts om tva ganger fore den.
+    projekt: indata.projekt.map((p) => ({
+      ...p,
+      skick_forsaljning: skick[p.id] ?? null,
+      tidigare_gang_samma_del: false,
+    })),
     kostnader: indata.kostnader.filter((k) => {
       const d = kvittodatum(k);
       return d !== null && d < forsaljning.datum;

@@ -152,7 +152,7 @@ export const BOSTADSDEL_FALT = "bostadsdel";
 export const BOSTADSDEL_FRITEXT_FALT = "bostadsdel_fritext";
 export const BOSTADSDEL_FRAGAD_FALT = "bostadsdel_fragad";
 
-function arBostadsdel(v: string): v is Bostadsdel {
+export function arBostadsdel(v: string): v is Bostadsdel {
   return (BOSTADSDELAR as readonly string[]).includes(v);
 }
 

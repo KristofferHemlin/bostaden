@@ -15,11 +15,12 @@ import { prisma } from "@/lib/prisma";
 import { FORSALJNINGSSTEG_SIDA } from "@/doman/forsaljningsflode";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
+import { SAMMA_DEL_RUBRIK } from "@/doman/samma-del";
 import { kravBostad } from "@/lib/session";
 import { tolkaTillbaka } from "@/lib/tillbaka";
 import { SammaDelFormular } from "./formular";
 
-export const metadata = { title: "Samma del av bostaden" };
+export const metadata = { title: SAMMA_DEL_RUBRIK };
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default async function SammaDelSida({
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik="Samma del av bostaden"
+      rubrik={SAMMA_DEL_RUBRIK}
       bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
     >
       <SammaDelFormular

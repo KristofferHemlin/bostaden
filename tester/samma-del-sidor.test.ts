@@ -78,6 +78,9 @@ import RedigeraProjektSida from "@/app/projekt/[id]/redigera/page";
 import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_MARKERA,
+  SAMMA_DEL_OVRIGA,
+  SAMMA_DEL_RAKNAS,
+  SAMMA_DEL_RAKNAS_INTE,
   SAMMA_DEL_SKAL,
 } from "@/doman/samma-del";
 
@@ -603,10 +606,14 @@ describe("formuläret", () => {
   });
 
   const kandidater = [
-    { id: FASAD, namn: "Måla fasaden", ar: "2022", markerad: false },
-    { id: FASAD_IGEN, namn: "Måla fasaden igen", ar: "2025", markerad: false },
+    { id: FASAD, namn: "Måla fasaden", ar: "2022", markerad: false, delar: [] },
+    { id: FASAD_IGEN, namn: "Måla fasaden igen", ar: "2025", markerad: false, delar: [] },
   ];
   const knapp = (text: string) => medText(behallare, "button", text)[0] as HTMLButtonElement;
+  // Ett arbete att bocka för heter sitt namn plus vad bocken gör (förslag 2,
+  // 2026-12-26): "2022 · Måla fasaden" och under det "Räknas".
+  const arbete = (namn: string) =>
+    [...behallare.querySelectorAll("button")].find((b) => b.firstElementChild?.textContent === namn) as HTMLButtonElement;
   const markerade = () =>
     [...behallare.querySelectorAll<HTMLInputElement>('input[name="markerad"]')].map((i) => i.value);
 
@@ -617,12 +624,12 @@ describe("formuläret", () => {
     expect(medText(behallare, "legend", SAMMA_DEL_MARKERA)).toHaveLength(0);
     await act(async () => knapp("Ja").click());
     expect(medText(behallare, "legend", SAMMA_DEL_MARKERA)).toHaveLength(1);
-    expect(knapp("2022 · Måla fasaden")).toBeTruthy();
-    expect(knapp("2025 · Måla fasaden igen")).toBeTruthy();
+    expect(arbete("2022 · Måla fasaden")).toBeTruthy();
+    expect(arbete("2025 · Måla fasaden igen")).toBeTruthy();
 
-    await act(async () => knapp("2022 · Måla fasaden").click());
+    await act(async () => arbete("2022 · Måla fasaden").click());
     expect(markerade()).toEqual([FASAD]);
-    expect(knapp("2022 · Måla fasaden").getAttribute("aria-pressed")).toBe("true");
+    expect(arbete("2022 · Måla fasaden").getAttribute("aria-pressed")).toBe("true");
   });
 
   it("ett tidigare ja är ifyllt med sina markeringar", async () => {
@@ -638,6 +645,75 @@ describe("formuläret", () => {
     );
     expect(knapp("Ja").getAttribute("aria-pressed")).toBe("true");
     expect(markerade()).toEqual([FASAD]);
+  });
+
+  // Förslag 2, på prov sedan 2026-12-26: arbeten som rörde samma del står
+  // tillsammans överst, resten under Övriga arbeten, och under varje arbete
+  // står vad bocken gör. Lydias fyra arbeten, med olika namn på köken.
+  const LYDIA = [
+    { id: "k22", namn: "Nytt kök", ar: "2022", markerad: false, delar: ["KOK" as const] },
+    { id: "f23", namn: "Målade fasaden", ar: "2023", markerad: false, delar: ["FASAD" as const] },
+    { id: "b24", namn: "Badrummet", ar: "2024", markerad: false, delar: ["BADRUM" as const] },
+    { id: "k25", namn: "Köket", ar: "2025", markerad: false, delar: ["KOK" as const] },
+  ];
+  const kastar = (vad: string): never => {
+    throw new Error(vad);
+  };
+  /** Det som står på skärmen efter Ja, i ordning: grupprubriker och arbeten. */
+  const listan = () =>
+    [
+      ...(medText(behallare, "legend", SAMMA_DEL_MARKERA)[0]?.parentElement ?? kastar("listan saknas")).querySelectorAll(
+        "p, button",
+      ),
+    ].map((e) =>
+      e.tagName === "BUTTON"
+        ? [...e.children].map((c) => c.textContent).join(" | ")
+        : e.textContent,
+    );
+
+  it("köken står tillsammans överst under Kök, resten under Övriga arbeten", async () => {
+    await act(async () =>
+      rot.render(createElement(SammaDelFormular, { kandidater: LYDIA, besvarad: false, andrad: false, hoppaOver: "/export" })),
+    );
+    await act(async () => knapp("Ja").click());
+    expect(listan()).toEqual([
+      "Kök",
+      `2022 · Nytt kök | ${SAMMA_DEL_RAKNAS}`,
+      `2025 · Köket | ${SAMMA_DEL_RAKNAS}`,
+      SAMMA_DEL_OVRIGA,
+      `2023 · Målade fasaden | ${SAMMA_DEL_RAKNAS}`,
+      `2024 · Badrummet | ${SAMMA_DEL_RAKNAS}`,
+    ]);
+  });
+
+  it("en bock ändrar raden till Räknas inte, gjordes om senare – och tillbaka", async () => {
+    await act(async () =>
+      rot.render(createElement(SammaDelFormular, { kandidater: LYDIA, besvarad: false, andrad: false, hoppaOver: "/export" })),
+    );
+    await act(async () => knapp("Ja").click());
+    await act(async () => arbete("2022 · Nytt kök").click());
+    expect(arbete("2022 · Nytt kök").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS_INTE);
+    expect(arbete("2025 · Köket").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS);
+    expect(markerade()).toEqual(["k22"]);
+    await act(async () => arbete("2022 · Nytt kök").click());
+    expect(arbete("2022 · Nytt kök").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS);
+  });
+
+  it("köket 2022 utan svar på Vad rörde arbetet?: inga grupper, alla fyra i årsordning och utan rubrik", async () => {
+    const utanSvar = LYDIA.map((k) => (k.id === "k22" ? { ...k, delar: [] } : k));
+    await act(async () =>
+      rot.render(createElement(SammaDelFormular, { kandidater: utanSvar, besvarad: false, andrad: false, hoppaOver: "/export" })),
+    );
+    await act(async () => knapp("Ja").click());
+    expect(listan()).toEqual([
+      `2022 · Nytt kök | ${SAMMA_DEL_RAKNAS}`,
+      `2023 · Målade fasaden | ${SAMMA_DEL_RAKNAS}`,
+      `2024 · Badrummet | ${SAMMA_DEL_RAKNAS}`,
+      `2025 · Köket | ${SAMMA_DEL_RAKNAS}`,
+    ]);
+    // Det går fortfarande att bocka för det.
+    await act(async () => arbete("2022 · Nytt kök").click());
+    expect(markerade()).toEqual(["k22"]);
   });
 
   it("ett tidigare nej är ifyllt", async () => {
