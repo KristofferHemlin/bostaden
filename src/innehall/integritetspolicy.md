@@ -33,6 +33,7 @@ Inga uppgifter hämtas om dig från andra källor. Tjänsten begär inte tillgå
 | Tillhandahålla tjänsten: spara din dokumentation, läsa av kvitton, räkna fram ett underlag, spara dina svar om nästa bostad | Fullgörande av avtal, art. 6.1 b |
 | Drift, felsökning och säkerhet | Berättigat intresse, art. 6.1 f |
 | Förbättra och utveckla tjänsten | Berättigat intresse, art. 6.1 f |
+| Räkna besök på de publika sidorna | Berättigat intresse, art. 6.1 f |
 
 Avtalet är användarvillkoren, som du godkänner när du skapar ett konto.
 
@@ -50,6 +51,8 @@ Följande företag behandlar uppgifter på uppdrag av oss. De får inte använda
 
 **Vercel** – kör applikationen. Funktionerna är placerade i Stockholm.
 
+Vercel räknar också besök på de sidor som går att nå utan inloggning: startsidan, guiderna, registreringen, inloggningen, användarvillkoren och den här policyn. **Mätningen görs bara när du inte är inloggad, och den använder inga kakor.** För varje besök sparas sidan, vilken sida du kom ifrån, land och ort, om du använde mobil eller dator, och vilket operativsystem och vilken webbläsare. Din IP-adress sparas inte. För att kunna räkna unika besökare gör Vercel om anropet till en kod som raderas efter 24 timmar. Sökparametrar i adressen tas bort innan något skickas.
+
 **Sentry** – tekniska felrapporter. **Rapporter skickas bara när något går fel** – går allt som det ska lämnar ingenting appen. En rapport innehåller felets meddelande och var i koden det inträffade, vilken sida det gällde, vilken webbläsare som användes och ett användar-id som pekar på raden i vår databas, inte på dig.
 
 Innan rapporten skickas tas uppgifter som kan höra till dig bort: inmatade värden ur felmeddelanden, e-postadresser, sökparametrar i adresser, och det appen skrivit till webbläsarens konsol. Kvittobilder skickas aldrig. Data lagras inom EU.
@@ -66,13 +69,15 @@ Att kvittobilden skickas till en språkmodell är den behandling som är minst s
 
 **Dina kvitton, bilagor och kontouppgifter lagras inom EU/EES.** Databasen, filerna och applikationen ligger i Stockholm, och de tekniska felrapporterna inom EU.
 
-Tre behandlingar sker ändå utanför EU/EES, och de står här var för sig:
+Fyra behandlingar sker ändå utanför EU/EES, och de står här var för sig:
 
 **Avläsningen av kvittot.** Bilden eller PDF:en skickas till Anthropics gränssnitt i USA, läses av, och svaret skickas tillbaka. Bilden lagras inte hos oss i samband med avläsningen – den ligger kvar i Stockholm – men själva behandlingen sker i USA.
 
 **Loggarna över utskickade mejl** hos Resend.
 
 **Adressökningen** hos Google, när du skriver i sökfältet vid registreringen.
+
+**Besöksmätningen** hos Vercel, eftersom Vercel inte anger var den lagras.
 
 Leverantörerna är i dessa fall amerikanska bolag, och överföringen sker med stöd av EU-kommissionens standardavtalsklausuler.
 
@@ -112,4 +117,4 @@ Skulle tjänsten överlåtas till ett bolag eller till någon annan kan uppgifte
 
 Policyn kan uppdateras. Har en ändring betydelse för dig meddelas du innan den börjar gälla.
 
-Senast uppdaterad: 16 december 2026
+Senast uppdaterad: 27 december 2026
