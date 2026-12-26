@@ -3253,6 +3253,26 @@ Grupprubriken sitter därför **tätt mot sina knappar och har luft ovanför** �
 
 **I koden heter den fortfarande `bostadsdel`, aldrig `kategori`.** Ordet kategori betyder redan grundförbättring och reparation i den här appen, och ett borttaget fält hette `kategori`. Två betydelser av samma ord i samma produkt är hur en vecka av motsägelser börjar. **Namnbytet 2026-11-20 gäller det användaren ser**, inte kolumnen – användarens språk och kodens språk behöver inte vara samma, och en migrering för ett fält som inte rör ett tal vore fel pris.
 
+#### Frågan om samma del vid försäljningen — på prov
+
+**Förslag 2 prövas sedan 2026-12-26**, beslutat av Kristoffer: *"Vi testar att köra förslag 2 så kan vi utvärdera om det är tydligt för användaren."* Lydelserna nedan är på prov. Står frågan sig, tas den här raden bort. Gör den inte det, skrivs avsnittet om.
+
+| Plats | Lydelse |
+|---|---|
+| Rubriken | *"Gjort om något?"* |
+| Frågan | *"Har du renoverat samma sak mer än en gång?"* |
+| Hjälptexten | *"Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025."* |
+| Över listan | *"Bocka för det du gjorde om senare"* |
+| Under ett arbete utan bock | *"Räknas"* |
+| Under ett arbete med bock | *"Räknas inte, gjordes om senare"* |
+| Rubriken över resten | *"Övriga arbeten"* |
+
+**Listan ordnas efter svaret på *Vad rörde arbetet?***, som beslutet ovan tillåter. Arbeten som rörde samma del står tillsammans överst, med delens namn som rubrik, till exempel *Kök*. Resten står under *Övriga arbeten*. Ett arbete står i den första delen, i knapparnas ordning, som det delar med ett annat arbete. Varje arbete står en gång. *Annat* grupperar aldrig, eftersom två svar Annat inte säger att de rör samma sak. Ett arbete utan svar står bland övriga. Finns ingen grupp står listan utan rubrik, i årsordning.
+
+**Namnet grupperar aldrig.** Hon skriver det själv i *Vad gjorde du?*, och samma kök kan heta *Nytt kök* ena gången och *Köket* nästa.
+
+**Raden under arbetet byter när hon bockar**, så att hon ser följden innan hon sparar.
+
 #### Anteckningen får två rader där den är radens huvudtext
 
 **Kvittoraden klipper anteckningen till en rad.** `white-space: nowrap` med `text-overflow: ellipsis` ger alltid en rad oavsett skärmbredd – ungefär 60 tecken på en dator, hälften på en telefon. **Den ska i stället rymma två rader och klippas först därefter.**
