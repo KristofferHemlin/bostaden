@@ -4207,7 +4207,7 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 
 Har hon sålt en andel men inte hela bostaden visas listan med delförsäljningen överst och det hon samlat under den.
 
-Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportvyn* i stället för listan. Har hon sålt en andel men inte lagt in något kvitto visas listan, och kortet säger 0 projekt och 0 kvitton.
+**Finns inga kvitton och ingen deklaration** står meningen under rubriken som vanligt, och kortet *Det du har samlat* likaså. I kortet står *"Inga kvitton än."* där antalet annars står. Under den står raden om kvittona i sekundär ton och sekundärknappen *Lägg till kvitto*. Sist kommer raden om försäljningen och primärknappen *Markera som såld*, som när det finns kvitton. Beslutat av Kristoffer 2026-12-26, efter testrundan. Till dess visades det tomma tillståndet från *Exportvyn*. Det saknade *Markera som såld*, så en bostad utan kvitton gick inte att sälja härifrån. Kvitton är inget krav. Har hon sålt en andel men inte lagt in något kvitto visas listan, och kortet säger 0 projekt och 0 kvitton.
 
 #### Checklistan
 
@@ -4221,7 +4221,7 @@ Finns inga kvitton och ingen deklaration visas tomma tillståndet från *Exportv
 
 **Svaret under frågan** är det som sparats, kort:
 
-- Köpekontrakt och köpeskilling: *"{datum} · {belopp}"*
+- Köpekontrakt och köpeskilling: *"{datum} · {belopp}"*. För den som har köpt in sig visas hennes eget köp: överlåtelseavtalets datum och priset hon betalade för andelen, till exempel *2024-01-01 · 500 000 kr*. Till 2026-12-26 visades bostadens köp, som är en annan delägares. Hittat i testrundan 2026-12-26 och beslutat av Kristoffer samma dag.
 - Köpkostnaderna, försäljningsutgifterna: beloppet
 - Första ägaren, samma del, redan deklarerad, arbetet före försäljningen: *Ja* eller *Nej*
 - Ägarandelen: läsarens andel, *"{andel} %"*
@@ -4286,7 +4286,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **Väljer hon ett projekt vars merkostnad ändras av kvittot kopplas ingenting**, och meningen om merkostnaden står under valen. Frågan om merkostnaden ställs på projektets sida, mot projektets nya belopp, som när ett kvitto läggs till där.
 
-**Under Återstår** står ett kvitto med svaret *Räkna inte med det* kvar, med sitt skäl och svaret efter, till exempel *"Inte sorterat än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
+**Ett kvitto med svaret *Räkna inte med det* står inte under Återstår.** Det står i en egen dämpad rad efter. Till vänster står *Räknas inte med*, och till höger står antalet och summan med en pil, till exempel *"1 kvitto · 2 500 kr"*. Beslutat av Kristoffer 2026-12-26: *"att det bara står summan och man kan klicka in sig"*. Ett tryck fäller ut kvittona på samma ställe, under meningen *"Du har valt att inte räkna med de här kvittona."* För varje kvitto står namnet som länk till kvittot, under det leverantören och datumet, och sedan länken *Räkna med det igen*. Beloppet står till höger. Har ett kvitto inget belopp står bara antalet. Till 2026-12-26 stod kvittot kvar under Återstår, med sitt skäl och svaret efter, till exempel *"Inte sorterat än · räknas inte med"*. **Svaret släcker *Preliminärt*, beslutat av Kristoffer 2026-12-16.** Att inte räkna med ett kvitto är ett aktivt val, och talen är därmed färdiga: inget ord, ingen dämpning och ingen rad om varför på översiktens kort. Talen ändras inte av svaret. Till samma dag stod ordet kvar, och den här meningen sa att frågan inte var avgjord.
 
 **På kvittots sida.** Ett kvitto som inte ligger i något projekt, och som inte redan hålls utanför underlaget av tillträdet eller försäljningen, har under beloppet märket *"Inte sorterat"* i sekundär ton i stället för den gröna raden *räknas med*, före och efter försäljningen. Under huvudkortet står ett kort:
 
@@ -4355,6 +4355,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Kolumnen per år | *"Betalt"* |
 | Raden utan datum | *"Utan datum"* |
 | Raden om försäljningen | *"När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram."* |
+| Antalet utan kvitton | *"Inga kvitton än."* |
+| Raden om kvittona utan kvitton | *"Lägg in kvitton och berätta vad de gällde, så räknas de med när du säljer. Kvitton är inget krav – har du inte förbättrat något blir avdraget 0 kr."* |
 | Checklistans räknare, exempel | *"4 av 7 besvarade"* |
 | Rutan med det som återstår | *"Att svara på"* |
 | Antalet i rutan, en | *"1 fråga"* |
@@ -4520,17 +4522,9 @@ Utfallet är bakvänt: **den som har minst sammanhang får minst sammanhang.** R
 
 **Och ett underlag utan en enda post skriver ingen nolla.** Samma mätning: ett tomt konto fick *"Förs till K6, ruta 4 — 0 kr"*. Noll kronor är ett räknat svar på en fråga ingen ställt, och det får ett dokument att se färdigt och tomt ut i stället för outnyttjat.
 
-**Det tomma tillståndet gäller fortfarande**, på listan *Deklaration* när det varken finns kvitton eller en deklaration.
+**Det tomma tillståndet är borttaget sedan 2026-12-26**, beslutat av Kristoffer. När listan *Deklaration* varken har kvitton eller en deklaration visar den kortet *Det du har samlat*, se *Före försäljningen*. Till dess hade den rubriken *Här blir ditt deklarationsunderlag*, en rad om SKV 2197 och knappen *Lägg till kvitto*, men ingen *Markera som såld*.
 
-Finns ingen post alls visar sidan sitt tomma tillstånd, och lydelsen är:
-
-> **Här blir ditt deklarationsunderlag**
-> Sidan följer Skatteverkets hjälpblankett SKV 2197. Lägg in kvitton och berätta vad de gällde, så står talen här den dag du säljer.
-> **Lägg till kvitto**
-
-**Inga summor, ingen K6-rad, inga sidrubriker.** En tom tabell med sina kolumnnamn är fortfarande ett påstående om att det finns något att redovisa.
-
-**Rubriken är ett undantag från att ett tomt tillstånd inleds med en uppmaning**, och undantaget är skrivet så att ingen tar bort det igen: handlingen som fyller den här sidan utförs någon annanstans, så rubriken namnger vad sidan blir i stället för att befalla något som inte går att göra härifrån. Knappen bär uppmaningen.
+**Inga summor, ingen K6-rad, inga sidrubriker.** En tom tabell med sina kolumnnamn är fortfarande ett påstående om att det finns något att redovisa. Raden om kvittona säger *0 kr* i en mening om vad avdraget blir utan förbättringar. Det är en förklaring och inget tal i ett underlag.
 
 Byggt 2026-11-13 i `522fd8b`: avdragsgill del, *Din andel*, förklaringen under raden och båda summorna visas där de blir lika. En summa som visas bär *Förs till* och är dämpad.
 
@@ -4556,7 +4550,7 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 **Här slutar det som är historik om sidan före försäljningen och medan frågorna väntade.** Det som följer gäller underlaget bakom en klar deklaration.
 
-**Knappen under *Återstår* heter *Skapa projekt*.** Den hette *Berätta vad du gjort* till 2026-11-16, vilket är rubriken på skärmen den leder till och inte namnet på handlingen. *Ett ord, inga synonymer* gäller också knappar: handlingen heter *Skapa projekt* på kvittosidan och på projektsidan, och då heter den det här också.
+**Knappen under *Återstår* heter *Sortera kvitton*, och den visas bara när ett kvitto behöver sorteras.** Beslutat av Kristoffer 2026-12-26. Knappen leder till sorteringen, som har hetat *Sortera kvitton* sedan högarna ersatte projektlistan 2026-12-21. Till dess hette knappen *Skapa projekt*, och före 2026-11-16 hette den *Berätta vad du gjort*. Ett kvitto med svaret *Räkna inte med det* behöver inte sorteras. Talen ändras inte.
 
 **Kvittoraderna under *Återstår* står i årsordning, inte i inläggningsordning.** Funnet av agenten 2026-11-20: högarna står i årsordning men raderna inom dem i den ordning de lades in, med årtalet bredvid — alltså 2025, 2019, 2024 under varandra. **Det bryter mot regeln att talet och ordningen ska komma ur samma källa**, och den regeln gäller inte bara projektår. En lista som visar ett tal per rad sorteras på det talet.
 
