@@ -11,6 +11,7 @@
 
 import { TOMMA_SVAR, type FragetradetUIState } from "@/app/projekt/fragetradet";
 import type { ForsakringUIState } from "@/lib/forsakring-formdata";
+import { arBostadsdel, type BostadsdelSvar } from "@/doman/bostadsdel";
 
 export interface HogensUtkast {
   svar: FragetradetUIState;
@@ -19,6 +20,10 @@ export interface HogensUtkast {
   fragaNr: number;
   /** Sista skarmen, med merkostnaden och forsakringen. */
   sista: boolean;
+  /** Steget om vad arbetet rorde. */
+  delsteg: boolean;
+  /** Svaret pa det, frivilligt. */
+  delar: BostadsdelSvar[];
 }
 
 export const TOM_FORSAKRING: ForsakringUIState = { arende: "", text: "" };
@@ -53,6 +58,12 @@ export function lasHogensUtkast(nyckel: string): HogensUtkast | null {
       forsakring,
       fragaNr: Number.isInteger(u.fragaNr) && (u.fragaNr as number) >= 0 ? (u.fragaNr as number) : 0,
       sista: u.sista === true,
+      delsteg: u.delsteg === true,
+      delar: Array.isArray(u.delar)
+        ? u.delar
+            .filter((d): d is BostadsdelSvar => typeof d?.del === "string" && arBostadsdel(d.del))
+            .map((d) => ({ del: d.del, fritext: d.del === "ANNAT" && typeof d.fritext === "string" ? d.fritext : null }))
+        : [],
     };
     return arTomtUtkast(utkast) ? null : utkast;
   } catch {

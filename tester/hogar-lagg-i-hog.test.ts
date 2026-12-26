@@ -201,6 +201,30 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     expect(h.db.tabell("projekt")).toHaveLength(1);
   });
 
+  // Steget "Vad rörde arbetet?" i sorteringen (förslag A, valt av Kristoffer
+  // 2026-12-26): svaret sparas på arbetet och ändrar ingen beräkning.
+  it("svaret på vad arbetet rörde sparas på arbetet, och deklarationen blir densamma", async () => {
+    const bytt = { byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "liknande", skick_forvarv: "1", forsakringsarende: "nej" };
+    await lagg(formular(bytt, [ROR, KAKEL]));
+    expect(h.db.tabell("projekt_bostadsdel")).toEqual([]);
+    const utan = await avlasning();
+
+    await seeda();
+    const f = formular({ ...bytt, bostadsdel_fragad: "1" }, [ROR, KAKEL]);
+    f.append("bostadsdel", "BADRUM");
+    f.append("bostadsdel", "VVS");
+    await lagg(f);
+    const delar = h.db.tabell("projekt_bostadsdel").map((d) => d.del).sort();
+    expect(delar).toEqual(["BADRUM", "VVS"]);
+    const med = await avlasning();
+
+    // Förutsättningen: arbetet har en reparationsdel i underlaget, så att
+    // ett svar som påverkade beräkningen hade synts här.
+    expect(JSON.stringify(utan.vy.underlag.indata.projekt)).toContain('"atgardstyp":"utbytt"');
+    expect(med.tabeller.projekt_bostadsdel).toHaveLength(2);
+    expect(med.vy).toEqual(utan.vy);
+  });
+
   it("namnet kommer ur kvittonas Vad gällde det?", async () => {
     await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL]));
     expect(h.db.tabell("projekt")[0]!.namn).toBe("Badrummet");

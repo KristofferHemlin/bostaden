@@ -6,6 +6,7 @@ import type { Blankettnamn } from "@/doman/blankett";
 import type { Agarsatt, Deklaration, Deklarationsfraga, Fragegrupp, Fragenyckel, Kvittofraga } from "@/doman/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
+import { SAMMA_DEL_FRAGA } from "@/doman/samma-del";
 
 export const DEKLARATION_RUBRIK = "Deklaration";
 export const LAGE_KLAR = "Klar";
@@ -154,7 +155,7 @@ export function fragansText(
     case "utgifter":
       return "Mäklararvode och andra försäljningsutgifter";
     case "samma_del":
-      return "Har du gjort om samma del av bostaden mer än en gång?";
+      return SAMMA_DEL_FRAGA;
     case "redan_deklarerad":
       return "Har du redan deklarerat den försäljningen?";
   }

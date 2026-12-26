@@ -23,6 +23,7 @@ import {
   BOSTADSDEL_FRAGAD_FALT,
   BOSTADSDEL_FRITEXT_FALT,
   BOSTADSDEL_GRUPPER,
+  BOSTADSDEL_STEG_HJALP,
   bostadsdelarFor,
   bostadsdelarIGrupp,
   type Bostadsdel,
@@ -51,8 +52,10 @@ export function BostadsdelFraga({
   /** "valknappar": sma valknappar som radbryts, och tillsatsen om att
    *  fragan ar valfri vid etiketten (projektflodets forsta steg,
    *  docs/design.md, "Projektsidorna, ny form"). "knappar": kort i tva
-   *  kolumner och raden under (Vad och var). */
-  lage?: "knappar" | "valknappar";
+   *  kolumner och raden under (Vad och var). "steg": samma kort, men
+   *  fragan som rubrik och hjalptexten under den, som ett eget steg i
+   *  sorteringen. */
+  lage?: "knappar" | "valknappar" | "steg";
   upplatelseform: Upplatelseform;
   initial?: BostadsdelSvar[];
   /** Anropas med hela svaret nar det andras – for projektflodet, som sparar
@@ -147,9 +150,19 @@ export function BostadsdelFraga({
     );
   }
 
+  const steg = lage === "steg";
   return (
     <fieldset data-bostadsdel="">
-      <legend className="font-granssnitt text-sm text-text-sekundar">{BOSTADSDEL_FRAGA}</legend>
+      {steg ? (
+        <>
+          <legend className="mb-1 font-rubrik text-xl text-text-primar">{BOSTADSDEL_FRAGA}</legend>
+          <p className={HJALPTEXT_KLASS} data-bostadsdel-hjalp="">
+            {BOSTADSDEL_STEG_HJALP}
+          </p>
+        </>
+      ) : (
+        <legend className="font-granssnitt text-sm text-text-sekundar">{BOSTADSDEL_FRAGA}</legend>
+      )}
       {/* Tva axlar med namn: rum och platser, delar och system
           (docs/design.md, "Lösningen är att namnge axlarna, inte att välja
           en"). Annat for sig under bada, eftersom det inte hor till nagon.
@@ -188,7 +201,7 @@ export function BostadsdelFraga({
       {/* Att den ar frivillig ska synas: under ett falt med stjarna ser de
           tva annars ut som ett set (docs/design.md, "Och att den är frivillig
           måste synas"). Samma form som motiveringsfaltets hjalptext. */}
-      <p className={`mt-1 ${HJALPTEXT_KLASS}`}>{BOSTADSDEL_VALFRITT}</p>
+      {steg ? null : <p className={`mt-1 ${HJALPTEXT_KLASS}`}>{BOSTADSDEL_VALFRITT}</p>}
 
       {doldaFalt}
     </fieldset>

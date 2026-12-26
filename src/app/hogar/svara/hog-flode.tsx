@@ -2,8 +2,11 @@
 
 // Svaren for de valda kvittona (designforslaget "Hela resan", D5–D7): samma
 // fragetrad som projektflodet, en fraga per skarm, sedan merkostnaden och
-// forsakringen och vilken hog svaren leder till. Inget namn och ingen del av
-// bostaden fragas – namnet satts ur kvittona (src/lib/hogar.ts). Det som
+// forsakringen och vilken hog svaren leder till. Inget namn fragas – namnet
+// satts ur kvittona (src/lib/hogar.ts). Nar nagot byttes ut kommer efter
+// skicket ett frivilligt steg, "Vad rörde arbetet?" (forslag A, valt av
+// Kristoffer 2026-12-26): svaret ordnar fragan om samma del vid
+// forsaljningen och paverkar ingen berakning. Det som
 // sparas ar ett projekt, med samma tolkning och samma transaktion som
 // projektflodet (laggIHog), sa talen blir desamma.
 //
@@ -28,10 +31,19 @@ import {
   type FragetradetUIState,
 } from "@/app/projekt/fragetradet";
 import { ForsakringDoldaFalt, Forsakringsfragan } from "@/app/projekt/forsakringsfragan";
+import { BostadsdelFraga } from "@/app/projekt/bostadsdel-fraga";
+import type { BostadsdelSvar } from "@/doman/bostadsdel";
+import type { Upplatelseform } from "@/doman/typer";
 import { FALTFEL_KLASS, INPUT_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { atgardFranSvar } from "@/doman/fragetradet";
+
+/** Steget om vad arbetet rorde finns bara nar nagot byttes ut – det ar bara
+ *  da arbetet har en reparationsdel som fragan om samma del kan galla. */
+function harDelsteg(s: FragetradetUIState): boolean {
+  return atgardFranSvar(s)?.atgardstyp === "utbytt";
+}
 import { ARBETET_KOMMER_ATT_HETA, BYT_NAMN, HOGARNAS_ADRESS, HOGENS_NAMN, SORTERA_KVITTON, hogFor } from "@/lib/hogar";
 import { formateraKronor } from "@/lib/format";
 import { sorteringensPrivatRad } from "@/lib/kvittolista";
@@ -60,7 +72,10 @@ export function HogFlode({
   flerAgare,
   hogarna = HOGARNAS_ADRESS,
   namnForslag,
+  upplatelseform,
 }: {
+  /** Vilka knappar fragan om vad arbetet rorde visar (bostadsdelarFor). */
+  upplatelseform: Upplatelseform;
   /** Namnet arbetet far om hon inte byter det (src/lib/hogar.ts, namnForHog). */
   namnForslag: string;
   kvitton: ValbartKvitto[];
@@ -78,6 +93,9 @@ export function HogFlode({
   const [forsakring, setForsakring] = useState<ForsakringUIState>(TOM_FORSAKRING);
   const [fragaNr, setFragaNr] = useState(0);
   const [sista, setSista] = useState(false);
+  // Steget om vad arbetet rorde, mellan fragetradet och sista skarmen.
+  const [delsteg, setDelsteg] = useState(false);
+  const [delar, setDelar] = useState<BostadsdelSvar[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nyckel = hogensUtkastNyckel(kvitton.map((k) => k.id));
   const [utkastLast, setUtkastLast] = useState(false);
@@ -111,6 +129,7 @@ export function HogFlode({
         const i = fragor.findIndex((f) => f.falt === fel.falt);
         if (i >= 0) {
           setSista(false);
+          setDelsteg(false);
           setFragaNr(i);
         }
       }
@@ -126,6 +145,8 @@ export function HogFlode({
       setForsakring(u.forsakring);
       setFragaNr(u.fragaNr);
       setSista(u.sista);
+      setDelsteg(u.delsteg);
+      setDelar(u.delar);
       setFranUtkast(true);
     }
     setUtkastLast(true);
@@ -136,8 +157,8 @@ export function HogFlode({
   // ska finnas kvar om sparandet inte gick igenom.
   useEffect(() => {
     if (!utkastLast || klar) return;
-    sparaHogensUtkast(nyckel, { svar, forsakring, fragaNr: nr, sista });
-  }, [utkastLast, klar, nyckel, svar, forsakring, nr, sista, resultat, inte]);
+    sparaHogensUtkast(nyckel, { svar, forsakring, fragaNr: nr, sista, delsteg, delar });
+  }, [utkastLast, klar, nyckel, svar, forsakring, nr, sista, delsteg, delar, resultat, inte]);
 
   useEffect(() => {
     if (!resultat.skapat) return;
@@ -151,7 +172,7 @@ export function HogFlode({
   }, [inte.klar, router, hogarna, nyckel]);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [nr, sista]);
+  }, [nr, sista, delsteg]);
   useEffect(() => () => avbryt(), []);
 
   function avbryt() {
@@ -163,6 +184,7 @@ export function HogFlode({
     avbryt();
     const lista = fragetradetsFragor(s, flerAgare);
     if (fran + 1 < lista.length) setFragaNr(fran + 1);
+    else if (harDelsteg(s)) setDelsteg(true);
     else setSista(true);
   }
 
@@ -184,14 +206,22 @@ export function HogFlode({
     setForsakring(TOM_FORSAKRING);
     setFragaNr(0);
     setSista(false);
+    setDelsteg(false);
+    setDelar([]);
     setFranUtkast(false);
   }
 
   function tillbaka() {
     rensa();
     avbryt();
-    if (sista) {
+    if (sista && harDelsteg(svar)) {
       setSista(false);
+      setDelsteg(true);
+      return;
+    }
+    if (sista || delsteg) {
+      setSista(false);
+      setDelsteg(false);
       setFragaNr(Math.max(0, fragor.length - 1));
       return;
     }
@@ -277,7 +307,21 @@ export function HogFlode({
             ) : null}
           </div>
 
-          {!sista ? (
+          {/* Steget om vad arbetet rorde. Det ligger kvar dolt pa sista
+              skarmen, sa att svaret och dess dolda falt foljer med nar hon
+              sparar; utan ett byte finns det inte, och da skickas ingenting.
+              Det yttre skalet har ingen layoutklass, eftersom en sadan vinner
+              over hidden (CLAUDE.md, "Ett dolt element är dolt först när
+              appens riktiga CSS mäter det"). */}
+          {harDelsteg(svar) ? (
+            <div hidden={!delsteg || sista}>
+              <div className={STEGKORT_KLASS} data-delsteg="">
+                <BostadsdelFraga upplatelseform={upplatelseform} initial={delar} onAndring={setDelar} lage="steg" />
+              </div>
+            </div>
+          ) : null}
+
+          {delsteg && !sista ? null : !sista ? (
             <div className={STEGKORT_KLASS} data-fragekort="">
               <Fraga
                 key={aktuell.falt}
@@ -344,7 +388,7 @@ export function HogFlode({
               hjalptext som pa kvittots sida och i deklarationen (docs/design.md,
               Kristoffer 2026-12-23; till dess "Det hör inte till bostaden").
               Ett eget formular, sa att fragetradets falt inte foljer med. */}
-          {!sista && nr === 0 ? (
+          {!sista && !delsteg && nr === 0 ? (
             <div className="flex flex-col items-start" data-rakna-inte-med="">
               <button
                 type="submit"
@@ -373,7 +417,7 @@ export function HogFlode({
 
           <FastFot>
             <div className="flex gap-3">
-              {nr > 0 || sista ? (
+              {nr > 0 || sista || delsteg ? (
                 <button key="tillbaka" type="button" onClick={tillbaka} className={`${SEKUNDARKNAPP_KLASS} flex-1`}>
                   Tillbaka
                 </button>
@@ -381,6 +425,19 @@ export function HogFlode({
               {sista ? (
                 <button key="spara" type="submit" disabled={pagar || klar} className={`${PRIMARKNAPP_KLASS} flex-1`}>
                   {pagar || klar ? "Sparar…" : "Spara"}
+                </button>
+              ) : delsteg ? (
+                // Steget ar frivilligt: Nästa fungerar utan svar.
+                <button
+                  key="nasta-delsteg"
+                  type="button"
+                  onClick={() => {
+                    rensa();
+                    setSista(true);
+                  }}
+                  className={`${PRIMARKNAPP_KLASS} flex-1`}
+                >
+                  Nästa
                 </button>
               ) : aktuellBesvarad ? (
                 <button

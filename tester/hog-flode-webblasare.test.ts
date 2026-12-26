@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import tailwindKonfig from "../tailwind.config";
 import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 import { paketera } from "./_paketera";
+import { BOSTADSDEL_FRAGA, BOSTADSDEL_STEG_HJALP } from "@/doman/bostadsdel";
 
 // Fragorna for en hog (src/app/hogar/svara/hog-flode.tsx), klickade
 // med riktiga tryck i Chrome och appens byggda CSS: en fraga per skarm,
@@ -65,7 +66,7 @@ import { createRoot } from "react-dom/client";
 import { HogFlode } from "@/app/hogar/svara/hog-flode";
 (window as unknown as { __inskickat: unknown[] }).__inskickat = [];
 (window as unknown as { __inteMed: unknown[] }).__inteMed = [];
-createRoot(document.getElementById("rot")!).render(<HogFlode kvitton={${JSON.stringify(KVITTON)}} flerAgare={false} namnForslag="Badrummet" />);
+createRoot(document.getElementById("rot")!).render(<HogFlode kvitton={${JSON.stringify(KVITTON)}} flerAgare={false} namnForslag="Badrummet" upplatelseform="fastighet" />);
 `;
 
 let webblasare: Webblasare;
@@ -171,6 +172,9 @@ describe("fragorna for en hog, i Chrome", () => {
     expect(await fragan()).toBe("Hur var skicket vid förvärvet?");
     await bild("skicket");
     await svara("1 – Dåligt skick");
+    // Steget om vad arbetet rorde, frivilligt: Nästa utan svar.
+    expect(await text("[data-delsteg] legend")).toBe(BOSTADSDEL_FRAGA);
+    await tryck("Nästa");
     // Sista skarmen: inget fragekort, merkostnaden och hogen.
     expect(await fragan()).toBeNull();
     expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring och reparation");
@@ -190,6 +194,9 @@ describe("fragorna for en hog, i Chrome", () => {
     expect(skickat[0].likvardigt_byte.map((v) => v.replace(/\s/g, " "))).toEqual(["30 000"]);
     expect(skickat[0].skick_forvarv).toEqual(["1"]);
     expect(skickat[0].namn).toBeUndefined();
+    // Steget visades och lamnades tomt: fragan ar besvarad med inget.
+    expect(skickat[0].bostadsdel_fragad).toEqual(["1"]);
+    expect(skickat[0].bostadsdel).toBeUndefined();
   }, 60_000);
 
   it("byggt nytt: en fraga, sedan sista skarmen med hogen Förbättring", async () => {
@@ -197,7 +204,91 @@ describe("fragorna for en hog, i Chrome", () => {
     await svara("Ja, det är helt nytt");
     expect(await fragan()).toBeNull();
     expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring");
+    // Inget byte: steget om vad arbetet rorde finns inte, och inget svar skickas.
+    expect(await text("[data-delsteg]")).toBeNull();
+    await tryck("Spara");
+    await vanta(300);
+    const skickat = await webblasare.utvardera<Record<string, string[]>[]>("window.__inskickat");
+    expect(skickat, "förutsättningen föll: inget skickades").toHaveLength(1);
+    expect(skickat[0].bostadsdel_fragad).toBeUndefined();
+    expect(skickat[0].bostadsdel).toBeUndefined();
   }, 60_000);
+
+  it("nytt tillagg: inget steg om vad arbetet rorde", async () => {
+    await oppna();
+    await svara("Nej");
+    await svara("Nej");
+    await svara("Det är nytt");
+    expect(await fragan()).toBeNull();
+    expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring");
+    expect(await text("[data-delsteg]")).toBeNull();
+  }, 60_000);
+});
+
+// Steget "Vad rörde arbetet?" (forslag A, valt av Kristoffer 2026-12-26):
+// efter skicket, bara nar nagot byttes ut, frivilligt.
+const VALDA = `[...document.querySelectorAll('[data-delsteg] [aria-pressed="true"]')].map(e => e.textContent.trim())`;
+
+async function tillDelsteget() {
+  await svara("Nej");
+  await svara("Nej");
+  await svara("Jag bytte ut något som fanns");
+  await svara("Liknande som tidigare");
+  await svara("2 – Ganska bra skick");
+}
+
+describe("steget om vad arbetet rorde, i Chrome", () => {
+  it("efter skicket, med hjalptexten, Nästa utan svar och Tillbaka till skicket", async () => {
+    await oppna();
+    await tillDelsteget();
+    expect(await fragan(), "frågekortet syns på steget").toBeNull();
+    expect(await text("[data-delsteg] legend")).toBe(BOSTADSDEL_FRAGA);
+    // Lydelsen vaktas mot docs/design.md i sortering-delsteg-lydelser.test.ts.
+    expect(await text("[data-bostadsdel-hjalp]")).toBe(BOSTADSDEL_STEG_HJALP);
+    // Fastighetens knappar, med husets delar.
+    expect(await text("[data-delsteg]")).toContain("Fasad");
+    expect(await text("[data-hamnar-i]")).toBeNull();
+    const l = await lage();
+    expect(l.navigering).toEqual(["Tillbaka", "Nästa"]);
+    expect(l.orange).toEqual(["BUTTON: Nästa"]);
+    await tryck("Tillbaka");
+    expect(await fragan()).toBe("Hur var skicket vid förvärvet?");
+    expect(await text("[data-delsteg]")).toBeNull();
+  }, 60_000);
+
+  it("valen skickas med, och ligger kvar nar hon gar tillbaka fran sista skarmen", async () => {
+    await oppna();
+    await tillDelsteget();
+    await tryck("Kök");
+    await tryck("Fönster");
+    expect(await webblasare.utvardera<string[]>(VALDA)).toEqual(["Kök", "Fönster"]);
+    await tryck("Nästa");
+    expect(await text("[data-delsteg]"), "steget syns på sista skärmen").toBeNull();
+    expect(await text("[data-hamnar-i]")).toBe("Sorteras under Reparation och underhåll");
+    await tryck("Tillbaka");
+    expect(await webblasare.utvardera<string[]>(VALDA)).toEqual(["Kök", "Fönster"]);
+    await tryck("Nästa");
+    await tryck("Nej");
+    await tryck("Spara");
+    await vanta(300);
+    const skickat = await webblasare.utvardera<Record<string, string[]>[]>("window.__inskickat");
+    expect(skickat).toHaveLength(1);
+    expect(skickat[0].bostadsdel_fragad).toEqual(["1"]);
+    expect(skickat[0].bostadsdel).toEqual(["KOK", "FONSTER"]);
+  }, 60_000);
+
+  it("valen ligger kvar i utkastet", async () => {
+    await oppna();
+    await tillDelsteget();
+    await tryck("Badrum");
+    await oppna({ behallUtkast: true });
+    expect(await text("[data-utkast]")).toBe(UTKASTET);
+    expect(await text("[data-delsteg] legend")).toBe(BOSTADSDEL_FRAGA);
+    expect(await webblasare.utvardera<string[]>(VALDA)).toEqual(["Badrum"]);
+  }, 60_000);
+});
+
+describe("Räkna inte med det i hogflodet, i Chrome", () => {
 
   it("Räkna inte med det skickar de valda kvittona och inget av svaren", async () => {
     await oppna();

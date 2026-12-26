@@ -22,9 +22,10 @@ export default async function SvaraForHogSida({
   const { bostadId } = await kravBostad();
   const sok = await searchParams;
   const valda = new Set(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
-  const [kvitton, medlemmar] = await Promise.all([
+  const [kvitton, medlemmar, bostad] = await Promise.all([
     hamtaValbaraKvitton(bostadId),
     prisma.medlemskap.count({ where: { bostad_id: bostadId } }),
+    prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
   ]);
   const urval = kvitton.filter((k) => valda.has(k.id));
   // `d` ar en delforsaljnings id; `tillbaka` kvittots sida, nar hon borjade
@@ -43,7 +44,9 @@ export default async function SvaraForHogSida({
   });
   return (
     <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} namnForslag={namnForHog(namnKallor)} />
+      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} namnForslag={namnForHog(namnKallor)}
+        upplatelseform={bostad.upplatelseform}
+      />
     </div>
   );
 }

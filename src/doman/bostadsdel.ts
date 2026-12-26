@@ -73,6 +73,12 @@ export const BOSTADSDEL_ETIKETT: Record<Bostadsdel, string> = {
  *  samma del, som star kvar ordagrant. Koden heter fortfarande bostadsdel –
  *  anvandarens sprak och kodens behover inte vara samma. */
 export const BOSTADSDEL_FRAGA = "Vad rörde arbetet?";
+
+/** Hjalptexten nar fragan ar ett eget steg i sorteringen (docs/design.md,
+ *  "Sortera kvittona", forslag A, valt av Kristoffer 2026-12-26). Den sager
+ *  att fragan ar frivillig, sa raden under knapparna behovs inte. */
+export const BOSTADSDEL_STEG_HJALP =
+  "Frivilligt. Svarar du kan appen visa det som rörde samma sak tillsammans när du säljer.";
 export const BOSTADSDEL_RAD = "Arbetet rörde";
 
 /** De tva axlarna knapparna star under (docs/design.md, "Lösningen är att

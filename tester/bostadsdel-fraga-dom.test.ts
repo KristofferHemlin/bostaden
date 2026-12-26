@@ -26,7 +26,9 @@ window.scrollTo = () => {};
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
 
 function fragan(): string {
-  const m = design().match(/Efter namnet kommer \*\*"([^"]+)"\*\*/);
+  // Raden under "Vad projektet rörde" (ändrad 2026-12-26, när frågan också
+  // blev ett steg i sorteringen; till dess "Efter namnet kommer").
+  const m = design().match(/I sorteringen kommer \*\*"([^"]+)"\*\*/);
   if (!m) throw new Error("design.md saknar fragan");
   return m[1];
 }
