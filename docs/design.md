@@ -2537,6 +2537,8 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Knappen på valet av kvitton | *"Svara på frågorna"* |
 | Flödets sista knapp | *"Spara"* |
 | Flödets rad om kategorin | *"Sorteras under"* |
+| Steget efter skicket, frågan | *"Vad rörde arbetet?"* |
+| Steget efter skicket, hjälptexten | *"Frivilligt. Svarar du kan appen visa det som rörde samma sak tillsammans när du säljer."* |
 | Under flödets rad om de valda kvittona, när en del inte hörde till bostaden | *"utan {belopp} som inte hörde till bostaden"* |
 | Arbetets sida, under det som räknas med, exempel | *"65 090 kr på kvittona, varav ROT 12 000 kr avgår"* |
 | Arbetets sida, under summan, när bostaden har flera ägare | *"räknas med i underlaget, för hela bostaden"* |
@@ -2551,6 +2553,8 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 |---|---|
 | Flödet, ovanför namnet | *"Arbetet kommer att heta"* |
 | Flödet och arbetets sida, länken vid namnet | *"Byt namn"* |
+
+**Flödet frågar vad arbetet rörde när något byttes ut – beslutat av Kristoffer 2026-12-26.** Efter skicket vid förvärvet kommer ett eget steg, *"Vad rörde arbetet?"*, med samma knappar som på arbetets sida, under *Rum och platser* och *Delar och system*. *Annat* öppnar fritext, och flera går att välja. Steget är frivilligt: *Nästa* fungerar utan val. Hjälptexten under frågan säger att den är frivillig, och därför står raden *"Valfritt – du kan lägga till det senare."* inte där. Steget finns bara när svaret är att något byttes ut, eftersom det bara är då arbetet har en reparationsdel som frågan om samma del kan gälla. Svaret sparas på arbetet, som från *Vad och var*. Det ordnar frågan om samma del vid försäljningen och ändrar inget tal. Till 2026-12-26 ställdes frågan bara på arbetets sida, bakom *Vad och var → Ändra*.
 
 **Beloppet på flödets rad om de valda kvittona är det frågorna räknar med** – kvittona utan det som inte hörde till bostaden, före ROT – och inte kvittonas totalsumma. Det är samma tal som merkostnadsfrågan jämför med och som ändringen av arbetets kvitton visar. Skiljer det sig från kvittona står skälet på raden under. Beslutat av Kristoffer 2026-12-23; till dess visade raden totalsumman, och badrummet stod som 66 380 kr där och 65 090 kr i frågan.
 
@@ -3186,7 +3190,7 @@ Till 2026-11-04 var det förifyllt med anteckningen fram till första skiljeteck
 
 #### Vad projektet rörde
 
-Efter namnet kommer **"Vad rörde arbetet?"** – knappar att trycka på, flera går att välja, och *Annat* öppnar ett fritextfält.
+I sorteringen kommer **"Vad rörde arbetet?"** efter skicket vid förvärvet, när något byttes ut, och på arbetets sida under *Vad och var* – knappar att trycka på, flera går att välja, och *Annat* öppnar ett fritextfält.
 
 **Frågan hette *"Vilken del av bostaden?"* till 2026-11-20, och det namnet var två fel i ett.**
 
@@ -4370,7 +4374,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om datum och pris | *"Datum och försäljningspris"* |
 | Hjälptexten till försäljningspriset, delad bostad | *"Hela bostadens pris, också om ni är flera som säljer."* |
 | Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
-| Frågan om samma del | *"Har du gjort om samma del av bostaden mer än en gång?"* |
+| Frågan om samma del | *"Har du renoverat samma sak mer än en gång?"* |
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
 | Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
 | Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
