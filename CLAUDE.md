@@ -476,6 +476,12 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Exempel, som också är testfall:** fasadmålning 20 000 kr 2022, skick 0 när Sara köpte, hälften såld 2024. Skick 5 när hon sålde andelen ger **10 000 kr** i delförsäljningen; 10 000 kr är kvar till slutförsäljningen. Skick 3 ger 6 000 kr.
 
+**Markeringen om samma del gäller bara slutförsäljningen — beslutat av Kristoffer 2026-12-26.** En delförsäljning räknas som om ingen åtgärd vore markerad som en tidigare gång av samma del. När andelen såldes fanns inte de arbeten som gjordes senare, så det som då var den senaste gången kan ha blivit en tidigare gång först efteråt. Funnet 2026-12-26: en markering vid slutförsäljningen 2026 nollade köket 2022 i en delförsäljning 2024, där köket var den senaste gången.
+
+**Räkneexemplet, som också är testfall:** Lydia köper 2022-01-01 och byter köket 2022 för 100 000 kr, liknande kvalitet, skick 1. Hon säljer 50 % till Jocke 2024-01-01, och köket är då i skick 5. Köket görs om 2025 för 100 000 kr, skick 3 → 5. Slutförsäljning 2026, där Lydia markerar köket 2022. **Delförsäljningen 2024: 40 000 kr**, med eller utan markeringen. **Lydia vid slutförsäljningen: 20 000 kr. Jocke: 20 000 kr.**
+
+**Känd lucka, medvetet olöst:** delförsäljningen frågar inte om samma del. Har samma del gjorts om två gånger före en delförsäljning räknas båda där. Lydia köper 2020-01-01, köket 2020 kostar 100 000 kr, skick 1, och köket 2022 kostar 100 000 kr, skick 3. Båda är i skick 5 när hon säljer halva 2024. Delförsäljningen ger 40 000 + 20 000 = **60 000 kr**, där **20 000 kr** vore rätt. Valt av Kristoffer 2026-12-26 för att hålla appen enkel. Fallet kräver två renoveringar av samma del innan någon köper in sig, och produktionen hade då 1 delförsäljning och 0 markeringar. Noterat 2026-12-26.
+
 **Räkneexemplet, som också är testfall:** Sara ovan. Delförsäljningen 2024: försäljningspris 500 000 kr, försäljningsutgifter 0 kr, inköpspris 500 000 kr, grundförbättringar 50 000 kr – badrummet, inte altanen 2024 – och **förlust 50 000 kr**. Med 10 000 kr i försäljningsutgifter blir förlusten **60 000 kr**.
 
 **Samma exempel med köpkostnader, också testfall:** Saras köpkostnader 2023 är 20 000 kr, Alis för hans andel 2024 är 7 500 kr. **Delförsäljningen:** inköpspris (1 000 000 + 20 000) × 50 % = **510 000 kr**, och med 0 kr i försäljningsutgifter **förlust 60 000 kr**. **Sara vid slutförsäljningen:** inköpspris **510 000 kr** – den andra halvan av hennes köpkostnader. **Ali:** inköpspris 500 000 + 7 500 = **507 500 kr**. Förbättringsutgifterna är desamma som utan köpkostnader.
@@ -501,7 +507,7 @@ Frågorna per försäljning:
 - första ägaren, och ombildningen när bostaden är en bostadsrätt och svaret är ja – samma villkor som `bostadsfragornaBesvarade` – bara när försäljningen har en reparationsdel som svaret kan ändra (se nedan)
 - försäljningsutgifter, till exempel mäklararvode
 - skicket den dagen för varje förbättrande reparation som räknas – vid slutförsäljningen och vid en delförsäljning de åtgärder som har ett reparationsunderlag kvar för läsaren efter tidsgränserna, tillträdet och tröskeln, steg 1–4 i *Beräkningen*
-- frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*
+- vid slutförsäljningen: frågan om samma del av bostaden, när den ställs enligt *Samma byggnadsdel reparerad två gånger*. En delförsäljning frågar inte, se *Delförsäljningen*
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
 - för varje kvitto som saknar projekt, belopp eller datum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
