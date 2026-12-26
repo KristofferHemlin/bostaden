@@ -73,9 +73,13 @@ function seeda() {
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
+  // Daterade före köpet, så att de står kvar under Återstår i en klar
+  // deklaration. Ett kvitto med svaret "Räkna inte med det" står sedan
+  // 2026-12-26 under den hopfällda raden Räknas inte med i stället
+  // (docs/design.md, "Återstår"); till dess var de här kvittona osorterade.
   for (const [leverantor, belopp] of [["K-Bygg Sverige AB", 465_938], [LANGT, 12_345_678]] as const) {
     const k = db.lagg("kostnad", {
-      bostad_id: X, leverantor, totalbelopp: belopp, dokumentdatum: datum("2025-03-05"), betaldatum: datum("2025-03-05"),
+      bostad_id: X, leverantor, totalbelopp: belopp, dokumentdatum: datum("2017-03-05"), betaldatum: datum("2017-03-05"),
     });
     db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Arbete", belopp });
   }

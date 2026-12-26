@@ -93,6 +93,11 @@ export const SAMLAT_UTAN_DATUM = "Utan datum";
 export const SAMLAT_VID_FORSALJNINGEN =
   "När du säljer frågar appen om datum och pris, försäljningsutgifter och skicket på det du renoverat. Först då räknas beloppen fram.";
 
+/** Kortet utan ett enda kvitto (docs/design.md, "Före försäljningen"). */
+export const SAMLAT_INGA_KVITTON = "Inga kvitton än.";
+export const SAMLAT_INGA_KVITTON_RAD =
+  "Lägg in kvitton och berätta vad de gällde, så räknas de med när du säljer. Kvitton är inget krav – har du inte förbättrat något blir avdraget 0 kr.";
+
 export function samlatAntal(projekt: number, kvitton: number): string {
   return `${projekt} ${projekt === 1 ? "arbete" : "arbeten"} · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
 }
@@ -210,6 +215,14 @@ export const RAKNA_INTE_MED = "Räkna inte med det";
 export const RAKNA_INTE_MED_HJALP =
   "Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.";
 export const RAKNAS_INTE_MED = "Räknas inte med";
+
+/** Den hopfallda raden under Återstår med kvittona hon valt bort, och dess
+ *  utfallda lage (docs/design.md, "Återstår", Kristoffer 2026-12-26: "att det
+ *  bara står summan och man kan klicka in sig"). */
+export const RAKNAS_INTE_MED_INLEDNING = "Du har valt att inte räkna med de här kvittona.";
+export function raknasInteMedAntal(antal: number): string {
+  return antal === 1 ? "1 kvitto" : `${antal} kvitton`;
+}
 /** Tillstandsraden for ett kvitto som inte ar sorterat (docs/design.md,
  *  "Kvittots rad i listorna, inte sorterat"). */
 export const INTE_SORTERAT = "Inte sorterat";

@@ -5,6 +5,7 @@
 // Laser samma varden som fragorna och berakningen redan laser – den raknar
 // ingenting och avgor inte om en fraga ar besvarad.
 
+import { kopteInSig } from "@/doman/agarperioder";
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { SKICK_ORD } from "@/doman/fragetradet";
 import type { Deklarationsvy } from "@/lib/deklarationer";
@@ -30,8 +31,17 @@ export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsv
   const bostad = vy.underlag.indata.bostad;
   const del = d.slag === "del" ? fakta.delforsaljningar.find((x) => x.id === d.id) : undefined;
   switch (f.nyckel) {
-    case "tilltrade":
+    case "tilltrade": {
+      // Den som kopt in sig ser sitt eget kop: overlatelseavtalets datum och
+      // vad hon betalade for andelen (docs/design.md, "Svaret under frågan").
+      // Bostadens kopekontrakt ar en annan delagares kop.
+      const perioder = vy.underlag.agarperioder;
+      if (kopteInSig(perioder)) {
+        const forsta = [...perioder].sort((a, b) => (a.fran < b.fran ? -1 : 1))[0];
+        return parad(forsta.fran, kronor(forsta.inkopspris));
+      }
       return parad(bostad.inkopsdatum || null, kronor(fakta.kopeskilling));
+    }
     case "kopkostnader":
       return kronor(fakta.kopkostnader);
     case "forsta_agaren":

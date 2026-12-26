@@ -189,9 +189,15 @@ describe("ett utkast med sparade falt ar fortfarande ett utkast", () => {
     expect(await arssumman2026()).toEqual({ summa: 400_000, troskel: false, arUtkast: true });
   });
 
-  it("underlagets Återstår: Saknar belopp, med vagen till utkastet, och inget av hennes tal", async () => {
+  // En klar deklaration har svaret "Räkna inte med det" på utkastet, och
+  // sedan 2026-12-27 står det då under Räknas inte med, med länken till
+  // utkastet men utan skälet (docs/design.md, "Återstår"; Kristoffer
+  // 2026-12-27). Till dess stod det under Återstår med "Saknar belopp".
+  it("underlaget: utkastet under Räknas inte med, med vagen till utkastet, och inget av hennes tal", async () => {
     const html = (await underlaget()).replace(/\s/g, " ");
-    expect(html).toContain("Saknar belopp");
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    expect(d.querySelector(`[data-raknas-inte-med] a[href="/kostnad/nytt?utkast=${utkastId}"]`)).not.toBeNull();
     expect(html).toContain(`/kostnad/nytt?utkast=${utkastId}`);
     expect(html).not.toContain("60 812");
   });

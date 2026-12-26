@@ -152,14 +152,17 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
     expect(lasbarText(s)).not.toMatch(KLART);
   });
 
-  it("underlaget, när sida 1 är komplett men Återstår inte är tom", async () => {
+  // Kvittona har svaret "Räkna inte med det" – en klar deklaration har det –
+  // och står sedan 2026-12-26 under den hopfällda raden Räknas inte med i
+  // stället för under Återstår (docs/design.md, "Återstår").
+  it("underlaget, när sida 1 är komplett men kvitton inte räknas med", async () => {
     seeda({ projekt: "nybyggnad", friaKvitton: 2 });
     const s = await sida(ExportSida());
     // Förutsättningarna: sida 1 har sin rad med belopp och avdragsgill del,
-    // och Återstår har kvitton.
+    // och två kvitton står under Räknas inte med.
     const rader = [...s.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent));
     expect(rader).toEqual([["Ny altan", "2025", formateraKronor(900_000), formateraKronor(900_000)]]);
-    expect([...s.querySelectorAll("p")].some((p) => p.textContent === "Återstår")).toBe(true);
+    expect(s.querySelectorAll("[data-raknas-inte-med] li")).toHaveLength(2);
     expect(lasbarText(s)).not.toMatch(KLART);
     const summa = [...s.querySelectorAll("section")].find((e) => e.textContent?.startsWith("Förs till"))!;
     // Kvittona under Återstår har svaret "Räkna inte med det" – en klar

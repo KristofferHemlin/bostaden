@@ -46,7 +46,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittoSida from "@/app/export/forsaljning/kvitton/page";
-import { ATERSTAR_RUBRIK, aterstarRader } from "@/lib/aterstar";
+import { aterstarRader } from "@/lib/aterstar";
 
 // Underlaget visas bara bakom en klar deklaration (CLAUDE.md, "Deklarationerna",
 // 2026-12-03): provet gor bostaden sald och besvarad innan sidan renderas.
@@ -95,20 +95,16 @@ function seeda() {
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
 
-/** Återstårs rader som de står: namnet och året, i ordning. Stannar om
- *  listan inte hittas. */
-async function aterstar(): Promise<{ namn: string; ar: string | null }[]> {
+/** Raderna under Räknas inte med: namnet och året ur datumet, i ordning. */
+async function bortvalda(): Promise<{ namn: string; ar: string | null }[]> {
   const d = document.createElement("div");
   d.innerHTML = renderToStaticMarkup(await ExportSida());
-  const rubrik = [...d.querySelectorAll("p")].find((p) => p.textContent === ATERSTAR_RUBRIK);
-  if (!rubrik) throw new Error("underlaget saknar Återstår");
-  const lista = rubrik.parentElement!.querySelector("ul");
-  if (!lista) throw new Error("Återstår saknar sin lista");
+  const lista = d.querySelector("[data-raknas-inte-med] ul");
+  if (!lista) throw new Error("underlaget saknar Räknas inte med");
   return [...lista.querySelectorAll(":scope > li")].map((li) => {
-    const tal = [...li.querySelectorAll(":scope > span:last-child > span")].map((e) => e.textContent ?? "");
-    const ar = tal.find((t) => /^\d{4}$/.test(t)) ?? null;
-    const namn = li.querySelector(":scope > span:first-child > span:first-child")!.textContent!.trim();
-    return { namn, ar };
+    const namn = li.querySelector(":scope > span:first-child > a")!.textContent!.trim();
+    const under = li.querySelector(":scope > span:first-child > a + span")?.textContent ?? "";
+    return { namn, ar: under.match(/\b(\d{4})-\d{2}-\d{2}\b/)?.[1] ?? null };
   });
 }
 
@@ -119,10 +115,13 @@ describe("Återstår i årsordning", () => {
   // darfor besvarad i det renderade provet, och dess plats i ordningen provas
   // i funktionen som bygger raderna – den nas fortfarande for den som kopt in
   // sig, vars hog fran fore andelen inte fragas.
+  // En klar deklaration har svaret "Räkna inte med det" på kvittona, och
+  // sedan 2026-12-26 står de då under den hopfällda raden Räknas inte med
+  // (docs/design.md, "Återstår"). Ordningen där är densamma.
   it("kvittoraderna står i årsordning, och raden utan år sist", async () => {
     seeda();
     h.db.tabell("projekt").find((p) => p.id === HOGEN)!.atgardstyp = "nybyggnad";
-    expect(await aterstar()).toEqual([
+    expect(await bortvalda()).toEqual([
       { namn: "Listfabriken", ar: "2019" },
       { namn: "Golvbutiken", ar: "2024" },
       { namn: "Färghandeln", ar: "2025" },

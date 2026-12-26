@@ -126,6 +126,23 @@ async function aterstar(): Promise<Rad[]> {
   });
 }
 
+/** Raderna under Räknas inte med, i samma form. Stannar om raden saknas. */
+async function bortvalda(): Promise<Rad[]> {
+  await gorDeklarationenKlar(h.db, X);
+  const d = document.createElement("div");
+  d.innerHTML = renderToStaticMarkup(await ExportSida());
+  const lista = d.querySelector("[data-raknas-inte-med] ul");
+  if (!lista) throw new Error("underlaget saknar Räknas inte med");
+  return [...lista.querySelectorAll(":scope > li")].map((li) => {
+    const tal = [...li.querySelectorAll(":scope > span:last-child")].map((e) => e.textContent ?? "");
+    return {
+      namn: li.querySelector(":scope > span:first-child > a")!.textContent!.trim(),
+      belopp: tal.find((t) => t.endsWith("kr")) ?? null,
+      avgar: [...li.querySelectorAll("[data-avgar]")].map((e) => mellanslag(e.textContent ?? "")),
+    };
+  });
+}
+
 function rad(rader: Rad[], namn: string): Rad {
   const r = rader.find((x) => x.namn === namn);
   if (!r) throw new Error(`Återstår saknar raden ${namn}: ${rader.map((x) => x.namn).join(", ")}`);
@@ -154,12 +171,18 @@ describe("Återstår visar kvittots belopp före avräkning, med samma avgår-ra
     expect(r.avgar).toEqual(kvittolistansRader(snickeri));
   });
 
-  it("en del av ett kvitto utan projekt: delens belopp före ROT och dess ROT, ingen räknas med-rad", async () => {
+  // En klar deklaration har svaret "Räkna inte med det" på kvittot, och
+  // sedan 2026-12-26 står det då under den hopfällda raden Räknas inte med,
+  // inte under Återstår (docs/design.md, "Återstår", Kristoffer 2026-12-26).
+  // Raden där bär samma belopp, men inga avgår-rader.
+  it("en del av ett kvitto utan projekt: delens belopp före ROT, ingen ROT-rad och ingen räknas med-rad", async () => {
     seeda();
-    const r = rad(await aterstar(), "Rörfirman");
+    const r = rad(await bortvalda(), "Rörfirman");
     // 4 000 kr av 10 000 kr saknar projekt; ROT 3 000 × 4/10 = 1 200 kr.
     expect(mellanslag(r.belopp ?? "")).toBe("4 000 kr");
-    expect(r.avgar).toEqual(["varav ROT 1 200 kr, avgår"]);
+    // Listan visar ingen ROT-rad, som designförslaget (Kristoffer
+    // 2026-12-27, "Ta bort dem"). ROT syns på kvittot.
+    expect(r.avgar).toEqual([]);
   });
 
   it("PDF:en har samma rader med samma ord", async () => {

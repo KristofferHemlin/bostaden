@@ -151,8 +151,11 @@ describe("underlagets Återstår", () => {
   it("ett utkast utan bilaga men med det hon skrev star dar, med vagen till utkastet", async () => {
     await skrivFalten();
     const html = await aterstar();
-    expect(html).toContain("Saknar belopp");
-    expect(html).toContain(`/kostnad/nytt?utkast=${utkastId}`);
+    // Sedan 2026-12-27 under Räknas inte med, med länken men utan skälet
+    // (docs/design.md, "Återstår"; Kristoffer 2026-12-27).
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    expect(d.querySelector(`[data-raknas-inte-med] a[href="/kostnad/nytt?utkast=${utkastId}"]`)).not.toBeNull();
   });
 
   it("motprovet: ett helt tomt utkast star inte dar", async () => {

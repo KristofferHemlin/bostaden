@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { Ikonruta, KompaktKort } from "@/components/oversikt/kompakt";
 import { MappPlusIkon } from "@/components/oversiktsikoner";
-import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { Kort, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { antalKvittonUtanProjekt } from "@/doman/genomgang";
 import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
@@ -16,6 +16,8 @@ import {
   INGEN_DEKLARATION_ENSAM,
   RUTA_SAMMA_DAG,
   SAMLAT_BETALT,
+  SAMLAT_INGA_KVITTON,
+  SAMLAT_INGA_KVITTON_RAD,
   SAMLAT_RUBRIK,
   SAMLAT_UTAN_DATUM,
   SAMLAT_VID_FORSALJNINGEN,
@@ -44,26 +46,12 @@ export default async function DeklarationSida() {
   const sald = vy.fakta.forsaljningsdatum !== null;
   const ds = vy.deklarationer;
 
-  // Ingenting sparat och ingenting salt: tomma tillstandet (docs/design.md,
-  // Exportvyn) – ingen lista, inga summor.
-  if (kostnadRader.length === 0 && ds.length === 0) {
-    return (
-      <Skarm bostadsnamn={bostadsnamn} rubrik={DEKLARATION_RUBRIK} egnaKort>
-        <Kort>
-          <div className="p-5">
-            <p className="font-rubrik text-lg text-text-primar">Här blir ditt deklarationsunderlag</p>
-            <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-              Sidan följer Skatteverkets hjälpblankett SKV 2197. Lägg in kvitton och berätta vad de gällde, så
-              står talen här den dag du säljer.
-            </p>
-            <Link href="/kostnad/nytt" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-              Lägg till kvitto
-            </Link>
-          </div>
-        </Kort>
-      </Skarm>
-    );
-  }
+  // Ingenting sparat och ingenting salt: samma sida som med kvitton, men
+  // kortet sager att det inte finns nagra an, och att det inte ar ett krav
+  // (docs/design.md, "Före försäljningen", Kristoffer 2026-12-26). Till dess
+  // var det ett eget tomt tillstand utan "Markera som såld", och en bostad
+  // utan kvitton gick inte att salja harifran.
+  const ingaKvitton = kostnadRader.length === 0 && ds.length === 0;
 
   const ruta = rutaFor(vy);
   const betalt = betaltPerAr(indata.kostnader);
@@ -123,7 +111,17 @@ export default async function DeklarationSida() {
         <Kort>
           <section className="p-4" data-samlat="">
             <h2 className="font-rubrik text-lg text-text-primar">{SAMLAT_RUBRIK}</h2>
-            <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{samlatAntal(antalProjekt, antalKvitton)}</p>
+            {ingaKvitton ? (
+              <>
+                <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{SAMLAT_INGA_KVITTON}</p>
+                <p className="mt-3 font-granssnitt text-sm text-text-sekundar">{SAMLAT_INGA_KVITTON_RAD}</p>
+                <Link href="/kostnad/nytt" className={`${SEKUNDARKNAPP_KLASS} mt-3`}>
+                  Lägg till kvitto
+                </Link>
+              </>
+            ) : (
+              <p className="mt-1 font-granssnitt text-sm text-text-sekundar">{samlatAntal(antalProjekt, antalKvitton)}</p>
+            )}
             {betalt.length > 0 ? (
               <table className="mt-3 w-full font-granssnitt text-sm tabular-nums">
                 <thead>
@@ -142,7 +140,7 @@ export default async function DeklarationSida() {
                 </tbody>
               </table>
             ) : null}
-            <p className="mt-4 font-granssnitt text-sm text-text-sekundar">{SAMLAT_VID_FORSALJNINGEN}</p>
+            <p className={`${ingaKvitton ? "mt-6" : "mt-4"} font-granssnitt text-sm text-text-sekundar`}>{SAMLAT_VID_FORSALJNINGEN}</p>
             <Link href="/forsaljning" className={`${PRIMARKNAPP_KLASS} mt-4`}>
               Markera som såld
             </Link>

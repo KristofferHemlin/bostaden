@@ -357,6 +357,23 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     expect(lista.querySelector("[data-raknare]")?.textContent).toBe("8 av 8 besvarade");
   });
 
+  // Testrundan 2026-12-26: Ali såg bostadens köp, inte sitt eget
+  // (Kristoffer 2026-12-26: "där måste det vara rätt för Ali då de har olika
+  // köpdatum och köpeskillingar"). Den som köpt in sig ser överlåtelseavtalets
+  // datum och sitt pris för andelen.
+  it("den som köpt in sig ser sitt eget köp under köpekontraktet, inte bostadens", async () => {
+    const forut = h.inloggad;
+    h.inloggad = { id: DORIS, email: "doris@exempel.se" };
+    try {
+      const el = await SlutforsaljningSida({ searchParams: Promise.resolve({ fragor: "1" }) });
+      const lista = dom(renderToStaticMarkup(el as ReactElement));
+      const svar = lista.querySelector('li[data-fraga="tilltrade"] [data-svaret]')?.textContent?.replace(/[\u00a0\u202f]/g, " ");
+      expect(svar).toBe("2024-03-01 · 1 500 000 kr");
+    } finally {
+      h.inloggad = forut;
+    }
+  });
+
   // Testrundan 2026-12-21: delförsäljningens svar var bara "50 %"
   // (Kristoffer 2026-12-23). Mallen läses ur design.md.
   it("delförsäljningens svar om andelarna säger vad hon ägde, vad hon sålde, till vem och när", async () => {

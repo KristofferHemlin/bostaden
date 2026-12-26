@@ -308,30 +308,43 @@ describe("väntetexten i beräkningen", () => {
 // Exportvyn). Uppmätt 2026-11-16 på ett nyskapat konto: "Förs till K6,
 // ruta 4 — 0 kr". Lydelsen läses ur design.md.
 describe("ett tomt underlag", () => {
-  function tomtLaget(): { rubrik: string; rad: string; knapp: string } {
-    const m = design().match(/^Finns ingen post alls visar sidan sitt tomma tillstånd, och lydelsen är:\n\n> \*\*([^*]+)\*\*\n> ([^\n]+)\n> \*\*([^*]+)\*\*$/m);
-    if (!m) throw new Error("design.md saknar det tomma underlagets lydelse under Exportvyn");
-    return { rubrik: m[1], rad: m[2], knapp: m[3] };
+  /** Lydelserna i tabellen under Deklarationsresan: "| {namn} | *"…"* |". */
+  function tabellrad(namn: string): string {
+    const m = design().match(new RegExp(`^\\| ${namn} \\| \\*"([^"]+)"\\* \\|$`, "m"));
+    if (!m) throw new Error(`design.md saknar raden "${namn}" i lydelsetabellen`);
+    return m[1];
   }
 
-  // Sedan 2026-12-03 är det listan på /export som har det tomma
-  // tillståndet, och bara för en osåld bostad: en såld bostad utan kvitton
-  // har en deklaration (CLAUDE.md, "Deklarationerna").
+  // Sedan 2026-12-26 har en osåld bostad utan kvitton samma sida som med
+  // kvitton: kortet Det du har samlat, med Inga kvitton än, Lägg till kvitto
+  // och Markera som såld (docs/design.md, "Före försäljningen", Kristoffer
+  // 2026-12-26). Till dess var det ett eget tomt tillstånd utan Markera som
+  // såld, och en bostad utan kvitton gick inte att sälja härifrån.
   for (const nybyggd of [false, null]) {
-    it(`visar sitt tomma tillstånd, inget tal (nybyggd: ${nybyggd})`, async () => {
+    it(`utan kvitton: Det du har samlat med Inga kvitton än, Lägg till kvitto och Markera som såld, inget tal (nybyggd: ${nybyggd})`, async () => {
       seeda({ kvitton: false, nybyggd, sald: false });
       const s = document.createElement("div");
       s.innerHTML = renderToStaticMarkup(await DeklarationSida());
-      const { rubrik, rad, knapp } = tomtLaget();
-      const texter = [...s.querySelectorAll("p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
-      expect(texter).toContain(rubrik);
-      expect(texter).toContain(rad);
-      // Inga summor, ingen K-rad, inga sidrubriker.
+      const kort = s.querySelector("[data-samlat]");
+      if (!kort) throw new Error("kortet Det du har samlat saknas");
+      const texter = [...kort.querySelectorAll("h2, p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
+      expect(texter).toEqual([
+        tabellrad("Det samlade kortets rubrik"),
+        tabellrad("Antalet utan kvitton"),
+        tabellrad("Raden om kvittona utan kvitton"),
+        tabellrad("Raden om försäljningen"),
+      ]);
+      const lankar = [...kort.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+      expect(lankar).toEqual([
+        ["Lägg till kvitto", "/kostnad/nytt"],
+        ["Markera som såld", "/forsaljning"],
+      ]);
+      // Inga summor, ingen K-rad, inga sidrubriker, och inget belopp som
+      // står för sig. Meningen om att avdraget blir 0 kr är en förklaring.
       expect(s.textContent).not.toMatch(/Förs till|Summa sida|Sida 1|Sida 2|ruta \d/);
-      expect(s.textContent).not.toContain(formateraKronor(0));
+      const belopp = [...s.querySelectorAll("*")].filter((e) => /^[\d\s\u00a0]+(,\d+)? kr$/.test(e.textContent ?? ""));
+      expect(belopp.map((e) => e.textContent)).toEqual([]);
       expect(s.querySelectorAll("table")).toHaveLength(0);
-      const lank = [...s.querySelectorAll("a")].find((a) => a.textContent === knapp);
-      expect(lank?.getAttribute("href")).toBe("/kostnad/nytt");
     });
   }
 });
@@ -373,6 +386,15 @@ describe("Frågor om bostaden", () => {
 // inget underlag – och ordet ska försvinna när de är borta –
 // en varning som alltid står där slutar betyda något. Ordet läses ur
 // design.md, inne i provet.
+/** Ett kvitto med svaret "Räkna inte med det": inte under Återstår, men i
+ *  den hopfällda raden Räknas inte med (docs/design.md, "Återstår"). */
+function bortvalt(s: HTMLElement, namn: string): void {
+  const aterstar = s.querySelector("#aterstar");
+  expect(aterstar?.textContent ?? "", `"${namn}" står inte under Återstår`).not.toContain(namn);
+  const rad = [...s.querySelectorAll("[data-raknas-inte-med] li")].find((l) => l.textContent?.includes(namn));
+  if (!rad) throw new Error(`"${namn}" står inte under Räknas inte med`);
+}
+
 describe("ett tal som inte är färdigt säger det vid talet", () => {
   function ordet(): string {
     const m = design().match(/följs av \*\*([^*]+)\*\* i samma element/);
@@ -398,12 +420,14 @@ describe("ett tal som inte är färdigt säger det vid talet", () => {
   // (docs/design.md, "Kvittona efter försäljningen", beslutat av
   // Kristoffer). Till dess stod ordet har framfor beloppet. Ordet vid ett
   // kvitto som kan andra talen provas renderat i kvittofragor-sidan.test.ts.
-  it("något under Återstår med svaret Räkna inte med det: beloppet står ensamt, och raden bär svaret", async () => {
+  // Sedan 2026-12-26 står ett bortvalt kvitto inte under Återstår utan i
+  // den hopfällda raden Räknas inte med (docs/design.md, "Återstår",
+  // Kristoffer 2026-12-26). Till dess stod det kvar under Återstår med
+  // "· räknas inte med" efter skälet.
+  it("något med svaret Räkna inte med det: beloppet står ensamt, och kvittot står under Räknas inte med, inte under Återstår", async () => {
     seeda({ nybyggd: false });
     const s = await sidan();
-    const rad = [...s.querySelectorAll("li")].find((l) => l.textContent?.includes("Färg till hallen"));
-    if (!rad) throw new Error("förutsättningen: Färg till hallen står under Återstår");
-    expect(rad.textContent).toContain("Inte sorterat än · räknas inte med");
+    bortvalt(s, "Färg till hallen");
     for (const u of [SIDA1, SIDA2]) expect(summan(s, u)).toMatch(/^\d[\d ]* kr$/);
     expect(s.textContent).not.toContain(ordet());
   });
@@ -468,10 +492,11 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
   // talen fardiga sedan 2026-12-16 (se ovan). Till dess stod ordet vid
   // talet och talet var dampat.
   for (const [namn, till, rad, skal] of MED_ORDET) {
-    it(`${namn} med svaret Räkna inte med det: inget ord, odämpat, och raden står kvar med svaret`, async () => {
+    it(`${namn} med svaret Räkna inte med det: inget ord, odämpat, och kvittot står under Räknas inte med`, async () => {
       seeda({ nybyggd: false, fri: false, till: [till] });
       const s = await sidan();
-      expect(aterstarSkal(s, rad), "förutsättningen: raden står under Återstår med sitt skäl").toContain(`${skal} · räknas inte med`);
+      bortvalt(s, rad);
+      void skal;
       const t = summan(s);
       expect(t.text).toMatch(/^\d[\d ]* kr$/);
       expect(t.dampad).toBe(false);
@@ -516,7 +541,7 @@ describe("Preliminärt följer bara det som kan ändra talen", () => {
       seeda({ nybyggd: false, fri, till });
       const s = await sidan();
       expect(aterstarSkal(s, "Virke före tillträdet"), "förutsättningen").toContain("Daterat före köpet");
-      expect(s.textContent, "förutsättningen: det andra kvittot bär svaret").toContain("· räknas inte med");
+      expect(s.querySelectorAll("[data-raknas-inte-med] li"), "förutsättningen: det andra kvittot är bortvalt").toHaveLength(1);
       const t = summan(s);
       expect(t.text).toMatch(/^\d[\d ]* kr$/);
       expect(t.dampad).toBe(false);

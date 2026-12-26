@@ -76,7 +76,9 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
 import { redirect } from "next/navigation";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
-import { RAKNAS_INTE_MED, slutforsaljningRubrik } from "@/lib/deklaration-text";
+import { slutforsaljningRubrik } from "@/lib/deklaration-text";
+import { SORTERA_KVITTON } from "@/lib/hogar";
+import { RaknasInteMedKort, type BortvaltKvitto } from "./raknas-inte-med";
 import { idagISverige } from "@/lib/datum";
 import { formateraKronor, formateraKronorEllerStreck, sparadDag } from "@/lib/format";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
@@ -238,8 +240,6 @@ export default async function ExportSida() {
     // trasigt ut nar de anda inte galler. Full tyngd forst nar ingenting
     // aterstar – varken en oklassificerad hog eller ett kvitto utanfor
     // sidorna – sa att blicken gar till listan over det som aterstar.
-    const harAterstaende =
-      ex.oklassificerade_hogar.length > 0 || ex.aterstaende_kvitton.length > 0;
     // Dampningen och ordet foljer samma villkor: det som kan andra talen
     // (src/lib/aterstar.ts, arPreliminart; docs/design.md, "Dämpningen följer
     // samma villkor som ordet"). Ett kvitto fore tilltradet star under
@@ -253,23 +253,33 @@ export default async function ExportSida() {
       kostnadRader.filter((k) => (k as { raknas_inte_med?: boolean | null }).raknas_inte_med === true).map((k) => k.id),
     );
     const preliminart = arPreliminart(ex, raknasInte);
-    // Kvitton utan projekt behover ett projekt – vagen dit ar Skapa projekt.
-    // En hog som vantar pa fragor har en egen lank pa sin rad (aterstarHref),
-    // och ett kvitto utan betaldatum behover sitt datum, pa kvittots skarm.
-    const behoverKlassificering = ex.aterstaende_kvitton.some((k) => k.orsak === "utan_hog");
+    // Kvitton utan projekt behover ett projekt – vagen dit ar Sortera
+    // kvitton, och knappen visas bara nar ett kvitto behover sorteras
+    // (docs/design.md, "Återstår", Kristoffer 2026-12-26). Ett bortvalt kvitto
+    // behover det inte. En hog som vantar pa fragor har en egen lank pa sin
+    // rad (aterstarHref), och ett kvitto utan datum behover sitt datum, pa
+    // kvittots skarm.
+    const behoverKlassificering = ex.aterstaende_kvitton.some(
+      (k) => k.orsak === "utan_hog" && !raknasInte.has(k.kostnad_id),
+    );
     const kvittoNamn = new Map(kostnadRader.map((k) => [k.id, kvittonamn(k)]));
     // En hog utan namn heter som i fas 1 (src/doman/genomgang.ts).
     const projektnamn = projektnamnKarta(projektRader, kostnadRader);
-    const aterstar = aterstarRader(
+    const allaAterstar = aterstarRader(
       ex,
       (id) => kvittoNamn.get(id) ?? "Kvitto",
       (id) => projektnamn.get(id) ?? "Projekt",
       (id) => domanKostnad.get(id),
-    ).map((r) =>
-      r.kostnadId !== null && raknasInte.has(r.kostnadId) && KAN_RAKNAS_BORT.has(r.orsakKod)
-        ? { ...r, orsak: `${r.orsak} · ${RAKNAS_INTE_MED.toLowerCase()}` }
-        : r,
     );
+    // Ett kvitto med svaret "Räkna inte med det" ar inte kvar att gora: det
+    // star inte under Återstår utan i en egen hopfalld rad efter, med antal
+    // och summa (docs/design.md, "Återstår", Kristoffer 2026-12-26). Till dess
+    // stod det kvar under Återstår med svaret efter skalet.
+    const arBortvald = (r: Aterstarrad) =>
+      r.kostnadId !== null && raknasInte.has(r.kostnadId) && KAN_RAKNAS_BORT.has(r.orsakKod);
+    const aterstar = allaAterstar.filter((r) => !arBortvald(r));
+    const bortvalda = bortvaldaKvitton(allaAterstar.filter(arBortvald), kostnadRader);
+    const harAterstaende = aterstar.length > 0;
     // Fraga 7 (steg 4): atgarder med reparationsdel vars skick vid
     // forsaljningen annu inte ar bedomt. Samma urval som /forsaljning/skick
     // sjalv anvander (behoverSkickForsaljning) – bara en lank hit, inte en
@@ -400,11 +410,13 @@ export default async function ExportSida() {
               </ul>
               {behoverKlassificering ? (
                 <Link href="/hogar" className={`${SEKUNDARKNAPP_KLASS} mt-3`}>
-                  Skapa projekt
+                  {SORTERA_KVITTON}
                 </Link>
               ) : null}
             </section>
           ) : null}
+
+          {bortvalda.length > 0 ? <RaknasInteMedKort kvitton={bortvalda} /> : null}
 
           {atgarderUtanSkickForsaljning > 0 ? (
             <section className="p-4">
@@ -473,15 +485,12 @@ export default async function ExportSida() {
               )
             ) : null}
 
-            {ex.sald ? (
-              <Link href="/forsaljning" className={SEKUNDARKNAPP_KLASS}>
-                Ändra försäljningsuppgifter
-              </Link>
-            ) : (
-              <Link href="/forsaljning" className={PRIMARKNAPP_KLASS}>
-                Markera som såld
-              </Link>
-            )}
+            {/* Hit kommer bara en klar deklaration, sa bostaden ar sald.
+                "Markera som såld" finns bara pa deklarationssidan
+                (Kristoffer 2026-12-25). */}
+            <Link href="/forsaljning" className={SEKUNDARKNAPP_KLASS}>
+              Ändra försäljningsuppgifter
+            </Link>
             <Friskrivning />
           </div>
         </Kort>
@@ -583,6 +592,36 @@ const TABELL = {
  * som skapades före omläggningen"). Ett datum som saknas eller kan vara
  * feltypat rattas pa kvittots skarm, ett utkast i kompletteringen.
  */
+/** Raderna hon valt bort, ett kvitto per rad med summan av dess delar. */
+function bortvaldaKvitton(
+  rader: Aterstarrad[],
+  kostnader: { id: string; leverantor: string | null; anteckning: string | null; dokumentdatum: Date | null }[],
+): BortvaltKvitto[] {
+  const perKvitto = new Map<string, BortvaltKvitto>();
+  for (const r of rader) {
+    const id = r.kostnadId as string;
+    const forut = perKvitto.get(id);
+    if (forut) {
+      if (r.belopp !== null) forut.belopp = (forut.belopp ?? 0) + r.belopp;
+      continue;
+    }
+    const k = kostnader.find((x) => x.id === id);
+    const datum = k?.dokumentdatum ? sparadDag(k.dokumentdatum) : null;
+    const leverantor = k?.leverantor?.trim() || null;
+    const visaLeverantor = leverantor !== null && leverantor !== r.namn;
+    // Som designforslaget: leverantoren och datumet, inget skal och ingen
+    // ROT-rad (Kristoffer 2026-12-27, "Ta bort dem"). Det syns pa kvittot.
+    perKvitto.set(id, {
+      kostnadId: id,
+      namn: r.namn,
+      underrad: [visaLeverantor ? leverantor : null, datum].filter((x) => x !== null).join(" · "),
+      belopp: r.belopp,
+      href: aterstarHref(r) ?? `/kostnad/${id}`,
+    });
+  }
+  return [...perKvitto.values()];
+}
+
 function aterstarHref(r: Aterstarrad): string | undefined {
   // Ursprunget med i adressen, sa att Avbryt och bakåt leder hit igen
   // (docs/design.md, "Avbryt lämnar henne där hon stod").
