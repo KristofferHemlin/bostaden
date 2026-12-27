@@ -57,6 +57,10 @@ export interface Deklarationsvy {
   /** Kvittona med svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter
    *  försäljningen"), per kostnad-id. De gor inte talen preliminara. */
   raknasInteMed: ReadonlySet<string>;
+  /** For den som kopt in sig: dagen hennes forsta andel borjade. Kvitton
+   *  fran fore den raknas inte i hennes "Underlaget bygger på" (fynd 19,
+   *  testrundan 2026-12-27). Undefined for den som var med fran tilltradet. */
+  lasarenFran?: string;
 }
 
 /** Vad hon betalat per ar, efter kvittots datum: samma tal som kvittolistan och
@@ -171,8 +175,11 @@ export async function hamtaDeklarationerna(
 
   const namn = projektnamnKarta(projektRader, kostnadRader);
   const arTextKarta = projektarTextKarta(projekt, kostnadRader);
+  // I kvittonas ordning, som skickflodet (src/app/forsaljning/skick/page.tsx):
+  // checklistan och flodet fragar om samma projekt i samma ordning (fynd 22,
+  // testrundan 2026-12-27).
   const skickSlut: Skickfraga[] = sald
-    ? utbytta
+    ? iKvittonasArsordning(utbytta, kostnadRader)
         .filter((p) => galler === null || galler.has(p.id))
         .map((p) => ({ projekt_id: p.id, namn: namn.get(p.id) ?? "Projekt", skick: p.skick_forsaljning }))
     : [];
@@ -257,6 +264,7 @@ export async function hamtaDeklarationerna(
     kopare,
     sammaDelStatus: sammaDelVy?.status ?? null,
     raknasInteMed: raknasInteMedIder(kostnadRader),
+    lasarenFran: fran,
     projektval: iKvittonasArsordning(projekt, kostnadRader)
       .reverse()
       .map((p) => {
@@ -276,9 +284,29 @@ export async function hamtaDeklarationerna(
 export function samlatForeDelforsaljningen(
   u: Pick<Underlaget, "kostnadRader" | "projektRader" | "indata">,
   datum: string,
+  fran?: string,
+): { antalKvitton: number; antalProjekt: number } {
+  return samlatForLasaren(u, { fran, till: datum });
+}
+
+/** Antalet kvitton och projekt i raden "Underlaget bygger på", for de kvitton
+ *  lasaren svarar for: daterade fran hennes forsta andel (`fran`, for den
+ *  som kopt in sig) och till och med en delforsaljning (`till`). Kvitton
+ *  utan datum raknas alltid, som i fragorna (CLAUDE.md, "Skicket gäller alla
+ *  som ägde bostaden när arbetet gjordes"). Ett projekt raknas nar nagot av
+ *  dess kvitton gor det, eller nar det saknar kvitton. Inget tal andras. */
+export function samlatForLasaren(
+  u: Pick<Underlaget, "kostnadRader" | "projektRader" | "indata">,
+  { fran, till }: { fran?: string; till?: string },
 ): { antalKvitton: number; antalProjekt: number } {
   const med = new Set(
-    u.kostnadRader.filter((k) => k.dokumentdatum === null || sparadDag(k.dokumentdatum) <= datum).map((k) => k.id),
+    u.kostnadRader
+      .filter((k) => {
+        if (k.dokumentdatum === null) return true;
+        const dag = sparadDag(k.dokumentdatum);
+        return (fran === undefined || dag >= fran) && (till === undefined || dag <= till);
+      })
+      .map((k) => k.id),
   );
   const kvittonPerProjekt = new Map<string, string[]>();
   for (const k of u.indata.kostnader) {

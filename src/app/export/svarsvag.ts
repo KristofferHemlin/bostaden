@@ -25,6 +25,13 @@ export function svarsvagFor(
   // Efter svaret tillbaka till den har checklistan, inte vidare i
   // forsaljningsflodet (docs/design.md, Deklarationsresan, 2026-12-05).
   const tb = (href: string) => medTillbaka(href, tillbaka);
+  // Bostaden delas ocksa nar de andra inte (an) ar medlemmar: en egen andel
+  // under 100 % betyder att kopkostnaderna och slutforsaljningens utgifter
+  // ar hela bostadens (CLAUDE.md, "Köpkostnaderna" och "Deklarationerna").
+  // Fynd 13, testrundan 2026-12-27: Maja fick "Det du betalade" innan Omar
+  // gatt med. Bara hjalptexten – inget tal andras. Den som salt en andel
+  // kopte ensam, och hennes kopkostnader ar "Det du betalade".
+  const delas = fakta.delad || (vy.andel !== null && vy.andel < 100);
   return (f) => {
     switch (f.nyckel) {
       case "tilltrade":
@@ -35,7 +42,7 @@ export function svarsvagFor(
           kopkostnader: fakta.kopkostnader,
           hjalp: kopkostnadernasHjalp(
             vy.underlag.bostad.upplatelseform,
-            fakta.kopkostnaderGaller === "kopet" ? "kopet" : fakta.kopteTillsammans ? "samma_dag" : "ensam",
+            fakta.kopkostnaderGaller === "kopet" ? "kopet" : fakta.kopteTillsammans || (delas && vy.satt !== "olika") ? "samma_dag" : "ensam",
           ),
         };
       case "forsta_agaren":
@@ -56,7 +63,7 @@ export function svarsvagFor(
         return {
           slag: "utgifter",
           utgifter: d.slag === "slut" ? fakta.forsaljningsutgifter : (del?.forsaljningsutgifter ?? null),
-          hjalp: d.slag === "slut" && fakta.delad ? UTGIFTER_HJALP_DELAD : UTGIFTER_HJALP,
+          hjalp: d.slag === "slut" && delas ? UTGIFTER_HJALP_DELAD : UTGIFTER_HJALP,
         };
       case "redan_deklarerad":
         return { slag: "redan_deklarerad", svar: del?.redan_deklarerad ?? null };

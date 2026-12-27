@@ -93,7 +93,7 @@ export default async function KvittonaSida({
         titel="Kvittona"
         avbryt={
           <Link href={`/projekt/${id}`} className={`${AVBRYT_KLASS} max-w-full`}>
-            <span className="truncate">← {visningsnamn}</span>
+            <span className="line-clamp-2 break-words">← {visningsnamn}</span>
           </Link>
         }
       />

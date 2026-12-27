@@ -77,8 +77,8 @@ export default async function DelforsaljningSida({
         <Checklista
           deklaration={d}
           delad={vy.fakta.delad}
-          antalKvitton={samlatForeDelforsaljningen(vy.underlag, d.datum).antalKvitton}
-          antalProjekt={samlatForeDelforsaljningen(vy.underlag, d.datum).antalProjekt}
+          antalKvitton={samlatForeDelforsaljningen(vy.underlag, d.datum, vy.lasarenFran).antalKvitton}
+          antalProjekt={samlatForeDelforsaljningen(vy.underlag, d.datum, vy.lasarenFran).antalProjekt}
           svarsvag={svarsvagFor(d, vy, sok?.fragor === "1" ? fragelistansAdress(d) : undefined)}
           svar={(f) => kortSvar(f, d, vy)}
           ombildning={ombildningsSvar(vy)}

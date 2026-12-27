@@ -19,7 +19,7 @@ import {
   deklarerasNar,
   slutforsaljningRubrik,
 } from "@/lib/deklaration-text";
-import { hamtaDeklarationerna, type Deklarationsvy } from "@/lib/deklarationer";
+import { hamtaDeklarationerna, samlatForLasaren, type Deklarationsvy } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../checklista";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
@@ -56,8 +56,8 @@ export default async function SlutforsaljningSida({
         <Checklista
           deklaration={slut}
           delad={vy.fakta.delad}
-          antalKvitton={vy.fakta.antalKvitton}
-          antalProjekt={vy.underlag.projektRader.length}
+          antalKvitton={samlatForLasaren(vy.underlag, { fran: vy.lasarenFran }).antalKvitton}
+          antalProjekt={samlatForLasaren(vy.underlag, { fran: vy.lasarenFran }).antalProjekt}
           // Visas fragorna i en klar deklaration leder ett andrat svar
           // tillbaka hit, till fragorna (docs/design.md, 2026-12-23).
           svarsvag={svarsvagFor(slut, vy, sok?.fragor === "1" ? fragelistansAdress(slut) : undefined)}

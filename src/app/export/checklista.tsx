@@ -145,7 +145,12 @@ export function Checklista({
             <div className="h-full bg-sand-mork" style={{ width: `${totalt === 0 ? 100 : (besvarade / totalt) * 100}%` }} />
           </div>
         </div>
-        <p className="mt-3 font-granssnitt text-sm text-text-sekundar">{checklistansIngress(d.blankett)}</p>
+        {/* Ingressen ber om svar, sa den star bara nar nagot ar obesvarat.
+            Visas fragorna i en klar deklaration ("Ändra svaren") finns
+            inget kvar att svara pa (fynd 16, testrundan 2026-12-27). */}
+        {d.kvar > 0 ? (
+          <p className="mt-3 font-granssnitt text-sm text-text-sekundar">{checklistansIngress(d.blankett)}</p>
+        ) : null}
       </div>
 
       {obesvarade.length > 0 ? (
