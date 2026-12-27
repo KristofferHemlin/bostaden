@@ -22,7 +22,7 @@ Avläsningens svar sparas tillsammans med kvittot, så att en avläsning som ble
 
 **Dina bostadstips.** När du har sålt och letar efter nästa bostad kan du svara på några frågor om var och vad du vill köpa. Svaren sparas, så att frågorna är ifyllda nästa gång. Trycker du på en sökning hos Hemnet, Booli eller Boneo sparas vilken sajt det var, när, och sökningen som den såg ut. Vi använder det för att förstå vad du letar efter och göra tjänsten bättre. Utanför Kvittobo delas det bara som summor över alla användare, aldrig så att det går att se vad du har sökt efter. Ingenting om dig skickas till sajterna. Vi sparar också när du har tittat på bostadstipsen, för att se hur de används. Du kan radera allt detta själv under Inställningar.
 
-**Dina påminnelser.** Svarar du på frågan om påminnelser sparar vi vad du svarade, vilka årstider du valde, när du svarade och vilken text du såg. För varje påminnelse, råd eller nyhet vi mejlar dig sparar vi när mejlet skickades, om det kom fram, om du klickade i det och om du stängde av därifrån. Lägger du in ett kvitto efter mejlet kan vi se det. Vi använder det för att se om mejlen är till nytta, och för att du inte ska få för många. Vi mäter inte om du öppnat ett mejl.
+**Mejlen från Kvittobo.** När du skapar ett konto frågar vi om vi får mejla dig påminnelser, råd, nyheter och erbjudanden från Kvittobo. Ett ja gäller alla mejlen. Vi sparar vad du svarade, när du svarade och vilken text du såg. För varje påminnelse vi mejlar dig sparar vi när mejlet skickades, om det kom fram, om du klickade i det och om du stängde av därifrån. Lägger du in ett kvitto efter mejlet kan vi se det. Vi använder det för att se om mejlen är till nytta, och för att du inte ska få för många. Vi mäter inte om du öppnat ett mejl.
 
 **Teknisk information om din inloggning.** När du loggar in sparar vår inloggningsleverantör din IP-adress och vilken webbläsare du använde, så att en session kan avslutas och missbruk upptäckas.
 
@@ -33,17 +33,16 @@ Inga uppgifter hämtas om dig från andra källor. Tjänsten begär inte tillgå
 | Ändamål | Rättslig grund |
 |---|---|
 | Tillhandahålla tjänsten: spara din dokumentation, läsa av kvitton, räkna fram ett underlag, spara dina svar om nästa bostad | Fullgörande av avtal, art. 6.1 b |
-| Skicka påminnelser, råd och nyheter via mejl | Ditt samtycke, art. 6.1 a |
-| Skicka ett mejl med hjälp att komma igång, om du inte lagt in något kvitto | Berättigat intresse, art. 6.1 f |
+| Skicka påminnelser, råd, nyheter och erbjudanden från Kvittobo via mejl | Ditt samtycke, art. 6.1 a |
 | Drift, felsökning och säkerhet | Berättigat intresse, art. 6.1 f |
 | Förbättra och utveckla tjänsten | Berättigat intresse, art. 6.1 f |
 | Räkna besök på de publika sidorna | Berättigat intresse, art. 6.1 f |
 
 Avtalet är användarvillkoren, som du godkänner när du skapar ett konto.
 
-Där det står berättigat intresse är intresset att kunna driva en tjänst som fungerar, göra den bättre och hjälpa dig att komma igång med den.
+Där det står berättigat intresse är intresset att kunna driva en tjänst som fungerar och göra den bättre.
 
-Samtycket till påminnelserna tar du tillbaka när du vill, med länken i varje sådant mejl eller under Inställningar. Då slutar de komma. Det du redan fått påverkas inte.
+Samtycket till mejlen tar du tillbaka när du vill, med länken i varje sådant mejl eller under Inställningar. Då slutar alla sådana mejl att komma. Det du redan fått påverkas inte.
 
 Ingen behandling innebär automatiserat beslutsfattande som har rättsliga följder för dig. Avläsningen av kvittot föreslår värden som du själv granskar och kan ändra.
 
@@ -53,7 +52,7 @@ Följande företag behandlar uppgifter på uppdrag av oss. De får inte använda
 
 **Supabase** – databas, inloggning och dina uppladdade filer. Lagras i Stockholm. Här sparas också din IP-adress och webbläsare för dina inloggningssessioner, och härifrån skickas två av tjänstens mejl: det som bekräftar din adress när du registrerar dig, och det du begär när du glömt lösenordet. Båda innehåller din adress och en länk med en engångskod.
 
-**Resend** – levererar de två mejlen ovan åt Supabase, inbjudan när du bjuder in någon till din bostad, och våra påminnelser, råd och nyheter. Endast mottagarens e-postadress och mejlets innehåll skickas dit. Inbjudan innehåller din e-postadress, bostadens namn och en länk. Påminnelserna innehåller ingenting ur din bostad, och inget mejl innehåller dina kvitton eller belopp. Mejlen skickas från Irland, medan loggar och kontouppgifter lagras i USA.
+**Resend** – levererar de två mejlen ovan åt Supabase, inbjudan när du bjuder in någon till din bostad, och våra påminnelser, råd, nyheter och erbjudanden. Endast mottagarens e-postadress och mejlets innehåll skickas dit. Inbjudan innehåller din e-postadress, bostadens namn och en länk. De andra mejlen från oss innehåller ingenting ur din bostad, och inget mejl innehåller dina kvitton eller belopp. Mejlen skickas från Irland, medan loggar och kontouppgifter lagras i USA.
 
 **Vercel** – kör applikationen. Funktionerna är placerade i Stockholm.
 
@@ -95,7 +94,7 @@ Vill du att ditt konto raderas mejlar du kvittobo@gmail.com. Då tas ditt konto 
 
 Säkerhetskopior av databasen och de uppladdade filerna tas varje vecka och förvaras på en dator i Sverige. Raderar du ditt konto försvinner uppgifterna ur kopiorna när dessa rensas, senast 30 dagar efter raderingen.
 
-Dina svar om påminnelser och uppgifterna om vilka mejl du fått sparas så länge du har ett konto, också när du stängt av dem. Vi behöver kunna visa vad du sagt ja till, och se till att den som sagt nej inte får fler.
+Ditt svar om mejlen och uppgifterna om vilka mejl du fått sparas så länge du har ett konto, också när du stängt av dem. Vi behöver kunna visa vad du sagt ja till, och se till att den som sagt nej inte får fler.
 
 Tekniska felrapporter sparas i högst 30 dagar, och loggarna över utskickade mejl lika länge hos Resend.
 
@@ -115,7 +114,7 @@ Hör av dig till kvittobo@gmail.com om du vill utöva någon av rättigheterna.
 
 ## 9. Kakor
 
-Tjänsten använder kakor för att hålla dig inloggad. De är nödvändiga för att inloggningen ska fungera. Tjänsten har inga kakor för besöksmätning eller marknadsföring. De klick och besök i bostadstipsen och de klick i påminnelserna som beskrivs i avsnitt 2 sparas i vår egen databas, inte med kakor.
+Tjänsten använder kakor för att hålla dig inloggad. De är nödvändiga för att inloggningen ska fungera. Tjänsten har inga kakor för besöksmätning eller marknadsföring. De klick och besök i bostadstipsen och de klick i mejlen som beskrivs i avsnitt 2 sparas i vår egen databas, inte med kakor.
 
 ## 10. Om verksamheten överlåts
 

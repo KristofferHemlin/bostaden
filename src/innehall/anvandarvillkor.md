@@ -6,7 +6,7 @@ Kvittobo hjälper dig att spara kvitton och fakturor för din bostad och att ta 
 
 Tjänsten tillhandahålls av Kristoffer Hemlin, en privatperson. Kontakt: kvittobo@gmail.com.
 
-Vi kan mejla dig hjälp att komma igång. Påminnelser, råd och nyheter mejlar vi bara om du sagt ja till det, och du stänger av dem när du vill. Mejl som behövs för ditt konto, till exempel när du glömt lösenordet, kommer alltid.
+Påminnelser, råd, nyheter och erbjudanden från Kvittobo mejlar vi bara om du sagt ja till det, och du stänger av dem när du vill. Mejl som behövs för ditt konto, till exempel när du glömt lösenordet, kommer alltid.
 
 ## 2. Kvittobo ger ingen skatte- eller juridisk rådgivning
 
