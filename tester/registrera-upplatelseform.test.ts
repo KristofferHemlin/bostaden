@@ -129,7 +129,7 @@ describe("bostadssteget pa servern", () => {
     ["fastighet"],
   ])("%s sparas som det valdes", async (varde) => {
     const svar = await skicka({ upplatelseform: varde });
-    expect(svar).toEqual({ omdirigerad: "/" });
+    expect(svar).toEqual({ omdirigerad: "/registrera/paminnelser" });
     const [bostad] = h.db.tabell("bostad");
     expect(bostad.upplatelseform).toBe(varde);
   });

@@ -1,4 +1,5 @@
-// Statistiken over bostadstipsen (beslutat av Kristoffer 2026-12-16). Bakom
+// Statistiken over bostadstipsen (beslutat av Kristoffer 2026-12-16) och
+// paminnelserna via mejl (2026-12-27). Bakom
 // ett losenord (src/lib/bostadstips/statistikatkomst.ts); utan en giltig kaka
 // visas bara losenordsfaltet och ingenting ur databasen. Ingen lank leder
 // hit. Sidan visar bara summor over alla anvandare – aldrig en enskild – se
@@ -14,7 +15,9 @@ import { PERIOD_DAGAR, sammanstall, type Antal } from "@/lib/bostadstips/statist
 import { kastaVanligtDatabasfel } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { lasPaminnelsestatistik } from "@/lib/paminnelser/statistik";
 import { Losenordsformular } from "./losenord";
+import { Paminnelser } from "./paminnelser";
 
 export const metadata = { title: "Statistik", robots: { index: false, follow: false } };
 
@@ -53,6 +56,7 @@ export default async function StatistikSida() {
 
   let bostad;
   let rader;
+  let paminnelser;
   try {
     if (!inslappt) {
       bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { adress: true, upplatelseform: true } });
@@ -62,9 +66,10 @@ export default async function StatistikSida() {
         </Skarm>
       );
     }
-    [bostad, rader] = await Promise.all([
+    [bostad, rader, paminnelser] = await Promise.all([
       prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { adress: true, upplatelseform: true } }),
       lasStatistikrader(),
+      lasPaminnelsestatistik(),
     ]);
   } catch (fel) {
     kastaVanligtDatabasfel(fel, { sida: "statistik", anrop: "statistiken", anvandareId });
@@ -142,6 +147,8 @@ export default async function StatistikSida() {
         <h3 className="mt-4 font-granssnitt text-sm font-medium text-text-primar">Högsta pris</h3>
         <Lista rader={s.prisTak} tom="Inga sparade sökningar ännu." />
       </Kort>
+
+      <Paminnelser s={paminnelser} />
     </Skarm>
   );
 }

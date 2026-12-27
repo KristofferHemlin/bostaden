@@ -38,7 +38,9 @@ import { KOPESKILLING_SOM_BELOPP } from "@/app/bostaden/validering";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
 import { INGEN_KONTAKT_MED_INLOGGNINGEN } from "@/lib/inloggning";
+import { latFraganVanta, sparaUpplysningen } from "@/lib/paminnelser/val";
 import { prisma } from "@/lib/prisma";
+import { rapporteraFel } from "@/lib/feltrapportering";
 import { hamtaAnvandare, sakerstallAnvandarrad } from "@/lib/session";
 import { skapaServerklient } from "@/lib/supabase/server";
 import { VALKOMST_KAKA, VALKOMST_KAKA_SEKUNDER } from "@/lib/valkomst";
@@ -157,9 +159,14 @@ export async function slutforRegistrering(
     },
   });
 
+  // Fragan om paminnelser ar nasta steg. Utan session kommer den nar hon
+  // bekraftat sin adress och loggat in (src/app/registrera/paminnelser).
+  await utanAttStoppa(() => latFraganVanta(authId), "latFraganVanta", authId);
+
   if (harSession) {
-    // Valkomstrutan visas en gang, pa oversikten dit vi nu skickar henne
-    // (src/lib/valkomst.ts). Bara har – aldrig vid inloggning.
+    // Valkomstrutan visas en gang, pa oversikten (src/lib/valkomst.ts). Den
+    // satts har, for den som lamnar fragan utan att svara, och igen nar hon
+    // svarat – aldrig vid en vanlig inloggning.
     (await cookies()).set(VALKOMST_KAKA, "1", {
       maxAge: VALKOMST_KAKA_SEKUNDER,
       path: "/",
@@ -167,12 +174,22 @@ export async function slutforRegistrering(
       httpOnly: false,
       secure: process.env.NODE_ENV === "production",
     });
-    redirect("/");
+    redirect("/registrera/paminnelser");
   }
   return {
     meddelande:
       "Kontot är skapat och bostaden sparad. Bekräfta din e-postadress via länken vi skickat och logga sedan in.",
   };
+}
+
+/** Paminnelserna far aldrig stoppa registreringen: kontot och bostaden ar
+ *  redan sparade nar de har skrivs. */
+async function utanAttStoppa(skriv: () => Promise<void>, anrop: string, anvandareId: string): Promise<void> {
+  try {
+    await skriv();
+  } catch (fel) {
+    rapporteraFel(fel, { sida: "registrera", anrop, anvandareId });
+  }
 }
 
 async function skapaKonto(formData: FormData): Promise<RegistreringResultat> {
@@ -210,7 +227,10 @@ async function skapaKonto(formData: FormData): Promise<RegistreringResultat> {
     };
   }
 
-  await sakerstallAnvandarrad(data.user.id, epost);
+  const anvandareId = data.user.id;
+  await sakerstallAnvandarrad(anvandareId, epost);
+  // Raden om mejlet Kom igång stod under knappen hon just tryckte pa.
+  await utanAttStoppa(() => sparaUpplysningen(anvandareId), "sparaUpplysningen", anvandareId);
 
   // Via en inbjudan finns bostaden redan (docs/design.md, "Att bjuda in en
   // delagare"): inget bostadssteg. Med session vidare till inbjudan, dar

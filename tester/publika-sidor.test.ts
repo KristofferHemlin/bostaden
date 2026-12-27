@@ -188,6 +188,9 @@ describe("vilka sidor som går att nå utan inloggning", () => {
   it("är exakt dessa", () => {
     expect(publika.map((r) => visa(r.sokvag)).sort()).toEqual([
       "/",
+      // Avstängningen från ett mejl (src/app/avstangning): nyckeln stänger
+      // bara av påminnelserna, och sidan visar inget ur kontot.
+      "/avstangning/[id]",
       "/guider",
       "/guider/forbattringsutgift",
       "/guider/forbattringsutgifter-i-deklarationen",
@@ -199,6 +202,9 @@ describe("vilka sidor som går att nå utan inloggning", () => {
       "/losenord/glomt",
       "/losenord/nytt",
       "/registrera",
+      // Ligger under registreringens prefix men kräver en session själv
+      // (kravBostad): utan leder den till inloggningen.
+      "/registrera/paminnelser",
       "/villkor",
     ]);
   });

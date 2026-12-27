@@ -388,7 +388,8 @@ describe("bostadssteget har fem fält", () => {
         }),
       ),
     );
-    expect(dit).toBe("/");
+    // Frågan om påminnelser är nästa steg (tester/paminnelser-flodet.test.ts).
+    expect(dit).toBe("/registrera/paminnelser");
     const [bostad] = h.db.tabell("bostad");
     expect(bostad.adress).toBe("Storgatan 1");
     expect(bostad.ort).toBe("Enköping");

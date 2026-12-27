@@ -9,8 +9,14 @@
 // in en delagare"). Att losa in kraver anda inloggning med ratt adress.
 // "/losenord" – den som glomt sitt losenord har per definition ingen session.
 // "/guider" – de publika guiderna (src/innehall/guider.ts), skrivna for sokmotorer.
-const OSKYDDADE_PREFIX = ["/login", "/auth", "/registrera", "/integritetspolicy", "/villkor", "/inbjudan", "/losenord", "/guider"];
-const OSKYDDADE_EXAKTA = ["/"];
+// "/avstangning" – den som vill sluta fa paminnelser ska inte behova logga in;
+// nyckeln i lanken stanger bara av dem (src/app/avstangning).
+const OSKYDDADE_PREFIX = ["/avstangning", "/login", "/auth", "/registrera", "/integritetspolicy", "/villkor", "/inbjudan", "/losenord", "/guider"];
+// "/paminnelser" – lanken "Välj när" i mejlet Kom igång: den leder sjalv till
+// inloggningen och minns arendet (src/app/paminnelser/route.ts).
+// "/mejl/…" – anropas av Vercels schema och av Resend, aldrig av en anvandare.
+// Var och en provar sin egen hemlighet.
+const OSKYDDADE_EXAKTA = ["/", "/paminnelser", "/mejl/utskick", "/mejl/resend"];
 
 export function arOskyddadSokvag(sokvag: string): boolean {
   if (OSKYDDADE_EXAKTA.includes(sokvag)) return true;

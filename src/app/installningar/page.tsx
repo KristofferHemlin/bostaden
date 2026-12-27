@@ -10,6 +10,7 @@ import { sparadDag } from "@/lib/format";
 import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { prisma } from "@/lib/prisma";
 import { harBostadstips } from "@/lib/bostadstips/lagring";
+import { lasMejlval } from "@/lib/paminnelser/val";
 import { kravAnvandare, kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
 import { tillbakaFranInstallningar } from "@/lib/installningar-fran";
@@ -32,7 +33,7 @@ export default async function InstallningarSida({
   const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
   const { bostadId, agarandel, bostader } = await kravBostad();
-  const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton, harTips] = await Promise.all([
+  const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton, harTips, mejlval] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),
     hamtaAgarperioder(bostadId, anvandare.id),
@@ -43,6 +44,7 @@ export default async function InstallningarSida({
     // Raden som raderar bostadstipsen visas bara nar det finns nagot att
     // radera (docs/design.md, "Bostadstips efter försäljningen").
     harBostadstips(anvandare.id),
+    lasMejlval(anvandare.id),
   ]);
   // Den som kopt in sig: hennes kop ar den forsta perioden, och den enda
   // kopperiod en inbjudan ger (docs/design.md, "Den som köpt in sig ser sitt
@@ -139,6 +141,7 @@ export default async function InstallningarSida({
         bostader={{ lista: bostader, aktivId: bostadId }}
         taBort={taBort}
         harBostadstips={harTips}
+        paminnelser={mejlval.svar === "ja" ? mejlval.arstider : []}
       />
     </Skarm>
   );

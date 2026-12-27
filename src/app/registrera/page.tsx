@@ -88,8 +88,8 @@ export default async function RegistreraSida({
   }
 
   // Rubriken satts av flodet, efter steget. Utan forloppsindikator (inloggad
-  // utan bostad) ar det raden har som orienterar; i tvastegsflodet gor
-  // "Steg X av 2" det jobbet.
+  // utan bostad) ar det raden har som orienterar; i det vanliga
+  // flodet gor "Steg X av 3" det jobbet.
   return (
     <RegistreraFlode
       endastBostad={endastBostad}

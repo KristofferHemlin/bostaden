@@ -20,8 +20,8 @@ import { EpostLank } from "@/components/epost-lank";
 import { Ordmarke } from "@/components/vagen-in";
 
 /** Vad det morka faltet pa dator sager. null: bara ordmarket och raden om
- *  lagringen – for sidor som inte ar ett av de tva stegen. */
-export type Sidofalt = "konto" | "bostad" | null;
+ *  lagringen – for sidor som inte ar ett av stegen. */
+export type Sidofalt = "konto" | "bostad" | "paminnelser" | null;
 
 export function Ram({
   sidofalt,
@@ -102,6 +102,14 @@ const SIDOFALT = {
       ["Nycklarna", "Datumet avgör vilka kvitton som räknas med."],
       ["Köpeskillingen", "Behövs för att räkna fram vinsten när du säljer."],
       ["Ingen skattefråga nu", "Ägarandelen och resten tar vi sedan, en sak i taget."],
+    ],
+  },
+  paminnelser: {
+    rubrik: "Det är lätt att glömma ett kvitto.",
+    rader: [
+      ["Du väljer när", "En eller flera årstider."],
+      ["Stäng av när du vill", "Med ett tryck i mejlet eller under Inställningar."],
+      ["Sedan är du klar", "Börja med kvittot du har närmast till hands."],
     ],
   },
 } as const;

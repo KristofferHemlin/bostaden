@@ -76,6 +76,8 @@ import {
   sparaForvarvet,
   type InstallningarResultat,
 } from "./actions";
+import { PaminnelserKort } from "./paminnelser";
+import type { Arstid } from "@/lib/paminnelser/regler";
 import { TillgangKort, type TillgangData } from "./dela-bostaden";
 import { DinaBostaderKort, TaBortBostad, type TaBortData } from "./dina-bostader";
 import type { Bostadsval } from "@/lib/bostader";
@@ -141,6 +143,7 @@ export function InstallningarKort({
   bostader,
   taBort = null,
   harBostadstips = false,
+  paminnelser = [],
 }: {
   bostaden: BostadenData;
   forvarvet: ForvarvetData;
@@ -157,6 +160,8 @@ export function InstallningarKort({
   taBort?: TaBortData | null;
   /** Sant nar hon har sparade bostadstips: raden som raderar dem i Ditt konto. */
   harBostadstips?: boolean;
+  /** Arstiderna hon vill ha paminnelser. Tomt: avstangt. */
+  paminnelser?: Arstid[];
 }) {
   const [lamnar, setLamnar] = useState(false);
   const [oppetKort, setOppetKort] = useState<KortNamn | null>(null);
@@ -262,6 +267,10 @@ export function InstallningarKort({
 
       <Kort>
         <TillgangKort data={tillgang} />
+      </Kort>
+
+      <Kort>
+        <PaminnelserKort arstider={paminnelser} />
       </Kort>
 
       <Kort>

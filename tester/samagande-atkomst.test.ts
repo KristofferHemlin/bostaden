@@ -183,6 +183,8 @@ import NyBostadSida from "@/app/bostader/ny/page";
 import BostadstipsSida from "@/app/bostadstips/page";
 import BostadstipsForslagSida from "@/app/bostadstips/forslag/page";
 import StatistikSida from "@/app/statistik/page";
+import PaminnelserSida from "@/app/registrera/paminnelser/page";
+import { GET as deklareraGET } from "@/app/deklarera/route";
 import RootLayout from "@/app/layout";
 import { kravBostad } from "@/lib/session";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
@@ -697,6 +699,10 @@ const VAGAR_UTAN_ID: Vag[] = [
   { vag: "sida /bostadstips", anrop: () => BostadstipsSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   // Statistiken visar bara summor over alla anvandare, bakom ett losenord
   // (tester/bostadstips-statistik.test.ts). Utan bostad nar ingen den.
+  // Påminnelserna: frågan läser bara hennes eget svar, och vägen till
+  // deklarationen väljer bland hennes egna medlemskap.
+  { vag: "sida /registrera/paminnelser", anrop: () => PaminnelserSida(), avslag: "fel" },
+  { vag: "GET /deklarera", anrop: () => deklareraGET(), avslag: "fel" },
   { vag: "sida /statistik", anrop: () => StatistikSida(), avslag: "fel" },
   {
     vag: "sida /bostadstips/forslag",
@@ -1661,7 +1667,7 @@ describe("vaxlaren", () => {
     // "Bostadstips efter försäljningen"). Projektlistan och Nytt projekt
     // leder sedan 2026-12-21 till högarna, som har bostadens topprad. Valet
     // av kvitton är första skärmen i högflödet, med Stäng och titeln.
-    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt", "sida /projekt/nytt", "sida /hogar/valj"].includes(v.vag)).map((v) => [v.vag, v] as const),
+    VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /registrera/paminnelser", "sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt", "sida /projekt/nytt", "sida /hogar/valj"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
     loggaIn(BERTIL);
@@ -1739,6 +1745,17 @@ const UNDANTAG: Record<string, string> = {
   "sida /guider/forbattringsutgifter-i-deklarationen": "publik text",
   "sida /guider/kvitton-saknas": "publik text",
   "sida /guider/reparationer-och-underhall": "publik text",
+  "action svaraOmPaminnelser": "hennes eget svar om mejlen; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
+  "action svaraISteg3": "hennes eget svar om mejlen; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
+  "action arketHarVisats": "att frågan visats för henne; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
+  "action deklarationenArGjord": "en annans bostad avvisas – prövas i tester/paminnelser-flodet.test.ts",
+  "action stangAvPaminnelserna": "utan inloggning, med nyckeln ur ett mejl; rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
+  "sida /avstangning/[nyckel]": "publik; visar inget ur kontot – prövas i tester/paminnelser-flodet.test.ts",
+  "GET /avstangning/[nyckel]/ett-klick": "leder till sidan ovan",
+  "POST /avstangning/[nyckel]/ett-klick": "samma avstängning, från mejlprogrammets knapp – prövas i tester/paminnelser-flodet.test.ts",
+  "GET /paminnelser": "sätter en kaka och leder vidare – rör inga bostadsrader",
+  "GET /mejl/utskick": "Vercels schema, med egen hemlighet – prövas i tester/paminnelser-utskick.test.ts",
+  "POST /mejl/resend": "Resends händelser, signerade – prövas i tester/paminnelser-utskick.test.ts",
   "GET /auth/callback": "inloggningens återkomst från Supabase – rör inga bostadsrader",
   "sida /forsaljning/foreningen": "skickar bara vidare till /export sedan 2026-12-11 – läser och rör inga bostadsrader",
   "sida /bostaden/kapitaltillskott": "skickar bara vidare till /installningar sedan 2026-12-11 – läser och rör inga bostadsrader",

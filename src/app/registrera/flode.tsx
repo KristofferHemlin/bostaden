@@ -1,7 +1,8 @@
 "use client";
 
 // Registreringsflodet (docs/design.md, Registreringsflodet): ett steg i taget.
-// TVA steg – konto (e-post + losenord) och bostaden. Kontot skapas nar steg 1
+// TVA steg har – konto (e-post + losenord) och bostaden – och ett tredje pa en
+// egen sida, fragan om paminnelser (./paminnelser). Kontot skapas nar steg 1
 // skickas; da kommer felet for en redan registrerad adress pa forsta
 // knapptrycket, efter tva falt, i stallet for efter hela bostaden. Inaktiva steg
 // doljs HELT; att rendera bada under varandra gor flodet langre an ett vanligt
@@ -65,9 +66,11 @@ import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { idagISverige, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { LOSENORD_MINSTA_LANGD } from "@/lib/losenord";
+import { KOM_IGANG_UPPLYSNING } from "@/lib/paminnelser/texter";
 import { slutforRegistrering, type RegistreringResultat } from "./actions";
 import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { AdressFalt } from "./adress-falt";
+import { Forlopp, REGISTRERINGENS_STEG } from "./forlopp";
 import { Ram } from "./ram";
 import {
   bostadsstegetsFel,
@@ -274,7 +277,7 @@ export function RegistreraFlode({
                 <Bakatpil /> Bakåt
               </button>
             ) : null}
-            <Forlopp steg={steg} av={2} />
+            <Forlopp steg={steg} av={REGISTRERINGENS_STEG} />
           </div>
         ) : null}
 
@@ -523,6 +526,7 @@ export function RegistreraFlode({
                 bygger pa avtal, inte samtycke. Lankarna oppnas i en ny flik sa
                 att det paborjade formularet inte forsvinner. */}
             {steg === 1 ? (
+              <>
               <p className="text-center font-granssnitt text-sm text-text-sekundar">
                 Genom att skapa ett konto godkänner du{" "}
                 <Link href="/villkor" target="_blank" className="underline">
@@ -538,6 +542,12 @@ export function RegistreraFlode({
                 </Link>
                 .
               </p>
+              {/* Utan den har raden far mejlet Kom igång inte skickas: att den
+                  stod har sparas nar kontot skapas (sparaUpplysningen). */}
+              {kontoRedan ? null : (
+                <p className="text-center font-granssnitt text-sm text-text-sekundar">{KOM_IGANG_UPPLYSNING}</p>
+              )}
+              </>
             ) : null}
           </div>
           )}
@@ -572,34 +582,6 @@ export function RegistreraFlode({
         ) : null}
       </form>
     </Ram>
-  );
-}
-
-/**
- * Forloppet (docs/design.md, Registreringsflodet): den aktiva ar ett avlangt
- * streck, 22 × 8 px i --accent, och den andra en prick pa 8 px i --sand.
- * "Steg X av 2" star till hoger om dem, pa samma rad.
- */
-function Forlopp({ steg, av }: { steg: number; av: number }) {
-  return (
-    <div className="flex items-center gap-3">
-      <ol className="flex items-center gap-1.5" aria-hidden>
-        {Array.from({ length: av }, (_, i) => i + 1).map((nr) => (
-          <li
-            key={nr}
-            data-aktiv={nr === steg ? "" : undefined}
-            className={
-              nr === steg
-                ? "h-[8px] w-[22px] rounded-full bg-accent"
-                : "h-[8px] w-[8px] rounded-full bg-sand"
-            }
-          />
-        ))}
-      </ol>
-      <p className="font-granssnitt text-sm text-text-sekundar">
-        Steg {steg} av {av}
-      </p>
-    </div>
   );
 }
 

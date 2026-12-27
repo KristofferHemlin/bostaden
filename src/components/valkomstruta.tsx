@@ -15,13 +15,18 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { Arstidsbild } from "@/components/paminnelser/arstidsval";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
+import type { Arstid } from "@/lib/paminnelser/regler";
+import { valkomstRadMedPaminnelse } from "@/lib/paminnelser/texter";
 import { glomValkomsten } from "@/lib/valkomst";
 
 export const VALKOMST_RUBRIK = "Välkommen till Kvittobo!";
 export const VALKOMST_RAD = "Bostaden är sparad. Börja med kvittot du har närmast till hands.";
 
-export function Valkomstruta() {
+/** `paminnelse`: den forsta paminnelsen hon bett om i steget fore. Da visas
+ *  arstidens bild i stallet for bocken, och raden sager manaden. */
+export function Valkomstruta({ paminnelse = null }: { paminnelse?: { arstid: Arstid; manad: string } | null }) {
   const [oppen, setOppen] = useState(true);
   const rubrikId = useId();
   const radId = useId();
@@ -94,17 +99,21 @@ export function Valkomstruta() {
         aria-describedby={radId}
         className="valkomst-ark flex w-full flex-col items-center rounded-t-[22px] bg-yta-upphojd px-6 pb-8 pt-8 text-center sm:max-w-[420px] sm:rounded-[22px] sm:pb-7"
       >
-        <span
-          aria-hidden
-          className="grid h-14 w-14 place-items-center rounded-full bg-bg-klart text-2xl font-bold text-text-klart"
-        >
-          ✓
-        </span>
+        {paminnelse ? (
+          <Arstidsbild arstid={paminnelse.arstid} className="h-[150px] rounded-[14px]" />
+        ) : (
+          <span
+            aria-hidden
+            className="grid h-14 w-14 place-items-center rounded-full bg-bg-klart text-2xl font-bold text-text-klart"
+          >
+            ✓
+          </span>
+        )}
         <h2 id={rubrikId} className="mt-4 font-rubrik text-2xl text-text-primar">
           {VALKOMST_RUBRIK}
         </h2>
         <p id={radId} className="mt-2 max-w-[320px] font-granssnitt text-base text-text-sekundar">
-          {VALKOMST_RAD}
+          {paminnelse ? valkomstRadMedPaminnelse(paminnelse.manad) : VALKOMST_RAD}
         </p>
         {/* Samma vag som oversiktens knapp. */}
         <Link ref={primarRef} href="/kostnad/nytt?fran=/" className={`${PRIMARKNAPP_KLASS} mt-6`}>

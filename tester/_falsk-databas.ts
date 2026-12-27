@@ -27,7 +27,11 @@ type Modell =
   | "bostadstips_svar"
   | "bostadstips_klick"
   | "bostadstips_steg"
-  | "inbjudningsmejl";
+  | "inbjudningsmejl"
+  | "mejlval"
+  | "mejlval_handelse"
+  | "paminnelsemejl"
+  | "deklarationskort_klart";
 
 interface Relation {
   modell: Modell;
@@ -49,8 +53,13 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudningar_skickade: manga("inbjudan", "inbjuden_av"),
     agarperioder: manga("agarperiod", "anvandare_id"),
     skick_delforsaljning: manga("skick_delforsaljning", "anvandare_id"),
+    mejlval: manga("mejlval", "anvandare_id"),
+    mejlval_handelser: manga("mejlval_handelse", "anvandare_id"),
+    paminnelsemejl: manga("paminnelsemejl", "anvandare_id"),
+    deklarationskort_klart: manga("deklarationskort_klart", "anvandare_id"),
   },
   bostad: {
+    deklarationskort_klart: manga("deklarationskort_klart", "bostad_id"),
     medlemskap: manga("medlemskap", "bostad_id"),
     projekt: manga("projekt", "bostad_id"),
     kostnader: manga("kostnad", "bostad_id"),
@@ -94,6 +103,10 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
   bostadstips_klick: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_steg: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   inbjudningsmejl: { bostad: en("bostad", "bostad_id"), inbjudan: en("inbjudan", "inbjudan_id") },
+  mejlval: { anvandare: en("anvandare", "anvandare_id") },
+  mejlval_handelse: { anvandare: en("anvandare", "anvandare_id") },
+  paminnelsemejl: { anvandare: en("anvandare", "anvandare_id") },
+  deklarationskort_klart: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -125,6 +138,11 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "bostad", till: "bostadstips_klick", falt: "bostad_id", satt: "cascade" },
   { fran: "anvandare", till: "bostadstips_steg", falt: "anvandare_id", satt: "cascade" },
   { fran: "bostad", till: "bostadstips_steg", falt: "bostad_id", satt: "cascade" },
+  { fran: "anvandare", till: "mejlval", falt: "anvandare_id", satt: "cascade" },
+  { fran: "anvandare", till: "mejlval_handelse", falt: "anvandare_id", satt: "cascade" },
+  { fran: "anvandare", till: "paminnelsemejl", falt: "anvandare_id", satt: "cascade" },
+  { fran: "anvandare", till: "deklarationskort_klart", falt: "anvandare_id", satt: "cascade" },
+  { fran: "bostad", till: "deklarationskort_klart", falt: "bostad_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -168,6 +186,13 @@ const STANDARD: Record<Modell, () => Rad> = {
   bostadstips_klick: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_steg: () => ({}),
   inbjudningsmejl: () => ({ skickat_at: new Date() }),
+  mejlval: () => ({ svar: null, arstider: [], textversion: null, kalla: null, svarad_at: null, steg3: null, ark_visad_at: null }),
+  mejlval_handelse: () => ({ arstider: [] }),
+  paminnelsemejl: () => ({
+    nyckel: randomUUID(), resend_id: null, skickat_at: new Date(), levererat_at: null, klickat_at: null,
+    studsat_at: null, klagat_at: null, avstangt_at: null,
+  }),
+  deklarationskort_klart: () => ({}),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -178,6 +203,7 @@ function tommaTabeller(): Tabeller {
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
     projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
     bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [], inbjudningsmejl: [],
+    mejlval: [], mejlval_handelse: [], paminnelsemejl: [], deklarationskort_klart: [],
   };
 }
 
@@ -426,6 +452,12 @@ export function skapaFalskDatabas() {
       createMany: async (a: Rad) => { const d = a.data as Rad[]; d.forEach((x) => skapa(modell, x)); return { count: d.length }; },
       update: async (a: Rad) => { const [r] = sok(modell, { where: a.where }); if (!r) throw new InteHittad(modell); tillampa(modell, r, a.data as Rad); return projicera(modell, r, a); },
       updateMany: async (a: Rad) => { const rader = sok(modell, { where: a.where }); rader.forEach((r) => tillampa(modell, r, a.data as Rad)); return { count: rader.length }; },
+      upsert: async (a: Rad) => {
+        const [r] = sok(modell, { where: a.where });
+        if (!r) return projicera(modell, skapa(modell, a.create as Rad), a);
+        tillampa(modell, r, a.update as Rad);
+        return projicera(modell, r, a);
+      },
       delete: async (a: Rad) => { const [r] = sok(modell, { where: a.where }); if (!r) throw new InteHittad(modell); const kopia = projicera(modell, r, a); radera(modell, r); return kopia; },
       deleteMany: async (a: Rad = {}) => { const rader = sok(modell, { where: a.where }); rader.forEach((r) => radera(modell, r)); return { count: rader.length }; },
     };
@@ -459,6 +491,10 @@ export function skapaFalskDatabas() {
     bostadstips_klick: delegat("bostadstips_klick"),
     bostadstips_steg: delegat("bostadstips_steg"),
     inbjudningsmejl: delegat("inbjudningsmejl"),
+    mejlval: delegat("mejlval"),
+    mejlval_handelse: delegat("mejlval_handelse"),
+    paminnelsemejl: delegat("paminnelsemejl"),
+    deklarationskort_klart: delegat("deklarationskort_klart"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);
