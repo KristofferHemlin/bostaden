@@ -895,7 +895,7 @@ Platsen är given av att frågan är densamma, bara i sin hela form: *hörde det
 
 Raden ska i stället bära leverantör och datum som varje annan rad, tillståndstexten *Hör inte till bostaden*, och beloppet dämpat. Ingen ROT-rad, ingen privatrad: när ingenting räknas finns inget att dra av från.
 
-**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, beslutat av Kristoffer 2026-12-22. Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
+**Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller markeras Hör inte till bostaden tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, beslutat av Kristoffer 2026-12-22. **Frågan innan säger det**, beslutat av Kristoffer 2026-12-27: *"Ta bort kvittot och alla dess bilagor? Arbetet Fasaden försvinner också, med dina svar om det. Det går inte att ångra."* Är kvittot det sista i flera arbeten heter det *Arbetena … och …* och *om dem*. Annars är frågan som förut: *"Ta bort kvittot och alla dess bilagor? Det går inte att ångra."* Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
 
 **Läsläget visar aldrig ett tomt formulär.** Det var det gamla felet: varje kvitto man öppnade slutade med en obesvarad fråga, ett tomt fält och en sparaknapp utan något att spara. En post ska se ut som en post.
 
@@ -2422,7 +2422,7 @@ Kvittots tillbakalänk leder dit hon kom ifrån – *Översikt*, *Projektet* ell
 
 - Ett huvudkort: leverantör och datum, rubriken, beloppet stort i Fraunces och under det *räknas med* i `--text-klart`. *Räknas med* står bara där, inte också bland raderna under.
 - En rad för bilagan: miniatyr, *Kvittot* och antalet bilder. Ett tryck öppnar helskärm på mörk bakgrund med *Stäng*, och flera bilder bläddras med svep.
-- Uppgiftsraderna och de dämpade meningarna som förut.
+- Uppgiftsraderna och de dämpade meningarna som förut. I raden *Hör till* är arbetets namn en länk till arbetet, beslutat av Kristoffer 2026-12-27.
 - Ett åtgärdskort: *Ändra uppgifterna*, *Dela upp kvittot*, *Hör inte till bostaden* och *Ta bort kvittot*, den sista i `--accent-mork`.
 - Ingen stor bild, en kolumn.
 
@@ -2545,7 +2545,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Ett arbetes sida, kategorin överst, exempel | *"Förbättring och reparation"* |
 | Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
 
-**Frågan i deklarationen om ett osorterat kvitto leder direkt till sorteringen av just det kvittot**, inte till listan. Där finns båda vägarna: frågorna, och sist på första frågan *Räkna inte med det* med valets hjälptext under – samma ord och samma hjälptext som på kvittots sida och i en fråga i taget. Till 2026-12-23 ledde frågan till listan, två steg från valet, och valet hette *Det hör inte till bostaden* i sorteringen. Beslutat av Kristoffer 2026-12-23, efter testrundan.
+**Frågan i deklarationen om ett osorterat kvitto leder direkt till sorteringen av just det kvittot**, inte till listan. Där finns båda vägarna: frågorna, och sist på första frågan *Räkna inte med det* med valets hjälptext under – samma ord och samma hjälptext som på kvittots sida och i en fråga i taget. Till 2026-12-23 ledde frågan till listan, två steg från valet, och valet hette *Det hör inte till bostaden* i sorteringen. Beslutat av Kristoffer 2026-12-23, efter testrundan. **Svaret leder tillbaka dit hon kom från**, checklistan eller frågorna i taget, både *Räkna inte med det* och ett sparat svar. Till 2026-12-27 ledde *Räkna inte med det* till sorteringen. Beslutat av Kristoffer 2026-12-27, efter testrundan.
 
 **Flödet visar namnet arbetet får, från första frågan – beslutat av Kristoffer 2026-12-23.** Överst står *"Arbetet kommer att heta"* och under det namnet appen föreslår, ur kvittonas anteckningar eller leverantör som förut, med länken *"Byt namn"*. Länken öppnar ett fält med namnet ifyllt, och det hon skriver där är det namn som sparas. Ett tomt fält är inget namn, och då sparas förslaget. Under namnet står antalet kvitton och beloppet. Någon egen fråga om namnet ställs inte. Till 2026-12-23 visade raden *"{första kvittot} och {n} till"*, och arbetet fick ett annat namn när det sparades. På arbetets sida står *"Byt namn"* under rubriken och leder till *Vad och var*, där namnet ändras.
 
@@ -2909,7 +2909,7 @@ Fältet står därför i projektets redigering, direkt under skickfrågan där d
 
 **Frågan ställs bara när skicket vid förvärvet är 0–2.** Agentens val, och det är rätt: ett lågt skick vid förvärvet är det som **ökar** avdraget, alltså det påstående som behöver bäras av något. Ett högt skick hjälper henne inte, och då är bevisningen ingen hon behöver. Finns redan ett svar visas fältet oavsett, så att ingenting hon skrivit blir oåtkomligt.
 
-**En räknare säger var hon är, inte hur mycket som är kvar.** Uppmätt 2026-11-19 i skickflödet vid försäljningen: det stod *1 AV 8*, och efter ett besvarat prov *1 AV 7*, sedan *1 AV 6*. Siffran före *AV* stod stilla medan den efter krympte. **Att svara såg ut som att ingenting hände** — och den som räknar fel på det slutar räkna. Räknaren ska gå *1 av 8*, *2 av 8*, *3 av 8*: nämnaren ligger still, täljaren rör sig.
+**En räknare säger var hon är, inte hur mycket som är kvar.** Uppmätt 2026-11-19 i skickflödet vid försäljningen: det stod *1 AV 8*, och efter ett besvarat prov *1 AV 7*, sedan *1 AV 6*. Siffran före *AV* stod stilla medan den efter krympte. **Att svara såg ut som att ingenting hände** — och den som räknar fel på det slutar räkna. Räknaren ska gå *1 av 8*, *2 av 8*, *3 av 8*: nämnaren ligger still, täljaren rör sig. **I skickflödet är nämnaren de åtgärder som saknade svar när hon började**, inte alla som frågan gäller. Med ett av tre besvarat går den *1 av 2*, *2 av 2*. Beslutat av Kristoffer 2026-12-27.
 
 **Framsteget räknas i steg, inte i frågor och inte i kvitton.** *"1 av 3"* räcker, utan ordet före. Stegen är alltid tre; frågorna inuti steg två varierar med grenen, och **det antalet sägs aldrig** – regeln under *Frågeträdet* gäller oförändrad. Rättat 2026-11-13 efter att agenten såg att orden sa *frågor* medan räknaren räknade steg, och minskat från fyra till tre 2026-11-19.
 
@@ -3926,7 +3926,7 @@ Posten valdes framför en ren länk därför att den överlever ett glömt löse
 
 **Den som redan har en bostad kan ansluta.** Växlaren finns sedan 2026-10-02 och anslutningen fungerar; se *Att äga flera bostäder* nedan. **Ingen bostad tas bort**, inte ens en tom. *(Sedan 2026-12-14 kan hon själv ta bort en bostad utan kvitton som bara hon har tillgång till, se* Att lägga till en bostad*. Anslutningen tar fortfarande inte bort någon.)* Den vanliga vägen berörs inte: en partner som aldrig använt appen registrerar sig och ansluts till den befintliga bostaden i stället för att skapa en egen.
 
-**Fel adress ger ett begripligt besked.** Försöker någon lösa in en inbjudan som inloggad med en annan adress ska det stå varför det inte går, inte ett generiskt fel.
+**Fel adress ger ett begripligt besked.** Försöker någon lösa in en inbjudan som inloggad med en annan adress ska det stå varför det inte går, inte ett generiskt fel. Beskedet säger också att adressen måste vara exakt den som inbjudan skickades till: *"Inbjudan gäller doris@exempel.se, men du är inloggad med en annan adress. Logga ut och logga in med doris@exempel.se. Adressen måste vara exakt den som inbjudan skickades till, också punkter och plustecken."* Jämförelsen är fortfarande exakt. Beslutat av Kristoffer 2026-12-27.
 
 ### Att äga flera bostäder
 
@@ -4167,7 +4167,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 |---|---|
 | Kortet om kvitton utan projekt, kvittolistan och översikten | *"Ett kvitto räknas med först när du sorterat det och svarat på vad det gällde. Byggde du nytt eller bytte ut något? Svaret avgör hur mycket som får dras av när du säljer."* |
 | Deklarationen före försäljningen, ensam ägare | *"Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags."* |
-| Deklarationen före försäljningen, delägare | *"Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags."* |
+| Deklarationen före försäljningen, delägare | *"Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags."* |
 | Knuffen på deklarationen, rubrik, ett kvitto | *"1 kvitto att sortera"* |
 | Knuffen på deklarationen, rubrik, flera, exempel | *"2 kvitton att sortera"* |
 | Knuffen på deklarationen, ett kvitto | *"Det räknas inte med i deklarationen förrän du berättat vad det gällde."* |
@@ -4195,7 +4195,7 @@ Raden är en länk till deklarationen och följer *Listrader*: rubriken till vä
 
 #### Före försäljningen
 
-**Finns ingen deklaration alls står en mening direkt under rubriken**, som vanlig text utan ram, för alla – ensam ägare i du-form, delägare i ni-form. Den säger varför sidan inte visar någon deklaration. Har hon sålt en andel finns en deklaration, och då står ingen mening. Lydelserna står under *Varför projekt, och knuffen från deklarationen*.
+**Finns ingen deklaration alls står en mening direkt under rubriken**, som vanlig text utan ram, för alla, i du-form. Till 2026-12-27 skrevs den i ni-form för delägare. Den säger varför sidan inte visar någon deklaration. Har hon sålt en andel finns en deklaration, och då står ingen mening. Lydelserna står under *Varför projekt, och knuffen från deklarationen*.
 
 **Finns kvitton utan projekt står en knuff ovanför *Det du har samlat*** – samma kort som *N kvitton utan projekt* i kvittolistan, med ikon, rubrik, en mening och pil, och samma mål. Den räknar kvitton som varken är arkiverade, kopplade till ett projekt eller har svaret *Räkna inte med det*, och tomma utkast räknas inte. Den visas från ett kvitto, eftersom deklarationen är det ställe där ett kvitto som inte räknas ska synas. Hör varje kvitto till ett projekt syns ingen knuff. Efter försäljningen är sådana kvitton frågor i checklistan, och knuffen behövs inte.
 
@@ -4232,13 +4232,13 @@ Har hon sålt en andel men inte hela bostaden visas listan med delförsäljninge
 
 Finns inget att visa står bara frågan.
 
-**En fråga i taget.** *Svara på frågorna* öppnar de obesvarade frågorna en i taget, i rutans ordning, på en egen sida med deklarationens rubrik som tillbakalänk. Överst *Fråga N av M*, där M är antalet som återstod när hon började. Frågan står i rubrikstil, och under den samma fält, hjälptexter och svar som förut, sparade med samma serveråtgärder. **En valfråga går vidare av sig själv**: ett tryck på *Ja* eller *Nej* sparar och visar nästa fråga, som i projektets frågeflöde. **En beloppsfråga har *Nästa*** som primärknapp. En fråga med en egen sida – tillträdet, första ägaren, andelen, datum och pris, samma del och skicket vid slutförsäljningen – står som de andra, med primärknappen *Svara* under, som öppnar den sidan. De sidor som redan leder tillbaka till checklistan leder då vidare i flödet; tillträdet och en obesvarad andel sparas i inställningarna, som förut. **Flödet hoppar inte själv till en annan sida**: sidans tillbakalänk leder till flödet, och ett flöde som skickade henne vidare direkt skulle skicka henne tillbaka dit igen. Skicket när andelen såldes har sex kortval och går vidare av sig själv. När ingen fråga återstår leder flödet till deklarationen.
+**En fråga i taget.** *Svara på frågorna* öppnar de obesvarade frågorna en i taget, i rutans ordning, på en egen sida med deklarationens rubrik som tillbakalänk. Överst *Fråga N av M*, där M är antalet som återstod när hon började. Frågan står i rubrikstil, och under den samma fält, hjälptexter och svar som förut, sparade med samma serveråtgärder. **En valfråga går vidare av sig själv**: ett tryck på *Ja* eller *Nej* sparar och visar nästa fråga, som i projektets frågeflöde. **En beloppsfråga har *Nästa*** som primärknapp. En fråga med en egen sida – tillträdet, första ägaren och datum och pris – står som de andra, med primärknappen *Svara* under, som öppnar den sidan. **Andelen, samma del och skicket vid slutförsäljningen öppnas direkt**, utan ett extra *Svara*. Beslutat av Kristoffer 2026-12-27, efter testrundan. Deras tillbakalänk leder till deklarationen, inte till flödet, så att flödet inte skickar henne tillbaka dit igen. De sidor som redan leder tillbaka till checklistan leder då vidare i flödet; tillträdet och en obesvarad andel sparas i inställningarna, som förut. Skicket när andelen såldes har sex kortval och går vidare av sig själv. När ingen fråga återstår leder flödet till deklarationen.
 
 **Ändra öppnar samma vy för just den frågan**, med svaret ifyllt eller markerat, och sparandet leder tillbaka till deklarationen. En fråga med en egen sida öppnar den sidan, som förut.
 
 **Ändra vid skicket vid slutförsäljningen** öppnar skickfrågan för just det arbetet – samma skärm som när skicket var obesvarat, med svaret markerat – och knappen *"Spara och gå tillbaka"* sparar och leder tillbaka dit hon tryckte på Ändra: till frågelistan när deklarationen är klar och frågorna visas med *Ändra svaren*, annars till deklarationen. Detsamma gäller varje fråga med en egen sida som öppnas därifrån. Till 2026-12-23 ledde sparandet i en klar deklaration till beloppen, och hon fick trycka på *Ändra svaren* igen. *Hoppa över* och räknaren *1 av N* finns inte där. Till 2026-12-23 ledde Ändra till arbetets sida, där skicket låg bakom *Visa alla svar* och sparandet stannade kvar. Svaret står fortfarande också på arbetets sida. Beslutat av Kristoffer 2026-12-23, efter testrundan.
 
-**Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
+**Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. **I en delförsäljning räknas bara kvitton daterade fram till och med delförsäljningen**, och kvitton utan datum, samma kvitton som dess frågor. Beslutat av Kristoffer 2026-12-27. Inga tal ändras. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
 
 **Ingen avstängd knapp.** Återstår något står sist en rad i sekundär ton, centrerad: *"Beloppen räknas fram när N fråga till är besvarad."* När allt är besvarat visas den klara deklarationen i stället för checklistan. Till 2026-12-16 stod här en avstängd primärknapp, *"Beloppen visas när allt är besvarat"*, som såg trasig ut.
 
@@ -4248,7 +4248,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **I *Ändra svaren* är allt redan besvarat, och då är knappen en länk tillbaka till beloppen.** Beslutat av Kristoffer 2026-12-07, efter testet på Hammartallen: listan sa *0 av 11 kvar* med bock vid varje rad, och knappen under sa ändå att beloppen visas när allt är besvarat. **En avstängd knapp som lovar något som redan är uppfyllt är ett löfte som bryts.** Länken leder till samma deklaration utan checklistan.
 
-**En rad som leder till en egen sida leder tillbaka till checklistan.** Beslutat 2026-12-05, efter testet med Sara: från delförsäljningens checklista ledde *Var du första ägaren?* tillbaka till listan över deklarationer, och från slutförsäljningens ledde en skickfråga vidare genom samma del av bostaden och andelen – frågor hon redan svarat på. **Hon gick in för att svara på en fråga, och efter svaret står hon där hon var**, i den deklaration hon kom från. Sidans tillbakalänk leder dit också, och heter *Deklaration* som förut. **Försäljningspriset är hela bostadens**, och har bostaden fler än en medlem säger fältet det: Ali visste inte om han skulle skriva hela priset eller sin del. Appen räknar själv ut var och ens del. Försäljningsflödets ordning gäller fortfarande när hon kommer från *Markera som såld*.
+**En rad som leder till en egen sida leder tillbaka till checklistan.** Beslutat 2026-12-05, efter testet med Sara: från delförsäljningens checklista ledde *Var du första ägaren?* tillbaka till listan över deklarationer, och från slutförsäljningens ledde en skickfråga vidare genom samma del av bostaden och andelen – frågor hon redan svarat på. **Hon gick in för att svara på en fråga, och efter svaret står hon där hon var**, i den deklaration hon kom från. Sidans tillbakalänk leder dit också, och heter *Deklaration* som förut. **På *Frågor om bostaden* heter den som deklarationen hon kom från**, *Försäljningen {år}* eller *Delförsäljningen {år}*. Före försäljningen heter den *Deklaration*. Beslutat av Kristoffer 2026-12-27. **Försäljningspriset är hela bostadens**, och har bostaden fler än en medlem säger fältet det: Ali visste inte om han skulle skriva hela priset eller sin del. Appen räknar själv ut var och ens del. Försäljningsflödets ordning gäller fortfarande när hon kommer från *Markera som såld*.
 
 **Den klara deklarationen har en länk *Ändra svaren***, som visar checklistan med alla rader bockade. Ett svar ska alltid gå att ändra.
 
@@ -4349,7 +4349,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens undertext redan deklarerad, Sara | *"50 % till ali@exempel.se för 500 000 kr · deklarerad våren 2025"* |
 | Köparen när e-posten saknas | *"delägaren"* |
 | Rutan, köpte samma dag | *"Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda."* |
-| Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni säljer nu. ali@exempel.se har bara den senare."* |
+| Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni sålde 2026. ali@exempel.se har bara den senare."* |
 | Det samlade kortets rubrik | *"Det du har samlat"* |
 | Antalet, exempel | *"2 arbeten · 5 kvitton"* |
 | Kolumnen per år | *"Betalt"* |
@@ -4364,6 +4364,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | En fråga i taget, räknaren, exempel | *"Fråga 1 av 3"* |
 | En fråga i taget, beloppsfrågans knapp | *"Nästa"* |
 | Checklistans ingress | *"Svara på frågorna, så räknar appen fram det du ska föra in på K5."* |
+| Knappen med en fråga kvar | *"Svara på frågan"* |
 | Gruppen om bostaden | *"Bostaden"* |
 | Gruppen om försäljningen | *"Försäljningen"* |
 | Gruppen om skicket vid slutförsäljningen | *"Skicket när bostaden såldes"* |
@@ -4371,6 +4372,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om tillträdet | *"Köpekontrakt och köpeskilling"* |
 | Frågan om köpkostnaderna | *"Köpkostnader när du köpte"* |
 | Frågan om första ägaren | *"Var du första ägaren?"* |
+| Raden om ombildningen, under första ägaren | *"Köpte du vid ombildning från hyresrätt?"* |
+| Skickfrågans rad, exempel | *"Fasaden: hur var skicket?"* |
 | Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
 | Frågan om andelen, ensam ägare | *"Din ägarandel"* |
 | Frågan om datum och pris | *"Datum och försäljningspris"* |
@@ -4455,6 +4458,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Delförsäljningens kort får samma förklaring** under sig, med delförsäljningens resultat.
 
+**Vid *Bara min andel*, och vid egna belopp när andelarna kom vid olika tillfällen, börjar steg 1 med *Skriv din*.** *Hela* kunde läsas som hela bostadens. Beslutat av Kristoffer 2026-12-27.
+
 | Var | Text |
 |---|---|
 | Rubriken, förlust | *"Så räknar Skatteverket förlusten"* |
@@ -4468,6 +4473,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Steg 3, vinst | *"Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det."* |
 | Hjälptexten, vinst | *"Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut."* |
 | Tillägg i steg 1 vid gemensamma belopp | *"Skatteverket räknar ut din del efter din andel."* |
+| Steg 1 vid bara min andel, förlust | *"Skriv din förlust, 500 000 kr. Den förs vidare till ruta 8.5 i deklarationen."* |
+| Steg 1 vid bara min andel, vinst | *"Skriv din vinst, 150 000 kr. Den förs vidare till ruta 7.6 i deklarationen."* |
 
 Talen i tabellen är exempel. Förlusten 500 000 kr är designförslagets, och vinsten 150 000 kr är Skatteverkets eget exempel på sidan *Räkna ut vinst, förlust och skatt*.
 
@@ -4495,7 +4502,7 @@ Utan försäljningsdatum visas:
 
 **Underlaget frågar i stället, på sitt eget sätt.** Raderna visas med vad de kostade, och de tal svaret skulle ha ändrat står som ett dämpat **–** utan *Förs till*.
 
-**Bandet syns bara när svaret ändrar något.** Beslutat av Kristoffer 2026-11-27. Agentens test i produktionen 2026-11-26: ett konto med ett enda projekt, en ren grundförbättring, fick bandet *"Vi vet inte om du var första ägaren"*. Svaret nollar bara reparationsdelar, så det kunde inte ändra något tal på sidan, och tröskeln prövar då bara grundförbättringar. **Underlaget väntar därför bara när en reparationsdel räknas efter resten av steg 3.** Ett byte vars kvitton alla ligger före tillträdet, eller vars reparation har fallit ur femårsfönstret, väntar inte. Finns ingen sådan reparationsdel görs underlaget som vanligt, utan band. Frågan ställs ändå alltid vid försäljningen.
+**Bandet syns bara när svaret ändrar något.** Beslutat av Kristoffer 2026-11-27. Agentens test i produktionen 2026-11-26: ett konto med ett enda projekt, en ren grundförbättring, fick bandet *"Vi vet inte om du var första ägaren"*. Svaret nollar bara reparationsdelar, så det kunde inte ändra något tal på sidan, och tröskeln prövar då bara grundförbättringar. **Underlaget väntar därför bara när en reparationsdel räknas efter resten av steg 3.** Ett byte vars kvitton alla ligger före tillträdet, eller vars reparation har fallit ur femårsfönstret, väntar inte. Finns ingen sådan reparationsdel görs underlaget som vanligt, utan band. Vid försäljningen ställs frågan också bara när svaret kan ändra en reparationsdel, sedan 2026-12-22.
 
 **Beskedet står i ett band överst, inte under *Återstår*.** Flyttat 2026-11-18. Raden låg bland kvittona i *Återstår* och såg ut som dem — men varje annan rad där är något hon **lagt in**, och den här är något hon **inte svarat på**. En fråga bland kvitton läses som ett kvitto.
 
@@ -4976,7 +4983,7 @@ En varning per projekt som fyller fyra rader var gör skärmen till en vägg av 
 | Året nådde inte tröskeln | Utgifterna för året understeg tröskeln, så inget avdrag medges för året |
 | Reparationen ligger utanför femårsfönstret | Åtgärden ligger utanför femårsfönstret, som är försäljningsåret och de fem kalenderåren närmast före |
 | Skicket förbättrades inte | Det du bytte ut var i samma eller sämre skick vid försäljningen än vid förvärvet |
-| Bostaden var nybyggd vid förvärvet | Allt var nytt vid tillträdet, så reparationer räknas&nbsp;inte |
+| Bostaden var nybyggd vid förvärvet | Allt var nytt när du köpte, så reparationer räknas&nbsp;inte |
 | Åtgärden ligger före den bakre gränsen | Grundförbättringar före gränsen för upplåtelseformen är inte avdragsgilla |
 | Samma byggnadsdel är åtgärdad senare | Bara den senaste utgiften på samma byggnadsdel får dras av |
 | Merkostnadens tak har slagit till | Hela kostnaden räknas som grundförbättring på sida 1 tills merkostnaden ändrats |
