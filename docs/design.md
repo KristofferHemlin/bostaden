@@ -3170,6 +3170,8 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 
 **Talet är i summans eget mått**, utan privat del och efter ROT, så att *varav* är en del av talet bredvid. **Samma funktion för texten som projektlistan**, med samma två hårda mellanslag och samma skäl. Raden syns också när året är hopfällt, eftersom rubriken då är allt hon ser. *Utan betaldatum* får ingen sådan rad: den har ingen årssumma att vara en del av.
 
+**Bara det som är avgjort räknas i varav.** Ett kvitto daterat efter försäljningen räknas där när svaret är att arbetet gjordes efter, men inte medan frågan är obesvarad. Det är en öppen fråga, som ett osorterat kvitto. Beslutat av Kristoffer 2026-12-27, efter testrundan.
+
 *Totalt inlagt* på startskärmen ändras inte. Den heter *inlagt*, inte *avdrag*, och regeln *Livstidssumman räknar allt* står kvar.
 
 #### Namnfältet är tomt, och föreslår ingenting
