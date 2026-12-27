@@ -6,7 +6,7 @@
 
 export type Arstid = "var" | "sommar" | "host" | "vinter";
 export type Mejlsort = "kom_igang" | "april" | "juli" | "oktober" | "januari" | "deklarera";
-export type Svar = "ja" | "nej" | "hoppade_over";
+export type Svar = "ja" | "nej";
 
 export interface ArstidInfo {
   arstid: Arstid;
@@ -25,7 +25,6 @@ export const ARSTIDER: readonly ArstidInfo[] = [
   { arstid: "host", namn: "Höst", manad: "Oktober", mejl: "oktober", dag: "10-15" },
   { arstid: "vinter", namn: "Vinter", manad: "Januari", mejl: "januari", dag: "01-15" },
 ];
-export const ALLA_ARSTIDER: readonly Arstid[] = ARSTIDER.map((a) => a.arstid);
 
 /** Minst sa manga dagar mellan tva mejl till samma person – och hogst ett per
  *  kalenderkvartal. Mejl om losenord och inbjudningar raknas inte. */
@@ -63,39 +62,9 @@ export function sparrenSlapper(tidigareMejl: readonly string[], dag: string): bo
   return tidigareMejl.every((t) => kvartal(t) !== kvartal(dag) && Math.abs(dagarMellan(t, dag)) >= DAGAR_MELLAN_MEJL);
 }
 
-export function tolkaArstider(varden: readonly unknown[]): Arstid[] {
-  return ALLA_ARSTIDER.filter((a) => varden.includes(a));
-}
-
-/** Nasta gang en vald arstids mejl borjar skickas efter `idag`, for ett konto
- *  som da ar gammalt nog och sparren slapper fram. Null utan valda arstider. */
-export function nastaPaminnelse(p: {
-  arstider: readonly Arstid[];
-  kontoSkapat: string;
-  tidigareMejl?: readonly string[];
-  idag: string;
-}): (ArstidInfo & { datum: string }) | null {
-  const ar = Number(p.idag.slice(0, 4));
-  return (
-    [ar, ar + 1, ar + 2]
-      .flatMap((a) => ARSTIDER.map((x) => ({ ...x, datum: `${a}-${x.dag}` })))
-      .sort((a, b) => a.datum.localeCompare(b.datum))
-      .find(
-        (x) =>
-          x.datum > p.idag &&
-          p.arstider.includes(x.arstid) &&
-          plusDagar(p.kontoSkapat, NYTT_KONTO_DAGAR) <= x.datum &&
-          sparrenSlapper(p.tidigareMejl ?? [], x.datum),
-      ) ?? null
-  );
-}
-
 export interface Mottagare {
   svar: Svar | null;
-  arstider: readonly Arstid[];
   kontoSkapat: string;
-  /** Raden "Vi kan mejla dig hjälp att komma igång" stod dar kontot skapades. */
-  upplystOmKomIgang: boolean;
   /** Finns nagot kvitto, i nagon av hennes bostader. */
   harKvitto: boolean;
   /** Dagen hon sjalv senast lade in ett kvitto. */
@@ -118,7 +87,7 @@ export const EN_GANG = "en_gang";
 /** Mejlet personen ska ha i dag, eller null. Ett enda, i ordningen Dags att
  *  deklarera, arstidens mejl, Kom igång. */
 export function valjMejl(m: Mottagare, idag: string): ValtMejl | null {
-  if (m.stoppad || m.svar === "nej") return null;
+  if (m.stoppad || m.svar !== "ja") return null;
   const dagar = m.tidigareMejl.map((t) => t.dag);
   if (!sparrenSlapper(dagar, idag)) return null;
 
@@ -128,39 +97,31 @@ export function valjMejl(m: Mottagare, idag: string): ValtMejl | null {
   const nytt = (sort: Mejlsort, period: string): ValtMejl | null =>
     m.tidigareMejl.some((t) => t.sort === sort && t.period === period) ? null : { sort, period };
 
-  if (m.svar === "ja") {
-    if (saldForraAret && manadDag >= DEKLARERA_FRAN && manadDag <= DEKLARERA_TILL) {
-      const val = nytt("deklarera", ar);
-      if (val) return val;
-    }
-
-    const arstid = ARSTIDER.find((a) => {
-      const start = `${ar}-${a.dag}`;
-      return m.arstider.includes(a.arstid) && idag >= start && idag < plusDagar(start, UTSKICKSDAGAR);
-    });
-    if (
-      arstid &&
-      m.harOsaldBostad &&
-      plusDagar(m.kontoSkapat, NYTT_KONTO_DAGAR) <= `${ar}-${arstid.dag}` &&
-      (m.senasteKvitto === null || dagarMellan(m.senasteKvitto, idag) > NYLIGEN_KVITTO_DAGAR) &&
-      // Januari star tillbaka for mejlet om deklarationen i mars.
-      !(arstid.mejl === "januari" && saldForraAret)
-    ) {
-      const val = nytt(arstid.mejl, ar);
-      if (val) return val;
-    }
+  if (saldForraAret && manadDag >= DEKLARERA_FRAN && manadDag <= DEKLARERA_TILL) {
+    const val = nytt("deklarera", ar);
+    if (val) return val;
   }
 
+  const arstid = ARSTIDER.find((a) => {
+    const start = `${ar}-${a.dag}`;
+    return idag >= start && idag < plusDagar(start, UTSKICKSDAGAR);
+  });
+  if (
+    arstid &&
+    m.harOsaldBostad &&
+    plusDagar(m.kontoSkapat, NYTT_KONTO_DAGAR) <= `${ar}-${arstid.dag}` &&
+    (m.senasteKvitto === null || dagarMellan(m.senasteKvitto, idag) > NYLIGEN_KVITTO_DAGAR) &&
+    // Januari star tillbaka for mejlet om deklarationen i mars.
+    !(arstid.mejl === "januari" && saldForraAret)
+  ) {
+    const val = nytt(arstid.mejl, ar);
+    if (val) return val;
+  }
+
+  // Kom igång gar fore nasta arstids mejl: ligger det for nara star arstidens
+  // mejl over, och hon far det darpa.
   const alder = dagarMellan(m.kontoSkapat, idag);
-  if (m.upplystOmKomIgang && !m.harKvitto && alder >= KOM_IGANG_EFTER_DAGAR && alder < NYTT_KONTO_DAGAR) {
-    // Star Kom igång i vagen for paminnelsen hon bett om ar det Kom igång som
-    // star tillbaka: appen har redan sagt vilken manad hon far den.
-    if (m.svar === "ja") {
-      const utan = nastaPaminnelse({ ...m, tidigareMejl: dagar, idag });
-      if (utan && !sparrenSlapper([idag], utan.datum)) return null;
-    }
-    return nytt("kom_igang", EN_GANG);
-  }
+  if (!m.harKvitto && alder >= KOM_IGANG_EFTER_DAGAR && alder < NYTT_KONTO_DAGAR) return nytt("kom_igang", EN_GANG);
   return null;
 }
 
@@ -169,23 +130,21 @@ export function valjMejl(m: Mottagare, idag: string): ValtMejl | null {
  *  sparren, ett nytt konto, ett farskt kvitto – raknas inte bort har, eftersom
  *  det ser annorlunda ut den dag mejlet gar. */
 export function narsAv(m: Mottagare, sort: Mejlsort, idag: string): boolean {
-  if (m.stoppad || m.svar === "nej") return false;
+  if (m.stoppad || m.svar !== "ja") return false;
   if (sort === "kom_igang") {
     return (
-      m.upplystOmKomIgang &&
       !m.harKvitto &&
       dagarMellan(m.kontoSkapat, idag) < NYTT_KONTO_DAGAR &&
       !m.tidigareMejl.some((t) => t.sort === "kom_igang")
     );
   }
-  if (m.svar !== "ja") return false;
   if (sort === "deklarera") {
     // Till och med sista utskicksdagen ar det arets mejl, darefter nasta ars.
     const ar = Number(idag.slice(0, 4));
     const saldAr = idag.slice(5) <= DEKLARERA_TILL ? ar - 1 : ar;
     return m.forsaljningar.some((d) => d.slice(0, 4) === String(saldAr));
   }
-  return m.harOsaldBostad && ARSTIDER.some((a) => a.mejl === sort && m.arstider.includes(a.arstid));
+  return m.harOsaldBostad && ARSTIDER.some((a) => a.mejl === sort);
 }
 
 /** Ar det tid for kortet Dags att deklarera, for den som inte far mejlen? Vilka

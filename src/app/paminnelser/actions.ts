@@ -1,35 +1,26 @@
 "use server";
 
 // Svaren om paminnelserna (beslutat av Kristoffer 2026-12-27). Alla galler den
-// inloggade sjalv och tar inget anvandar-id. Ingen av dem laser om sidan: arket
-// star kvar med sitt besked tills hon stanger det.
+// inloggade sjalv och tar inget anvandar-id.
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { rapporteraFel } from "@/lib/feltrapportering";
 import { arGiltigtId } from "@/lib/giltigt-id";
-import { tolkaArstider, type Arstid } from "@/lib/paminnelser/regler";
-import { forstaPaminnelsen, markeraArketVisat, sparaSvaret, tolkaSvar } from "@/lib/paminnelser/val";
+import { markeraArketVisat, sparaSvaret, tolkaSvar } from "@/lib/paminnelser/val";
 import { prisma } from "@/lib/prisma";
 import { kravAnvandare } from "@/lib/session";
 import { VALKOMST_KAKA, VALKOMST_KAKA_SEKUNDER } from "@/lib/valkomst";
 
-export type Svarsresultat = { ok: true; forsta: { arstid: Arstid; manad: string } | null } | { ok: false };
-
 /** Fragan i arket och reglaget i Inställningar. */
-export async function svaraOmPaminnelser(p: {
-  svar: "ja" | "nej";
-  arstider: string[];
-  kalla: "ark" | "installningar";
-}): Promise<Svarsresultat> {
+export async function svaraOmMejlen(p: { svar: "ja" | "nej"; kalla: "ark" | "installningar" }): Promise<{ ok: boolean }> {
   const { id } = await kravAnvandare();
-  const arstider = tolkaArstider(Array.isArray(p.arstider) ? p.arstider : []);
   const svar = p.svar === "ja" ? "ja" : "nej";
   try {
-    await sparaSvaret({ anvandareId: id, svar, arstider, kalla: p.kalla === "ark" ? "ark" : "installningar" });
-    return { ok: true, forsta: svar === "ja" ? await forstaPaminnelsen(id, arstider) : null };
+    await sparaSvaret({ anvandareId: id, svar, kalla: p.kalla === "ark" ? "ark" : "installningar" });
+    return { ok: true };
   } catch (fel) {
-    rapporteraFel(fel, { sida: "paminnelser", anrop: "svaraOmPaminnelser", anvandareId: id });
+    rapporteraFel(fel, { sida: "paminnelser", anrop: "svaraOmMejlen", anvandareId: id });
     return { ok: false };
   }
 }
@@ -38,9 +29,9 @@ export async function svaraOmPaminnelser(p: {
 export async function svaraISteg3(_foreg: { fel: boolean }, formData: FormData): Promise<{ fel: boolean }> {
   const { id } = await kravAnvandare();
   const svar = tolkaSvar(String(formData.get("svar") ?? ""));
-  if (svar !== "ja" && svar !== "hoppade_over") return { fel: true };
+  if (svar === null) return { fel: true };
   try {
-    await sparaSvaret({ anvandareId: id, svar, arstider: tolkaArstider(formData.getAll("arstid")), kalla: "registrering" });
+    await sparaSvaret({ anvandareId: id, svar, kalla: "registrering" });
   } catch (fel) {
     rapporteraFel(fel, { sida: "registrera/paminnelser", anrop: "svaraISteg3", anvandareId: id });
     return { fel: true };

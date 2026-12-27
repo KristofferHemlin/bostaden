@@ -6,44 +6,42 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { idagISverige } from "@/lib/datum";
 import { prisma } from "@/lib/prisma";
-import { ALLA_ARSTIDER, nastaPaminnelse, tolkaArstider, type Arstid, type Svar } from "./regler";
+import type { Svar } from "./regler";
 import { TEXTVERSION } from "./texter";
 
 /** Var svaret gavs. */
 export type Kalla = "registrering" | "ark" | "installningar" | "mejl" | "skrapanmalan";
 
 const PAMINNELSER = "paminnelser";
-const KOM_IGANG = "kom_igang";
 
 export interface Mejlvalet {
   svar: Svar | null;
-  arstider: Arstid[];
   /** Fragan vantar som registreringens sista steg och har inte visats. */
   steg3Vantar: boolean;
-  /** Fragan har visats i arket efter ett sparat kvitto. */
-  arketVisat: boolean;
+  /** Fragan har visats, i registreringen eller i arket efter ett sparat kvitto. */
+  fraganVisad: boolean;
 }
 
-/** Ska arket fraga efter ett sparat kvitto? Hoppa över i registreringen ar
- *  inget svar, sa da fragas hon en gang till. */
+/** Ska arket fraga efter ett sparat kvitto? Ingen far fragan tva ganger: den
+ *  galler bara konton som aldrig natt registreringens sista steg, alltsa de som
+ *  fanns fore fragan och de som kom in via en inbjudan. */
 export function fraganAterstar(val: Mejlvalet): boolean {
-  return !val.arketVisat && (val.svar === null || val.svar === "hoppade_over");
+  return !val.fraganVisad && val.svar === null;
 }
 
 export function tolkaSvar(varde: string | null | undefined): Svar | null {
-  return varde === "ja" || varde === "nej" || varde === "hoppade_over" ? varde : null;
+  return varde === "ja" || varde === "nej" ? varde : null;
 }
 
 export async function lasMejlval(anvandareId: string): Promise<Mejlvalet> {
   const rad = await prisma.mejlval.findFirst({
     where: { anvandare_id: anvandareId, sort: PAMINNELSER },
-    select: { svar: true, arstider: true, steg3: true, ark_visad_at: true },
+    select: { svar: true, steg3: true, ark_visad_at: true },
   });
   return {
     svar: tolkaSvar(rad?.svar),
-    arstider: tolkaArstider(rad?.arstider ?? []),
     steg3Vantar: rad?.steg3 === "vantar" && rad.svar === null,
-    arketVisat: rad?.ark_visad_at != null,
+    fraganVisad: rad?.steg3 === "visad" || rad?.ark_visad_at != null,
   };
 }
 
@@ -57,16 +55,13 @@ async function skriv(tx: Pick<typeof prisma, "mejlval">, anvandareId: string, so
   });
 }
 
-/** Sparar svaret. Ett ja utan arstider finns inte: det ar ett nej. */
+/** Sparar svaret: ett ja galler alla mejl, ett nej inga. */
 export async function sparaSvaret(p: {
   anvandareId: string;
   svar: Svar;
-  arstider?: readonly Arstid[];
   kalla: Kalla;
 }): Promise<void> {
-  const arstider = p.svar === "ja" ? tolkaArstider(p.arstider ?? []) : [];
-  const svar: Svar = p.svar === "ja" && arstider.length === 0 ? "nej" : p.svar;
-  const falt = { svar, arstider, textversion: TEXTVERSION, kalla: p.kalla };
+  const falt = { svar: p.svar, textversion: TEXTVERSION, kalla: p.kalla };
   await prisma.$transaction(async (tx) => {
     await skriv(tx, p.anvandareId, PAMINNELSER, { ...falt, svarad_at: new Date() });
     await tx.mejlval_handelse.create({ data: { ...falt, anvandare_id: p.anvandareId, sort: PAMINNELSER } });
@@ -86,31 +81,6 @@ export async function markeraSteg3Visat(anvandareId: string): Promise<void> {
 
 export async function markeraArketVisat(anvandareId: string): Promise<void> {
   await skriv(prisma, anvandareId, PAMINNELSER, { ark_visad_at: new Date() });
-}
-
-/** Raden om hjalp att komma igång stod pa sidan dar kontot skapades. */
-export async function sparaUpplysningen(anvandareId: string): Promise<void> {
-  await skriv(prisma, anvandareId, KOM_IGANG, { svar: "upplyst", textversion: TEXTVERSION, kalla: "registrering" });
-}
-
-/** Vilken arstid den forsta paminnelsen kommer, for den som valt `arstider`.
- *  Null nar inget ar valt. */
-export async function forstaPaminnelsen(
-  anvandareId: string,
-  arstider: readonly Arstid[] = ALLA_ARSTIDER,
-): Promise<{ arstid: Arstid; manad: string } | null> {
-  const rad = await prisma.anvandare.findUnique({
-    where: { id: anvandareId },
-    select: { skapad_at: true, paminnelsemejl: { select: { skickat_at: true } } },
-  });
-  if (!rad) return null;
-  const nasta = nastaPaminnelse({
-    arstider,
-    kontoSkapat: idagISverige(rad.skapad_at),
-    tidigareMejl: rad.paminnelsemejl.map((m) => idagISverige(m.skickat_at)),
-    idag: idagISverige(),
-  });
-  return nasta ? { arstid: nasta.arstid, manad: nasta.manad } : null;
 }
 
 /** Bostaderna hon salde forra aret och inte har sagt ar deklarerade. */

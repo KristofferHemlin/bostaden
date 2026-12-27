@@ -18,15 +18,14 @@ function vidare(mal: string): NextResponse {
   return new NextResponse(null, { status: 307, headers: { Location: mal, "Cache-Control": "no-store" } });
 }
 
-export async function GET(begaran: Request, { params }: Vag): Promise<NextResponse> {
+export async function GET(_begaran: Request, { params }: Vag): Promise<NextResponse> {
   const { nyckel } = await params;
-  const valj = new URL(begaran.url).searchParams.has("valj");
   try {
-    return vidare(malFor(await sparaKlicket(nyckel), valj));
+    return vidare(malFor(await sparaKlicket(nyckel)));
   } catch (fel) {
     // Hon ska komma fram aven nar klicket inte gick att spara.
     rapporteraFel(fel, { sida: "till", anrop: "sparaKlicket" });
-    return vidare(malFor(null, valj));
+    return vidare(malFor(null));
   }
 }
 

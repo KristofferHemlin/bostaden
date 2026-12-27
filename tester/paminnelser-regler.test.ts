@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  ALLA_ARSTIDER,
   ARSTIDER,
   DAGAR_MELLAN_MEJL,
   EN_GANG,
   kanVisaDeklarationskortet,
   narsAv,
-  nastaPaminnelse,
   plusDagar,
   sparrenSlapper,
-  tolkaArstider,
   UTSKICKSDAGAR,
   valjMejl,
   type Mottagare,
@@ -21,9 +18,7 @@ import {
 
 const JA: Mottagare = {
   svar: "ja",
-  arstider: ALLA_ARSTIDER,
   kontoSkapat: "2026-06-01",
-  upplystOmKomIgang: true,
   harKvitto: true,
   senasteKvitto: "2026-06-01",
   harOsaldBostad: true,
@@ -31,28 +26,26 @@ const JA: Mottagare = {
   tidigareMejl: [],
   stoppad: false,
 };
-const NY: Mottagare = { ...JA, svar: null, arstider: [], kontoSkapat: "2027-03-01", harKvitto: false, senasteKvitto: null };
+const NY: Mottagare = { ...JA, kontoSkapat: "2027-03-01", harKvitto: false, senasteKvitto: null };
 
 describe("hur många mejlet når i dag (statistiken)", () => {
   const nar = (m: Mottagare, idag = "2026-12-27") =>
     (["kom_igang", "april", "juli", "oktober", "januari", "deklarera"] as const).filter((s) => narsAv(m, s, idag));
 
-  it("den som sagt ja nås av de årstider hon valt", () => {
-    expect(nar({ ...JA, arstider: ["var", "host"] })).toEqual(["april", "oktober"]);
+  it("den som sagt ja nås av alla fyra årstidsmejlen", () => {
+    expect(nar(JA)).toEqual(["april", "juli", "oktober", "januari"]);
   });
-  it.each([["nej"], ["hoppade_over"], [null]] as const)("svaret %s når inga årstidsmejl", (svar) => {
-    expect(nar({ ...JA, svar })).toEqual([]);
+  it.each([["nej"], [null]] as const)("svaret %s når inget mejl alls", (svar) => {
+    expect(nar({ ...JA, svar, harKvitto: false, kontoSkapat: "2026-12-20", forsaljningar: ["2026-06-01"] })).toEqual([]);
   });
   it("en studs eller en såld bostad tar bort henne", () => {
     expect(nar({ ...JA, stoppad: true })).toEqual([]);
     expect(nar({ ...JA, harOsaldBostad: false })).toEqual([]);
   });
-  it("Kom igång når nya konton utan kvitto, en gång, och aldrig efter nej", () => {
-    const ny: Mottagare = { ...NY, kontoSkapat: "2026-12-20" };
+  it("Kom igång når nya konton utan kvitto, en gång", () => {
+    const ny: Mottagare = { ...NY, kontoSkapat: "2026-12-20", harOsaldBostad: false };
     expect(nar(ny)).toEqual(["kom_igang"]);
     expect(nar({ ...ny, harKvitto: true })).toEqual([]);
-    expect(nar({ ...ny, upplystOmKomIgang: false })).toEqual([]);
-    expect(nar({ ...ny, svar: "nej" })).toEqual([]);
     expect(nar({ ...ny, kontoSkapat: "2026-11-27" })).toEqual([]);
     expect(nar({ ...ny, tidigareMejl: [{ sort: "kom_igang", period: "en_gang", dag: "2026-12-27" }] })).toEqual([]);
   });
@@ -77,12 +70,7 @@ describe("årstidens mejl", () => {
     expect(valjMejl(JA, dag)?.sort ?? null).toBe(sort);
   });
 
-  it("bara för årstiderna hon valt", () => {
-    expect(valjMejl({ ...JA, arstider: ["host"] }, "2027-04-15")).toBeNull();
-    expect(valjMejl({ ...JA, arstider: ["host"] }, "2027-10-15")?.sort).toBe("oktober");
-  });
-
-  it.each([["nej"], ["hoppade_over"], [null]] as const)("aldrig när svaret är %s", (svar) => {
+  it.each([["nej"], [null]] as const)("aldrig när svaret är %s", (svar) => {
     expect(valjMejl({ ...JA, svar }, "2027-04-15")).toBeNull();
   });
 
@@ -101,38 +89,38 @@ describe("årstidens mejl", () => {
 });
 
 describe("Kom igång", () => {
-  it("går en gång, från dag 7, till den som inte lagt in något kvitto – också utan svar", () => {
+  it("går en gång, från dag 7, till den som sagt ja och inte lagt in något kvitto", () => {
     expect(valjMejl(NY, "2027-03-07")).toBeNull();
     expect(valjMejl(NY, "2027-03-08")).toEqual({ sort: "kom_igang", period: EN_GANG });
-    expect(valjMejl({ ...NY, svar: "hoppade_over" }, "2027-03-08")?.sort).toBe("kom_igang");
     expect(valjMejl({ ...NY, harKvitto: true }, "2027-03-08")).toBeNull();
     expect(valjMejl({ ...NY, tidigareMejl: [{ sort: "kom_igang", period: EN_GANG, dag: "2027-03-08" }] }, "2027-03-20")).toBeNull();
   });
 
-  it("går inte till den som sagt nej, som aldrig sett raden om det, eller vars konto är äldre", () => {
+  it("går inte till den som sagt nej eller inte svarat, eller vars konto är äldre", () => {
     expect(valjMejl({ ...NY, svar: "nej" }, "2027-03-08")).toBeNull();
-    expect(valjMejl({ ...NY, upplystOmKomIgang: false }, "2027-03-08")).toBeNull();
+    expect(valjMejl({ ...NY, svar: null }, "2027-03-08")).toBeNull();
     expect(valjMejl(NY, "2027-03-31")).toBeNull();
   });
 
-  it("står tillbaka när det annars skulle ta påminnelsens plats", () => {
-    // 8 mars och 15 april är för tätt.
-    expect(valjMejl({ ...NY, svar: "ja", arstider: ALLA_ARSTIDER }, "2027-03-08")).toBeNull();
-    expect(valjMejl({ ...NY, svar: "ja", arstider: ["host"] }, "2027-03-08")?.sort).toBe("kom_igang");
+  it("går före nästa årstids mejl: ligger det för nära hoppas det över, inte Kom igång", () => {
+    // 8 mars och 15 april ar for tatt.
+    const fatt = { ...NY, tidigareMejl: [{ sort: "kom_igang", period: EN_GANG, dag: "2027-03-08" }] };
+    expect(valjMejl(fatt, "2027-04-15")).toBeNull();
+    expect(valjMejl(fatt, "2027-07-01")?.sort).toBe("juli");
   });
 });
 
 describe("Dags att deklarera", () => {
-  const SALT: Mottagare = { ...JA, arstider: ["host"], forsaljningar: ["2026-09-10"], harOsaldBostad: false };
-  it("går i mars året efter, oavsett valda årstider, och bara det året", () => {
+  const SALT: Mottagare = { ...JA, forsaljningar: ["2026-09-10"], harOsaldBostad: false };
+  it("går i mars året efter, och bara det året", () => {
     expect(valjMejl(SALT, "2027-03-14")).toBeNull();
     expect(valjMejl(SALT, "2027-03-15")).toEqual({ sort: "deklarera", period: "2027" });
     expect(valjMejl(SALT, "2028-03-15")).toBeNull();
-    expect(valjMejl({ ...SALT, svar: "hoppade_over" }, "2027-03-15")).toBeNull();
+    expect(valjMejl({ ...SALT, svar: null }, "2027-03-15")).toBeNull();
   });
 
   it("hoppar över januari, så att deklarationen får plats", () => {
-    const m = { ...SALT, arstider: ALLA_ARSTIDER, harOsaldBostad: true };
+    const m = { ...SALT, harOsaldBostad: true };
     expect(valjMejl(m, "2027-01-15")).toBeNull();
     expect(valjMejl({ ...m, forsaljningar: [] }, "2027-01-15")?.sort).toBe("januari");
   });
@@ -148,40 +136,26 @@ describe("Dags att deklarera", () => {
 
 describe("spärren, dag för dag i fyra år", () => {
   const DAGAR = Array.from({ length: 4 * 365 }, (_, i) => plusDagar("2026-06-01", i));
-  const urval = Array.from({ length: 16 }, (_, n) => ALLA_ARSTIDER.filter((_, i) => n & (1 << i)));
 
-  it("aldrig två mejl i samma kvartal eller inom 60 dagar, och påminnelsen kommer den månad appen sagt", () => {
+  it("aldrig två mejl i samma kvartal eller inom 60 dagar, och Kom igång går till varje nytt konto utan kvitto", () => {
     let mejl = 0;
-    let lovade = 0;
-    for (let start = 0; start < 366; start += 13) {
-      for (const arstider of urval) {
-        for (const forsaljningar of [[], [plusDagar(DAGAR[start], 200)]]) {
-          const kontoSkapat = DAGAR[start];
-          const m: Mottagare = {
-            ...JA, kontoSkapat, arstider, forsaljningar, harKvitto: false, senasteKvitto: null, svar: arstider.length ? "ja" : null,
-          };
-          const tidigare: { sort: string; period: string; dag: string }[] = [];
-          for (const dag of DAGAR.slice(start)) {
-            const val = valjMejl({ ...m, tidigareMejl: tidigare }, dag);
-            if (val) tidigare.push({ ...val, dag });
-          }
-          mejl += tidigare.length;
-          tidigare.forEach((t, i) => {
-            const andra = tidigare.filter((_, j) => j !== i).map((x) => x.dag);
-            if (!sparrenSlapper(andra, t.dag)) throw new Error(`för tätt: ${JSON.stringify(tidigare)}`);
-          });
-          // Rutan efter frågan säger en månad. Den ska hålla.
-          const lovad = nastaPaminnelse({ arstider, kontoSkapat, idag: kontoSkapat });
-          if (lovad && forsaljningar.length === 0) {
-            const forsta = tidigare.find((t) => ARSTIDER.some((a) => a.mejl === t.sort));
-            expect(forsta?.dag, `${kontoSkapat} ${arstider}`).toBe(lovad.datum);
-            lovade += 1;
-          }
+    for (let start = 0; start < 366; start += 1) {
+      for (const forsaljningar of [[], [plusDagar(DAGAR[start], 200)]]) {
+        const m: Mottagare = { ...NY, kontoSkapat: DAGAR[start], forsaljningar };
+        const tidigare: { sort: string; period: string; dag: string }[] = [];
+        for (const dag of DAGAR.slice(start)) {
+          const val = valjMejl({ ...m, tidigareMejl: tidigare }, dag);
+          if (val) tidigare.push({ ...val, dag });
         }
+        mejl += tidigare.length;
+        expect(tidigare[0], DAGAR[start]).toEqual({ sort: "kom_igang", period: EN_GANG, dag: plusDagar(DAGAR[start], 7) });
+        tidigare.forEach((t, i) => {
+          const andra = tidigare.filter((_, j) => j !== i).map((x) => x.dag);
+          if (!sparrenSlapper(andra, t.dag)) throw new Error(`för tätt: ${JSON.stringify(tidigare)}`);
+        });
       }
     }
-    expect(mejl).toBeGreaterThan(1000);
-    expect(lovade).toBeGreaterThan(400);
+    expect(mejl).toBeGreaterThan(5000);
   }, 30_000);
 
   it("ett utskick som sprids ut får ändå plats före nästa", () => {
@@ -191,16 +165,5 @@ describe("spärren, dag för dag i fyra år", () => {
       const sista = plusDagar(d, UTSKICKSDAGAR - 1);
       expect(plusDagar(sista, DAGAR_MELLAN_MEJL) <= nasta, `${sista} → ${nasta}`).toBe(true);
     });
-  });
-});
-
-describe("nastaPaminnelse och tolkaArstider", () => {
-  it("ett nytt konto får sin första påminnelse tidigast efter en månad", () => {
-    expect(nastaPaminnelse({ arstider: ALLA_ARSTIDER, kontoSkapat: "2027-04-10", idag: "2027-04-10" })?.manad).toBe("Juli");
-    expect(nastaPaminnelse({ arstider: ALLA_ARSTIDER, kontoSkapat: "2026-01-01", idag: "2027-04-10" })?.manad).toBe("April");
-    expect(nastaPaminnelse({ arstider: [], kontoSkapat: "2026-01-01", idag: "2027-04-10" })).toBeNull();
-  });
-  it("okända värden och ordning ur ett formulär", () => {
-    expect(tolkaArstider(["vinter", "x", 3, "var", "var"])).toEqual(["var", "vinter"]);
   });
 });

@@ -10,11 +10,8 @@ import { formateraKronor } from "@/lib/format";
 import { KONTAKTADRESS, LOGOTYP_SOKVAG, TJANSTENS_NAMN } from "@/lib/kontakt";
 import type { Mejlsort } from "./regler";
 
-export const STANG_AV_LANK = "Stäng av påminnelser och råd";
+export const STANG_AV_LANK = "Stäng av mejlen";
 export const FOTENS_SKAL = "Du får mejlet för att du har ett konto i Kvittobo.";
-export const VALJ_NAR_RUBRIK = "Vill du ha påminnelser framöver?";
-export const VALJ_NAR_RAD = "Vi kan höra av oss då och då, så att du inte missar avdrag.";
-export const VALJ_NAR_LANK = "Välj när";
 
 /** Dit knappen i varje mejl leder. Lanken i mejlet gar via /till, som raknar
  *  klicket och slar upp malet har. */
@@ -26,7 +23,6 @@ export const MEJLETS_MAL: Record<Mejlsort, string> = {
   januari: "/kostnad/nytt",
   deklarera: "/deklarera",
 };
-export const VALJ_NAR_MAL = "/paminnelser";
 
 interface Mejltext {
   /** Amnet, och rubriken i mejlet. */
@@ -146,14 +142,10 @@ export function mejletsInnehall(p: {
   nyckel: string;
   bas: URL;
   troskelbeloppOren: number;
-  /** Rutan "Välj när" i Kom igång. Aldrig for den som redan sagt ja. */
-  erbjudPaminnelser: boolean;
 }): { amne: string; text: string; html: string } {
   const m = mejltext(p.sort, p.troskelbeloppOren);
   const till = new URL(`/till/${p.nyckel}`, p.bas).href;
-  const valj = new URL(`/till/${p.nyckel}?valj`, p.bas).href;
   const stang = avstangningsadress(p.bas, p.nyckel);
-  const visaValj = p.sort === "kom_igang" && p.erbjudPaminnelser;
   const [forsta, ...resten] = m.stycken;
 
   const text = [
@@ -165,7 +157,6 @@ export function mejletsInnehall(p: {
     ...resten.flatMap((s) => [s, ""]),
     `${m.knapp}: ${till}`,
     "",
-    ...(visaValj ? [`${VALJ_NAR_RUBRIK} ${VALJ_NAR_RAD}`, `${VALJ_NAR_LANK}: ${valj}`, ""] : []),
     "—",
     FOTENS_SKAL,
     `${STANG_AV_LANK}: ${stang}`,
@@ -190,7 +181,7 @@ ${m.rad ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="
 <p style="margin:20px 0 0"><a href="${html(till)}" style="display:inline-block;background:#A94E22;color:#ffffff;text-decoration:none;font-weight:600;border-radius:999px;padding:14px 28px">${html(m.knapp)}</a></p>
 </td></tr></table>
 </td></tr>
-${visaValj ? `<tr><td style="height:12px;line-height:12px;font-size:0">&nbsp;</td></tr>\n<tr><td style="background:#E4D8CC;border-radius:12px;padding:14px 20px;font-size:15px"><b>${html(VALJ_NAR_RUBRIK)}</b><br>${html(VALJ_NAR_RAD)} <a href="${html(valj)}" style="color:#0C2430">${html(VALJ_NAR_LANK)}</a></td></tr>\n` : ""}<tr><td style="padding:16px 4px 0;font-size:13px;color:#4A5C66">${html(FOTENS_SKAL)} <a href="${html(stang)}" style="color:#4A5C66">${html(STANG_AV_LANK)}</a><br>${TJANSTENS_NAMN}, ${KONTAKTADRESS}</td></tr>
+<tr><td style="padding:16px 4px 0;font-size:13px;color:#4A5C66">${html(FOTENS_SKAL)} <a href="${html(stang)}" style="color:#4A5C66">${html(STANG_AV_LANK)}</a><br>${TJANSTENS_NAMN}, ${KONTAKTADRESS}</td></tr>
 </table></td></tr></table>
 </body></html>`;
   return { amne: m.rubrik, text, html: kropp };

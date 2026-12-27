@@ -67,13 +67,11 @@ import AvstangningSida from "@/app/avstangning/[nyckel]/page";
 import { stangAvPaminnelserna } from "@/app/avstangning/[nyckel]/actions";
 import { POST as ettKlick } from "@/app/avstangning/[nyckel]/ett-klick/route";
 import { GET as deklareraGET } from "@/app/deklarera/route";
-import { arketHarVisats, deklarationenArGjord, svaraISteg3, svaraOmPaminnelser } from "@/app/paminnelser/actions";
-import { GET as paminnelserGET } from "@/app/paminnelser/route";
+import { arketHarVisats, deklarationenArGjord, svaraISteg3, svaraOmMejlen } from "@/app/paminnelser/actions";
 import { slutforRegistrering } from "@/app/registrera/actions";
 import { RegistreraFlode } from "@/app/registrera/flode";
 import PaminnelserSida from "@/app/registrera/paminnelser/page";
 import { VALKOMST_RAD } from "@/components/valkomstruta";
-import { FRAGA_KAKA } from "@/lib/paminnelser/kaka";
 import { sammanstallPaminnelser } from "@/lib/paminnelser/statistik";
 import * as T from "@/lib/paminnelser/texter";
 import { VALKOMST_KAKA } from "@/lib/valkomst";
@@ -134,11 +132,6 @@ const knapp = (namn: string) => {
   if (!k) throw new Error(`ingen knapp "${namn}" i: ${text().slice(0, 400)}`);
   return k;
 };
-const arstid = (namn: string) => {
-  const k = [...document.querySelectorAll<HTMLButtonElement>("[data-arstider] button")].find((b) => b.textContent?.includes(namn));
-  if (!k) throw new Error(`ingen årstid ${namn}`);
-  return k;
-};
 const tryck = async (el: HTMLElement) => act(async () => el.click());
 const val = (id = ANNA) => h.db.tabell("mejlval").find((v) => v.anvandare_id === id && v.sort === "paminnelser");
 async function dit(fn: () => Promise<unknown>): Promise<string> {
@@ -164,12 +157,12 @@ describe("registreringen", () => {
   });
   const skapa = () => slutforRegistrering({}, fd({ fas: "konto", epost: "ny@exempel.se", losenord: "langt-losenord" }));
 
-  it("raden om hjälp att komma igång står där kontot skapas, och att den stod där sparas", async () => {
+  it("kontot skapas utan att något om mejlen sparas eller lovas", async () => {
     await rendera(createElement(RegistreraFlode));
-    expect(text()).toContain(T.KOM_IGANG_UPPLYSNING);
     expect(text()).toContain("Steg 1 av 3");
+    expect(text()).not.toMatch(/mejla dig/i);
     await skapa();
-    expect(h.db.tabell("mejlval")).toMatchObject([{ anvandare_id: NY_ID, sort: "kom_igang", svar: "upplyst", textversion: T.TEXTVERSION }]);
+    expect(h.db.tabell("mejlval")).toEqual([]);
   });
 
   it("med session leder den sparade bostaden till frågan", async () => {
@@ -180,7 +173,11 @@ describe("registreringen", () => {
     expect(text()).toContain("Steg 3 av 3");
     expect(text()).toContain(T.FRAGA_RUBRIK);
     expect(text()).toContain(T.FRAGA_FINSTILT);
-    expect(document.querySelectorAll('[data-arstider] [aria-pressed="true"]')).toHaveLength(4);
+    // Allt ett ja galler star ovanfor knappen, och ingenting gar att valja bort.
+    const fragan = document.querySelector("[data-mejlfraga]")!;
+    for (const i of T.FRAGA_INNEHALL) expect(fragan.textContent).toContain(i.rubrik);
+    expect(fragan.compareDocumentPosition(knapp(T.FRAGA_JA)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(fragan.querySelectorAll("button, input, a")).toHaveLength(0);
   });
 
   it("utan session (adressen ska bekräftas) kommer frågan vid den första inloggningen, en gång", async () => {
@@ -191,8 +188,16 @@ describe("registreringen", () => {
     h.inloggad = { id: NY_ID, email: "ny@exempel.se" };
     expect(await dit(() => oversikt())).toBe("/registrera/paminnelser");
     await PaminnelserSida();
-    // Hon lämnade frågan utan att svara: översikten öppnas som vanligt.
-    await oversikt();
+    // Hon lämnade frågan utan att svara: översikten öppnas som vanligt, och
+    // frågan kommer inte igen efter ett kvitto.
+    const [bostadId] = h.db.tabell("medlemskap").filter((m) => m.anvandare_id === NY_ID).map((m) => m.bostad_id);
+    const kvitto = "c0000000-0000-4000-8000-0000000000fa";
+    h.db.lagg("kostnad", { id: kvitto, bostad_id: bostadId, skapad_av: NY_ID, totalbelopp: 100000, dokumentdatum: dag("2027-02-01") });
+    h.kakor.clear();
+    await rendera(await oversikt({ sparat: kvitto }));
+    expect(text()).toContain("Kvittot är sparat");
+    expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
+    expect(val(NY_ID)).toMatchObject({ svar: null, steg3: "visad" });
   });
 
   it("frågan kan inte stoppa registreringen", async () => {
@@ -207,54 +212,35 @@ describe("registreringen", () => {
 });
 
 describe("svaret i registreringens sista steg", () => {
-  it("ja: sparas med årstiderna och textens version, och välkomstrutan säger månaden", async () => {
-    expect(await dit(() => svaraISteg3({ fel: false }, fd({ svar: "ja", arstid: ["sommar", "vinter", "hittepå"] })))).toBe("/");
-    expect(val()).toMatchObject({ svar: "ja", arstider: ["sommar", "vinter"], textversion: T.TEXTVERSION, kalla: "registrering" });
-    expect(h.db.tabell("mejlval_handelse")).toMatchObject([{ svar: "ja", arstider: ["sommar", "vinter"], textversion: T.TEXTVERSION }]);
+  it.each([["ja"], ["nej"]] as const)("%s: sparas med textens version, och leder till välkomstrutan", async (svar) => {
+    expect(await dit(() => svaraISteg3({ fel: false }, fd({ svar })))).toBe("/");
+    expect(val()).toMatchObject({ svar, textversion: T.TEXTVERSION, kalla: "registrering" });
+    expect(h.db.tabell("mejlval_handelse")).toMatchObject([{ svar, textversion: T.TEXTVERSION }]);
     expect(h.kakor.get(VALKOMST_KAKA)).toBe("1");
     await rendera(await oversikt());
-    expect(text()).toContain(T.valkomstRadMedPaminnelse("Juli"));
-    expect(document.querySelector('[data-valkomst] img')?.getAttribute("src")).toBe("/arstider/sommar.svg");
+    expect(text()).toContain(VALKOMST_RAD);
   });
 
-  it("Hoppa över: samma välkomstruta som förut, och inget ja", async () => {
-    await dit(() => svaraISteg3({ fel: false }, fd({ svar: "hoppade_over", arstid: ["var"] })));
-    expect(val()).toMatchObject({ svar: "hoppade_over", arstider: [] });
-    await rendera(await oversikt());
-    expect(text()).toContain(VALKOMST_RAD);
-    expect(text()).not.toContain("påminnelsen kommer");
+  it("ett okänt svar sparas inte", async () => {
+    expect(await svaraISteg3({ fel: false }, fd({ svar: "hoppade_over" }))).toEqual({ fel: true });
+    expect(val()).toBeUndefined();
   });
 
   it("den som redan svarat får inte steget igen", async () => {
-    await svaraOmPaminnelser({ svar: "nej", arstider: [], kalla: "ark" });
+    await svaraOmMejlen({ svar: "nej", kalla: "ark" });
     expect(await dit(() => PaminnelserSida())).toBe("/");
   });
 });
 
 describe("arket efter ett sparat kvitto", () => {
-  it("frågar en gång, sparar det hon valt och säger vilken månad", async () => {
-    await rendera(await oversikt({ sparat: KVITTO }));
-    expect(text()).toContain(T.FRAGA_RUBRIK_EFTER_KVITTO);
+  it.each([["ja", T.FRAGA_JA], ["nej", T.FRAGA_NEJ]] as const)("frågar en gång; %s sparas och stänger arket utan bekräftelse", async (svar, namn) => {
+    const sida = svar === "ja" ? await oversikt({ sparat: KVITTO }) : await KvittolistaSida({ searchParams: Promise.resolve({ sparat: KVITTO }) });
+    await rendera(sida);
+    expect(text()).toContain(T.FRAGA_RUBRIK);
     expect(val()?.ark_visad_at).toBeTruthy();
-    await tryck(arstid("Vår"));
-    await tryck(knapp(T.FRAGA_JA));
-    expect(val()).toMatchObject({ svar: "ja", arstider: ["sommar", "host", "vinter"], kalla: "ark" });
-    expect(text()).toContain(T.jaRubrik("Juli"));
-    await tryck(knapp(T.KLAR_KNAPP));
-    expect(text()).not.toContain(T.jaRubrik("Juli"));
-  });
-
-  it("utan vald årstid går det inte att säga ja", async () => {
-    await rendera(await oversikt({ sparat: KVITTO }));
-    for (const a of ["Vår", "Sommar", "Höst", "Vinter"]) await tryck(arstid(a));
-    expect(knapp(T.FRAGA_INGEN_VALD).disabled).toBe(true);
-  });
-
-  it("Nej tack sparas som nej", async () => {
-    await rendera(await KvittolistaSida({ searchParams: Promise.resolve({ sparat: KVITTO }) }));
-    await tryck(knapp(T.FRAGA_NEJ));
-    expect(val()).toMatchObject({ svar: "nej", arstider: [] });
-    expect(text()).toContain(T.NEJ_RUBRIK);
+    await tryck(knapp(namn));
+    expect(val()).toMatchObject({ svar, kalla: "ark", textversion: T.TEXTVERSION });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it("den som stänger utan att svara får den inte igen, och har inte sagt något", async () => {
@@ -265,7 +251,7 @@ describe("arket efter ett sparat kvitto", () => {
   });
 
   it.each([["ja"], ["nej"]] as const)("den som svarat %s får inte frågan", async (svar) => {
-    await svaraOmPaminnelser({ svar, arstider: ["var"], kalla: "installningar" });
+    await svaraOmMejlen({ svar, kalla: "installningar" });
     await rendera(await oversikt({ sparat: KVITTO }));
     expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
   });
@@ -286,59 +272,40 @@ describe("arket efter ett sparat kvitto", () => {
   });
 });
 
-describe("Välj när i mejlet Kom igång", () => {
-  it("leder till frågan, också genom inloggningen", async () => {
-    h.inloggad = null;
-    expect(await dit(() => paminnelserGET())).toBe("/login");
-    expect(h.kakor.get(FRAGA_KAKA)).toBe("1");
-    h.inloggad = { id: ANNA, email: "anna@exempel.se" };
-    await rendera(await oversikt());
-    expect(text()).toContain(T.FRAGA_RUBRIK_FRAN_MEJLET);
-  });
-  it("den som redan sagt ja kommer till Inställningar", async () => {
-    await svaraOmPaminnelser({ svar: "ja", arstider: ["var"], kalla: "ark" });
-    expect(await dit(() => paminnelserGET())).toBe("/installningar");
-  });
-});
-
 describe("Inställningar", () => {
   const sida = async () => rendera(await InstallningarSida({ searchParams: Promise.resolve({}) }));
   const reglage = () => document.querySelector<HTMLButtonElement>('[role="switch"]')!;
 
-  it("av för den som inte sagt ja; reglaget slår på alla fyra, och sista årstiden bort stänger av", async () => {
+  it("ett reglage för alla mejl: av för den som inte sagt ja, och varje tryck sparas", async () => {
     await sida();
+    expect(document.querySelector("[data-paminnelser]")?.querySelectorAll("button")).toHaveLength(1);
     expect(reglage().getAttribute("aria-checked")).toBe("false");
-    expect(text()).toContain(T.INSTALLNING_AV);
+    expect(text()).toContain(T.INSTALLNING_UNDER);
     await tryck(reglage());
-    expect(val()).toMatchObject({ svar: "ja", arstider: ["var", "sommar", "host", "vinter"], kalla: "installningar" });
-    expect(text()).toContain(T.INSTALLNING_PA);
-    for (const a of ["Vår", "Sommar", "Höst"]) await tryck(arstid(a));
-    expect(val()?.arstider).toEqual(["vinter"]);
-    await tryck(arstid("Vinter"));
-    expect(val()).toMatchObject({ svar: "nej", arstider: [] });
+    expect(val()).toMatchObject({ svar: "ja", kalla: "installningar" });
+    expect(reglage().getAttribute("aria-checked")).toBe("true");
+    await tryck(reglage());
+    expect(val()?.svar).toBe("nej");
     expect(reglage().getAttribute("aria-checked")).toBe("false");
     // Varje ändring finns kvar för sig.
-    expect(h.db.tabell("mejlval_handelse")).toHaveLength(5);
+    expect(h.db.tabell("mejlval_handelse").map((x) => x.svar)).toEqual(["ja", "nej"]);
   });
 
-  it("täta tryck: det sista läget är det som sparas", async () => {
-    await svaraOmPaminnelser({ svar: "ja", arstider: ["var"], kalla: "ark" });
+  it("går sparningen fel står reglaget som det var, och sidan säger det", async () => {
+    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
     await sida();
-    await act(async () => {
-      arstid("Sommar").click();
-    });
-    await act(async () => {
-      arstid("Höst").click();
-      arstid("Vår").click();
-    });
-    const visat = [...document.querySelectorAll('[data-arstider] [aria-pressed="true"]')].length;
-    expect((val()?.arstider as string[]).length).toBe(visat);
+    const fel = vi.spyOn(h.db.klient, "$transaction").mockRejectedValueOnce(new Error("nere"));
+    await tryck(reglage());
+    fel.mockRestore();
+    expect(reglage().getAttribute("aria-checked")).toBe("true");
+    expect(document.querySelector('[role="alert"]')?.textContent).toBe(T.SVARET_SPARADES_INTE);
+    expect(val()?.svar).toBe("ja");
   });
 });
 
 describe("avstängningen från ett mejl", () => {
   beforeEach(async () => {
-    await svaraOmPaminnelser({ svar: "ja", arstider: ["var"], kalla: "ark" });
+    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
     h.db.lagg("paminnelsemejl", { anvandare_id: ANNA, sort: "april", period: "2027", nyckel: NYCKEL });
     h.inloggad = null;
   });
@@ -348,7 +315,7 @@ describe("avstängningen från ett mejl", () => {
     const nod = await sida(NYCKEL);
     expect(val()?.svar).toBe("ja");
     await rendera(nod);
-    expect(val()).toMatchObject({ svar: "nej", arstider: [], kalla: "mejl" });
+    expect(val()).toMatchObject({ svar: "nej", kalla: "mejl" });
     expect(h.db.tabell("paminnelsemejl")[0].avstangt_at).toBeTruthy();
     expect(text()).toContain(T.AVSTANGT_RUBRIK);
     expect(text()).not.toContain("anna@");
@@ -393,7 +360,7 @@ describe("Dags att deklarera, i appen", () => {
     await rendera(await oversikt());
     expect(kortet()).toBeNull();
     vi.setSystemTime(new Date("2027-03-20T10:00:00Z"));
-    await svaraOmPaminnelser({ svar: "ja", arstider: ["var"], kalla: "ark" });
+    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
     await rendera(await oversikt());
     expect(kortet()).toBeNull();
   });
@@ -414,9 +381,9 @@ describe("texterna och statistiken", () => {
   // TEXTVERSION ändras i samma steg, och raden här med den.
   it("samtyckets text hör till sin version", async () => {
     const { createHash } = await import("node:crypto");
-    const samtycket = [T.FRAGA_RUBRIK, T.FRAGA_RAD, T.FRAGA_JA, T.FRAGA_FINSTILT, T.INSTALLNING_TITEL, T.INSTALLNING_PA, T.KOM_IGANG_UPPLYSNING];
+    const samtycket = [T.FRAGA_RUBRIK, T.FRAGA_RAD, ...T.FRAGA_INNEHALL.flatMap((i) => [i.rubrik, i.rad]), T.FRAGA_JA, T.FRAGA_FINSTILT, T.INSTALLNING_TITEL, T.INSTALLNING_UNDER];
     const summa = createHash("sha256").update(samtycket.join("\n")).digest("hex").slice(0, 12);
-    expect({ [T.TEXTVERSION]: summa }).toEqual({ "2026-12-27": "4d541d814407" });
+    expect({ [T.TEXTVERSION]: summa }).toEqual({ "2026-12-27b": "792b58b5ed62" });
   });
 
   it("räknar ett kvitto inom 14 dagar, en gång per mejl", () => {
@@ -424,9 +391,10 @@ describe("texterna och statistiken", () => {
     const s = sammanstallPaminnelser({
       mejl: [mejl, { ...mejl, anvandare_id: BERIT, klickat_at: null }],
       kvitton: ["2027-04-14", "2027-04-16", "2027-04-20"].map((d) => ({ skapad_av: ANNA, skapad_at: dag(d) })).concat([{ skapad_av: BERIT, skapad_at: dag("2027-05-01") }]),
-      val: [{ svar: "ja", steg3: null, ark_visad_at: null }, { svar: null, steg3: "vantar", ark_visad_at: null }],
+      konton: 5,
+      val: [{ svar: "ja" }, { svar: "nej" }, { svar: null }],
     });
     expect(s.mejl).toEqual([{ nyckel: "april-2027", namn: "April 2027", skickade: 2, levererade: 0, klickade: 1, kvitto: 1, avstangda: 0 }]);
-    expect(s.fragan).toEqual({ fatt: 1, ja: 1, nej: 0, hoppadeOver: 0 });
+    expect(s.fragan).toEqual({ ja: 1, nej: 1, ejSvarat: 3 });
   });
 });

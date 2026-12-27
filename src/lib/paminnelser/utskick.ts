@@ -21,7 +21,7 @@ import { KONTAKTADRESS } from "@/lib/kontakt";
 import { prisma } from "@/lib/prisma";
 import { webbadress } from "@/lib/webbadress";
 import { ettKlicksadress, mejletsInnehall } from "./mejl";
-import { tolkaArstider, valjMejl, type Mejlsort, type Mottagare, type ValtMejl } from "./regler";
+import { valjMejl, type Mejlsort, type Mottagare, type ValtMejl } from "./regler";
 import { tolkaSvar } from "./val";
 
 export const PAMINNELSE_AVSANDARE = "Kvittobo <hej@kvittobo.com>";
@@ -43,22 +43,19 @@ const TURORDNING: Record<Mejlsort, number> = { deklarera: 0, april: 1, juli: 1, 
 interface Post {
   anvandareId: string;
   epost: string;
-  erbjudPaminnelser: boolean;
   mejl: ValtMejl;
 }
 
-/** Alla som svarat pa fragan eller sett upplysningen om Kom igång, med det
- *  reglerna i ./regler.ts behover veta. */
+/** Alla som sagt ja till mejlen, med det reglerna i ./regler.ts behover veta.
+ *  Ingen annan far nagot av dem. */
 export async function lasMottagare(): Promise<{ anvandareId: string; epost: string; mottagare: Mottagare }[]> {
   const rader = await prisma.anvandare.findMany({
-    // Utan en rad i mejlval har hon varken sagt ja eller sett upplysningen om
-    // Kom igång, och far ingenting.
-    where: { mejlval: { some: {} } },
+    where: { mejlval: { some: { sort: "paminnelser", svar: "ja" } } },
     select: {
       id: true,
       epost: true,
       skapad_at: true,
-      mejlval: { select: { sort: true, svar: true, arstider: true } },
+      mejlval: { select: { sort: true, svar: true } },
       paminnelsemejl: { select: { sort: true, period: true, skickat_at: true, studsat_at: true, klagat_at: true } },
       kostnader_skapade: { select: { skapad_at: true }, orderBy: { skapad_at: "desc" }, take: 1 },
       deklarationskort_klart: { select: { bostad_id: true } },
@@ -78,9 +75,7 @@ export async function lasMottagare(): Promise<{ anvandareId: string; epost: stri
     const senaste = r.kostnader_skapade[0]?.skapad_at;
     const mottagare: Mottagare = {
       svar: tolkaSvar(val?.svar),
-      arstider: tolkaArstider(val?.arstider ?? []),
       kontoSkapat: idagISverige(r.skapad_at),
-      upplystOmKomIgang: r.mejlval.some((v) => v.sort === "kom_igang"),
       harKvitto: senaste !== undefined || bostader.some((b) => b.kostnader.length > 0),
       senasteKvitto: senaste ? idagISverige(senaste) : null,
       harOsaldBostad: bostader.some((b) => b.forsaljningsdatum === null),
@@ -100,7 +95,7 @@ export async function dagensMejl(nu: Date): Promise<Post[]> {
   const poster: Post[] = [];
   for (const { anvandareId, epost, mottagare } of await lasMottagare()) {
     const mejl = valjMejl(mottagare, idag);
-    if (mejl) poster.push({ anvandareId, epost, erbjudPaminnelser: mottagare.svar !== "ja", mejl });
+    if (mejl) poster.push({ anvandareId, epost, mejl });
   }
   return poster.sort((a, b) => TURORDNING[a.mejl.sort] - TURORDNING[b.mejl.sort]);
 }
@@ -134,7 +129,6 @@ async function skickaEtt(post: Post, nyckel: string, troskelbeloppOren: number, 
     nyckel: rad.nyckel,
     bas,
     troskelbeloppOren,
-    erbjudPaminnelser: post.erbjudPaminnelser,
   });
   let svar: Response;
   try {

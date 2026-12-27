@@ -107,7 +107,7 @@ const SIDOFALT = {
   paminnelser: {
     rubrik: "Det är lätt att glömma ett kvitto.",
     rader: [
-      ["Du väljer när", "En eller flera årstider."],
+      ["Vi påminner dig", "Så att kvittona kommer in medan du minns dem."],
       ["Stäng av när du vill", "Med ett tryck i mejlet eller under Inställningar."],
       ["Sedan är du klar", "Börja med kvittot du har närmast till hands."],
     ],

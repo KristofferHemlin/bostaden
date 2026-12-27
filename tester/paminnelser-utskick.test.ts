@@ -32,11 +32,11 @@ interface Anrop { rubriker: Record<string, string>; kropp: Record<string, unknow
 let anrop: Anrop[] = [];
 let svara: () => Promise<Response>;
 
-function person(id: string, epost: string, over: { svar?: string | null; arstider?: string[]; skapad?: string } = {}) {
+function person(id: string, epost: string, over: { svar?: string | null; skapad?: string } = {}) {
   h.db.lagg("anvandare", { id, epost, skapad_at: new Date(over.skapad ?? "2026-06-01T10:00:00Z") });
   const b = h.db.lagg("bostad", { adress: "Hemligvägen 7", forsaljningsdatum: null });
   h.db.lagg("medlemskap", { anvandare_id: id, bostad_id: b.id });
-  h.db.lagg("mejlval", { anvandare_id: id, sort: "paminnelser", svar: over.svar === undefined ? "ja" : over.svar, arstider: over.arstider ?? ["var", "sommar", "host", "vinter"] });
+  h.db.lagg("mejlval", { anvandare_id: id, sort: "paminnelser", svar: over.svar === undefined ? "ja" : over.svar });
   return b;
 }
 
@@ -83,8 +83,8 @@ describe("utskicket", () => {
 
   it("skickar ett mejl per person, och samma dag en gång till ingenting", async () => {
     person(anna, "anna@exempel.se");
-    person("a0000000-0000-4000-8000-000000000002", "nej@exempel.se", { svar: "nej", arstider: [] });
-    // Aldrig svarat, och skapade kontot före raden om Kom igång.
+    person("a0000000-0000-4000-8000-000000000002", "nej@exempel.se", { svar: "nej" });
+    // Aldrig svarat, med ett nytt konto utan kvitton: inte heller Kom igång.
     h.db.lagg("anvandare", { epost: "gammal@exempel.se", skapad_at: new Date("2027-04-05T10:00:00Z") });
     expect(await korUtskicket(NU)).toEqual({ lage: "klart", skickade: 1, fel: 0, kvar: 0 });
     expect(anrop.map((a) => a.kropp.to)).toEqual([["anna@exempel.se"]]);
@@ -144,7 +144,7 @@ describe("utskicket", () => {
 
   it("deklarationen går till den som sålt, men inte när hon sagt att den är gjord", async () => {
     const mars = new Date("2027-03-15T07:00:00Z");
-    const b = person(anna, "anna@exempel.se", { arstider: ["host"] });
+    const b = person(anna, "anna@exempel.se");
     b.forsaljningsdatum = new Date("2026-09-10T00:00:00Z");
     const klart = h.db.lagg("deklarationskort_klart", { anvandare_id: anna, bostad_id: b.id });
     expect(await korUtskicket(mars)).toMatchObject({ skickade: 0 });
@@ -224,7 +224,7 @@ describe("Resends händelser", () => {
 
   it("den som anmäler mejlet som skräp får inga fler", async () => {
     await handelse("email.complained");
-    expect(h.db.tabell("mejlval")[0]).toMatchObject({ svar: "nej", arstider: [], kalla: "skrapanmalan" });
+    expect(h.db.tabell("mejlval")[0]).toMatchObject({ svar: "nej", kalla: "skrapanmalan" });
   });
 });
 
@@ -248,10 +248,10 @@ describe("länkarna i mejlen", () => {
     expect(JSON.stringify(h.db.ogonblick())).not.toMatch(/192\.0\.2\.7|Prov\/1/);
   });
 
-  it("bara det första klicket sparas, och Välj när leder till frågan", async () => {
+  it("bara det första klicket sparas", async () => {
     mejl("kom_igang");
     raden().klickat_at = new Date("2027-01-01T00:00:00Z");
-    expect((await tryck(NYCKEL, "?valj")).headers.get("location")).toBe("/paminnelser");
+    expect((await tryck(NYCKEL)).headers.get("location")).toBe("/kostnad/nytt");
     expect(raden().klickat_at).toEqual(new Date("2027-01-01T00:00:00Z"));
   });
 
@@ -276,7 +276,7 @@ describe("länkarna i mejlen", () => {
 
 describe("mejlen", () => {
   const innehall = (sort: Mejlsort, over = {}) =>
-    mejletsInnehall({ sort, nyckel: MEJLNYCKEL, bas: new URL("https://kvittobo.com"), troskelbeloppOren: 500_000, erbjudPaminnelser: true, ...over });
+    mejletsInnehall({ sort, nyckel: MEJLNYCKEL, bas: new URL("https://kvittobo.com"), troskelbeloppOren: 500_000, ...over });
   const MEJLNYCKEL = "e0000000-0000-4000-8000-000000000001";
 
   it.each([["kom_igang"], ["april"], ["juli"], ["oktober"], ["januari"], ["deklarera"]] as const)("%s: bilden finns, och text och HTML säger samma sak", async (sort) => {
@@ -296,24 +296,20 @@ describe("mejlen", () => {
     expect(vanliga(innehall("oktober", { troskelbeloppOren: 700_000 }).html)).toContain("minst 7 000 kr under");
   });
 
-  it("Välj när står bara i Kom igång, och inte för den som redan sagt ja", () => {
-    expect(innehall("kom_igang").html).toContain("?valj");
-    expect(innehall("kom_igang", { erbjudPaminnelser: false }).text).not.toContain("Välj när");
-    expect(innehall("april").text).not.toContain("Välj när");
-  });
 });
 
 describe("sidan /statistik: så många når vi i dag", () => {
   it("räknar ur databasen, också konton som aldrig fått frågan", async () => {
     person(anna, "anna@exempel.se");
-    person("a0000000-0000-4000-8000-000000000002", "bo@exempel.se", { arstider: ["var"] });
+    person("a0000000-0000-4000-8000-000000000002", "bo@exempel.se");
     person("a0000000-0000-4000-8000-000000000003", "cia@exempel.se", { svar: "nej" });
     h.db.lagg("anvandare", { id: "a0000000-0000-4000-8000-000000000004", epost: "dan@exempel.se", skapad_at: new Date("2026-06-01T10:00:00Z") });
 
     const html = renderToStaticMarkup(createElement(Paminnelser, { s: await lasPaminnelsestatistik() }));
     const celler = [...html.split('data-rackvidd=""')[1].split("</table>")[0].matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
-    expect(celler).toEqual(["Kom igång", "0", "April", "2", "Juli", "1", "Oktober", "1", "Januari", "1", "Dags att deklarera", "0"]);
+    expect(celler).toEqual(["Kom igång", "0", "April", "2", "Juli", "2", "Oktober", "2", "Januari", "2", "Dags att deklarera", "0"]);
     expect(html).toContain(">2 av 4 konton står på listan för minst ett mejl.<");
+    expect(html).toContain("2 har sagt ja till mejlen, 1 nej, och 1 har inte svarat.");
     expect(html).not.toContain("@exempel.se");
   });
 });

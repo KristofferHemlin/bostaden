@@ -38,7 +38,7 @@ import { KOPESKILLING_SOM_BELOPP } from "@/app/bostaden/validering";
 import { idagISverige } from "@/lib/datum";
 import { oreFranKronor } from "@/lib/format";
 import { INGEN_KONTAKT_MED_INLOGGNINGEN } from "@/lib/inloggning";
-import { latFraganVanta, sparaUpplysningen } from "@/lib/paminnelser/val";
+import { latFraganVanta } from "@/lib/paminnelser/val";
 import { prisma } from "@/lib/prisma";
 import { rapporteraFel } from "@/lib/feltrapportering";
 import { hamtaAnvandare, sakerstallAnvandarrad } from "@/lib/session";
@@ -229,8 +229,6 @@ async function skapaKonto(formData: FormData): Promise<RegistreringResultat> {
 
   const anvandareId = data.user.id;
   await sakerstallAnvandarrad(anvandareId, epost);
-  // Raden om mejlet Kom igång stod under knappen hon just tryckte pa.
-  await utanAttStoppa(() => sparaUpplysningen(anvandareId), "sparaUpplysningen", anvandareId);
 
   // Via en inbjudan finns bostaden redan (docs/design.md, "Att bjuda in en
   // delagare"): inget bostadssteg. Med session vidare till inbjudan, dar

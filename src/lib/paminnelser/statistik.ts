@@ -43,7 +43,7 @@ export interface Rackvidd {
 export interface Paminnelsestatistik {
   rackvidd: Rackvidd;
   mejl: Mejlrad[];
-  fragan: { fatt: number; ja: number; nej: number; hoppadeOver: number };
+  fragan: { ja: number; nej: number; ejSvarat: number };
 }
 
 export interface Paminnelserader {
@@ -57,7 +57,8 @@ export interface Paminnelserader {
     avstangt_at: Date | null;
   }[];
   kvitton: { skapad_av: string | null; skapad_at: Date }[];
-  val: { svar: string | null; steg3: string | null; ark_visad_at: Date | null }[];
+  konton: number;
+  val: { svar: string | null }[];
 }
 
 export function sammanstallPaminnelser(r: Paminnelserader): Omit<Paminnelsestatistik, "rackvidd"> {
@@ -91,10 +92,9 @@ export function sammanstallPaminnelser(r: Paminnelserader): Omit<Paminnelsestati
   return {
     mejl: [...rader.values()],
     fragan: {
-      fatt: r.val.filter((v) => v.svar !== null || v.steg3 === "visad" || v.ark_visad_at !== null).length,
       ja: antal("ja"),
       nej: antal("nej"),
-      hoppadeOver: antal("hoppade_over"),
+      ejSvarat: r.konton - antal("ja") - antal("nej"),
     },
   };
 }
@@ -126,13 +126,13 @@ export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
     }),
     prisma.mejlval.findMany({
       where: { sort: "paminnelser" },
-      select: { svar: true, steg3: true, ark_visad_at: true },
+      select: { svar: true },
     }),
     prisma.anvandare.count(),
     lasMottagare(),
   ]);
   return {
-    ...sammanstallPaminnelser({ mejl, kvitton, val }),
+    ...sammanstallPaminnelser({ mejl, kvitton, val, konton }),
     rackvidd: rackvidden(konton, mottagare.map((m) => m.mottagare), idagISverige(new Date())),
   };
 }

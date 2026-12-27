@@ -24,6 +24,7 @@ const UNDANTAG: Record<string, string> = {
   // Inget fel: pilen på guidekortet, i accentfärgen och dold för uppläsare
   // (docs/design.md, "Guiderna").
   "src/components/guide-sida.tsx#font-semibold text-accent": "guidekortets pil, dold för uppläsare",
+  "src/components/paminnelser/fragan.tsx#font-bold text-accent": "bocken framför vad ett ja gäller, dold för uppläsare",
   // Bakom BILAGEPAKET_SYNLIGT, som är av: ingen användare når dem.
   "src/app/export/paket/flode.tsx#": "bilagepaketet, bakom en avstängd flagga",
 };

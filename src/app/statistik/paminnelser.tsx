@@ -4,14 +4,14 @@ import { Kort } from "@/components/skarm";
 import { KVITTO_INOM_DAGAR, type Paminnelsestatistik } from "@/lib/paminnelser/statistik";
 
 export function Paminnelser({ s }: { s: Paminnelsestatistik }) {
-  const { fatt, ja, nej, hoppadeOver } = s.fragan;
+  const { ja, nej, ejSvarat } = s.fragan;
   const kolumner = ["Skickade", "Levererade", "Klickade", "Nytt kvitto", "Stängde av"];
   return (
     <Kort className="p-5">
       <section data-paminnelsestatistik="">
-        <h2 className="font-rubrik text-lg text-text-primar">Påminnelser via mejl</h2>
+        <h2 className="font-rubrik text-lg text-text-primar">Mejl från Kvittobo</h2>
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-          {fatt} har fått frågan. Nu har {ja} påminnelserna på, {nej} av, och {hoppadeOver} hoppade över.
+          {ja} har sagt ja till mejlen, {nej} nej, och {ejSvarat} har inte svarat.
         </p>
         <h3 className="mt-4 font-granssnitt text-sm font-medium text-text-primar">Så många når vi i dag</h3>
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-rackvidd-summa="">

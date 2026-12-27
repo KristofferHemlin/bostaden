@@ -141,7 +141,7 @@ export default async function InstallningarSida({
         bostader={{ lista: bostader, aktivId: bostadId }}
         taBort={taBort}
         harBostadstips={harTips}
-        paminnelser={mejlval.svar === "ja" ? mejlval.arstider : []}
+        mejlenPa={mejlval.svar === "ja"}
       />
     </Skarm>
   );

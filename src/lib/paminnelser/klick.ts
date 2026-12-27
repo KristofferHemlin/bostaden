@@ -3,7 +3,7 @@
 import "server-only";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
-import { MEJLETS_MAL, VALJ_NAR_MAL } from "./mejl";
+import { MEJLETS_MAL } from "./mejl";
 import type { Mejlsort } from "./regler";
 
 /** Sparar det forsta klicket och svarar vilket mejl det var, eller null nar
@@ -21,7 +21,6 @@ export async function sparaKlicket(nyckel: string, nu: Date = new Date()): Promi
   return Object.hasOwn(MEJLETS_MAL, mejl.sort) ? (mejl.sort as Mejlsort) : null;
 }
 
-export function malFor(sort: Mejlsort | null, valj: boolean): string {
-  if (valj) return VALJ_NAR_MAL;
+export function malFor(sort: Mejlsort | null): string {
   return sort ? MEJLETS_MAL[sort] : "/";
 }

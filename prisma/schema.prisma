@@ -540,9 +540,9 @@ model bostadstips_steg {
 model mejlval {
   id           String    @id @default(uuid()) @db.Uuid
   anvandare_id String    @db.Uuid
-  sort         String // "paminnelser" | "kom_igang"
-  svar         String? // paminnelser: "ja" | "nej" | "hoppade_over"; kom_igang: "upplyst"; null = inte svarat
-  arstider     String[] // "var" | "sommar" | "host" | "vinter"
+  sort         String // "paminnelser": alla mejl. "kom_igang" anvands inte sedan 2026-12-27
+  svar         String? // "ja" | "nej"; null = inte svarat. Aldre "hoppade_over" raknas som null
+  arstider     String[] // anvands inte sedan 2026-12-27: ett ja galler alla mejl
   textversion  String? // vilken text hon sag nar hon svarade (src/lib/paminnelser/texter.ts)
   kalla        String? // var hon svarade
   svarad_at    DateTime?

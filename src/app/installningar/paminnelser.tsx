@@ -1,74 +1,55 @@
 "use client";
 
-// Kortet Påminnelser, råd och nyheter (beslutat av Kristoffer 2026-12-27): ett
-// reglage for allt och samma fyra arstider som i fragan. Varje tryck sparas
-// direkt. Att ta bort den sista arstiden stanger av, och att sla pa valjer
-// alla fyra.
-//
-// Trycken far komma tatt: varje sparning bar hela laget, de gar en i taget, och
-// medan en pagar vantar bara det senaste. Gar en sparning fel visas det som
-// senast sparades.
+// Kortet Mejl från Kvittobo (beslutat av Kristoffer 2026-12-27): ett reglage for
+// alla mejl utom dem kontot behover. Trycket sparas direkt. Gar det fel star
+// reglaget kvar som det var.
 
 import { useRef, useState } from "react";
-import { svaraOmPaminnelser } from "@/app/paminnelser/actions";
-import { Arstidsval, vaxla } from "@/components/paminnelser/arstidsval";
+import { svaraOmMejlen } from "@/app/paminnelser/actions";
 import { FALTFEL_KLASS } from "@/components/skarm";
-import { ALLA_ARSTIDER, type Arstid } from "@/lib/paminnelser/regler";
-import {
-  INSTALLNING_AV,
-  INSTALLNING_PA,
-  INSTALLNING_TITEL,
-  INSTALLNING_UNDER,
-  SVARET_SPARADES_INTE,
-} from "@/lib/paminnelser/texter";
+import { forsokBorjaInskickning } from "@/lib/dubbelinskick";
+import { INSTALLNING_RAD, INSTALLNING_TITEL, INSTALLNING_UNDER, SVARET_SPARADES_INTE } from "@/lib/paminnelser/texter";
 
-export function PaminnelserKort({ arstider }: { arstider: Arstid[] }) {
-  const [valda, setValda] = useState(arstider);
+export function PaminnelserKort({ pa: fran }: { pa: boolean }) {
+  const [pa, setPa] = useState(fran);
   const [fel, setFel] = useState(false);
-  const sparat = useRef(arstider);
-  const vantar = useRef<Arstid[] | null>(null);
-  const pagar = useRef(false);
+  const sparr = useRef(false);
 
-  async function spara(nya: Arstid[]) {
-    setValda(nya);
+  async function vaxla() {
+    if (!forsokBorjaInskickning(sparr)) return;
+    setPa(!pa);
     setFel(false);
-    vantar.current = nya;
-    if (pagar.current) return;
-    pagar.current = true;
-    while (vantar.current) {
-      const nu: Arstid[] = vantar.current;
-      vantar.current = null;
-      let ok = false;
-      try {
-        ok = (await svaraOmPaminnelser({ svar: nu.length > 0 ? "ja" : "nej", arstider: nu, kalla: "installningar" })).ok;
-      } catch {
-        ok = false;
-      }
-      if (ok) sparat.current = nu;
-      else if (!vantar.current) {
-        setValda(sparat.current);
-        setFel(true);
-      }
+    let ok = false;
+    try {
+      ok = (await svaraOmMejlen({ svar: pa ? "nej" : "ja", kalla: "installningar" })).ok;
+    } catch {
+      ok = false;
     }
-    pagar.current = false;
+    sparr.current = false;
+    if (!ok) {
+      setPa(pa);
+      setFel(true);
+    }
   }
 
-  const pa = valda.length > 0;
   return (
-    <div className="flex flex-col gap-4 p-4 font-granssnitt" data-paminnelser={pa ? "pa" : "av"}>
+    <div className="p-4 font-granssnitt" data-paminnelser={pa ? "pa" : "av"}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 id="paminnelser-titel" className="font-rubrik text-base text-text-primar">
             {INSTALLNING_TITEL}
           </h2>
-          <p className="text-sm text-text-sekundar">{INSTALLNING_UNDER}</p>
+          <p id="paminnelser-under" className="text-sm text-text-sekundar">
+            {INSTALLNING_UNDER}
+          </p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={pa}
           aria-labelledby="paminnelser-titel"
-          onClick={() => spara(pa ? [] : [...ALLA_ARSTIDER])}
+          aria-describedby="paminnelser-under"
+          onClick={vaxla}
           className="-my-2 -mr-1 grid h-11 w-[58px] shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-text-primar"
         >
           <span
@@ -79,13 +60,12 @@ export function PaminnelserKort({ arstider }: { arstider: Arstid[] }) {
           </span>
         </button>
       </div>
-      <Arstidsval valda={valda} onVaxla={(a) => spara(vaxla(valda, a))} />
       {fel ? (
-        <p role="alert" className={FALTFEL_KLASS}>
+        <p role="alert" className={`mt-3 ${FALTFEL_KLASS}`}>
           {SVARET_SPARADES_INTE}
         </p>
       ) : null}
-      <p className="text-sm text-text-sekundar">{pa ? INSTALLNING_PA : INSTALLNING_AV}</p>
+      <p className="mt-3 text-sm text-text-sekundar">{INSTALLNING_RAD}</p>
     </div>
   );
 }

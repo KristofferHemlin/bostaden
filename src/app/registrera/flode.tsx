@@ -66,7 +66,6 @@ import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
 import { idagISverige, TILLTRADE_FORE_GRANSEN } from "@/lib/datum";
 import { LOSENORD_MINSTA_LANGD } from "@/lib/losenord";
-import { KOM_IGANG_UPPLYSNING } from "@/lib/paminnelser/texter";
 import { slutforRegistrering, type RegistreringResultat } from "./actions";
 import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { AdressFalt } from "./adress-falt";
@@ -546,11 +545,6 @@ export function RegistreraFlode({
                 </Link>
                 .
               </p>
-              {/* Utan den har raden far mejlet Kom igång inte skickas: att den
-                  stod har sparas nar kontot skapas (sparaUpplysningen). */}
-              {kontoRedan ? null : (
-                <p className="text-center font-granssnitt text-sm text-text-sekundar">{KOM_IGANG_UPPLYSNING}</p>
-              )}
               </>
             ) : null}
           </div>

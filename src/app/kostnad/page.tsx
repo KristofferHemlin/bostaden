@@ -237,7 +237,7 @@ export default async function KvittolistaSida({
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
           "Kvittosidorna, ny form"). */}
       {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
-      {fraga ? <PaminnelseArk fran="kvitto" /> : null}
+      {fraga ? <PaminnelseArk /> : null}
       {kostnadRader.length === 0 ? (
         <Kort className="p-5">
           <p className="font-rubrik text-lg text-text-primar">
