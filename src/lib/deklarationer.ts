@@ -242,7 +242,11 @@ export async function hamtaDeklarationerna(
       })),
   };
 
-  const satt: Agarsatt = !fakta.delad ? "ensam" : olikaTillfallen ? "olika" : "samma_dag";
+  // Agarperioderna avgor fore antalet medlemmar: den som salt en andel har
+  // egna belopp ocksa innan kopet lost in sin inbjudan och blivit medlem
+  // (fynd 1, testrundan 2026-12-27). Utan det raknades bostaden som hennes
+  // ensam, och kortet visade vaxeln med gemensamma belopp forvalt.
+  const satt: Agarsatt = olikaTillfallen ? "olika" : !fakta.delad ? "ensam" : "samma_dag";
   return {
     underlag,
     fakta,

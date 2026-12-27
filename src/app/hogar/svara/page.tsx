@@ -8,7 +8,7 @@ import { HogFlode } from "./hog-flode";
 import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 
 export const metadata = { title: "Sortera kvitton" };
@@ -38,6 +38,10 @@ export default async function SvaraForHogSida({
     tolkaHogflodetsRetur(sok.tillbaka) ??
     HOGARNAS_ADRESS;
   if (urval.length === 0) redirect(hogarna);
+  // Stäng leder till deklarationen, inte till fragan i taget: den oppnar
+  // sorteringen igen sa lange fragan ar obesvarad (fynd 2, testrundan
+  // 2026-12-27). Ett sparat svar leder fortfarande till fragan i taget.
+  const stang = bakatFranFragan(hogarna);
   // Namnet som sparas om hon inte byter det: samma kvitton, i samma ordning,
   // som sparandet (./actions.ts, laggIHog).
   const namnKallor = await prisma.kostnad.findMany({
@@ -47,7 +51,7 @@ export default async function SvaraForHogSida({
   });
   return (
     <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} namnForslag={namnForHog(namnKallor)}
+      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} stang={stang} namnForslag={namnForHog(namnKallor)}
         upplatelseform={bostad.upplatelseform}
       />
     </div>

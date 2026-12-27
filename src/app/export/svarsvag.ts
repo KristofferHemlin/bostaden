@@ -68,11 +68,14 @@ export function svarsvagFor(
         // Ett kvitto utan hog leder direkt till sorteringen av just det
         // kvittot, dar bada vagarna finns: fragorna och "Räkna inte med det"
         // (docs/design.md, Kristoffer 2026-12-23; till dess till listan).
-        // Efter svaret tillbaka hit (Kristoffer 2026-12-27).
-        if (k.skal === "utan_hog") {
+        // Efter svaret tillbaka hit (Kristoffer 2026-12-27). Har bostaden
+        // arbeten visas svarsrutan med dem i stallet, eftersom sorteringen
+        // bara kan skapa ett nytt (fynd 2, testrundan 2026-12-27, forslag A).
+        if (k.skal === "utan_hog" && vy.projektval.length === 0) {
           return { slag: "sida", href: sorteringAvKvittot(k.id, d, tillbaka) };
         }
-        // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
+        // Ett nytt projekt med kvittot valt, i sorteringen med samma vag
+        // tillbaka som nar fragan leder dit direkt; ett kvitto utan belopp eller
         // datum kompletteras pa sin egen skarm, som fran Återstår; ett
         // projekt som vantar pa fragor besvarar dem i sin redigering.
         const href =
@@ -82,7 +85,7 @@ export function svarsvagFor(
               ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`
               : k.skal === "utan_datum"
                 ? `/kostnad/${k.id}?fran=${encodeURIComponent(deklarationensAdress(d))}`
-                : `/hogar/svara?k=${k.id}${d.slag === "del" ? `&d=${d.id}` : ""}`;
+                : sorteringAvKvittot(k.id, d, tillbaka);
         return { slag: "kvitto", kvitto: k, projekt: vy.projektval, href };
       }
       case "samma_del":

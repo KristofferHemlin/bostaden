@@ -405,6 +405,8 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Fick delägarna sina andelar vid olika tillfällen visas bara ett sätt: egna belopp.** Beslutat av Kristoffer 2026-12-03. Villkoret är att någon medlem i bostaden har en ägarperiod som inte började vid tillträdet (se *Delägare som fick sina andelar vid olika tillfällen* nedan). Växeln döljs, och kortet säger läsarens inköpspris. Skälet är samma hjälptext från Skatteverket som ovan: olika inköpspris och olika förbättringsutgifter anvisar individuella belopp, och gemensamma belopp går inte att räkna fram när varje kvitto har en egen andel per delägare.
 
+**Det gäller också innan köparen har gått med i appen.** Den som har sålt en andel har en egen ägarperiod för det hon behöll, och den räcker. Villkoret räknar inte hur många medlemmar bostaden har. Rättat 2026-12-27 efter testrundan. Så länge köparens inbjudan inte var inlöst fick Sara och Lydia växeln med gemensamma belopp förvald. Sara fick vinsten 90 000 kr i stället för 45 000 kr, Lydia 460 000 kr i stället för 230 000 kr, och rutan om de två deklarationerna saknades.
+
 ### Delägare som fick sina andelar vid olika tillfällen
 
 **Beslutat av Kristoffer 2026-12-03.** En delägare kan ha köpt sin andel av den som redan ägde bostaden, efter tillträdet. Då är andelen inte ett tal för hela underlaget, utan ett tal per kvitto.

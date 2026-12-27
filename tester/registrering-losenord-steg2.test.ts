@@ -105,14 +105,33 @@ describe("registreringens steg 2 skickar inte lösenordet", () => {
     expect([...steg2.values()].map(String)).not.toContain(TESTLOSENORD);
   });
 
-  it("lösenordet finns kvar i fältet om hon går tillbaka till steg 1", async () => {
+  // Fynd 3, testrundan 2026-12-27: faltet var avstangt i steg 2 men bar
+  // fortfarande losenordet, och det gick att lasa ur sidan. Nar kontot ar
+  // skapat behovs losenordet inte langre nagonstans i flodet.
+  it("när kontot är skapat finns lösenordet inte kvar någonstans i sidan", async () => {
+    await genomKontosteget();
+    const iSidan = () =>
+      [...behallare.querySelectorAll<HTMLInputElement>("input")].filter((i) => i.value === TESTLOSENORD).length +
+      (behallare.innerHTML.includes(TESTLOSENORD) ? 1 : 0);
+    expect(iSidan(), "steg 2").toBe(0);
+    expect(behallare.querySelector('input[name="losenord"]'), "steg 2: inget lösenordsfält").toBeNull();
+    const bakat = [...behallare.querySelectorAll("button")].find((b) => b.textContent?.includes("Bakåt"));
+    if (!bakat) throw new Error("Hittade inte knappen Bakåt");
+    await act(async () => bakat.click());
+    expect(behallare.querySelector("h1")?.textContent).toBe("Skapa konto");
+    expect(iSidan(), "tillbaka i steg 1").toBe(0);
+    expect(behallare.querySelector('input[name="losenord"]'), "steg 1: inget lösenordsfält").toBeNull();
+  });
+
+  it("tillbaka i steg 1 går det vidare igen utan lösenord och utan att kontot skapas en gång till", async () => {
     await genomKontosteget();
     const bakat = [...behallare.querySelectorAll("button")].find((b) => b.textContent?.includes("Bakåt"));
     if (!bakat) throw new Error("Hittade inte knappen Bakåt");
     await act(async () => bakat.click());
     expect(behallare.querySelector("h1")?.textContent).toBe("Skapa konto");
-    expect(falt("losenord").value).toBe(TESTLOSENORD);
-    expect(falt("losenord").disabled).toBe(false);
+    await skicka();
+    expect(behallare.querySelector("h1")?.textContent).toBe("Lägg upp din bostad");
+    expect(h.skickat, "inget nytt anrop till servern").toHaveLength(1);
   });
 });
 

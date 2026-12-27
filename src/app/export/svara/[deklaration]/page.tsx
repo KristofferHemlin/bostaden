@@ -68,8 +68,10 @@ export default async function SvaraSida({
   if (!f) redirect(andra ? `${adress}?fragor=1` : adress);
   // Ett kvitto utan hog leder direkt till sorteringen av just det kvittot,
   // dar fragorna och "Räkna inte med det" finns (docs/design.md, Kristoffer
-  // 2026-12-23; till dess till listan over hogar).
-  if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog") {
+  // 2026-12-23; till dess till listan over hogar) – nar bostaden inte har
+  // nagot arbete att lagga det i. Annars visas svarsrutan med arbetena
+  // (fynd 2, testrundan 2026-12-27, forslag A).
+  if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog" && vy.projektval.length === 0) {
     redirect(sorteringAvKvittot(f.kvittofraga.id, d, svaraAdress(d, angivetAv(sok.av, d.kvar))));
   }
 

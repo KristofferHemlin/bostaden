@@ -169,6 +169,9 @@ export function RegistreraFlode({
   useEffect(() => {
     if (resultat.kontoSkapat) {
       setKontoRedan(true);
+      // Kontot finns, sa losenordet behovs inte langre nagonstans i flodet
+      // och ska inte ligga kvar i sidan (fynd 3, testrundan 2026-12-27).
+      setLosenord("");
       setSteg(2);
       rensa();
     }
@@ -192,17 +195,18 @@ export function RegistreraFlode({
       e.preventDefault();
       return;
     }
-    const fel = validera(steg, e.currentTarget);
-    if (fel) {
-      e.preventDefault();
-      visaFel(fel);
-      return;
-    }
-    // Steg 1 nar kontot redan finns: bladdra vidare utan serveranrop.
+    // Steg 1 nar kontot redan finns: bladdra vidare utan serveranrop. Kontot
+    // ar skapat och losenordsfaltet borta, sa steget provas inte igen.
     if (steg === 1 && kontoRedan) {
       e.preventDefault();
       rensa();
       setSteg(2);
+      return;
+    }
+    const fel = validera(steg, e.currentTarget);
+    if (fel) {
+      e.preventDefault();
+      visaFel(fel);
       return;
     }
     // Skydd mot dubbel inskickning (CLAUDE.md, "Ingen knapp får skickas två
@@ -352,24 +356,26 @@ export function RegistreraFlode({
                 Attributet hidden och ingen layoutklass: en klass som satter
                 display skulle vinna over attributet.
                 Avstangt utanfor steg 1: ett avstangt falt skickas inte, sa
-                losenordet foljer inte med bostaden i steg 2 – kontot ar
-                redan skapat och servern laser det inte dar (fynd 13,
-                testrundan 2026-12-21). Vardet ligger kvar i tillstandet om
-                hon gar tillbaka. */}
-            <div hidden={upptagen}>
-              <LosenordFalt
-                etikett="Lösenord"
-                fel={felFor("losenord")}
-                name="losenord"
-                disabled={steg !== 1}
-                autoComplete="new-password"
-                {...markering("losenord")}
-                value={losenord}
-                onChange={(e) => setLosenord(e.target.value)}
-                inputKlass={VAGEN_IN_INPUT_KLASS}
-              />
-              <Kravrad uppfyllt={losenordetRacker} />
-            </div>
+                losenordet foljer inte med bostaden i steg 2 (fynd 13,
+                testrundan 2026-12-21). Nar kontot ar skapat finns faltet inte
+                alls, och vardet ar tomt: losenordet ska inte ligga kvar i
+                sidan (fynd 3, testrundan 2026-12-27). */}
+            {kontoRedan ? null : (
+              <div hidden={upptagen}>
+                <LosenordFalt
+                  etikett="Lösenord"
+                  fel={felFor("losenord")}
+                  name="losenord"
+                  disabled={steg !== 1}
+                  autoComplete="new-password"
+                  {...markering("losenord")}
+                  value={losenord}
+                  onChange={(e) => setLosenord(e.target.value)}
+                  inputKlass={VAGEN_IN_INPUT_KLASS}
+                />
+                <Kravrad uppfyllt={losenordetRacker} />
+              </div>
+            )}
           </div>
 
           {/* STEG 2 – BOSTADEN */}
