@@ -547,7 +547,7 @@ model mejlval {
   kalla        String? // var hon svarade
   svarad_at    DateTime?
   steg3        String? // "vantar" | "visad": fragan som registreringens sista steg
-  ark_visad_at DateTime? // fragan i arket efter ett sparat kvitto, en gang
+  ark_visad_at DateTime? // anvands inte sedan 2026-12-27: fragan stalls bara i registreringen
   skapad_at    DateTime  @default(now())
 
   anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)

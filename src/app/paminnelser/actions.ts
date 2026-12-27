@@ -7,17 +7,17 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { rapporteraFel } from "@/lib/feltrapportering";
 import { arGiltigtId } from "@/lib/giltigt-id";
-import { markeraArketVisat, sparaSvaret, tolkaSvar } from "@/lib/paminnelser/val";
+import { sparaSvaret, tolkaSvar } from "@/lib/paminnelser/val";
 import { prisma } from "@/lib/prisma";
 import { kravAnvandare } from "@/lib/session";
 import { VALKOMST_KAKA, VALKOMST_KAKA_SEKUNDER } from "@/lib/valkomst";
 
-/** Fragan i arket och reglaget i Inställningar. */
-export async function svaraOmMejlen(p: { svar: "ja" | "nej"; kalla: "ark" | "installningar" }): Promise<{ ok: boolean }> {
+/** Reglaget i Inställningar. */
+export async function svaraOmMejlen(p: { svar: "ja" | "nej" }): Promise<{ ok: boolean }> {
   const { id } = await kravAnvandare();
   const svar = p.svar === "ja" ? "ja" : "nej";
   try {
-    await sparaSvaret({ anvandareId: id, svar, kalla: p.kalla === "ark" ? "ark" : "installningar" });
+    await sparaSvaret({ anvandareId: id, svar, kalla: "installningar" });
     return { ok: true };
   } catch (fel) {
     rapporteraFel(fel, { sida: "paminnelser", anrop: "svaraOmMejlen", anvandareId: id });
@@ -44,17 +44,6 @@ export async function svaraISteg3(_foreg: { fel: boolean }, formData: FormData):
     secure: process.env.NODE_ENV === "production",
   });
   redirect("/");
-}
-
-/** Arket efter ett sparat kvitto visas en enda gang, ocksa for den som stanger
- *  det utan att svara. */
-export async function arketHarVisats(): Promise<void> {
-  const { id } = await kravAnvandare();
-  try {
-    await markeraArketVisat(id);
-  } catch (fel) {
-    rapporteraFel(fel, { sida: "paminnelser", anrop: "arketHarVisats", anvandareId: id });
-  }
 }
 
 /** "Det är redan gjort" pa kortet Dags att deklarera. */

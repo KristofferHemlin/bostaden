@@ -21,7 +21,7 @@ export function PaminnelserKort({ pa: fran }: { pa: boolean }) {
     setFel(false);
     let ok = false;
     try {
-      ok = (await svaraOmMejlen({ svar: pa ? "nej" : "ja", kalla: "installningar" })).ok;
+      ok = (await svaraOmMejlen({ svar: pa ? "nej" : "ja" })).ok;
     } catch {
       ok = false;
     }

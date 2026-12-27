@@ -67,7 +67,7 @@ import AvstangningSida from "@/app/avstangning/[nyckel]/page";
 import { stangAvPaminnelserna } from "@/app/avstangning/[nyckel]/actions";
 import { POST as ettKlick } from "@/app/avstangning/[nyckel]/ett-klick/route";
 import { GET as deklareraGET } from "@/app/deklarera/route";
-import { arketHarVisats, deklarationenArGjord, svaraISteg3, svaraOmMejlen } from "@/app/paminnelser/actions";
+import { deklarationenArGjord, svaraISteg3, svaraOmMejlen } from "@/app/paminnelser/actions";
 import { slutforRegistrering } from "@/app/registrera/actions";
 import { RegistreraFlode } from "@/app/registrera/flode";
 import PaminnelserSida from "@/app/registrera/paminnelser/page";
@@ -196,7 +196,7 @@ describe("registreringen", () => {
     h.kakor.clear();
     await rendera(await oversikt({ sparat: kvitto }));
     expect(text()).toContain("Kvittot är sparat");
-    expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
+    expect(text()).not.toContain(T.FRAGA_RUBRIK);
     expect(val(NY_ID)).toMatchObject({ svar: null, steg3: "visad" });
   });
 
@@ -227,48 +227,19 @@ describe("svaret i registreringens sista steg", () => {
   });
 
   it("den som redan svarat får inte steget igen", async () => {
-    await svaraOmMejlen({ svar: "nej", kalla: "ark" });
+    await svaraOmMejlen({ svar: "nej" });
     expect(await dit(() => PaminnelserSida())).toBe("/");
   });
 });
 
-describe("arket efter ett sparat kvitto", () => {
-  it.each([["ja", T.FRAGA_JA], ["nej", T.FRAGA_NEJ]] as const)("frågar en gång; %s sparas och stänger arket utan bekräftelse", async (svar, namn) => {
-    const sida = svar === "ja" ? await oversikt({ sparat: KVITTO }) : await KvittolistaSida({ searchParams: Promise.resolve({ sparat: KVITTO }) });
-    await rendera(sida);
-    expect(text()).toContain(T.FRAGA_RUBRIK);
-    expect(val()?.ark_visad_at).toBeTruthy();
-    await tryck(knapp(namn));
-    expect(val()).toMatchObject({ svar, kalla: "ark", textversion: T.TEXTVERSION });
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-  });
-
-  it("den som stänger utan att svara får den inte igen, och har inte sagt något", async () => {
-    await arketHarVisats();
+describe("frågan ställs bara i registreringen", () => {
+  it("ett befintligt konto får den varken på översikten eller i kvittolistan efter ett sparat kvitto", async () => {
     await rendera(await oversikt({ sparat: KVITTO }));
-    expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
-    expect(val()?.svar).toBeNull();
-  });
-
-  it.each([["ja"], ["nej"]] as const)("den som svarat %s får inte frågan", async (svar) => {
-    await svaraOmMejlen({ svar, kalla: "installningar" });
-    await rendera(await oversikt({ sparat: KVITTO }));
-    expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
-  });
-
-  it("inte utan ett sparat kvitto", async () => {
-    await rendera(await oversikt());
-    expect(document.querySelector("[data-paminnelsefraga]")).toBeNull();
-  });
-
-  it("går sparningen fel säger arket det, och svaret går att ge igen", async () => {
-    await rendera(await oversikt({ sparat: KVITTO }));
-    const fel = vi.spyOn(h.db.klient, "$transaction").mockRejectedValueOnce(new Error("nere"));
-    await tryck(knapp(T.FRAGA_JA));
-    expect(document.querySelector('[role="alert"]')?.textContent).toBe(T.SVARET_SPARADES_INTE);
-    fel.mockRestore();
-    await tryck(knapp(T.FRAGA_JA));
-    expect(val()?.svar).toBe("ja");
+    expect(text()).toContain("Kvittot är sparat");
+    expect(text()).not.toContain(T.FRAGA_RUBRIK);
+    await rendera(await KvittolistaSida({ searchParams: Promise.resolve({ sparat: KVITTO }) }));
+    expect(text()).toContain("Kvittot är sparat");
+    expect(text()).not.toContain(T.FRAGA_RUBRIK);
   });
 });
 
@@ -282,7 +253,7 @@ describe("Inställningar", () => {
     expect(reglage().getAttribute("aria-checked")).toBe("false");
     expect(text()).toContain(T.INSTALLNING_UNDER);
     await tryck(reglage());
-    expect(val()).toMatchObject({ svar: "ja", kalla: "installningar" });
+    expect(val()).toMatchObject({ svar: "ja" });
     expect(reglage().getAttribute("aria-checked")).toBe("true");
     await tryck(reglage());
     expect(val()?.svar).toBe("nej");
@@ -292,7 +263,7 @@ describe("Inställningar", () => {
   });
 
   it("går sparningen fel står reglaget som det var, och sidan säger det", async () => {
-    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
+    await svaraOmMejlen({ svar: "ja" });
     await sida();
     const fel = vi.spyOn(h.db.klient, "$transaction").mockRejectedValueOnce(new Error("nere"));
     await tryck(reglage());
@@ -305,7 +276,7 @@ describe("Inställningar", () => {
 
 describe("avstängningen från ett mejl", () => {
   beforeEach(async () => {
-    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
+    await svaraOmMejlen({ svar: "ja" });
     h.db.lagg("paminnelsemejl", { anvandare_id: ANNA, sort: "april", period: "2027", nyckel: NYCKEL });
     h.inloggad = null;
   });
@@ -360,7 +331,7 @@ describe("Dags att deklarera, i appen", () => {
     await rendera(await oversikt());
     expect(kortet()).toBeNull();
     vi.setSystemTime(new Date("2027-03-20T10:00:00Z"));
-    await svaraOmMejlen({ svar: "ja", kalla: "ark" });
+    await svaraOmMejlen({ svar: "ja" });
     await rendera(await oversikt());
     expect(kortet()).toBeNull();
   });

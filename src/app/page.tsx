@@ -94,9 +94,8 @@ import {
 import { Kvittorad } from "@/components/kvittorad";
 import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { DeklareraKort } from "@/components/paminnelser/deklarera-kort";
-import { PaminnelseArk } from "@/components/paminnelser/fraga-ark";
 import { kanVisaDeklarationskortet } from "@/lib/paminnelser/regler";
-import { attDeklarera, fraganAterstar, lasMejlval } from "@/lib/paminnelser/val";
+import { attDeklarera, lasMejlval } from "@/lib/paminnelser/val";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import {
   ChecklistaIkon,
@@ -259,9 +258,6 @@ export default async function Oversikt({
   // Registreringen satter kakan nar bostaden sparats; rutan tar bort den
   // (docs/design.md, "Välkomstrutan efter registreringen").
   const valkomst = (await cookies()).get(VALKOMST_KAKA)?.value === "1";
-  // Fragan om mejlen i ett ark, en gang efter ett sparat kvitto for den som inte
-  // har svarat (beslutat av Kristoffer 2026-12-27).
-  const visaFragan = !valkomst && sparatKvitto && bostad.forsaljningsdatum === null && fraganAterstar(mejlval);
   // Kortet Dags att deklarera, pa varen aret efter forsaljningen.
   const idag = idagISverige();
   const saldaForraAret = kanVisaDeklarationskortet(mejlval.svar, idag) ? await attDeklarera(anvandareId, idag) : [];
@@ -393,7 +389,6 @@ export default async function Oversikt({
       {/* Valkomstrutan, en gang, direkt efter registreringen
           (src/lib/valkomst.ts). */}
       {valkomst ? <Valkomstruta /> : null}
-      {visaFragan ? <PaminnelseArk /> : null}
       {/* Ingen synlig sidrubrik (se ovan), men sidan har en: utan den har en
           skarmlasare ingen titel att meddela nar sidan oppnas. Forstaskarmen
           har en synlig rubrik i stallet. */}

@@ -1,7 +1,6 @@
-// Innehallet i fragan om mejlen, samma i registreringens sista steg och i arket
-// efter ett sparat kvitto (beslutat av Kristoffer 2026-12-27): ett ja galler
-// alla mejl, annars kommer inga. Darfor star allt ett ja omfattar ovanfor
-// knappen. Bilderna visar nar paminnelserna kommer och gar inte att valja.
+// Innehallet i fragan om mejlen, registreringens sista steg (beslutat av
+// Kristoffer 2026-12-27): ett ja galler alla mejl, annars kommer inga. Darfor
+// star allt ett ja omfattar ovanfor knappen. Bilderna visar nar paminnelserna kommer och gar inte att valja.
 
 import { ARSTIDER } from "@/lib/paminnelser/regler";
 import { FRAGA_INNEHALL } from "@/lib/paminnelser/texter";

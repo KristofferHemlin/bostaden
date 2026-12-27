@@ -10,7 +10,7 @@ import type { Svar } from "./regler";
 import { TEXTVERSION } from "./texter";
 
 /** Var svaret gavs. */
-export type Kalla = "registrering" | "ark" | "installningar" | "mejl" | "skrapanmalan";
+export type Kalla = "registrering" | "installningar" | "mejl" | "skrapanmalan";
 
 const PAMINNELSER = "paminnelser";
 
@@ -18,15 +18,6 @@ export interface Mejlvalet {
   svar: Svar | null;
   /** Fragan vantar som registreringens sista steg och har inte visats. */
   steg3Vantar: boolean;
-  /** Fragan har visats, i registreringen eller i arket efter ett sparat kvitto. */
-  fraganVisad: boolean;
-}
-
-/** Ska arket fraga efter ett sparat kvitto? Ingen far fragan tva ganger: den
- *  galler bara konton som aldrig natt registreringens sista steg, alltsa de som
- *  fanns fore fragan och de som kom in via en inbjudan. */
-export function fraganAterstar(val: Mejlvalet): boolean {
-  return !val.fraganVisad && val.svar === null;
 }
 
 export function tolkaSvar(varde: string | null | undefined): Svar | null {
@@ -36,12 +27,11 @@ export function tolkaSvar(varde: string | null | undefined): Svar | null {
 export async function lasMejlval(anvandareId: string): Promise<Mejlvalet> {
   const rad = await prisma.mejlval.findFirst({
     where: { anvandare_id: anvandareId, sort: PAMINNELSER },
-    select: { svar: true, steg3: true, ark_visad_at: true },
+    select: { svar: true, steg3: true },
   });
   return {
     svar: tolkaSvar(rad?.svar),
     steg3Vantar: rad?.steg3 === "vantar" && rad.svar === null,
-    fraganVisad: rad?.steg3 === "visad" || rad?.ark_visad_at != null,
   };
 }
 
@@ -77,10 +67,6 @@ export async function latFraganVanta(anvandareId: string): Promise<void> {
 /** Steget visas. Oversikten leder inte dit igen. */
 export async function markeraSteg3Visat(anvandareId: string): Promise<void> {
   await skriv(prisma, anvandareId, PAMINNELSER, { steg3: "visad" });
-}
-
-export async function markeraArketVisat(anvandareId: string): Promise<void> {
-  await skriv(prisma, anvandareId, PAMINNELSER, { ark_visad_at: new Date() });
 }
 
 /** Bostaderna hon salde forra aret och inte har sagt ar deklarerade. */

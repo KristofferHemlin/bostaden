@@ -32,8 +32,6 @@ import { ChevronNed, Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { Kvittorad } from "@/components/kvittorad";
 import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
-import { PaminnelseArk } from "@/components/paminnelser/fraga-ark";
-import { fraganAterstar, lasMejlval } from "@/lib/paminnelser/val";
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
 import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
@@ -132,9 +130,6 @@ export default async function KvittolistaSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const granser = innehavsgranser(bostad);
   const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
-  // Fragan om paminnelser, en gang, for den som inte har svarat – samma som pa
-  // oversikten.
-  const fraga = sparatKvitto && bostad.forsaljningsdatum === null ? fraganAterstar(await lasMejlval(anvandareId)) : false;
 
   // Ingangen till genomgangen: antal kvitton som varken ar arkiverade eller
   // kopplade till en hog. Kortet visas forst nar de ar tva eller fler
@@ -237,7 +232,6 @@ export default async function KvittolistaSida({
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
           "Kvittosidorna, ny form"). */}
       {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
-      {fraga ? <PaminnelseArk /> : null}
       {kostnadRader.length === 0 ? (
         <Kort className="p-5">
           <p className="font-rubrik text-lg text-text-primar">

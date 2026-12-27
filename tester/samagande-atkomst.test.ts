@@ -1747,7 +1747,6 @@ const UNDANTAG: Record<string, string> = {
   "sida /guider/reparationer-och-underhall": "publik text",
   "action svaraOmMejlen": "hennes eget svar om mejlen; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
   "action svaraISteg3": "hennes eget svar om mejlen; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
-  "action arketHarVisats": "att frågan visats för henne; tar inget id och rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
   "action deklarationenArGjord": "en annans bostad avvisas – prövas i tester/paminnelser-flodet.test.ts",
   "action stangAvPaminnelserna": "utan inloggning, med nyckeln ur ett mejl; rör inga bostadsrader – prövas i tester/paminnelser-flodet.test.ts",
   "sida /avstangning/[nyckel]": "publik; visar inget ur kontot – prövas i tester/paminnelser-flodet.test.ts",
