@@ -1222,6 +1222,10 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 > Före köpet: **Före köpet 2020-05-14. Kontrollera året.**
 >
 > Efter försäljningen: **Datumet ligger efter försäljningen 2026-09-01. Det kan stämma – en faktura för arbete du gjorde innan räknas ändå.**
+>
+> Efter försäljningen, besvarat ja: **Datumet ligger efter försäljningen 2026-09-01. Du har svarat att arbetet gjordes innan, så kvittot räknas med.**
+>
+> Efter försäljningen, besvarat nej: **Datumet ligger efter försäljningen 2026-09-01. Du har svarat att arbetet gjordes efter, så kvittot räknas inte med.**
 
 Den första är kort och uppmanar, eftersom ett datum före tillträdet nästan alltid är ett feltypat årtal eller ett kvitto som inte är ditt. Ett fel årtal är dessutom dyrare än det ser ut: beloppet hamnar i fel kalenderår, kan fälla hela det årets avdrag under tröskeln, och faller nu dessutom ur underlaget helt.
 
@@ -3272,7 +3276,7 @@ Grupprubriken sitter därför **tätt mot sina knappar och har luft ovanför** �
 | Rubriken | *"Gjort om något?"* |
 | Frågan | *"Har du renoverat samma sak mer än en gång?"* |
 | Hjälptexten | *"Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025."* |
-| Över listan | *"Bocka för det du gjorde om senare"* |
+| Över listan | *"Bocka för de äldre gångerna. Den senaste ska stå kvar."* |
 | Under ett arbete utan bock | *"Räknas"* |
 | Under ett arbete med bock | *"Räknas inte, gjordes om senare"* |
 | Rubriken över resten | *"Övriga arbeten"* |
@@ -4389,12 +4393,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
 | Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
 | Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
-| Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden har fler än en medlem | *"Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0."* |
+| Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden delas: fler än en medlem, eller en egen andel under 100 % | *"Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0."* |
 | När försäljningsutgifterna saknas | *"Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0."* |
 | Köpkostnaderna, vad, småhus | *"Lagfart (stämpelskatt), pantbrev och provision."* |
 | Köpkostnaderna, vad, bostadsrätt | *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* |
 | Köpkostnaderna, vems, ensam ägare | *"Det du betalade när du köpte. Hade du inga, skriv 0."* |
-| Köpkostnaderna, vems, köpte samma dag | *"Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0."* |
+| Köpkostnaderna, vems, köpte samma dag eller en egen andel under 100 % utan att ha köpt in sig | *"Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0."* |
 | Köpkostnaderna, vems, köpte in sig | *"Det du betalade när du köpte din andel. Hade du inga, skriv 0."* |
 | När köpkostnaderna saknas | *"Ange köpkostnaderna i kronor. Hade du inga, skriv 0."* |
 | Rubriken över kvittona | *"Underlaget bygger på"* |
