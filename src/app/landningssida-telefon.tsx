@@ -112,7 +112,7 @@ export function Telefonen() {
           className={`absolute right-[-56px] top-[-104px] z-[2] hidden w-[150px] rotate-6 rounded bg-yta-upphojd px-3 pb-4 pt-3 font-mono text-[11px] leading-[1.45] text-text-primar sm:block motion-safe:animate-[lp-papper_9s_ease-in-out_infinite] ${SKUGGA}`}
         >
           <div className="absolute inset-x-2 top-2.5 h-0.5 bg-accent-ljus opacity-0 shadow-[0_0_12px_var(--accent-ljus)] motion-safe:animate-[lp-skanna_9s_ease-in-out_infinite]" />
-          <div className="mb-1.5 text-center font-bold tracking-[0.06em]">BYGGMAX</div>
+          <div className="mb-1.5 text-center font-bold tracking-[0.06em]">BYGGHANDELN</div>
           Ekparkett 14 kvm
           <br />
           Underlag
