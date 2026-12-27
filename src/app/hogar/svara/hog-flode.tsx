@@ -71,6 +71,7 @@ export function HogFlode({
   kvitton,
   flerAgare,
   hogarna = HOGARNAS_ADRESS,
+  stang,
   namnForslag,
   upplatelseform,
 }: {
@@ -83,6 +84,9 @@ export function HogFlode({
   /** De hogar hon kom fran: slutforsaljningens eller en delforsaljnings
    *  (src/lib/hogar.ts). Stang och sparandet leder dit. */
   hogarna?: string;
+  /** Dit Stäng leder, om inte till `hogarna`: deklarationen, nar hon kom
+   *  fran en fraga i taget (fynd 2, testrundan 2026-12-27). */
+  stang?: string;
 }) {
   const router = useRouter();
   const [resultat, action, pagar] = useActionState(laggIHog, START);
@@ -233,7 +237,7 @@ export function HogFlode({
       <Topprad
         titel={SORTERA_KVITTON}
         avbryt={
-          <Link href={hogarna} className={AVBRYT_KLASS}>
+          <Link href={stang ?? hogarna} className={AVBRYT_KLASS}>
             Stäng
           </Link>
         }

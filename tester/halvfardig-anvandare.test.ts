@@ -198,13 +198,14 @@ describe("vad en halvfärdig användare ser", () => {
     expect(svara[0].searchParams.get("fran")).toBe("aterstar");
     expect(svara[0].searchParams.get("tillbaka")).toMatch(/^\/export\/(forsaljning|svara\/forsaljning(\?av=\d+)?)$/);
 
-    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/hogar),
-    // och fragan leder sedan 2026-12-23 direkt till sorteringen av just det
-    // kvittot, inte till listan (Kristoffer, docs/design.md).
+    // Det fria kvittot sorteras i hogarna sedan 2026-12-21 (src/app/hogar).
+    // Bostaden har arbeten, sa fragan visar dem och "+ Ett nytt arbete", som
+    // leder till sorteringen av just det kvittot (fynd 2, testrundan
+    // 2026-12-27, forslag A; till dess ledde fragan alltid dit direkt).
     const kvittot = await sida(Fragan(`kvitto-${ids.fri}`));
     inget(kvittot, "frågan om kvittot");
     expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
-    const tillHogarna = [...kvittot.querySelectorAll("a")].filter((a) => a.textContent === "Svara").map((a) => a.getAttribute("href"));
+    const tillHogarna = [...kvittot.querySelectorAll("a[data-nytt-projekt]")].map((a) => a.getAttribute("href"));
     // Med vägen tillbaka till deklarationen, så att Räkna inte med det och
     // ett sparat svar leder dit och inte till sorteringen (beslutat av
     // Kristoffer 2026-12-27).
