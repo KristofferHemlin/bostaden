@@ -11,7 +11,7 @@ import type { Svarsvag } from "./checklista";
 import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 import { sorteringAvKvittot } from "@/lib/hogar";
 
-const INSTALLNINGARNA = "/installningar?fran=deklaration";
+export const INSTALLNINGARNA = "/installningar?fran=deklaration";
 
 export function svarsvagFor(
   d: Deklaration,
@@ -68,11 +68,12 @@ export function svarsvagFor(
         // Ett kvitto utan hog leder direkt till sorteringen av just det
         // kvittot, dar bada vagarna finns: fragorna och "Räkna inte med det"
         // (docs/design.md, Kristoffer 2026-12-23; till dess till listan).
+        // Efter svaret tillbaka hit (Kristoffer 2026-12-27).
         if (k.skal === "utan_hog") {
-          return { slag: "sida", href: sorteringAvKvittot(k.id, d) };
+          return { slag: "sida", href: sorteringAvKvittot(k.id, d, tillbaka) };
         }
         // Ett nytt projekt med kvittot valt; ett kvitto utan belopp eller
-        // betaldatum kompletteras pa sin egen skarm, som fran Återstår; ett
+        // datum kompletteras pa sin egen skarm, som fran Återstår; ett
         // projekt som vantar pa fragor besvarar dem i sin redigering.
         const href =
           k.skal === "vantar_pa_fragor"

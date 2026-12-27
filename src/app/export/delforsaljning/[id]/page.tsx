@@ -20,14 +20,14 @@ import {
   delforsaljningensRubrik,
   fragansText,
 } from "@/lib/deklaration-text";
-import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { hamtaDeklarationerna, samlatForeDelforsaljningen } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../../checklista";
 import { RedanDeklareradSvar } from "../../deklaration-svar";
 import { DelforsaljningKort } from "../../delforsaljning";
 import { svarsvagFor } from "../../svarsvag";
 import { fragelistansAdress } from "@/lib/tillbaka";
-import { kortSvar } from "../../kortsvar";
+import { kortSvar, ombildningsSvar } from "../../kortsvar";
 
 export const metadata = { title: "Deklaration" };
 
@@ -77,10 +77,11 @@ export default async function DelforsaljningSida({
         <Checklista
           deklaration={d}
           delad={vy.fakta.delad}
-          antalKvitton={vy.fakta.antalKvitton}
-          antalProjekt={vy.underlag.projektRader.length}
+          antalKvitton={samlatForeDelforsaljningen(vy.underlag, d.datum).antalKvitton}
+          antalProjekt={samlatForeDelforsaljningen(vy.underlag, d.datum).antalProjekt}
           svarsvag={svarsvagFor(d, vy, sok?.fragor === "1" ? fragelistansAdress(d) : undefined)}
           svar={(f) => kortSvar(f, d, vy)}
+          ombildning={ombildningsSvar(vy)}
           beloppen={`/export/delforsaljning/${id}`}
         />
       ) : (

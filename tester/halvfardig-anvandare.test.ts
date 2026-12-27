@@ -205,7 +205,10 @@ describe("vad en halvfärdig användare ser", () => {
     inget(kvittot, "frågan om kvittot");
     expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
     const tillHogarna = [...kvittot.querySelectorAll("a")].filter((a) => a.textContent === "Svara").map((a) => a.getAttribute("href"));
-    expect(tillHogarna).toEqual([`/hogar/svara?k=${ids.fri}`]);
+    // Med vägen tillbaka till deklarationen, så att Räkna inte med det och
+    // ett sparat svar leder dit och inte till sorteringen (beslutat av
+    // Kristoffer 2026-12-27).
+    expect(tillHogarna).toEqual([`/hogar/svara?k=${ids.fri}&tillbaka=${encodeURIComponent("/export/forsaljning")}`]);
   });
 });
 

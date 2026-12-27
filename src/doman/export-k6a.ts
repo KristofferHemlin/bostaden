@@ -364,7 +364,7 @@ const FASTA_NOLLFORKLARINGAR = {
     // Hart mellanslag i "räknas inte": negationen star aldrig ensam, och
     // utan det haller orden ihop bara av en slump (docs/design.md,
     // "Nybyggd-förklaringen håller ihop av en slump").
-    "Allt var nytt vid tillträdet, så reparationer räknas\u00a0inte.",
+    "Allt var nytt när du köpte, så reparationer räknas\u00a0inte.",
   tidigare_gang_samma_del: SAMMA_DEL_SKAL,
 } as const;
 

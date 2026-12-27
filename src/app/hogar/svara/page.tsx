@@ -8,6 +8,7 @@ import { HogFlode } from "./hog-flode";
 import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 
 export const metadata = { title: "Sortera kvitton" };
@@ -28,9 +29,11 @@ export default async function SvaraForHogSida({
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
   ]);
   const urval = kvitton.filter((k) => valda.has(k.id));
-  // `d` ar en delforsaljnings id; `tillbaka` kvittots sida, nar hon borjade
-  // dar. Allt annat ger hogarna.
+  // `tillbaka` deklarationens fragor, nar hon kom fran en fraga om kvittot
+  // (Kristoffer 2026-12-27); `d` en delforsaljnings id; `tillbaka` kvittots
+  // sida, nar hon borjade dar. Allt annat ger hogarna.
   const hogarna =
+    tolkaTillbaka(sok.tillbaka) ??
     (typeof sok.d === "string" ? tolkaHogarnasAdress(`${HOGARNAS_ADRESS}/${sok.d}`) : null) ??
     tolkaHogflodetsRetur(sok.tillbaka) ??
     HOGARNAS_ADRESS;

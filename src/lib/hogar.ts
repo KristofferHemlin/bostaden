@@ -9,6 +9,7 @@
 // annat.
 
 import type { Atgardstyp } from "@/doman/typer";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 
 /** Sorteringsflodets titel (docs/design.md, "Sortera kvittona"). */
 export const SORTERA_KVITTON = "Sortera kvitton";
@@ -28,10 +29,11 @@ export function hogarnasAdress(d: { slag: "slut" | "del"; id?: string }): string
 }
 
 /** Sorteringen av just ett kvitto, fran deklarationens fraga om det. Efter
- *  sparandet leder den till deklarationens hogar (docs/design.md, Kristoffer
- *  2026-12-23). */
-export function sorteringAvKvittot(kostnadId: string, d: { slag: "slut" | "del"; id?: string }): string {
-  return `${HOGARNAS_ADRESS}/svara?k=${kostnadId}${d.slag === "del" ? `&d=${d.id}` : ""}`;
+ *  svaret leder den tillbaka till fragorna, `tillbaka` (beslutat av Kristoffer
+ *  2026-12-27; till dess till deklarationens hogar). */
+export function sorteringAvKvittot(kostnadId: string, d: { slag: "slut" | "del"; id?: string }, tillbaka?: string): string {
+  const bas = `${HOGARNAS_ADRESS}/svara?k=${kostnadId}${d.slag === "del" ? `&d=${d.id}` : ""}`;
+  return tillbaka ? `${bas}&tillbaka=${encodeURIComponent(tillbaka)}` : bas;
 }
 
 /** En hogaradress ur formular eller adressfalt, eller null for allt annat –
@@ -42,11 +44,16 @@ export function tolkaHogarnasAdress(varde: unknown): string | null {
 
 const KVITTOTS_MONSTER = new RegExp(`^/kostnad/${UUID}$`);
 
-/** Dit hogflodet leder efter svaret eller Stäng: hogarna hon kom fran, eller
+/** Dit hogflodet leder efter svaret eller Stäng: hogarna hon kom fran,
  *  kvittots sida nar hon borjade dar ("+ Ett nytt projekt", vagen tillbaka
- *  beslutad av Kristoffer 2026-12-16). Allt annat ar null. */
+ *  beslutad av Kristoffer 2026-12-16), eller deklarationens fragor nar hon kom
+ *  fran en fraga om kvittot (Kristoffer 2026-12-27). Allt annat ar null. */
 export function tolkaHogflodetsRetur(varde: unknown): string | null {
-  return tolkaHogarnasAdress(varde) ?? (typeof varde === "string" && KVITTOTS_MONSTER.test(varde) ? varde : null);
+  return (
+    tolkaHogarnasAdress(varde) ??
+    tolkaTillbaka(varde) ??
+    (typeof varde === "string" && KVITTOTS_MONSTER.test(varde) ? varde : null)
+  );
 }
 
 export type Hog = "forbattring" | "delvis" | "reparation" | "vantar";

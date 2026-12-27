@@ -26,7 +26,7 @@ import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
 import { fragelistansAdress } from "@/lib/tillbaka";
-import { kortSvar } from "../kortsvar";
+import { kortSvar, ombildningsSvar } from "../kortsvar";
 
 export const metadata = { title: "Deklaration" };
 
@@ -62,6 +62,7 @@ export default async function SlutforsaljningSida({
           // tillbaka hit, till fragorna (docs/design.md, 2026-12-23).
           svarsvag={svarsvagFor(slut, vy, sok?.fragor === "1" ? fragelistansAdress(slut) : undefined)}
           svar={(f) => kortSvar(f, slut, vy)}
+          ombildning={ombildningsSvar(vy)}
           beloppen="/export/forsaljning"
         />
       ) : (

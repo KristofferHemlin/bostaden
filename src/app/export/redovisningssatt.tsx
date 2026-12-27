@@ -256,7 +256,14 @@ export function Redovisningssatt({
         resultatet"): samma tal som resultatraden, pa det valda sattet. Inte
         for en bostadsratt, dar talet ar fore foreningens tal. */}
     {bostadsratt ? null : (
-      <ResultatetsDelKort resultat={resultatet} gemensamt={satt === "gemensamt"} preliminart={preliminart} />
+      <ResultatetsDelKort
+        resultat={resultatet}
+        gemensamt={satt === "gemensamt"}
+        // Bara hennes andel: Bara min andel, eller egna belopp nar andelarna
+        // kom vid olika tillfallen. En ensam agare har inget annat tal.
+        egen={satt === "minAndel" && (olikaTillfallen !== undefined || andel !== null)}
+        preliminart={preliminart}
+      />
     )}
     </>
   );

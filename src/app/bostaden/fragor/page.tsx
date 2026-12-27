@@ -13,6 +13,8 @@ import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { bostadHeader } from "@/lib/bostad-header";
 import { prisma } from "@/lib/prisma";
 import { tolkaTillbaka } from "@/lib/tillbaka";
+import { DEKLARATION_RUBRIK, delforsaljningensRubrik, slutforsaljningRubrik } from "@/lib/deklaration-text";
+import { sparadDag } from "@/lib/format";
 import { kravBostad } from "@/lib/session";
 import { TILL_OVERSIKTEN } from "../sida";
 import { nastaEfterProjekt } from "@/lib/fragor-efter-projekt";
@@ -47,6 +49,18 @@ export default async function FragorOmBostadenSida({
   // lett – projektets sida nar det andrades. Ett id som inte ar ett av
   // bostadens projekt ger listan.
   const franProjekt = fran === "projekt";
+  // Tillbakalanken bar namnet pa deklarationen hon kom fran, "Försäljningen
+  // {år}" eller "Delförsäljningen {år}" (beslutat av Kristoffer 2026-12-27;
+  // till dess "Deklaration", fast den ledde till forsaljningen).
+  const delId = tillbaka?.match(/^\/export\/(?:delforsaljning|svara)\/([0-9a-f-]{36})/)?.[1] ?? null;
+  const delStart = delId
+    ? (await prisma.agarperiod.findFirst({ where: { id: delId, bostad_id: bostadId }, select: { fran: true } }))?.fran
+    : null;
+  const deklarationensNamn = delStart
+    ? delforsaljningensRubrik(Number(sparadDag(delStart).slice(0, 4)))
+    : bostad.forsaljningsdatum && tillbaka && !delId
+      ? slutforsaljningRubrik(Number(sparadDag(bostad.forsaljningsdatum).slice(0, 4)))
+      : DEKLARATION_RUBRIK;
   const projektId =
     franProjekt && sok?.projekt && arGiltigtId(sok.projekt)
       ? ((
@@ -66,7 +80,7 @@ export default async function FragorOmBostadenSida({
           ? TILL_OVERSIKTEN
           : franProjekt
             ? { href: "/kostnad", text: "Kvitton" }
-            : { href: tillbaka ?? "/export", text: "Deklaration" }
+            : { href: tillbaka ?? "/export", text: deklarationensNamn }
       }
     >
       <BostadsfragorFormular

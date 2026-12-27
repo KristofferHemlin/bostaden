@@ -154,13 +154,13 @@ export default async function DeklarationSida() {
 /** Rutan med streckad kant: bara i de tva lagen designfilen namner, och bara
  *  nar det finns en deklaration (2026-12-18). */
 function rutaFor(vy: Deklarationsvy): string | null {
-  const slut = vy.deklarationer.some((d) => d.slag === "slut");
+  const slut = vy.deklarationer.find((d) => d.slag === "slut");
   const del = vy.deklarationer.filter((d) => d.slag === "del");
   if (vy.deklarationer.length === 0) return null;
   if (vy.satt === "samma_dag") return RUTA_SAMMA_DAG;
   if (vy.satt === "olika" && slut && del.length > 0) {
     const senaste = del[0];
-    return rutaSaljaren(senaste.ar, vy.kopare.get(senaste.id) ?? null);
+    return rutaSaljaren(senaste.ar, slut.ar, vy.kopare.get(senaste.id) ?? null);
   }
   return null;
 }

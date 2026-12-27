@@ -169,7 +169,7 @@ describe("deklarationen före försäljningen", () => {
     expect(s.querySelector("[data-deklarationsruta]")).toBeNull();
   });
 
-  it("delägare som köpte samma dag: meningen i ni-form, och inte rutan om att svara för båda", async () => {
+  it("delägare som köpte samma dag: meningen i du-form, och inte rutan om att svara för båda", async () => {
     seeda({ delad: true, projekt: true });
     kvitto({ projekt: true });
     const s = await deklarationen();

@@ -156,6 +156,7 @@ function AtgardFormular({
         <input type="hidden" name="projekt_id" value={atgard.id} />
         {andra ? <input type="hidden" name="andra" value="1" /> : null}
         {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
+        <input type="hidden" name="av" value={antal} />
 
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}

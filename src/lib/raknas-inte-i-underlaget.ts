@@ -152,5 +152,13 @@ export function projektSummaSomRaknasInte(
  *  raknar dem, liksom "Inlagt {ar}" – de ar inlagda – men de raknas aldrig i
  *  underlaget. */
 export function arssummaSomRaknasInte(kostnader: readonly Kostnad[], granser: Innehavsgranser): number {
-  return summeraInlagt(kostnader.filter((k) => raknasInteIUnderlaget(k, granser)));
+  // Bara det som ar avgjort (Kristoffer 2026-12-27, punkt 18 A): ett kvitto
+  // efter forsaljningen med fragan om arbetet obesvarad ar en oppen fraga,
+  // som ett osorterat kvitto, och ar inte med. Svaret nej ar med.
+  return summeraInlagt(
+    kostnader.filter(
+      (k) =>
+        raknasInteIUnderlaget(k, granser) && efterForsaljningen(k, granser.forsaljningsdatum) !== "obesvarad",
+    ),
+  );
 }

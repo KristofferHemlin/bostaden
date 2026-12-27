@@ -13,6 +13,7 @@ import {
   RESULTAT_HJALP,
   RESULTAT_RUBRIK,
   RESULTAT_STEG1,
+  RESULTAT_STEG1_EGEN,
   RESULTAT_STEG2,
   RESULTAT_STEG3,
 } from "@/lib/resultatets-del-text";
@@ -36,12 +37,15 @@ function Steg({ nr, children }: { nr: number; children: React.ReactNode }) {
 export function ResultatetsDelKort({
   resultat,
   gemensamt = false,
+  egen = false,
   preliminart = false,
 }: {
   /** Resultatet i oren som kortet ovanfor visar det, negativt for en forlust. */
   resultat: number | null;
   /** Talen ar hela bostadens, vid Gemensamma belopp. */
   gemensamt?: boolean;
+  /** Talen ar bara hennes andel, vid Bara min andel eller egna belopp. */
+  egen?: boolean;
   preliminart?: boolean;
 }) {
   const r = resultatetsDel(resultat);
@@ -49,7 +53,7 @@ export function ResultatetsDelKort({
   const tal = (oren: number) => (
     <b className={`font-medium tabular-nums ${preliminart ? "text-text-sekundar" : ""}`}>{formateraKronor(oren)}</b>
   );
-  const [fore1, efter1] = RESULTAT_STEG1[r.slag];
+  const [fore1, efter1] = (egen ? RESULTAT_STEG1_EGEN : RESULTAT_STEG1)[r.slag];
   const [fore2, efter2] = RESULTAT_STEG2[r.slag];
   return (
     <Kort>

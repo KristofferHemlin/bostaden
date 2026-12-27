@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Redovisningssatt, type TvaTal } from "@/app/export/redovisningssatt";
 import { DelforsaljningKort } from "@/app/export/delforsaljning";
 import type { Delforsaljning } from "@/doman/delforsaljning";
 import { resultatetsDel } from "@/doman/resultatets-del";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
+
+// Adressens val av redovisningssätt, som sidan läser (src/app/export/redovisningssatt.tsx).
+const adress = vi.hoisted(() => ({ sok: new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => adress.sok }));
+afterEach(() => {
+  adress.sok = new URLSearchParams();
+});
 
 // Förlustens och vinstens del (CLAUDE.md, "Förlustens och vinstens del";
 // docs/design.md, "Så räknar Skatteverket resultatet"), beslutat av
@@ -115,7 +122,7 @@ describe("kortet under slutförsäljningens kort", () => {
     expect(f?.steg[1]).toBe(lydelse("Steg 2, förlust"));
   });
 
-  it("delägarna fick andelarna vid olika tillfällen: hennes egna tal, inget tillägg", () => {
+  it("delägarna fick andelarna vid olika tillfällen: hennes egna tal, Skriv din, inget tillägg", () => {
     const f = slut({
       andel: 50,
       olikaTillfallen: { inkopspris: kr(1_450_000) },
@@ -126,8 +133,25 @@ describe("kortet under slutförsäljningens kort", () => {
         inkopspris: tal(null, 1_450_000),
       },
     });
-    expect(f?.steg[0]).toBe(lydelse("Steg 1, förlust").replace("500 000", "250 000"));
+    expect(f?.steg[0]).toBe(lydelse("Steg 1 vid bara min andel, förlust").replace("500 000", "250 000"));
     expect(f?.steg[1]).toBe(lydelse("Steg 2, förlust").replace("250 000", "125 000"));
+  });
+
+  it("bara min andel: hennes tal och Skriv din, för en vinst och en förlust", () => {
+    adress.sok = new URLSearchParams("satt=egen");
+    const andel = {
+      andel: 50,
+      ruta4: ruta(0),
+    };
+    const vinst = slut({ ...andel, forsaljning: { pris: tal(2_300_000, 1_150_000), utgifter: tal(0), inkopspris: tal(2_000_000, 1_000_000) } });
+    expect(vinst?.steg[0]).toBe(lydelse("Steg 1 vid bara min andel, vinst"));
+    expect(vinst?.steg[1]).toBe(lydelse("Steg 2, vinst"));
+    const forlust = slut({ ...andel, ruta4: ruta(100_000, 50_000), forsaljning: { pris: tal(5_000_000, 2_500_000), utgifter: tal(100_000, 50_000), inkopspris: tal(5_800_000, 2_900_000) } });
+    expect(forlust?.steg[0]).toBe(lydelse("Steg 1 vid bara min andel, förlust"));
+    // Gemensamma belopp i samma läge: hela, med tillägget.
+    adress.sok = new URLSearchParams();
+    const gemensamt = slut({ ...andel, forsaljning: { pris: tal(2_300_000, 1_150_000), utgifter: tal(0), inkopspris: tal(2_000_000, 1_000_000) } });
+    expect(gemensamt?.steg[0]).toBe(`${lydelse("Steg 1, vinst").replace("150 000", "300 000")} ${lydelse("Tillägg i steg 1 vid gemensamma belopp")}`);
   });
 
   it("resultatet 0 kr: inget kort", () => {

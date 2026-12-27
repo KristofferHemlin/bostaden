@@ -66,8 +66,10 @@ export function delforsaljningUndertext(p: {
  *  projekt, och knuffen från deklarationen", 2026-12-18). */
 export const INGEN_DEKLARATION_ENSAM =
   "Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags.";
+// Ocksa for delagare i du-form, som resten av sidan (beslutat av Kristoffer
+// 2026-12-27; till dess "Ni har inte sålt …").
 export const INGEN_DEKLARATION_DELAD =
-  "Ni har inte sålt bostaden, så det finns ingen deklaration här än. Här ser ni det ni samlat och vad som behövs när det blir dags.";
+  "Du har inte sålt bostaden, så det finns ingen deklaration här än. Här ser du det du samlat och vad som behövs när det blir dags.";
 
 /** Knuffen till projekt pa deklarationssidan fore forsaljningen. */
 export function knuffProjektRubrik(antal: number): string {
@@ -81,10 +83,12 @@ export function knuffProjektRad(antal: number): string {
 export const RUTA_SAMMA_DAG =
   "Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda.";
 
-export function rutaSaljaren(delAr: number, kopare: string | null): string {
-  // En e-postadress skrivs som den ar, ocksa forst i en mening.
+export function rutaSaljaren(delAr: number, slutAr: number, kopare: string | null): string {
+  // En e-postadress skrivs som den ar, ocksa forst i en mening. Rutan visas
+  // bara nar bostaden ar sald, sa bada forsaljningarna ar gjorda (beslutat av
+  // Kristoffer 2026-12-27; till dess "andelen ni säljer nu").
   const vem = kopare ?? "Delägaren";
-  return `Du har två deklarationer för bostaden: andelen du sålde ${delAr} och andelen ni säljer nu. ${vem} har bara den senare.`;
+  return `Du har två deklarationer för bostaden: andelen du sålde ${delAr} och andelen ni sålde ${slutAr}. ${vem} har bara den senare.`;
 }
 
 export const SAMLAT_RUBRIK = "Det du har samlat";
@@ -175,7 +179,9 @@ export function fragansRadtext(
   f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga">,
   delad: boolean,
 ): string {
-  if (f.nyckel === "skick") return f.projekt?.namn ?? "";
+  // Raden namner skicket, inte bara arbetet (beslutat av Kristoffer
+  // 2026-12-27; till dess bara arbetets namn).
+  if (f.nyckel === "skick") return skickfragansText(f.projekt?.namn ?? "");
   if (f.nyckel === "kvitto") return f.kvittofraga ? kvittofragansText(f.kvittofraga) : "";
   if (f.nyckel === "arbete_fore_forsaljning") {
     return arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "");
@@ -293,3 +299,12 @@ export function deklarerasNar(ar: number): string {
 /** Under ruta 4 och 5 for den som kopt in sig (docs/design.md, "Delägare som
  *  fick sina andelar vid olika tillfällen"). */
 export const KOPTE_IN_RUTRAD = "Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig.";
+
+/** Ombildningens rad i checklistan, efter raden om forsta agaren, nar fragan
+ *  stalls (beslutat av Kristoffer 2026-12-27: svaret syntes inte). */
+export const OMBILDNING_RAD = "Köpte du vid ombildning från hyresrätt?";
+
+/** Skickfragans rad i checklistan: arbetet och fragan om skicket. */
+export function skickfragansText(namn: string): string {
+  return `${namn}: hur var skicket?`;
+}

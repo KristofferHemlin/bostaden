@@ -556,14 +556,10 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
     const radHtml = exp.match(/<li[^>]*data-fraga="andelar"[^>]*>[\s\S]*?<\/li>/)?.[0];
     expect(radHtml, "checklistans rad om andelen").toBeDefined();
     expect(radHtml).not.toContain("data-besvarad");
-    // Sedan 2026-12-16 besvaras den i en fråga i taget, vars knapp leder till
-    // frågan (docs/design.md, "Checklistan").
-    const enFraga = renderToStaticMarkup(
-      (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
-    );
-    expect(enFraga).toContain('data-en-fraga="andelar"');
-    const href = enFraga.match(/data-en-fraga="andelar"[\s\S]*?<a[^>]*href="([^"]*)"/)?.[1];
-    expect(href).toBe(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`);
+    // Sedan 2026-12-16 besvaras den i en fråga i taget, som sedan
+    // 2026-12-27 öppnar frågan direkt, utan ett extra Svara
+    // (docs/design.md, "Checklistan").
+    expect(await omdirigering(SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`);
 
     const fraga = renderToStaticMarkup(
       (await AndelSida({ searchParams: Promise.resolve({ fran: "export" }) })) as ReactElement,

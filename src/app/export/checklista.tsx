@@ -25,9 +25,10 @@ import {
   fragansRadtext,
   gruppRubrik,
   ingaKvittonUnderRaden,
+  OMBILDNING_RAD,
   samlatAntal,
 } from "@/lib/deklaration-text";
-import { INGA_KVITTON_RAD, SVARA_PA_FRAGORNA } from "@/lib/sald-bostad-text";
+import { INGA_KVITTON_RAD, svaraPaFragornaText } from "@/lib/sald-bostad-text";
 import { svaraAdress } from "@/lib/tillbaka";
 
 /** Vad en fraga leder till: en sida, eller ett svar som bara deklarationen
@@ -107,6 +108,7 @@ export function Checklista({
   svarsvag,
   svar,
   beloppen,
+  ombildning = null,
 }: {
   deklaration: Deklaration;
   delad: boolean;
@@ -117,6 +119,9 @@ export function Checklista({
   svar: (f: Deklarationsfraga) => string | null;
   /** Den klara deklarationens adress, dit knappen leder nar allt ar besvarat. */
   beloppen: string;
+  /** Ombildningens svar, pa en egen rad efter forsta agaren
+   *  (src/app/export/kortsvar.ts, ombildningsSvar). */
+  ombildning?: string | null;
 }) {
   const totalt = d.fragor.length;
   const besvarade = totalt - d.kvar;
@@ -156,7 +161,7 @@ export function Checklista({
             ))}
           </ul>
           <Link href={svaraAdress(d, obesvarade.length)} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
-            {SVARA_PA_FRAGORNA}
+            {svaraPaFragornaText(obesvarade.length)}
           </Link>
         </section>
       ) : null}
@@ -170,9 +175,25 @@ export function Checklista({
               <div key={grupp} className="mb-5">
                 <Avdelningsrubrik>{gruppRubrik(grupp, d.slag)}</Avdelningsrubrik>
                 <ul className="mt-1 divide-y divide-linje border-t border-linje">
-                  {besv.map((f) => {
+                  {besv.flatMap((f) => {
                     const s = svar(f);
-                    return (
+                    const andra = andraHref(d, f, svarsvag(f));
+                    const extra =
+                      f.nyckel === "forsta_agaren" && ombildning !== null ? (
+                        <li key="ombildning" className="flex items-start gap-3 py-3" data-fraga="ombildning" data-besvarad="">
+                          <Bock />
+                          <span className="flex-1 font-granssnitt text-base text-text-primar">
+                            {OMBILDNING_RAD}
+                            <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
+                              {ombildning}
+                            </span>
+                          </span>
+                          <Link href={andra} className={LANK_KLASS}>
+                            {ANDRA}
+                          </Link>
+                        </li>
+                      ) : null;
+                    return [
                       <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel} data-besvarad="">
                         <Bock />
                         <span className="flex-1 font-granssnitt text-base text-text-primar">
@@ -183,11 +204,12 @@ export function Checklista({
                             </span>
                           )}
                         </span>
-                        <Link href={andraHref(d, f, svarsvag(f))} className={LANK_KLASS}>
+                        <Link href={andra} className={LANK_KLASS}>
                           {ANDRA}
                         </Link>
-                      </li>
-                    );
+                      </li>,
+                      extra,
+                    ];
                   })}
                 </ul>
               </div>

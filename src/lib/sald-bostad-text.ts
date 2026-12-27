@@ -4,6 +4,13 @@
 
 /** Primarknappen i slutforsaljningens deklarationskort, med fragor kvar. */
 export const SVARA_PA_FRAGORNA = "Svara på frågorna";
+/** Samma knapp nar bara en fraga ar kvar (beslutat av Kristoffer 2026-12-27). */
+export const SVARA_PA_FRAGAN = "Svara på frågan";
+
+/** Knappens text for `n` obesvarade fragor. */
+export function svaraPaFragornaText(n: number): string {
+  return n === 1 ? SVARA_PA_FRAGAN : SVARA_PA_FRAGORNA;
+}
 
 /** Kortet i forstaskarmens stalle, for en sald bostad utan kvitton. */
 export function ingaKvittonRubrik(adress: string): string {

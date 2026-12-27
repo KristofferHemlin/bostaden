@@ -25,6 +25,7 @@
 // egen sparning. redigeraKostnad tar emot bade det och de ovriga falten och
 // gor bagge skrivningarna i SAMMA anrop – se kommentaren dar for varfor.
 
+import { raderaKvittoFraga } from "@/lib/radera-kvitto-text";
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useActionState, useEffect, useState } from "react";
 import {
@@ -88,7 +89,11 @@ interface LasVarden {
   datum: string;
   leverantor: string;
   kvittodatumNotisText: string | null;
-  grupperingar: string[];
+  /** Arbetena kvittot hor till, med lank till varje (beslutat av Kristoffer
+   *  2026-12-27: "Hör till {arbete}" ar en lank till arbetet). */
+  grupperingar: { id: string; namn: string }[];
+  /** Arbeten dar kvittot ar det enda, som tas bort med det. */
+  forsvinnerMed?: string[];
   /** "varav försäkringen … kr, avgår", eller null utan ersattning
    *  (docs/design.md, "Försäkringsärendet"). */
   forsakring: string | null;
@@ -284,7 +289,15 @@ function LasVy({
         ) : null}
         {varden.grupperingar.length > 0 ? (
           <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
-            Hör till {varden.grupperingar.join(", ")}
+            Hör till{" "}
+            {varden.grupperingar.map((g, i) => (
+              <span key={g.id}>
+                {i > 0 ? ", " : null}
+                <Link href={`/projekt/${g.id}`} className="text-text-primar underline">
+                  {g.namn}
+                </Link>
+              </span>
+            ))}
           </p>
         ) : null}
         {/* Kvittots del av projektens forsakringsersattning, efter ROT och
@@ -326,6 +339,7 @@ function LasVy({
           <div className="p-4">
             <RaderaKvittoFraga
               kostnadId={kostnadId}
+              forsvinnerMed={varden.forsvinnerMed}
               action={raderaAction}
               onSubmit={hanteraRaderaSubmit}
               raderar={raderar}
@@ -718,6 +732,7 @@ export function RedigeraVy({
  */
 export function RaderaKvittoFraga({
   kostnadId,
+  forsvinnerMed = [],
   action,
   onSubmit,
   raderar,
@@ -725,6 +740,8 @@ export function RaderaKvittoFraga({
   onAvbryt,
 }: {
   kostnadId: string;
+  /** Arbeten dar kvittot ar det enda (src/lib/tomma-arbeten.ts). */
+  forsvinnerMed?: string[];
   action: (formData: FormData) => void;
   onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
   raderar: boolean;
@@ -734,7 +751,7 @@ export function RaderaKvittoFraga({
   return (
     <Bekraftelsefraga
       id="bekrafta-kvitto-text"
-      fraga="Ta bort kvittot och alla dess bilagor? Det går inte att ångra."
+      fraga={raderaKvittoFraga(forsvinnerMed)}
       fel={fel}
       form={{
         action,

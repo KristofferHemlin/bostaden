@@ -48,6 +48,18 @@ export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: numbe
   return av === undefined ? bas : `${bas}?av=${av}`;
 }
 
+const SVARA_MONSTER = new RegExp(`^/export/svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?$`);
+
+/** Bakatlanken pa en sida som en fraga i taget oppnar sjalv (andelen,
+ *  samma del och skicket; beslutat av Kristoffer 2026-12-27): deklarationen,
+ *  inte fragan i taget, som annars skulle oppna sidan igen. Allt annat ar
+ *  `tillbaka` som det ar. */
+export function bakatFranFragan(tillbaka: string): string {
+  const m = SVARA_MONSTER.exec(tillbaka);
+  if (!m) return tillbaka;
+  return m[1] === "forsaljning" ? "/export/forsaljning" : `/export/delforsaljning/${m[1]}`;
+}
+
 /** Deklarationens fragelista: adressen med ?fragor=1, dar en klar
  *  deklaration visar sina fragor i stallet for beloppen. */
 export function fragelistansAdress(d: { slag: "slut" | "del"; id?: string }): string {

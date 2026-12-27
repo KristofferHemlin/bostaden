@@ -256,13 +256,27 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
         expect(steg, "flödet tar aldrig slut").toBeLessThan(30);
         const d = (await vyn()).deklarationer.find((x) => x.id === forst.id)!;
         const { sida, dit } = await svaraSidan(slugg(d), { av: String(av) });
-        if (dit !== null) {
+        const vantad = ordnadeFragor(d).find((f) => !f.besvarad);
+        if (dit !== null && vantad === undefined) {
           // Ingen fråga kvar: tillbaka till deklarationen.
           expect(d.kvar).toBe(0);
           expect(dit).toBe(deklarationensAdress(d));
           break;
         }
-        const vantad = ordnadeFragor(d).find((f) => !f.besvarad)!;
+        if (dit !== null) {
+          // Andelen, samma del och skicket öppnas direkt, utan ett extra
+          // Svara (beslutat av Kristoffer 2026-12-27), med vägen tillbaka
+          // till frågorna. En obesvarad andel sparas i inställningarna.
+          expect(["andelar", "samma_del", "skick"], `${d.slag}, steg ${steg}: ${dit}`).toContain(vantad!.nyckel);
+          if (!dit.startsWith("/installningar")) {
+            expect(dit, vantad!.nyckel).toContain(`tillbaka=${encodeURIComponent(svaraAdress(d, av))}`);
+          }
+          sett.push(`${d.slag}:${vantad!.nyckel}`);
+          slagen.add("direkt");
+          aterstall(vantad!.nyckel);
+          continue;
+        }
+        if (vantad === undefined) throw new Error(`${d.slag}: sidan visas utan en obesvarad fråga`);
         const id = sida!.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga");
         expect(id, `${d.slag}, steg ${steg}`).toBe(fragansId(vantad));
         expect(sida!.querySelector("[data-fraga-nr]")?.textContent).toBe(`Fråga ${av - d.kvar + 1} av ${av}`);
@@ -289,7 +303,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
 
     // Varje sorts svar prövades, och varje fråga i båda deklarationerna nåddes.
     expect([...slagen].sort()).toEqual(
-      ["arbete_fore_forsaljning", "kopkostnader", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
+      ["arbete_fore_forsaljning", "direkt", "kopkostnader", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
     );
     expect(sett).toContain("del:skick");
     expect(sett).toContain("slut:skick");
