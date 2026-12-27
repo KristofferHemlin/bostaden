@@ -6,6 +6,8 @@ Kvittobo hjälper dig att spara kvitton och fakturor för din bostad och att ta 
 
 Tjänsten tillhandahålls av Kristoffer Hemlin, en privatperson. Kontakt: kvittobo@gmail.com.
 
+Vi kan mejla dig hjälp att komma igång. Påminnelser, råd och nyheter mejlar vi bara om du sagt ja till det, och du stänger av dem när du vill. Mejl som behövs för ditt konto, till exempel när du glömt lösenordet, kommer alltid.
+
 ## 2. Kvittobo ger ingen skatte- eller juridisk rådgivning
 
 Beräkningarna bygger på de uppgifter du själv lämnar och på vår tolkning av Skatteverkets regler och e-tjänster vid en viss tidpunkt. Underlaget är ett hjälpmedel för att sammanställa dina utgifter. Det är inte ett besked om vad du har rätt att dra av, och det ersätter inte Skatteverkets information.
@@ -46,4 +48,4 @@ Villkoren kan uppdateras. Väsentliga ändringar meddelas i tjänsten minst 30 d
 
 Svensk lag gäller. Är du konsument kan du vända dig till Allmänna reklamationsnämnden.
 
-Senast uppdaterade: 3 december 2026
+Senast uppdaterade: 27 december 2026
