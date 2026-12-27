@@ -159,7 +159,7 @@ export default async function KostnadSida({
         forsaljningsdatum: bostad.forsaljningsdatum
           ? sparadDag(bostad.forsaljningsdatum)
           : null,
-      })
+      }, kostnad.arbete_fore_forsaljning)
     : null;
   // Sammanfattningens ledande rad: anteckningen, annars leverantoren
   // (docs/design.md, "Kvittots detaljvy").

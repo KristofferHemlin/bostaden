@@ -126,7 +126,7 @@ export const SAMMA_DEL_RUBRIK = "Gjort om något?";
 export const SAMMA_DEL_FRAGA = "Har du renoverat samma sak mer än en gång?";
 export const SAMMA_DEL_HJALP =
   "Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025.";
-export const SAMMA_DEL_MARKERA = "Bocka för det du gjorde om senare";
+export const SAMMA_DEL_MARKERA = "Bocka för de äldre gångerna. Den senaste ska stå kvar.";
 export const SAMMA_DEL_RAKNAS = "Räknas";
 export const SAMMA_DEL_RAKNAS_INTE = "Räknas inte, gjordes om senare";
 export const SAMMA_DEL_OVRIGA = "Övriga arbeten";

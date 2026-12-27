@@ -120,7 +120,7 @@ describe("obesvarade köpkostnader är en fråga i checklistan", () => {
   it.each([
     ["fastighet", false, "Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, ensam ägare"],
     ["bostadsratt", false, "Köpkostnaderna, vad, bostadsrätt", "Köpkostnaderna, vems, ensam ägare"],
-    ["fastighet", true, "Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, köpte samma dag"],
+    ["fastighet", true, "Köpkostnaderna, vad, småhus", "Köpkostnaderna, vems, köpte samma dag eller en egen andel under 100 % utan att ha köpt in sig"],
   ] as const)("%s, delad %s: frågan på raden med design.md:s hjälptext", async (form, delad, vad, vems) => {
     seeda({ form, delad });
     await gorDeklarationenKlar(h.db, X);

@@ -37,6 +37,10 @@ export interface Innehavsgranser {
 export function kvittodatumNotis(
   dokumentdatum: string,
   granser: Innehavsgranser,
+  /** Svaret pa "gjordes arbetet innan du salde?" (kostnad.arbete_fore_forsaljning).
+   *  Besvarat sager notisen svaret (docs/design.md, Kristoffer 2026-12-27, fynd 17).
+   *  Bara kvittots sida skickar det: svaret toms nar datumet andras. */
+  arbeteForeForsaljning: boolean | null = null,
 ): string | null {
   if (dokumentdatum === "") return null;
 
@@ -53,6 +57,11 @@ export function kvittodatumNotis(
     granser.forsaljningsdatum !== null &&
     dokumentdatum > granser.forsaljningsdatum
   ) {
+    if (arbeteForeForsaljning !== null) {
+      return arbeteForeForsaljning
+        ? `Datumet ligger efter försäljningen ${granser.forsaljningsdatum}. Du har svarat att arbetet gjordes innan, så kvittot räknas med.`
+        : `Datumet ligger efter försäljningen ${granser.forsaljningsdatum}. Du har svarat att arbetet gjordes efter, så kvittot räknas inte med.`;
+    }
     return `Datumet ligger efter försäljningen ${granser.forsaljningsdatum}. Det kan stämma – en faktura för arbete du gjorde innan räknas ändå.`;
   }
 

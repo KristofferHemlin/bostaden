@@ -294,3 +294,33 @@ describe("fynd 22: checklistans skickfrågor står i skickflödets ordning", () 
     expect(vy.fakta.skickSlut.map((s) => s.namn)).toEqual(["Tak", "Fasad"]);
   });
 });
+
+import KostnadSida from "@/app/kostnad/[id]/page";
+import { lasDesign } from "./_designtabell";
+
+/** Notisens lydelse ur docs/design.md, med exemplets datum utbytt. */
+function notisIDesign(fall: string, forsaljningsdatum: string): string {
+  const rad = lasDesign().split("\n").find((r) => r.startsWith(`> ${fall}: **`));
+  if (!rad) throw new Error(`Raden "${fall}" finns inte i docs/design.md`);
+  const m = rad.match(/\*\*(.+)\*\*$/);
+  if (!m) throw new Error(`Raden "${fall}" har ingen fetstilt lydelse: ${rad}`);
+  return m[1].replace("2026-09-01", forsaljningsdatum);
+}
+
+describe("fynd 17: kvittots sida säger vad hon svarade om arbetet före försäljningen", () => {
+  for (const [svar, fall] of [
+    [true, "Efter försäljningen, besvarat ja"],
+    [false, "Efter försäljningen, besvarat nej"],
+    [null, "Efter försäljningen"],
+  ] as const) {
+    it(`svar ${svar}: ${fall}`, async () => {
+      seeda({ ...SARA, medlem: true });
+      const k = h.db.lagg("kostnad", {
+        bostad_id: X, leverantor: "Elfirman", totalbelopp: 800_000,
+        dokumentdatum: datum("2026-02-01"), arbete_fore_forsaljning: svar,
+      });
+      const t = text(renderToStaticMarkup((await KostnadSida({ params: Promise.resolve({ id: k.id as string }), searchParams: Promise.resolve({}) })) as ReactElement));
+      expect(t).toContain(`|${notisIDesign(fall, SARA.forsaljningsdatum)}|`);
+    });
+  }
+});
