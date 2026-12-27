@@ -16,6 +16,18 @@ export const VALJ_NAR_RUBRIK = "Vill du ha påminnelser framöver?";
 export const VALJ_NAR_RAD = "Vi kan höra av oss då och då, så att du inte missar avdrag.";
 export const VALJ_NAR_LANK = "Välj när";
 
+/** Dit knappen i varje mejl leder. Lanken i mejlet gar via /till, som raknar
+ *  klicket och slar upp malet har. */
+export const MEJLETS_MAL: Record<Mejlsort, string> = {
+  kom_igang: "/kostnad/nytt",
+  april: "/kostnad/nytt",
+  juli: "/kostnad/nytt",
+  oktober: "/kostnad/nytt",
+  januari: "/kostnad/nytt",
+  deklarera: "/deklarera",
+};
+export const VALJ_NAR_MAL = "/paminnelser";
+
 interface Mejltext {
   /** Amnet, och rubriken i mejlet. */
   rubrik: string;
@@ -23,8 +35,6 @@ interface Mejltext {
   /** Rutan efter det forsta stycket. */
   rad?: { rubrik: string; text: string };
   knapp: string;
-  /** Knappens sokvag i appen. */
-  till: string;
   bild: string;
   bildtext: string;
 }
@@ -39,7 +49,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
           "Fota kvittot eller ladda upp fakturan. Appen läser av belopp, datum och leverantör, och du kontrollerar att det stämmer.",
         ],
         knapp: "Lägg in ett kvitto",
-        till: "/kostnad/nytt",
         bild: "kom-igang",
         bildtext: "Hus med ett kvitto bredvid",
       };
@@ -55,7 +64,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
           text: "Ta en bild på hur det ser ut nu, och en till när det är klart. Då blir det lättare att visa vad som blev bättre, även om det dröjer många år innan du säljer.",
         },
         knapp: "Lägg in ett kvitto",
-        till: "/kostnad/nytt",
         bild: "var",
         bildtext: "Hus som målas om, med stege och färgburk",
       };
@@ -67,7 +75,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
         ],
         rad: { rubrik: "Skriv gärna en rad", text: "Vad gällde det? Till exempel ”virke till altanen”." },
         knapp: "Fota ett kvitto",
-        till: "/kostnad/nytt",
         bild: "sommar",
         bildtext: "Hus med altan i sommarsol",
       };
@@ -84,7 +91,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
           text: `Utgifterna för bostaden behöver bli minst ${formateraKronor(troskelbeloppOren)} under ett kalenderår för att räknas när du säljer. Flera små kvitton kan alltså göra skillnad tillsammans.`,
         },
         knapp: "Lägg in årets kvitton",
-        till: "/kostnad/nytt",
         bild: "host",
         bildtext: "Hus med höstträd och fallande löv",
       };
@@ -100,7 +106,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
           text: "Sök på ”faktura” och ”kvitto” i din inkorg och se om något gäller bostaden.",
         },
         knapp: "Ladda upp en faktura",
-        till: "/kostnad/nytt",
         bild: "vinter",
         bildtext: "Snöigt hus med tänt fönster och ett kuvert",
       };
@@ -113,7 +118,6 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
           "Har du redan deklarerat kan du bortse från det här mejlet.",
         ],
         knapp: "Öppna deklarationen",
-        till: "/deklarera",
         bild: "deklarera",
         bildtext: "Hus bredvid en färdig deklaration",
       };
@@ -146,8 +150,8 @@ export function mejletsInnehall(p: {
   erbjudPaminnelser: boolean;
 }): { amne: string; text: string; html: string } {
   const m = mejltext(p.sort, p.troskelbeloppOren);
-  const till = new URL(m.till, p.bas).href;
-  const valj = new URL("/paminnelser", p.bas).href;
+  const till = new URL(`/till/${p.nyckel}`, p.bas).href;
+  const valj = new URL(`/till/${p.nyckel}?valj`, p.bas).href;
   const stang = avstangningsadress(p.bas, p.nyckel);
   const visaValj = p.sort === "kom_igang" && p.erbjudPaminnelser;
   const [forsta, ...resten] = m.stycken;

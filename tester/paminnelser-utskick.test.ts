@@ -14,7 +14,9 @@ vi.mock("@/lib/feltrapportering", () => ({ rapporteraFel: (fel: unknown) => h.ra
 
 import { GET as utskickGET } from "@/app/mejl/utskick/route";
 import { POST as resendPOST } from "@/app/mejl/resend/route";
-import { mejletsInnehall } from "@/lib/paminnelser/mejl";
+import { GET as tillGET, HEAD as tillHEAD } from "@/app/till/[nyckel]/route";
+import { arOskyddadSokvag } from "@/lib/oskyddade-sokvagar";
+import { MEJLETS_MAL, mejletsInnehall } from "@/lib/paminnelser/mejl";
 import { korUtskicket, MEJL_PER_DAG } from "@/lib/paminnelser/utskick";
 import type { Mejlsort } from "@/lib/paminnelser/regler";
 import { lasPaminnelsestatistik } from "@/lib/paminnelser/statistik";
@@ -92,6 +94,7 @@ describe("utskicket", () => {
     expect(anrop[0].rubriker["Idempotency-Key"]).toBe(rad.id);
     const huvuden = anrop[0].kropp.headers as Record<string, string>;
     expect(huvuden["List-Unsubscribe"]).toBe(`<https://kvittobo.com/avstangning/${rad.nyckel}/ett-klick>`);
+    expect(anrop[0].kropp.from).toBe("Kvittobo <hej@kvittobo.com>");
     expect(huvuden["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
     // Avstangningen star i bada formaten, och inget ur kontot foljer med.
     for (const t of [anrop[0].kropp.html, anrop[0].kropp.text]) {
@@ -148,7 +151,9 @@ describe("utskicket", () => {
     h.db.tabell("deklarationskort_klart").splice(0, 1);
     expect(klart.bostad_id).toBe(b.id);
     expect(await korUtskicket(mars)).toMatchObject({ skickade: 1 });
-    expect(anrop[0].kropp.html).toContain("https://kvittobo.com/deklarera");
+    const [rad] = h.db.tabell("paminnelsemejl");
+    expect(anrop[0].kropp.html).toContain(`href="https://kvittobo.com/till/${rad.nyckel}"`);
+    expect(MEJLETS_MAL.deklarera).toBe("/deklarera");
   });
 });
 
@@ -192,27 +197,19 @@ describe("Resends händelser", () => {
     h.db.lagg("paminnelsemejl", { id: MEJL, anvandare_id: anna, sort: "april", period: "2027", resend_id: "re_x" });
   });
 
-  it("ett klick sparas som en tidpunkt, första gången, utan ip-adress och webbläsare", async () => {
-    expect((await handelse("email.clicked")).status).toBe(200);
-    expect(raden().klickat_at).toEqual(new Date("2027-04-15T09:00:00.000Z"));
-    expect(JSON.stringify(h.db.ogonblick())).not.toMatch(/192\.0\.2\.7|Prov\/1/);
-    raden().klickat_at = new Date("2027-01-01T00:00:00Z");
-    await handelse("email.clicked");
-    expect(raden().klickat_at).toEqual(new Date("2027-01-01T00:00:00Z"));
-  });
-
   it("fel signatur, gammal tid och saknad hemlighet tas inte emot", async () => {
-    expect((await handelse("email.clicked", {}, { hemlighet: `whsec_${Buffer.from("annan").toString("base64")}` })).status).toBe(401);
-    expect((await handelse("email.clicked", {}, { tid: Math.floor(Date.now() / 1000) - 3600 })).status).toBe(401);
+    expect((await handelse("email.delivered", {}, { hemlighet: `whsec_${Buffer.from("annan").toString("base64")}` })).status).toBe(401);
+    expect((await handelse("email.delivered", {}, { tid: Math.floor(Date.now() / 1000) - 3600 })).status).toBe(401);
     vi.stubEnv("RESEND_WEBHOOK_SECRET", "");
-    expect((await handelse("email.clicked")).status).toBe(401);
-    expect(raden().klickat_at).toBeNull();
+    expect((await handelse("email.delivered")).status).toBe(401);
+    expect(raden().levererat_at).toBeNull();
   });
 
   it("händelser om andra mejl lämnas", async () => {
     const fore = h.db.ogonblick();
     expect((await handelse("email.delivered", { email_id: "re_inbjudan", tags: {} })).status).toBe(200);
     expect((await handelse("email.opened")).status).toBe(200);
+    expect((await handelse("email.clicked")).status).toBe(200);
     expect(h.db.ogonblick()).toEqual(fore);
   });
 
@@ -228,6 +225,52 @@ describe("Resends händelser", () => {
   it("den som anmäler mejlet som skräp får inga fler", async () => {
     await handelse("email.complained");
     expect(h.db.tabell("mejlval")[0]).toMatchObject({ svar: "nej", arstider: [], kalla: "skrapanmalan" });
+  });
+});
+
+describe("länkarna i mejlen", () => {
+  const NYCKEL = "e0000000-0000-4000-8000-000000000001";
+  const raden = () => h.db.tabell("paminnelsemejl")[0];
+  const tryck = (nyckel: string, fraga = "") =>
+    tillGET(new Request(`https://kvittobo.com/till/${nyckel}${fraga}`, { headers: { "x-forwarded-for": "192.0.2.7", "user-agent": "Prov/1" } }), {
+      params: Promise.resolve({ nyckel }),
+    });
+  const mejl = (sort: Mejlsort) => {
+    person(anna, "anna@exempel.se");
+    h.db.lagg("paminnelsemejl", { anvandare_id: anna, sort, period: "2027", nyckel: NYCKEL });
+  };
+
+  it.each([["kom_igang", "/kostnad/nytt"], ["april", "/kostnad/nytt"], ["juli", "/kostnad/nytt"], ["oktober", "/kostnad/nytt"], ["januari", "/kostnad/nytt"], ["deklarera", "/deklarera"]] as const)("%s leder till %s och räknas", async (sort, mal) => {
+    mejl(sort);
+    const svar = await tryck(NYCKEL);
+    expect([svar.status, svar.headers.get("location")]).toEqual([307, mal]);
+    expect(raden().klickat_at).toBeInstanceOf(Date);
+    expect(JSON.stringify(h.db.ogonblick())).not.toMatch(/192\.0\.2\.7|Prov\/1/);
+  });
+
+  it("bara det första klicket sparas, och Välj när leder till frågan", async () => {
+    mejl("kom_igang");
+    raden().klickat_at = new Date("2027-01-01T00:00:00Z");
+    expect((await tryck(NYCKEL, "?valj")).headers.get("location")).toBe("/paminnelser");
+    expect(raden().klickat_at).toEqual(new Date("2027-01-01T00:00:00Z"));
+  });
+
+  it("HEAD räknas inte som ett klick", async () => {
+    mejl("april");
+    expect(tillHEAD().status).toBe(307);
+    expect(raden().klickat_at).toBeNull();
+  });
+
+  it.each([["skrap"], ["e0000000-0000-4000-8000-00000000000f"]])("okänd nyckel %s leder till startsidan och ändrar inget", async (nyckel) => {
+    mejl("april");
+    const fore = h.db.ogonblick();
+    expect((await tryck(nyckel, "?till=https://annan.se")).headers.get("location")).toBe("/");
+    expect(h.db.ogonblick()).toEqual(fore);
+  });
+
+  it("fungerar utan inloggning, men öppnar inte sidor som bara börjar likadant", () => {
+    expect(arOskyddadSokvag(`/till/${NYCKEL}`)).toBe(true);
+    expect(arOskyddadSokvag("/tilltrade")).toBe(false);
   });
 });
 
@@ -254,7 +297,7 @@ describe("mejlen", () => {
   });
 
   it("Välj när står bara i Kom igång, och inte för den som redan sagt ja", () => {
-    expect(innehall("kom_igang").html).toContain("https://kvittobo.com/paminnelser");
+    expect(innehall("kom_igang").html).toContain("?valj");
     expect(innehall("kom_igang", { erbjudPaminnelser: false }).text).not.toContain("Välj när");
     expect(innehall("april").text).not.toContain("Välj när");
   });

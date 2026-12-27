@@ -1,6 +1,5 @@
-// Resends handelser for paminnelsemejlen: levererat, klickat, studsat och
-// anmalt som skrap. Bara tidpunkten sparas – aldrig ip-adressen, webblasaren
-// eller vilken lank det var, som ocksa star i handelsen.
+// Resends handelser for paminnelsemejlen: levererat, studsat och
+// anmalt som skrap. Bara tidpunkten sparas. Klicken raknas i ./klick.ts.
 //
 // Resend signerar med Svix: HMAC-SHA256 over "id.tid.kropp" med hemligheten
 // efter "whsec_", som base64. Kroppen provas som den kom, fore JSON-tolkning.
@@ -39,11 +38,10 @@ export function signaturenStammer(p: {
   });
 }
 
-type Tidsfalt = "levererat_at" | "klickat_at" | "studsat_at" | "klagat_at";
+type Tidsfalt = "levererat_at" | "studsat_at" | "klagat_at";
 
 const FALT: Record<string, Tidsfalt> = {
   "email.delivered": "levererat_at",
-  "email.clicked": "klickat_at",
   "email.bounced": "studsat_at",
   "email.complained": "klagat_at",
 };
@@ -71,7 +69,7 @@ export async function taEmotHandelsen(handelse: Handelse): Promise<void> {
   if (villkor.length === 0) return;
   const mejl = await prisma.paminnelsemejl.findFirst({
     where: { OR: villkor },
-    select: { id: true, anvandare_id: true, levererat_at: true, klickat_at: true, studsat_at: true, klagat_at: true },
+    select: { id: true, anvandare_id: true, levererat_at: true, studsat_at: true, klagat_at: true },
   });
   // Den forsta gangen raknas; Resend kan skicka samma handelse igen.
   if (!mejl || mejl[falt] !== null) return;

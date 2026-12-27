@@ -1754,6 +1754,7 @@ const UNDANTAG: Record<string, string> = {
   "GET /avstangning/[nyckel]/ett-klick": "leder till sidan ovan",
   "POST /avstangning/[nyckel]/ett-klick": "samma avstängning, från mejlprogrammets knapp – prövas i tester/paminnelser-flodet.test.ts",
   "GET /paminnelser": "sätter en kaka och leder vidare – rör inga bostadsrader",
+  "GET /till/[nyckel]": "länken i ett påminnelsemejl; sparar klicket på mejlets rad och leder vidare – prövas i tester/paminnelser-utskick.test.ts",
   "GET /mejl/utskick": "Vercels schema, med egen hemlighet – prövas i tester/paminnelser-utskick.test.ts",
   "POST /mejl/resend": "Resends händelser, signerade – prövas i tester/paminnelser-utskick.test.ts",
   "GET /auth/callback": "inloggningens återkomst från Supabase – rör inga bostadsrader",

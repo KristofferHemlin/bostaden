@@ -11,7 +11,9 @@
 // "/guider" – de publika guiderna (src/innehall/guider.ts), skrivna for sokmotorer.
 // "/avstangning" – den som vill sluta fa paminnelser ska inte behova logga in;
 // nyckeln i lanken stanger bara av dem (src/app/avstangning).
-const OSKYDDADE_PREFIX = ["/avstangning", "/login", "/auth", "/registrera", "/integritetspolicy", "/villkor", "/inbjudan", "/losenord", "/guider"];
+// "/till" – lankarna i paminnelsemejlen: raknar klicket och leder vidare till en
+// sida som sjalv kraver inloggning (src/app/till).
+const OSKYDDADE_PREFIX = ["/avstangning", "/login", "/auth", "/registrera", "/integritetspolicy", "/villkor", "/inbjudan", "/losenord", "/guider", "/till"];
 // "/paminnelser" – lanken "Välj när" i mejlet Kom igång: den leder sjalv till
 // inloggningen och minns arendet (src/app/paminnelser/route.ts).
 // "/mejl/…" – anropas av Vercels schema och av Resend, aldrig av en anvandare.

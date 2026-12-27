@@ -217,6 +217,7 @@ const KLOCKAN_LASES: Record<string, string> = {
   "src/lib/paminnelser/utskick.ts": "nu för det dagliga utskicket, som blir en dag genom idagISverige",
   "src/lib/paminnelser/statistik.ts": "nu för hur många mejlen når i dag, som blir en dag genom idagISverige",
   "src/lib/paminnelser/handelser.ts": "nu för signaturens ålder, och tidsstämpeln för en händelse utan egen – ögonblick, inga dagar",
+  "src/lib/paminnelser/klick.ts": "nu som tidpunkten för klicket – ett ögonblick, ingen dag",
   "src/lib/inbjudningsmejl.ts": "nu för spärren mot för många inbjudningsmejl, som blir en dag genom idagISverige",
 };
 

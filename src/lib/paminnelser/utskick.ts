@@ -24,9 +24,7 @@ import { ettKlicksadress, mejletsInnehall } from "./mejl";
 import { tolkaArstider, valjMejl, type Mejlsort, type Mottagare, type ValtMejl } from "./regler";
 import { tolkaSvar } from "./val";
 
-/** Egen underdoman i Resend, sa att klicken mats har och inte i mejlen om
- *  losenord och inbjudningar. */
-export const PAMINNELSE_AVSANDARE = "Kvittobo <hej@mejl.kvittobo.com>";
+export const PAMINNELSE_AVSANDARE = "Kvittobo <hej@kvittobo.com>";
 /** Resends gratisniva ger 100 mejl per dygn, delade med inbjudningar och
  *  losenord. Resten vantar till nasta dag (UTSKICKSDAGAR i regler.ts). */
 export const MEJL_PER_DAG = 60;
