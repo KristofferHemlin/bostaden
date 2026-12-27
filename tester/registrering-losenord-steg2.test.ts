@@ -115,3 +115,26 @@ describe("registreringens steg 2 skickar inte lösenordet", () => {
     expect(falt("losenord").disabled).toBe(false);
   });
 });
+
+// Steg 1 skapar en session, och da renderar Next om /registrera som inloggad
+// utan bostad medan flodet star kvar (sett i Chrome 2026-12-27). Forloppet och
+// Bakåt forsvann da i steg 2.
+describe("flödet står kvar när kontot fått en session", () => {
+  const bakat = () => [...behallare.querySelectorAll("button")].filter((k) => k.textContent?.includes("Bakåt")).length;
+
+  it("steg 2 säger Steg 2 av 3 och har Bakåt också efter omrenderingen", async () => {
+    await genomKontosteget();
+    await act(async () => rot.render(createElement(RegistreraFlode, { endastBostad: true })));
+    expect(behallare.textContent).toContain("Steg 2 av 3");
+    expect(bakat()).toBe(1);
+  });
+
+  it("den som öppnar sidan inloggad utan bostad börjar på steg 2 av 3, utan Bakåt", async () => {
+    behallare = document.createElement("div");
+    document.body.appendChild(behallare);
+    rot = createRoot(behallare);
+    await act(async () => rot.render(createElement(RegistreraFlode, { endastBostad: true })));
+    expect(behallare.textContent).toContain("Steg 2 av 3");
+    expect(bakat()).toBe(0);
+  });
+});

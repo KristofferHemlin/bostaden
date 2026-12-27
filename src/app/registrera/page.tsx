@@ -87,13 +87,7 @@ export default async function RegistreraSida({
     }
   }
 
-  // Rubriken satts av flodet, efter steget. Utan forloppsindikator (inloggad
-  // utan bostad) ar det raden har som orienterar; i det vanliga
-  // flodet gor "Steg X av 3" det jobbet.
-  return (
-    <RegistreraFlode
-      endastBostad={endastBostad}
-      underrad={endastBostad ? "Sista steget innan du kommer igång." : undefined}
-    />
-  );
+  // Rubriken och forloppet satts av flodet, efter steget. Inloggad utan bostad
+  // borjar pa steg 2 av 3: kontot finns, och fragan om paminnelser foljer efter.
+  return <RegistreraFlode endastBostad={endastBostad} />;
 }

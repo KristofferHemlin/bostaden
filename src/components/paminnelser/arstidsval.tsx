@@ -43,7 +43,7 @@ export function Arstidsval({ valda, onVaxla }: { valda: readonly Arstid[]; onVax
               aria-hidden
               className={[
                 "absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 text-[13px] font-bold leading-none",
-                vald ? "border-accent bg-accent text-yta-upphojd" : "border-sand-mork bg-yta-upphojd",
+                vald ? "border-yta-upphojd bg-accent text-yta-upphojd" : "border-sand-mork bg-yta-upphojd",
               ].join(" ")}
             >
               {vald ? "✓" : null}

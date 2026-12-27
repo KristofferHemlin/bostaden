@@ -108,7 +108,11 @@ export function RegistreraFlode({
   /** En bostad till: hennes egna bostader, och dit Avbryt leder. */
   nyBostad?: { egna: EgenBostad[]; avbryt: string };
 }) {
-  const endastBostad = baraBostaden || Boolean(nyBostad);
+  // Laget lases en gang, nar flodet oppnas. Steg 1 skapar en session, och da
+  // renderas sidan om som inloggad utan bostad mitt i flodet: utan det har
+  // forsvann forloppet och Bakåt i steg 2.
+  const [borjarMedBostaden] = useState(baraBostaden);
+  const endastBostad = borjarMedBostaden || Boolean(nyBostad);
   const [resultat, action, pagar] = useActionState(nyBostad ? laggTillBostad : slutforRegistrering, START);
   // Adressen som den star, for att kanna igen en som redan ar hennes.
   const [adressNu, setAdressNu] = useState({ adress: "", platsId: "" });
@@ -226,7 +230,7 @@ export function RegistreraFlode({
     epostRef.current?.focus();
   }
 
-  const tvaSteg = !endastBostad && !inbjudan;
+  const visaForloppet = !nyBostad && !inbjudan;
   const synligKlass = "flex flex-col gap-5";
   const losenordetRacker = losenord.length >= LOSENORD_MINSTA_LANGD;
   // Sidrubriken foljer steget (docs/design.md, Registreringsflodet).
@@ -270,7 +274,7 @@ export function RegistreraFlode({
           </p>
         ) : null}
 
-        {tvaSteg ? (
+        {visaForloppet ? (
           <div className={`mb-3 flex min-h-[44px] items-center ${steg > forstaSteg ? "justify-between" : ""}`}>
             {steg > forstaSteg ? (
               <button type="button" onClick={gaBak} className={VAGEN_IN_TILLBAKA}>
