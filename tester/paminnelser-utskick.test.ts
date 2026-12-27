@@ -17,6 +17,10 @@ import { POST as resendPOST } from "@/app/mejl/resend/route";
 import { mejletsInnehall } from "@/lib/paminnelser/mejl";
 import { korUtskicket, MEJL_PER_DAG } from "@/lib/paminnelser/utskick";
 import type { Mejlsort } from "@/lib/paminnelser/regler";
+import { lasPaminnelsestatistik } from "@/lib/paminnelser/statistik";
+import { Paminnelser } from "@/app/statistik/paminnelser";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const NU = new Date("2027-04-15T07:00:00.000Z");
 const anna = "a0000000-0000-4000-8000-000000000001";
@@ -253,5 +257,20 @@ describe("mejlen", () => {
     expect(innehall("kom_igang").html).toContain("https://kvittobo.com/paminnelser");
     expect(innehall("kom_igang", { erbjudPaminnelser: false }).text).not.toContain("Välj när");
     expect(innehall("april").text).not.toContain("Välj när");
+  });
+});
+
+describe("sidan /statistik: så många når vi i dag", () => {
+  it("räknar ur databasen, också konton som aldrig fått frågan", async () => {
+    person(anna, "anna@exempel.se");
+    person("a0000000-0000-4000-8000-000000000002", "bo@exempel.se", { arstider: ["var"] });
+    person("a0000000-0000-4000-8000-000000000003", "cia@exempel.se", { svar: "nej" });
+    h.db.lagg("anvandare", { id: "a0000000-0000-4000-8000-000000000004", epost: "dan@exempel.se", skapad_at: new Date("2026-06-01T10:00:00Z") });
+
+    const html = renderToStaticMarkup(createElement(Paminnelser, { s: await lasPaminnelsestatistik() }));
+    const celler = [...html.split('data-rackvidd=""')[1].split("</table>")[0].matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+    expect(celler).toEqual(["Kom igång", "0", "April", "2", "Juli", "1", "Oktober", "1", "Januari", "1", "Dags att deklarera", "0"]);
+    expect(html).toContain(">2 av 4 konton står på listan för minst ett mejl.<");
+    expect(html).not.toContain("@exempel.se");
   });
 });

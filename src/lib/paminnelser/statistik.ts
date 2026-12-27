@@ -1,11 +1,14 @@
 // Hur paminnelserna gar, for sidan /statistik: per mejl hur manga som fick det,
 // klickade, lade in ett kvitto inom tva veckor och stangde av, och hur manga
 // som svarat pa fragan. Bara summor over alla anvandare, som bostadstipsen
-// (src/lib/bostadstips/statistik.ts). Oppningar mats inte.
+// (src/lib/bostadstips/statistik.ts). Oppningar mats inte. Dessutom hur manga
+// varje mejl nar som det ser ut i dag, innan det skickats.
 
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import type { Mejlsort } from "./regler";
+import { idagISverige } from "@/lib/datum";
+import { narsAv, type Mejlsort, type Mottagare } from "./regler";
+import { lasMottagare } from "./utskick";
 
 /** Ett kvitto raknas till mejlet nar det laggs in inom sa manga dagar. */
 export const KVITTO_INOM_DAGAR = 14;
@@ -29,7 +32,16 @@ export interface Mejlrad {
   avstangda: number;
 }
 
+export interface Rackvidd {
+  /** Alla konton i Kvittobo. */
+  konton: number;
+  /** De som minst ett av mejlen nar i dag. */
+  nagot: number;
+  mejl: { sort: Mejlsort; namn: string; antal: number }[];
+}
+
 export interface Paminnelsestatistik {
+  rackvidd: Rackvidd;
   mejl: Mejlrad[];
   fragan: { fatt: number; ja: number; nej: number; hoppadeOver: number };
 }
@@ -48,7 +60,7 @@ export interface Paminnelserader {
   val: { svar: string | null; steg3: string | null; ark_visad_at: Date | null }[];
 }
 
-export function sammanstallPaminnelser(r: Paminnelserader): Paminnelsestatistik {
+export function sammanstallPaminnelser(r: Paminnelserader): Omit<Paminnelsestatistik, "rackvidd"> {
   const kvittodagar = new Map<string, number[]>();
   for (const k of r.kvitton) {
     if (k.skapad_av) kvittodagar.set(k.skapad_av, [...(kvittodagar.get(k.skapad_av) ?? []), k.skapad_at.getTime()]);
@@ -87,6 +99,19 @@ export function sammanstallPaminnelser(r: Paminnelserader): Paminnelsestatistik 
   };
 }
 
+export function rackvidden(konton: number, mottagare: readonly Mottagare[], idag: string): Rackvidd {
+  const sorter = Object.keys(MEJLNAMN) as Mejlsort[];
+  return {
+    konton,
+    nagot: mottagare.filter((m) => sorter.some((s) => narsAv(m, s, idag))).length,
+    mejl: sorter.map((sort) => ({
+      sort,
+      namn: MEJLNAMN[sort],
+      antal: mottagare.filter((m) => narsAv(m, sort, idag)).length,
+    })),
+  };
+}
+
 export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
   const mejl = await prisma.paminnelsemejl.findMany({
     select: {
@@ -94,7 +119,7 @@ export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
       levererat_at: true, klickat_at: true, avstangt_at: true,
     },
   });
-  const [kvitton, val] = await Promise.all([
+  const [kvitton, val, konton, mottagare] = await Promise.all([
     prisma.kostnad.findMany({
       where: { skapad_av: { in: [...new Set(mejl.map((m) => m.anvandare_id))] } },
       select: { skapad_av: true, skapad_at: true },
@@ -103,6 +128,11 @@ export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
       where: { sort: "paminnelser" },
       select: { svar: true, steg3: true, ark_visad_at: true },
     }),
+    prisma.anvandare.count(),
+    lasMottagare(),
   ]);
-  return sammanstallPaminnelser({ mejl, kvitton, val });
+  return {
+    ...sammanstallPaminnelser({ mejl, kvitton, val }),
+    rackvidd: rackvidden(konton, mottagare.map((m) => m.mottagare), idagISverige(new Date())),
+  };
 }

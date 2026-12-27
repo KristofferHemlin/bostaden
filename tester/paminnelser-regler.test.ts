@@ -5,6 +5,7 @@ import {
   DAGAR_MELLAN_MEJL,
   EN_GANG,
   kanVisaDeklarationskortet,
+  narsAv,
   nastaPaminnelse,
   plusDagar,
   sparrenSlapper,
@@ -31,6 +32,37 @@ const JA: Mottagare = {
   stoppad: false,
 };
 const NY: Mottagare = { ...JA, svar: null, arstider: [], kontoSkapat: "2027-03-01", harKvitto: false, senasteKvitto: null };
+
+describe("hur många mejlet når i dag (statistiken)", () => {
+  const nar = (m: Mottagare, idag = "2026-12-27") =>
+    (["kom_igang", "april", "juli", "oktober", "januari", "deklarera"] as const).filter((s) => narsAv(m, s, idag));
+
+  it("den som sagt ja nås av de årstider hon valt", () => {
+    expect(nar({ ...JA, arstider: ["var", "host"] })).toEqual(["april", "oktober"]);
+  });
+  it.each([["nej"], ["hoppade_over"], [null]] as const)("svaret %s når inga årstidsmejl", (svar) => {
+    expect(nar({ ...JA, svar })).toEqual([]);
+  });
+  it("en studs eller en såld bostad tar bort henne", () => {
+    expect(nar({ ...JA, stoppad: true })).toEqual([]);
+    expect(nar({ ...JA, harOsaldBostad: false })).toEqual([]);
+  });
+  it("Kom igång når nya konton utan kvitto, en gång, och aldrig efter nej", () => {
+    const ny: Mottagare = { ...NY, kontoSkapat: "2026-12-20" };
+    expect(nar(ny)).toEqual(["kom_igang"]);
+    expect(nar({ ...ny, harKvitto: true })).toEqual([]);
+    expect(nar({ ...ny, upplystOmKomIgang: false })).toEqual([]);
+    expect(nar({ ...ny, svar: "nej" })).toEqual([]);
+    expect(nar({ ...ny, kontoSkapat: "2026-11-27" })).toEqual([]);
+    expect(nar({ ...ny, tidigareMejl: [{ sort: "kom_igang", period: "en_gang", dag: "2026-12-27" }] })).toEqual([]);
+  });
+  it("Dags att deklarera når den som sålt året nästa mejl gäller", () => {
+    const sald: Mottagare = { ...JA, harOsaldBostad: false, forsaljningar: ["2026-06-01"] };
+    expect(nar(sald, "2026-12-27")).toEqual(["deklarera"]);
+    expect(nar(sald, "2027-04-14")).toEqual(["deklarera"]);
+    expect(nar(sald, "2027-04-15")).toEqual([]);
+  });
+});
 
 describe("årstidens mejl", () => {
   it.each([

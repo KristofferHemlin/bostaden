@@ -13,6 +13,24 @@ export function Paminnelser({ s }: { s: Paminnelsestatistik }) {
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
           {fatt} har fått frågan. Nu har {ja} påminnelserna på, {nej} av, och {hoppadeOver} hoppade över.
         </p>
+        <h3 className="mt-4 font-granssnitt text-sm font-medium text-text-primar">Så många når vi i dag</h3>
+        <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-rackvidd-summa="">
+          {s.rackvidd.nagot} av {s.rackvidd.konton} konton står på listan för minst ett mejl.
+        </p>
+        <table className="mt-2 w-full font-granssnitt text-sm" data-rackvidd="">
+          <tbody>
+            {s.rackvidd.mejl.map((m) => (
+              <tr key={m.sort} className="border-b border-linje last:border-0">
+                <td className="py-2 text-text-primar">{m.namn}</td>
+                <td className="py-2 text-right tabular-nums text-text-primar">{m.antal}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
+          Den som nyss skapat konto, lagt in ett kvitto eller fått ett annat mejl kan hoppas över den dag det skickas.
+        </p>
+        <h3 className="mt-4 font-granssnitt text-sm font-medium text-text-primar">Skickade mejl</h3>
         {s.mejl.length === 0 ? (
           <p className="mt-2 font-granssnitt text-sm text-text-sekundar">Inga mejl skickade ännu.</p>
         ) : (

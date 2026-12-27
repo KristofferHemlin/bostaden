@@ -49,9 +49,9 @@ interface Post {
   mejl: ValtMejl;
 }
 
-/** Alla som ska ha ett mejl i dag, i den ordning de ska skickas. */
-export async function dagensMejl(nu: Date): Promise<Post[]> {
-  const idag = idagISverige(nu);
+/** Alla som svarat pa fragan eller sett upplysningen om Kom igång, med det
+ *  reglerna i ./regler.ts behover veta. */
+export async function lasMottagare(): Promise<{ anvandareId: string; epost: string; mottagare: Mottagare }[]> {
   const rader = await prisma.anvandare.findMany({
     // Utan en rad i mejlval har hon varken sagt ja eller sett upplysningen om
     // Kom igång, och far ingenting.
@@ -73,13 +73,12 @@ export async function dagensMejl(nu: Date): Promise<Post[]> {
     orderBy: { skapad_at: "asc" },
   });
 
-  const poster: Post[] = [];
-  for (const r of rader) {
+  return rader.map((r) => {
     const val = r.mejlval.find((v) => v.sort === "paminnelser");
     const bostader = r.medlemskap.map((m) => m.bostad);
     const klara = new Set(r.deklarationskort_klart.map((k) => k.bostad_id));
     const senaste = r.kostnader_skapade[0]?.skapad_at;
-    const m: Mottagare = {
+    const mottagare: Mottagare = {
       svar: tolkaSvar(val?.svar),
       arstider: tolkaArstider(val?.arstider ?? []),
       kontoSkapat: idagISverige(r.skapad_at),
@@ -93,8 +92,17 @@ export async function dagensMejl(nu: Date): Promise<Post[]> {
       tidigareMejl: r.paminnelsemejl.map((t) => ({ sort: t.sort, period: t.period, dag: idagISverige(t.skickat_at) })),
       stoppad: r.paminnelsemejl.some((t) => t.studsat_at !== null || t.klagat_at !== null),
     };
-    const mejl = valjMejl(m, idag);
-    if (mejl) poster.push({ anvandareId: r.id, epost: r.epost, erbjudPaminnelser: m.svar !== "ja", mejl });
+    return { anvandareId: r.id, epost: r.epost, mottagare };
+  });
+}
+
+/** Alla som ska ha ett mejl i dag, i den ordning de ska skickas. */
+export async function dagensMejl(nu: Date): Promise<Post[]> {
+  const idag = idagISverige(nu);
+  const poster: Post[] = [];
+  for (const { anvandareId, epost, mottagare } of await lasMottagare()) {
+    const mejl = valjMejl(mottagare, idag);
+    if (mejl) poster.push({ anvandareId, epost, erbjudPaminnelser: mottagare.svar !== "ja", mejl });
   }
   return poster.sort((a, b) => TURORDNING[a.mejl.sort] - TURORDNING[b.mejl.sort]);
 }

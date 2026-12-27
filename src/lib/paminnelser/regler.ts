@@ -164,6 +164,30 @@ export function valjMejl(m: Mottagare, idag: string): ValtMejl | null {
   return null;
 }
 
+/** Star mottagaren pa listan for mejlet, som det ser ut i dag? For sidan
+ *  /statistik. Det som bara skjuter upp eller hoppar over ett enstaka mejl –
+ *  sparren, ett nytt konto, ett farskt kvitto – raknas inte bort har, eftersom
+ *  det ser annorlunda ut den dag mejlet gar. */
+export function narsAv(m: Mottagare, sort: Mejlsort, idag: string): boolean {
+  if (m.stoppad || m.svar === "nej") return false;
+  if (sort === "kom_igang") {
+    return (
+      m.upplystOmKomIgang &&
+      !m.harKvitto &&
+      dagarMellan(m.kontoSkapat, idag) < NYTT_KONTO_DAGAR &&
+      !m.tidigareMejl.some((t) => t.sort === "kom_igang")
+    );
+  }
+  if (m.svar !== "ja") return false;
+  if (sort === "deklarera") {
+    // Till och med sista utskicksdagen ar det arets mejl, darefter nasta ars.
+    const ar = Number(idag.slice(0, 4));
+    const saldAr = idag.slice(5) <= DEKLARERA_TILL ? ar - 1 : ar;
+    return m.forsaljningar.some((d) => d.slice(0, 4) === String(saldAr));
+  }
+  return m.harOsaldBostad && ARSTIDER.some((a) => a.mejl === sort && m.arstider.includes(a.arstid));
+}
+
 /** Ar det tid for kortet Dags att deklarera, for den som inte far mejlen? Vilka
  *  bostader det galler svarar attDeklarera pa (./val.ts). */
 export function kanVisaDeklarationskortet(svar: Svar | null, idag: string): boolean {
