@@ -24,7 +24,7 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
 
 export const metadata = { title: "Skick vid försäljningen" };
@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
 export default async function SkickForsaljningSida({
   searchParams,
 }: {
-  searchParams: Promise<{ tillbaka?: string; projekt?: string }>;
+  searchParams: Promise<{ tillbaka?: string; projekt?: string; av?: string }>;
 }) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   const sok = await searchParams;
@@ -102,7 +102,7 @@ export default async function SkickForsaljningSida({
     const p = kandidater.find((x) => x.id === andraProjekt && x.skick_forsaljning !== null);
     if (!p) redirect(tillbaka ?? "/export");
     return (
-      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}>
+      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={{ href: tillbaka ? bakatFranFragan(tillbaka) : "/export", text: "Deklaration" }}>
         <SkickForsaljningFlode
           atgarder={[{ id: p.id, namn: p.namn, arText: arText.get(p.id) ?? null, skickForvarv: p.skick_forvarv, forval: p.skick_forsaljning }]}
           antal={1}
@@ -125,11 +125,14 @@ export default async function SkickForsaljningSida({
       skickForvarv: p.skick_forvarv,
     }));
   // Raknaren sager var hon ar, inte hur mycket som ar kvar (docs/design.md,
-  // "En räknare säger var hon är"): namnaren ar alla atgarder som fragan
-  // galler, besvarade eller inte, och taljaren borjar efter de besvarade.
-  // Varje svar sparas och sidan hamtar en atgard farre – med atgarder.length
-  // som namnare gick raknaren 1 av 8, 1 av 7, 1 av 6.
-  const antal = kandidater.filter((p) => p.atgardstyp === "utbytt").length;
+  // "En räknare säger var hon är"). Namnaren ar de atgarder som saknade svar
+  // nar hon borjade (beslutat av Kristoffer 2026-12-27; till dess alla
+  // atgarder fragan galler, sa ett obesvarat av tre visade "3 av 3"). Den
+  // foljer med i adressen, `av`, eftersom varje svar sparas och sidan hamtar
+  // en atgard farre – med atgarder.length som namnare gick raknaren 1 av 8,
+  // 1 av 7, 1 av 6.
+  const angivetAv = Number(sok.av);
+  const antal = Number.isInteger(angivetAv) && angivetAv >= atgarder.length && angivetAv < 100 ? angivetAv : atgarder.length;
   const besvarade = antal - atgarder.length;
 
   // Efter skickfragorna: nasta steg som galler bostaden – samma del, nar den
@@ -142,7 +145,7 @@ export default async function SkickForsaljningSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Skick vid försäljningen"
-      bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
+      bakLank={{ href: tillbaka ? bakatFranFragan(tillbaka) : "/export", text: "Deklaration" }}
     >
       {atgarder.length === 0 ? (
         <div className="p-5">

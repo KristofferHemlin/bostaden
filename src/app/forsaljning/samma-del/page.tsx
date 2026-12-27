@@ -17,7 +17,7 @@ import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { SAMMA_DEL_RUBRIK } from "@/doman/samma-del";
 import { kravBostad } from "@/lib/session";
-import { tolkaTillbaka } from "@/lib/tillbaka";
+import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { SammaDelFormular } from "./formular";
 
 export const metadata = { title: SAMMA_DEL_RUBRIK };
@@ -49,7 +49,7 @@ export default async function SammaDelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={SAMMA_DEL_RUBRIK}
-      bakLank={{ href: tillbaka ?? "/export", text: "Deklaration" }}
+      bakLank={{ href: tillbaka ? bakatFranFragan(tillbaka) : "/export", text: "Deklaration" }}
     >
       <SammaDelFormular
         // Hoppa over gar dit ett svar hade gatt: tillbaka till checklistan hon

@@ -11,7 +11,7 @@
 
 import Link from "next/link";
 import { Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import { SVARA_PA_FRAGORNA } from "@/lib/sald-bostad-text";
+import { svaraPaFragornaText } from "@/lib/sald-bostad-text";
 import type { Deklaration } from "@/doman/deklarationer";
 import { SVARA, deklarationensRubrik, fragansRadtext, lageText } from "@/lib/deklaration-text";
 import { STARTSIDAN_ALLA, STARTSIDAN_UNDERRAD } from "@/lib/foreningstal-text";
@@ -108,7 +108,7 @@ export function StartsidansDeklaration({
           </Link>
         ) : primar ? (
           <Link href={checklistan} className={`${PRIMARKNAPP_KLASS} mt-4`} data-svara-pa-fragorna="">
-            {SVARA_PA_FRAGORNA}
+            {svaraPaFragornaText(d.kvar)}
           </Link>
         ) : null}
       </section>

@@ -11,8 +11,10 @@
 //
 // Svaren sparas med samma komponenter och serveratgarder som forut. En fraga
 // med en egen sida visar knappen "Svara", som oppnar den sidan med vagen
-// tillbaka hit; flodet hoppar aldrig dit sjalv, eftersom sidans tillbakalank
-// leder hit och hon da skulle skickas tillbaka igen.
+// tillbaka hit. Andelen, samma del och skicket oppnas direkt, utan knappen
+// (beslutat av Kristoffer 2026-12-27); deras tillbakalank leder da till
+// deklarationen och inte hit, som annars skulle oppna sidan igen
+// (src/lib/tillbaka.ts, bakatFranFragan).
 
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -26,11 +28,20 @@ import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
 import { fragansId, ordnadeFragor } from "../../checklista";
 import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
 import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
-import { svarsvagFor } from "../../svarsvag";
+import { INSTALLNINGARNA, svarsvagFor } from "../../svarsvag";
 
 export const metadata = { title: "Deklaration" };
 
 export const dynamic = "force-dynamic";
+
+/** Fragorna vars egen sida oppnas direkt i stallet for via knappen Svara. */
+const OPPNAS_DIREKT: ReadonlySet<string> = new Set(["andelar", "samma_del", "skick"]);
+
+/** Antalet fragor som aterstod nar hon borjade, ur adressen. */
+function angivetAv(varde: string | undefined, kvar: number): number {
+  const angivet = Number(varde);
+  return Number.isInteger(angivet) && angivet >= kvar && angivet < 100 ? angivet : kvar;
+}
 
 export default async function SvaraSida({
   params,
@@ -59,14 +70,14 @@ export default async function SvaraSida({
   // dar fragorna och "Räkna inte med det" finns (docs/design.md, Kristoffer
   // 2026-12-23; till dess till listan over hogar).
   if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog") {
-    redirect(sorteringAvKvittot(f.kvittofraga.id, d));
+    redirect(sorteringAvKvittot(f.kvittofraga.id, d, svaraAdress(d, angivetAv(sok.av, d.kvar))));
   }
 
-  const angivet = Number(sok.av);
-  const av = Number.isInteger(angivet) && angivet >= d.kvar && angivet < 100 ? angivet : d.kvar;
+  const av = angivetAv(sok.av, d.kvar);
   const nr = Math.min(av, Math.max(1, av - d.kvar + 1));
   const listan = andra ? `${adress}?fragor=1` : adress;
   const vag = svarsvagFor(d, vy, andra ? adress : svaraAdress(d, av))(f);
+  if (vag.slag === "sida" && OPPNAS_DIREKT.has(f.nyckel) && vag.href !== INSTALLNINGARNA) redirect(vag.href);
   const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: "nasta", knapp: NASTA };
   const fraga = fragansRadtext(f, vy.fakta.delad);
   const nyckel = fragansId(f);

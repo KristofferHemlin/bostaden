@@ -59,11 +59,11 @@ export interface Deklarationsvy {
   raknasInteMed: ReadonlySet<string>;
 }
 
-/** Vad hon betalat per ar, efter betaldatum: samma tal som kvittolistan och
+/** Vad hon betalat per ar, efter kvittots datum: samma tal som kvittolistan och
  *  oversikten (summeraInlagt) – bostadens del efter ROT och forsakrings-
  *  ersattning (docs/design.md, "Före försäljningen", beslutat 2026-12-07).
  *  Inget avdragsbelopp (CLAUDE.md, "Deklarationerna"). Nyast forst; ar null
- *  ar kvitton utan betaldatum, sist. */
+ *  ar kvitton utan datum, sist. */
 export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null; belopp: number }[] {
   const per = new Map<number | null, Kostnad[]>();
   for (const k of kostnader) {
@@ -101,7 +101,7 @@ export function efterForsaljningenFakta(
 
 /** Underlagets Återstår, ocksa nar bostadsfragorna ar obesvarade: da som om
  *  bostaden inte var nybyggd, som skickfragan (src/doman/skickfragan.ts).
- *  Vilka kvitton som saknar projekt, belopp eller betaldatum beror inte pa
+ *  Vilka kvitton som saknar projekt, belopp eller datum beror inte pa
  *  svaret. */
 function aterstarUr(indata: K6aIndata): Pick<K6aExport, "aterstaende_kvitton" | "oklassificerade_hogar"> {
   try {
@@ -261,4 +261,32 @@ export async function hamtaDeklarationerna(
         return { id: p.id, namn: namn.get(p.id) ?? p.namn, underrad: arText ? `${arText} · ${kategori}` : kategori };
       }),
   };
+}
+
+/** Antalet kvitton och projekt i en delforsaljnings checklista: bara kvitton
+ *  daterade fram till och med delforsaljningen, som dess fragor (CLAUDE.md,
+ *  "Kvittona efter försäljningen"), och kvitton utan datum. Ett projekt
+ *  raknas nar nagot av dess kvitton gor det, eller nar det saknar kvitton.
+ *  Inget tal andras – bara raden "Underlaget bygger på" (beslutat av
+ *  Kristoffer 2026-12-27; till dess alla bostadens kvitton). */
+export function samlatForeDelforsaljningen(
+  u: Pick<Underlaget, "kostnadRader" | "projektRader" | "indata">,
+  datum: string,
+): { antalKvitton: number; antalProjekt: number } {
+  const med = new Set(
+    u.kostnadRader.filter((k) => k.dokumentdatum === null || sparadDag(k.dokumentdatum) <= datum).map((k) => k.id),
+  );
+  const kvittonPerProjekt = new Map<string, string[]>();
+  for (const k of u.indata.kostnader) {
+    for (const r of k.rader) {
+      for (const f of r.fordelningar) {
+        if (f.projekt_id) kvittonPerProjekt.set(f.projekt_id, [...(kvittonPerProjekt.get(f.projekt_id) ?? []), k.id]);
+      }
+    }
+  }
+  const antalProjekt = u.projektRader.filter((p) => {
+    const ks = kvittonPerProjekt.get(p.id) ?? [];
+    return ks.length === 0 || ks.some((id) => med.has(id));
+  }).length;
+  return { antalKvitton: med.size, antalProjekt };
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as T from "@/lib/deklaration-text";
+import { SVARA_PA_FRAGAN } from "@/lib/sald-bostad-text";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 
 // Lydelserna i deklarationsresan (docs/design.md, "Deklarationsresan"). Den
@@ -53,7 +54,7 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
     ],
     ["Köparen när e-posten saknas", T.KOPAREN_UTAN_EPOST],
     ["Rutan, köpte samma dag", T.RUTA_SAMMA_DAG],
-    ["Rutan, den som sålt en andel, Sara", T.rutaSaljaren(2024, ALI)],
+    ["Rutan, den som sålt en andel, Sara", T.rutaSaljaren(2024, 2026, ALI)],
     ["Det samlade kortets rubrik", T.SAMLAT_RUBRIK],
     ["Antalet, exempel", T.samlatAntal(2, 5)],
     ["Kolumnen per år", T.SAMLAT_BETALT],
@@ -66,6 +67,9 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
     ["En fråga i taget, räknaren, exempel", T.fragaNavAv(1, 3)],
     ["En fråga i taget, beloppsfrågans knapp", T.NASTA],
     ["Checklistans ingress", T.checklistansIngress("K5")],
+    ["Knappen med en fråga kvar", SVARA_PA_FRAGAN],
+    ["Raden om ombildningen, under första ägaren", T.OMBILDNING_RAD],
+    ["Skickfrågans rad, exempel", T.skickfragansText("Fasaden")],
     ["Gruppen om bostaden", T.gruppRubrik("bostaden", "slut")],
     ["Gruppen om försäljningen", T.gruppRubrik("forsaljningen", "slut")],
     ["Gruppen om skicket vid slutförsäljningen", T.gruppRubrik("skicket", "slut")],
@@ -110,7 +114,7 @@ describe("lydelserna i deklarationsresan står i design.md och koden säger samm
   });
 
   it("utan köparens e-post heter hon delägaren, också först i en mening", () => {
-    expect(T.rutaSaljaren(2024, null)).toBe(lydelse("Rutan, den som sålt en andel, Sara").replace(ALI, "Delägaren"));
+    expect(T.rutaSaljaren(2024, 2026, null)).toBe(lydelse("Rutan, den som sålt en andel, Sara").replace(ALI, "Delägaren"));
     expect(normal(T.delforsaljningUndertext({ sald_andel: 50, kopare: null, pris: 50_000_000, blankett: "K5", ar: 2024, redan: true }))).toBe(
       lydelse("Delförsäljningens undertext redan deklarerad, Sara").replace(ALI, lydelse("Köparen när e-posten saknas")),
     );

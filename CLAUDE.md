@@ -440,7 +440,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **En åtgärd som faller bort ur urvalet öppnar inte frågan igen — beslutat av Kristoffer 2026-12-08.** Till dess öppnades den vid varje skillnad, också när en reparation föll ur femårsfönstret eller raderades. Den öppnas bara när en ny reparation tillkommer. **Undantaget är när varje åtgärd som finns kvar är markerad:** då finns ingen senaste gång kvar, svaret är ett som servern inte tar emot, och frågan öppnas så att markeringen går att ta bort – regeln att varje tillstånd ska ha en väg ut.
 
-**Ändrar en delägare en markering på en åtgärd som en annan såg när hon svarade, är frågan obesvarad igen för den andra.** Ett tal i hennes deklaration har då ändrats av någon annans svar, och hon ska se varför innan hon får beloppen. Markeringen står kvar förifylld när hon svarar igen.
+**Ändrar en delägare en markering på en åtgärd som en annan såg när hon svarade, är frågan obesvarad igen för den andra.** Ett tal i hennes deklaration har då ändrats av någon annans svar. En förklaring till varför frågan öppnats igen kommer först långt efter lanseringen, beslutat av Kristoffer 2026-12-26. Markeringen står kvar förifylld när hon svarar igen.
 
 Det ersätter luckan som noterades samma dag: svaret sparades en gång för bostaden, och den som aldrig svarat såg frågan som ändrad sedan hon svarade.
 

@@ -440,8 +440,11 @@ export function inlosenFeltext(fel: InlosenFel, inbjudenEpost?: string): string 
       return "Inbjudan är redan använd.";
     case "fel_adress":
       return inbjudenEpost
-        ? `Inbjudan gäller ${inbjudenEpost}, men du är inloggad med en annan adress. Logga ut och logga in med ${inbjudenEpost}.`
-        : "Inbjudan gäller en annan e-postadress än den du är inloggad med.";
+        ? // Adressen maste vara exakt den inbjudan skickades till, ocksa
+          // punkter och plustecken (beslutat av Kristoffer 2026-12-27);
+          // jamforelsen ar fortfarande strikt.
+          `Inbjudan gäller ${inbjudenEpost}, men du är inloggad med en annan adress. Logga ut och logga in med ${inbjudenEpost}. Adressen måste vara exakt den som inbjudan skickades till, också punkter och plustecken.`
+        : "Inbjudan gäller en annan e-postadress än den du är inloggad med. Adressen måste vara exakt den som inbjudan skickades till, också punkter och plustecken.";
     case "redan_medlem":
       return "Du har redan tillgång till den här bostaden.";
   }

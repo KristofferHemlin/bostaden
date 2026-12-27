@@ -93,5 +93,8 @@ export async function sparaSkickForsaljning(
   if (formData.get("andra") === "1") redirect(tillbaka ?? "/export");
   // Fran en rad i checklistan: kvar i skickfragorna med vagen tillbaka
   // (src/lib/tillbaka.ts).
-  redirect(medTillbaka("/forsaljning/skick", tillbaka));
+  // Raknarens namnare foljer med (./page.tsx).
+  const av = Number(formData.get("av"));
+  const bas = Number.isInteger(av) && av > 0 && av < 100 ? `/forsaljning/skick?av=${av}` : "/forsaljning/skick";
+  redirect(medTillbaka(bas, tillbaka));
 }

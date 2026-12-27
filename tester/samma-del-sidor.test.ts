@@ -284,14 +284,9 @@ describe("i underlaget", () => {
     const fore = await checklistansRad();
     expect(fore.hasAttribute("data-besvarad")).toBe(false);
     // En fråga i taget (docs/design.md, "Checklistan", 2026-12-16) öppnar
-    // frågans sida med vägen tillbaka till frågorna.
-    const enFraga = dom(
-      renderToStaticMarkup(
-        (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as never,
-      ),
-    );
-    expect(enFraga.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga")).toBe("samma_del");
-    expect(enFraga.querySelector("[data-en-fraga] a")?.getAttribute("href")).toBe(
+    // frågans sida direkt, utan ett extra Svara (beslutat av Kristoffer
+    // 2026-12-27), med vägen tillbaka till frågorna.
+    expect(await omdirigeringFran(() => SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(
       `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=1")}`,
     );
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
@@ -740,16 +735,21 @@ describe("från checklistan tillbaka till checklistan", () => {
     );
   }
 
-  /** Knappen i en fraga i taget, for en fraga eller den forsta obesvarade. */
+  /** Knappen i en fraga i taget, for en fraga eller den forsta obesvarade.
+   *  Andelen, samma del och skicket oppnas direkt (2026-12-27): da ar
+   *  omdirigeringen vagen, och fragans id star i adressen. */
   async function svaraLank(fraga?: string): Promise<{ id: string; href: string }> {
-    const sida = dom(
-      renderToStaticMarkup(
-        (await SvaraSida({
-          params: Promise.resolve({ deklaration: "forsaljning" }),
-          searchParams: Promise.resolve(fraga ? { fraga } : {}),
-        })) as never,
-      ),
-    );
+    const anrop = () =>
+      SvaraSida({
+        params: Promise.resolve({ deklaration: "forsaljning" }),
+        searchParams: Promise.resolve(fraga ? { fraga } : {}),
+      });
+    const dit = await omdirigeringFran(anrop);
+    if (dit !== null) {
+      const id = dit.startsWith("/forsaljning/samma-del") ? "samma_del" : dit.startsWith("/forsaljning/skick") ? "skick" : dit.startsWith("/forsaljning/andel") ? "andelar" : dit;
+      return { id, href: dit };
+    }
+    const sida = dom(renderToStaticMarkup((await anrop()) as never));
     const id = sida.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga");
     const href = sida.querySelector("[data-en-fraga] a")?.getAttribute("href");
     if (!id || !href) throw new Error(`en fråga i taget saknar fråga eller knapp (${fraga ?? "första"})`);

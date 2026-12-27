@@ -6,6 +6,7 @@
 // ingenting och avgor inte om en fraga ar besvarad.
 
 import { kopteInSig } from "@/doman/agarperioder";
+import { ombildningStalls } from "@/doman/bostadsfragor";
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
 import { SKICK_ORD } from "@/doman/fragetradet";
 import type { Deklarationsvy } from "@/lib/deklarationer";
@@ -24,6 +25,14 @@ const parad = (a: string | null, b: string | null): string | null =>
  *  "Svaret under frågan"). */
 export function delforsaljningensAndelar(p: { fore: number; sald: number; kopare: string; datum: string }): string {
   return `Du ägde ${procent.format(p.fore)} % och sålde ${procent.format(p.sald)} % till ${p.kopare} ${p.datum}`;
+}
+
+/** Ombildningens svar, pa en egen rad efter forsta agaren, eller null nar
+ *  fragan inte stalls eller inte ar besvarad (beslutat av Kristoffer
+ *  2026-12-27). */
+export function ombildningsSvar(vy: Deklarationsvy): string | null {
+  const b = vy.underlag.indata.bostad;
+  return ombildningStalls(b.upplatelseform, b.nybyggd_vid_forvarv ?? null) ? jaNej(b.ombildning_fran_hyresratt) : null;
 }
 
 export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsvy): string | null {

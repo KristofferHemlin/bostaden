@@ -183,7 +183,12 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
     const vy = await KostnadSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) });
     const [kort] = elementFor(vy, "KvittoKort");
     const html = rendera(kort);
-    expect(html).toContain(`Hör till ${NAMN_A}`);
+    // Namnet är sedan 2026-12-27 en länk till projektet (beslutat av
+    // Kristoffer), så texten läses utan taggarna.
+    const rad = html.match(/<p[^>]*>Hör till [\s\S]*?<\/p>/)?.[0];
+    expect(rad, "raden Hör till").toBeDefined();
+    expect(rad!.replace(/<[^>]+>/g, "")).toBe(`Hör till ${NAMN_A}`);
+    expect(rad).toMatch(new RegExp(`<a[^>]*href="/projekt/[0-9a-f-]{36}"[^>]*>${NAMN_A}</a>`));
   });
 
   it("kvittots andringslage: Koppla till projekt", async () => {

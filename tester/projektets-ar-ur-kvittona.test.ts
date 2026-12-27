@@ -135,9 +135,9 @@ async function svara(projektId: string): Promise<void> {
   await h.db.klient.projekt.update({ where: { id: projektId }, data: { skick_forsaljning: 4 } });
 }
 
-async function skickskarmen(): Promise<HTMLElement> {
+async function skickskarmen(sok: { av?: string } = {}): Promise<HTMLElement> {
   const behallare = document.createElement("div");
-  behallare.innerHTML = renderToStaticMarkup(await SkickSida({ searchParams: Promise.resolve({}) }));
+  behallare.innerHTML = renderToStaticMarkup(await SkickSida({ searchParams: Promise.resolve(sok) }));
   return behallare;
 }
 
@@ -180,10 +180,10 @@ describe("årtalet i skickflödet räknas ur kvittona", () => {
   it("ett projekt utan kvitton ställs inte alls – inget skick kan ändra ett tal", async () => {
     // Till 2026-12-07 stod det sist, utan år. Nu har det inget underlag att
     // fråga om (CLAUDE.md, "Deklarationerna"). Räknaren säger samma sak:
-    // tre åtgärder, inte fyra.
+    // två obesvarade åtgärder, inte tre.
     const s = await skickskarmen();
     expect([...s.querySelectorAll("p")].map((p) => p.textContent)).not.toContain("Nya lister");
-    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["2 av 3"]);
+    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["1 av 2"]);
   });
 });
 
@@ -212,19 +212,29 @@ describe("ordningen i skickflödet följer kvittona, inte etiketten", () => {
 describe("räknaren i skickflödet: nämnaren står still", () => {
   beforeEach(() => seeda());
 
-  // Nämnaren är de tre projekt med kvitton; projektet utan kvitton har inget
-  // underlag och frågas inte (CLAUDE.md, "Deklarationerna", 2026-12-07).
-  it("med en av tre besvarad står den första obesvarade som 2 av 3", async () => {
+  // Nämnaren är de projekt med kvitton som saknade svar när hon började
+  // (beslutat av Kristoffer 2026-12-27; till dess alla tre projekt med
+  // kvitton, besvarade eller inte). Projektet utan kvitton har inget underlag
+  // och frågas inte (CLAUDE.md, "Deklarationerna", 2026-12-07).
+  it("med en av tre besvarad står den första obesvarade som 1 av 2, inte 2 av 3", async () => {
     const s = await skickskarmen();
     const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["2 av 3"]);
+    expect(raknare).toEqual(["1 av 2"]);
   });
 
-  it("efter ett svar till: 3 av 3, inte 1 av 1", async () => {
+  it("efter ett svar till: 2 av 2, inte 1 av 1 – nämnaren följer med i adressen", async () => {
+    // Sparandet leder tillbaka med av=2 (src/app/forsaljning/skick/actions.ts).
+    const forst = await skickskarmen();
+    expect(forst.querySelector('input[name="av"]')?.getAttribute("value")).toBe("2");
     await svara(GOLVEN);
-    const s = await skickskarmen();
+    const s = await skickskarmen({ av: "2" });
     const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["3 av 3"]);
+    expect(raknare).toEqual(["2 av 2"]);
+  });
+
+  it("ett av som är mindre än det som återstår gäller inte: 1 av 2", async () => {
+    const s = await skickskarmen({ av: "1" });
+    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["1 av 2"]);
   });
 });
 

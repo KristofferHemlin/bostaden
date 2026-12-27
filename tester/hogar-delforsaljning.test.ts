@@ -157,12 +157,17 @@ describe("delforsaljningens hogar", () => {
     await seeda();
     const { vy, d } = await delen();
     expect(hogarnasAdress(d)).toBe(`/hogar/${d.id}`);
+    // Med vägen tillbaka till det hon kom från: checklistan eller frågorna
+    // (beslutat av Kristoffer 2026-12-27).
     const adress = `/hogar/svara?k=${GAMMALT}&d=${d.id}`;
     const f = d.fragor.find((x) => x.nyckel === "kvitto" && !x.besvarad)!;
-    expect(svarsvagFor(d, vy)(f)).toEqual({ slag: "sida", href: adress });
+    expect(svarsvagFor(d, vy)(f)).toEqual({
+      slag: "sida",
+      href: `${adress}&tillbaka=${encodeURIComponent(`/export/delforsaljning/${d.id}`)}`,
+    });
     await expect(
       SvaraSida({ params: Promise.resolve({ deklaration: d.id }), searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow(`NEXT_REDIRECT ${adress}`);
+    ).rejects.toThrow(`NEXT_REDIRECT ${adress}&tillbaka=${encodeURIComponent(`/export/svara/${d.id}?av=${d.kvar}`)}`);
   });
 
   it("listan visar delforsaljningens kvitton, och Stäng leder till delforsaljningen", async () => {

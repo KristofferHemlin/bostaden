@@ -127,9 +127,23 @@ export default async function KostnadSida({
       kostnad.rader
         .flatMap((r) => r.fordelningar)
         .filter((f) => f.projekt)
-        .map((f) => [f.projekt!.id, projektnamn.get(f.projekt!.id) ?? f.projekt!.namn]),
+        .map((f) => [f.projekt!.id, { id: f.projekt!.id, namn: projektnamn.get(f.projekt!.id) ?? f.projekt!.namn }]),
     ).values(),
   ];
+
+  // Arbeten dar kvittot ar det enda: de tas bort med kvittot
+  // (src/lib/tomma-arbeten.ts), och fragan innan sager det (beslutat av
+  // Kristoffer 2026-12-27).
+  const forsvinnerMed = (
+    await Promise.all(
+      grupperingar.map(async (g) => {
+        const andra = await prisma.radfordelning.count({
+          where: { projekt_id: g.id, kostnadsrad: { kostnad_id: { not: kostnad.id }, kostnad: { bostad_id: bostadId } } },
+        });
+        return andra === 0 ? g.namn : null;
+      }),
+    )
+  ).filter((n): n is string => n !== null);
 
   const anteckning = kostnad.anteckning?.trim();
   // Utkast har redirectats bort ovan – har ar leverantor, datum och belopp satta.
@@ -184,6 +198,7 @@ export default async function KostnadSida({
           leverantor: kostnad.leverantor ?? "–",
           kvittodatumNotisText,
           grupperingar,
+          forsvinnerMed,
           // Kvittots hela privata del, hur den an delats – samma tal som
           // listorna visar (src/doman/berakningar.ts, privatBelopp). Inte
           // privatfaltets enkla form: ett kvitto delat fran /dela pa flera

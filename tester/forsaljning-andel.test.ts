@@ -333,13 +333,11 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     const rad = await andelsraden();
     expect(besvarad(rad)).toBe(false);
     // En fråga i taget (docs/design.md, "Checklistan", 2026-12-16) öppnar
-    // steget, med vägen tillbaka till frågorna – som sedan 2026-12-05 till
-    // checklistan.
-    const fragan = renderToStaticMarkup(
-      (await SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) })) as ReactElement,
+    // steget direkt, utan ett extra Svara (beslutat av Kristoffer
+    // 2026-12-27), med vägen tillbaka till frågorna.
+    expect(await omdirigeringFran(() => SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(
+      "/forsaljning/andel?nasta=export&tillbaka=%2Fexport%2Fsvara%2Fforsaljning%3Fav%3D1",
     );
-    expect(fragan).toContain('data-en-fraga="andelar"');
-    expect(fragan).toContain('href="/forsaljning/andel?nasta=export&amp;tillbaka=%2Fexport%2Fsvara%2Fforsaljning%3Fav%3D1"');
     expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
   });
 
