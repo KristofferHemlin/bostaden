@@ -1728,6 +1728,7 @@ const EGNA_PROV: Record<string, string> = {
 const UNDANTAG: Record<string, string> = {
   "action hanteraAuth": "inloggningen – rör inga bostadsrader, och det finns ingen bostad innan den",
   "action loggaUt": "utloggningen – rör inga bostadsrader",
+  "action skickaProvmejl": "ett provmejl till den inloggades egen adress, bakom statistikens lösenord; rör inga bostadsrader; prövas i tester/paminnelser-provmejl.test.ts",
   "action loggaInTillStatistiken": "lösenordet till statistiken – sätter en kaka, rör inga bostadsrader; prövas i tester/bostadstips-statistik.test.ts",
   "action begarAterstallning": "lösenordsåterställningen – rör inga bostadsrader",
   "action sattNyttLosenord": "lösenordsåterställningen – rör inga bostadsrader",

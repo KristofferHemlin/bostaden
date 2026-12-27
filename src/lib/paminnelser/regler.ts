@@ -57,6 +57,13 @@ function kvartal(iso: string): string {
   return `${iso.slice(0, 4)}-${Math.ceil(Number(iso.slice(5, 7)) / 3)}`;
 }
 
+/** Mejlen gar bara mandag till fredag (beslutat av Kristoffer 2026-12-27). Det
+ *  som skulle ha gatt pa en lordag eller sondag gar pa mandagen. */
+export function arHelg(iso: string): boolean {
+  const veckodag = new Date(`${iso}T00:00:00.000Z`).getUTCDay();
+  return veckodag === 0 || veckodag === 6;
+}
+
 /** Slapper sparren fram ett mejl den dagen? */
 export function sparrenSlapper(tidigareMejl: readonly string[], dag: string): boolean {
   return tidigareMejl.every((t) => kvartal(t) !== kvartal(dag) && Math.abs(dagarMellan(t, dag)) >= DAGAR_MELLAN_MEJL);
@@ -83,6 +90,12 @@ export interface ValtMejl {
 }
 
 export const EN_GANG = "en_gang";
+
+/** Provmejlen fran /statistik har en egen period per gang. De raknas varken i
+ *  sparren, turordningen eller statistiken. */
+const PROV = "prov-";
+export const provperiod = (nu: Date) => `${PROV}${nu.toISOString()}`;
+export const arProv = (period: string) => period.startsWith(PROV);
 
 /** Mejlet personen ska ha i dag, eller null. Ett enda, i ordningen Dags att
  *  deklarera, arstidens mejl, Kom igång. */

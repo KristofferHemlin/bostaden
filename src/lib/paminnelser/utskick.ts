@@ -1,5 +1,6 @@
 // Det dagliga utskicket (beslutat av Kristoffer 2026-12-27). Kors en gang om
-// dagen av Vercels schema (vercel.json, src/app/mejl/utskick/route.ts).
+// dagen av Vercels schema (vercel.json, src/app/mejl/utskick/route.ts): klockan
+// 18 UTC, alltsa nagon gang 19-20 svensk vintertid och 20-21 sommartid.
 //
 // AVSTANGT tills PAMINNELSER_UTSKICK ar "pa" i miljon. Med PAMINNELSER_BARA_TILL
 // satt (adresser med komma emellan) gar mejlen bara till dem, for ett prov
@@ -21,7 +22,7 @@ import { KONTAKTADRESS } from "@/lib/kontakt";
 import { prisma } from "@/lib/prisma";
 import { webbadress } from "@/lib/webbadress";
 import { ettKlicksadress, mejletsInnehall } from "./mejl";
-import { valjMejl, type Mejlsort, type Mottagare, type ValtMejl } from "./regler";
+import { arHelg, arProv, provperiod, valjMejl, type Mejlsort, type Mottagare, type ValtMejl } from "./regler";
 import { tolkaSvar } from "./val";
 
 export const PAMINNELSE_AVSANDARE = "Kvittobo <hej@kvittobo.com>";
@@ -36,6 +37,7 @@ const FEL_I_RAD = 3;
 
 export type Utskicksutfall =
   | { lage: "avstangt" }
+  | { lage: "helg" }
   | { lage: "klart"; skickade: number; fel: number; kvar: number };
 
 const TURORDNING: Record<Mejlsort, number> = { deklarera: 0, april: 1, juli: 1, oktober: 1, januari: 1, kom_igang: 2 };
@@ -82,7 +84,7 @@ export async function lasMottagare(): Promise<{ anvandareId: string; epost: stri
       forsaljningar: bostader.flatMap((b) =>
         b.forsaljningsdatum && !klara.has(b.id) ? [b.forsaljningsdatum.toISOString().slice(0, 10)] : [],
       ),
-      tidigareMejl: r.paminnelsemejl.map((t) => ({ sort: t.sort, period: t.period, dag: idagISverige(t.skickat_at) })),
+      tidigareMejl: r.paminnelsemejl.filter((t) => !arProv(t.period)).map((t) => ({ sort: t.sort, period: t.period, dag: idagISverige(t.skickat_at) })),
       stoppad: r.paminnelsemejl.some((t) => t.studsat_at !== null || t.klagat_at !== null),
     };
     return { anvandareId: r.id, epost: r.epost, mottagare };
@@ -179,9 +181,25 @@ async function skickaEtt(post: Post, nyckel: string, troskelbeloppOren: number, 
   return "skickat";
 }
 
+async function lasTroskelbeloppet(nu: Date): Promise<number> {
+  const regler = (await prisma.regelparameter.findMany()).map(tillDomanRegelparameter);
+  return slaUppRegelparameter(regler, "troskelbelopp", idagISverige(nu));
+}
+
+/** Skickar ett av mejlen till personen sjalv, fran /statistik. Gar aven nar
+ *  utskicken ar avstangda, och oavsett dag och svar: hon ber om det har. */
+export async function skickaProv(anvandareId: string, sort: Mejlsort, nu: Date = new Date()): Promise<boolean> {
+  const nyckel = process.env.RESEND_API_KEY;
+  if (!nyckel) return false;
+  const { epost } = await prisma.anvandare.findUniqueOrThrow({ where: { id: anvandareId }, select: { epost: true } });
+  const post = { anvandareId, epost, mejl: { sort, period: provperiod(nu) } };
+  return (await skickaEtt(post, nyckel, await lasTroskelbeloppet(nu), nu)) === "skickat";
+}
+
 export async function korUtskicket(nu: Date = new Date()): Promise<Utskicksutfall> {
   const nyckel = process.env.RESEND_API_KEY;
   if (process.env.PAMINNELSER_UTSKICK !== "pa" || !nyckel) return { lage: "avstangt" };
+  if (arHelg(idagISverige(nu))) return { lage: "helg" };
 
   const bara = (process.env.PAMINNELSER_BARA_TILL ?? "")
     .split(",")
@@ -191,8 +209,7 @@ export async function korUtskicket(nu: Date = new Date()): Promise<Utskicksutfal
   const poster = bara.length > 0 ? alla.filter((p) => bara.includes(p.epost.toLowerCase())) : alla;
   if (poster.length === 0) return { lage: "klart", skickade: 0, fel: 0, kvar: 0 };
 
-  const regler = (await prisma.regelparameter.findMany()).map(tillDomanRegelparameter);
-  const troskelbelopp = slaUppRegelparameter(regler, "troskelbelopp", idagISverige(nu));
+  const troskelbelopp = await lasTroskelbeloppet(nu);
 
   let utrymme = MEJL_PER_DAG - (await skickadeIDag(nu));
   let skickade = 0;

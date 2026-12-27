@@ -106,6 +106,15 @@ describe("utskicket", () => {
     expect(anrop).toHaveLength(1);
   });
 
+  it("skickar inget på helgen; mejlet går på måndagen", async () => {
+    person(anna, "anna@exempel.se");
+    // Lördag 17, söndag 18 och måndag 19 april 2027.
+    expect(await korUtskicket(new Date("2027-04-17T18:00:00Z"))).toEqual({ lage: "helg" });
+    expect(await korUtskicket(new Date("2027-04-18T18:30:00Z"))).toEqual({ lage: "helg" });
+    expect(anrop).toEqual([]);
+    expect(await korUtskicket(new Date("2027-04-19T18:00:00Z"))).toMatchObject({ skickade: 1 });
+  });
+
   it("med PAMINNELSER_BARA_TILL går mejlen bara dit", async () => {
     person(anna, "anna@exempel.se");
     person("a0000000-0000-4000-8000-000000000002", "bo@exempel.se");

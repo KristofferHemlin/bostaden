@@ -578,7 +578,7 @@ model paminnelsemejl {
   id           String    @id @default(uuid()) @db.Uuid
   anvandare_id String    @db.Uuid
   sort         String // "kom_igang" | "april" | "juli" | "oktober" | "januari" | "deklarera"
-  period       String // aret, eller "en_gang"
+  period       String // aret, "en_gang" eller "prov-<tid>"
   nyckel       String    @unique @default(uuid()) @db.Uuid // avstangningslanken
   resend_id    String?   @unique
   skickat_at   DateTime  @default(now())

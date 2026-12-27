@@ -6,14 +6,14 @@
 
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { idagISverige } from "@/lib/datum";
-import { narsAv, type Mejlsort, type Mottagare } from "./regler";
+import { idagISverige, SVENSK_TIDSZON } from "@/lib/datum";
+import { arProv, narsAv, type Mejlsort, type Mottagare } from "./regler";
 import { lasMottagare } from "./utskick";
 
 /** Ett kvitto raknas till mejlet nar det laggs in inom sa manga dagar. */
 export const KVITTO_INOM_DAGAR = 14;
 
-const MEJLNAMN: Record<Mejlsort, string> = {
+export const MEJLNAMN: Record<Mejlsort, string> = {
   kom_igang: "Kom igång",
   april: "April",
   juli: "Juli",
@@ -113,12 +113,13 @@ export function rackvidden(konton: number, mottagare: readonly Mottagare[], idag
 }
 
 export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
-  const mejl = await prisma.paminnelsemejl.findMany({
+  const allaMejl = await prisma.paminnelsemejl.findMany({
     select: {
       anvandare_id: true, sort: true, period: true, skickat_at: true,
       levererat_at: true, klickat_at: true, avstangt_at: true,
     },
   });
+  const mejl = allaMejl.filter((m) => !arProv(m.period));
   const [kvitton, val, konton, mottagare] = await Promise.all([
     prisma.kostnad.findMany({
       where: { skapad_av: { in: [...new Set(mejl.map((m) => m.anvandare_id))] } },
@@ -135,4 +136,33 @@ export async function lasPaminnelsestatistik(): Promise<Paminnelsestatistik> {
     ...sammanstallPaminnelser({ mejl, kvitton, val, konton }),
     rackvidd: rackvidden(konton, mottagare.map((m) => m.mottagare), idagISverige(new Date())),
   };
+}
+
+export interface Provrad {
+  id: string;
+  namn: string;
+  skickat: string;
+  levererat: boolean;
+  klickat: boolean;
+}
+
+const PROV_ATT_VISA = 5;
+
+/** Hennes egna provmejl, de senaste forst. */
+export async function lasProvmejl(anvandareId: string): Promise<Provrad[]> {
+  const rader = await prisma.paminnelsemejl.findMany({
+    where: { anvandare_id: anvandareId },
+    select: { id: true, sort: true, period: true, skickat_at: true, levererat_at: true, klickat_at: true },
+    orderBy: { skickat_at: "desc" },
+  });
+  return rader
+    .filter((r) => arProv(r.period))
+    .slice(0, PROV_ATT_VISA)
+    .map((r) => ({
+      id: r.id,
+      namn: MEJLNAMN[r.sort as Mejlsort] ?? r.sort,
+      skickat: r.skickat_at.toLocaleString("sv-SE", { timeZone: SVENSK_TIDSZON, dateStyle: "short", timeStyle: "short" }),
+      levererat: r.levererat_at !== null,
+      klickat: r.klickat_at !== null,
+    }));
 }
