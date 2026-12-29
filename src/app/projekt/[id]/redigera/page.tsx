@@ -5,6 +5,8 @@
 // rakas om i arssumman sa fort vyerna revalideras. Namnet och delen av
 // bostaden andras under Vad och var, och borttagningen ligger dar.
 
+import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
+import { hamtaLasarensKop, lasarensKopstillfalle } from "@/lib/skick-vid-kop";
 import { forsakringBehoverBekraftas, projektetsBetalda } from "@/doman/forsakring";
 import { FORSAKRING_ANDRAD, forsakringUIFranSparat } from "@/lib/forsakring-formdata";
 import type { Metadata } from "next";
@@ -70,9 +72,9 @@ export default async function RedigeraProjektSida({
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
 
-  const [projekt, bostad, kostnadRader] = await Promise.all([
+  const [projekt, bostad, kostnadRader, lasarensKop, kop] = await Promise.all([
     prisma.projekt.findFirst({
       where: { id, bostad_id: bostadId },
     }),
@@ -81,8 +83,13 @@ export default async function RedigeraProjektSida({
       where: { bostad_id: bostadId },
       include: { rader: { include: { fordelningar: true } } },
     }),
+    hamtaLasarensKop(bostadId, anvandareId),
+    lasarensKopstillfalle(bostadId, anvandareId),
   ]);
   if (!projekt) notFound();
+  // Skicket vid hennes eget forvarv (CLAUDE.md, "Skicket när var och en
+  // köpte"): bostadens svar, eller hennes eget om hon kopt in sig.
+  const skickForvarv = lasarensSkickForvarv(projekt, lasarensKop);
 
   // Avbryt och bakåt lamnar henne dar hon stod: underlaget nar hon kom fran
   // dess Återstår, annars projektets sida. Ett sparande leder alltid till
@@ -139,9 +146,7 @@ export default async function RedigeraProjektSida({
         projektetsSumma={projektSumma(kostnader, projekt)}
         merkostnadAndrad={merkostnadAndrad}
         forsakring={forsakring}
-        // Fraga 6:s hjalptext med fler an en medlem (docs/design.md,
-        // 2026-12-05).
-        flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
+        kop={kop}
         // Fraga 7 gar att andra har, men forst nar bostaden ar sald – fore
         // forsaljningen finns inget "nar du salde" att svara om.
         skickForsaljning={
@@ -155,7 +160,7 @@ export default async function RedigeraProjektSida({
           atgardstyp: projekt.atgardstyp,
           battre_kvalitet: projekt.battre_kvalitet,
           merkostnad: projekt.merkostnad,
-          skick_forvarv: projekt.skick_forvarv,
+          skick_forvarv: skickForvarv,
         }}
         sparatSkickForsaljning={bostad.forsaljningsdatum === null ? null : projekt.skick_forsaljning}
         varden={{
@@ -165,7 +170,7 @@ export default async function RedigeraProjektSida({
           likvardigtText:
             likvardigt !== null ? formateraBeloppInmatning(orenTillFalt(likvardigt)) : "",
           skickForvarv:
-            projekt.skick_forvarv !== null ? String(projekt.skick_forvarv) : "",
+            skickForvarv !== null ? String(skickForvarv) : "",
           motivering: projekt.motivering ?? "",
         }}
       />

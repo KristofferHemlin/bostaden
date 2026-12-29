@@ -2,11 +2,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 
-// Etiketten för svaret på skicket före arbetet (docs/design.md, "Etiketten
-// för svaret följer samma villkor", beslutat av Kristoffer 2026-12-07): med
-// fler än en medlem heter den "Skick före arbetet", eftersom det inte är
-// hennes förvärv för den som köpt in sig senare. Tre ställen: skickflödet,
-// projektflödets sammanfattning och projektsidan. Lydelsen läses ur
+// Etiketten för svaret på skicket när läsaren köpte (docs/design.md,
+// "Skickfrågan frågar om läsarens eget köp", beslutat av Kristoffer
+// 2026-12-29). Tre köptillfällen: bostaden, flera samma dag och den som köpt
+// in sig. Två ställen: skickflödet och projektsidan. Den som köpt in sig ser
+// sitt eget svar (skick_vid_kop), aldrig bostadens. Lydelsen läses ur
 // docs/design.md, inne i testet.
 
 const h = await vi.hoisted(async () => {
@@ -56,8 +56,12 @@ const X = "b0000000-0000-4000-8000-0000000000d1";
 const P = "c0000000-0000-4000-8000-0000000000d1";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
-const ENSAM = "Etiketten för skicket före arbetet, ensam ägare";
-const FLERA = "Etiketten för skicket före arbetet, flera ägare";
+const ETIKETT = {
+  bostaden: "Etiketten, när bostaden köptes",
+  ni: "Etiketten, flera samma dag",
+  andelen: "Etiketten, köpte in sig",
+} as const;
+type Fall = keyof typeof ETIKETT;
 function lydelse(rad: string): string {
   const cell = lydelseITabellrad(lasDesign(), rad);
   const m = cell.match(/^\*"(.+)"\*$/);
@@ -65,7 +69,12 @@ function lydelse(rad: string): string {
   return m[1];
 }
 
-function seeda(flera: boolean) {
+const INBJUDAN = "e0000000-0000-4000-8000-0000000000d1";
+
+/** Anna köpte 2018 (skick 3 vid köpet). Ali är med samma dag ("ni") eller
+ *  köpte halva av Anna 2023 ("andelen", hans svar 1, eller inget). Läsaren är
+ *  Anna utom i "andelen". */
+function seeda(fall: Fall, { alisSvar = 1 as number | null } = {}) {
   const { db } = h;
   db.nollstall();
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
@@ -74,41 +83,71 @@ function seeda(flera: boolean) {
     id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2018-06-01"),
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false, forsaljningsdatum: datum("2026-09-15"),
   });
-  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: flera ? 50 : 100, bekraftad_andel: flera ? 50 : 100 });
-  if (flera) {
+  const delad = fall !== "bostaden";
+  db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: delad ? 50 : 100, bekraftad_andel: delad ? 50 : 100 });
+  if (delad) {
     db.lagg("anvandare", { id: ALI, epost: "ali@exempel.se" });
     db.lagg("medlemskap", { anvandare_id: ALI, bostad_id: X, agarandel: 50, bekraftad_andel: 50 });
   }
+  if (fall === "andelen") {
+    db.lagg("inbjudan", { id: INBJUDAN, bostad_id: X, epost: "ali@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad" });
+    db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2018-06-01"), andel: 100, forvarvssatt: "samma_dag" });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: ANNA, inbjudan_id: INBJUDAN, fran: datum("2023-01-01"), andel: 50, forvarvssatt: "salde_del",
+    });
+    db.lagg("agarperiod", {
+      bostad_id: X, anvandare_id: ALI, inbjudan_id: INBJUDAN, fran: datum("2023-01-01"), andel: 50, forvarvssatt: "kop",
+      inkopspris: 100_000_000n,
+    });
+  }
   db.lagg("projekt", {
-    id: P, bostad_id: X, namn: "Nya fönster", ar: 2024, atgardstyp: "utbytt", battre_kvalitet: false, skick_forvarv: 1,
+    id: P, bostad_id: X, namn: "Nya fönster", ar: 2024, atgardstyp: "utbytt", battre_kvalitet: false,
+    skick_forvarv: fall === "andelen" ? 3 : 1,
   });
+  if (fall === "andelen" && alisSvar !== null) db.lagg("skick_vid_kop", { projekt_id: P, anvandare_id: ALI, skick: alisSvar });
   const k = db.lagg("kostnad", {
     bostad_id: X, leverantor: "Fönsterfabriken", totalbelopp: 2_000_000,
     dokumentdatum: datum("2024-05-01"), betaldatum: datum("2024-05-01"),
   });
   const rad = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Fönster", belopp: 2_000_000 });
   db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: P, andel: 1 });
-  h.inloggad = { id: ANNA, email: "anna@exempel.se" };
+  h.inloggad = fall === "andelen" ? { id: ALI, email: "ali@exempel.se" } : { id: ANNA, email: "anna@exempel.se" };
 }
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/\|+/g, "|");
 
-describe.each([
-  { fall: "ensam ägare", flera: false, ska: ENSAM, inte: FLERA },
-  { fall: "flera ägare", flera: true, ska: FLERA, inte: ENSAM },
-])("etiketten för skicket före arbetet, $fall", ({ flera, ska, inte }) => {
+const FALL: Fall[] = ["bostaden", "ni", "andelen"];
+
+describe.each(FALL)("etiketten för skicket när läsaren köpte, %s", (fall) => {
+  const andra = FALL.filter((f) => f !== fall);
   it("skickflödet", async () => {
-    seeda(flera);
+    seeda(fall);
     const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
-    expect(t).toContain(`2024 · ${lydelse(ska)}: 1 – Dåligt skick|`);
-    expect(t).not.toContain(`${lydelse(inte)}:`);
+    expect(t).toContain(`2024 · ${lydelse(ETIKETT[fall])}: 1 – Dåligt skick|`);
+    for (const f of andra) expect(t).not.toContain(`${lydelse(ETIKETT[f])}:`);
   });
 
   it("projektsidan", async () => {
-    seeda(flera);
+    seeda(fall);
     const t = text(renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })) as ReactElement));
-    expect(t).toContain(`|${lydelse(ska)}|1 – Dåligt skick|`);
-    expect(t).not.toContain(`|${lydelse(inte)}|`);
+    expect(t).toContain(`|${lydelse(ETIKETT[fall])}|1 – Dåligt skick|`);
+    for (const f of andra) expect(t).not.toContain(`|${lydelse(ETIKETT[f])}|`);
+  });
+});
+
+describe("den som köpt in sig utan eget svar", () => {
+  it("projektsidan säger Inte besvarat, aldrig Annas svar", async () => {
+    seeda("andelen", { alisSvar: null });
+    const t = text(renderToStaticMarkup((await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) })) as ReactElement));
+    expect(t).toContain(`|${lydelse(ETIKETT.andelen)}|Inte besvarat|`);
+    expect(t).not.toContain("3 – Bra skick");
   });
 
+  it("skickflödet frågar efter hans köp först, på samma kort", async () => {
+    seeda("andelen", { alisSvar: null });
+    const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
+    expect(t).toContain(`|${lydelse("Frågan, köpte in sig")}|`);
+    expect(t).not.toContain(": 3 – Bra skick");
+    expect(t.indexOf(lydelse("Frågan, köpte in sig"))).toBeLessThan(t.indexOf("när du sålde bostaden?"));
+  });
 });

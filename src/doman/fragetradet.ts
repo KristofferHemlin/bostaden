@@ -276,21 +276,49 @@ export function atgardFranSvar(
  *  redigering, sa att de inte kan glida isar. */
 export const SKICK_FORSALJNING_FRAGA =
   "Hur var skicket på det du bytt ut eller renoverat när du sålde bostaden?";
-export const HJALP_SKICK_FORSALJNING =
-  "Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan.";
-/** Med fler an en medlem: svaret ovan ar skicket fore arbetet, som galler
- *  alla som agde bostaden da – kanske inte hennes svar, och kanske inte fran
- *  hennes kop (docs/design.md, beslutat av Kristoffer 2026-12-07). */
-/** Etiketten for svaret pa fraga 6 dar det visas (skickflodet, projektflodets
- *  sammanfattning, projektsidan). Med fler an en medlem ar det skicket fore
- *  arbetet, inte hennes forvarv (docs/design.md, beslutat av Kristoffer
- *  2026-12-07). */
-export function skickForvarvEtikett(flerAgare: boolean): string {
-  return flerAgare ? "Skick före arbetet" : "Skick vid förvärvet";
+/**
+ * Vilket kop skickfragan galler for lasaren (CLAUDE.md, "Skicket när var och
+ * en köpte", beslutat av Kristoffer 2026-12-29): bostadens kop for den som
+ * fick sin andel da, ensam ("bostaden") eller med fler samma dag ("ni"), och
+ * hennes eget kop for den som kopt in sig senare ("andelen").
+ */
+export type Kopstillfalle = "bostaden" | "ni" | "andelen";
+
+export function kopstillfalle(p: { kopteInSig: boolean; sammaDagAntal: number }): Kopstillfalle {
+  if (p.kopteInSig) return "andelen";
+  return p.sammaDagAntal > 1 ? "ni" : "bostaden";
 }
 
-export const HJALP_SKICK_FORSALJNING_FLERA =
-  "Jämför med hur det såg ut innan arbetet. Det svaret visas ovan och gäller alla som ägde bostaden då.";
+/** Lydelserna for skickfragorna per kop (docs/design.md, "Skickfrågan frågar
+ *  om läsarens eget köp"). Testerna laser dem ur design.md. */
+export const SKICK_KOP_TEXT: Record<
+  Kopstillfalle,
+  { fraga: string; hjalp: string; hjalpForsaljning: string; etikett: string }
+> = {
+  bostaden: {
+    fraga: "Hur var skicket när du köpte bostaden?",
+    hjalp:
+      "Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.",
+    hjalpForsaljning:
+      "Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan.",
+    etikett: "Skick när du köpte",
+  },
+  ni: {
+    fraga: "Hur var skicket när ni köpte bostaden?",
+    hjalp: "Jämför med hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då.",
+    hjalpForsaljning: "Jämför med hur det såg ut när ni köpte bostaden. Ert svar då visas ovan.",
+    etikett: "Skick när ni köpte",
+  },
+  andelen: {
+    fraga: "Hur var skicket när du köpte din andel?",
+    hjalp: "Jämför med hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig.",
+    hjalpForsaljning: "Jämför med hur det såg ut när du köpte din andel. Ditt svar då visas ovan.",
+    etikett: "Skick när du köpte din andel",
+  },
+};
+
+/** Vardet pa projektsidan nar lasarens svar om sitt kop saknas. */
+export const SKICK_KOP_INTE_BESVARAT = "Inte besvarat";
 
 /**
  * Behover atgarden fraga 7 – skicket vid forsaljningen (produktspec 4.1)?

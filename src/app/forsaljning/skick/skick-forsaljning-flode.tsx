@@ -16,13 +16,7 @@ import { useActionState, useState } from "react";
 import { sparaSkickForsaljning, type SkickForsaljningResultat } from "./actions";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
 import { Avdelningsrubrik, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import {
-  HJALP_SKICK_FORSALJNING,
-  HJALP_SKICK_FORSALJNING_FLERA,
-  skickForvarvEtikett,
-  SKICK_FORSALJNING_FRAGA,
-  SKICK_ORD,
-} from "@/doman/fragetradet";
+import { SKICK_FORSALJNING_FRAGA, SKICK_KOP_TEXT, SKICK_ORD, type Kopstillfalle } from "@/doman/fragetradet";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 
 const START: SkickForsaljningResultat = {};
@@ -36,9 +30,9 @@ interface Atgard {
   namn: string;
   /** Aret ur kvittona (projektarTextKarta), null utan betalt kvitto. */
   arText: string | null;
-  /** Fraga 6:s svar, satt i klassificeringsgenomgangen. Alltid ifyllt for en
-   *  atgard med atgardstyp "utbytt" – fragetradet kraver det innan hogen kan
-   *  klassificeras (src/lib/fragetradet-formdata.ts). */
+  /** Skicket vid lasarens eget forvarv (CLAUDE.md, "Skicket när var och en
+   *  köpte"). Null nar hon inte svarat – da fragas efter det forst, pa samma
+   *  kort. */
   skickForvarv: number | null;
   /** Svaret som andras, nar sidan oppnats fran "Ändra". */
   forval?: number | null;
@@ -50,13 +44,13 @@ export function SkickForsaljningFlode({
   besvarade,
   nasta,
   tillbaka,
-  flerAgare,
+  kop,
   andra = false,
 }: {
   /** Fran "Ändra": ett projekt, svaret valt, och sparandet leder tillbaka. */
   andra?: boolean;
-  /** Fler an en medlem: hjalptexten jamfor med skicket fore arbetet. */
-  flerAgare: boolean;
+  /** Vilket kop skickfragorna jamfor med. */
+  kop: Kopstillfalle;
   /** De obesvarade, i tur och ordning. */
   atgarder: Atgard[];
   /** Raknarens namnare: alla atgarder fragan galler, besvarade eller inte.
@@ -99,7 +93,7 @@ export function SkickForsaljningFlode({
       position={besvarade + index + 1}
       onHoppaOver={() => setIndex((i) => i + 1)}
       tillbaka={tillbaka}
-      flerAgare={flerAgare}
+      kop={kop}
       andra={andra}
     />
   );
@@ -111,11 +105,11 @@ function AtgardFormular({
   position,
   onHoppaOver,
   tillbaka,
-  flerAgare,
+  kop,
   andra,
 }: {
   andra: boolean;
-  flerAgare: boolean;
+  kop: Kopstillfalle;
   atgard: Atgard;
   antal: number;
   position: number;
@@ -124,6 +118,11 @@ function AtgardFormular({
 }) {
   const [resultat, action, pagar] = useActionState(sparaSkickForsaljning, START);
   const [skick, setSkick] = useState(atgard.forval == null ? "" : String(atgard.forval));
+  // Saknas hennes svar om sitt kop fragas det forst (docs/design.md,
+  // "Saknas läsarens svar om sitt köp").
+  const fragaKop = atgard.skickForvarv === null;
+  const [skickKop, setSkickKop] = useState("");
+  const text = SKICK_KOP_TEXT[kop];
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
 
   return (
@@ -144,7 +143,7 @@ function AtgardFormular({
           {[
             atgard.arText,
             atgard.skickForvarv !== null
-              ? `${skickForvarvEtikett(flerAgare)}: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
+              ? `${text.etikett}: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
               : null,
           ]
             .filter(Boolean)
@@ -158,10 +157,21 @@ function AtgardFormular({
         {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
         <input type="hidden" name="av" value={antal} />
 
-        <Fraga
-          rubrik={SKICK_FORSALJNING_FRAGA}
-          hjalp={flerAgare ? HJALP_SKICK_FORSALJNING_FLERA : HJALP_SKICK_FORSALJNING}
-        >
+        {fragaKop ? (
+          <Fraga rubrik={text.fraga} hjalp={text.hjalp}>
+            {SKICK_ORD.map((ord, siffra) => (
+              <Kortval
+                key={siffra}
+                vald={skickKop === String(siffra)}
+                text={`${siffra} – ${ord}`}
+                onClick={() => setSkickKop(String(siffra))}
+              />
+            ))}
+          </Fraga>
+        ) : null}
+        {fragaKop ? <input type="hidden" name="skick_kop" value={skickKop} /> : null}
+
+        <Fraga rubrik={SKICK_FORSALJNING_FRAGA} hjalp={text.hjalpForsaljning}>
           {SKICK_ORD.map((ord, siffra) => (
             <Kortval
               key={siffra}
@@ -180,7 +190,7 @@ function AtgardFormular({
           </p>
         ) : null}
 
-        <button type="submit" disabled={pagar || skick === ""} className={PRIMARKNAPP_KLASS}>
+        <button type="submit" disabled={pagar || skick === "" || (fragaKop && skickKop === "")} className={PRIMARKNAPP_KLASS}>
           {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : "Spara och nästa"}
         </button>
 

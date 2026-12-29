@@ -8,6 +8,7 @@
 // Fragorna kommer fran <FragetradetFalt> – samma komponent som genomgangens
 // fas 2, sa fragorna aldrig glider isar mellan flodena.
 
+import type { Kopstillfalle } from "@/doman/fragetradet";
 import Link from "next/link";
 import { useActionState, useRef, useState, type FormEvent } from "react";
 import { redigeraProjekt, type ProjektResultat } from "../../actions";
@@ -50,7 +51,7 @@ export function RedigeraProjektForm({
   projektetsSumma,
   merkostnadAndrad,
   skickForsaljning,
-  flerAgare,
+  kop,
   forsakring,
   titel,
   sparat,
@@ -69,7 +70,7 @@ export function RedigeraProjektForm({
    *  betalat – da stalls den inte, och ett sparat svar ror ingen. */
   forsakring?: { betalt: number; initial: ForsakringUIState; andrad: string | null };
   /** Fler an en medlem – se <Fragetradet>. */
-  flerAgare: boolean;
+  kop: Kopstillfalle;
   projektId: string;
   /** Dit Avbryt leder: dar hon kom ifran. Sparandet leder till projektet. */
   tillbaka: string;
@@ -190,7 +191,7 @@ export function RedigeraProjektForm({
                 : undefined
             }
             skickForsaljning={skickForsaljning}
-            flerAgare={flerAgare}
+            kop={kop}
             utanNamn={!medNamn}
             hjalpBakomLank
             // Fraga 8 hor hemma har (docs/design.md, "Det hör hemma i Ändra

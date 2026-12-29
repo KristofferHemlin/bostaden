@@ -78,7 +78,7 @@ export const BOSTADSDEL_FRAGA = "Vad rörde arbetet?";
  *  "Sortera kvittona", forslag A, valt av Kristoffer 2026-12-26). Den sager
  *  att fragan ar frivillig, sa raden under knapparna behovs inte. */
 export const BOSTADSDEL_STEG_HJALP =
-  "Frivilligt. Svarar du kan appen visa det som rörde samma sak tillsammans när du säljer.";
+  "Frivilligt. Svarar du kan appen fråga om du gjort samma sak förut.";
 export const BOSTADSDEL_RAD = "Arbetet rörde";
 
 /** De tva axlarna knapparna star under (docs/design.md, "Lösningen är att

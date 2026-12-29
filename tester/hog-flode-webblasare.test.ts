@@ -169,7 +169,7 @@ describe("fragorna for en hog, i Chrome", () => {
     expect(await fragan()).toBe("Satte du in något nytt, eller bytte du ut något som fanns?");
     await tryck("Nästa");
     await svara("Bättre kvalitet");
-    expect(await fragan()).toBe("Hur var skicket vid förvärvet?");
+    expect(await fragan()).toBe("Hur var skicket när du köpte bostaden?");
     await bild("skicket");
     await svara("1 – Dåligt skick");
     // Steget om vad arbetet rorde, frivilligt: Nästa utan svar.
@@ -252,7 +252,7 @@ describe("steget om vad arbetet rorde, i Chrome", () => {
     expect(l.navigering).toEqual(["Tillbaka", "Nästa"]);
     expect(l.orange).toEqual(["BUTTON: Nästa"]);
     await tryck("Tillbaka");
-    expect(await fragan()).toBe("Hur var skicket vid förvärvet?");
+    expect(await fragan()).toBe("Hur var skicket när du köpte bostaden?");
     expect(await text("[data-delsteg]")).toBeNull();
   }, 60_000);
 

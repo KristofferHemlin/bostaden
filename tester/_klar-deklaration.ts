@@ -30,7 +30,8 @@ export async function gorDeklarationenKlar(
     andelar = true,
     sammaDel = true,
     kvitton = true,
-  }: { forsaljningsdatum?: string; andelar?: boolean; sammaDel?: boolean; kvitton?: boolean } = {},
+    skickKop = true,
+  }: { forsaljningsdatum?: string; andelar?: boolean; sammaDel?: boolean; kvitton?: boolean; skickKop?: boolean } = {},
 ): Promise<void> {
   const alla = db.tabell("bostad");
   if (bostadId === undefined && alla.length !== 1) {
@@ -63,6 +64,18 @@ export async function gorDeklarationenKlar(
 
   for (const p of db.tabell("projekt").filter((p) => p.bostad_id === id && p.atgardstyp === "utbytt")) {
     p.skick_forsaljning ??= p.skick_forvarv ?? 0;
+  }
+  // Den som kopt in sig svarar om skicket nar hon kopte (CLAUDE.md, "Skicket
+  // när var och en köpte", 2026-12-29). Saknas svaret far hon samma svar som
+  // projektet har, sa att talen blir desamma som innan regeln fanns.
+  const koparna = new Set(
+    db.tabell("agarperiod").filter((p) => p.bostad_id === id && p.forvarvssatt === "kop").map((p) => p.anvandare_id as string),
+  );
+  for (const p of db.tabell("projekt").filter((p) => skickKop && p.bostad_id === id && p.atgardstyp === "utbytt")) {
+    for (const anvandare of koparna) {
+      const finns = db.tabell("skick_vid_kop").some((s) => s.projekt_id === p.id && s.anvandare_id === anvandare);
+      if (!finns) db.lagg("skick_vid_kop", { projekt_id: p.id, anvandare_id: anvandare, skick: (p.skick_forvarv as number | null) ?? 0 });
+    }
   }
 
   // Kvitton daterade efter forsaljningen (CLAUDE.md, "Försäljningsgränsen"):

@@ -33,11 +33,18 @@ import {
 import { ForsakringDoldaFalt, Forsakringsfragan } from "@/app/projekt/forsakringsfragan";
 import { BostadsdelFraga } from "@/app/projekt/bostadsdel-fraga";
 import type { BostadsdelSvar } from "@/doman/bostadsdel";
+import {
+  SammaDelDoldaFalt,
+  SammaDelISorteringen,
+  TOMT_SAMMA_DEL_SVAR,
+  type SammaDelSvarUI,
+  type SorteringensKandidatVy,
+} from "./samma-del-i-sorteringen";
 import type { Upplatelseform } from "@/doman/typer";
 import { FALTFEL_KLASS, INPUT_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
-import { atgardFranSvar } from "@/doman/fragetradet";
+import { atgardFranSvar, type Kopstillfalle } from "@/doman/fragetradet";
 
 /** Steget om vad arbetet rorde finns bara nar nagot byttes ut – det ar bara
  *  da arbetet har en reparationsdel som fragan om samma del kan galla. */
@@ -69,18 +76,24 @@ const STEGKORT_KLASS = "flex flex-col gap-6 rounded-xl border border-linje bg-yt
 
 export function HogFlode({
   kvitton,
-  flerAgare,
+  kop,
   hogarna = HOGARNAS_ADRESS,
   stang,
   namnForslag,
   upplatelseform,
+  sammaDel,
 }: {
+  /** Fragan om samma del (./samma-del-i-sorteringen.tsx): de andra arbetena
+   *  med en reparationsdel som hon ager nagot av, och de valda kvittonas
+   *  senaste datum. Utan kandidater stalls fragan inte. */
+  sammaDel?: { kandidater: SorteringensKandidatVy[]; nyttSenast: string | null };
   /** Vilka knappar fragan om vad arbetet rorde visar (bostadsdelarFor). */
   upplatelseform: Upplatelseform;
   /** Namnet arbetet far om hon inte byter det (src/lib/hogar.ts, namnForHog). */
   namnForslag: string;
   kvitton: ValbartKvitto[];
-  flerAgare: boolean;
+  /** Vilket kop skickfragan galler (CLAUDE.md, "Skicket när var och en köpte"). */
+  kop: Kopstillfalle;
   /** De hogar hon kom fran: slutforsaljningens eller en delforsaljnings
    *  (src/lib/hogar.ts). Stang och sparandet leder dit. */
   hogarna?: string;
@@ -100,6 +113,8 @@ export function HogFlode({
   // Steget om vad arbetet rorde, mellan fragetradet och sista skarmen.
   const [delsteg, setDelsteg] = useState(false);
   const [delar, setDelar] = useState<BostadsdelSvar[]>([]);
+  const [sammaDelSvar, setSammaDelSvar] = useState<SammaDelSvarUI>(TOMT_SAMMA_DEL_SVAR);
+  const fragaSammaDel = (sammaDel?.kandidater.length ?? 0) > 0;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nyckel = hogensUtkastNyckel(kvitton.map((k) => k.id));
   const [utkastLast, setUtkastLast] = useState(false);
@@ -107,7 +122,7 @@ export function HogFlode({
   // Börja om (docs/design.md, "Och ett utkast går alltid att kasta").
   const [franUtkast, setFranUtkast] = useState(false);
 
-  const fragor = fragetradetsFragor(svar, flerAgare);
+  const fragor = fragetradetsFragor(svar, kop);
   const nr = Math.min(fragaNr, fragor.length - 1);
   const aktuell = fragor[nr];
   const aktuellBesvarad = aktuell.alternativ.some((a) => a.vald);
@@ -186,7 +201,7 @@ export function HogFlode({
 
   function framat(s: FragetradetUIState, fran: number) {
     avbryt();
-    const lista = fragetradetsFragor(s, flerAgare);
+    const lista = fragetradetsFragor(s, kop);
     if (fran + 1 < lista.length) setFragaNr(fran + 1);
     else if (harDelsteg(s)) setDelsteg(true);
     else setSista(true);
@@ -212,6 +227,7 @@ export function HogFlode({
     setSista(false);
     setDelsteg(false);
     setDelar([]);
+    setSammaDelSvar(TOMT_SAMMA_DEL_SVAR);
     setFranUtkast(false);
   }
 
@@ -321,6 +337,18 @@ export function HogFlode({
             <div hidden={!delsteg || sista}>
               <div className={STEGKORT_KLASS} data-delsteg="">
                 <BostadsdelFraga upplatelseform={upplatelseform} initial={delar} onAndring={setDelar} lage="steg" />
+                {fragaSammaDel && sammaDel ? (
+                  <SammaDelISorteringen
+                    kandidater={sammaDel.kandidater}
+                    nyttSenast={sammaDel.nyttSenast}
+                    delar={delar}
+                    varde={sammaDelSvar}
+                    onAndring={(v) => {
+                      setSammaDelSvar(v);
+                      rensa();
+                    }}
+                  />
+                ) : null}
               </div>
             </div>
           ) : null}
@@ -377,6 +405,7 @@ export function HogFlode({
 
           {visaForsakring ? <ForsakringDoldaFalt varde={forsakring} /> : null}
           <FragetradetDoldaFalt svar={svar} />
+          {fragaSammaDel && harDelsteg(svar) ? <SammaDelDoldaFalt varde={sammaDelSvar} /> : null}
           {kvitton.map((k) => (
             <input key={k.id} type="hidden" name="kostnad_ider" value={k.id} />
           ))}

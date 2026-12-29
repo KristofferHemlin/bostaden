@@ -30,6 +30,10 @@ vi.mock("@/lib/prisma", () => ({
       })),
     },
     kostnad: { findMany: vi.fn(async () => []) },
+    // En ensam agare utan agarperioder: skicket ar bostadens (CLAUDE.md,
+    // "Skicket när var och en köpte"), och inget svar om samma del.
+    medlemskap: { count: vi.fn(async () => 1), findFirst: vi.fn(async () => null) },
+    agarperiod: { findMany: vi.fn(async () => []) },
   },
 }));
 

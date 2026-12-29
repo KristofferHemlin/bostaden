@@ -26,6 +26,8 @@ import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
 import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
+import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
+import { hamtaLasarensKop, lasarensKopstillfalle } from "@/lib/skick-vid-kop";
 
 export const metadata = { title: "Skick vid försäljningen" };
 
@@ -60,6 +62,12 @@ export default async function SkickForsaljningSida({
   const nasta = tillbaka ?? FORSALJNINGSSTEG_SIDA[nastaForsaljningssteg("skick", lage)];
   if (lage.reparationsgrenenSlackt) redirect(nasta);
 
+  // Skicket vid hennes eget forvarv (CLAUDE.md, "Skicket när var och en
+  // köpte"): saknas det fragas efter det forst, pa samma kort.
+  const [lasarensKop, kop] = await Promise.all([
+    hamtaLasarensKop(bostadId, anvandareId),
+    lasarensKopstillfalle(bostadId, anvandareId),
+  ]);
   const allaKandidater = await prisma.projekt.findMany({
     where: { bostad_id: bostadId, atgardstyp: "utbytt" },
     // Skapad_at bara som andra nyckel: ordningen ar kvittonas ar, nedan.
@@ -79,7 +87,9 @@ export default async function SkickForsaljningSida({
   // med dem – hennes svar skulle avgora nagon annans avdrag (CLAUDE.md,
   // "Skicket gäller alla som ägde bostaden när arbetet gjordes").
   const galler = await projektSkickfraganGaller(bostadId, anvandareId, agarandel, allaKandidater.map((p) => p.id));
-  const kandidater = allaKandidater.filter((p) => galler.has(p.id));
+  const kandidater = allaKandidater
+    .filter((p) => galler.has(p.id))
+    .map((p) => ({ ...p, skick_forvarv: lasarensSkickForvarv(p, lasarensKop) }));
   // Aret bredvid atgarden ur dess kvitton, inte etiketten projekt.ar
   // (docs/design.md, "Årtalet bredvid en åtgärd räknas ur dess kvitton"):
   // etiketten sattes nar projektet skapades och foljer inte med nar kvitton
@@ -109,7 +119,7 @@ export default async function SkickForsaljningSida({
           besvarade={0}
           tillbaka={tillbaka}
           andra
-          flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
+          kop={kop}
           nasta={{ href: tillbaka ?? "/export", text: "Till deklarationen" }}
         />
       </Skarm>
@@ -117,12 +127,13 @@ export default async function SkickForsaljningSida({
   }
   // I kvittonas ordning, inte etikettens: aret star bredvid varje atgard.
   const atgarder = iKvittonasArsordning(kandidater, kvitton)
-    .filter(behoverSkickForsaljning)
+    .filter((p) => behoverSkickForsaljning(p) || p.skick_forvarv === null)
     .map((p) => ({
       id: p.id,
       namn: p.namn,
       arText: arText.get(p.id) ?? null,
       skickForvarv: p.skick_forvarv,
+      forval: p.skick_forsaljning,
     }));
   // Raknaren sager var hon ar, inte hur mycket som ar kvar (docs/design.md,
   // "En räknare säger var hon är"). Namnaren ar de atgarder som saknade svar
@@ -167,7 +178,7 @@ export default async function SkickForsaljningSida({
           antal={antal}
           besvarade={besvarade}
           tillbaka={tillbaka}
-          flerAgare={(await prisma.medlemskap.count({ where: { bostad_id: bostadId } })) > 1}
+          kop={kop}
           nasta={
             tillbaka || nasta === FORSALJNINGSSTEG_SIDA.export
               ? { href: nasta, text: "Till deklarationsunderlaget" }

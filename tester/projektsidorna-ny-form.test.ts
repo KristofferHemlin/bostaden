@@ -324,12 +324,12 @@ describe("projektets sida", () => {
       [...delen.querySelectorAll("div")]
         .filter((d) => d.children.length === 2 && d.children[0].tagName === "SPAN" && !d.closest("[hidden]"))
         .map((d) => d.children[0].textContent);
-    expect(synliga()).toEqual(["Vad gjordes", "Kvalitet", "Skick vid förvärvet"]);
+    expect(synliga()).toEqual(["Vad gjordes", "Kvalitet", "Skick när du köpte"]);
     const knapp = [...delen.querySelectorAll("button")].find((b) => b.textContent === lydelse("Visa alla svar"));
     expect(knapp, "Visa alla svar").toBeDefined();
     await act(async () => knapp!.click());
     expect(knapp!.textContent).toBe(lydelse("Visa färre"));
-    expect(synliga()).toEqual(["Vad gjordes", "Kvalitet", "Skick vid förvärvet", "Hur vet du det?", "Skick vid försäljningen"]);
+    expect(synliga()).toEqual(["Vad gjordes", "Kvalitet", "Skick när du köpte", "Hur vet du det?", "Skick vid försäljningen"]);
     const salj = [...delen.querySelectorAll("div")].find(
       (d) => d.children.length === 2 && d.children[0].textContent === "Skick vid försäljningen",
     )!;

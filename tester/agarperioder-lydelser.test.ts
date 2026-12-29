@@ -118,4 +118,12 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
   it("delförsäljningens skickfråga: hjälpen, Sara", () => {
     expect(delforsSkickHjalp(2024)).toBe(lydelse("Hjälpen till skicket när andelen såldes, Sara"));
   });
+
+  // Den som själv köpt in sig och säljer vidare jämför med sitt eget köp
+  // (CLAUDE.md, "Skicket när var och en köpte", 2026-12-29).
+  it("delförsäljningens skickfråga: hjälpen, köpte själv in sig", () => {
+    expect(delforsSkickHjalp(2025, true)).toBe(
+      lydelse("Hjälpen till skicket när andelen såldes, köpte själv in sig").replace("{år}", "2025"),
+    );
+  });
 });

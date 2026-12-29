@@ -24,6 +24,7 @@ type Modell =
   | "projekt_bostadsdel"
   | "agarperiod"
   | "skick_delforsaljning"
+  | "skick_vid_kop"
   | "bostadstips_svar"
   | "bostadstips_klick"
   | "bostadstips_steg"
@@ -53,6 +54,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudningar_skickade: manga("inbjudan", "inbjuden_av"),
     agarperioder: manga("agarperiod", "anvandare_id"),
     skick_delforsaljning: manga("skick_delforsaljning", "anvandare_id"),
+    skick_vid_kop: manga("skick_vid_kop", "anvandare_id"),
     mejlval: manga("mejlval", "anvandare_id"),
     mejlval_handelser: manga("mejlval_handelse", "anvandare_id"),
     paminnelsemejl: manga("paminnelsemejl", "anvandare_id"),
@@ -75,6 +77,9 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     fordelningar: manga("radfordelning", "projekt_id"),
     bostadsdelar: manga("projekt_bostadsdel", "projekt_id"),
     skick_delforsaljning: manga("skick_delforsaljning", "projekt_id"),
+    skick_vid_kop: manga("skick_vid_kop", "projekt_id"),
+    gjordes_om_av: en("projekt", "gjordes_om_i"),
+    ersatter: manga("projekt", "gjordes_om_i"),
   },
   kostnad: {
     bostad: en("bostad", "bostad_id"),
@@ -99,6 +104,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     inbjudan: en("inbjudan", "inbjudan_id"),
   },
   skick_delforsaljning: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
+  skick_vid_kop: { projekt: en("projekt", "projekt_id"), anvandare: en("anvandare", "anvandare_id") },
   bostadstips_svar: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_klick: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
   bostadstips_steg: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
@@ -121,6 +127,7 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "bostad", till: "projekt", falt: "bostad_id", satt: "cascade" },
   { fran: "bostad", till: "kostnad", falt: "bostad_id", satt: "cascade" },
   { fran: "projekt", till: "radfordelning", falt: "projekt_id", satt: "cascade" },
+  { fran: "projekt", till: "projekt", falt: "gjordes_om_i", satt: "null" },
   { fran: "projekt", till: "projekt_bostadsdel", falt: "projekt_id", satt: "cascade" },
   { fran: "kostnad", till: "kostnadsrad", falt: "kostnad_id", satt: "cascade" },
   { fran: "kostnad", till: "bilaga", falt: "kostnad_id", satt: "cascade" },
@@ -132,6 +139,8 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "inbjudan", till: "inbjudningsmejl", falt: "inbjudan_id", satt: "cascade" },
   { fran: "projekt", till: "skick_delforsaljning", falt: "projekt_id", satt: "cascade" },
   { fran: "anvandare", till: "skick_delforsaljning", falt: "anvandare_id", satt: "cascade" },
+  { fran: "projekt", till: "skick_vid_kop", falt: "projekt_id", satt: "cascade" },
+  { fran: "anvandare", till: "skick_vid_kop", falt: "anvandare_id", satt: "cascade" },
   { fran: "anvandare", till: "bostadstips_svar", falt: "anvandare_id", satt: "cascade" },
   { fran: "bostad", till: "bostadstips_svar", falt: "bostad_id", satt: "cascade" },
   { fran: "anvandare", till: "bostadstips_klick", falt: "anvandare_id", satt: "cascade" },
@@ -162,7 +171,7 @@ const STANDARD: Record<Modell, () => Rad> = {
   projekt: () => ({
     atgardstyp: null, battre_kvalitet: null, merkostnad: null, skick_forvarv: null,
     skick_forsaljning: null, motivering: null, klassificerad_av: null,
-    tidigare_gang_samma_del: null,
+    tidigare_gang_samma_del: null, gjordes_om_i: null,
   }),
   kostnad: () => ({
     leverantor: null, totalbelopp: null, utkast_belopp: null, dokumentdatum: null, betaldatum: null,
@@ -182,6 +191,7 @@ const STANDARD: Record<Modell, () => Rad> = {
     anvandare_id: null, inbjudan_id: null, inkopspris: null, forsaljningsutgifter: null, redan_deklarerad: null,
   }),
   skick_delforsaljning: () => ({}),
+  skick_vid_kop: () => ({}),
   bostadstips_svar: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_klick: () => ({ typ: null, typer: [], rum_min: null, rum_max: null, pris_fran: null, pris_till: null }),
   bostadstips_steg: () => ({}),
@@ -201,7 +211,7 @@ function tommaTabeller(): Tabeller {
   return {
     anvandare: [], bostad: [], medlemskap: [], projekt: [], kostnad: [],
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
-    projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [],
+    projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [], skick_vid_kop: [],
     bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [], inbjudningsmejl: [],
     mejlval: [], mejlval_handelse: [], paminnelsemejl: [], deklarationskort_klart: [],
   };
@@ -487,6 +497,7 @@ export function skapaFalskDatabas() {
     projekt_bostadsdel: delegat("projekt_bostadsdel"),
     agarperiod: delegat("agarperiod"),
     skick_delforsaljning: delegat("skick_delforsaljning"),
+    skick_vid_kop: delegat("skick_vid_kop"),
     bostadstips_svar: delegat("bostadstips_svar"),
     bostadstips_klick: delegat("bostadstips_klick"),
     bostadstips_steg: delegat("bostadstips_steg"),

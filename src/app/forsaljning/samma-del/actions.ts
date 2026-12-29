@@ -84,7 +84,7 @@ export async function sparaSammaDel(
       // gammal markering ska inte vakna om forsaljningsdatumet andras igen.
       prisma.projekt.updateMany({
         where: { bostad_id: bostadId, id: { notIn: [...markerade, ...ovriga] }, tidigare_gang_samma_del: true },
-        data: { tidigare_gang_samma_del: null },
+        data: { tidigare_gang_samma_del: null, gjordes_om_i: null },
       }),
       prisma.projekt.updateMany({
         where: { bostad_id: bostadId, id: { in: markerade } },

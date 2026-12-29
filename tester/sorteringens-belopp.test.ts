@@ -23,7 +23,7 @@ const kvitto = (id: string, belopp: number, bidrag: number): ValbartKvitto =>
 
 function rendera(kvitton: ValbartKvitto[]): HTMLElement {
   const div = document.createElement("div");
-  div.innerHTML = renderToStaticMarkup(createElement(HogFlode, { kvitton, flerAgare: false, namnForslag: "Nytt badrum", upplatelseform: "fastighet" }));
+  div.innerHTML = renderToStaticMarkup(createElement(HogFlode, { kvitton, kop: "bostaden", namnForslag: "Nytt badrum", upplatelseform: "fastighet" }));
   return div.querySelector<HTMLElement>("[data-valda]")!;
 }
 
@@ -67,7 +67,7 @@ describe("arbetets namn i sorteringen", () => {
     document.body.appendChild(div);
     const rot = createRoot(div);
     await act(async () =>
-      rot.render(createElement(HogFlode, { kvitton: [kvitto("a", 100_000, 100_000)], flerAgare: false, namnForslag: "Nytt badrum", upplatelseform: "fastighet" })),
+      rot.render(createElement(HogFlode, { kvitton: [kvitto("a", 100_000, 100_000)], kop: "bostaden", namnForslag: "Nytt badrum", upplatelseform: "fastighet" })),
     );
     const valda = div.querySelector("[data-valda]")!;
     expect(valda.firstElementChild?.textContent).toBe(texten("Flödet, ovanför namnet"));

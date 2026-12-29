@@ -33,12 +33,16 @@ import {
 import { BOSTADSDEL_RAD, bostadsdelText } from "@/doman/bostadsdel";
 import { antalKvittonText, arbetetsAvdragsRad, arbetetsRaknasMedRad } from "@/lib/kvittolista";
 import { obesvaratIProjektet } from "@/lib/projektets-svar";
-import { ATGARDSTYP_TEXT, SKICK_ORD, skickForvarvEtikett } from "@/doman/fragetradet";
+import { ATGARDSTYP_TEXT, SKICK_KOP_INTE_BESVARAT, SKICK_KOP_TEXT, SKICK_ORD } from "@/doman/fragetradet";
+import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
+import { hamtaLasarensKop, lasarensKopstillfalle } from "@/lib/skick-vid-kop";
+import { gjortForutFor } from "@/lib/samma-del-sortering";
+import { GJORT_FORUT } from "@/doman/samma-del";
 import { BYT_NAMN, HOGENS_NAMN, hogFor } from "@/lib/hogar";
 import {
   merkostnadUpplysning,
 } from "@/doman/regeltext";
-import { SAMMA_DEL_SKAL } from "@/doman/samma-del";
+
 import { bostadHeader } from "@/lib/bostad-header";
 import { tillDomanKostnad, tillDomanProjekt } from "@/lib/doman-fran-db";
 import { fordelaForsakring, forsakringBehoverBekraftas, projektetsBetalda } from "@/doman/forsakring";
@@ -108,6 +112,16 @@ export default async function ProjektSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
   const flerAgare = (await antalMedlemmar(bostadId)) > 1;
+  // Skicket vid hennes eget forvarv, och etiketten for hennes kop (CLAUDE.md,
+  // "Skicket när var och en köpte"). Hon ser bara svaret for sitt kop.
+  const [lasarensKop, kop] = await Promise.all([
+    hamtaLasarensKop(bostadId, anvandareId),
+    lasarensKopstillfalle(bostadId, anvandareId),
+  ]);
+  const skickForvarv = lasarensSkickForvarv(projekt, lasarensKop);
+  // Fragan om samma del, besvarad i sorteringen eller vid forsaljningen
+  // (docs/design.md, "Frågan om samma del i sorteringen").
+  const gjortForut = projekt.atgardstyp === "utbytt" ? await gjortForutFor(bostadId, anvandareId, projekt) : null;
 
   const kostnadRader = await prisma.kostnad.findMany({
     where: {
@@ -224,11 +238,11 @@ export default async function ProjektSida({
       ) : null}
       {harReparationsdel ? (
         <Rad
-          etikett={skickForvarvEtikett(flerAgare)}
+          etikett={SKICK_KOP_TEXT[kop].etikett}
           varde={
-            projekt.skick_forvarv !== null
-              ? `${projekt.skick_forvarv} – ${SKICK_ORD[projekt.skick_forvarv]}`
-              : "Inte besvarat"
+            skickForvarv !== null
+              ? `${skickForvarv} – ${SKICK_ORD[skickForvarv]}`
+              : SKICK_KOP_INTE_BESVARAT
           }
         />
       ) : null}
@@ -266,16 +280,8 @@ export default async function ProjektSida({
       {/* Markerad vid forsaljningen som en tidigare gang av samma del
           (CLAUDE.md, "Samma byggnadsdel reparerad två gånger"). Lanken ar
           vagen ut ur markeringen. */}
-      {harReparationsdel && projekt.tidigare_gang_samma_del ? (
-        <>
-          <Rad etikett="Samma del av bostaden" varde="Gjordes om senare" />
-          <p className="pt-1 text-text-sekundar">
-            {SAMMA_DEL_SKAL}{" "}
-            <Link href="/forsaljning/samma-del" className="underline underline-offset-2 hover:text-text-primar">
-              Ändra svaret
-            </Link>
-          </p>
-        </>
+      {harReparationsdel && gjortForut !== null ? (
+        <Rad etikett={GJORT_FORUT} varde={gjortForut} lank={{ href: `/projekt/${id}/samma-del`, text: "Ändra" }} />
       ) : null}
       {/* Forsakringssvaret (docs/design.md, "Försäkringsärendet"). Obesvarat
           ger ingen rad. */}

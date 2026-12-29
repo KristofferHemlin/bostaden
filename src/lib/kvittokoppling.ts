@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { friAndel, kvittoGarAttKoppla, radGarAttKoppla } from "@/doman/kvittokoppling";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
+import { oppnaSammaDelIgen } from "@/lib/samma-del-sortering";
 
 /**
  * Kopplar kvitton till ett projekt efter regeln i src/doman/kvittokoppling.ts
@@ -54,6 +55,9 @@ export async function kopplaKvittonTillProjekt(
       where: { id: { in: kopplade }, bostad_id: bostadId },
       data: { raknas_inte_med: null },
     });
+    // Ett kvitto flyttat in i ett arbete kan vanda ordningen mellan tva
+    // ganger av samma del (CLAUDE.md, 2026-12-29).
+    await oppnaSammaDelIgen(klient, bostadId, [projektId]);
   }
   return kopplade;
 }

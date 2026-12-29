@@ -56,7 +56,11 @@ export async function hamtaForsaljningslage(
     bostadsfragorBesvarade: bostadsfragornaBesvarade(lasBostadsfragor(bostad)),
     bostadsfragorKanAndra: kanAndra(indata),
     reparationsgrenenSlackt: reparationsgrenenSlackt(bostad),
-    skickAttBedoma: hennes.some(behoverSkickForsaljning),
+    // Saknas hennes svar om sitt kop ar skicket ocksa obedomt (CLAUDE.md,
+    // "Skicket när var och en köpte"): skickflodet fragar efter det.
+    skickAttBedoma: hennes.some(
+      (p) => behoverSkickForsaljning(p) || indata.projekt.find((x) => x.id === p.id)?.skick_forvarv == null,
+    ),
     sammaDelVisas: sammaDel !== null && sammaDel.status !== "visas_inte",
     andelBekraftad:
       medlemskap !== null &&

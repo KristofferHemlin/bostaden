@@ -49,6 +49,8 @@ createRoot(document.getElementById("rot")!).render(
     ]}
     antal={2}
     besvarade={0}
+    tillbaka={null}
+    kop="bostaden"
     nasta={{ href: "/export", text: "Till deklarationsunderlaget" }}
   />,
 );

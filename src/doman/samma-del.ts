@@ -163,3 +163,147 @@ export function grupperaSammaDel<T extends { id: string; delar: readonly Bostads
   }
   return { grupper, ovriga: kandidater.filter((k) => !placerade.has(k.id)) };
 }
+
+/**
+ * Svar som oppnas igen nar ett kvittos datum andras eller ett kvitto flyttas
+ * in i eller ut ur ett arbete (CLAUDE.md, beslutat av Kristoffer 2026-12-29):
+ * ordningen mellan tva ganger kan ha vant, och markeringen ligga pa den
+ * senare. Galler den som svarat for nagot av arbetena, nar minst ett av de
+ * arbeten hon svarat for ar markerat. Returnerar hennes nya lista – utan de
+ * andrade arbetena, sa att fragan ar oppen igen for dem – per medlemskap.
+ */
+export function svarSomOppnasIgen({
+  medlemmar,
+  andrade,
+  markerade,
+}: {
+  medlemmar: readonly { id: string; besvaradFor: readonly string[] }[];
+  /** Arbetena vars kvitton andrades. */
+  andrade: readonly string[];
+  /** Arbetena som ar markerade som en tidigare gang. */
+  markerade: readonly string[];
+}): { id: string; besvaradFor: string[] }[] {
+  const andradeMangd = new Set(andrade);
+  const markeradeMangd = new Set(markerade);
+  return medlemmar
+    .filter((m) => m.besvaradFor.some((id) => andradeMangd.has(id)) && m.besvaradFor.some((id) => markeradeMangd.has(id)))
+    .map((m) => ({ id: m.id, besvaradFor: m.besvaradFor.filter((id) => !andradeMangd.has(id)) }));
+}
+
+/** Ett arbete i fragan i sorteringen: namnet med aret, och kvittonas
+ *  senaste datum, som avgor vilket som gjordes senast. */
+export interface SorteringensArbete {
+  id: string;
+  /** "Köksfirman 2022" */
+  namn: string;
+  /** Kvittonas senaste datum, "YYYY-MM-DD", null utan datum. */
+  senast: string | null;
+  /** Arbetet har en merkostnad – den star kvar som grundforbattring. */
+  merkostnad: boolean;
+}
+
+/** Id for det arbete som sorteras nu, innan det har ett projekt-id. */
+export const NYTT_ARBETE = "nytt";
+
+/**
+ * Vilka av arbetena som markeras nar hon svarar ja i sorteringen (CLAUDE.md,
+ * "I stället frågar appen den enda som kan svara, medan hon minns"): alla
+ * utom det senaste, efter kvittonas senaste datum. Gar det inte att avgora –
+ * tva har samma senaste datum, eller nagot saknar datum – valjer hon sjalv
+ * (`senast`). `lika` ar da sant tills hon valt.
+ */
+export function markeringarISorteringen({
+  nytt,
+  valda,
+  senast,
+}: {
+  nytt: SorteringensArbete;
+  valda: readonly SorteringensArbete[];
+  /** Hennes val nar ordningen inte gar att avgora. */
+  senast?: string | null;
+}): { markera: string[]; senaste: string | null; lika: boolean; kandidater: SorteringensArbete[] } {
+  const alla = [nytt, ...valda];
+  if (valda.length === 0) return { markera: [], senaste: null, lika: false, kandidater: [] };
+  const daterade = alla.every((a) => a.senast !== null);
+  const max = daterade ? alla.reduce((m, a) => ((a.senast as string) > m ? (a.senast as string) : m), "") : null;
+  const lika = max === null ? alla : alla.filter((a) => a.senast === max);
+  let senaste: string | null;
+  if (lika.length === 1) senaste = lika[0].id;
+  else senaste = senast && lika.some((a) => a.id === senast) ? senast : null;
+  if (senaste === null) return { markera: [], senaste: null, lika: true, kandidater: lika };
+  return { markera: alla.filter((a) => a.id !== senaste).map((a) => a.id), senaste, lika: false, kandidater: lika };
+}
+
+/** Namnen som en lista: "A", "A och B", "A, B och C". */
+function iLista(namn: readonly string[]): string {
+  if (namn.length <= 1) return namn.join("");
+  return `${namn.slice(0, -1).join(", ")} och ${namn[namn.length - 1]}`;
+}
+
+export const SORTERING_FRAGA = "Har du gjort det här förut?";
+export const SORTERING_HJALP =
+  "Har samma del av bostaden reparerats eller bytts tidigare räknas bara den senaste gången. Vet du inte, kan du svara när du säljer.";
+export const SORTERING_VALJ_RUBRIK = "Vilket arbete gällde samma sak?";
+export const SORTERING_VALJ_HJALP = "Välj ett eller flera.";
+export const SORTERING_LIKA = "Vilket gjordes senast?";
+export const SORTERING_DET_HAR = "Det här arbetet";
+export const GJORT_FORUT = "Gjort förut";
+
+/**
+ * Raden under listan i sorteringen (docs/design.md, "Frågan om samma del i
+ * sorteringen"): vad bockarna gor, innan hon sparar. Null nar inget ar valt
+ * eller ordningen inte gar att avgora.
+ */
+export function sorteringensRad(p: {
+  nytt: SorteringensArbete;
+  valda: readonly SorteringensArbete[];
+  senast?: string | null;
+}): string | null {
+  const m = markeringarISorteringen(p);
+  if (m.senaste === null) return null;
+  const alla = [p.nytt, ...p.valda];
+  const namnFor = (a: SorteringensArbete) => (a.id === NYTT_ARBETE ? SORTERING_DET_HAR : a.namn);
+  const markerade = alla.filter((a) => m.markera.includes(a.id));
+  const inte = markerade.filter((a) => !a.merkostnad).map(namnFor);
+  const merkostnad = markerade.filter((a) => a.merkostnad).map(namnFor);
+  const delar: string[] = [];
+  if (inte.length > 0) delar.push(`${iLista(inte)} räknas då inte.`);
+  if (merkostnad.length > 0) delar.push(`${iLista(merkostnad)} räknas då bara med merkostnaden.`);
+  const senaste = alla.find((a) => a.id === m.senaste) as SorteringensArbete;
+  delar.push(m.senaste === NYTT_ARBETE ? "Bara det här arbetet räknas." : `Bara ${senaste.namn} räknas.`);
+  return delar.join(" ");
+}
+
+/** Vardet i raden "Gjort förut" pa arbetets sida (docs/design.md). */
+export function gjortForutVarde(p: {
+  markerad: boolean;
+  merkostnad: boolean;
+  /** Det senare arbetet som ersatter det har, nar det finns: aret. */
+  ersattAr: number | null;
+  /** De aldre arbeten det har ersatter: "Köksfirman 2022". */
+  ersatter: readonly string[];
+  /** Hon svarade nej. */
+  nej: boolean;
+}): string | null {
+  if (p.markerad) {
+    if (p.ersattAr === null) return "Räknas inte";
+    return p.merkostnad ? `Gjordes om ${p.ersattAr} – bara merkostnaden räknas` : `Gjordes om ${p.ersattAr} – räknas inte`;
+  }
+  if (p.ersatter.length > 0) return `Ersätter ${iLista(p.ersatter)}`;
+  return p.nej ? "Nej" : null;
+}
+
+/** Arbetena vars kvitton andrades av en andring av ett kvitto: alla det horde
+ *  till nar datumet andrades, annars de det flyttades in i eller ut ur. */
+export function arbetenSomAndrades({
+  fore,
+  efter,
+  datumAndrat,
+}: {
+  fore: readonly string[];
+  efter: readonly string[];
+  datumAndrat: boolean;
+}): string[] {
+  if (datumAndrat) return [...new Set([...fore, ...efter])];
+  return [...fore.filter((id) => !efter.includes(id)), ...efter.filter((id) => !fore.includes(id))];
+}

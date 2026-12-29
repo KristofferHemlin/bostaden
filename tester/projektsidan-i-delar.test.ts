@@ -231,7 +231,7 @@ describe("läsvyn: tre delar med var sin Ändra", () => {
     expect(rader(del(s.div, "Frågorna"))).toEqual([
       "Vad gjordes | Bytte ut något som fanns",
       "Kvalitet | Bättre – merkostnad 12 000 kr",
-      "Skick vid förvärvet | 1 – Dåligt skick",
+      "Skick när du köpte | 1 – Dåligt skick",
       `Hur vet du det? | ${SVARET}`,
       `Skick vid försäljningen | ${fragasNarDuSalt()}`,
     ]);
@@ -301,7 +301,7 @@ describe("Vad och var", () => {
     const fonsterKnapp = [...s.div.querySelectorAll("button")].find((b) => b.textContent === "Fönster")!;
     expect(fonsterKnapp.getAttribute("aria-pressed")).toBe("true");
     expect(s.div.textContent).not.toContain("Byggde du något nytt som inte fanns tidigare?");
-    expect(s.div.textContent).not.toContain("Hur var skicket vid förvärvet?");
+    expect(s.div.textContent).not.toContain("Hur var skicket när du köpte bostaden?");
     expect(s.div.querySelector("textarea")).toBeNull();
     expect(lankar(s.div, "Avbryt")).toEqual([`/projekt/${P}`]);
     s.stang();
@@ -390,7 +390,7 @@ describe("Frågorna", () => {
     const v = await sidan();
     expect([...v.div.querySelectorAll("h1")].map((e) => e.textContent)).toEqual(["Bytte fönster"]);
     expect(rader(del(v.div, "Vad och var"))).toEqual([`${radensEtikett()} | Fönster`]);
-    expect(rader(del(v.div, "Frågorna"))).toContain("Skick vid förvärvet | 2 – Ganska bra skick");
+    expect(rader(del(v.div, "Frågorna"))).toContain("Skick när du köpte | 2 – Ganska bra skick");
     v.stang();
   });
 

@@ -27,6 +27,8 @@
 // vaxlar sjalv tillbaka till lasläget via useActionState:s pagar-flagga
 // (samma monster som installningar/kort.tsx).
 
+import { arbetenSomAndrades } from "@/doman/samma-del";
+import { oppnaSammaDelIgen } from "@/lib/samma-del-sortering";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { bostadensAndel, bostadensBelopp } from "@/doman/berakningar";
@@ -143,8 +145,8 @@ export async function redigeraKostnad(
   // igen om kvittot fortfarande ligger efter forsaljningen (beslutat av
   // Kristoffer 2026-12-08; CLAUDE.md, "Försäljningsgränsen"). Samma datum
   // ror det inte.
-  const arbetssvar =
-    kostnad.dokumentdatum?.getTime() === dok.getTime() ? {} : { arbete_fore_forsaljning: null };
+  const datumAndrat = kostnad.dokumentdatum?.getTime() !== dok.getTime();
+  const arbetssvar = datumAndrat ? { arbete_fore_forsaljning: null } : {};
 
   // Privatfaltet ar ETT FALT BLAND DE ANDRA i samma formular (docs/design.md,
   // "Ett kvitto ar en skarm, inte tva") – inte en egen sparning. Villkoret ar
@@ -191,6 +193,9 @@ export async function redigeraKostnad(
         ...arbetssvar,
       },
     });
+    // Ett andrat datum kan vanda ordningen mellan tva ganger av samma del
+    // (CLAUDE.md, 2026-12-29).
+    if (datumAndrat) await oppnaSammaDelIgen(prisma, bostadId, foreArbeten(kostnad));
     revalideraKostnadsvyer(id);
     // Ingen redirect (docs/design.md, "Ett kvitto ar en skarm, inte tva"):
     // sparningen sker pa plats, och klienten vaxlar sjalv tillbaka till
@@ -330,6 +335,15 @@ export async function redigeraKostnad(
   ]);
   // Flyttades kvittot fran ett arbete och var det det sista, tas arbetet bort
   // (src/lib/tomma-arbeten.ts).
+  await oppnaSammaDelIgen(
+    prisma,
+    bostadId,
+    arbetenSomAndrades({
+      fore: foreArbeten(kostnad),
+      efter: [...new Set(nyaRader.rader.flatMap((r) => r.fordelningar.flatMap((f) => (f.projekt_id ? [f.projekt_id] : []))))],
+      datumAndrat,
+    }),
+  );
   await taBortTommaArbeten(prisma, bostadId, foreArbeten(kostnad));
 
   revalideraKostnadsvyer(id);
@@ -439,6 +453,15 @@ export async function delaUppKostnad(
       }),
     ),
   ]);
+  await oppnaSammaDelIgen(
+    prisma,
+    bostadId,
+    arbetenSomAndrades({
+      fore: arbetenFore,
+      efter: [...new Set(tolkad.rader.flatMap((r) => r.fordelningar.flatMap((f) => (f.projekt_id ? [f.projekt_id] : []))))],
+      datumAndrat: false,
+    }),
+  );
   await taBortTommaArbeten(prisma, bostadId, arbetenFore);
 
   revalideraKostnadsvyer(id);
@@ -476,6 +499,7 @@ export async function sattHorInteTillBostaden(
         await tx.radfordelning.deleteMany({
           where: { projekt_id: { not: null }, kostnadsrad: { kostnad_id: kostnadId, kostnad: { bostad_id: bostadId } } },
         });
+        await oppnaSammaDelIgen(tx, bostadId, arbeten);
         await taBortTommaArbeten(tx, bostadId, arbeten);
       }
       await tx.kostnad.updateMany({
@@ -518,6 +542,7 @@ async function taBortKostnadIntern(
   // knappen Ta bort projektet togs bort.
   const arbeten = await arbetenForKvittot(prisma, bostadId, id);
   await prisma.kostnad.delete({ where: { id } });
+  await oppnaSammaDelIgen(prisma, bostadId, arbeten);
   await taBortTommaArbeten(prisma, bostadId, arbeten);
 
   revalidatePath("/");

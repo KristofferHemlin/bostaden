@@ -108,6 +108,7 @@ import NyttProjektSida from "@/app/projekt/nytt/page";
 import LaggTillKvittonSida from "@/app/projekt/[id]/kvitton/page";
 import KvittonaSida from "@/app/projekt/[id]/kvitton/andra/page";
 import VadOchVarSida from "@/app/projekt/[id]/vad-och-var/page";
+import SammaDelAndraSida from "@/app/projekt/[id]/samma-del/page";
 import FragorOmBostadenSida from "@/app/bostaden/fragor/page";
 import BostadenAndelSida from "@/app/bostaden/andel/page";
 import BjudInSida from "@/app/bostaden/bjud-in/page";
@@ -163,6 +164,7 @@ import {
   sparaVadOchVar,
 } from "@/app/projekt/actions";
 import { laggTillKvitton } from "@/app/projekt/[id]/kvitton/actions";
+import { andraSammaDel } from "@/app/projekt/[id]/samma-del/actions";
 import { sparaFragorOmBostaden } from "@/app/bostaden/fragor/actions";
 import { sparaAndelen, sparaKopeskillingen } from "@/app/bostaden/actions";
 import { bekraftaAndel } from "@/app/forsaljning/andel/actions";
@@ -502,6 +504,13 @@ const VAGAR_MED_ID: Vag[] = [
     avslag: "fel",
   },
   { vag: "sida /projekt/[id]/kvitton/andra", anrop: () => KvittonaSida(params(PX)), avslag: "sidan finns inte" },
+  // Raden Gjort förut, Ändra (docs/design.md, "Frågan om samma del i sorteringen").
+  { vag: "sida /projekt/[id]/samma-del", anrop: () => SammaDelAndraSida(params(PX)), avslag: "sidan finns inte" },
+  {
+    vag: "andraSammaDel",
+    anrop: () => andraSammaDel(START, formular({ projekt_id: PX, samma_del_svar: "nej" })),
+    avslag: "fel",
+  },
   {
     vag: "lyftUtKvitto (annans projekt, annans kvitto)",
     anrop: () => lyftUtKvitto(START, formular({ projekt_id: PX, kostnad_id: KX })),

@@ -33,6 +33,9 @@ import {
   type FragetradetFaltnamn,
 } from "@/lib/fragetradet-formdata";
 import { prisma } from "@/lib/prisma";
+import { lasarensKop } from "@/lib/agarperioder";
+import { sparaSkickVidKop } from "@/lib/skick-vid-kop";
+import { oppnaSammaDelIgen, sparaSammaDelISorteringen, tolkaSammaDelISorteringen } from "@/lib/samma-del-sortering";
 import { kravBostad } from "@/lib/session";
 import { aretISverige } from "@/lib/datum";
 import { bostadsfragornaBesvarade, lasBostadsfragor } from "@/doman/bostadsfragor";
@@ -86,6 +89,9 @@ async function fragorOmBostadenOmBytet(
 }
 
 /** Ett valt kvitto hann kopplas nagon annanstans medan fragorna besvarades. */
+/** Svaret om samma del gick inte att spara; arbetet sparas da inte heller. */
+class SammaDelGickInte extends Error {}
+
 class KvittonaHannAndras extends Error {}
 
 /**
@@ -163,6 +169,11 @@ export async function skapaProjekt(
   const ar =
     arKandidater.length > 0 ? Math.min(...arKandidater) : aretISverige();
 
+  // Skicket vid hennes eget forvarv (CLAUDE.md, "Skicket när var och en
+  // köpte"): har hon kopt in sig ar svaret hennes eget och sparas for henne.
+  // projekt.skick_forvarv ar da bostadens svar, som hon inte ger.
+  const koptIn = (await lasarensKop(bostadId, anvandareId)) !== null;
+
   let projektId: string;
   try {
     projektId = await prisma.$transaction(async (tx) => {
@@ -176,7 +187,7 @@ export async function skapaProjekt(
           merkostnad: tolkat.merkostnad,
           merkostnad_bas: tolkat.merkostnad !== null ? belopp : null,
           ...forsakringData(forsakring.forsakringsersattning, betalt),
-          skick_forvarv: tolkat.skick_forvarv,
+          skick_forvarv: koptIn ? null : tolkat.skick_forvarv,
           // Fraga 8 stalls inte i flodet langre, men ett utkast fran fore
           // flytten kan bara ett svar – det sparas, sa att ingen tappar det
           // hon skrivit (docs/design.md, "Hur vet du det?" hör inte till
@@ -187,6 +198,9 @@ export async function skapaProjekt(
         select: { id: true },
       });
       await sparaBostadsdelar(tx, projekt.id, bostadsdelar);
+      if (koptIn && tolkat.skick_forvarv !== null) {
+        await sparaSkickVidKop(tx, { projektId: projekt.id, anvandareId, skick: tolkat.skick_forvarv });
+      }
       const kopplade = await kopplaKvittonTillProjekt(
         tx,
         bostadId,
@@ -197,9 +211,23 @@ export async function skapaProjekt(
       // just de har kvittona. Hann nagot av dem kopplas nagon annanstans
       // stammer det inte langre, och da sparas ingenting.
       if (kopplade.length !== valda.length) throw new KvittonaHannAndras();
+      // Fragan om samma del, nar den besvarades i sorteringen (CLAUDE.md,
+      // "Beslutet: en fråga när arbetet sorteras", 2026-12-29). Frivillig.
+      const sammaDel = tolkat.atgardstyp === "utbytt" ? tolkaSammaDelISorteringen(formData) : null;
+      if (sammaDel) {
+        const fel = await sparaSammaDelISorteringen(tx, {
+          bostadId,
+          anvandareId,
+          projektId: projekt.id,
+          nyttNamn: tolkat.namn,
+          svar: sammaDel,
+        });
+        if (fel) throw new SammaDelGickInte(fel.fel);
+      }
       return projekt.id;
     });
   } catch (fel) {
+    if (fel instanceof SammaDelGickInte) return { fel: fel.message };
     if (fel instanceof KvittonaHannAndras) {
       return {
         fel: "Ett av kvittona hann kopplas till ett annat projekt medan du svarade. Ladda om sidan och välj kvittona igen.",
@@ -312,6 +340,8 @@ export async function redigeraProjekt(
   // hon rattar nagot annat: taket och upplysningen bar det tills fragan
   // stalls igen (CLAUDE.md, "Spärren och taket").
   const merkostnadOrord = belopp === 0 && tolkat.battre_kvalitet === true;
+  // Se skapaProjekt: den som kopt in sig svarar for sitt eget kop.
+  const koptIn = (await lasarensKop(bostadId, anvandareId)) !== null;
 
   await prisma.$transaction(async (tx) => {
     await tx.projekt.update({
@@ -328,7 +358,7 @@ export async function redigeraProjekt(
               merkostnad_bas: tolkat.merkostnad !== null ? belopp : null,
             }),
         ...forsakringData(forsakring.forsakringsersattning, betalt),
-        skick_forvarv: tolkat.skick_forvarv,
+        ...(koptIn ? {} : { skick_forvarv: tolkat.skick_forvarv }),
         ...(skickForsaljning !== undefined && tolkat.atgardstyp === "utbytt"
           ? { skick_forsaljning: skickForsaljning }
           : {}),
@@ -342,6 +372,13 @@ export async function redigeraProjekt(
         klassificerad_av: anvandareId,
       },
     });
+    if (koptIn) {
+      if (tolkat.skick_forvarv !== null) {
+        await sparaSkickVidKop(tx, { projektId: id, anvandareId, skick: tolkat.skick_forvarv });
+      } else {
+        await tx.skick_vid_kop.deleteMany({ where: { projekt_id: id, anvandare_id: anvandareId } });
+      }
+    }
     // Bostadsdelen sparas inte har: den hor till delen Vad och var
     // (sparaVadOchVar), och varje del sparar bara sina egna falt
     // (docs/design.md, "Projektsidan ändras i delar").
@@ -439,6 +476,9 @@ export async function lyftUtKvitto(
           kostnadsrad: { kostnad_id: kostnad.id, kostnad: { bostad_id: bostadId } },
         },
       });
+      // Ett kvitto flyttat ut ur ett arbete oppnar fragan om samma del igen
+      // (CLAUDE.md, 2026-12-29).
+      await oppnaSammaDelIgen(tx, bostadId, [projekt.id]);
       // Var det arbetets sista kvitto tas arbetet bort (src/lib/tomma-arbeten.ts).
       return (await taBortTommaArbeten(tx, bostadId, [projekt.id])).length > 0;
     });

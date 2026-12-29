@@ -160,7 +160,7 @@ async function hogarnasRad(id: string): Promise<string[]> {
   return texter(lankar[0]);
 }
 
-const SKICKET = `Skick vid förvärvet: 1 – ${SKICK_ORD[1]}`;
+const SKICKET = `Skick när du köpte: 1 – ${SKICK_ORD[1]}`;
 const UTBYTT = atgardKategoriText("utbytt", false);
 
 describe("årtalet i skickflödet räknas ur kvittona", () => {

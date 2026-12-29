@@ -22,8 +22,11 @@ export function SkickVidDelforsaljning({
   datum,
   ar,
   skick,
+  kopteInSig = false,
   vidare,
 }: {
+  /** Saljaren kopte sjalv in sig: hjalpen jamfor med hennes andel. */
+  kopteInSig?: boolean;
   projektId: string;
   atgard: string;
   /** Delforsaljningens datum, "YYYY-MM-DD". */
@@ -43,7 +46,7 @@ export function SkickVidDelforsaljning({
       <input type="hidden" name="datum" value={datum} />
       <input type="hidden" name="skick" value={valt} />
       {atgard ? <p className="font-rubrik text-base text-text-primar">{atgard}</p> : null}
-      <Fraga rubrik={DELFORS_SKICK_FRAGA} hjalp={delforsSkickHjalp(ar)} fel={resultat.fel}>
+      <Fraga rubrik={DELFORS_SKICK_FRAGA} hjalp={delforsSkickHjalp(ar, kopteInSig)} fel={resultat.fel}>
         {SKICK_ORD.map((ord, siffra) => (
           <Kortval
             key={siffra}

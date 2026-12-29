@@ -15,19 +15,22 @@ import {
   hamtaSkickVidDelforsaljning,
 } from "@/lib/agarperioder";
 import { inkopsprisForLasaren } from "@/doman/agarperioder";
+import { medLasarensSkick } from "@/doman/skick-vid-kop";
+import { hamtaLasarensKop } from "@/lib/skick-vid-kop";
 
 /**
  * `anvandareId` ger lasarens agarperioder (src/doman/agarperioder.ts). Utan
  * det raknas underlaget med samma andel hela tiden, som forut.
  */
 export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number | null, anvandareId?: string) {
-  const [data, andelar, utkastSomInteArTomma, agarperioder, olikaTillfallen, skickVidDel] = await Promise.all([
+  const [data, andelar, utkastSomInteArTomma, agarperioder, olikaTillfallen, skickVidDel, kop] = await Promise.all([
     hamtaBostadsdata(bostadId),
     hamtaAndelar(bostadId),
     hamtaUtkastSomInteArTomma(bostadId),
     anvandareId ? hamtaAgarperioder(bostadId, anvandareId) : Promise.resolve([]),
     anvandareId ? andelarnaFicksVidOlikaTillfallen(bostadId) : Promise.resolve(false),
     anvandareId ? hamtaSkickVidDelforsaljning(bostadId, anvandareId) : Promise.resolve({}),
+    anvandareId ? hamtaLasarensKop(bostadId, anvandareId) : Promise.resolve(null),
   ]);
   const medlemsandelar = andelar.medlemmar.map((m) => m.andel);
   const andelslage = andelForUnderlag({ egenAndel, medlemsandelar });
@@ -35,7 +38,9 @@ export async function hamtaUnderlagetsIndata(bostadId: string, egenAndel: number
   const indata: K6aIndata = {
     bostad: tillDomanBostad(data.bostad),
     medlemskap: { agarandel: andelAttMultiplicera(andelslage) },
-    projekt: data.projekt,
+    // Skicket vid lasarens eget forvarv (CLAUDE.md, "Skicket när var och en
+    // köpte"): for den som kopt in sig hennes svar, aldrig bostadens.
+    projekt: kop ? medLasarensSkick(data.projekt, kop) : data.projekt,
     kostnader: data.kostnader,
     utkast_som_inte_ar_tomma: utkastSomInteArTomma,
     regelparametrar: data.regelparametrar,

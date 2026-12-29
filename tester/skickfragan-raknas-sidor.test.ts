@@ -153,9 +153,9 @@ describe("deklarationens checklista", () => {
   });
 });
 
-// Hjälptexten till skicket vid försäljningen (docs/design.md, beslutat av
-// Kristoffer 2026-12-07): med fler än en medlem är svaret ovan inte hennes,
-// och hon köpte kanske ett annat år än den som svarade.
+// Hjälptexten till skicket vid försäljningen följer läsarens köp
+// (docs/design.md, "Skickfrågan frågar om läsarens eget köp", beslutat av
+// Kristoffer 2026-12-29; till dess "ensam ägare" och "flera ägare").
 describe("hjälptexten i skickflödet", () => {
   function lydelse(rad: string): string {
     const cell = lydelseITabellrad(lasDesign(), rad);
@@ -163,17 +163,17 @@ describe("hjälptexten i skickflödet", () => {
     if (!m) throw new Error(`tabellraden "${rad}" är inget citat: ${cell}`);
     return m[1];
   }
-  const ENSAM = "Hjälptexten till skicket vid försäljningen, ensam ägare";
-  const FLERA = "Hjälptexten till skicket vid försäljningen, flera ägare";
+  const ENSAM = "Hjälptexten vid försäljningen, när bostaden köptes";
+  const FLERA = "Hjälptexten vid försäljningen, flera samma dag";
 
-  it("ensam ägare: när du köpte bostaden, som förut", async () => {
+  it("ensam ägare: när du köpte bostaden", async () => {
     seeda();
     const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
     expect(t).toContain(`|${lydelse(ENSAM)}|`);
     expect(t).not.toContain(lydelse(FLERA));
   });
 
-  it("flera ägare: före arbetet, och svaret gäller alla", async () => {
+  it("flera samma dag: när ni köpte bostaden", async () => {
     seeda();
     h.db.lagg("anvandare", { id: "a0000000-0000-4000-8000-0000000000e2", epost: "ali@exempel.se" });
     for (const m of h.db.tabell("medlemskap")) m.agarandel = 50;

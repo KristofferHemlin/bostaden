@@ -97,8 +97,13 @@ export const DELFORS_FORLUST = "Förlust";
 export const DELFORS_UTGIFTER = "Försäljningsutgifter";
 export const DELFORS_SKICK_FRAGA = "Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?";
 
-export function delforsSkickHjalp(ar: number): string {
-  return `Jämför med hur det såg ut innan arbetet. Svaret gäller bara försäljningen ${ar}.`;
+/** Hjalpen till skicket nar andelen saldes. Skickfaktorn raknas fran skicket
+ *  nar saljaren kopte (CLAUDE.md, "Delförsäljningen", 2026-12-29): bostaden,
+ *  eller hennes andel om hon sjalv kopt in sig. */
+export function delforsSkickHjalp(ar: number, kopteInSig = false): string {
+  return kopteInSig
+    ? `Jämför med hur det såg ut när du köpte din andel. Svaret gäller bara försäljningen ${ar}.`
+    : `Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen ${ar}.`;
 }
 
 export const DELFORS_SAKNAS = "saknas";

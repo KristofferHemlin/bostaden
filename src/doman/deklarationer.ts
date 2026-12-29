@@ -107,6 +107,10 @@ export interface Skickfraga {
   projekt_id: string;
   namn: string;
   skick: number | null;
+  /** Skicket vid lasarens eget forvarv (CLAUDE.md, "Skicket när var och en
+   *  köpte"). Saknas det ar fragan obesvarad, ocksa nar skicket vid
+   *  forsaljningen finns. Utelamnat: inte en del av fragan (delforsaljningen). */
+  skickKop?: number | null;
 }
 
 export interface DelforsaljningsFakta {
@@ -209,7 +213,7 @@ function skickfragor(lista: readonly Skickfraga[], slackt: boolean): Deklaration
   return lista.map((s) => ({
     nyckel: "skick" as const,
     grupp: "skicket" as const,
-    besvarad: s.skick !== null,
+    besvarad: s.skick !== null && s.skickKop !== null,
     projekt: { id: s.projekt_id, namn: s.namn },
   }));
 }

@@ -8,8 +8,10 @@ import { HogFlode } from "./hog-flode";
 import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { lasarensKopstillfalle } from "@/lib/skick-vid-kop";
 import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
+import { nyaKvittonasSenaste, sorteringensKandidater } from "@/lib/samma-del-sortering";
 
 export const metadata = { title: "Sortera kvitton" };
 
@@ -20,12 +22,12 @@ export default async function SvaraForHogSida({
 }: {
   searchParams: Promise<{ k?: string | string[]; d?: string; tillbaka?: string }>;
 }) {
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
   const sok = await searchParams;
   const valda = new Set(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
-  const [kvitton, medlemmar, bostad] = await Promise.all([
+  const [kvitton, kop, bostad] = await Promise.all([
     hamtaValbaraKvitton(bostadId),
-    prisma.medlemskap.count({ where: { bostad_id: bostadId } }),
+    lasarensKopstillfalle(bostadId, anvandareId),
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
   ]);
   const urval = kvitton.filter((k) => valda.has(k.id));
@@ -49,10 +51,17 @@ export default async function SvaraForHogSida({
     select: { anteckning: true, leverantor: true },
     orderBy: [{ dokumentdatum: "asc" }, { id: "asc" }],
   });
+  // Fragan om samma del (CLAUDE.md, "Beslutet: en fråga när arbetet
+  // sorteras", 2026-12-29).
+  const [kandidater, nyttSenast] = await Promise.all([
+    sorteringensKandidater(bostadId, anvandareId),
+    nyaKvittonasSenaste(bostadId, urval.map((k) => k.id)),
+  ]);
   return (
     <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} flerAgare={medlemmar > 1} hogarna={hogarna} stang={stang} namnForslag={namnForHog(namnKallor)}
+      <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} stang={stang} namnForslag={namnForHog(namnKallor)}
         upplatelseform={bostad.upplatelseform}
+        sammaDel={{ kandidater, nyttSenast }}
       />
     </div>
   );

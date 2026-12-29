@@ -23,6 +23,7 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { sorteringAvKvittot } from "@/lib/hogar";
 import { NASTA, SVARA, deklarationensRubrik, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { kopteInSig } from "@/doman/agarperioder";
 import { kravBostad } from "@/lib/session";
 import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
 import { fragansId, ordnadeFragor } from "../../checklista";
@@ -130,6 +131,7 @@ export default async function SvaraSida({
               datum={d.datum}
               ar={d.ar}
               skick={vag.skick}
+              kopteInSig={kopteInSig(vy.underlag.agarperioder)}
               vidare={vidare}
             />
           ) : null}

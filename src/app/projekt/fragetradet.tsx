@@ -38,12 +38,11 @@ import {
   fraga4Relevant,
   fraga5Relevant,
   harReparationsdel,
-  HJALP_SKICK_FORSALJNING,
-  HJALP_SKICK_FORSALJNING_FLERA,
   motiveringRelevant,
   SKICK_FORSALJNING_FRAGA,
+  SKICK_KOP_TEXT,
   SKICK_ORD,
-  skickForvarvEtikett,
+  type Kopstillfalle,
   type BattreEllerLiknandeSvar,
   type FragetradetSvar,
   type JaNejSvar,
@@ -272,14 +271,6 @@ const HJALP_BATTRE_ELLER_LIKNANDE = (
   </div>
 );
 
-const HJALP_SKICK_FORVARV =
-  "Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.";
-/** Med fler an en medlem: svaret galler alla som agde bostaden nar arbetet
- *  gjordes (CLAUDE.md, "Skicket gäller alla som ägde bostaden när arbetet
- *  gjordes"; docs/design.md, beslutat av Kristoffer 2026-12-05). */
-const HJALP_SKICK_FORVARV_FLERA =
-  "Hur såg det ut innan arbetet? Svaret gäller alla som ägde bostaden då.";
-
 export const MOTIVERING_ETIKETT = "Hur vet du det?";
 const MOTIVERING_HJALP = "Valfritt, men bär bevisningen om kvitto saknas.";
 
@@ -383,7 +374,9 @@ const NOLLA_EFTER_GRUNDFORBATTRING: Partial<FragetradetUIState> = {
 
 /** Fragorna 2-6 som ar relevanta for svaren, i ordning. Fragor vars
  *  foregangare inte besvarats an ar inte med. */
-export function fragetradetsFragor(varden: FragetradetUIState, flerAgare = false): Fragedef[] {
+/** `kop`: vilket kop skickfragan galler for lasaren (CLAUDE.md, "Skicket när
+ *  var och en köpte"). */
+export function fragetradetsFragor(varden: FragetradetUIState, kop: Kopstillfalle = "bostaden"): Fragedef[] {
   const ut: Fragedef[] = [
     {
       falt: "byggde_nytt",
@@ -468,9 +461,9 @@ export function fragetradetsFragor(varden: FragetradetUIState, flerAgare = false
   if (harReparationsdel(varden)) {
     ut.push({
       falt: "skick_forvarv",
-      rubrik: "Hur var skicket vid förvärvet?",
-      kort: skickForvarvEtikett(flerAgare),
-      hjalp: flerAgare ? HJALP_SKICK_FORVARV_FLERA : HJALP_SKICK_FORVARV,
+      rubrik: SKICK_KOP_TEXT[kop].fraga,
+      kort: SKICK_KOP_TEXT[kop].etikett,
+      hjalp: SKICK_KOP_TEXT[kop].hjalp,
       stora: true,
       alternativ: SKICK_ORD.map((ord, siffra) => ({
         text: `${siffra} – ${ord}`,
@@ -492,12 +485,12 @@ export function Fragetradet({
   helaBeloppet,
   merkostnadsfragan,
   motiveringsfragan,
-  flerAgare = false,
+  kop = "bostaden",
   hjalpBakomLank = false,
 }: {
-  /** Bostaden har fler an en medlem: fraga 6:s hjalptext sager att svaret
-   *  galler alla som agde bostaden da. */
-  flerAgare?: boolean;
+  /** Vilket kop skickfragan galler for lasaren – hennes eget eller
+   *  bostadens (CLAUDE.md, "Skicket när var och en köpte"). */
+  kop?: Kopstillfalle;
   /** Fraga 8, "Hur vet du det?" – bara i projektets redigering. Utelamnad
    *  (flodet): fragan stalls inte. */
   motiveringsfragan?: { harSparatSvar: boolean };
@@ -525,7 +518,7 @@ export function Fragetradet({
     helaBeloppet === undefined ? null : (
       <p className={HJALPTEXT_KLASS}>{helaBeloppetText(helaBeloppet)}</p>
     );
-  const fragor = fragetradetsFragor(varden, flerAgare);
+  const fragor = fragetradetsFragor(varden, kop);
   const merkostnad =
     merkostnadsfragan && varden.battreEllerLiknande === "battre" ? (
       <MerkostnadFalt
@@ -635,13 +628,13 @@ export function FragetradetFalt({
   merkostnadsfragan,
   motiveringsfragan,
   utanNamn,
-  flerAgare,
+  kop,
   hjalpBakomLank = false,
 }: {
   /** Se <Fraga>. */
   hjalpBakomLank?: boolean;
   /** Se <Fragetradet>. */
-  flerAgare?: boolean;
+  kop?: Kopstillfalle;
   /** Namnet hor till projektsidans del *Vad och var* och andras dar
    *  (docs/design.md, "Projektsidan ändras i delar"). Satt: fragan visas inte
    *  och faltet skickas inte, sa att servern lamnar namnet orort. */
@@ -699,7 +692,7 @@ export function FragetradetFalt({
         helaBeloppet={helaBeloppet}
         merkostnadsfragan={merkostnadsfragan}
         motiveringsfragan={motiveringsfragan}
-        flerAgare={flerAgare}
+        kop={kop}
         hjalpBakomLank={hjalpBakomLank}
         onChange={(delvis) => {
           setSvar((s) => ({ ...s, ...delvis }));
@@ -710,7 +703,7 @@ export function FragetradetFalt({
       {fragaSkickForsaljning ? (
         <Fraga
           rubrik={SKICK_FORSALJNING_FRAGA}
-          hjalp={flerAgare ? HJALP_SKICK_FORSALJNING_FLERA : HJALP_SKICK_FORSALJNING}
+          hjalp={SKICK_KOP_TEXT[kop ?? "bostaden"].hjalpForsaljning}
           hjalpBakomLank={hjalpBakomLank}
         >
           {SKICK_ORD.map((ord, siffra) => (

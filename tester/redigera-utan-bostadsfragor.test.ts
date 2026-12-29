@@ -24,6 +24,10 @@ vi.mock("@/lib/prisma", () => {
     kostnad: { findMany: h.kostnadFindMany },
     // Projektet och bostadsdelen sparas i samma transaktion.
     projekt_bostadsdel: { deleteMany: vi.fn(), createMany: vi.fn() },
+    // Ingen agarperiod: hon fick sin andel nar bostaden koptes, och skicket
+    // sparas pa projektet (CLAUDE.md, "Skicket när var och en köpte").
+    agarperiod: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null) },
+    skick_vid_kop: { deleteMany: vi.fn(), create: vi.fn() },
     $transaction: async (fn: (tx: unknown) => unknown) => fn(prisma),
   };
   return { prisma };

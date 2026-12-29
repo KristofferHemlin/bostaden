@@ -96,6 +96,7 @@ model anvandare {
   inbjudningar_skickade  inbjudan[]
   agarperioder           agarperiod[]
   skick_delforsaljning   skick_delforsaljning[]
+  skick_vid_kop          skick_vid_kop[]
   bostadstips_svar       bostadstips_svar[]
   bostadstips_klick      bostadstips_klick[]
   bostadstips_steg       bostadstips_steg[]
@@ -275,6 +276,23 @@ model agarperiod {
 // Skicket den dag en delagare salde en andel, per atgard (0-5). Avgor
 // skickfaktorn for de forbattrande reparationerna i delforsaljningen
 // (src/doman/delforsaljning.ts). `datum` ar delforsaljningens datum.
+// Skicket nar en delagare som kopt in sig kopte sin andel, per atgard
+// (CLAUDE.md, "Skicket när var och en köpte"). De som fick sin andel nar
+// bostaden koptes svarar i projekt.skick_forvarv. Ingen rad = obesvarat.
+model skick_vid_kop {
+  id           String   @id @default(uuid()) @db.Uuid
+  projekt_id   String   @db.Uuid
+  anvandare_id String   @db.Uuid
+  skick        Int      @db.SmallInt
+  skapad_at    DateTime @default(now())
+
+  projekt   projekt   @relation(fields: [projekt_id], references: [id], onDelete: Cascade)
+  anvandare anvandare @relation(fields: [anvandare_id], references: [id], onDelete: Cascade)
+
+  @@unique([projekt_id, anvandare_id])
+  @@index([anvandare_id])
+}
+
 model skick_delforsaljning {
   id           String   @id @default(uuid()) @db.Uuid
   projekt_id   String   @db.Uuid
@@ -331,6 +349,11 @@ model projekt {
   // Markerad vid forsaljningen som en tidigare gang av samma del av bostaden:
   // reparationsunderlaget nollas i steg 3 (CLAUDE.md). Null = inte markerad.
   tidigare_gang_samma_del Boolean?
+  // Det senare arbetet som gjorde om samma del, nar markeringen gjordes i
+  // sorteringen (CLAUDE.md, 2026-12-29). Bara for raden "Gjort förut". Null
+  // nar markeringen gjordes vid forsaljningen, eller det senare arbetet tagits
+  // bort – raden sager da "Räknas inte".
+  gjordes_om_i            String?     @db.Uuid
   // Vem som senast besvarade fragetradet (fas 2 eller redigeringen). Bara for
   // raden "Besvarat av" nar bostaden har fler an en medlem. Null for aldre
   // svar och nar personen raderat sitt konto – raden uteblir da, den gissar inte.
@@ -342,6 +365,9 @@ model projekt {
   fordelningar         radfordelning[]
   bostadsdelar         projekt_bostadsdel[]
   skick_delforsaljning skick_delforsaljning[]
+  skick_vid_kop        skick_vid_kop[]
+  gjordes_om_av        projekt?               @relation("projekt_gjordes_om_i", fields: [gjordes_om_i], references: [id], onDelete: SetNull)
+  ersatter             projekt[]              @relation("projekt_gjordes_om_i")
 }
 
 // Svaret pa "Vilken del av bostaden?" i fas 2 (docs/produktspec.md, "Projektets

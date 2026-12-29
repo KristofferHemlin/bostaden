@@ -128,7 +128,7 @@ describe("projektsidan visar, den skriver inte", () => {
   it("ett besvarat svar är en rad direkt efter Skick vid förvärvet", async () => {
     seeda({ skick_forvarv: 1, motivering: SVARET });
     const rader = faktarader(await projektsidan());
-    const i = rader.indexOf("Skick vid förvärvet | 1 – Dåligt skick");
+    const i = rader.indexOf("Skick när du köpte | 1 – Dåligt skick");
     expect(i, "skickraden").toBeGreaterThanOrEqual(0);
     expect(rader[i + 1]).toBe(`Hur vet du det? | ${SVARET}`);
   });
@@ -136,7 +136,7 @@ describe("projektsidan visar, den skriver inte", () => {
   it("obesvarat: ingen rad – också när skicket är ett där frågan ställs", async () => {
     const s = await projektsidan();
     // Förutsättningen: faktarutan har sina rader, skicket 1 bland dem.
-    expect(faktarader(s)).toContain("Skick vid förvärvet | 1 – Dåligt skick");
+    expect(faktarader(s)).toContain("Skick när du köpte | 1 – Dåligt skick");
     expect(s.textContent).not.toContain(MOTIVERING_ETIKETT);
   });
 
@@ -158,7 +158,7 @@ describe("fältet i redigeringen", () => {
       expect(r.falt, `skick ${skick}`).not.toBeNull();
       expect(r.falt!.value).toBe("");
       const skickfragan = [...r.div.querySelectorAll("fieldset")].find((f) =>
-        f.querySelector("legend")?.textContent === "Hur var skicket vid förvärvet?",
+        f.querySelector("legend")?.textContent === "Hur var skicket när du köpte bostaden?",
       );
       expect(skickfragan, "skickfrågan").toBeTruthy();
       expect(skickfragan!.nextElementSibling).toBe(r.falt!.closest("label"));

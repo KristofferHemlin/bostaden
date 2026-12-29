@@ -439,16 +439,21 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
       dokumentdatum: datum("2025-09-01"), betaldatum: datum("2025-09-01"),
     });
     h.db.lagg("kostnadsrad", { kostnad_id: fritt.id, artikel: "Färg", belopp: 100_000 });
-    const flerAgare = async () => [
-      elementFor(await SvaraForHogSida({ searchParams: Promise.resolve({ k: fritt.id as string }) }), "HogFlode")[0]?.props.flerAgare,
+    // Sedan 2026-12-29 följer frågan läsarens köp (docs/design.md,
+    // "Skickfrågan frågar om läsarens eget köp"): Doris köpte sin andel.
+    const kop = async () => [
+      elementFor(await SvaraForHogSida({ searchParams: Promise.resolve({ k: fritt.id as string }) }), "HogFlode")[0]?.props.kop,
       elementFor(
         await RedigeraProjektSida({ params: Promise.resolve({ id: FASAD }), searchParams: Promise.resolve({}) } as never),
         "RedigeraProjektForm",
-      )[0]?.props.flerAgare,
+      )[0]?.props.kop,
     ];
-    expect(await flerAgare()).toEqual([false, false]);
+    expect(await kop()).toEqual(["bostaden", "bostaden"]);
     koptIn();
-    expect(await flerAgare()).toEqual([true, true]);
+    somDoris();
+    expect(await kop()).toEqual(["andelen", "andelen"]);
+    somAnna();
+    expect(await kop()).toEqual(["bostaden", "bostaden"]);
   });
 
   // Underlaget bakom hennes klara deklaration (CLAUDE.md, "Varningen om saknat
@@ -491,6 +496,14 @@ describe("den som köpt in sig ser bara åtgärder hon ägde något av", () => {
   });
 });
 
+/** En lydelse ur en tabellrad i docs/design.md, läst inne i testet. */
+function lydelse(rad: string): string {
+  const cell = lydelseITabellrad(lasDesign(), rad);
+  const m = cell.match(/^\*"(.+)"\*$/);
+  if (!m) throw new Error(`tabellraden "${rad}" är inget citat: ${cell}`);
+  return m[1];
+}
+
 describe("projektsidan visar markeringen där talet står", () => {
   async function innehall(id: string): Promise<HTMLElement> {
     const vy = await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
@@ -506,20 +519,20 @@ describe("projektsidan visar markeringen där talet står", () => {
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "ja", markerad: [FASAD] })));
   });
 
-  it("ett markerat projekt har raden, skälet och vägen ut", async () => {
+  // Raden heter Gjort förut sedan 2026-12-29 (docs/design.md, "Frågan om
+  // samma del i sorteringen"). En markering från försäljningen säger inte
+  // vilket arbete som gjorde om det, så värdet är "Räknas inte".
+  it("ett markerat projekt har raden Gjort förut, med Ändra", async () => {
     const rot = await innehall(FASAD);
-    expect(radvarde(rot, "Samma del av bostaden")).toEqual(["Gjordes om senare"]);
-    const [skal] = medText(rot, "p", `${SAMMA_DEL_SKAL} Ändra svaret`);
-    expect(skal, "skalet med lanken").toBeTruthy();
-    expect(medText(skal, "a", "Ändra svaret")[0].getAttribute("href")).toBe(
-      "/forsaljning/samma-del",
-    );
+    expect(radvarde(rot, lydelse("Sammanfattningen och arbetets sida, etiketten"))).toEqual([
+      `${lydelse("Värdet när det senare arbetet är borttaget")}Ändra`,
+    ]);
+    expect(medText(rot, "a", "Ändra").map((a) => a.getAttribute("href"))).toContain(`/projekt/${FASAD}/samma-del`);
   });
 
-  it("ett omarkerat projekt har ingen sådan rad", async () => {
+  it("ett omarkerat projekt bredvid en markering utan länk säger inte Nej", async () => {
     const rot = await innehall(FASAD_IGEN);
-    expect(radvarde(rot, "Samma del av bostaden")).toEqual([]);
-    expect(rot.textContent).not.toContain(SAMMA_DEL_SKAL);
+    expect(radvarde(rot, lydelse("Sammanfattningen och arbetets sida, etiketten"))).toEqual([]);
     // Men skickraden finns – raden ovan hor till samma block.
     expect(radvarde(rot, "Skick vid försäljningen")).toEqual(["4 – Nästan nytt skickÄndra"]);
   });

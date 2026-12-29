@@ -18,7 +18,8 @@ import { serverfelMeddelande } from "@/lib/databas-fel";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { medTillbaka, tolkaTillbaka } from "@/lib/tillbaka";
-import { projektLasarenAgde } from "@/lib/agarperioder";
+import { lasarensKop, projektLasarenAgde } from "@/lib/agarperioder";
+import { sparaSkickVidKop } from "@/lib/skick-vid-kop";
 
 export interface SkickForsaljningResultat {
   fel?: string;
@@ -49,11 +50,18 @@ export async function sparaSkickForsaljning(
   if (skickForsaljning === null) {
     return { fel: "Ange skicket vid försäljningen, 0–5." };
   }
+  // Skicket vid hennes eget kop, nar det fragades pa samma kort (CLAUDE.md,
+  // "Skicket när var och en köpte").
+  const kopText = formData.get("skick_kop");
+  const skickKop = kopText === null ? null : tolkaSkickForvarv(String(kopText));
+  if (kopText !== null && skickKop === null) {
+    return { fel: "Ange skicket när du köpte, 0–5." };
+  }
 
   try {
     const projekt = await prisma.projekt.findFirst({
       where: { id: projektId, bostad_id: bostadId },
-      select: { atgardstyp: true, skick_forsaljning: true },
+      select: { atgardstyp: true, skick_forsaljning: true, skick_forvarv: true },
     });
     if (!projekt) return { fel: "Arbetet hittades inte." };
     if (projekt.atgardstyp !== "utbytt") {
@@ -67,15 +75,26 @@ export async function sparaSkickForsaljning(
     }
     // Ett andrat svar kommer fran "Ändra" i deklarationen; annars ar ett
     // svar som redan finns ett dubbelinskick (docs/design.md, 2026-12-23).
-    if (projekt.skick_forsaljning !== null && formData.get("andra") !== "1") {
+    if (projekt.skick_forsaljning !== null && formData.get("andra") !== "1" && skickKop === null) {
       return { fel: "Skicket vid försäljningen är redan bedömt för det här arbetet." };
     }
 
-    await prisma.projekt.update({
-      where: { id: projektId },
-      // Skickbedomningen ar ett svar som klassificeringen: den satter
-      // "Besvarat av" (docs/design.md, "Samagande – medlemskapet").
-      data: { skick_forsaljning: skickForsaljning, klassificerad_av: anvandareId },
+    const koptIn = (await lasarensKop(bostadId, anvandareId)) !== null;
+    await prisma.$transaction(async (tx) => {
+      await tx.projekt.update({
+        where: { id: projektId },
+        // Skickbedomningen ar ett svar som klassificeringen: den satter
+        // "Besvarat av" (docs/design.md, "Samagande – medlemskapet").
+        data: {
+          skick_forsaljning: skickForsaljning,
+          klassificerad_av: anvandareId,
+          // Bostadens svar, fran den som fick sin andel nar bostaden koptes.
+          ...(skickKop !== null && !koptIn ? { skick_forvarv: skickKop } : {}),
+        },
+      });
+      if (skickKop !== null && koptIn) {
+        await sparaSkickVidKop(tx, { projektId, anvandareId, skick: skickKop });
+      }
     });
   } catch (fel) {
     return {

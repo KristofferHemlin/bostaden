@@ -181,7 +181,13 @@ export async function hamtaDeklarationerna(
   const skickSlut: Skickfraga[] = sald
     ? iKvittonasArsordning(utbytta, kostnadRader)
         .filter((p) => galler === null || galler.has(p.id))
-        .map((p) => ({ projekt_id: p.id, namn: namn.get(p.id) ?? "Projekt", skick: p.skick_forsaljning }))
+        .map((p) => ({
+          projekt_id: p.id,
+          namn: namn.get(p.id) ?? "Projekt",
+          skick: p.skick_forsaljning,
+          // Lasarens eget forvarv, ur indatan (src/lib/underlagets-indata.ts).
+          skickKop: indata.projekt.find((x) => x.id === p.id)?.skick_forvarv ?? null,
+        }))
     : [];
 
   const kopeskilling = bostad.kopeskilling === null ? null : Number(bostad.kopeskilling);
