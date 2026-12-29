@@ -442,7 +442,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Saknas läsarens eget svar ger reparationen 0 kr, och frågan är obligatorisk i deklarationen.** Ett annat köptillfälles svar används aldrig i stället. Lydias 1 i stället för Joakims saknade svar hade gett honom 40 000 kr för ett kök han betalade för i köpeskillingen.
 
-**Svar som en senare köpare gav på projektets fråga före 2026-12-29 räknas som obesvarade**, för båda köptillfällena. De var svar om skicket före arbetet, inte om något av köpen. Ingen sparad rad ändras. Vem som gav svaret läses ur `projekt.klassificerad_av`. Sedan 2026-12-29 skriver en senare köpare aldrig till `projekt.skick_forvarv`, så ett svar där från en senare köpare är alltid ett gammalt svar.
+**Svar som en senare köpare gav på projektets fråga före 2026-12-29 räknas som obesvarade**, för båda köptillfällena. De var svar om skicket före arbetet, inte om något av köpen. Ingen sparad rad ändras. Vem som gav svaret går inte att läsa i efterhand, eftersom `klassificerad_av` skrivs av flera flöden. Den 2026-12-29 fanns inga sådana svar i produktionen (0 rader), och sedan dess skriver en senare köpare aldrig till `projekt.skick_forvarv`.
 
 **Den som köpt in sig får aldrig frågor om projekt från före sitt tillträde**, eftersom de räknas med 0 % för henne – regeln ovan om andelen per kvitto. Det gäller också skickfrågan vid försäljningen: hennes svar skulle annars avgöra en annan delägares avdrag på ett arbete hon inte ägde något av. Skickflödet visar därför bara projekt med minst ett kvitto daterat när hon ägde en andel, och servern avvisar ett svar om något annat. Ett kvitto utan datum och ett projekt utan kvitton räknas som hennes, eftersom det inte går att visa att de är från före hennes tid. Tillagt 2026-12-03 efter Kristoffers exempel med Saras kök och det gemensamma badrummet.
 
@@ -773,7 +773,6 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 
 - Lydias räkneexempel under *Delförsäljningen*: delförsäljningen 40 000 kr, Lydia 40 000 kr, Jocke 0 kr
 - Saknas Jockes svar om sitt köp: 0 kr för honom och en obesvarad fråga, aldrig Lydias svar
-- Ett svar från före 2026-12-29 som en senare köpare gav räknas som obesvarat för båda
 - Kök 2021 för 80 000 kr och kök 2025 för 100 000 kr, ensam ägare som köpte 2020 i skick 1 och sålde 2026 i skick 5, med 2021 markerat: reparation 80 000 kr. Hade köket 2021 20 000 kr i merkostnad står den kvar som grundförbättring, och 2021 passerar tröskeln på den
 
 Kör testerna innan du säger att ett steg är klart.
