@@ -64,7 +64,7 @@ Frågorna ställs en gång per åtgärd, aldrig per kvitto. Grenar som inte påv
    eller liknande som tidigare?        bättre   → merkostnaden är grundförbättring,
                                                   resten är reparation
                                        liknande → hela beloppet är reparation
-6. Hur var skicket vid förvärvet?      0–5, ställs i klassificeringen
+6. Hur var skicket när du köpte?       0–5, ställs i klassificeringen
 7. Hur var skicket vid försäljningen?  0–5, ställs när bostaden markeras som såld
 8. Hur vet du det?                     fritext, valfritt, blockerar aldrig
 ```
@@ -248,21 +248,23 @@ Skriven 2026-10-18, efter att en genomklickning visade att ingen beräkning läs
 
 **Vad felet är, uttryckt i vår egen beräkning:** två åtgärder på samma byggnadsdel får var sin reparationsdel, och **båda multipliceras med skillnaden mellan skicket vid förvärvet och vid försäljningen**. Båda gör alltså anspråk på hela förbättringen från köp till sälj, fast förbättringen bara skedde en gång. **Felet går åt det farliga hållet: för högt avdrag.**
 
-### Beslutet: en fråga vid försäljningen, besvarad av den som vet
+### Beslutet: en fråga när arbetet sorteras, och en kontroll vid försäljningen
 
 **Vi bygger inget begrepp för byggnadsdel.** Skatteverket definierar inte termen, så varje lista vi hittar på — fasad, badrum, kök, golv — vore vår egen uppfinning, och gränsen mellan *badrum* och *kakel i badrummet* skulle vi dra själva. En felaktig gruppering tar bort ett avdrag användaren har rätt till, och **ett borttaget avdrag syns inte.**
 
 **Vi utesluter ingenting automatiskt, och vi varnar inte heller på måfå.** En upplysning som bygger på *"det finns två reparationsåtgärder i fönstret"* skulle visas för nästan varje bostad — i vår egen testbostad fem gånger om — och en rad som alltid står där är ingen upplysning. Den vore en generell brasklapp **utklädd till** en upptäckt, placerad i ett avsnitt vars hela värde är att det som står där gäller just den här bostaden.
 
-**I stället frågar appen den enda som kan svara, i det enda ögonblick frågan betyder något.** När bostaden markeras som såld, **efter skickfrågorna** — hon har då just gått igenom varje åtgärd med en reparationsdel, en i taget — får hon en fråga: har du gjort om samma del av bostaden mer än en gång? Svarar hon ja visas hennes egna åtgärder med årtal, och hon markerar den eller de äldre.
+**I stället frågar appen den enda som kan svara, medan hon minns.** Beslutat av Kristoffer 2026-12-29. När ett arbete med en reparationsdel sorteras, och hon äger något av minst ett annat arbete med en reparationsdel, kommer efter *Vad rörde arbetet?* frågan om hon gjort det här förut. Svarar hon ja visas de andra arbetena med årtal, och hon väljer det eller de som gällde samma sak. Alla utom det senaste markeras, efter kvittonas senaste datum. Har två samma datum väljer hon själv vilket som var senast. Att det senaste avgörs på kvittonas datum är vår tolkning av Skatteverkets *den senaste utgiften*. Frågan går att lämna obesvarad, och svaret räknas som hennes svar på frågan, med de arbeten hon såg.
+
+**Vid försäljningen står frågan kvar som en kontroll**, efter skickfrågorna och med markeringarna ifyllda, när den är obesvarad enligt villkoren nedan. Den är obligatorisk i deklarationen: ett obesvarat par räknar båda gångerna, och det är fel åt det höga hållet.
 
 **En markerad åtgärd får reparationsunderlag noll med sitt skäl**, på samma sätt som varje annan nolla i underlaget. Grundförbättringsdelen rörs inte — regeln träffar bara reparationen.
 
 **Nollan läggs i steg 3, tillsammans med nybyggd-regeln och tillträdesgränsen.** Skälet är deras: en utgift som aldrig var avdragsgill kan inte lyfta året över tröskeln. Läggs den efter tröskeln kan en bortmarkerad målning 2022 fortfarande få just 2022 att passera 5 000 kr och därmed släppa igenom andra utgifter samma år. Den träffar **bara reparationsdelen** — grundförbättringen rörs inte, precis som nybyggd-regeln.
 
-**Frågan ställs när minst två åtgärder fortfarande har ett reparationsunderlag efter steg 3.** Alltså efter femårsfönstret, nybyggd-regeln och tillträdesgränsen, och före tröskeln. Villkoret följer av att frågan bara ska ställas när svaret kan ändra ett tal: ett par där den ena redan fallit på femårsregeln kan aldrig göra det, och en nybyggd bostad har ingen reparationsdel alls att fråga om. Det är inget påstående om att något är fel — frågan är bara omöjlig att besvara meningsfullt annars.
+**Vid försäljningen ställs frågan när minst två åtgärder fortfarande har ett reparationsunderlag efter steg 3.** Alltså efter femårsfönstret, nybyggd-regeln och tillträdesgränsen, och före tröskeln. Villkoret följer av att frågan bara ska ställas när svaret kan ändra ett tal: ett par där den ena redan fallit på femårsregeln kan aldrig göra det, och en nybyggd bostad har ingen reparationsdel alls att fråga om. Det är inget påstående om att något är fel — frågan är bara omöjlig att besvara meningsfullt annars. **I sorteringen gäller inte steg 3**, eftersom försäljningsåret inte är känt. Där räcker att båda arbetena har en reparationsdel.
 
-**Och det avgör det fall som annars hade behövt egen omsorg:** en markering av något som redan fallit bort kan inte uppstå, så ingen nolla kan få två skäl.
+**En markering kan ligga på något som redan fallit bort**, sedan frågan ställs i sorteringen. Den ändrar då inget tal, och underlaget visar bara det första skälet i steg 3, aldrig två.
 
 **Ett tillägg till villkoret: frågan visas också när bara en kandidat finns kvar men den fortfarande är markerad.** Det inträffar när den **senare** åtgärden raderats. Utan tillägget blir markeringen en fälla — den fortsätter nolla ett tal och det finns ingen väg att ta bort den. Agentens tillägg 2026-10-21, och det följer samma princip som villkoret i övrigt: frågan ställs när svaret kan ändra ett tal.
 
@@ -418,7 +420,7 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Kvittots datum är samma datum som köpets gräns prövar** – datumet på kvittot eller fakturan. Hennes andel börjar på överlåtelseavtalets datum, inte på tillträdet. Andelen vid försäljningen är medlemskapets `agarandel`.
 
-**Allt annat räknas för hela bostaden som förut, också skicket** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
+**Allt annat räknas för hela bostaden som förut, utom skicket när var och en köpte** (nedan). Tröskeln prövas per bostad och kalenderår och femårsfönstret utgår från försäljningen. Regeln ändrar vilken andel av varje rad som är läsarens, i steg 6. **Utan ägarperioder är talen exakt desamma som innan regeln fanns.**
 
 **Räkneexemplet, som också är testfall:** Sara köper 2023-01-01 för 1 000 000 kr. Badrum 100 000 kr 2023, grundförbättring. Ali köper 50 % av Sara för 500 000 kr 2024-01-01. Altan 90 000 kr 2024, grundförbättring, och fasadmålning 60 000 kr 2025, förbättrande reparation med skick 0 → 5. Såld 2026-01-01. Fasaden var i skick 0 också när Ali köpte sin andel. **Sara:** grundförbättring 95 000 kr, reparation 30 000 kr, inköpspris 500 000 kr. **Ali:** grundförbättring 45 000 kr, reparation 30 000 kr, inköpspris 500 000 kr.
 
@@ -428,9 +430,19 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Skatteverkets regel för de tre är att mottagaren övertar den tidigare ägarens inköpspris och förbättringsutgifter** (hjälptexten till K5 och K6, läst 2026-12-03). Att räkna dem som samma dag som tillträdet ger samma tal så länge den som lämnade andelen ägde den från tillträdet. Fick hon själv andelen senare är det en lucka: då ska hennes inköpspris och hennes datum gälla, inte tillträdets. Det är härlett, inte avläst, och ska byggas när arv, gåva och bodelning byggs.
 
-#### Skicket gäller alla som ägde bostaden när arbetet gjordes
+#### Skicket när var och en köpte
 
-**Beslutat av Kristoffer 2026-12-03 14:05**, och ersätter beslutet samma dag om ett eget skick för den som köpt in sig. Varje projekt har **ett** svar på skicket före arbetet, som den som skapar projektet anger i fråga 6, och det gäller varje delägare som ägde bostaden när arbetet gjordes. Skicket vid försäljningen anges per projekt vid försäljningen och gäller alla som har en andel av projektet. **Ingen delägare har en egen skickfråga, och ingen egen skickfaktor.**
+**Beslutat av Kristoffer 2026-12-29**, och ersätter beslutet 2026-12-03 14:05 om ett gemensamt skick före arbetet. En förbättrande reparation räknas till den del bostaden är i bättre skick vid försäljningen än vid förvärvet (45 kap. 12 § inkomstskattelagen), och **förvärvet är var och ens eget**: den som fick sin andel när bostaden köptes jämför med skicket då, och den som köpt in sig senare med skicket när hon köpte sin andel. Det står inte uttryckligen i källorna. Det är härlett ur lagens ord och ur att varje delägare deklarerar sin egen andel, och fem granskningar 2026-12-28 kom fram till samma sak.
+
+**Två svar kan vara rätt för samma arbete.** Joakim köpte sin andel 2024 när köket var nytt och betalade för det i sitt pris. Ett nytt kök 2025 gjorde det inte bättre än när han köpte.
+
+**Svaren sparas per köptillfälle.** De som fick sin andel när bostaden köptes har ett gemensamt svar, `projekt.skick_forvarv`. Den som köpt in sig har ett eget, i `skick_vid_kop`. Skicket vid försäljningen är ett gemensamt svar per projekt, som förut. **Var och en ser bara svaret för sitt eget köp**, och ingen kan ändra någon annans. De som köpte samma dag ser samma svar.
+
+**Frågan ställs till den som sorterar arbetet, om hennes eget köp.** Den andra delägaren får frågan om sitt köp i skickflödet och i deklarationens checklista, tillsammans med skicket vid försäljningen.
+
+**Saknas läsarens eget svar ger reparationen 0 kr, och frågan är obligatorisk i deklarationen.** Ett annat köptillfälles svar används aldrig i stället. Lydias 1 i stället för Joakims saknade svar hade gett honom 40 000 kr för ett kök han betalade för i köpeskillingen.
+
+**Svar som en senare köpare gav på projektets fråga före 2026-12-29 räknas som obesvarade**, för båda köptillfällena. De var svar om skicket före arbetet, inte om något av köpen. Ingen sparad rad ändras. Vem som gav svaret läses ur `projekt.klassificerad_av`. Sedan 2026-12-29 skriver en senare köpare aldrig till `projekt.skick_forvarv`, så ett svar där från en senare köpare är alltid ett gammalt svar.
 
 **Den som köpt in sig får aldrig frågor om projekt från före sitt tillträde**, eftersom de räknas med 0 % för henne – regeln ovan om andelen per kvitto. Det gäller också skickfrågan vid försäljningen: hennes svar skulle annars avgöra en annan delägares avdrag på ett arbete hon inte ägde något av. Skickflödet visar därför bara projekt med minst ett kvitto daterat när hon ägde en andel, och servern avvisar ett svar om något annat. Ett kvitto utan datum och ett projekt utan kvitton räknas som hennes, eftersom det inte går att visa att de är från före hennes tid. Tillagt 2026-12-03 efter Kristoffers exempel med Saras kök och det gemensamma badrummet.
 
@@ -438,9 +450,13 @@ Källa: Skatteverkets hjälptext till K5 och K6, `https://www8.skatteverket.se/h
 
 **Hennes svar rör bara de åtgärder hon ser.** Markeringar på de andra ligger kvar, och svaret räknas för dem som det senast gavs.
 
-**Markeringen är gemensam, svaret är var och ens.** Beslutat av Kristoffer 2026-12-05. Att en åtgärd är en tidigare gång av samma del är ett faktum om bostaden och sparas en gång, på åtgärden – samma skäl som att skicket har ett svar per projekt. Men varje delägare svarar på frågan i sin egen deklaration, och att hon har svarat sparas **per delägare**, med de åtgärder hon såg när hon svarade. Frågan är besvarad för henne så länge ingen åtgärd har tillkommit bland dem hon ser sedan hon svarade. Har hon aldrig svarat är frågan obesvarad, inte ändrad, också när någon annan har svarat.
+**Sorterar en delägare ett arbete på en del som en annan gjorde om före hennes köp, ser hon inte det äldre arbetet.** Den andra får då frågan vid försäljningen, eftersom ett nytt arbete har tillkommit bland dem hon ser. Joakim sorterar Kökshuset 2025 och får ingen fråga. Lydia får den med Köksfirman 2022 i listan.
+
+**Markeringen är gemensam, svaret är var och ens.** Beslutat av Kristoffer 2026-12-05. Att en åtgärd är en tidigare gång av samma del är ett faktum om bostaden och sparas en gång, på åtgärden – samma skäl som att skicket vid försäljningen har ett svar per projekt. Men varje delägare svarar på frågan i sin egen deklaration, och att hon har svarat sparas **per delägare**, med de åtgärder hon såg när hon svarade. Frågan är besvarad för henne så länge ingen åtgärd har tillkommit bland dem hon ser sedan hon svarade. Har hon aldrig svarat är frågan obesvarad, inte ändrad, också när någon annan har svarat.
 
 **En åtgärd som faller bort ur urvalet öppnar inte frågan igen — beslutat av Kristoffer 2026-12-08.** Till dess öppnades den vid varje skillnad, också när en reparation föll ur femårsfönstret eller raderades. Den öppnas bara när en ny reparation tillkommer. **Undantaget är när varje åtgärd som finns kvar är markerad:** då finns ingen senaste gång kvar, svaret är ett som servern inte tar emot, och frågan öppnas så att markeringen går att ta bort – regeln att varje tillstånd ska ha en väg ut.
+
+**Ändras datumet på ett kvitto i ett arbete hon har svarat för, eller flyttas ett kvitto in i eller ut ur ett sådant arbete, och minst ett av arbetena hon svarat för är markerat, öppnas frågan igen för henne.** Beslutat av Kristoffer 2026-12-29. Ordningen mellan två gånger kan ha vänt, och markeringen ligga på den senare. Markeringarna står kvar ifyllda.
 
 **Ändrar en delägare en markering på en åtgärd som en annan såg när hon svarade, är frågan obesvarad igen för den andra.** Ett tal i hennes deklaration har då ändrats av någon annans svar. En förklaring till varför frågan öppnats igen kommer först långt efter lanseringen, beslutat av Kristoffer 2026-12-26. Markeringen står kvar förifylld när hon svarar igen.
 
@@ -448,11 +464,9 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Varningen om saknat skick på underlagets sida räknar samma urval.** Ali fick *"1 projekt på sida 2 saknar bedömningen av skicket"* och knappen *Bedöm skicket* för Saras kök, som skickflödet aldrig visar honom. **En varning hon inte kan åtgärda är ingen upplysning**, och en knapp som leder till *Inget mer att bedöma* är ett löfte som bryts.
 
-**Varför ett svar räcker:** skicket före arbetet är det appen redan använder som skick vid förvärvet för en ensam ägare, och för ett arbete som gjordes efter att någon köpt in sig är det också skicket den delen hade när hon ägde den. Att låta varje delägare svara på samma fråga om samma fasad skulle ge två tal för en sak.
-
 **Tabellen `skick_eget_forvarv` är borttagen sedan 2026-12-05.** Den skapades av migreringen för det ersatta beslutet, som hann köras, och låg tom och oanvänd tills Kristoffer godkände att den togs bort, samtidigt som den oanvända kolumnen `bostad.samma_del_besvarad_for` (migreringen `20261205190000_ta_bort_oanvanda`).
 
-**Räkneexemplet, som också är testfall:** som ovan, men fasaden var i skick 2 före arbetet 2025. **Sara och Ali:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr** var.
+**Räkneexemplet, som också är testfall:** som ovan, men fasaden var i skick 2 när Sara köpte 2023 och i skick 3 när Ali köpte sin andel 2024. **Sara:** reparation 60 000 × 50 % × (5 − 2) / 5 = **18 000 kr**. **Ali:** 60 000 × 50 % × (5 − 3) / 5 = **12 000 kr**.
 
 #### Delförsäljningen
 
@@ -472,7 +486,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Delförsäljningen och slutförsäljningen tar aldrig mer än hela kvittot.** Slutförsäljningen räknar `min(ägd, nu)`, delförsäljningen det som såldes, och summan är högst andelen hon ägde på kvittots datum. Det är prövat med en och med två delförsäljningar.
 
-**En förbättrande reparation räknas med skickfaktorn mellan projektets skick före arbetet och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
+**En förbättrande reparation räknas med skickfaktorn mellan skicket när hon köpte och skicket den dag hon sålde andelen**, steg 5 med delförsäljningen som försäljning. **Skicket vid slutförsäljningen används aldrig här** – det är ett annat tal, kanske flera år senare, och finns inte när delförsäljningen deklareras. Rättat 2026-12-03: delförsäljningen räknade först inga reparationer alls, eftersom frågan saknades.
 
 **Frågan ställs i delförsäljningens checklista**, per åtgärd med ett underlag kvar efter femårsfönstret och tröskeln: *"Hur var skicket … när du sålde andelen?"*. Delförsäljningens belopp visas inte förrän den är besvarad (se *Deklarationerna*). Beräkningen ger fortfarande 0 kr för en obesvarad reparation – aldrig skicket vid slutförsäljningen och aldrig ett antaget nytt skick, eftersom båda kan blåsa upp avdraget. Svaret går att ändra.
 
@@ -480,7 +494,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Markeringen om samma del gäller bara slutförsäljningen — beslutat av Kristoffer 2026-12-26.** En delförsäljning räknas som om ingen åtgärd vore markerad som en tidigare gång av samma del. När andelen såldes fanns inte de arbeten som gjordes senare, så det som då var den senaste gången kan ha blivit en tidigare gång först efteråt. Funnet 2026-12-26: en markering vid slutförsäljningen 2026 nollade köket 2022 i en delförsäljning 2024, där köket var den senaste gången.
 
-**Räkneexemplet, som också är testfall:** Lydia köper 2022-01-01 och byter köket 2022 för 100 000 kr, liknande kvalitet, skick 1. Hon säljer 50 % till Jocke 2024-01-01, och köket är då i skick 5. Köket görs om 2025 för 100 000 kr, skick 3 → 5. Slutförsäljning 2026, där Lydia markerar köket 2022. **Delförsäljningen 2024: 40 000 kr**, med eller utan markeringen. **Lydia vid slutförsäljningen: 20 000 kr. Jocke: 20 000 kr.**
+**Räkneexemplet, som också är testfall:** Lydia köper 2022-01-01, köket är i skick 1, och hon byter det 2022 för 100 000 kr, liknande kvalitet. Hon säljer 50 % till Jocke 2024-01-01, och köket är då i skick 5. Köket görs om 2025 för 100 000 kr, liknande kvalitet, och Jocke svarar att det var i skick 5 när han köpte. Slutförsäljning 2026 med köket i skick 5, och köket 2022 är markerat. **Delförsäljningen 2024: 40 000 kr**, med eller utan markeringen. **Lydia vid slutförsäljningen: 100 000 × 50 % × (5 − 1) / 5 = 40 000 kr. Jocke: 0 kr.**
 
 **Känd lucka, medvetet olöst:** delförsäljningen frågar inte om samma del. Har samma del gjorts om två gånger före en delförsäljning räknas båda där. Lydia köper 2020-01-01, köket 2020 kostar 100 000 kr, skick 1, och köket 2022 kostar 100 000 kr, skick 3. Båda är i skick 5 när hon säljer halva 2024. Delförsäljningen ger 40 000 + 20 000 = **60 000 kr**, där **20 000 kr** vore rätt. Valt av Kristoffer 2026-12-26 för att hålla appen enkel. Fallet kräver två renoveringar av samma del innan någon köper in sig, och produktionen hade då 1 delförsäljning och 0 markeringar. Noterat 2026-12-26.
 
@@ -754,6 +768,13 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - En såld bostad med `skick_forsaljning` = null för ett projekt läsaren ägde något av har en obesvarad fråga i deklarationen och visar inga belopp (ändrat 2026-12-03, se *Deklarationerna*)
 
 **Raden löd till 2026-12-03 "… ger en varning i exporten, inte en spärr", och till 2026-10-26 "… blockerar exporten".** Sedan deklarationen väntar på sina svar är skicket en fråga, varken en varning eller en spärr av exporten.
+
+**Skicket när var och en köpte och samma del**
+
+- Lydias räkneexempel under *Delförsäljningen*: delförsäljningen 40 000 kr, Lydia 40 000 kr, Jocke 0 kr
+- Saknas Jockes svar om sitt köp: 0 kr för honom och en obesvarad fråga, aldrig Lydias svar
+- Ett svar från före 2026-12-29 som en senare köpare gav räknas som obesvarat för båda
+- Kök 2021 för 80 000 kr och kök 2025 för 100 000 kr, ensam ägare som köpte 2020 i skick 1 och sålde 2026 i skick 5, med 2021 markerat: reparation 80 000 kr. Hade köket 2021 20 000 kr i merkostnad står den kvar som grundförbättring, och 2021 passerar tröskeln på den
 
 Kör testerna innan du säger att ett steg är klart.
 

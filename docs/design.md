@@ -1591,26 +1591,24 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Skickfrågorna är en skala med ord vid varje steg** – skalans ändpunkter står under *Skickskalan* i `CLAUDE.md`, inte bara siffror: 0 – mycket dåligt skick, 5 – nytt skick. De två frågorna ställs på olika skärmar vid olika tillfällen; skicket vid förvärvet när projektet skapas, skicket vid försäljningen när bostaden markeras som såld.
 
-**Har bostaden fler än en medlem säger hjälptexten att svaret gäller alla.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: Ali fick *"den dag du tillträdde"* om ett arbete där hans tillträde var ett annat än Saras, och svaret gäller båda (`CLAUDE.md`, *Skicket gäller alla som ägde bostaden när arbetet gjordes*). Frågans rubrik är densamma. En ensam ägare behåller sin hjälptext.
+**Skickfrågan frågar om läsarens eget köp – beslutat av Kristoffer 2026-12-29** (`CLAUDE.md`, *Skicket när var och en köpte*). Rubriken, hjälptexten och etiketten följer köptillfället: *bostaden* för den som fick sin andel när bostaden köptes, *din andel* för den som köpt in sig senare, och *ni* när fler fick sin andel samma dag. Det ersätter texterna för flera ägare från 2026-12-05 och 2026-12-07, som jämförde med skicket före arbetet.
 
 | Var | Text |
 |---|---|
-| Hjälptexten till skicket vid förvärvet, ensam ägare | *"Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
-| Hjälptexten till skicket vid förvärvet, flera ägare | *"Hur såg det ut innan arbetet? Svaret gäller alla som ägde bostaden då."* |
+| Frågan, när bostaden köptes | *"Hur var skicket när du köpte bostaden?"* |
+| Frågan, flera samma dag | *"Hur var skicket när ni köpte bostaden?"* |
+| Frågan, köpte in sig | *"Hur var skicket när du köpte din andel?"* |
+| Hjälptexten, när bostaden köptes | *"Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
+| Hjälptexten, flera samma dag | *"Jämför med hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då."* |
+| Hjälptexten, köpte in sig | *"Jämför med hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig."* |
+| Hjälptexten vid försäljningen, när bostaden köptes | *"Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan."* |
+| Hjälptexten vid försäljningen, flera samma dag | *"Jämför med hur det såg ut när ni köpte bostaden. Ert svar då visas ovan."* |
+| Hjälptexten vid försäljningen, köpte in sig | *"Jämför med hur det såg ut när du köpte din andel. Ditt svar då visas ovan."* |
+| Etiketten, när bostaden köptes | *"Skick när du köpte"* |
+| Etiketten, flera samma dag | *"Skick när ni köpte"* |
+| Etiketten, köpte in sig | *"Skick när du köpte din andel"* |
 
-**Detsamma gäller hjälptexten till skicket vid försäljningen.** Beslutat av Kristoffer 2026-12-07, efter testet med Sara och Ali i produktionen: Ali fick *"när du köpte bostaden … Ditt svar då visas ovan"*, men svaret ovan var Saras, och hon köpte ett annat år än han. Med fler än en medlem jämförs med skicket före arbetet, som är det tal skickfaktorn räknar från. Frågans rubrik är densamma, i skickflödet och i projektets ändringsläge.
-
-| Var | Text |
-|---|---|
-| Hjälptexten till skicket vid försäljningen, ensam ägare | *"Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan."* |
-| Hjälptexten till skicket vid försäljningen, flera ägare | *"Jämför med hur det såg ut innan arbetet. Det svaret visas ovan och gäller alla som ägde bostaden då."* |
-
-**Etiketten för svaret följer samma villkor.** Beslutat av Kristoffer 2026-12-07, efter testet på Hammartallen: hjälptexten sa *"innan arbetet"* medan svaret ovanför den hette *Skick vid förvärvet*, och för den som köpt in sig senare var det inte hennes förvärv. Etiketten står på tre ställen – skickflödets rad under projektets namn, sammanfattningen i projektflödets sista steg och projektsidan – och följer samma villkor på alla tre. Frågans rubrik i frågeträdet är densamma.
-
-| Var | Text |
-|---|---|
-| Etiketten för skicket före arbetet, ensam ägare | *"Skick vid förvärvet"* |
-| Etiketten för skicket före arbetet, flera ägare | *"Skick före arbetet"* |
+**Saknas läsarens svar om sitt köp** frågar skickflödet efter det först, på samma kort som skicket vid försäljningen, och etikettens värde är *"Inte besvarat"* på projektets sida.
 
 **Skalan har inget förval.** Värdet har större hävstång på slutsiffran än något annat i appen, och ett förval mitt på skalan blir det svar de flesta lämnar orört.
 
@@ -2464,7 +2462,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 - **Behöver något ett svar står det i en enda ruta direkt under huvudkortet**, på ljust orange bakgrund med den orange pricken, med dagens text och dagens länk. Ett projekt utan svar har texten *"Frågorna om det här är inte besvarade än. Det tas med i underlaget när du svarat på dem."* och den orange knappen *Svara på frågorna* i rutan; knappen *Lägg till kvitto* är då sandfärgad. **Samma fråga märks bara där**, inte också med en prick under *Frågorna*.
 - Sedan delarna i ordningen **Frågorna, Kvittona, Vad och var**, var och en ett eget kort med rubrik och *Ändra* till höger. Det ersätter ordningen *Vad och var, Frågorna, Kvittona*.
 
-**Frågorna** visar tre svar: *Vad gjordes*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* när bostaden har fler än en medlem. Resten står bakom **"Visa alla svar"**, som fälls ut på plats och då heter **"Visa färre"**. *Skick vid försäljningen* före försäljningen står som dämpad text **"Frågas när du sålt"**, utan orange prick: frågan kan inte besvaras förrän då, och en prick ber om något hon inte kan göra. Efter försäljningen som förut.
+**Frågorna** visar tre svar: *Vad gjordes*, *Kvalitet* och skicket när hon köpte, med etiketten under *Skickfrågan frågar om läsarens eget köp*. Resten står bakom **"Visa alla svar"**, som fälls ut på plats och då heter **"Visa färre"**. *Skick vid försäljningen* före försäljningen står som dämpad text **"Frågas när du sålt"**, utan orange prick: frågan kan inte besvaras förrän då, och en prick ber om något hon inte kan göra. Efter försäljningen som förut.
 
 **Ändras ett svar så att något följer av det visar Frågorna ett ark innan något sparas – beslutat av Kristoffer 2026-12-21.** Rubriken är *"Det här ändras om du sparar"*. Raderna säger bara det sparandet gör, och aldrig ett avdragsbelopp: beloppet är kvittonas, före ROT. *"Spara ändringen"* sparar, och *"Behåll som det var"* går tillbaka utan att spara. Följer ingenting av ändringen sparas den direkt. Ändras ett svar medan arket är öppet stängs arket.
 
@@ -2498,7 +2496,7 @@ En kolumn också på datorn, med samma bredd som andra sidor, 680 px.
 
 Foten har *Nästa*. *Vad och var*, där ett befintligt projekt ändras, har kvar sina kort i två kolumner och raden under dem.
 
-**Steg 2 ställer en fråga per skärm**, i ett frågekort. Frågor hon redan svarat på samlas i en kompakt ruta överst, en rad per fråga: *{frågan kort}: {svaret} · Ändra*. De korta namnen är *Byggde nytt*, *Ändrad planlösning*, *Nytt eller bytt*, *Kvalitet* och *Skick vid förvärvet* – *Skick före arbetet* med fler medlemmar. Svaren skrivs *Ja*, *Nej*, *Nytt*, *Bytt*, *Bättre*, *Liknande* och skicket som siffran och ordet.
+**Steg 2 ställer en fråga per skärm**, i ett frågekort. Frågor hon redan svarat på samlas i en kompakt ruta överst, en rad per fråga: *{frågan kort}: {svaret} · Ändra*. De korta namnen är *Byggde nytt*, *Ändrad planlösning*, *Nytt eller bytt*, *Kvalitet* och skicket när hon köpte, med etiketten under *Skickfrågan frågar om läsarens eget köp*. Svaren skrivs *Ja*, *Nej*, *Nytt*, *Bytt*, *Bättre*, *Liknande* och skicket som siffran och ordet.
 
 - **Hjälptexten står bakom en länk under frågan**, **"Visa förklaringen"**, och fälls ut vid ett tryck; utfälld heter länken **"Dölj förklaringen"**. Texten är ordagrant dagens. Det ersätter, för projektets frågor, regeln att hjälprutan är utfälld som standard.
 - **En valfråga går vidare av sig själv**: ett tryck markerar svaret, och efter ett kort ögonblick, så att markeringen hinner synas, kommer nästa fråga. Är det den sista frågan går flödet till steg 3. En obesvarad valfråga har bara *Tillbaka* i foten.
@@ -2522,7 +2520,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 ### Sortera kvittona – beslutat av Kristoffer 2026-12-21
 
-*Sortera kvittona* nås från kvittolistan och från deklarationen, före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma arbete och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket före arbetet frågas där, tidigt, som förut. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till sorteringen. Ett projekt i databasen är ett sorterat arbete. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 sorteringen.
+*Sortera kvittona* nås från kvittolistan och från deklarationen, före och efter försäljningen. Där väljer hon ett eller flera kvitton som gäller samma arbete och svarar på frågorna för dem på en gång. Frågorna är projektflödets, och skicket när hon köpte frågas där, tidigt, som förut. Projektlistan och *Nytt projekt* är inte längre egna ingångar, och deras adresser leder till sorteringen. Ett projekt i databasen är ett sorterat arbete. Ingenting raderas och inga regler ändras. Där den här filen beskriver projektlistan, *Nytt projekt* eller valet av projekt på kvittots sida gäller sedan 2026-12-21 sorteringen.
 
 **Ordet hög står inte i något hon läser – beslutat av Kristoffer 2026-12-21.** Hon *sorterar* kvitton, och en sorterad grupp heter *arbete* där appen måste tala om den. Kategorierna heter *Förbättring*, *Förbättring och reparation* och *Reparation och underhåll*, på sorteringen och överst på ett arbetes egen sida. Deklarationen och underlaget behåller sina ord.
 
@@ -2544,7 +2542,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Flödets sista knapp | *"Spara"* |
 | Flödets rad om kategorin | *"Sorteras under"* |
 | Steget efter skicket, frågan | *"Vad rörde arbetet?"* |
-| Steget efter skicket, hjälptexten | *"Frivilligt. Svarar du kan appen visa det som rörde samma sak tillsammans när du säljer."* |
+| Steget efter skicket, hjälptexten | *"Frivilligt. Svarar du kan appen fråga om du gjort samma sak förut."* |
 | Under flödets rad om de valda kvittona, när en del inte hörde till bostaden | *"utan {belopp} som inte hörde till bostaden"* |
 | Arbetets sida, under det som räknas med, exempel | *"65 090 kr på kvittona, varav ROT 12 000 kr avgår"* |
 | Arbetets sida, under summan, när bostaden har flera ägare | *"räknas med i underlaget, för hela bostaden"* |
@@ -2562,7 +2560,32 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Flödet, ovanför namnet | *"Arbetet kommer att heta"* |
 | Flödet och arbetets sida, länken vid namnet | *"Byt namn"* |
 
-**Flödet frågar vad arbetet rörde när något byttes ut – beslutat av Kristoffer 2026-12-26.** Efter skicket vid förvärvet kommer ett eget steg, *"Vad rörde arbetet?"*, med samma knappar som på arbetets sida, under *Rum och platser* och *Delar och system*. *Annat* öppnar fritext, och flera går att välja. Steget är frivilligt: *Nästa* fungerar utan val. Hjälptexten under frågan säger att den är frivillig, och därför står raden *"Valfritt – du kan lägga till det senare."* inte där. Steget finns bara när svaret är att något byttes ut, eftersom det bara är då arbetet har en reparationsdel som frågan om samma del kan gälla. Svaret sparas på arbetet, som från *Vad och var*. Det ordnar frågan om samma del vid försäljningen och ändrar inget tal. Till 2026-12-26 ställdes frågan bara på arbetets sida, bakom *Vad och var → Ändra*.
+**Flödet frågar vad arbetet rörde när något byttes ut – beslutat av Kristoffer 2026-12-26.** Efter skicket vid förvärvet kommer ett eget steg, *"Vad rörde arbetet?"*, med samma knappar som på arbetets sida, under *Rum och platser* och *Delar och system*. *Annat* öppnar fritext, och flera går att välja. Steget är frivilligt: *Nästa* fungerar utan val. Hjälptexten under frågan säger att den är frivillig, och därför står raden *"Valfritt – du kan lägga till det senare."* inte där. Steget finns bara när svaret är att något byttes ut, eftersom det bara är då arbetet har en reparationsdel som frågan om samma del kan gälla. Svaret sparas på arbetet, som från *Vad och var*. Det ordnar listan i frågan om samma del, i sorteringen och vid försäljningen, och ändrar inget tal. Direkt efter steget kommer frågan om samma del, när den ställs. Till 2026-12-26 ställdes frågan bara på arbetets sida, bakom *Vad och var → Ändra*.
+
+#### Frågan om samma del i sorteringen – beslutat av Kristoffer 2026-12-29
+
+Steget kommer direkt efter *Vad rörde arbetet?*, i samma frågekort. Det finns när arbetet har en reparationsdel och hon äger något av minst ett annat arbete med en reparationsdel. *Nästa* fungerar utan svar. Svarar hon *Ja* visas de andra arbetena med en reparationsdel som hon äger något av, med kryssrutor, ordnade som frågan vid försäljningen: arbeten som rörde samma del först, under delens namn, och resten under *Övriga arbeten*. Raden under listan ändras medan hon bockar, så att hon ser följden innan hon sparar. Inga belopp visas. Har två arbeten samma senaste datum frågar raden vilket som var senast.
+
+| Var | Text |
+|---|---|
+| Frågan | *"Har du gjort det här förut?"* |
+| Hjälptexten | *"Har samma del av bostaden reparerats eller bytts tidigare räknas bara den senaste gången. Vet du inte, kan du svara när du säljer."* |
+| Svaren | *"Ja"*, *"Nej"* |
+| Efter Ja, rubriken | *"Vilket arbete gällde samma sak?"* |
+| Efter Ja, under rubriken | *"Välj ett eller flera."* |
+| Raden, det nya arbetet är senast, exempel | *"Köksfirman 2022 räknas då inte. Bara det här arbetet räknas."* |
+| Raden, flera, exempel | *"Köksfirman 2022 och Snickarn 2023 räknas då inte. Bara det här arbetet räknas."* |
+| Raden, det äldre har en merkostnad, exempel | *"Köksfirman 2022 räknas då bara med merkostnaden. Bara det här arbetet räknas."* |
+| Raden, det nya arbetet är äldst, exempel | *"Det här arbetet räknas då inte. Bara Kökshuset 2025 räknas."* |
+| Raden, samma datum | *"Vilket gjordes senast?"* med arbetena som val |
+| Sammanfattningen och arbetets sida, etiketten | *"Gjort förut"* |
+| Värdet på det senare arbetet, exempel | *"Ersätter Köksfirman 2022"* |
+| Värdet på det äldre arbetet, exempel | *"Gjordes om 2025 – räknas inte"* |
+| Värdet på det äldre, med merkostnad, exempel | *"Gjordes om 2025 – bara merkostnaden räknas"* |
+| Värdet när det senare arbetet är borttaget | *"Räknas inte"* |
+| Värdet vid Nej | *"Nej"* |
+
+Raden står inte i sammanfattningen när frågan inte ställts eller lämnats obesvarad. På arbetets sida har raden *Ändra*, som öppnar listan med bockarna ifyllda.
 
 **Beloppet på flödets rad om de valda kvittona är det frågorna räknar med** – kvittona utan det som inte hörde till bostaden, före ROT – och inte kvittonas totalsumma. Det är samma tal som merkostnadsfrågan jämför med och som ändringen av arbetets kvitton visar. Skiljer det sig från kvittona står skälet på raden under. Beslutat av Kristoffer 2026-12-23; till dess visade raden totalsumman, och badrummet stod som 66 380 kr där och 65 090 kr i frågan.
 
@@ -3268,6 +3291,8 @@ Grupprubriken sitter därför **tätt mot sina knappar och har luft ovanför** �
 **I koden heter den fortfarande `bostadsdel`, aldrig `kategori`.** Ordet kategori betyder redan grundförbättring och reparation i den här appen, och ett borttaget fält hette `kategori`. Två betydelser av samma ord i samma produkt är hur en vecka av motsägelser börjar. **Namnbytet 2026-11-20 gäller det användaren ser**, inte kolumnen – användarens språk och kodens språk behöver inte vara samma, och en migrering för ett fält som inte rör ett tal vore fel pris.
 
 #### Frågan om samma del vid försäljningen — på prov
+
+**Sedan 2026-12-29 är frågan en kontroll.** Den ställs när hon inte svarat i sorteringen för alla arbeten hon ser, till exempel ett som en annan delägare lagt in, och markeringarna står då ifyllda. Lydelserna nedan är oförändrade.
 
 **Förslag 2 prövas sedan 2026-12-26**, beslutat av Kristoffer: *"Vi testar att köra förslag 2 så kan vi utvärdera om det är tydligt för användaren."* Lydelserna nedan är på prov. Står frågan sig, tas den här raden bort. Gör den inte det, skrivs avsnittet om.
 
@@ -4237,7 +4262,7 @@ Har hon sålt en andel men inte hela bostaden visas listan med delförsäljninge
 - Ägarandelen: läsarens andel, *"{andel} %"*
 - Ägarandelen i en delförsäljning: vad hon ägde före och vad hon sålde, till vem och vilken dag, *"Du ägde {före} och sålde {såld} till {köpare} {datum}"*, till exempel *Du ägde 100 % och sålde 50 % till ali@exempel.se 2024-01-01*. Till 2026-12-23 stod bara *50 %*, som kunde läsas som att hon sålde en del av sin halva (testrundan 2026-12-21, beslutat av Kristoffer 2026-12-23)
 - Datum och försäljningspris: *"{datum} · {belopp}"*
-- Skicket vid slutförsäljningen: *"{före} {ord} → {efter} {ord}"*, med skalans ord, till exempel *1 Dåligt skick → 4 Nästan nytt skick*; saknas skicket före arbetet bara det efter
+- Skicket vid slutförsäljningen: *"{före} {ord} → {efter} {ord}"*, med skalans ord, till exempel *1 Dåligt skick → 4 Nästan nytt skick*; saknas skicket när hon köpte bara det efter
 - Skicket när andelen såldes: *"{skick} {ord}"*
 
 Finns inget att visa står bara frågan.
@@ -4711,7 +4736,7 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 |---|---|
 | Under den sista summan, den som köpt in sig | *"Din del av kvittona från när du ägde en andel. Kvitton från före ditt köp räknas inte för dig."* |
 
-**Den som köpt in sig får inga egna skickfrågor.** Skicket före arbetet är projektets, besvarat av den som skapade projektet, och skicket vid försäljningen är bostadens; båda gäller varje delägare som ägde bostaden när arbetet gjordes. Skickflödet vid försäljningen ser likadant ut för henne som för alla andra, men visar bara projekt med ett kvitto från hennes tid – projekt från före hennes tillträde svarar den andra delägaren på. Beslutat av Kristoffer 2026-12-03 14:05.
+**Den som köpt in sig svarar om skicket när hon köpte sin andel**, beslutat av Kristoffer 2026-12-29. Skicket vid försäljningen är fortfarande ett svar per projekt för alla. Skickflödet visar bara projekt med ett kvitto från hennes tid, som förut.
 
 **Delförsäljningen är en egen deklaration** (se *Deklarationsresan*), och när den är klar är den ett kort. Vit yta, rubriken, en ingress, och en lista med sex rader: belopp till höger med tabulära siffror, etiketten till vänster i sekundär ton, tunna linjer emellan. Raderna står i Skatteverkets ordning – försäljningspris, försäljningsutgifter, inköpspris, grundförbättringar, förbättrande reparationer – och den sista raden, *Förlust* eller *Vinst*, har etiketten i primär ton och beloppet i rubrikstil. Sist meningen om deklarationen i en ruta med sand som yta. Ett belopp som saknas står som *saknas*, aldrig som 0 kr.
 
@@ -4781,9 +4806,10 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |
 | Frågan om skicket när andelen såldes | *"Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?"* |
-| Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut innan arbetet. Svaret gäller bara försäljningen 2024."* |
+| Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen 2024."* |
+| Hjälpen till skicket när andelen såldes, köpte själv in sig | *"Jämför med hur det såg ut när du köpte din andel. Svaret gäller bara försäljningen {år}."* |
 
-**Hjälpen säger *innan arbetet*, inte *när du köpte bostaden*.** Ändrat 2026-12-08: en delförsäljning räknar skickfaktorn från projektets skick före arbetet (CLAUDE.md, *Delförsäljningen*), och en bostad med en delförsäljning har alltid fler än en ägare – samma villkor som slutförsäljningens hjälptext för flera ägare.
+**Hjälpen säger *när du köpte*, sedan 2026-12-29.** En delförsäljning räknar skickfaktorn från skicket när säljaren köpte (CLAUDE.md, *Delförsäljningen*). Till dess sa den *innan arbetet*.
 
 **Andelen sägs i ord när den är ett vanligt bråk** – hälften, en fjärdedel, tre fjärdedelar, en tredjedel, två tredjedelar – och annars i procent. *Den andra hälften* står bara när båda delarna är hälften.
 
