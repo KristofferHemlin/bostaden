@@ -118,6 +118,38 @@ function kanAndraTalen(k: AterstaendeKvitto, raknasInte: ReadonlySet<string>): b
   return !(BESVARAS_AV_RAKNAS_INTE.has(k.orsak) && raknasInte.has(k.kostnad_id));
 }
 
+/** Datumet pa ett kvitto fran fore den dag lasaren kopte in sig. */
+export function foreLasarensKop(datum: string | null | undefined, fran: string | undefined): boolean {
+  return fran !== undefined && typeof datum === "string" && datum < fran;
+}
+
+/**
+ * Det under Återstår som kan andra LASARENS tal. Den som kopt in sig raknar
+ * kvitton fran fore sitt kop med 0 %, och far inga fragor om dem (CLAUDE.md,
+ * "Kvittona efter försäljningen"). Ett sadant kvitto kan bara andra hennes
+ * tal genom troskeln: samma ar som kopet, nar det aret an sa lange ligger
+ * under den. Till 2026-12-31 gjorde varje osorterat kvitto hos saljaren
+ * hennes klara deklaration preliminar.
+ */
+export function aterstaendeForLasaren(
+  ex: Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton" | "ar_under_troskeln">,
+  fran: string | undefined,
+  kostnader: readonly Pick<Kostnad, "id" | "dokumentdatum">[],
+): Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton"> {
+  if (fran === undefined) return ex;
+  const kopar = Number(fran.slice(0, 4));
+  const koparetUnderTroskeln = ex.ar_under_troskeln.some((a) => a.ar === kopar);
+  const datum = new Map(kostnader.map((k) => [k.id, k.dokumentdatum]));
+  return {
+    oklassificerade_hogar: ex.oklassificerade_hogar.filter((h) => h.ar >= kopar),
+    aterstaende_kvitton: ex.aterstaende_kvitton.filter((k) => {
+      const d = datum.get(k.kostnad_id);
+      if (!foreLasarensKop(d, fran)) return true;
+      return koparetUnderTroskeln && Number(d!.slice(0, 4)) === kopar;
+    }),
+  };
+}
+
 /** raknasInte: kvittona med svaret "Räkna inte med det", per kostnad-id. */
 export function arPreliminart(
   ex: Pick<K6aExport, "oklassificerade_hogar" | "aterstaende_kvitton">,

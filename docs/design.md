@@ -5111,6 +5111,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Obesvarade bostadsfrågor | **ja** – svaret avgör om reparationer räknas med |
 | Kvitto daterat före tillträdet | **nej** – det kommer aldrig att räknas |
 | Projekt som väntar på frågor | **ja** – svaret ändrar talet |
+| Kvitto från före läsarens köp, för den som köpt in sig | **nej** – hon räknar det med 0 %. Undantaget är ett kvitto från samma år som köpet när året ligger under tröskeln, eftersom det kan lyfta året. Rättat 2026-12-31 |
 | Kvitto utan projekt, utan datum eller utkast, med svaret *Räkna inte med det* | **nej** – hon har valt bort det, och talet är färdigt. Beslutat av Kristoffer 2026-12-16, se *Kvittona efter försäljningen* |
 | ~~Kvitto markerat *Hör inte till bostaden*~~ | **finns inte** – ett sådant kvitto är arkiverat och ligger inte under *Återstår* alls. Raden stod här på min gissning; agenten visade med ett prov att läget inte går att nå |
 

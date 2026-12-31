@@ -12,7 +12,7 @@
 import { bostadensAnskaffning } from "@/doman/agarperioder";
 import { andelForTvaSatt, rutaPaTvaSatt, rutorForLasaren, type Blankettnamn, type RutaPaTvaSatt } from "@/doman/blankett";
 import { byggK6aExport } from "@/doman/export-k6a";
-import { arPreliminart, paminnelser, type Paminnelse } from "@/lib/aterstar";
+import { arPreliminart, aterstaendeForLasaren, paminnelser, type Paminnelse } from "@/lib/aterstar";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 
 /** Ett tal pa bada satten, i oren. Null nar det saknas. */
@@ -53,6 +53,7 @@ const delAv = (oren: number | null, andel: number) => (oren === null ? null : Ma
 export function slutforsaljningensTal(vy: Deklarationsvy): Slutforsaljningstal {
   const { underlag, fakta, satt } = vy;
   const ex = byggK6aExport(underlag.indata);
+  const kvar = aterstaendeForLasaren(ex, vy.lasarenFran, underlag.indata.kostnader);
   const rutor = rutorForLasaren(ex, underlag.bostad.upplatelseform, underlag.andelarnaGarIhop);
   const procent = ex.agarandel_procent ?? 100;
   const olika = satt === "olika";
@@ -73,8 +74,8 @@ export function slutforsaljningensTal(vy: Deklarationsvy): Slutforsaljningstal {
     ruta5: rutaPaTvaSatt(rutor.ruta5, ex.ruta5_brutto),
     // Samma regel som underlaget bakom (kvittona): ett kvitto som kan andra
     // talen gor dem preliminara – utom ett med svaret "Räkna inte med det".
-    preliminart: arPreliminart(ex, vy.raknasInteMed),
-    paminnelser: paminnelser(ex, vy.raknasInteMed),
+    preliminart: arPreliminart(kvar, vy.raknasInteMed),
+    paminnelser: paminnelser(kvar, vy.raknasInteMed),
     forsaljning: {
       pris: tal(fakta.forsaljningspris),
       utgifter: tal(fakta.forsaljningsutgifter),

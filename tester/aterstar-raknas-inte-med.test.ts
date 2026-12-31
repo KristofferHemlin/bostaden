@@ -205,7 +205,7 @@ describe("Sortera kvitton under Återstår visas bara när ett kvitto behöver s
   // Den som köpt in sig får ingen fråga om ett kvitto från före sin andel
   // (CLAUDE.md, "Kvittona efter försäljningen"), så ett sådant kan stå
   // osorterat under Återstår i hennes klara deklaration.
-  it("ett osorterat kvitto utan svar: knappen, till sorteringen", async () => {
+  it("ett osorterat kvitto från före hennes köp: raden men ingen knapp, för hon kan inte sortera det", async () => {
     seeda({ delad: true });
     const id = kvitto(NAMN, "BAUHAUS GÖTEBORG", "2023-03-02", 250_000);
     await gorDeklarationenKlar(h.db, X);
@@ -215,7 +215,6 @@ describe("Sortera kvitton under Återstår visas bara när ett kvitto behöver s
     const aterstar = s.querySelector("#aterstar");
     if (!aterstar) throw new Error("förutsättningen: kvittot står under Återstår för Doris");
     expect(aterstar.textContent).toContain(NAMN);
-    const lank = [...aterstar.querySelectorAll("a")].find((a) => a.textContent === knappen());
-    expect(lank?.getAttribute("href")).toBe("/hogar");
+    expect([...s.querySelectorAll("a")].map((a) => a.textContent)).not.toContain(knappen());
   });
 });

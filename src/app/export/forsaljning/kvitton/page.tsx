@@ -105,6 +105,8 @@ import {
   ATERSTAR_RUBRIK,
   PRELIMINART,
   arPreliminart,
+  aterstaendeForLasaren,
+  foreLasarensKop,
   BESVARAS_AV_RAKNAS_INTE,
   aterstarRader,
   kvittonamn,
@@ -254,7 +256,10 @@ export default async function ExportSida() {
     // efter. Det gor inte talen preliminara (beslutat av Kristoffer
     // 2026-12-16).
     const raknasInte = vy.raknasInteMed;
-    const preliminart = arPreliminart(ex, raknasInte);
+    const preliminart = arPreliminart(
+      aterstaendeForLasaren(ex, vy.lasarenFran, indata.kostnader),
+      raknasInte,
+    );
     // Kvitton utan projekt behover ett projekt – vagen dit ar Sortera
     // kvitton, och knappen visas bara nar ett kvitto behover sorteras
     // (docs/design.md, "Återstår", Kristoffer 2026-12-26). Ett bortvalt kvitto
@@ -262,7 +267,11 @@ export default async function ExportSida() {
     // rad (aterstarHref), och ett kvitto utan datum behover sitt datum, pa
     // kvittots skarm.
     const behoverKlassificering = ex.aterstaende_kvitton.some(
-      (k) => k.orsak === "utan_hog" && !raknasInte.has(k.kostnad_id),
+      (k) =>
+        k.orsak === "utan_hog" &&
+        !raknasInte.has(k.kostnad_id) &&
+        // Den som kopt in sig kan inte sortera kvitton fran fore sitt kop.
+        !foreLasarensKop(domanKostnad.get(k.kostnad_id)?.dokumentdatum, vy.lasarenFran),
     );
     const kvittoNamn = new Map(kostnadRader.map((k) => [k.id, kvittonamn(k)]));
     // En hog utan namn heter som i fas 1 (src/doman/genomgang.ts).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arPreliminart, paminnelser } from "@/lib/aterstar";
+import { arPreliminart, aterstaendeForLasaren, paminnelser } from "@/lib/aterstar";
 import { kvittofragor, type KvittotsFakta } from "@/doman/kvittofragor";
 import { slutforsaljningen, delforsaljningen, type Deklarationsfakta, type Kvittofraga } from "@/doman/deklarationer";
 
@@ -227,5 +227,35 @@ describe("arPreliminart och paminnelser med svaret Räkna inte med det", () => {
 
   it("en hög som väntar på frågor besvaras aldrig av svaret", () => {
     expect(arPreliminart({ oklassificerade_hogar: [{ projekt_id: "p" }] as never, aterstaende_kvitton: [] }, new Set(["p"]))).toBe(true);
+  });
+});
+
+// Hittat på kvittobo.com 2026-12-31: köparens klara deklaration stod som
+// preliminär för säljarens osorterade kvitto från före köpet.
+describe("Preliminärt hos den som köpt in sig", () => {
+  const ex = (under: number[] = [], hogAr: number[] = []) => ({
+    aterstaende_kvitton: [{ kostnad_id: "a", orsak: "utan_hog" }] as never,
+    oklassificerade_hogar: hogAr.map((ar) => ({ projekt_id: "p", ar })) as never,
+    ar_under_troskeln: under.map((ar) => ({ ar, troskelbelopp: 500_000 })),
+  });
+  const prelim = (datum: string | null, fran: string | undefined, e = ex()) =>
+    arPreliminart(aterstaendeForLasaren(e, fran, [{ id: "a", dokumentdatum: datum }]), new Set());
+
+  it("ett osorterat kvitto från före köpet gör inte hennes tal preliminära, men säljarens", () => {
+    expect(prelim("2023-05-01", "2024-07-01")).toBe(false);
+    expect(prelim("2023-05-01", undefined)).toBe(true);
+  });
+  it("ett kvitto från köpdagen eller senare, eller utan datum, gör det", () => {
+    expect(prelim("2024-07-01", "2024-07-01")).toBe(true);
+    expect(prelim(null, "2024-07-01")).toBe(true);
+  });
+  it("samma år som köpet bara när året ligger under tröskeln, för då kan kvittot lyfta det", () => {
+    expect(prelim("2024-03-01", "2024-07-01")).toBe(false);
+    expect(prelim("2024-03-01", "2024-07-01", ex([2024]))).toBe(true);
+    expect(prelim("2023-03-01", "2024-07-01", ex([2023]))).toBe(false);
+  });
+  it("ett arbete som väntar på frågor: bara från köpåret och framåt", () => {
+    expect(prelim("2023-05-01", "2024-07-01", ex([], [2023]))).toBe(false);
+    expect(prelim("2023-05-01", "2024-07-01", ex([], [2023, 2025]))).toBe(true);
   });
 });

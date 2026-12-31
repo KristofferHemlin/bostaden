@@ -238,22 +238,35 @@ describe("kvittots sida", () => {
 // visar inga tal. Ordet kan därför bara stå vid en klar deklaration när
 // kvittot inte är läsarens fråga: Doris köpte in sig 2024, och ett kvitto
 // utan projekt från 2022 frågas hon inte om (CLAUDE.md, "Kvittona efter
-// försäljningen") – men det kan ändra talen.
+// försäljningen"). Det räknas med 0 % för henne och gör inte talen
+// preliminära (rättat 2026-12-31). Ett från samma år som köpet gör det när
+// året ligger under tröskeln, eftersom det kan lyfta året.
 describe("Preliminärt vid en klar deklaration", () => {
   const DORIS = "a0000000-0000-4000-8000-0000000000e2";
   const INBJUDAN = "e0000000-0000-4000-8000-0000000000e1";
   const GAMMALT = "d0000000-0000-4000-8000-0000000000e3";
 
-  async function seedaKoptIn() {
+  /** `koparet`: det gamla kvittot är från köpåret, och Doris har ett eget
+   *  arbete för 1 000 kr samma år, alltså under tröskeln. */
+  async function seedaKoptIn({ koparet = false } = {}) {
     await seeda();
     const { db } = h;
+    if (koparet) {
+      const eget = db.lagg("kostnad", {
+        bostad_id: X, leverantor: "Lilla Bygg", totalbelopp: 100_000,
+        dokumentdatum: datum("2024-06-01"), betaldatum: datum("2024-06-01"), skapad_at: datum("2024-06-01"),
+      });
+      const rad = db.lagg("kostnadsrad", { kostnad_id: eget.id, artikel: "List", belopp: 100_000 });
+      db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: FONSTREN, andel: 1 });
+    }
+    const gammaltDatum = datum(koparet ? "2024-01-15" : "2022-05-01");
     // Snickeri Nord ligger i Doris tid och läggs i altanen, så att hennes
     // enda obesvarade kvitto är det gamla.
     const sn = db.tabell("kostnadsrad").find((r) => r.kostnad_id === SNICKERI)!;
     db.lagg("radfordelning", { kostnadsrad_id: sn.id, projekt_id: FONSTREN, andel: 1 });
     db.lagg("kostnad", {
       id: GAMMALT, bostad_id: X, leverantor: "Gamla Färghandeln", totalbelopp: 120_000,
-      dokumentdatum: datum("2022-05-01"), betaldatum: datum("2022-05-01"), skapad_at: datum("2022-05-01"),
+      dokumentdatum: gammaltDatum, betaldatum: gammaltDatum, skapad_at: gammaltDatum,
     });
     db.lagg("kostnadsrad", { kostnad_id: GAMMALT, artikel: "Färg", belopp: 120_000 });
     db.tabell("medlemskap")[0].agarandel = 50;
@@ -274,8 +287,18 @@ describe("Preliminärt vid en klar deklaration", () => {
     await gorDeklarationenKlar(db, X, { kvitton: false });
   }
 
-  it("obesvarat: Doris deklaration är klar, och talen är preliminära", async () => {
+  it("säljarens osorterade kvitto från före köpet: inget ord, varken i deklarationen eller på översikten", async () => {
     await seedaKoptIn();
+    const { text } = await deklarationen();
+    expect(text, "förutsättningen: klar").toContain(RAD_INKOPSPRIS);
+    expect(text).not.toContain("Preliminärt");
+    const oversikt = await oversikten();
+    expect(oversikt.html, "förutsättningen: kortet renderas").toContain("data-klar-deklaration");
+    expect(oversikt.html).not.toContain("data-paminnelser");
+  });
+
+  it("från köpåret, som ligger under tröskeln: Doris deklaration är klar, och talen är preliminära", async () => {
+    await seedaKoptIn({ koparet: true });
     const { html, text } = await deklarationen();
     expect(html, "förutsättningen: ingen obesvarad fråga").not.toMatch(/data-fraga="[^"]*"(?![^>]*data-besvarad)/);
     expect(text, "förutsättningen: klar").toContain(RAD_INKOPSPRIS);
@@ -288,7 +311,7 @@ describe("Preliminärt vid en klar deklaration", () => {
   });
 
   it("Räkna inte med det: ordet släcks, och talen är desamma", async () => {
-    await seedaKoptIn();
+    await seedaKoptIn({ koparet: true });
     const vyFore = slutforsaljningensTal(await hamtaDeklarationerna(X, DORIS, 50));
     h.db.tabell("kostnad").find((k) => k.id === GAMMALT)!.raknas_inte_med = true;
     const { text } = await deklarationen();
