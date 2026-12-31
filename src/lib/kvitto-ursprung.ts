@@ -6,8 +6,10 @@
 // vardet kommer ur adressfaltet och styr en omdirigering, sa det far aldrig
 // kunna peka nagon annanstans. Allt annat ar null, och sidan gor som forut.
 
+import { tillbakansText } from "@/lib/tillbaka";
+
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const MONSTER = new RegExp(`^(/|/kostnad|/projekt/${UUID}|/export/forsaljning|/hogar|/hogar/${UUID}|/export/delforsaljning/${UUID})$`);
+const MONSTER = new RegExp(`^(/|/kostnad|/projekt/${UUID}|/export/forsaljning|/export/underlag/(forsaljning|${UUID})|/hogar|/hogar/${UUID}|/export/delforsaljning/${UUID})$`);
 
 /** En godkand ursprungsadress, eller null for allt annat. */
 export function tolkaUrsprung(varde: unknown): string | null {
@@ -30,7 +32,7 @@ export function avbrytTill(fran: string | null): string {
 export function kvittotsBakatlank(fran: string | null): { href: string; text: string } {
   if (fran === "/") return { href: "/", text: "Översikt" };
   if (fran?.startsWith("/projekt/")) return { href: fran, text: "Projektet" };
-  if (fran?.startsWith("/export/")) return { href: fran, text: "Deklarationen" };
+  if (fran?.startsWith("/export/")) return { href: fran, text: tillbakansText(fran) };
   return { href: "/kostnad", text: "Kvitton" };
 }
 

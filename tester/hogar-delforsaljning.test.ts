@@ -13,7 +13,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -66,6 +66,8 @@ import DelforsaljningensHogarSida from "@/app/hogar/[deklaration]/page";
 import DelforsaljningensValjSida from "@/app/hogar/[deklaration]/valj/page";
 import SvaraForHogSida from "@/app/hogar/svara/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
+import { deklarationensRubrik } from "@/lib/deklaration-text";
+import { SVAREN_SPARADE } from "@/lib/underlag-text";
 import OversiktSida from "@/app/page";
 import { svarsvagFor } from "@/app/export/svarsvag";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
@@ -140,6 +142,10 @@ function formular(svar: Record<string, string>, kvitton: string[]): FormData {
   return f;
 }
 
+/** Tillbakalanken i sidhuvudet. */
+const bakat = (html: string): string | undefined =>
+  [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].find((m) => m[2].replace(/<[^>]+>/g, "").trim().startsWith("←"))?.[1];
+
 describe("delforsaljningens hogar", () => {
   it("forutsattningen: det gamla kvittot ar en fraga i delforsaljningen, det senare inte", async () => {
     await seeda();
@@ -170,25 +176,24 @@ describe("delforsaljningens hogar", () => {
     ).rejects.toThrow(`NEXT_REDIRECT ${adress}&tillbaka=${encodeURIComponent(`/export/svara/${d.id}?av=${d.kvar}`)}`);
   });
 
-  it("listan visar delforsaljningens kvitton, och Stäng leder till delforsaljningen", async () => {
+  it("listan visar delforsaljningens kvitton, och tillbakalanken leder till delforsaljningen", async () => {
     await seeda();
     const { d } = await delen();
     const html = renderToStaticMarkup(
       (await DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
     );
-    const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
-    expect(stang?.[1]).toBe(`/export/delforsaljning/${d.id}`);
+    expect(bakat(html)).toBe(`/export/delforsaljning/${d.id}`);
     // Raden overst leder till delforsaljningens val av kvitton.
     const knapp = html.match(/<a[^>]*href="([^"]*)"[^>]*>Sortera<\/a>/);
     expect(knapp?.[1]).toBe(`/hogar/${d.id}/valj`);
-    // Valet: kvittona star med leverantoren (KvittoKryssLista), och Stäng
-    // leder tillbaka till delforsaljningens hogar.
+    // Valet: kvittona star med leverantoren (KvittoKryssLista), och
+    // tillbakalanken leder till forslaget.
     const valet = renderToStaticMarkup(
       (await DelforsaljningensValjSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
     );
     expect(valet).toContain("Gamla Färghandeln");
     expect(valet, "ett kvitto efter delförsäljningen hör till slutförsäljningen").not.toContain("Byggmax");
-    expect(valet.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/)?.[1]).toBe(`/hogar/${d.id}`);
+    expect(bakat(valet)).toBe(`/export/delforsaljning/${d.id}`);
   });
 
   it("en adress som inte ar lasarens delforsaljning leder till deklarationerna", async () => {
@@ -212,8 +217,7 @@ describe("delforsaljningens hogar", () => {
       (await SvaraForHogSida({ searchParams: Promise.resolve({ k: GAMMALT, d: d.id }) })) as ReactElement,
     );
     expect(html).toContain(`name="hogarna" value="${adress}"`);
-    const stang = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
-    expect(stang?.[1]).toBe(adress);
+    expect(bakat(html)).toBe(adress);
     const f = formular({ byggde_nytt: "ja", hogarna: adress }, [GAMMALT]);
     const svar = await lagg(f);
     expect(svar.nasta).toBe(adress);
@@ -231,18 +235,19 @@ describe("delforsaljningens hogar", () => {
     expect(html).toContain('name="hogarna" value="/hogar"');
   });
 
-  it("oversikten: delforsaljningens kort sager hur manga kvitton som ar kvar och leder till dess hogar", async () => {
+  it("oversikten: tva forslag pa gang ger en rad var, med forsaljningens namn och ratt vag", async () => {
     await seeda();
     const { d } = await delen();
     const html = renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve({}) })) as ReactElement);
-    // Tva deklarationer med fragor kvar: korten ar kompakta.
-    const kort = html.match(/<a[^>]*data-startsidans-deklaration="del"[^>]*>[\s\S]*?<\/a>/);
-    if (!kort) throw new Error("delförsäljningens kort finns inte på översikten");
-    expect(kort[0]).toContain(`href="/hogar/${d.id}"`);
-    const text = kort[0].replace(/<[^>]+>/g, "|").replace(/[\u00a0\u202f]/g, " ").replace(/\|+/g, "|");
-    expect(text).toContain("|1 kvitto kvar att sortera|");
-    // Slutforsaljningens kort leder till sina egna hogar.
-    expect(html).toMatch(/<a[^>]*data-startsidans-deklaration="slut"[^>]*href="\/hogar"|<a[^>]*href="\/hogar"[^>]*data-startsidans-deklaration="slut"/);
+    const rader = [...html.matchAll(/<a[^>]*data-fortsatt-forslaget="(del|slut)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+      slag: m[1],
+      href: m[0].match(/href="([^"]*)"/)?.[1],
+      text: m[2].replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"),
+    }));
+    expect(rader.map((r) => [r.slag, r.href])).toEqual([["del", `/hogar/${d.id}/valj`], ["slut", "/hogar/valj"]]);
+    expect(rader[0].text).toContain(`|${deklarationensRubrik(d)}. ${SVAREN_SPARADE}|`);
+    // Inga antal: raden ska inte bli en rakneverk over det som ar kvar.
+    expect(html).not.toMatch(/fragor? kvar|kvar att sortera/);
   });
 });
 

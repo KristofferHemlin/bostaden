@@ -2,7 +2,7 @@
 
 // Kortet Dags att deklarera (beslutat av Kristoffer 2026-12-27): for den som
 // salde forra aret och inte far mejlen. Knappen ar sekundar: skarmens orange
-// element ar Lägg till kvitto eller deklarationens eget (docs/design.md,
+// element ar Lägg till kvitto (docs/design.md,
 // "Översikten, ny form"). En vanlig lank, inte Link: vagen byter aktiv bostad
 // (src/app/deklarera/route.ts) och ska inte hamtas i forvag.
 
@@ -16,6 +16,7 @@ import {
   DEKLARERA_RAD,
   DEKLARERA_REDAN_GJORT,
   DEKLARERA_RUBRIK,
+  DEKLARERA_TVA_VAGAR,
   SVARET_SPARADES_INTE,
 } from "@/lib/paminnelser/texter";
 
@@ -42,6 +43,7 @@ export function DeklareraKort({ bostadIder }: { bostadIder: string[] }) {
       <section data-dags-att-deklarera="">
         <h2 className="font-rubrik text-lg text-text-primar">{DEKLARERA_RUBRIK}</h2>
         <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{DEKLARERA_RAD}</p>
+        <p className="mt-1.5 font-granssnitt text-sm text-text-sekundar">{DEKLARERA_TVA_VAGAR}</p>
         <a href="/deklarera" className={`${SEKUNDARKNAPP_KLASS} mt-4`}>
           {DEKLARERA_OPPNA}
         </a>

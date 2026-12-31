@@ -36,9 +36,34 @@ async function delforsaljningensPeriod(bostadId: string, anvandareId: string, id
 }
 
 function omladda(deklaration: string) {
-  revalidatePath("/export");
+  revalidatePath("/export", "layout");
   revalidatePath(deklaration === "slut" ? "/export/forsaljning" : `/export/delforsaljning/${deklaration}`);
 }
+
+/** Slutforsaljningens pris fran deklarationsforslagets fraga. Bara for en
+ *  sald bostad, och bara priset: datumet ror ingen. */
+export async function sparaForsaljningspriset(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId } = await kravBostad();
+  const pris = oreFranKronor(String(formData.get("forsaljningspris") ?? ""));
+  if (pris === null || pris <= 0) return { fel: PRISET_SAKNAS };
+  try {
+    const { count } = await prisma.bostad.updateMany({
+      where: { id: bostadId, forsaljningsdatum: { not: null } },
+      data: { forsaljningspris: BigInt(pris) },
+    });
+    if (count !== 1) return { fel: OKAND };
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaForsaljningspriset", anvandareId }) };
+  }
+  omladda("slut");
+  revalidatePath("/forsaljning");
+  return { sparat: true };
+}
+
+const PRISET_SAKNAS = "Skriv priset, till exempel 3 450 000.";
 
 export async function sparaForsaljningsutgifter(
   _foreg: DeklarationssvarResultat,

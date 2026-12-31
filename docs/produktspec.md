@@ -22,7 +22,7 @@ Det svåra är inte att spara kvitton. Det svåra är att avgörandet om avdrags
 
 1. Samlar kostnader (kvitton och fakturor) med bild eller PDF som permanent arkiv
 2. Bevakar den årliga tröskeln medan året fortfarande går att påverka
-3. Låter henne beskriva varje åtgärd som ett projekt när hon vill, och avgör domen vid försäljningen
+3. Ger henne allt samlat i en fil när bostaden är såld, och räknar fram ett deklarationsförslag om hon vill ha det
 4. Producerar ett deklarationsunderlag i hjälpblankett SKV 2197:s form
 
 ## 2b. Fakta tidigt, domen sent
@@ -32,6 +32,8 @@ Detta är produktens viktigaste designbeslut och det som skiljer den från en kv
 **Under ägandet gör inmatningen en enda sak: sparar kvittot.** Fota eller ladda upp, låt avläsningen fylla i belopp och datum, skriv en rad om vad det gällde. Klart på tio sekunder. Inga kategorier, inga skattefrågor, inget som måste bli rätt.
 
 Konsekvensen av att fråga för tidigt **där** är inte att svaren blir fel. Konsekvensen är att kvittot aldrig läggs in. En app som fångar allt oklassificerat är oändligt mycket mer värd än en app som klassificerar perfekt men används tre gånger.
+
+**Omlagt 2026-12-31: sorteringen och frågorna finns bara i deklarationsförslaget, efter försäljningen**, och förslaget är ett val. Under ägandet samlar hon kvitton, inget mer. Regeln står i `CLAUDE.md`, *Deklarationsförslaget är ett val*, och utseendet i `docs/design.md`, *Fliken Underlag och deklarationsförslaget*. Det som står nedan om att beskriva under ägandet är historik.
 
 **Men det hon gjorde beskriver hon när hon vill, i ett projekt.** Omlagt 2026-11-13. Här stod till dess att *all* klassificering hör till försäljningen, och det visade sig vara två olika saker hopslagna:
 
@@ -141,7 +143,7 @@ Frågorna ska gå att ändra i inställningarna efteråt, som allt annat om bost
 
 Frågorna ligger därför på **en egen sida med rubriken "Frågor om bostaden"**, nådd från försäljningsflödet, där de ställs först av allt, från deklarationens checklista, efter ägarandelen och efter det första projektet med ett byte. Vid försäljningen och i checklistan ställs de bara när det finns en reparation. De hör fortfarande inte hemma i registreringen, och inte inne i projektflödet, av skälen ovan.
 
-**Vid försäljningen är ordningen härledd.** Är svaret att bostaden var nybyggd släcks hela reparationsgrenen, och då ska skickfrågan vid försäljningen inte ställas alls. Att fråga om skicket först och sedan upptäcka att svaret saknar verkan är att be om arbete i onödan. Sekvensen är därför:
+**Vid försäljningen är ordningen härledd.** Är svaret att bostaden var nybyggd släcks hela reparationsgrenen, och då ska skickfrågan vid försäljningen inte ställas alls. Att fråga om skicket först och sedan upptäcka att svaret saknar verkan är att be om arbete i onödan. Sekvensen är därför, sedan 2026-12-31 inne i deklarationsförslaget och en fråga i taget. Bara försäljningsdatumet frågas när bostaden markeras som såld:
 
 1. Försäljningsdatumet
 2. **Bostadsfrågorna** — första ägaren, och ombildningen när den är aktuell
@@ -340,6 +342,17 @@ När och hur en delägare fick eller lämnade en andel (`CLAUDE.md`, *Delägare 
 | redan_deklarerad | bool? | delförsäljningen är redan deklarerad; null är obesvarat |
 
 Projekt och kostnader hänger på `bostad_id`, aldrig direkt på användaren. Flera bostäder per användare och två personer per hushåll ska kunna läggas till utan migrering.
+
+### Deklarationsförslag
+
+En rad per person, bostad och försäljning som har ett förslag. Finns ingen rad har hon inte börjat. Se `CLAUDE.md`, *Deklarationsförslaget är ett val*.
+
+| Fält | Typ | Kommentar |
+|---|---|---|
+| anvandare_id, bostad_id | uuid | vems, och för vilken bostad |
+| forsaljning | text | `slut`, eller id:t på säljarens ägarperiod för en delförsäljning |
+| paborjat_at | timestamp | när hon började |
+| avslutat_at | timestamp? | när hon valde *Jag deklarerar på annat sätt*; null när förslaget pågår |
 
 ### Projekt
 En åtgärd. Klassificeringen sitter här, inte på kostnaden.
@@ -570,6 +583,8 @@ Bygg inte tips, inspiration eller veckosammanfattningar. Femton öppningar om å
 ---
 
 ## 8. Export
+
+**Sedan 2026-12-31 är underlaget det första hon får efter försäljningen**, i fliken *Underlag*: köpet, försäljningen och alla kvitton i en zip, med en sammanställning som pdf och filerna sorterade per år. Det är inget räknat avdrag, och det kräver inga svar. Deklarationen nedan är deklarationsförslaget, som hon väljer till. Se `CLAUDE.md`, *Deklarationsförslaget är ett val*.
 
 **Sedan 2026-12-03 är exportvyn en lista med en deklaration per försäljning.** Varje deklaration har obligatoriska frågor och visar inga belopp förrän de är besvarade, och före all försäljning visas bara det hon samlat. Regeln står i `CLAUDE.md` under *Deklarationerna* och utseendet i `docs/design.md` under *Deklarationsresan*. Sida 1 och sida 2 nedan är underlaget bakom en klar deklaration.
 

@@ -1,10 +1,7 @@
-// Steg 7: markera bostaden som sald med datum och pris. Exporten (/export)
-// kraver att detta ar gjort. Flodet ar identiskt for bostadsratt och fastighet.
-//
-// Skickfragan per reparation (fraga 7, skick_forsaljning) satts inte har –
-// har satts bara sjalva forsaljningsdatumet och priset. Actionen redirectar
-// till /forsaljning/skick, som staller fragan for varje atgard som behover
-// den (produktspec 4.1, CLAUDE.md "Vid markering som sald").
+// Markera bostaden som sald (docs/design.md, "Fliken Underlag"): bara dagen
+// kopekontraktet skrevs under. Sedan oppnas Underlag. Allt annat – priset,
+// skicket, andelen – fragas forst om hon valjer ett deklarationsforslag.
+// Ar bostaden redan sald andras datum och pris har.
 
 import type { Metadata } from "next";
 import { AngraForsaljningen } from "./angra";
@@ -14,7 +11,8 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { sparadDag } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { deklarationensAdress, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank, tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
+import { OVERSIKT, UNDERLAG } from "@/lib/underlag-text";
 
 export const dynamic = "force-dynamic";
 
@@ -50,17 +48,11 @@ export default async function ForsaljningSida({
   const { bostadsnamn } = bostadHeader(bostad);
 
   const redanSald = bostad.forsaljningsdatum !== null;
-  // Andrade uppgifter leder tillbaka till deklarationen (docs/design.md,
-  // "Ändrade försäljningsuppgifter leder tillbaka till deklarationen",
-  // Kristoffer 2026-12-12), och rutan lovar bara datum och pris.
-  // En osald bostad nas fran Deklaration och Oversikt, bada flikar: ingen
-  // tillbakalank, eftersom flikraden alltid ligger inom rackhall
-  // (docs/design.md, Navigation; fynd 11 i testrundan 2026-12-21).
   const bakLank = tillbaka
-    ? { href: tillbaka, text: "Deklaration" }
+    ? forslagetsBakatlank(tillbaka)
     : redanSald
-      ? { href: deklarationensAdress({ slag: "slut" }), text: "Deklaration" }
-      : undefined;
+      ? { href: underlagetsAdress({ slag: "slut" }), text: UNDERLAG }
+      : { href: "/", text: OVERSIKT };
 
   return (
     <Skarm
@@ -68,13 +60,11 @@ export default async function ForsaljningSida({
       rubrik={redanSald ? "Försäljningsuppgifter" : "Markera som såld"}
       bakLank={bakLank}
     >
-      <div className="border-b border-linje p-5">
-        <Meddelanderuta>
-          {redanSald
-            ? "Bostaden är markerad som såld. Här ändrar du datum och pris."
-            : "När bostaden är såld kan du hämta deklarationsunderlaget."}
-        </Meddelanderuta>
-      </div>
+      {redanSald ? (
+        <div className="border-b border-linje p-5">
+          <Meddelanderuta>Bostaden är markerad som såld. Här ändrar du datum och pris.</Meddelanderuta>
+        </div>
+      ) : null}
       <ForsaljningForm
         forvaltDatum={
           bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : ""

@@ -19,13 +19,10 @@ import { CHROME, startaWebblasare, type Webblasare } from "./_webblasare";
 // med checkVisibility() och en ruta storre an noll, och de tva ska vara
 // overens (CLAUDE.md, "Mät rätt egenskap").
 //
-// Villkoret provas at bada hallen, i tre fall: tre oklassificerade kvitton
-// ger kortet, noll och exakt ett ger det inte (docs/design.md: ett kort for
-// en enda post ar tyngre an posten ar vard). Ett test som bara provade att
-// kortet star fore knappen hade passerat aven om det alltid visades. Kortets
-// rubrik och dampade mening lases ur design.md inne i testet, och ett tryck
-// pa kortet ska leda till högarna – med emulerad pekskarm, som pa
-// telefonen.
+// Till 2026-12-31 stod kortet "N kvitton att sortera" mellan knappen och
+// listan. Sorteringen finns sedan dess bara inne i ett deklarationsforslag,
+// sa provet kraver att kortet INTE syns, med tre osorterade kvitton (da det
+// hade synts) och med noll. Kortets ord lases ur design.md inne i testet.
 //
 // Och sidan ar tva kort och en knapp, inte ett kort (docs/design.md,
 // Kvittolistan): ingangen och listan ar kort, knappen star direkt pa sidans
@@ -161,7 +158,7 @@ beforeAll(async () => {
       from: join(ROT, "src/app/globals.css"),
     })
   ).css;
-  for (const [namn, okopplade, fler] of [["med-rad", 3, false], ["utan-rad", 0, false], ["ett-kvar", 1, false], ["hopfallt", 3, true]] as const) {
+  for (const [namn, okopplade, fler] of [["med-rad", 3, false], ["utan-rad", 0, false], ["hopfallt", 3, true]] as const) {
     seeda(okopplade, fler);
     SIDOR[namn] = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -323,13 +320,13 @@ function provaBlocken(m: Blockmatning, delar: string[]) {
 }
 
 describe("kvittolistan är två kort och en knapp på sidans bakgrund, mätt i Chrome vid 393 px", () => {
-  it("med ingangen: knapp, kort, kort", async () => {
+  it("med kvitton som inte är sorterade: knapp, kort – ingen ingång till sorteringen", async () => {
     const m = await matBlock("med-rad");
     console.log(`med kortet: ${m.block.map((b) => `${b.namn} ${b.topp}–${b.botten} på ${b.yta}`).join(", ")}; glapp ${m.glapp.map((g) => `${g.hojd} px ${g.yta}`).join(", ")}; sidan ${m.sidansYta}; bakom knappen ${m.ytanBakomKnappen}`);
-    provaBlocken(m, ["knappen", "kortet", "listan"]);
+    provaBlocken(m, ["knappen", "listan"]);
   }, 60_000);
 
-  it("utan ingangen: knapp, kort", async () => {
+  it("med alla sorterade: samma knapp och kort", async () => {
     const m = await matBlock("utan-rad");
     console.log(`utan kortet: ${m.block.map((b) => `${b.namn} ${b.topp}–${b.botten} på ${b.yta}`).join(", ")}; glapp ${m.glapp.map((g) => `${g.hojd} px ${g.yta}`).join(", ")}; bakom knappen ${m.ytanBakomKnappen}`);
     provaBlocken(m, ["knappen", "listan"]);
@@ -434,20 +431,19 @@ describe("årsrubriken: upphöjd hopfälld, nedsänkt öppen, mätt i Chrome vid
   }, 60_000);
 });
 
-describe("kortet N kvitton utan hög och knappen, mätt i Chrome vid 393 px", () => {
-  it("vid tre oklassificerade står knappen först, sedan kortet med rubriken och meningen ur design.md, sedan listan", async () => {
+describe("ingen ingång till sorteringen i kvittolistan, mätt i Chrome vid 393 px", () => {
+  // Sorteringen finns bara inne i ett deklarationsforslag sedan 2026-12-31
+  // (docs/design.md, "Fliken Underlag och deklarationsförslaget").
+  it("vid tre oklassificerade finns inget kort, och knappen står överst", async () => {
     const ord = kortetsOrd(3);
     const m = await mat("med-rad", ord.rad);
-    console.log(`tre kvar: kortet ${m.kort?.topp} px, knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
+    console.log(`tre kvar: knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
     expect(m.oense).toEqual([]);
-    expect(m.kort, "kortet ska synas").not.toBeNull();
-    expect(m.kort!.rubrik).toBe(ord.rubrik);
-    expect(m.kort!.rad).toBe(ord.rad);
-    expect(m.kort!.href).toBe("/hogar");
+    expect(m.kort, "kortet ska inte synas").toBeNull();
+    expect(m.namns, "ingångens ord ska inte stå någonstans på sidan").toBe(false);
     expect(m.knapp, "knappen ska synas").not.toBeNull();
     expect(m.ovriga.length, "listan ska ha något att trycka på").toBeGreaterThan(0);
-    expect(m.knapp!).toBeLessThan(m.kort!.topp);
-    for (const o of m.ovriga) expect(m.kort!.topp, `kortet före "${o.text}"`).toBeLessThan(o.topp);
+    for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
   }, 60_000);
 
   it("vid noll oklassificerade finns inget kort, och knappen står överst", async () => {
@@ -459,55 +455,5 @@ describe("kortet N kvitton utan hög och knappen, mätt i Chrome vid 393 px", ()
     expect(m.knapp, "knappen ska synas").not.toBeNull();
     expect(m.ovriga.length, "listan ska ha något att trycka på").toBeGreaterThan(0);
     for (const o of m.ovriga) expect(m.knapp!, `knappen före "${o.text}"`).toBeLessThan(o.topp);
-  }, 60_000);
-
-  // Till 2026-12-23 fanns inget kort vid ett enda kvitto, medan deklarationen
-  // sa "1 kvitto att sortera" (Kristoffer 2026-12-23, docs/design.md
-  // "Kvittolistans ingång"). Rubriken i ental läses ur samma stycke.
-  it("vid exakt ett oklassificerat står kortet i ental, efter knappen och före listan", async () => {
-    const design = readFileSync(join(ROT, "docs", "design.md"), "utf-8");
-    const rubrik = design.match(/med ett kvitto heter det \*([^*]+)\*/)?.[1];
-    if (!rubrik) throw new Error("design.md saknar kortets rubrik för ett kvitto");
-    const m = await mat("ett-kvar", kortetsOrd(1).rad);
-    console.log(`ett kvar: kortet ${m.kort?.topp} px, knappen ${m.knapp} px, listan från ${Math.min(...m.ovriga.map((o) => o.topp))} px`);
-    expect(m.oense).toEqual([]);
-    expect(m.kort, "kortet ska synas för ett enda kvitto").not.toBeNull();
-    expect(m.kort!.rubrik).toBe(rubrik);
-    expect(m.kort!.href).toBe("/hogar");
-    expect(m.knapp, "knappen ska synas").not.toBeNull();
-    expect(m.knapp!).toBeLessThan(m.kort!.topp);
-    // Alla tre kvitton star i listan, under kortet.
-    expect(m.ovriga.filter((o) => o.text.startsWith("Färg till") || o.text.startsWith("Penslar") || o.text.startsWith("Spackel")).length).toBe(3);
-    for (const o of m.ovriga) expect(m.kort!.topp, `kortet före "${o.text}"`).toBeLessThan(o.topp);
-  }, 60_000);
-
-  it("ett tryck med fingret på kortet leder till högarna", async () => {
-    const w = webblasare;
-    await w.cdp("Emulation.setDeviceMetricsOverride", { width: 393, height: 852, deviceScaleFactor: 3, mobile: true });
-    await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-    try {
-      await w.cdp("Page.navigate", { url: `${w.adress}med-rad` });
-      const { rubrik } = kortetsOrd(3);
-      const punkt = await w.utvardera<{ x: number; y: number } | null>(`(async () => {
-        for (let i = 0; i < 100 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 50));
-        const h2 = [...document.querySelectorAll('main a h2')].find(h => h.textContent === ${JSON.stringify(rubrik)});
-        if (!h2) return null;
-        const r = h2.closest('a').getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      })()`);
-      expect(punkt, `kortet "${rubrik}" ska finnas att trycka på`).not.toBeNull();
-      await w.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: punkt!.x, y: punkt!.y }] });
-      await w.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      let sida = "";
-      for (let i = 0; i < 40 && sida !== "/hogar"; i++) {
-        await new Promise((r) => setTimeout(r, 50));
-        sida = await w.utvardera<string>("location.pathname").catch(() => "");
-      }
-      console.log(`tryck på "${rubrik}" ledde till ${sida}`);
-      // Högarna ersatte Skapa projekt 2026-12-21.
-      expect(sida, "trycket ska leda till högarna").toBe("/hogar");
-    } finally {
-      await w.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
-    }
   }, 60_000);
 });

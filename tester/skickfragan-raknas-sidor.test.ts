@@ -16,7 +16,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -111,21 +111,14 @@ describe("skickflödet frågar bara om det som räknas", () => {
     expect(t).not.toContain("av 1|");
   });
 
-  it("markera som såld hoppar över skicket när inget räknas", async () => {
-    seeda({ inom: false, sald: false });
+  it("markera som såld frågar inte om skicket – det hör till förslaget", async () => {
+    seeda({ sald: false });
     const f = new FormData();
     f.set("forsaljningsdatum", "2026-09-15");
     f.set("forsaljningspris", "");
     expect(await omdirigeringFran(() => markeraSald({}, f))).toBe("/export");
   });
 
-  it("markera som såld går till skicket när något räknas", async () => {
-    seeda({ sald: false });
-    const f = new FormData();
-    f.set("forsaljningsdatum", "2026-09-15");
-    f.set("forsaljningspris", "");
-    expect(await omdirigeringFran(() => markeraSald({}, f))).toBe("/forsaljning/skick");
-  });
 });
 
 describe("deklarationens checklista", () => {

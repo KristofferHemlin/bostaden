@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-// Kortet "N kvitton utan projekt" räknar som knuffen på deklarationen –
-// beslutat av Kristoffer 2026-12-20 (docs/design.md, Kvittolistan): kvitton
-// som varken är arkiverade, kopplade till ett projekt eller har svaret "Räkna
-// inte med det", och tomma utkast räknas inte. Samma tal i kvittolistan,
-// projektlistan, på översikten och i knuffen.
+// Högarnas "Att sortera" räknar som deklarationen: kvitton som varken är
+// arkiverade, kopplade till ett projekt eller har svaret "Räkna inte med det",
+// och tomma utkast räknas inte. Till 2026-12-31 gällde samma tal också korten
+// i kvittolistan och på översikten och knuffen på deklarationen. De finns inte
+// längre, och provet längst ned vaktar att de inte kommer tillbaka.
 
 import { describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -55,7 +53,8 @@ import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
 import HogarSida from "@/app/hogar/page";
 import ValjKvittonSida from "@/app/hogar/valj/page";
-import DeklarationSida from "@/app/export/page";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { antalAttSortera } from "@/lib/forslagets-vag";
 
 const ren = (t: string | null | undefined) => (t ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -108,11 +107,6 @@ async function sida(vy: unknown): Promise<HTMLElement> {
   return div;
 }
 
-const SIDORNA = {
-  kvittolistan: () => sida(KvittolistaSida({ searchParams: Promise.resolve({}) })),
-  översikten: () => sida(OversiktSida({ searchParams: Promise.resolve({}) })),
-} as const;
-
 /** Talet i högarnas rad överst (fliken som ersatte projektlistan
  *  2026-12-21), eller null när raden inte visas. Visas den ska valet av
  *  kvitton (/hogar/valj) säga samma tal i Att sortera. */
@@ -131,76 +125,17 @@ async function hogarnasTal(): Promise<number | null> {
   return Number(m[1]);
 }
 
-/** Talet i kortets rubrik, eller null när kortet inte visas. */
-function kortetsTal(s: HTMLElement): number | null {
-  const kort = s.querySelector("[data-kvitton-utan-projekt]");
-  if (!kort) return null;
-  const rubriker = kort.querySelectorAll("h2");
-  if (rubriker.length !== 1) throw new Error(`kortet har ${rubriker.length} rubriker, väntade en`);
-  const m = ren(rubriker[0].textContent).match(/^(\d+) kvitto(?:n)? att sortera$/);
-  if (!m) throw new Error(`kortets rubrik är "${ren(rubriker[0].textContent)}"`);
-  if ((m[1] === "1") !== ren(rubriker[0].textContent).startsWith("1 kvitto att")) {
-    throw new Error(`kortets rubrik har fel numerus: "${ren(rubriker[0].textContent)}"`);
-  }
-  return Number(m[1]);
+/** Så många kvitton utan sortering som deklarationen väntar på – talet
+ *  förslagets väg avgörs av (src/lib/forslagets-vag.ts). */
+async function deklarationensTal(): Promise<number> {
+  const d = (await hamtaDeklarationerna(X, ANNA, 100)).deklarationer.find((x) => x.slag === "slut");
+  if (!d) throw new Error("slutförsäljningens deklaration finns inte");
+  return antalAttSortera(d);
 }
 
-/** Talet i knuffens rubrik på deklarationen, eller null när den inte visas. */
-async function knuffensTal(): Promise<number | null> {
-  const s = await sida(DeklarationSida());
-  const k = s.querySelector("[data-knuff-projekt]");
-  if (!k) return null;
-  const m = ren(k.querySelector("h2")?.textContent).match(/^(\d+) kvitto(?:n)? att sortera$/);
-  if (!m) throw new Error(`knuffens rubrik är "${ren(k.querySelector("h2")?.textContent)}"`);
-  return Number(m[1]);
-}
-
-describe.each(Object.keys(SIDORNA) as (keyof typeof SIDORNA)[])("kortet på %s räknar som knuffen", (namn) => {
-  it("arkiverade, kopplade, Räkna inte med det och tomma utkast räknas inte: 2, som knuffen", async () => {
-    seeda({ projekt: true });
-    kvitto();
-    kvitto();
-    kvitto({ projekt: true });
-    kvitto({ arkiverad: true });
-    kvitto({ raknasInte: true });
-    kvitto({ raknasInte: true });
-    tomtUtkast();
-    expect(kortetsTal(await SIDORNA[namn]())).toBe(2);
-    expect(await knuffensTal()).toBe(2);
-  });
-
-  // Kvittolistan visar kortet från första kvittot sedan 2026-12-23
-  // (Kristoffer, docs/design.md "Kvittolistans ingång"); startskärmen vid två.
-  it("två utan projekt där det ena inte räknas med: knuffen säger 1, och kvittolistan också", async () => {
-    seeda({ projekt: true });
-    kvitto();
-    kvitto({ raknasInte: true });
-    expect(kortetsTal(await SIDORNA[namn]())).toBe(namn === "kvittolistan" ? 1 : null);
-    expect(await knuffensTal()).toBe(1);
-  });
-
-  it("ett utkast med bilaga räknas inte, eftersom det inte går att sortera", async () => {
-    seeda({ projekt: true });
-    kvitto();
-    kvitto();
-    const u = h.db.lagg("kostnad", { bostad_id: X, totalbelopp: null, skapad_at: stampel() });
-    h.db.lagg("bilaga", { kostnad_id: u.id, sokvag: `x/${u.id}.jpg`, filtyp: "image/jpeg" });
-    // På översikten går utkastet först, som ett kvitto utan belopp.
-    expect(kortetsTal(await SIDORNA[namn]())).toBe(namn === "kvittolistan" ? 2 : null);
-    expect(await knuffensTal()).toBe(2);
-  });
-
-  it("förutsättningen: två utan projekt utan svar ger kortet med 2", async () => {
-    seeda({ projekt: true });
-    kvitto();
-    kvitto();
-    expect(kortetsTal(await SIDORNA[namn]())).toBe(2);
-  });
-});
-
-describe("högarnas Att sortera räknar som knuffen", () => {
-  it("arkiverade, kopplade, Räkna inte med det och tomma utkast räknas inte: 2, som knuffen", async () => {
-    seeda({ projekt: true });
+describe("högarnas Att sortera räknar som deklarationen", () => {
+  it("arkiverade, kopplade, Räkna inte med det och tomma utkast räknas inte: 2", async () => {
+    seeda({ projekt: true, sald: true });
     kvitto();
     kvitto();
     kvitto({ projekt: true });
@@ -209,68 +144,39 @@ describe("högarnas Att sortera räknar som knuffen", () => {
     kvitto({ raknasInte: true });
     tomtUtkast();
     expect(await hogarnasTal()).toBe(2);
-    expect(await knuffensTal()).toBe(2);
+    expect(await deklarationensTal()).toBe(2);
   });
 
-  it("ett utan hög och ett som inte räknas med: 1, som knuffen", async () => {
-    seeda({ projekt: true });
+  it("ett utan hög och ett som inte räknas med: 1", async () => {
+    seeda({ projekt: true, sald: true });
     kvitto();
     kvitto({ raknasInte: true });
     expect(await hogarnasTal()).toBe(1);
-    expect(await knuffensTal()).toBe(1);
+    expect(await deklarationensTal()).toBe(1);
   });
 
-  it("inget kvar: ingen lista, och ingen knuff", async () => {
-    seeda({ projekt: true });
+  it("inget kvar: ingen lista, och deklarationen väntar inte på något", async () => {
+    seeda({ projekt: true, sald: true });
     kvitto({ projekt: true });
     expect(await hogarnasTal()).toBeNull();
-    expect(await knuffensTal()).toBeNull();
+    expect(await deklarationensTal()).toBe(0);
   });
 });
 
-// Fliken Högar togs bort 2026-12-21 (beslutat av Kristoffer). Kvittolistan
-// leder till sorteringen: kortet vid två eller fler kvitton utan hög, och
-// annars en tyst länk "Sortera kvittona" – aldrig båda, och aldrig i raderna.
-describe("kvittolistans ingång till sorteringen", () => {
-  const lankar = (s: HTMLElement) =>
-    [...s.querySelectorAll("a")].filter((a) => a.getAttribute("href") === "/hogar").map((a) => ren(a.textContent));
-
-  // Till 2026-12-23: länken och inget kort vid ett kvitto, medan
-  // deklarationen sa "1 kvitto att sortera" (testrundan 2026-12-21).
-  it("ett kvitto utan hög: kortet 1 kvitto att sortera, och ingen länk bredvid", async () => {
-    seeda({ projekt: true });
-    kvitto();
-    const s = await SIDORNA.kvittolistan();
-    expect(kortetsTal(s)).toBe(1);
-    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-    const rubrik = design.match(/med ett kvitto heter det \*([^*]+)\*/)?.[1];
-    if (!rubrik) throw new Error("design.md saknar kortets rubrik för ett kvitto");
-    expect(ren(s.querySelector("[data-kvitton-utan-projekt] h2")?.textContent)).toBe(rubrik);
-    expect(await knuffensTal()).toBe(1);
-    expect(lankar(s).filter((t) => t === "Sortera kvittona")).toEqual([]);
-  });
-
-  it("inga kvitton att sortera: länken Sortera kvittona, inget kort", async () => {
-    seeda({ projekt: true });
-    kvitto({ projekt: true });
-    const s = await SIDORNA.kvittolistan();
-    expect(kortetsTal(s)).toBeNull();
-    expect(lankar(s)).toEqual(["Sortera kvittona"]);
-  });
-
-  it("två utan hög: kortet, och ingen länk bredvid", async () => {
+// Sorteringen hör till deklarationsförslaget sedan 2026-12-31 (docs/design.md,
+// "Fliken Underlag och deklarationsförslaget"). Till dess hade kvittolistan
+// och översikten ett kort om kvitton att sortera, också före försäljningen.
+// En såld bostad utan förslag provas i tester/deklarationsforslaget.test.ts.
+describe("före försäljningen ber ingen skärm om sortering", () => {
+  it.each([
+    ["kvittolistan", () => sida(KvittolistaSida({ searchParams: Promise.resolve({}) }))],
+    ["översikten", () => sida(OversiktSida({ searchParams: Promise.resolve({}) }))],
+  ] as const)("%s", async (_namn, visa) => {
     seeda({ projekt: true });
     kvitto();
     kvitto();
-    const s = await SIDORNA.kvittolistan();
-    expect(kortetsTal(s)).toBe(2);
-    expect(lankar(s).filter((t) => t === "Sortera kvittona")).toEqual([]);
-  });
-
-  it("flikraden har ingen flik Högar", async () => {
-    seeda({ projekt: true });
-    const s = await SIDORNA.kvittolistan();
-    const meny = s.querySelector('nav[aria-label="Huvudmeny"]');
-    expect([...(meny?.querySelectorAll("a") ?? [])].map((a) => ren(a.textContent))).toEqual(["Översikt", "Kvitton", "Deklaration"]);
+    const s = await visa();
+    expect([...s.querySelectorAll("a")].filter((a) => (a.getAttribute("href") ?? "").startsWith("/hogar"))).toEqual([]);
+    expect(ren(s.textContent)).not.toMatch(/sorter/i);
   });
 });

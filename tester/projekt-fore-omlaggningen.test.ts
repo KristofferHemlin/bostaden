@@ -24,7 +24,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -106,7 +106,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
-    nybyggd_vid_forvarv: false,
+    nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Som raden i produktionen: inget namn, inga svar, kvitton. Etiketten 2026

@@ -9,14 +9,17 @@
 // bara en deklarations egen adress godtas. Allt annat ar null, och sidan gor
 // som forut.
 
+import { DEKLARATIONSFORSLAG, UNDERLAG, VALJ_KVITTON } from "@/lib/underlag-text";
+
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 // Deklarationens adress, med eller utan sin fragelista (?fragor=1, dit en
 // rad som andrats i en klar deklaration leder tillbaka; docs/design.md,
 // Kristoffer 2026-12-23), eller dess fraga i taget (docs/design.md,
 // "Checklistan", 2026-12-16) med antalet fragor nar hon borjade, eller
-// en deklarations hogar (src/app/hogar).
+// en deklarations hogar och valet av kvitton (src/app/hogar), eller
+// underlaget for en forsaljning (docs/design.md, "Fliken Underlag").
 const MONSTER = new RegExp(
-  `^(/hogar(/${UUID})?|/export/((forsaljning|delforsaljning/${UUID})(\\?fragor=1)?|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
+  `^(/hogar(/${UUID})?(/valj)?|/export/((forsaljning|delforsaljning/${UUID})(\\?fragor=1)?|underlag/(forsaljning|${UUID})|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
 );
 
 /** En deklarations adress, eller null for allt annat. */
@@ -39,6 +42,16 @@ export function tolkaTillbakaFranProjekt(varde: unknown): string | null {
 /** Deklarationens adress: slutforsaljningen, eller en delforsaljning. */
 export function deklarationensAdress(d: { slag: "slut" | "del"; id?: string }): string {
   return d.slag === "slut" ? "/export/forsaljning" : `/export/delforsaljning/${d.id}`;
+}
+
+/** Underlaget for en forsaljning (docs/design.md, "Fliken Underlag"). */
+export function underlagetsAdress(d: { slag: "slut" | "del"; id?: string }): string {
+  return `/export/underlag/${d.slag === "slut" ? "forsaljning" : d.id}`;
+}
+
+/** Sidan fore deklarationsforslaget (docs/design.md, "Deklarationsförslaget"). */
+export function forslagetsForstaSida(d: { slag: "slut" | "del"; id?: string }): string {
+  return `/export/forslag/${d.slag === "slut" ? "forsaljning" : d.id}`;
 }
 
 /** En fraga i taget for deklarationen: den forsta obesvarade. `av` ar antalet
@@ -70,4 +83,19 @@ export function fragelistansAdress(d: { slag: "slut" | "del"; id?: string }): st
 export function medTillbaka(href: string, tillbaka: string | null): string {
   if (tillbaka === null) return href;
   return `${href}${href.includes("?") ? "&" : "?"}tillbaka=${encodeURIComponent(tillbaka)}`;
+}
+
+/** Tillbakalankens ord for en tolkad adress: den sager vart den leder. */
+export function tillbakansText(tillbaka: string): string {
+  if (tillbaka.startsWith("/export/underlag/")) return UNDERLAG;
+  if (tillbaka.endsWith("/valj")) return VALJ_KVITTON;
+  return DEKLARATIONSFORSLAG;
+}
+
+/** Tillbakalanken pa en sida som en fraga oppnar: checklistan hon kom fran,
+ *  eller underlaget nar adressen saknas. */
+export function forslagetsBakatlank(tillbaka: string | null): { href: string; text: string } {
+  if (tillbaka === null) return { href: "/export", text: UNDERLAG };
+  const href = bakatFranFragan(tillbaka);
+  return { href, text: tillbakansText(href) };
 }

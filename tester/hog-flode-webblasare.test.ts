@@ -426,7 +426,7 @@ async function lage(): Promise<Lage> {
 }
 
 describe("hogflodets kontroller och orange, raknade i Chrome", () => {
-  it("Nästa och Tillbaka i flodet, Stäng i huvudet, och bara knappen vidare ar orange", async () => {
+  it("Nästa och Tillbaka i flodet, inget Stäng, och bara knappen vidare ar orange", async () => {
     await oppna();
     const steg: [string, Lage][] = [["fraga 1 obesvarad", await lage()]];
     await svara("Nej");
@@ -445,7 +445,9 @@ describe("hogflodets kontroller och orange, raknade i Chrome", () => {
     for (const [namn, l] of steg.slice(0, 3)) expect(l.utanfor.length, `${namn}: inga svarsalternativ utanför räkningen`).toBeGreaterThan(0);
     expect(steg[0][1].utanfor).toContain(DET_HOR_INTE);
 
-    expect(steg.map(([, l]) => l.topprad)).toEqual([["Stäng"], ["Stäng"], ["Stäng"], ["Stäng"]]);
+    // Till 2026-12-31 stod Stäng i toppraden. Vägen ut är sedan dess
+    // sidhuvudets tillbakalänk, som på varje annan sida (docs/design.md).
+    expect(steg.map(([, l]) => l.topprad)).toEqual([[], [], [], []]);
     expect(steg.map(([, l]) => l.navigering)).toEqual([[], ["Tillbaka"], ["Nästa"], ["Tillbaka", "Spara"]]);
     expect(steg.map(([, l]) => l.orange)).toEqual([[], [], ["BUTTON: Nästa"], ["BUTTON: Spara"]]);
   }, 60_000);

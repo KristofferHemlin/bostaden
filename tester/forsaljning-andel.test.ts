@@ -29,7 +29,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
   };
@@ -160,12 +160,13 @@ beforeEach(() => seeda());
 // skicket, samma del, andelen, underlaget. Andelen ar sista steget fore
 // underlaget. Hela ordningen provas i tester/forsaljningsflode.test.ts.
 describe("steget ligger i flodet, sist fore underlaget", () => {
-  it("markera som sald leder till bekraftelsen nar andelen inte ar bekraftad", async () => {
+  // Sedan 2026-12-31 fragar "Markera som såld" bara om datumet, och resten
+  // hor till deklarationsforslaget.
+  it("markera som sald leder till underlaget, ocksa nar andelen inte ar bekraftad", async () => {
     loggaIn(ANNA);
-    const till = await omdirigeringFran(() =>
-      markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "" })),
-    );
-    expect(till).toBe("/forsaljning/andel");
+    expect(medlemskap(ANNA).bekraftad_andel ?? null, "forutsattningen").toBeNull();
+    const till = await omdirigeringFran(() => markeraSald({}, fd({ forsaljningsdatum: "2026-09-15" })));
+    expect(till).toBe("/export");
   });
 
   it("ar andelen redan bekraftad gar flodet forbi den, till underlaget", async () => {
@@ -369,12 +370,9 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     expect(besvarad(await andelsraden())).toBe(false);
   });
 
-  it("fore forsaljningen fragas ingenting – det finns ingen deklaration", async () => {
+  it("fore forsaljningen finns inget underlag och inget forslag", async () => {
     loggaIn(ANNA);
-    const html = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
-    expect(html).not.toContain("data-deklaration=");
-    expect(html).not.toContain("data-fraga=");
-    expect(html).toContain("data-samlat");
+    expect(await omdirigeringFran(() => DeklarationSida())).toBe("/");
   });
 });
 
@@ -388,18 +386,18 @@ describe("andelssteget har en vag ut", () => {
     return vy.props.bakLank;
   }
 
-  it("i flodet: Deklaration", async () => {
+  it("utan forslag: Underlag", async () => {
     seeda({ sald: true });
     loggaIn(ANNA);
-    expect(await bakLank({})).toEqual({ href: "/export", text: "Deklaration" });
+    expect(await bakLank({})).toEqual({ href: "/export", text: "Underlag" });
   });
 
-  it("fran en deklaration: tillbaka till den", async () => {
+  it("fran ett forslag: tillbaka till det", async () => {
     seeda({ sald: true });
     loggaIn(ANNA);
     expect(await bakLank({ nasta: "export", tillbaka: "/export/forsaljning" })).toEqual({
       href: "/export/forsaljning",
-      text: "Deklaration",
+      text: "Deklarationsförslag",
     });
   });
 });

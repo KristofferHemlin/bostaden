@@ -35,7 +35,6 @@ import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
 import { antalKvittonUtanProjekt, vadKvittotVantarPa } from "@/doman/genomgang";
-import { KvittonUtanProjektKort, SORTERA_KVITTONA, visasIKvittolistan } from "@/app/kostnad/kvitton-utan-projekt";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -58,6 +57,7 @@ import {
 } from "@/lib/kvittolista";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { forslagPagar } from "@/lib/deklarationsforslag";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 
 export const metadata = { title: "Kvitton" };
@@ -109,7 +109,8 @@ export default async function KvittolistaSida({
   const { sparat } = await searchParams;
   const { anvandareId, bostadId } = await kravBostad();
 
-  const [bostad, kostnadRader] = await Promise.all([
+  const [sorteras, bostad, kostnadRader] = await Promise.all([
+    forslagPagar(bostadId, anvandareId),
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     // Tomma utkast visas inte och raknas inte i "N kvitton utan projekt"
     // (src/lib/tomt-utkast.ts).
@@ -132,15 +133,6 @@ export default async function KvittolistaSida({
   const { bostadsnamn } = bostadHeader(bostad);
   const granser = innehavsgranser(bostad);
   const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
-
-  // Ingangen till genomgangen: antal kvitton som varken ar arkiverade eller
-  // kopplade till en hog. Kortet visas forst nar de ar tva eller fler
-  // (docs/design.md, Kvittolistan): ett kort som fyller skarmens topp for en
-  // enda post ar tyngre an vad posten ar vard. Medvetet val – med ett kvar kan
-  // talen vara ungefarliga utan att nagot sager det.
-  // Sedan 2026-12-20 utom kvitton med svaret "Räkna inte med det" – samma tal
-  // som knuffen pa deklarationen (antalKvittonUtanProjekt).
-  const antalOklassificerade = antalKvittonUtanProjekt(kostnadRader.map(tillDomanKostnad));
 
   // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
   // "varav försäkringen" och "räknas med" stammer med projektsidan (CLAUDE.md,
@@ -182,7 +174,7 @@ export default async function KvittolistaSida({
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad
         ? HOR_INTE_TILL_BOSTADEN
-        : (listradensTillstand(kostnad, granser) ?? undefined),
+        : (listradensTillstand(kostnad, granser, sorteras) ?? undefined),
       utkast,
       vantarPaBelopp,
       antalBilagor: k._count.bilagor,
@@ -251,25 +243,6 @@ export default async function KvittolistaSida({
         </Kort>
       ) : (
         <>
-          {/* Ingangen till projektet: ett kompakt kort med ikon, utan
-              etiketten "Nästa steg" (docs/design.md, "Kvittosidorna, ny
-              form"). Faller bort vid noll och vid ett enda kvitto utan
-              projekt. */}
-          <KvittonUtanProjektKort antal={antalOklassificerade} visas={visasIKvittolistan} />
-          {/* Ingangen till sorteringen nar kortet ovan inte visas (fliken
-              Högar togs bort 2026-12-21, beslutat av Kristoffer): en tyst
-              lank ovanfor listan, som inte ror raderna. */}
-          {!visasIKvittolistan(antalOklassificerade) ? (
-            <div className="-my-1 flex justify-end px-1">
-              <Link
-                href="/hogar"
-                className="inline-flex min-h-[44px] items-center font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
-              >
-                {SORTERA_KVITTONA}
-              </Link>
-            </div>
-          ) : null}
-
           {/* Varje ar ar en utfallbar sektion, och hela rubrikraden ar
               kontrollen. <details> haller laget i webblasaren utan att det
               sparas nagonstans – nasta besok borjar i serverns lage igen.

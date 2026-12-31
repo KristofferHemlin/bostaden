@@ -108,6 +108,7 @@ describe("ändringsläget för ett kvitto med privat del", () => {
     const html = renderToStaticMarkup(
       createElement(RedigeraVy, {
         bilageredigering: null,
+      sorteras: true,
         kostnadId: KOSTNAD,
         projekt: [{ id: PROJEKT, namn: "Målade sovrummet", arText: "2026" }],
         varden: {

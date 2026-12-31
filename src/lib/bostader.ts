@@ -13,6 +13,10 @@ export interface Bostadsval {
   upplatelseform: "bostadsratt" | "fastighet";
   /** "YYYY-MM-DD" nar bostaden ar sald, annars null. */
   saldDatum: string | null;
+  /** Har lasaren nagot att deklarera har: bostaden ar sald, eller hon har salt
+   *  en andel av den. Avgor om fliken Underlag finns (docs/design.md,
+   *  "Fliken Underlag"). */
+  harForsaljning: boolean;
 }
 
 /**

@@ -24,7 +24,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
   };
@@ -560,43 +560,44 @@ describe("Försäljningsuppgifter lovar bara det som går", () => {
   });
 });
 
-describe("ändrade försäljningsuppgifter leder tillbaka till deklarationen", () => {
+describe("ändrade försäljningsuppgifter leder tillbaka dit hon kom från", () => {
   const deklarationen = deklarationensAdress({ slag: "slut" });
 
-  it("sparat pris leder till deklarationen, inte vidare i flödet", async () => {
+  const underlaget = "/export/underlag/forsaljning";
+
+  it("sparat pris leder till underlaget, inte vidare till en fråga", async () => {
     // Förutsättningen: frågan om samma del ställs för bostaden, så flödet
     // hade kunnat leda dit.
     expect(await omdirigeringFran(() => SammaDelSida({ searchParams: Promise.resolve({}) }))).toBeNull();
     expect(
       await omdirigeringFran(() => markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "900000" }))),
-    ).toBe(deklarationen);
+    ).toBe(underlaget);
     expect(bostaden().forsaljningspris).toBe(90_000_000n);
   });
 
-  it("tillbakalänken leder till deklarationen", async () => {
+  it("tillbakalänken leder till underlaget", async () => {
     const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
     const [skarm] = elementFor(vy, "Skarm");
-    expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklaration" });
+    expect(skarm.props.bakLank).toEqual({ href: underlaget, text: "Underlag" });
   });
 
-  // Fynd 11 i testrundan 2026-12-21: "Markera som såld" hade "← Översikt".
-  // Hon kommer dit fran Deklaration eller Oversikt, bada flikar, och en
-  // tillbakalank till en flik visas inte (docs/design.md, Navigation).
-  it("en osåld bostad utan väg tillbaka har ingen tillbakalänk", async () => {
+  // Raden "Har du sålt bostaden?" på översikten är enda vägen hit medan
+  // bostaden är osåld, sedan fliken Underlag bara finns när något är sålt.
+  it("en osåld bostad leder tillbaka till översikten", async () => {
     bostaden().forsaljningsdatum = null;
     bostaden().forsaljningspris = null;
     const vy = await ForsaljningSida({ searchParams: Promise.resolve({}) });
     const [skarm] = elementFor(vy, "Skarm");
     expect(skarm.props.rubrik, "förutsättningen: sidan för en osåld bostad").toBe("Markera som såld");
-    expect(skarm.props.bakLank).toBeUndefined();
+    expect(skarm.props.bakLank).toEqual({ href: "/", text: "Översikt" });
   });
 
-  it("en osåld bostad från en deklaration leder tillbaka dit", async () => {
+  it("en osåld bostad från ett förslag leder tillbaka dit", async () => {
     bostaden().forsaljningsdatum = null;
     bostaden().forsaljningspris = null;
     const vy = await ForsaljningSida({ searchParams: Promise.resolve({ tillbaka: deklarationen }) });
     const [skarm] = elementFor(vy, "Skarm");
-    expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklaration" });
+    expect(skarm.props.bakLank).toEqual({ href: deklarationen, text: "Deklarationsförslag" });
   });
 });
 

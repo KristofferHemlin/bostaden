@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +36,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     SidanFinnsInte,
     inloggad: null as { id: string; email: string } | null,
@@ -125,6 +126,11 @@ import SvaraForHogSida from "@/app/hogar/svara/page";
 import { laggIHog, raknaInteMedKvittona } from "@/app/hogar/actions";
 import { renderToStaticMarkup } from "react-dom/server";
 import DeklarationSida from "@/app/export/page";
+import UnderlagSida from "@/app/export/underlag/[forsaljning]/page";
+import { UnderlagSkarm } from "@/app/export/underlag/underlagsvy";
+import { hamtaUnderlagsfilen } from "@/app/export/underlag/actions";
+import ForslagetsForstaSida from "@/app/export/forslag/[forsaljning]/page";
+import { avslutaForslaget, startaForslaget } from "@/app/export/forslag/actions";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
@@ -133,6 +139,7 @@ import {
   sparaArbeteForeForsaljningen,
   sparaRaknasInteMed,
   kopplaKvittotTillProjektet,
+  sparaForsaljningspriset,
   sparaForsaljningsutgifter,
   sparaKopkostnader,
   sparaRedanDeklarerad,
@@ -568,6 +575,11 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => sparaForsaljningsutgifter({}, formular({ deklaration: DX, forsaljningsutgifter: "1 000" })),
     avslag: "fel",
   },
+  // Valet av ett deklarationsforslag och underlagets fil: forsaljningen slas
+  // upp bland lasarens egna (CLAUDE.md, "Deklarationsförslaget är ett val").
+  { vag: "startaForslaget", anrop: () => startaForslaget({}, formular({ forsaljning: DX })), avslag: "fel" },
+  { vag: "avslutaForslaget", anrop: () => avslutaForslaget({}, formular({ forsaljning: DX })), avslag: "fel" },
+  { vag: "hamtaUnderlagsfilen", anrop: () => hamtaUnderlagsfilen(DX), avslag: "fel" },
   {
     vag: "sparaRedanDeklarerad",
     anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
@@ -774,6 +786,12 @@ const VAGAR_UTAN_ID: Vag[] = [
     avslag: "fel",
   },
   { vag: "markeraSald", anrop: () => markeraSald(START, formular({ forsaljningsdatum: "2026-09-01" })), avslag: "fel" },
+  // Priset tar inget id: bostaden kommer ur sessionen.
+  {
+    vag: "sparaForsaljningspriset",
+    anrop: () => sparaForsaljningspriset({}, formular({ forsaljningspris: "3 450 000" })),
+    avslag: "fel",
+  },
   { vag: "angraForsaljningen", anrop: () => angraForsaljningen(START, formular({})), avslag: "fel" },
   { vag: "skapaInbjudanAction", anrop: () => skapaInbjudanAction({}, formular({ epost: "erik@exempel.se", egen_andel: "50", inbjuden_andel: "50", nycklar: "samma" })), avslag: "fel" },
   {
@@ -1110,6 +1128,16 @@ function bertilIBada() {
   h.db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: X, skapad_at: datum("2025-01-01") });
 }
 
+/** Y ar sald, med ett kvitto kvar att sortera: laget dar bade fliken Underlag
+ *  och sorteringen finns. */
+function saljMedKvittoAttSortera() {
+  h.db.tabell("bostad").find((b) => b.id === Y)!.forsaljningsdatum = datum("2026-09-01");
+  const k = h.db.lagg("kostnad", {
+    bostad_id: Y, leverantor: "Kakelhuset", totalbelopp: 123_400, dokumentdatum: datum("2025-04-14"), skapad_av: BERTIL,
+  });
+  h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Kakel", belopp: 123_400 });
+}
+
 describe("det aktiva valet och aterfallet", () => {
   beforeEach(() => {
     bertilIBada();
@@ -1394,6 +1422,31 @@ describe("en delförsäljning är bara säljarens", () => {
     expect("kastat" in utfall ? utfall.kastat : null).toBeNull();
   });
 
+  // Underlaget och sidan fore deklarationsforslaget (docs/design.md, "Fliken
+  // Underlag"): samma 404 som delforsaljningens egen sida.
+  it.each([
+    ["underlaget", () => UnderlagSida({ params: Promise.resolve({ forsaljning: DX }), searchParams: Promise.resolve({}) })],
+    ["sidan före förslaget", () => ForslagetsForstaSida({ params: Promise.resolve({ forsaljning: DX }) })],
+  ])("%s: Bertil i Y och Doris i X får 404, och ingenting ur X läses av Bertil", async (_namn, sidan) => {
+    h.db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
+    for (const vem of [BERTIL, DORIS]) {
+      loggaIn(vem);
+      const sett: string[] = [];
+      h.db.lyssna((_modell, svar) => strangar(svar, sett));
+      const utfall = await kor(sidan);
+      expect("kastat" in utfall && utfall.kastat, vem).toBeInstanceOf(h.SidanFinnsInte);
+      if (vem === BERTIL) expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
+    }
+  });
+
+  it("förutsättningen: Anna öppnar underlaget, och förslaget leder in i hennes egna frågor", async () => {
+    loggaIn(ANNA);
+    const under = await kor(() => UnderlagSida({ params: Promise.resolve({ forsaljning: DX }), searchParams: Promise.resolve({}) }));
+    expect("kastat" in under ? under.kastat : null).toBeNull();
+    const forslag = await kor(() => ForslagetsForstaSida({ params: Promise.resolve({ forsaljning: DX }) }));
+    expect("kastat" in forslag ? (forslag.kastat as Error).message : "").toContain(DX);
+  });
+
   // Delforsaljningens hogar (src/app/hogar/[deklaration]) foljer
   // deklarationen: den som inte salde leds till deklarationerna, och
   // ingenting ur X lases ut.
@@ -1413,11 +1466,12 @@ describe("en delförsäljning är bara säljarens", () => {
       if (vem === BERTIL) expect(sett.filter((x) => BARA_I_X.includes(x))).toEqual([]);
     }
     // Forutsattningen: Anna, som salde, leds inte till deklarationerna – hon
-    // far valet, eller hogarna nar inget kvitto ar kvar att valja.
+    // far valet, eller sina egna fragor nar inget kvitto ar kvar att valja.
     loggaIn(ANNA);
     const anna = await kor(valet);
     const fel = "kastat" in anna ? ((anna.kastat as Error)?.message ?? "") : "";
-    expect(fel).not.toContain("/export");
+    // Inget kvitto kvar att sortera i delforsaljningen: vidare till hennes fragor.
+    expect(fel).toContain(`/export/svara/${DX}`);
   });
 
   it("hogarna: Bertil i Y och Doris i X leds bort, och ingenting ur X visas", async () => {
@@ -1577,17 +1631,19 @@ function hittaProp(nod: unknown, namn: string): unknown {
 describe("vaxlaren", () => {
   const layoutLista = async () =>
     hittaProp(await RootLayout({ children: null }), "varde") as
-      | { aktivId: string; bostader: { id: string; namn: string; upplatelseform: string; saldDatum: string | null }[] }
+      | { aktivId: string; bostader: { id: string; namn: string; upplatelseform: string; saldDatum: string | null; harForsaljning: boolean }[] }
       | null;
 
   // Sedan 2026-12-14 ger aven en bostad en lista: vaxlaren har raden "Lägg
   // till en bostad" (docs/design.md, "Att lägga till en bostad"). Till dess
   // gav en bostad ingen lista och toppraden var en lank.
+  // harForsaljning ar lasarens: Anna har salt en andel av X och Bertil en av
+  // Y, men Bertil har inte salt nagot i X.
   it("en bostad: rot-layouten ger en lista med den enda bostaden", async () => {
     loggaIn(ANNA);
     expect(await layoutLista()).toEqual({
       aktivId: X,
-      bostader: [{ id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null }],
+      bostader: [{ id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null, harForsaljning: true }],
     });
   });
 
@@ -1602,8 +1658,8 @@ describe("vaxlaren", () => {
     h.db.tabell("bostad").find((b) => b.id === Y)!.forsaljningsdatum = datum("2026-09-01");
     loggaIn(BERTIL);
     expect((await layoutLista())?.bostader).toEqual([
-      { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: "2026-09-01" },
-      { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null },
+      { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: "2026-09-01", harForsaljning: true },
+      { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null, harForsaljning: false },
     ]);
   });
 
@@ -1618,8 +1674,8 @@ describe("vaxlaren", () => {
     expect(await layoutLista()).toEqual({
       aktivId: Y,
       bostader: [
-        { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: null },
-        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null },
+        { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: null, harForsaljning: true },
+        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null, harForsaljning: false },
       ],
     });
   });
@@ -1679,10 +1735,16 @@ describe("vaxlaren", () => {
     VAGAR_UTAN_ID.filter((v) => v.vag.startsWith("sida ") && !["sida /registrera/paminnelser", "sida /bostadstips", "sida /export/paket", "sida /forsaljning/skick", "sida /forsaljning/andel", "sida /forsaljning/samma-del", "sida /bostaden/bjud-in", "sida /export/forsaljning", "sida /export/forsaljning/kvitton", "sida /kostnad/nytt", "sida /projekt", "sida /projekt/nytt", "sida /hogar/valj"].includes(v.vag)).map((v) => [v.vag, v] as const),
   )("toppraden visar den aktiva bostadens adress: %s", async (_vag, v) => {
     bertilIBada();
+    // Underlaget och sorteringen finns forst nar bostaden ar sald
+    // (docs/design.md, "Fliken Underlag").
+    if (["sida /export", "sida /hogar"].includes(v.vag)) saljMedKvittoAttSortera();
     loggaIn(BERTIL);
     const utfall = await kor(v.anrop);
     expect("varde" in utfall, "kastat" in utfall ? String((utfall.kastat as Error)?.stack ?? JSON.stringify(utfall.kastat)) : "").toBe(true);
-    expect(hittaProp((utfall as { varde: unknown }).varde, "bostadsnamn")).toBe("Lillgatan 2");
+    // Med en enda forsaljning ar /export underlagets skarm, som en komponent.
+    const sidan = (utfall as { varde: ReactElement }).varde;
+    const rot = sidan.type === UnderlagSkarm ? UnderlagSkarm(sidan.props as Parameters<typeof UnderlagSkarm>[0]) : sidan;
+    expect(hittaProp(rot, "bostadsnamn")).toBe("Lillgatan 2");
   });
 
   // Inmatningen har ingen flikrad sedan 2026-12-13 (docs/design.md,
@@ -1722,6 +1784,8 @@ const EGNA_PROV: Record<string, string> = {
   "action laggTillBostad": "skapar en ny bostad åt den inloggade och tar inget id – 'att lägga till en bostad'",
   "sida /bostader/ny": "läser bara hennes egna bostäder – 'att lägga till en bostad'",
   "sida /export/delforsaljning/[id]": "delförsäljningens deklaration – 'en delförsäljning är bara säljarens'",
+  "sida /export/underlag/[forsaljning]": "underlaget – 'en delförsäljning är bara säljarens'",
+  "sida /export/forslag/[forsaljning]": "sidan före förslaget – 'en delförsäljning är bara säljarens'",
   "sida /export/svara/[deklaration]": "en fråga i taget – 'en delförsäljning är bara säljarens'",
   "sida /hogar/[deklaration]": "delförsäljningens högar – 'en delförsäljning är bara säljarens'",
   "sida /hogar/[deklaration]/valj": "delförsäljningens val av kvitton – 'en delförsäljning är bara säljarens'",
@@ -2114,8 +2178,15 @@ describe("raden om en ny bostad efter forsaljningen", () => {
     expect(await rad()).toBe(true);
   });
 
-  it("visas inte nar deklarationen inte ar klar", async () => {
+  // Till 2026-12-31 vantade raden pa att deklarationen var klar. Sedan
+  // forslaget ar ett val skulle den som laddar ner sitt underlag aldrig se den.
+  it("visas fran forsaljningen, ocksa nar fragor i deklarationen star kvar", async () => {
     h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsutgifter = null;
+    expect(await rad()).toBe(true);
+  });
+
+  it("visas inte medan bostaden ar osald", async () => {
+    h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsdatum = null;
     expect(await rad()).toBe(false);
   });
 
@@ -2129,7 +2200,7 @@ describe("raden om en ny bostad efter forsaljningen", () => {
   });
 
   it("sparar inget steg nar raden inte visas", async () => {
-    h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsutgifter = null;
+    h.db.tabell("bostad").find((b) => b.id === Z)!.forsaljningsdatum = null;
     expect(await rad()).toBe(false);
     expect(stegen()).toEqual([]);
   });

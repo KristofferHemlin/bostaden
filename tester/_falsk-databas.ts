@@ -32,7 +32,8 @@ type Modell =
   | "mejlval"
   | "mejlval_handelse"
   | "paminnelsemejl"
-  | "deklarationskort_klart";
+  | "deklarationskort_klart"
+  | "deklarationsforslag";
 
 interface Relation {
   modell: Modell;
@@ -59,9 +60,11 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
     mejlval_handelser: manga("mejlval_handelse", "anvandare_id"),
     paminnelsemejl: manga("paminnelsemejl", "anvandare_id"),
     deklarationskort_klart: manga("deklarationskort_klart", "anvandare_id"),
+    deklarationsforslag: manga("deklarationsforslag", "anvandare_id"),
   },
   bostad: {
     deklarationskort_klart: manga("deklarationskort_klart", "bostad_id"),
+    deklarationsforslag: manga("deklarationsforslag", "bostad_id"),
     medlemskap: manga("medlemskap", "bostad_id"),
     projekt: manga("projekt", "bostad_id"),
     kostnader: manga("kostnad", "bostad_id"),
@@ -113,6 +116,7 @@ const RELATIONER: Record<Modell, Record<string, Relation>> = {
   mejlval_handelse: { anvandare: en("anvandare", "anvandare_id") },
   paminnelsemejl: { anvandare: en("anvandare", "anvandare_id") },
   deklarationskort_klart: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
+  deklarationsforslag: { anvandare: en("anvandare", "anvandare_id"), bostad: en("bostad", "bostad_id") },
 };
 
 // ON DELETE i schemat: vad som hander med barnraderna nar foraldern raderas.
@@ -151,7 +155,9 @@ const VID_RADERING: { fran: Modell; till: Modell; falt: string; satt: "cascade" 
   { fran: "anvandare", till: "mejlval_handelse", falt: "anvandare_id", satt: "cascade" },
   { fran: "anvandare", till: "paminnelsemejl", falt: "anvandare_id", satt: "cascade" },
   { fran: "anvandare", till: "deklarationskort_klart", falt: "anvandare_id", satt: "cascade" },
+  { fran: "anvandare", till: "deklarationsforslag", falt: "anvandare_id", satt: "cascade" },
   { fran: "bostad", till: "deklarationskort_klart", falt: "bostad_id", satt: "cascade" },
+  { fran: "bostad", till: "deklarationsforslag", falt: "bostad_id", satt: "cascade" },
 ];
 
 // Standardvarden, sa att en rad skapad av appen har samma falt som i Postgres.
@@ -203,6 +209,7 @@ const STANDARD: Record<Modell, () => Rad> = {
     studsat_at: null, klagat_at: null, avstangt_at: null,
   }),
   deklarationskort_klart: () => ({}),
+  deklarationsforslag: () => ({ paborjat_at: new Date(), avslutat_at: null }),
 };
 
 export type Tabeller = Record<Modell, Rad[]>;
@@ -213,7 +220,7 @@ function tommaTabeller(): Tabeller {
     kostnadsrad: [], radfordelning: [], bilaga: [], inbjudan: [], regelparameter: [],
     projekt_bostadsdel: [], agarperiod: [], skick_delforsaljning: [], skick_vid_kop: [],
     bostadstips_svar: [], bostadstips_klick: [], bostadstips_steg: [], inbjudningsmejl: [],
-    mejlval: [], mejlval_handelse: [], paminnelsemejl: [], deklarationskort_klart: [],
+    mejlval: [], mejlval_handelse: [], paminnelsemejl: [], deklarationskort_klart: [], deklarationsforslag: [],
   };
 }
 
@@ -262,7 +269,14 @@ function skalarMatchar(varde: unknown, villkor: unknown): boolean {
   return true;
 }
 
-export function skapaFalskDatabas() {
+/**
+ * `forslagForAlla`: varje medlem har ett deklarationsforslag pa gang for varje
+ * forsaljning (CLAUDE.md, "Deklarationsförslaget är ett val"), utan rader i
+ * tabellen. For prov av det som hander inne i ett forslag – sorteringen,
+ * checklistan, beloppen – som skrevs innan forslaget var ett val. Valet sjalvt
+ * provas med riktiga rader i tester/deklarationsforslaget.test.ts.
+ */
+export function skapaFalskDatabas({ forslagForAlla = false }: { forslagForAlla?: boolean } = {}) {
   let t = tommaTabeller();
   // Ser varje svar databasen ger – for test som provar att en sida inte LASER
   // en annan bostads data, inte bara att den inte skriver i den.
@@ -506,6 +520,17 @@ export function skapaFalskDatabas() {
     mejlval_handelse: delegat("mejlval_handelse"),
     paminnelsemejl: delegat("paminnelsemejl"),
     deklarationskort_klart: delegat("deklarationskort_klart"),
+    deklarationsforslag: forslagForAlla
+      ? {
+          ...delegat("deklarationsforslag"),
+          findMany: async (a: Rad = {}) => {
+            const { bostad_id, anvandare_id } = (a.where ?? {}) as { bostad_id?: string; anvandare_id?: string };
+            if (!bostad_id || !anvandare_id) throw new Error("forslagForAlla: fragan saknar bostad eller anvandare");
+            const delar = t.agarperiod.filter((p) => p.bostad_id === bostad_id && p.anvandare_id === anvandare_id && p.forvarvssatt === "salde_del");
+            return ["slut", ...delar.map((p) => p.id as string)].map((forsaljning) => ({ forsaljning, avslutat_at: null }));
+          },
+        }
+      : delegat("deklarationsforslag"),
     // En interaktiv transaktion ar atomar: kastar den ateraterstalls tabellerna.
     $transaction: async (arg: unknown) => {
       if (typeof arg !== "function") return Promise.all(arg as Promise<unknown>[]);

@@ -17,6 +17,7 @@
 
 import { useState } from "react";
 import { downloadZip } from "client-zip";
+import { hamtaAllaFiler, laddaNerBlob } from "@/lib/arkivexport/hamta-filer";
 import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { KONTORAD_KLASS, KontoradInnehall } from "@/components/kontorad";
 import { NedladdningIkon } from "@/components/oversiktsikoner";
@@ -29,50 +30,6 @@ type Steg =
   | { fas: "packar" }
   | { fas: "fel"; melding: string; saknade: string[] }
   | { fas: "tom" };
-
-const SAMTIDIGA_HAMTNINGAR = 4;
-
-async function hamtaAllaFiler(
-  filer: { sokvag: string; url: string }[],
-  uppdateraFramsteg: (klara: number) => void,
-): Promise<{ ok: { sokvag: string; svar: Response }[]; saknade: string[] }> {
-  const ok: { sokvag: string; svar: Response }[] = [];
-  const saknade: string[] = [];
-  let klara = 0;
-  let nasta = 0;
-
-  async function arbetare() {
-    for (;;) {
-      const index = nasta++;
-      if (index >= filer.length) return;
-      const fil = filer[index];
-      try {
-        const svar = await fetch(fil.url);
-        if (!svar.ok) throw new Error(String(svar.status));
-        ok.push({ sokvag: fil.sokvag, svar });
-      } catch {
-        saknade.push(fil.sokvag);
-      } finally {
-        klara += 1;
-        uppdateraFramsteg(klara);
-      }
-    }
-  }
-
-  await Promise.all(
-    Array.from({ length: Math.min(SAMTIDIGA_HAMTNINGAR, filer.length) }, arbetare),
-  );
-  return { ok, saknade };
-}
-
-function laddaNerBlob(blob: Blob, filnamn: string) {
-  const url = URL.createObjectURL(blob);
-  const lank = document.createElement("a");
-  lank.href = url;
-  lank.download = filnamn;
-  lank.click();
-  URL.revokeObjectURL(url);
-}
 
 /** Radens titel och underrad (docs/design.md, "Inställningssidan, ny form"). */
 export const ZIP_TITEL = "Ladda ner bilagorna (zip)";

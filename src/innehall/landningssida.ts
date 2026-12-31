@@ -85,12 +85,12 @@ export const SA_FUNGERAR = {
       text: "Appen läser av belopp, datum och leverantör. Fakturor i mejlen laddar du upp som de är.",
     },
     {
-      rubrik: "Svara på några frågor medan du minns svaren",
-      text: "Kvitton som hör till samma arbete sorteras ihop. Frågorna är enkla i dag och omöjliga om åtta år.",
+      rubrik: "Skriv vad det gällde medan du minns",
+      text: "En mening räcker. Den är enkel i dag och omöjlig om åtta år.",
     },
     {
       rubrik: "Underlaget är klart den dag du säljer",
-      text: "Appen räknar fram talen du för in i deklarationen. Kvittona ligger kvar om Skatteverket frågar.",
+      text: "Köpet, försäljningen och alla kvitton i en fil. Vill du ha ett deklarationsförslag kan du få det också.",
     },
   ],
 };

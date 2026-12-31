@@ -5,11 +5,14 @@
 
 import { redirect } from "next/navigation";
 import { HogFlode } from "./hog-flode";
-import { HOGARNAS_ADRESS, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
+import { HOGARNAS_ADRESS, SORTERA_KVITTON, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { Skarm } from "@/components/skarm";
+import { bostadHeader } from "@/lib/bostad-header";
+import { forslagPagar } from "@/lib/deklarationsforslag";
 import { lasarensKopstillfalle } from "@/lib/skick-vid-kop";
-import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
+import { bakatFranFragan, tillbakansText, tolkaTillbaka } from "@/lib/tillbaka";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 import { nyaKvittonasSenaste, sorteringensKandidater } from "@/lib/samma-del-sortering";
 
@@ -23,6 +26,8 @@ export default async function SvaraForHogSida({
   searchParams: Promise<{ k?: string | string[]; d?: string; tillbaka?: string }>;
 }) {
   const { bostadId, anvandareId } = await kravBostad();
+  // Sorteringen finns bara i ett deklarationsforslag (CLAUDE.md, 2026-12-31).
+  if (!(await forslagPagar(bostadId, anvandareId))) redirect("/export");
   const sok = await searchParams;
   const valda = new Set(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
   const [kvitton, kop, bostad] = await Promise.all([
@@ -44,6 +49,7 @@ export default async function SvaraForHogSida({
   // sorteringen igen sa lange fragan ar obesvarad (fynd 2, testrundan
   // 2026-12-27). Ett sparat svar leder fortfarande till fragan i taget.
   const stang = bakatFranFragan(hogarna);
+  const stangText = stang.startsWith("/kostnad/") ? "Kvittot" : tillbakansText(stang);
   // Namnet som sparas om hon inte byter det: samma kvitton, i samma ordning,
   // som sparandet (./actions.ts, laggIHog).
   const namnKallor = await prisma.kostnad.findMany({
@@ -58,11 +64,12 @@ export default async function SvaraForHogSida({
     nyaKvittonasSenaste(bostadId, urval.map((k) => k.id)),
   ]);
   return (
-    <div className="min-h-screen w-full bg-yta-bas">
-      <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} stang={stang} namnForslag={namnForHog(namnKallor)}
+    <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} bakLank={{ href: stang, text: stangText }} egnaKort>
+      <h1 className="sr-only">{SORTERA_KVITTON}</h1>
+      <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} namnForslag={namnForHog(namnKallor)}
         upplatelseform={bostad.upplatelseform}
         sammaDel={{ kandidater, nyttSenast }}
       />
-    </div>
+    </Skarm>
   );
 }

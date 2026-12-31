@@ -128,6 +128,7 @@ describe("redigera kvitto", () => {
       createElement(RedigeraVy, {
         // Som KvittoKort skickar det: kvittot hör till bostaden.
         bilageredigering: null,
+      sorteras: true,
         kostnadId: "d0000000-0000-4000-8000-000000000001",
         projekt: [
           { id: "c0000000-0000-4000-8000-000000000001", namn: "Badrummet", arText: "2025" },

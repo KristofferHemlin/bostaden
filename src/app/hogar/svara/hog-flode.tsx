@@ -10,12 +10,11 @@
 // sparas ar ett projekt, med samma tolkning och samma transaktion som
 // projektflodet (laggIHog), sa talen blir desamma.
 //
-// "Stäng" leder till listan; ingenting ar sparat i databasen forran hon
-// trycker Lägg i högen, och listan har kvar kvittona. Det hon besvarat ligger
+// Tillbakalanken leder till listan; ingenting ar sparat i databasen forran hon
+// trycker Spara, och listan har kvar kvittona. Det hon besvarat ligger
 // kvar i webblasaren som ett utkast (src/lib/hogens-utkast.ts) och gar att
 // kasta med Börja om. "Tillbaka" gar en fraga bakat.
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { laggIHog, raknaInteMedKvittona, type RaknasInteResultat } from "../actions";
@@ -42,7 +41,6 @@ import {
 } from "./samma-del-i-sorteringen";
 import type { Upplatelseform } from "@/doman/typer";
 import { FALTFEL_KLASS, INPUT_KLASS, Meddelanderuta, PRIMARKNAPP_KLASS, SEKUNDARKNAPP_KLASS } from "@/components/skarm";
-import { AVBRYT_KLASS, FastFot, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { atgardFranSvar, type Kopstillfalle } from "@/doman/fragetradet";
 
@@ -51,7 +49,7 @@ import { atgardFranSvar, type Kopstillfalle } from "@/doman/fragetradet";
 function harDelsteg(s: FragetradetUIState): boolean {
   return atgardFranSvar(s)?.atgardstyp === "utbytt";
 }
-import { ARBETET_KOMMER_ATT_HETA, BYT_NAMN, HOGARNAS_ADRESS, HOGENS_NAMN, SORTERA_KVITTON, hogFor } from "@/lib/hogar";
+import { ARBETET_KOMMER_ATT_HETA, BYT_NAMN, HOGARNAS_ADRESS, HOGENS_NAMN, hogFor } from "@/lib/hogar";
 import { formateraKronor } from "@/lib/format";
 import { sorteringensPrivatRad } from "@/lib/kvittolista";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
@@ -78,7 +76,6 @@ export function HogFlode({
   kvitton,
   kop,
   hogarna = HOGARNAS_ADRESS,
-  stang,
   namnForslag,
   upplatelseform,
   sammaDel,
@@ -97,9 +94,6 @@ export function HogFlode({
   /** De hogar hon kom fran: slutforsaljningens eller en delforsaljnings
    *  (src/lib/hogar.ts). Stang och sparandet leder dit. */
   hogarna?: string;
-  /** Dit Stäng leder, om inte till `hogarna`: deklarationen, nar hon kom
-   *  fran en fraga i taget (fynd 2, testrundan 2026-12-27). */
-  stang?: string;
 }) {
   const router = useRouter();
   const [resultat, action, pagar] = useActionState(laggIHog, START);
@@ -250,15 +244,6 @@ export function HogFlode({
 
   return (
     <>
-      <Topprad
-        titel={SORTERA_KVITTON}
-        avbryt={
-          <Link href={stang ?? hogarna} className={AVBRYT_KLASS}>
-            Stäng
-          </Link>
-        }
-      />
-      <ToppradInnehall>
         <form
           ref={formRef}
           action={action}
@@ -448,8 +433,9 @@ export function HogFlode({
             </p>
           ) : null}
 
-          <FastFot>
-            <div className="flex gap-3">
+          {/* I flodet, inte fast: flikraden star kvar i underkanten (docs/
+              design.md, "Deklarationsförslaget"). */}
+            <div className="flex gap-3" data-stegknappar="">
               {nr > 0 || sista || delsteg ? (
                 <button key="tillbaka" type="button" onClick={tillbaka} className={`${SEKUNDARKNAPP_KLASS} flex-1`}>
                   Tillbaka
@@ -486,7 +472,6 @@ export function HogFlode({
                 </button>
               ) : null}
             </div>
-          </FastFot>
         </form>
         <form id="raknas-inte" action={inteAction} onSubmit={() => glomHogensUtkast(nyckel)} hidden>
           {kvitton.map((k) => (
@@ -494,7 +479,6 @@ export function HogFlode({
           ))}
           <input type="hidden" name="hogarna" value={hogarna} />
         </form>
-      </ToppradInnehall>
     </>
   );
 }

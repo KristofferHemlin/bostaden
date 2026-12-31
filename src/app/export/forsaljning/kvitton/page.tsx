@@ -76,6 +76,7 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { BILAGEPAKET_SYNLIGT } from "@/lib/bilagepaket/flagga";
 import { redirect } from "next/navigation";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { forslagetsForstaSida } from "@/lib/tillbaka";
 import { slutforsaljningRubrik } from "@/lib/deklaration-text";
 import { SORTERA_KVITTON } from "@/lib/hogar";
 import { RaknasInteMedKort, type BortvaltKvitto } from "./raknas-inte-med";
@@ -132,6 +133,9 @@ export default async function ExportSida() {
   // Inga belopp fore forsaljningen och inga fore svaren (CLAUDE.md,
   // "Deklarationerna"): sidan leder till listan, eller till checklistan.
   if (!slut) redirect("/export");
+  // Utan ett valt forslag visas inga avdragsbelopp (CLAUDE.md,
+  // "Deklarationsförslaget är ett val").
+  if (vy.forslag.get(slut.id) !== "pagar") redirect(forslagetsForstaSida(slut));
   if (slut.lage !== "klar") redirect("/export/forsaljning");
   const {
     bostad,

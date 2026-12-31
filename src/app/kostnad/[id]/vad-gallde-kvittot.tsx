@@ -26,9 +26,11 @@ import {
   RAKNA_INTE_MED,
   RAKNA_INTE_MED_HJALP,
   RAKNA_MED_DET_IGEN,
+  RAKNAS_INTE_MED,
   RAKNAS_INTE_MED_HJALP,
   RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN,
   VAD_GALLDE_KVITTOT,
+  VALT_ATT_INTE_RAKNA_MED,
 } from "@/lib/deklaration-text";
 
 const START: DeklarationssvarResultat = {};
@@ -37,11 +39,15 @@ const LANK_KLASS = "font-granssnitt text-sm text-text-primar underline underline
 export function VadGalldeKvittot({
   kostnadId,
   raknasInte,
+  sorteras,
   sald,
   projekt,
 }: {
   kostnadId: string;
   raknasInte: boolean;
+  /** Lasaren har ett deklarationsforslag pa gang. Annars gar svaret "Räkna
+   *  inte med det" bara att angra. */
+  sorteras: boolean;
   /** Fragan "kommer tillbaka" bara i en deklaration, alltsa efter forsaljningen. */
   sald: boolean;
   projekt: { id: string; namn: string; underrad: string | null }[];
@@ -57,16 +63,18 @@ export function VadGalldeKvittot({
   return (
     <div data-vad-gallde-kvittot="">
     <Kort className="p-5">
-      <h2 className="font-rubrik text-lg text-text-primar">{VAD_GALLDE_KVITTOT}</h2>
+      <h2 className="font-rubrik text-lg text-text-primar">{sorteras ? VAD_GALLDE_KVITTOT : RAKNAS_INTE_MED}</h2>
       <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-        {raknasInte
+        {!sorteras
+          ? VALT_ATT_INTE_RAKNA_MED
+          : raknasInte
           ? sald
             ? RAKNAS_INTE_MED_HJALP
             : RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN
           : KVITTOFRAGANS_HJALP.utan_hog}
       </p>
 
-      {visaProjekt ? (
+      {!sorteras ? null : visaProjekt ? (
         <form action={kopplaAction} onSubmit={kopplaSubmit} className="mt-3 flex flex-col gap-2" data-kvitto-projekt="">
           <input type="hidden" name="kostnad" value={kostnadId} />
           <input type="hidden" name="projekt" value={valt} />

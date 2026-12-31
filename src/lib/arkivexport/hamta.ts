@@ -27,13 +27,14 @@ export type Arkivlista =
 
 /**
  * Samtliga bilagor for bostaden, som signerade URL:er med fardiga filnamn.
- * Ingen JSON, ingen CSV – bara bilagorna (produktspec 12).
+ * Ingen JSON, ingen CSV – bara bilagorna (produktspec 12). Med `kostnadIder`
+ * bara de kvittonas bilagor, for underlaget (docs/design.md, "Fliken Underlag").
  */
-export async function hamtaArkivlista(bostadId: string): Promise<Arkivlista> {
+export async function hamtaArkivlista(bostadId: string, kostnadIder?: string[]): Promise<Arkivlista> {
   const bilagor = await prisma.bilaga.findMany({
     where: {
       uppladdning_bekraftad: true,
-      kostnad: { bostad_id: bostadId },
+      kostnad: { bostad_id: bostadId, ...(kostnadIder ? { id: { in: kostnadIder } } : {}) },
     },
     orderBy: [{ kostnad: { dokumentdatum: "asc" } }, { kostnad: { betaldatum: "asc" } }, { skapad_at: "asc" }],
     select: {

@@ -71,9 +71,12 @@ export function KopeskillingFormular({ forval }: { forval: string }) {
 export function AndelFormular({
   forval,
   franExport,
+  tillbaka = null,
 }: {
   forval: string;
   franExport: boolean;
+  /** Fragan i deklarationsforslaget hon kom fran (src/lib/tillbaka.ts). */
+  tillbaka?: string | null;
 }) {
   const [resultat, action, pagar] = useActionState(sparaAndelen, START);
   const { formRef, hanteraSubmit, felFor, rensa } = useFormularfel({
@@ -89,6 +92,7 @@ export function AndelFormular({
   return (
     <form ref={formRef} action={action} onSubmit={hanteraSubmit} noValidate className="flex flex-col gap-5 p-5">
       {franExport ? <input type="hidden" name="fran" value="export" /> : null}
+      {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
       <Falt etikett="Din ägarandel" hjalp={ANDELENS_HJALPTEXT}>
         <AgarandelFalt
           name="agarandel"

@@ -31,6 +31,7 @@ import { lasarensKop } from "@/lib/agarperioder";
 import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { KOPESKILLING_SOM_BELOPP, kopeskillingsfel } from "./validering";
 
 const BOSTADSFRAGORNAS_SOKVAG = "/bostaden/fragor";
@@ -141,11 +142,21 @@ export async function sparaAndelen(
     return { fel: agarandelFel(text) ?? "Ange ägarandelen i procent.", falt: "agarandel" };
   }
 
+  const tillbaka = franExport(formData) ? tolkaTillbaka(formData.get("tillbaka")) : null;
   const fel = await prisma.$transaction(
     (tx) => skrivEgenAndel(tx, { bostadId, anvandareId, agarandel, bekrafta: false }),
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
   if (fel) return { fel, falt: "agarandel" };
+
+  // Fran deklarationsforslagets fraga: tillbaka dit. Bostadens fragor staller
+  // forslaget sjalvt, i sin ordning.
+  if (tillbaka) {
+    revalidatePath("/");
+    revalidatePath("/installningar");
+    revalidatePath("/export", "layout");
+    redirect(tillbaka);
+  }
 
   return vidare(bostadId, anvandareId, "agarandel", {
     export: franExport(formData),

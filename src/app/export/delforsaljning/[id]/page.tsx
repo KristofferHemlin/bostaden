@@ -2,34 +2,33 @@
 // CLAUDE.md, "Deklarationerna", "Delförsäljningen"). Med obesvarade fragor
 // visas checklistan; nar allt ar besvarat kortet med delforsaljningens
 // belopp. En redan deklarerad delforsaljning visar inga belopp och inga andra
-// fragor – bara fragan om den redan ar deklarerad, sa att svaret gar att andra.
+// fragor: den leder till sidan fore forslaget, dar hon kan borja om.
 //
 // `id` ar lasarens egen agarperiod for forsaljningen. Ett id som inte ar
 // hennes – fran en annan bostad eller en annan delagares – ger 404, som
 // varje annan sida med ett id, aldrig nagon annans tal.
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Friskrivning, Kort, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import {
   ANDRA_SVAREN,
-  DEKLARATION_RUBRIK,
   MARKET_KLAR,
-  delforsaljningUndertext,
   delforsaljningensRubrik,
-  fragansText,
 } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna, samlatForeDelforsaljningen } from "@/lib/deklarationer";
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../../checklista";
-import { RedanDeklareradSvar } from "../../deklaration-svar";
 import { DelforsaljningKort } from "../../delforsaljning";
 import { svarsvagFor } from "../../svarsvag";
-import { fragelistansAdress } from "@/lib/tillbaka";
+import { fragelistansAdress, forslagetsForstaSida, underlagetsAdress } from "@/lib/tillbaka";
+import { DEKLARATIONSFORSLAG, KONTROLLERA_BELOPPEN, UNDERLAG } from "@/lib/underlag-text";
+import { BetaMarke } from "@/components/beta-marke";
+import { AvslutaForslaget } from "../../forslag/avsluta";
 import { kortSvar, ombildningsSvar } from "../../kortsvar";
 
-export const metadata = { title: "Deklaration" };
+export const metadata = { title: DEKLARATIONSFORSLAG };
 
 export const dynamic = "force-dynamic";
 
@@ -47,33 +46,20 @@ export default async function DelforsaljningSida({
   const d = vy.deklarationer.find((x) => x.slag === "del" && x.id === id);
   const belopp = vy.delforsaljningar.get(id);
   if (!d || !belopp) notFound();
+  // Utan ett valt forslag, eller med svaret att den redan ar deklarerad, finns
+  // inga fragor och inga belopp. Sidan fore forslaget ar vagen in igen.
+  if (vy.forslag.get(d.id) !== "pagar") redirect(forslagetsForstaSida(d));
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
 
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={delforsaljningensRubrik(d.ar)}
-      bakLank={{ href: "/export", text: DEKLARATION_RUBRIK }}
+      rubrikExtra={<BetaMarke />}
+      bakLank={{ href: underlagetsAdress(d), text: UNDERLAG }}
       egnaKort
     >
-      {d.lage === "redan_deklarerad" ? (
-        <Kort>
-          <section className="p-4" data-redan-deklarerad="">
-            <p className="font-granssnitt text-sm text-text-sekundar">
-              {delforsaljningUndertext({
-                sald_andel: belopp.sald_andel,
-                kopare: vy.kopare.get(id) ?? null,
-                pris: belopp.forsaljningspris,
-                blankett: d.blankett,
-                ar: d.ar,
-                redan: true,
-              })}
-            </p>
-            <p className="mt-4 font-granssnitt text-base text-text-primar">{fragansText("redan_deklarerad", true)}</p>
-            <RedanDeklareradSvar deklaration={id} svar={true} />
-          </section>
-        </Kort>
-      ) : d.lage === "fragor_kvar" || sok?.fragor === "1" ? (
+      {d.lage === "fragor_kvar" || sok?.fragor === "1" ? (
         <Checklista
           deklaration={d}
           delad={vy.fakta.delad}
@@ -93,6 +79,7 @@ export default async function DelforsaljningSida({
             >
               {MARKET_KLAR}
             </span>
+            <p className="mt-3 font-granssnitt text-sm text-text-primar" data-kontrollera="">{KONTROLLERA_BELOPPEN}</p>
           </div>
           <DelforsaljningKort delforsaljning={belopp} bostadsratt={vy.underlag.bostad.upplatelseform === "bostadsratt"} />
           <Kort>
@@ -108,6 +95,7 @@ export default async function DelforsaljningSida({
           </Kort>
         </>
       )}
+      <AvslutaForslaget forsaljning={d.id} />
     </Skarm>
   );
 }

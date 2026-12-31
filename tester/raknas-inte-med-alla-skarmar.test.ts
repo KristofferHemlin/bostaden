@@ -19,7 +19,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -65,6 +65,8 @@ import ValjKvittonSida from "@/app/hogar/valj/page";
 import DeklarationSida from "@/app/export/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import UnderlagetSida from "@/app/export/forsaljning/kvitton/page";
+import UnderlagsSida from "@/app/export/underlag/[forsaljning]/page";
+import ForslagsSida from "@/app/export/forslag/[forsaljning]/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 
 const ANNA = "a0000000-0000-4000-8000-0000000000a7";
@@ -83,6 +85,8 @@ const PROVADE: Record<string, () => Promise<unknown>> = {
   "export/page.tsx": () => DeklarationSida(),
   "export/forsaljning/page.tsx": () => SlutforsaljningSida(tomSok()),
   "export/forsaljning/kvitton/page.tsx": () => UnderlagetSida(),
+  "export/underlag/[forsaljning]/page.tsx": () => UnderlagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }), searchParams: Promise.resolve({}) }),
+  "export/forslag/[forsaljning]/page.tsx": () => ForslagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }) }),
   "export/svara/[deklaration]/page.tsx": () =>
     SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }),
 };
@@ -218,7 +222,10 @@ describe.each([
 
   it.each(SORTER)("%s: utan svaret ber någon skärm om det, med svaret ingen", async (sort) => {
     await seeda({ sald, sorter: [sort], raknasInte: false });
-    expect(Object.keys(await allaSkarmar()), "utan svaret").not.toHaveLength(0);
+    // Före försäljningen ber appen bara om beloppen: sorteringen och datumen
+    // hör till deklarationsförslaget (Kristoffer 2026-12-31).
+    const ber = sald || !["inte sorterat", "utan datum"].includes(sort);
+    expect(Object.keys(await allaSkarmar()).length > 0, "utan svaret").toBe(ber);
     await seeda({ sald, sorter: [sort], raknasInte: true });
     expect(await allaSkarmar(), "med svaret").toEqual({});
   });

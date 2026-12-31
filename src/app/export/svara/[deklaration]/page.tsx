@@ -21,17 +21,20 @@ import { notFound, redirect } from "next/navigation";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { sorteringAvKvittot } from "@/lib/hogar";
-import { NASTA, SVARA, deklarationensRubrik, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
+import { NASTA, SVARA, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { kravBostad } from "@/lib/session";
-import { deklarationensAdress, svaraAdress } from "@/lib/tillbaka";
+import { deklarationensAdress, forslagetsForstaSida, svaraAdress } from "@/lib/tillbaka";
+import { antalAttSortera, valjKvittonAdress } from "@/lib/forslagets-vag";
+import { DEKLARATIONSFORSLAG, SEDAN_FRAGAR_VI_OM, VAD_SALDES_DEN_FOR } from "@/lib/underlag-text";
 import { fragansId, ordnadeFragor } from "../../checklista";
-import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
+import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, PrisSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
+import { FORSALJNINGSPRIS_HELA_BOSTADEN } from "@/app/forsaljning/validering";
 import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
 import { INSTALLNINGARNA, svarsvagFor } from "../../svarsvag";
 
-export const metadata = { title: "Deklaration" };
+export const metadata = { title: DEKLARATIONSFORSLAG };
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +64,7 @@ export default async function SvaraSida({
       : vy.deklarationer.find((x) => x.slag === "del" && x.id === deklaration);
   if (!d) notFound();
   const adress = deklarationensAdress(d);
-  if (d.lage === "redan_deklarerad") redirect(adress);
+  if (vy.forslag.get(d.id) !== "pagar") redirect(forslagetsForstaSida(d));
 
   const fragor = ordnadeFragor(d);
   const andra = typeof sok.fraga === "string";
@@ -82,12 +85,14 @@ export default async function SvaraSida({
   const vag = svarsvagFor(d, vy, andra ? adress : svaraAdress(d, av))(f);
   if (vag.slag === "sida" && OPPNAS_DIREKT.has(f.nyckel) && vag.href !== INSTALLNINGARNA) redirect(vag.href);
   const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: "nasta", knapp: NASTA };
-  const fraga = fragansRadtext(f, vy.fakta.delad);
+  const fraga = vag.slag === "pris" ? VAD_SALDES_DEN_FOR : fragansRadtext(f, vy.fakta.delad);
+  // Det som aterstar efter den har fragan, i samma ordning.
+  const sedan = andra ? [] : fragor.filter((x) => !x.besvarad && x !== f);
   const nyckel = fragansId(f);
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
 
   return (
-    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: deklarationensRubrik(d) }} egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: DEKLARATIONSFORSLAG }} egnaKort>
       <Kort>
         <section className="p-4" data-en-fraga={nyckel}>
           {andra ? null : (
@@ -100,6 +105,8 @@ export default async function SvaraSida({
             <Link href={vag.href} className={`${PRIMARKNAPP_KLASS} mt-5`}>
               {SVARA}
             </Link>
+          ) : vag.slag === "pris" ? (
+            <PrisSvar key={nyckel} hjalp={vag.delad ? FORSALJNINGSPRIS_HELA_BOSTADEN : undefined} vidare={vidare} />
           ) : vag.slag === "utgifter" ? (
             <UtgifterSvar key={nyckel} deklaration={d.id} utgifter={vag.utgifter} hjalp={vag.hjalp} vidare={vidare} />
           ) : vag.slag === "kopkostnader" ? (
@@ -137,6 +144,18 @@ export default async function SvaraSida({
           ) : null}
         </section>
       </Kort>
+      {sedan.length > 0 ? (
+        <Kort>
+          <section className="p-4" data-sedan="">
+            <h2 className="font-rubrik text-lg text-text-primar">{SEDAN_FRAGAR_VI_OM}</h2>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 font-granssnitt text-sm text-text-sekundar">
+              {sedan.map((x) => (
+                <li key={fragansId(x)}>{fragansRadtext(x, vy.fakta.delad)}</li>
+              ))}
+            </ul>
+          </section>
+        </Kort>
+      ) : null}
     </Skarm>
   );
 }

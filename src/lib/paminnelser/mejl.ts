@@ -9,6 +9,7 @@
 import { formateraKronor } from "@/lib/format";
 import { KONTAKTADRESS, LOGOTYP_SOKVAG, TJANSTENS_NAMN } from "@/lib/kontakt";
 import type { Mejlsort } from "./regler";
+import { DEKLARERA_OPPNA, DEKLARERA_RAD, DEKLARERA_RUBRIK, DEKLARERA_TVA_VAGAR } from "./texter";
 
 export const STANG_AV_LANK = "Stäng av mejlen";
 export const FOTENS_SKAL = "Du får mejlet för att du har ett konto i Kvittobo.";
@@ -107,13 +108,14 @@ function mejltext(sort: Mejlsort, troskelbeloppOren: number): Mejltext {
       };
     case "deklarera":
       return {
-        rubrik: "Dags att deklarera bostaden du sålde",
+        rubrik: DEKLARERA_RUBRIK,
         stycken: [
-          "Du sålde din bostad förra året, och försäljningen ska med i årets deklaration. I Kvittobo svarar du på några frågor och får sedan fram talen du för in hos Skatteverket.",
+          DEKLARERA_RAD,
+          DEKLARERA_TVA_VAGAR,
           "Har du kvitton som inte är inlagda än hinner du göra det först. Sista dagen att deklarera står hos Skatteverket.",
           "Har du redan deklarerat kan du bortse från det här mejlet.",
         ],
-        knapp: "Öppna deklarationen",
+        knapp: DEKLARERA_OPPNA,
         bild: "deklarera",
         bildtext: "Hus bredvid en färdig deklaration",
       };

@@ -16,7 +16,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
   };
@@ -205,7 +205,7 @@ describe("2. en fråga som öppnas direkt har sin tillbakalänk till deklaration
   });
 });
 
-describe("3. tillbakalänken på Frågor om bostaden heter som deklarationen", () => {
+describe("3. tillbakalänken på Frågor om bostaden säger vart den leder", () => {
   beforeEach(() => seeda());
 
   async function bakLank(sok: { fran?: string; tillbaka?: string }): Promise<{ href: string | null; text: string }> {
@@ -215,20 +215,23 @@ describe("3. tillbakalänken på Frågor om bostaden heter som deklarationen", (
     return { href: a.getAttribute("href"), text: n(a.textContent) };
   }
 
-  it("från slutförsäljningen: ← Försäljningen 2026", async () => {
+  it("från slutförsäljningens förslag: ← Deklarationsförslag", async () => {
     expect(await bakLank({ fran: "export", tillbaka: "/export/forsaljning" })).toEqual({
       href: "/export/forsaljning",
-      text: "← Försäljningen 2026",
+      text: "← Deklarationsförslag",
     });
   });
 
-  it("från en delförsäljning: ← Delförsäljningen 2024", async () => {
+  it("från en delförsäljnings förslag: ← Deklarationsförslag, till samma försäljning", async () => {
     h.db.lagg("agarperiod", { id: DEL, bostad_id: X, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "salde_del" });
-    expect((await bakLank({ fran: "export", tillbaka: `/export/delforsaljning/${DEL}` })).text).toBe("← Delförsäljningen 2024");
+    expect(await bakLank({ fran: "export", tillbaka: `/export/delforsaljning/${DEL}` })).toEqual({
+      href: `/export/delforsaljning/${DEL}`,
+      text: "← Deklarationsförslag",
+    });
   });
 
-  it("utan en deklaration att gå till: ← Deklaration", async () => {
-    expect((await bakLank({ fran: "export" })).text).toBe("← Deklaration");
+  it("utan ett förslag att gå till: ← Underlag", async () => {
+    expect((await bakLank({ fran: "export" })).text).toBe("← Underlag");
   });
 });
 

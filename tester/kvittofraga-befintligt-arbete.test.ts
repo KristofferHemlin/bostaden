@@ -16,7 +16,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -119,9 +119,11 @@ const nyttArbete = (html: string): string => {
   if (!m) throw new Error("Länken + Ett nytt arbete finns inte");
   return m[1].replace(/&amp;/g, "&");
 };
-const stang = (html: string): string => {
-  const m = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
-  if (!m) throw new Error("Stäng finns inte");
+const bakat = (html: string): string => {
+  // Sorteringen har en tillbakalänk i huvudet sedan 2026-12-31, i stället
+  // för Stäng: flikarna syns hela vägen genom förslaget.
+  const m = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].find((x) => x[2].replace(/<[^>]+>/g, "").trim().startsWith("←"));
+  if (!m) throw new Error("tillbakalänken finns inte");
   return m[1].replace(/&amp;/g, "&");
 };
 const fd = (v: Record<string, string>) => {
@@ -154,12 +156,12 @@ describe("Linas elfaktura: frågan om ett osorterat kvitto när bostaden har arb
     expect(html).toContain(RAD_INKOPSPRIS);
   });
 
-  it("Stäng i sorteringen leder till checklistan, och checklistan öppnar inte sorteringen igen", async () => {
+  it("tillbakalänken i sorteringen leder till checklistan, och checklistan öppnar inte sorteringen igen", async () => {
     await seeda();
     const sortering = renderToStaticMarkup(
       (await SvaraForHogSida({ searchParams: Promise.resolve({ k: ELFAKTURA, tillbaka: FRAGAN_I_TAGET }) })) as ReactElement,
     );
-    expect(stang(sortering)).toBe("/export/forsaljning");
+    expect(bakat(sortering)).toBe("/export/forsaljning");
     // Ett sparat svar leder fortfarande tillbaka till fragan i taget (docs/design.md, 2026-12-27).
     expect(sortering).toContain(`name="hogarna" value="${FRAGAN_I_TAGET}"`);
     // Checklistan stannar: ingen omdirigering, och fragan star kvar som obesvarad.
@@ -174,11 +176,11 @@ describe("utan arbeten: som förut", () => {
     expect(await omdirigering(fragan)).toBe(`/hogar/svara?k=${ELFAKTURA}&tillbaka=${encodeURIComponent(FRAGAN_I_TAGET)}`);
   });
 
-  it("Stäng i sorteringen leder ändå till checklistan", async () => {
+  it("tillbakalänken i sorteringen leder ändå till checklistan", async () => {
     await seeda({ koket: false });
     const sortering = renderToStaticMarkup(
       (await SvaraForHogSida({ searchParams: Promise.resolve({ k: ELFAKTURA, tillbaka: FRAGAN_I_TAGET }) })) as ReactElement,
     );
-    expect(stang(sortering)).toBe("/export/forsaljning");
+    expect(bakat(sortering)).toBe("/export/forsaljning");
   });
 });

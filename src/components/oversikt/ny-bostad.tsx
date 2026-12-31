@@ -20,7 +20,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LaggTillIkon } from "@/components/bostadsvaxlare";
 import { HogerpilIkon } from "@/components/oversiktsikoner";
 import { NY_BOSTAD_FRAGA, NY_BOSTAD_FRAGA_RAD, tillagdText } from "@/lib/bostader";
@@ -109,6 +109,44 @@ export function LetarRad({ sparad }: { sparad: boolean }) {
       <span className="min-w-0 flex-1 font-granssnitt">
         <span className="block text-base font-semibold text-text-primar">{sparad ? SPARADE_FRAGA : LETAR_FRAGA}</span>
         <span className="mt-0.5 block text-sm text-text-sekundar">{sparad ? SPARADE_FRAGA_RAD : LETAR_FRAGA_RAD}</span>
+      </span>
+      <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
+    </Link>
+  );
+}
+
+/** Oversiktens rader med streckad kant som inte har en egen ikon i
+ *  LaggTillIkons form: "Har du sålt bostaden?" och "Fortsätt med
+ *  deklarationsförslaget" (docs/design.md, "Fliken Underlag" och
+ *  "Deklarationsförslaget"). Hela raden ar lanken, utan orange. */
+export function StreckadRad({
+  href,
+  rubrik,
+  rad,
+  data,
+  children,
+}: {
+  href: string;
+  rubrik: string;
+  rad: string;
+  data: Record<string, string>;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      {...data}
+      className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-dashed border-sand-mork p-3.5 text-left outline-none transition-colors hover:bg-yta-nedsankt focus-visible:ring-2 focus-visible:ring-text-primar"
+    >
+      <span
+        aria-hidden
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-[1.5px] border-dashed border-sand-mork text-text-sekundar"
+      >
+        {children}
+      </span>
+      <span className="min-w-0 flex-1 font-granssnitt">
+        <span className="block text-base font-semibold text-text-primar">{rubrik}</span>
+        <span className="mt-0.5 block text-sm text-text-sekundar">{rad}</span>
       </span>
       <HogerpilIkon className="h-5 w-5 shrink-0 text-text-primar" />
     </Link>

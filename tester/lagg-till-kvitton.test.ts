@@ -20,7 +20,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -77,7 +77,7 @@ function seeda(projekt: Record<string, unknown> = { atgardstyp: "utbytt", battre
   }
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   for (const id of [X, Y]) {
-    db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false });
+    db.lagg("bostad", { id, adress: "Storgatan 1", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"), nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30") });
   }
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   db.lagg("projekt", { id: P, bostad_id: X, namn: "Nytt golv", ar: 2026, ...projekt });
@@ -211,6 +211,9 @@ describe("sidan", () => {
 
   // Högarnas lista ersatte projektskapandets sista steg 2026-12-21.
   it("är samma lista som högarnas val av kvitton, rad för rad", async () => {
+    // Ett kvitto utan datum är deklarationens fråga om datumet, inte
+    // sorteringens, så det får ett datum här.
+    h.db.tabell("kostnad").find((k) => k.anteckning === "Kvitto för obetald")!.dokumentdatum = datum("2026-05-20");
     const lagg = await rendera(LaggTillSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const hogar = await rendera(ValjKvittonSida());
     const lista = (div: HTMLElement) => div.querySelector('ul:has(input[type="checkbox"])')!.outerHTML;

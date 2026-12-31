@@ -13,7 +13,6 @@ import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
 import {
   ANDRA_SVAREN,
-  DEKLARATION_RUBRIK,
   MARKET_KLAR,
   VISA_KVITTONA,
   deklarerasNar,
@@ -25,10 +24,13 @@ import { Checklista } from "../checklista";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
 import { svarsvagFor } from "../svarsvag";
-import { fragelistansAdress } from "@/lib/tillbaka";
+import { fragelistansAdress, forslagetsForstaSida, underlagetsAdress } from "@/lib/tillbaka";
+import { DEKLARATIONSFORSLAG, KONTROLLERA_BELOPPEN, UNDERLAG } from "@/lib/underlag-text";
+import { BetaMarke } from "@/components/beta-marke";
+import { AvslutaForslaget } from "../forslag/avsluta";
 import { kortSvar, ombildningsSvar } from "../kortsvar";
 
-export const metadata = { title: "Deklaration" };
+export const metadata = { title: DEKLARATIONSFORSLAG };
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,9 @@ export default async function SlutforsaljningSida({
   const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
   const slut = vy.deklarationer.find((d) => d.slag === "slut");
   if (!slut) redirect("/export");
+  // Utan ett valt forslag finns inga fragor och inga belopp (CLAUDE.md,
+  // "Deklarationsförslaget är ett val").
+  if (vy.forslag.get(slut.id) !== "pagar") redirect(forslagetsForstaSida(slut));
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
   const visaFragor = slut.lage !== "klar" || sok?.fragor === "1";
 
@@ -49,7 +54,8 @@ export default async function SlutforsaljningSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={slutforsaljningRubrik(slut.ar)}
-      bakLank={{ href: "/export", text: DEKLARATION_RUBRIK }}
+      rubrikExtra={<BetaMarke />}
+      bakLank={{ href: underlagetsAdress(slut), text: UNDERLAG }}
       egnaKort
     >
       {visaFragor ? (
@@ -64,10 +70,12 @@ export default async function SlutforsaljningSida({
           svar={(f) => kortSvar(f, slut, vy)}
           ombildning={ombildningsSvar(vy)}
           beloppen="/export/forsaljning"
+          sammaDag={vy.satt === "samma_dag"}
         />
       ) : (
         <KlarDeklaration slut={slut} vy={vy} />
       )}
+      <AvslutaForslaget forsaljning={slut.id} />
     </Skarm>
   );
 }
@@ -96,6 +104,7 @@ function KlarDeklaration({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }
         >
           {MARKET_KLAR}
         </span>
+        <p className="mt-3 font-granssnitt text-sm text-text-primar" data-kontrollera="">{KONTROLLERA_BELOPPEN}</p>
       </div>
       <Redovisningssatt
         blankett={t.blankett}

@@ -1,0 +1,229 @@
+// Fliken Underlag (docs/design.md, "Fliken Underlag", beslutat av Kristoffer
+// 2026-12-31): det hon har sparat, sammanstallt for en forsaljning, och
+// nedladdningen. Har kan man sluta: inget pa sidan vantar pa svar.
+// Deklarationsforslaget ar ett erbjudande sist, och valet gors dar.
+
+import Link from "next/link";
+import { BetaMarke } from "@/components/beta-marke";
+import {
+  Bekraftelseruta,
+  Kort,
+  Meddelanderuta,
+  PRIMARKNAPP_KLASS,
+  SEKUNDARKNAPP_KLASS,
+  Skarm,
+} from "@/components/skarm";
+import type { Deklaration } from "@/doman/deklarationer";
+import { bostadHeader } from "@/lib/bostad-header";
+import type { Deklarationsvy } from "@/lib/deklarationer";
+import { formateraKronor } from "@/lib/format";
+import { forslagetsVag } from "@/lib/forslagets-vag";
+import { formateraAndel } from "@/lib/samagande";
+import { forslagetsForstaSida, medTillbaka, underlagetsAdress } from "@/lib/tillbaka";
+import * as T from "@/lib/underlag-text";
+import { byggUnderlaget, type Underlagsvy } from "@/lib/underlaget";
+import { INSTALLNINGARNA } from "../svarsvag";
+import { AvslutaForslaget } from "../forslag/avsluta";
+import { LaddaNerUnderlaget } from "./ladda-ner";
+
+const LANK_KLASS =
+  "-my-3 whitespace-nowrap py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork";
+
+export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration }) {
+  const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
+  const u = byggUnderlaget(vy, d);
+  const flera = vy.deklarationer.length > 1;
+  const antal = u.per_ar.reduce((s, a) => s + a.kvitton.length, 0);
+  const alla = antal + u.inte_med.length + u.utan_belopp.length;
+  const andra = d.slag === "slut" ? "/forsaljning" : `/export/delforsaljning/${d.id}/datum-pris`;
+  return (
+    <Skarm
+      bostadsnamn={bostadsnamn}
+      rubrik={T.UNDERLAG}
+      bakLank={flera ? { href: "/export", text: T.UNDERLAG } : undefined}
+      egnaKort
+    >
+      <Bekraftelseruta>
+        {u.salt.andel === null ? T.SALD_RAD : T.saltAndelRad(u.salt.andel, u.salt.kopare)}
+      </Bekraftelseruta>
+
+      <Kort>
+        <dl className="divide-y divide-linje px-4" data-kopt-salt="">
+          <Uppgift
+            namn={u.kopt.andel === null ? T.KOPT : `${T.KOPT} ${formateraAndel(u.kopt.andel)}`}
+            under={u.kopt.datum}
+            varde={u.kopt.pris}
+            lank={u.kopt.pris === null ? { href: INSTALLNINGARNA, text: T.LAGG_TILL_PRISET } : null}
+          />
+          <Uppgift
+            namn={u.salt.andel === null ? T.SALT : T.ANDELEN_SALD}
+            under={u.salt.pris === null ? u.salt.datum : `${u.salt.datum} · ${formateraKronor(u.salt.pris)}`}
+            varde={null}
+            lank={{ href: medTillbaka(andra, underlagetsAdress(d)), text: "Ändra" }}
+          />
+        </dl>
+      </Kort>
+
+      <Kort>
+        <section className="px-4 pb-1 pt-4" data-underlagets-kvitton="">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-rubrik text-lg text-text-primar">{T.KVITTON_OCH_FAKTUROR}</h2>
+            {alla > 0 ? (
+              <Link href="/kostnad" className={LANK_KLASS}>
+                {T.VISA_ALLA_KVITTON}
+              </Link>
+            ) : null}
+          </div>
+          {alla === 0 ? (
+            <p className="pb-3 pt-2 font-granssnitt text-sm text-text-sekundar">{T.INGA_KVITTON_RAD}</p>
+          ) : (
+            <dl className="mt-1">
+              {u.per_ar.map((a) => (
+                <div key={a.ar ?? "utan"} className="flex items-start justify-between gap-3 border-b border-linje py-3" data-ar="">
+                  <dt className="font-granssnitt text-base text-text-primar">
+                    {a.ar ?? T.UTAN_DATUM}
+                    <span className="mt-0.5 block text-sm text-text-sekundar">{T.antalKvitton(a.kvitton.length)}</span>
+                  </dt>
+                  <dd className="whitespace-nowrap font-rubrik text-base tabular-nums text-text-primar">
+                    {formateraKronor(a.belopp)}
+                  </dd>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between gap-3 py-3" data-totalt="">
+                <dt className="font-rubrik text-lg text-text-primar">{T.TOTALT}</dt>
+                <dd className="whitespace-nowrap font-rubrik text-lg tabular-nums text-text-primar">
+                  {formateraKronor(u.totalt)}
+                </dd>
+              </div>
+            </dl>
+          )}
+          <Upplysningar u={u} />
+        </section>
+      </Kort>
+
+      <LaddaNerUnderlaget
+        forsaljning={d.id}
+        klart={`${underlagetsAdress(d)}?nedladdat=1`}
+        text={T.LADDA_NER}
+        className={PRIMARKNAPP_KLASS}
+      />
+
+      <ForslagsKort vy={vy} d={d} />
+    </Skarm>
+  );
+}
+
+function Uppgift({
+  namn,
+  under,
+  varde,
+  lank,
+}: {
+  namn: string;
+  under: string;
+  varde: number | null;
+  lank: { href: string; text: string } | null;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 py-3">
+      <dt className="font-granssnitt text-base text-text-primar">
+        {namn}
+        <span className="mt-0.5 block text-sm tabular-nums text-text-sekundar">{under}</span>
+      </dt>
+      <dd className="whitespace-nowrap font-rubrik text-base tabular-nums text-text-primar">
+        {varde !== null ? (
+          formateraKronor(varde)
+        ) : lank ? (
+          <Link href={lank.href} className={`${LANK_KLASS} inline-block`}>
+            {lank.text}
+          </Link>
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
+/** Det som inte ar med i summan sags dar summan star, en rad per skal. */
+function Upplysningar({ u }: { u: Underlagsvy }) {
+  const rader = [
+    u.inte_med.length > 0 ? <span key="inte">{T.inteMedRad(u.inte_med.length, u.inte_med_belopp)}</span> : null,
+    u.utan_belopp.length > 0 ? (
+      <span key="utan">
+        {T.utanBeloppRad(u.utan_belopp.length)}{" "}
+        <Link
+          href={`/kostnad/nytt?utkast=${u.utan_belopp[0].id}&fran=${encodeURIComponent(underlagetsAdress(u.deklaration))}`}
+          className="-my-3 inline-block py-3 font-medium text-text-primar underline underline-offset-2"
+        >
+          {T.FYLL_I}
+        </Link>
+      </span>
+    ) : null,
+    u.fran !== null ? <span key="fran">{T.koptInSigRad(u.fran)}</span> : null,
+  ].filter((r) => r !== null);
+  if (rader.length === 0) return null;
+  return (
+    <ul className="space-y-2 pb-3 font-granssnitt text-sm text-text-sekundar" data-inte-med="">
+      {rader.map((r) => (
+        <li key={r.key}>{r}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** Erbjudandet, eller vagen tillbaka till ett forslag hon borjat pa. */
+function ForslagsKort({ vy, d }: { vy: Deklarationsvy; d: Deklaration }) {
+  const pagar = vy.forslag.get(d.id) === "pagar";
+  const klart = pagar && d.kvar === 0;
+  return (
+    <Kort>
+      <section className="p-4" data-deklarationsforslag={pagar ? "pagar" : "ej_startad"}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="font-rubrik text-lg text-text-primar">{pagar ? T.DITT_FORSLAG : T.FA_ETT_FORSLAG}</h2>
+          <BetaMarke />
+        </div>
+        <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
+          {klart ? T.FORSLAGET_KLART_RAD : pagar ? T.SVAREN_SPARADE : T.FA_ETT_FORSLAG_RAD}
+        </p>
+        <Link href={pagar ? forslagetsVag(d) : forslagetsForstaSida(d)} className={`${SEKUNDARKNAPP_KLASS} mt-4`}>
+          {klart ? T.VISA_BELOPPEN : pagar ? T.FORTSATT : T.KOM_IGANG}
+        </Link>
+        {pagar ? <AvslutaForslaget forsaljning={d.id} /> : null}
+      </section>
+    </Kort>
+  );
+}
+
+/** Efter nedladdningen: vad filen innehaller, och vad den inte gor. */
+export function NedladdatSkarm({ vy, d, antalFiler }: { vy: Deklarationsvy; d: Deklaration; antalFiler: number }) {
+  const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
+  return (
+    <Skarm
+      bostadsnamn={bostadsnamn}
+      rubrik={T.UNDERLAG}
+      bakLank={{ href: underlagetsAdress(d), text: T.UNDERLAG }}
+      egnaKort
+    >
+      <Bekraftelseruta>{T.NEDLADDAT}</Bekraftelseruta>
+      <Kort>
+        <section className="p-4" data-i-filen="">
+          <h2 className="font-rubrik text-lg text-text-primar">{T.I_FILEN}</h2>
+          <ul className="mt-1 divide-y divide-linje">
+            <li className="py-3 font-granssnitt text-base text-text-primar">
+              {T.SAMMANSTALLNING}
+              <span className="mt-0.5 block text-sm text-text-sekundar">{T.SAMMANSTALLNING_RAD}</span>
+            </li>
+            {antalFiler > 0 ? (
+              <li className="py-3 font-granssnitt text-base text-text-primar">
+                {T.KVITTON_OCH_FAKTUROR}
+                <span className="mt-0.5 block text-sm text-text-sekundar">{T.filernaRad(antalFiler)}</span>
+              </li>
+            ) : null}
+          </ul>
+          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{T.INTE_RAKNAT}</p>
+        </section>
+      </Kort>
+      <Meddelanderuta>{T.SPARA_FILEN}</Meddelanderuta>
+      <LaddaNerUnderlaget forsaljning={d.id} klart={null} text={T.LADDA_NER_IGEN} className={SEKUNDARKNAPP_KLASS} />
+    </Skarm>
+  );
+}

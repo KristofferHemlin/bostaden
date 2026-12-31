@@ -38,6 +38,7 @@ function rendera(resultat: { fel?: string; falt?: string }): string {
   return renderToStaticMarkup(
     createElement(RedigeraVy, {
       bilageredigering: null,
+      sorteras: true,
       kostnadId: "k1",
       projekt: [],
       varden: {

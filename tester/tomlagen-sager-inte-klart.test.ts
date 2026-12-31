@@ -20,7 +20,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -142,7 +142,7 @@ describe("en skärm som ser en del av arbetet säger aldrig att allt är klart",
 
   // Hogarna ersatte projektlistan 2026-12-21.
   it("högarna, när varje projekt är besvarat men kvitton står utan hög", async () => {
-    seeda({ friaKvitton: 2 });
+    seeda({ sald: true, friaKvitton: 2 });
     const s = await sida(HogarSida());
     // Förutsättningarna: inget projekt väntar på svar, och två kvitton har ingen hög.
     expect(s.textContent).not.toContain("Frågorna väntar på svar");

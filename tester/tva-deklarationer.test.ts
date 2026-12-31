@@ -25,7 +25,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -194,9 +194,11 @@ describe("varje bostad ser likadan ut som när den är ensam på kontot", () => 
     const b = await tillsammans("B", { bFragor: true });
     expect(text(a.oversikten)).toContain("Inga förbättringar registrerade");
     expect(text(a.oversikten)).not.toContain("Snickeri Nord");
-    expect(text(a.deklarationerna)).toContain("Klar");
+    // Underlaget räknar inga frågor; läget står i förslagets kort och på dess sida.
+    expect(text(a.deklarationerna)).toContain("Alla frågor är besvarade.");
+    expect(text(a.slutforsaljningen)).toContain("Ruta");
     expect(text(b.oversikten)).toContain("Snickeri Nord AB");
-    expect(text(b.deklarationerna)).toMatch(/\d frågor? kvar/);
+    expect(text(b.deklarationerna)).toContain("Dina svar är sparade.");
     expect(text(b.slutforsaljningen)).not.toContain("Ruta");
     // B:s tal när den är klar: altanen 84 000 − 12 000 i ROT, fasaden
     // 23 500 × (4 − 1) / 5. Utan dem vore jämförelsen av två tomma sidor.
@@ -212,7 +214,7 @@ describe("ett svar och ett byte rör bara sin bostad", () => {
     const bFore = await sidorna();
     h.db.tabell("anvandare")[0].aktiv_bostad_id = A;
     const aFore = await sidorna();
-    expect(text(aFore.deklarationerna)).toMatch(/fråga kvar/);
+    expect(text(aFore.deklarationerna)).toContain("Dina svar är sparade.");
     const form = new FormData();
     form.set("deklaration", "slut");
     form.set("kopkostnader", "12 000");
@@ -220,7 +222,7 @@ describe("ett svar och ett byte rör bara sin bostad", () => {
     expect(h.db.tabell("bostad").find((b) => b.id === A)?.kopkostnader).toBe(1_200_000n);
     expect(h.db.tabell("bostad").find((b) => b.id === B)?.kopkostnader, "B:s köpkostnader orörda").toBe(6_200_000n);
     const aEfter = await sidorna();
-    expect(text(aEfter.deklarationerna)).toContain("Klar");
+    expect(text(aEfter.deklarationerna)).toContain("Alla frågor är besvarade.");
     h.db.tabell("anvandare")[0].aktiv_bostad_id = B;
     expect(await sidorna()).toEqual(bFore);
   });

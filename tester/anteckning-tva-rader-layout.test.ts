@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { REGELPARAMETRAR } from "./_hjalp";
+import { VILKA_HOR_IHOP_RAD } from "@/lib/underlag-text";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import postcss from "postcss";
@@ -40,7 +42,7 @@ import {
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     inloggad: null as { id: string; email: string } | null,
   };
 });
@@ -131,13 +133,14 @@ const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 function seeda() {
   const { db } = h;
   db.nollstall();
+  for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X,
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
     inkopsdatum: datum("2019-06-01"),
-    nybyggd_vid_forvarv: false,
+    nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Ett projekt utan svar, som de som skapades fore omlaggningen.
@@ -439,7 +442,7 @@ describe("högarnas förklarande text står utanför kort, i linje med listans r
       awaitPromise: true,
       returnByValue: true,
       expression: `(async () => {
-        const p = [...document.querySelectorAll('p')].find(e => e.textContent.trim().startsWith('Välj ett eller flera kvitton'));
+        const p = [...document.querySelectorAll('p')].find(e => e.textContent.trim() === ${JSON.stringify(VILKA_HOR_IHOP_RAD)});
         const h1 = document.querySelector('#att-sortera');
         if (!p || !h1) return { finns: false, textVanster: 0, rubrikVanster: 0, kantade: [] };
         const vanster = (el) => { const r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getClientRects()[0].left); };

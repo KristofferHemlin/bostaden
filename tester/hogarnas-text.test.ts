@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  HOGARNAS_TEXT,
   INGA_HOGAR,
   SORTERA,
   UTAN_HOG_RAD,
   utanHogRubrik,
   utanHogRad,
 } from "@/app/hogar/hogar-vy";
-import { SORTERA_KVITTONA } from "@/app/kostnad/kvitton-utan-projekt";
-import { HOGENS_NAMN, SORTERA_KVITTON, SVARA_PA_FRAGORNA } from "@/lib/hogar";
+import { HOGENS_NAMN, SORTERA_KVITTON, SORTERA_KVITTONA } from "@/lib/hogar";
 
 // Lydelserna lases ur docs/design.md, avsnittet "Sortera kvittona", inne i
 // provet och aldrig pa modulniva. En rad som inte hittas faller med namn.
@@ -29,14 +27,8 @@ function rad(namn: string): string {
 }
 
 describe("sorteringens texter står i docs/design.md", () => {
-  it("texten överst på valet av kvitton", () => {
-    const m = avsnittet().match(/\*\*Texten överst på valet av kvitton är:\*\* \*"([^"]+)"\*/);
-    if (!m) throw new Error("raden om texten överst på valet av kvitton hittades inte");
-    expect(HOGARNAS_TEXT).toBe(m[1]);
-  });
-
   it.each([
-    ["Sidans rubrik och kvittolistans länk", () => SORTERA_KVITTONA],
+    ["Sorteringens rubrik", () => SORTERA_KVITTONA],
     ["Raden överst, ett kvitto", () => utanHogRubrik(1)],
     ["Raden överst, flera, exempel", () => utanHogRubrik(3)],
     ["Raden överst, meningen", () => UTAN_HOG_RAD],
@@ -45,7 +37,6 @@ describe("sorteringens texter står i docs/design.md", () => {
     ["Raden överst, knappen", () => SORTERA],
     ["Tom sida", () => INGA_HOGAR],
     ["Flödets titel", () => SORTERA_KVITTON],
-    ["Knappen på valet av kvitton", () => SVARA_PA_FRAGORNA],
   ])("%s", (namn, varde) => {
     expect(varde()).toBe(rad(namn));
   });

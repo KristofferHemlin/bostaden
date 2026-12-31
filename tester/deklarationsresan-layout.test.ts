@@ -37,7 +37,7 @@ import { REGELPARAMETRAR } from "./_hjalp";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
 vi.mock("next/navigation", () => ({
@@ -68,6 +68,9 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 const { renderToStaticMarkup } = await import("react-dom/server");
+import UnderlagsSida from "@/app/export/underlag/[forsaljning]/page";
+import ForslagsSida from "@/app/export/forslag/[forsaljning]/page";
+import { LADDA_NER, NEDLADDAT, SA_GAR_DET_TILL } from "@/lib/underlag-text";
 const { default: DeklarationSida } = await import("@/app/export/page");
 const { default: SlutforsaljningSida } = await import("@/app/export/forsaljning/page");
 const { default: DelforsaljningSida } = await import("@/app/export/delforsaljning/[id]/page");
@@ -159,19 +162,42 @@ const period = () => h.db.tabell("agarperiod").find((p) => p.id === SALDE)!;
 
 /** Varje sida: hur den ställs i ordning, och vad som visar att den är rätt sida. */
 const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
-  "lista-fore-forsaljningen": {
-    bygg: async () => {
-      seeda({ olika: false, sald: false });
-      return html(await DeklarationSida());
-    },
-    kanne: "data-samlat",
-  },
-  "lista-tva-deklarationer": {
+  // Flera försäljningar: listan. En: underlaget direkt.
+  "underlag-tva-forsaljningar": {
     bygg: async () => {
       seeda({ olika: true, sald: true });
       return html(await DeklarationSida());
     },
-    kanne: 'data-deklaration="del"',
+    kanne: `/export/underlag/${SALDE}`,
+  },
+  "underlag": {
+    bygg: async () => {
+      seeda({ olika: false, sald: true });
+      return html(await UnderlagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }), searchParams: sok() }));
+    },
+    kanne: LADDA_NER,
+  },
+  "underlag-nedladdat": {
+    bygg: async () => {
+      seeda({ olika: false, sald: true });
+      return html(await UnderlagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }), searchParams: Promise.resolve({ nedladdat: "1" }) }));
+    },
+    kanne: NEDLADDAT,
+  },
+  "forslaget-fore": {
+    bygg: async () => {
+      seeda({ olika: false, sald: true });
+      // Före Börja finns ingen rad om förslaget.
+      const delegat = h.db.klient.deklarationsforslag as { findMany: unknown };
+      const alla = delegat.findMany;
+      delegat.findMany = async () => [];
+      try {
+        return await html(await ForslagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }) }));
+      } finally {
+        delegat.findMany = alla;
+      }
+    },
+    kanne: SA_GAR_DET_TILL,
   },
   "slut-checklista": {
     bygg: async () => {
@@ -316,14 +342,6 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       return html(await SammaDelSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: "<form",
-  },
-  "del-redan-deklarerad": {
-    bygg: async () => {
-      seeda({ olika: true, sald: false });
-      Object.assign(period(), { redan_deklarerad: true });
-      return html(await delSida());
-    },
-    kanne: "data-redan-deklarerad",
   },
   // Delförsäljningens datum och pris, ändrade av den som sålde
   // (docs/design.md, "Delförsäljningens datum och pris", 2026-12-05).

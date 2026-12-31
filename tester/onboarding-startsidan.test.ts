@@ -30,7 +30,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
     /** Kakorna begaran bar – valkomstkakan satts av registreringen. */
@@ -173,19 +173,8 @@ async function startsidan(): Promise<string> {
   return renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve({}) })) as ReactElement);
 }
 
-/** Kortet som det renderas: hela lanken, eller null nar det inte finns. */
-function kortet(html: string): string | null {
-  return html.match(/<a[^>]*data-fragekort=""[^>]*>.*?<\/a>/)?.[0] ?? null;
-}
-
 function text(html: string): string {
   return html.replace(/<[^>]+>/g, "|").replace(/&nbsp;/g, " ").replace(/\|+/g, "|");
-}
-
-/** Kortets fraga – rubrikens hela text, aldrig en delstrang. */
-function kortetsFraga(html: string): string | null {
-  const k = kortet(html);
-  return k ? (k.match(/<h2[^>]*>([^<]*)<\/h2>/)?.[1] ?? null) : null;
 }
 
 /** Varje lank vars hela text är "Lägg till kvitto", med sitt href. Sedan
@@ -242,69 +231,31 @@ describe("välkomstrutan på översikten", () => {
   });
 });
 
-describe("kortet är inte en spärr", () => {
-  it("med kvitton: kortet står överst och Lägg till kvitto finns kvar, utanför kortet", async () => {
-    seeda({});
-    ettKvitto();
+// Till 2026-12-31 hade startskärmen ett kort för köpeskillingen, andelen och
+// osorterade kvitton. De frågas i deklarationsförslaget sedan dess (docs/
+// design.md, "Fliken Underlag och deklarationsförslaget").
+describe("startskärmen frågar ingenting", () => {
+  it.each([
+    ["utan köpeskilling och andel", {}, 0],
+    ["utan andel", { kopeskilling: 325000000n }, 0],
+    ["utan köpeskilling, med osorterade kvitton", {}, 3],
+    ["utan adress, som ett konto från de två dygnen utan den", { adress: null, kopeskilling: null }, 1],
+  ] as const)("%s: inget kort, och Lägg till kvitto en gång", async (_namn, bostad, antal) => {
+    seeda(bostad);
+    for (let i = 0; i < antal; i++) ettKvitto();
     const html = await startsidan();
-    expect(kortetsFraga(html)).toBe(kopeskillingsfragan());
     expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
-    expect(kortet(html)).not.toContain("/kostnad/nytt");
-    // Kortet ligger ovanfor, inte i stallet for.
-    expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf('href="/kostnad/nytt?fran=/"'));
+    expect(html).not.toContain("data-nasta-steg");
+    expect(html).not.toContain(UPPGIFTENS_SOKVAG.agarandel);
+    expect(html).not.toContain(UPPGIFTENS_SOKVAG.kopeskilling);
+    expect(html).not.toContain('href="/hogar');
   });
 
-  // Till 2026-12-12 visades frågorna först när bostaden hade ett kvitto
-  // (uppmätt 2026-11-16: andelsfrågan mötte henne före allt annat). Beslutat
-  // av Kristoffer 2026-12-12: på en tom startskärm är det andelsfrågan hon
-  // möter, ovanför välkomstkortet (docs/design.md, "Ett kort i taget överst
-  // på startskärmen").
-  for (const [namn, bostad, fragan] of [
-    ["andelsfrågan", { kopeskilling: 325000000n }, andelsfragan],
-    ["köpeskillingsfrågan", {}, kopeskillingsfragan],
-  ] as const) {
-    it(`utan kvitton visas ${namn} ovanför välkomstkortet`, async () => {
-      seeda(bostad);
-      const html = await startsidan();
-      expect(kortetsFraga(html)).toBe(fragan());
-      expect(html).toContain("Spara kvittona nu, dra av dem när du säljer");
-      expect(html.indexOf("data-fragekort")).toBeLessThan(html.indexOf("Spara kvittona nu"));
-      expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
-    });
-  }
-
-  // Ett kort i taget överst (docs/design.md, "Ett kort i taget överst på
-  // startskärmen", 2026-12-12): kvitton utan projekt går före frågan om
-  // andelen, och kortet följer samma gräns som i kvittolistan – två eller fler.
-  describe("kvitton utan projekt på startskärmen", () => {
-    const kvittokortet = (html: string) =>
-      html.match(/<a[^>]*data-kvitton-utan-projekt=""[^>]*>.*?<\/a>/)?.[0] ?? null;
-
-    it("två kvitton utan projekt: kortet står överst och andelsfrågan väntar", async () => {
-      seeda({ kopeskilling: 325000000n });
-      ettKvitto();
-      ettKvitto();
-      const html = await startsidan();
-      const k = kvittokortet(html);
-      expect(k).not.toBeNull();
-      expect(k).toContain('href="/hogar"');
-      expect(text(k!)).toContain("2 kvitton att sortera");
-      expect(kortetsFraga(html)).toBeNull();
-      expect(html.indexOf("data-kvitton-utan-projekt")).toBeLessThan(html.indexOf('href="/kostnad/nytt?fran=/"'));
-    });
-
-    it("ett enda kvitto utan projekt: inget kvittokort, andelsfrågan står kvar", async () => {
-      seeda({ kopeskilling: 325000000n });
-      ettKvitto();
-      const html = await startsidan();
-      expect(kvittokortet(html)).toBeNull();
-      expect(kortetsFraga(html)).toBe(andelsfragan());
-    });
-
-    it("utan kvitton: inget kvittokort", async () => {
-      seeda({ kopeskilling: 325000000n });
-      expect(kvittokortet(await startsidan())).toBeNull();
-    });
+  it("utan adress säger toppraden Huset", async () => {
+    seeda({ adress: null, kopeskilling: 325000000n, agarandel: 100 });
+    ettKvitto();
+    const html = await startsidan();
+    expect(text(html.slice(0, html.indexOf("<main")))).toContain("|Huset|");
   });
 
   // Raderna under knappen, ordagrant ur design.md. Mittenraden byttes
@@ -330,14 +281,6 @@ describe("kortet är inte en spärr", () => {
     expect(nummer).toEqual(vantade.map((_, i) => String(i + 1)));
     const rader = poster.map((p) => (p.match(/<p[^>]*>(.*?)<\/p>/)?.[1] ?? "").replace(/\s+/g, " ").trim());
     expect(rader).toEqual(vantade);
-  });
-
-  it("kortet säger frågan, aldrig Fortsätt", async () => {
-    seeda({ kopeskilling: 325000000n });
-    ettKvitto();
-    const html = await startsidan();
-    expect(kortetsFraga(html)).toBe(andelsfragan());
-    expect(text(kortet(html)!)).not.toContain("Fortsätt");
   });
 });
 
@@ -410,38 +353,6 @@ describe("bostadssteget har fem fält", () => {
     expect(h.db.tabell("bostad")).toHaveLength(0);
     expect(h.db.tabell("medlemskap")).toHaveLength(0);
   });
-
-  it("ett konto från före kravet, utan köpeskilling: kortet tar upp den", async () => {
-    seeda({ kopeskilling: null });
-    ettKvitto();
-    expect(kortetsFraga(await startsidan())).toBe(kopeskillingsfragan());
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 3. Kortet fragar aldrig efter adressen
-// ---------------------------------------------------------------------------
-
-describe("kortet frågar inte efter adressen", () => {
-  it("bara köpeskillingen saknas: kortet frågar efter den", async () => {
-    seeda({ adress: "Storgatan 1", kopeskilling: null, agarandel: 100 });
-    ettKvitto();
-    expect(kortetsFraga(await startsidan())).toBe(kopeskillingsfragan());
-  });
-
-  it("bara adressen saknas – ett konto från de två dygnen utan den: inget kort, och toppraden säger Huset", async () => {
-    seeda({ adress: null, kopeskilling: 325000000n, agarandel: 100 });
-    ettKvitto();
-    const html = await startsidan();
-    expect(kortet(html)).toBeNull();
-    expect(text(html.slice(0, html.indexOf("<main")))).toContain("|Huset|");
-  });
-
-  it("adress och köpeskilling saknas: kortet frågar efter köpeskillingen, inte adressen", async () => {
-    seeda({ adress: null, kopeskilling: null });
-    ettKvitto();
-    expect(kortetsFraga(await startsidan())).toBe(kopeskillingsfragan());
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -449,13 +360,11 @@ describe("kortet frågar inte efter adressen", () => {
 // ---------------------------------------------------------------------------
 
 describe("varje svar sparas när det ges", () => {
-  it("köpeskillingen sparas direkt, och den som kliver ur ser kortet peka på andelen", async () => {
+  it("köpeskillingen sparas direkt, och nästa fråga är andelen", async () => {
     seeda({});
     const dit = await omdirigering(sparaKopeskillingen({}, fd({ kopeskilling: "3 250 000" })));
     expect(dit).toBe(UPPGIFTENS_SOKVAG.agarandel);
     expect(h.db.tabell("bostad")[0].kopeskilling).toBe(325000000n);
-    ettKvitto();
-    expect(kortetsFraga(await startsidan())).toBe(andelsfragan());
   });
 
   it("köpeskillingen är obligatorisk i kortets fråga: tomt sparar ingenting", async () => {
@@ -491,20 +400,11 @@ describe("varje svar sparas när det ges", () => {
 // 5. Kortet forsvinner, och kommer inte tillbaka for en inbjudan
 // ---------------------------------------------------------------------------
 
-describe("kortet försvinner när inget är obesvarat", () => {
-  it("köpeskilling och andel besvarade – som kontot som redan finns: inget kort", async () => {
-    seeda({ kopeskilling: 325000000n, agarandel: 50 });
-    ettKvitto();
-    const html = await startsidan();
-    expect(kortet(html)).toBeNull();
-    expect(kvittolankar(html)).toEqual(["/kostnad/nytt?fran=/"]);
-  });
-
-  it("andelen 100 %: sista svaret leder hem, och kortet är borta", async () => {
+describe("svaret på andelen leder vidare", () => {
+  it("andelen 100 %: svaret leder hem", async () => {
     seeda({ kopeskilling: 325000000n });
     ettKvitto();
     expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "100" })))).toBe("/");
-    expect(kortet(await startsidan())).toBeNull();
   });
 
   // Sedan 2026-12-18 leder Spara ägarandelen under 100 % till
@@ -524,7 +424,7 @@ describe("kortet försvinner när inget är obesvarat", () => {
     expect(steget).toMatch(helText(stegetsLydelse("Meningen under andelen")));
   });
 
-  it("andelen 50 %, och hoppas inbjudan över kommer kortet inte tillbaka", async () => {
+  it("andelen 50 %: inbjudningssteget går att hoppa över", async () => {
     seeda({ kopeskilling: 325000000n });
     ettKvitto();
     expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "50" })))).toBe("/bostaden/bjud-in");
@@ -532,9 +432,6 @@ describe("kortet försvinner när inget är obesvarat", () => {
       (await BjudInSida({ searchParams: Promise.resolve({}) })) as ReactElement,
     );
     expect(text(erbjudande)).toContain(`|${stegetsLydelse("Textknappen")}|`);
-    // Hon hoppar over. Ingen inbjudan finns.
-    expect(h.db.tabell("inbjudan")).toHaveLength(0);
-    expect(kortet(await startsidan())).toBeNull();
   });
 });
 
@@ -560,7 +457,7 @@ describe("Ange ägarandelen i exportvyn öppnar andelsfrågan", () => {
     // Sedan 2026-12-16 besvaras den i en fråga i taget, som sedan
     // 2026-12-27 öppnar frågan direkt, utan ett extra Svara
     // (docs/design.md, "Checklistan").
-    expect(await omdirigering(SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`);
+    expect(await omdirigering(SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toMatch(new RegExp(`^${esc(UPPGIFTENS_SOKVAG.agarandel)}\\?fran=export(&|$)`));
 
     const fraga = renderToStaticMarkup(
       (await AndelSida({ searchParams: Promise.resolve({ fran: "export" }) })) as ReactElement,
@@ -716,28 +613,6 @@ describe("texterna läses ur design.md", () => {
   // "raden under Förs till-talet när andelen inte är angiven" togs bort
   // 2026-12-03: en deklaration visar inga belopp forran andelen ar besvarad
   // (CLAUDE.md, "Deklarationerna"), sa raden gar inte langre att na.
-});
-
-// ---------------------------------------------------------------------------
-// Kortets underrubrik, och installningarnas tomma rader – ur design.md
-// ---------------------------------------------------------------------------
-
-/** Underrubriken under kortets fraga – styckets hela text, aldrig en delstrang. */
-function kortetsUnderrubrik(html: string): string | null {
-  const k = kortet(html);
-  return k ? (k.match(/<p[^>]*>([^<]*)<\/p>/)?.[1] ?? null) : null;
-}
-
-describe("kortets underrubrik läses ur design.md", () => {
-  it("köpeskillingen: underrubriken säger att talet förs in på blanketten", async () => {
-    // **Kortets underrubrik för köpeskillingen är:** *"Du för in den på K5 eller K6 den dag du säljer."*
-    const lydelse = ur(/\*\*Kortets underrubrik för köpeskillingen är:\*\* \*"([^"]+)"\*/);
-    seeda({});
-    ettKvitto();
-    const html = await startsidan();
-    expect(kortetsFraga(html)).toBe(kopeskillingsfragan());
-    expect(kortetsUnderrubrik(html)).toBe(lydelse);
-  });
 });
 
 // Tabellen under "Inställningssidan": vilka rader som sager "Inte angiven"
@@ -952,7 +827,6 @@ describe("bostadsfrågorna följer på ägarandelen", () => {
     expect(await omdirigering(sparaAndelen({}, fd({ agarandel: "100" })))).toBe("/bostaden/fragor?fran=andel");
     // Andelen är sparad redan nu – kedjan kan avbrytas här.
     expect(h.db.tabell("medlemskap")[0].agarandel).toBe(100);
-    expect(kortet(await startsidan())).toBeNull();
   });
 
   it("besvarade frågor: ingen omväg, hem som förut", async () => {

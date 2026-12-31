@@ -45,6 +45,7 @@ import { arGiltigtId } from "@/lib/giltigt-id";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
 import { prisma } from "@/lib/prisma";
 import { upphovsrad } from "@/lib/samagande";
+import { forslagPagar } from "@/lib/deklarationsforslag";
 import { antalMedlemmar, kravBostad } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -90,7 +91,7 @@ export default async function KostnadSida({
   if (!arGiltigtId(id)) notFound();
   const { bostadId, anvandareId } = await kravBostad();
 
-  const [kostnad, bostad, projektRader, medlemmar] = await Promise.all([
+  const [kostnad, bostad, projektRader, medlemmar, sorteras] = await Promise.all([
     prisma.kostnad.findFirst({
       where: { id, bostad_id: bostadId },
       include: {
@@ -105,6 +106,10 @@ export default async function KostnadSida({
       select: { id: true, namn: true, ar: true },
     }),
     antalMedlemmar(bostadId),
+    // Sorteringen – arbetet kvittot hor till och fragan vad det gallde – syns
+    // bara medan lasaren har ett deklarationsforslag pa gang (docs/design.md,
+    // "Deklarationsförslaget").
+    forslagPagar(bostadId, anvandareId),
   ]);
   if (!kostnad) notFound();
 
@@ -186,6 +191,7 @@ export default async function KostnadSida({
         bilagor={bilagor}
         arkiverad={kostnad.arkiverad}
         projekt={projekt}
+        sorteras={sorteras}
         lasVarden={{
           huvudrad: {
             leverantor: kostnad.leverantor?.trim() || null,
@@ -197,7 +203,7 @@ export default async function KostnadSida({
           datum: datum ?? "–",
           leverantor: kostnad.leverantor ?? "–",
           kvittodatumNotisText,
-          grupperingar,
+          grupperingar: sorteras ? grupperingar : [],
           forsvinnerMed,
           // Kvittots hela privata del, hur den an delats – samma tal som
           // listorna visar (src/doman/berakningar.ts, privatBelopp). Inte
@@ -223,6 +229,7 @@ export default async function KostnadSida({
           // arkiverat): da raknas det inte, och sidan fragar vad det gallde
           // (CLAUDE.md, "Kvittona efter försäljningen").
           utanProjekt:
+            (sorteras || kostnad.raknas_inte_med === true) &&
             !kostnad.arkiverad &&
             kopplatProjektId === "" &&
             !raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad))

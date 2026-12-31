@@ -17,3 +17,7 @@ export function forsaljningsdatumFel(datum: string, idag: string): string | null
   if (datum > idag) return FORSALJNINGSDATUM_I_FRAMTIDEN;
   return null;
 }
+
+/** Hjalptexten under priset nar bostaden har fler an en medlem (docs/design.md,
+ *  Deklarationsresan, 2026-12-05). Appen raknar sjalv ut var och ens del. */
+export const FORSALJNINGSPRIS_HELA_BOSTADEN = "Hela bostadens pris, också om ni är flera som säljer.";

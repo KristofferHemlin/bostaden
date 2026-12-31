@@ -87,6 +87,8 @@ Det ändrar vilket svar som är rätt på fråga 5, inte hur svaret räknas, så
 
 **Gränsen ändras inte av att etiketten gjorde det.** Agenten frågade 2026-10-19 om 0–2 fortfarande stämmer när 2 heter *Ganska bra skick* i stället för *Slitet skick*, och frågan var befogad – den gamla motiveringen talade om "ett dåligt skick vid förvärvet", vilket inte längre beskriver en tvåa. Men det var motiveringen som var slarvig, inte gränsen: siffran ger samma faktor som förut, och det är faktorn som avgör vad som står på spel. **Hur mycket som kan försvaras hänger på talet, inte på ordet.**
 
+**Fråga 6 och 7 ställs båda efter försäljningen sedan 2026-12-31**, eftersom sorteringen flyttade in i deklarationsförslaget (se *Deklarationsförslaget är ett val*). De är fortfarande två frågor på två ställen: skicket vid förvärvet när arbetet sorteras, skicket vid försäljningen bland förslagets frågor. Stycket nedan är skälet till ordningen dessförinnan.
+
 **Fråga 6 ställs tidigt, fråga 7 sent.** Skicket vid förvärvet är det som blir omöjligt att minnas – det ska fångas medan det går. Skicket vid försäljningen kan inte besvaras i förväg, eftersom det handlar om hur något ser ut efter års användning.
 
 ### Beräkningen
@@ -502,6 +504,20 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Samma exempel med köpkostnader, också testfall:** Saras köpkostnader 2023 är 20 000 kr, Alis för hans andel 2024 är 7 500 kr. **Delförsäljningen:** inköpspris (1 000 000 + 20 000) × 50 % = **510 000 kr**, och med 0 kr i försäljningsutgifter **förlust 60 000 kr**. **Sara vid slutförsäljningen:** inköpspris **510 000 kr** – den andra halvan av hennes köpkostnader. **Ali:** inköpspris 500 000 + 7 500 = **507 500 kr**. Förbättringsutgifterna är desamma som utan köpkostnader.
 
+### Deklarationsförslaget är ett val
+
+**Beslutat av Kristoffer 2026-12-31**, efter hans fråga om den som deklarerar utanför appen och bara vill ha sitt underlag. När något är sålt har hon ett underlag, och det är klart utan en enda fråga. Ett deklarationsförslag är ett val därefter, per person och försäljning.
+
+**Utan ett valt förslag ställer appen inga deklarationsfrågor, ber inte om sortering och visar inga avdragsbelopp.** Det gäller varje skärm, också en gammal länk: sidorna inne i förslaget leder till sidan före det. Där den här filen säger att deklarationen frågar eller väntar på svar menas ett förslag hon har börjat på.
+
+**Underlaget är det hon har sparat, inte vad hon får dra av.** Köpet, försäljningen och kvittona, summerade som i kvittolistan: bostadens del efter ROT och försäkringsersättning. Ingen tidsgräns, tröskel, skickfaktor eller ägarandel räknas in. Ett kvitto som hon sagt inte hör till bostaden, som hon valt bort, som är daterat före köpet eller vars arbete gjordes efter försäljningen är inte med i summan, men finns i filen med sitt skäl. Den som köpt in sig får inte kvitton från före sitt köp, och en delförsäljning har kvittona till och med sin dag. **Saknas en fil laddas ingenting ner**, eftersom en ofullständig fil ser hel ut.
+
+**Att markera bostaden som såld frågar bara om köpekontraktets datum.** Försäljningspriset är en fråga i förslaget.
+
+**Valet sparas i tabellen `deklarationsforslag`**, en rad per person, bostad och försäljning, med `avslutat_at` när hon valt *Jag deklarerar på annat sätt*. Att avsluta raderar inget svar, och att börja igen tar vid där hon var. **Valet ändrar aldrig ett tal**, bara om frågorna visas. Det är hennes eget: en annan delägares förslag påverkas inte. Svaren är gemensamma eller egna precis som förut. Den som börjar på en andel hon markerat som redan deklarerad har den inte deklarerad längre.
+
+**Sorteringen finns bara i förslaget, alltså efter försäljningen.** Kristoffers skäl: många deklarerar på annat sätt, och den som gör det ska inte ha sorterat i onödan. Priset är att frågan om skicket vid förvärvet ställs senare än när hon minns det bäst. Arbeten som redan är sorterade behåller sina svar, används i förslaget och går att ändra. Att öppna eller ändra ett sådant arbete går också utan ett förslag.
+
 ### Deklarationerna
 
 **Beslutat av Kristoffer 2026-12-03.** Underlaget är inte ett dokument utan en eller flera deklarationer – **en per försäljning**. Ensam ägare och delägare som köpte samma dag har en: slutförsäljningen. Fick delägarna sina andelar vid olika tillfällen har den som sålt en andel två – delförsäljningen och slutförsäljningen – och den som köpte en. Hur listan ser ut står i `docs/design.md` under *Deklarationsresan*.
@@ -548,11 +564,11 @@ Frågorna per försäljning:
 
 **Urvalet är detsamma som *Återstår* i underlaget** – de kvitton som där kan ändra talen – och omfattar alltså inte ett kvitto daterat före tillträdet, eller efter försäljningen med svaret att arbetet gjordes efter. Ett kvitto daterat efter försäljningen med frågan om arbetet obesvarad får den frågan först. Den som köpt in sig får inga frågor om kvitton från före sin andel, av samma skäl som skickfrågan. En delförsäljning frågar om kvittona fram till och med sin dag.
 
-**Före försäljningen är de påminnelser, inget krav** (beslutet 2026-12-15 om nästa steg på översikten står kvar).
+**Före försäljningen ber appen inte om sortering alls**, sedan 2026-12-31. Bara ett kvitto utan belopp eller datum har en påminnelse. Beslutet 2026-12-15 om sortering som nästa steg på översikten är ersatt av *Deklarationsförslaget är ett val*.
 
-**En redan deklarerad delförsäljning har inga frågor och inga belopp**, bara en rad som säger vad som såldes och när. Svaret går att ändra.
+**En redan deklarerad delförsäljning har inga frågor och inga belopp**, bara sitt underlag. Svaret går att ändra genom att börja på ett förslag.
 
-**Innan något är sålt finns ingen deklaration att visa, och inga avdragsbelopp – inte heller preliminära.** Vyn visar det hon samlat och vad som behövs när det blir dags att sälja. Det ersätter beslutet att underlaget visar sida 1 och sida 2 med sina tal under ägandet, och raden i testlistan om en osåld bostad. Vad hon betalat per år är inget avdragsbelopp och får visas.
+**Innan något är sålt finns ingen flik för deklarationen, och inga avdragsbelopp – inte heller preliminära.** Till 2026-12-31 fanns en vy som visade det hon samlat och vad som behövs när det blir dags att sälja. Vad hon betalat per år är inget avdragsbelopp och får visas.
 
 **Slutförsäljningens kort har resultatet sist, som delförsäljningens.** Beslutat av Kristoffer 2026-12-05, efter testet med Sara och Ali: delförsäljningen visade *Förlust*, slutförsäljningen bara sina rader, och den som ville jämföra med Skatteverkets e-tjänst fick räkna själv. **Raden räknas som Skatteverket räknar:** försäljningspris − försäljningsutgifter − inköpspris − ruta 4 − ruta 5 – för en bostadsrätt med namnet *Vinst före föreningens tal*, se *Bostadsrättens föreningstal* – med de tal kortet visar – hela bostadens vid gemensamma belopp, läsarens del vid bara min andel, och ruta 4 och 5 avrundade som de står. Negativt är en förlust, och talet är före Skatteverkets minskning av den. Under det står den avdragsgilla eller skattepliktiga delen, som för delförsäljningen. **Räkneexemplet, mätt i produktionen 2026-12-05:** Ali, egna belopp: 700 000 − 20 000 − 507 500 − 45 000 − 30 000 = **vinst 97 500 kr**.
 
@@ -765,6 +781,8 @@ Dessa fall måste finnas och passera. De sex första är verifierade mot Skattev
 - En osåld bostad ger ingen deklaration och inga avdragsbelopp, bara det hon samlat (ändrat 2026-12-03, se *Deklarationerna*)
 - En deklaration visar inga belopp förrän varje obligatorisk fråga är besvarad, och en utan kvitton kan vara klar
 - En redan deklarerad delförsäljning har inga frågor och inga belopp
+- Utan ett valt deklarationsförslag leder varje sida inne i förslaget till sidan före det, och ingen skärm visar en fråga, en sortering eller ett avdragsbelopp
+- Underlagets summa: 10 000 kr med 3 000 kr ROT och 2 500 kr 2023, 4 000 kr 2021 och 7 777 kr daterat före köpet ger 9 500 kr, 4 000 kr och totalt 13 500 kr, med 7 777 kr utanför summan
 - En såld bostad med `skick_forsaljning` = null för ett projekt läsaren ägde något av har en obesvarad fråga i deklarationen och visar inga belopp (ändrat 2026-12-03, se *Deklarationerna*)
 
 **Raden löd till 2026-12-03 "… ger en varning i exporten, inte en spärr", och till 2026-10-26 "… blockerar exporten".** Sedan deklarationen väntar på sina svar är skicket en fråga, varken en varning eller en spärr av exporten.

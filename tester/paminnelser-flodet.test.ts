@@ -336,8 +336,8 @@ describe("Dags att deklarera, i appen", () => {
     expect(kortet()).toBeNull();
   });
 
-  it("knappen öppnar deklarationen för bostaden hon sålde, fast en annan är öppen", async () => {
-    expect(await dit(() => deklareraGET())).toBe("/export/forsaljning");
+  it("knappen öppnar underlaget för bostaden hon sålde, fast en annan är öppen", async () => {
+    expect(await dit(() => deklareraGET())).toBe("/export/underlag/forsaljning");
     expect(h.db.tabell("anvandare").find((a) => a.id === ANNA)?.aktiv_bostad_id).toBe(SALD);
   });
 

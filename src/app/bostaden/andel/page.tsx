@@ -4,6 +4,7 @@
 
 import { Skarm } from "@/components/skarm";
 import { UPPGIFTENS_TEXT } from "@/lib/bostadsuppgifter";
+import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
 import { AndelFormular } from "../formular";
 import { TILL_OVERSIKTEN, lasFragesidan } from "../sida";
 
@@ -14,19 +15,23 @@ export const dynamic = "force-dynamic";
 export default async function AndelSida({
   searchParams,
 }: {
-  searchParams: Promise<{ fran?: string }>;
+  searchParams: Promise<{ fran?: string; tillbaka?: string }>;
 }) {
   const { bostadsnamn, egenAndel } = await lasFragesidan();
-  const franExport = (await searchParams)?.fran === "export";
+  const sok = await searchParams;
+  const franExport = sok?.fran === "export";
+  // Fran deklarationsforslagets fraga: tillbaka dit efter svaret.
+  const tillbaka = franExport ? tolkaTillbaka(sok?.tillbaka) : null;
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={UPPGIFTENS_TEXT.agarandel.fraga}
-      bakLank={franExport ? { href: "/export", text: "Deklaration" } : TILL_OVERSIKTEN}
+      bakLank={franExport ? forslagetsBakatlank(tillbaka) : TILL_OVERSIKTEN}
     >
       <AndelFormular
         forval={egenAndel === null ? "" : String(egenAndel).replace(".", ",")}
         franExport={franExport}
+        tillbaka={tillbaka}
       />
     </Skarm>
   );

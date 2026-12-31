@@ -21,7 +21,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -75,7 +75,7 @@ function seeda({ frittKvitto = true } = {}) {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Kvarnvägen 3", upplatelseform: "fastighet",
-    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
+    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30"), ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   let s = 0;
@@ -317,6 +317,8 @@ describe("projektets sida", () => {
   });
 
   it("Frågorna visar tre svar, resten bakom Visa alla svar, och Skick vid försäljningen säger Frågas när du sålt", async () => {
+    // Raden säger så medan bostaden är osåld.
+    h.db.tabell("bostad")[0].forsaljningsdatum = null;
     const s = await sidan(FONSTER);
     const rubrik = [...s.div.querySelectorAll("h2")].find((e) => e.textContent === "Frågorna")!;
     const delen = rubrik.closest("section")!;

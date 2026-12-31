@@ -1,15 +1,13 @@
 "use client";
 
-// Huvudmeny for alla inloggade sidor: Oversikt, Kvitton, Deklaration.
-// Ordningen foljer hur ofta man gar dit (docs/design.md, Navigation): kvitto-
-// listan ar nast efter oversikten den man anvander mest, och deklarationen
-// besoks forst vid forsaljning. Fliken Högar togs bort 2026-12-21 (beslutat
-// av Kristoffer): sorteringen nas fran kvittolistan, och deklarationen leder
-// dit sjalv, sa hogarnas sidor hor till fliken Kvitton.
+// Huvudmeny for alla inloggade sidor: Oversikt och Kvitton, och Underlag nar
+// det finns en forsaljning (docs/design.md, "Fliken Underlag", beslutat av
+// Kristoffer 2026-12-31; till dess fanns fliken Deklaration alltid). Aldrig
+// fler an tre flikar. Sorteringen hor till deklarationsforslaget, sa hogarnas
+// sidor hor till fliken Underlag.
 // Fliken heter "Kvitton" mot anvandaren (docs/design.md, "Ordval i
-// granssnittet") aven om rutten och entiteten fortfarande heter kostnad. Fliken
-// till /export heter "Deklaration" – sidan heter Deklarationsunderlag, och
-// "underlag" ar vart ord snarare an anvandarens.
+// granssnittet") aven om rutten och entiteten fortfarande heter kostnad. Rutten
+// bakom Underlag heter fortfarande /export.
 //
 // Mobil (docs/design.md, Navigation): navigationen ligger fast i skarmens
 // nederkant, lika breda falt, alltid synliga. Toppmeny pa mobil kraver att
@@ -29,11 +27,13 @@
 // till hoger i TOPPRADEN – pa bade mobil och skrivbord. Kugghjulet hor aldrig
 // hemma i bottenraden: etiketten "Installningar" ar dubbelt sa bred som de andra
 // fliktexterna och gor raden ojamn, och en femte flik trangs mot kanten pa en
-// smal skarm. Bottenraden ar tre jamnbreda flikar, ingenting annat.
+// smal skarm. Bottenraden ar tva eller tre jamnbreda flikar, ingenting annat.
 // <Installningslank> renderas darfor separat av <Skarm> i toppraden.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useHarForsaljning } from "@/components/bostadsvaxlare";
+import { UNDERLAG } from "@/lib/underlag-text";
 import { installningarHref } from "@/lib/installningar-fran";
 
 interface NavPost {
@@ -51,22 +51,20 @@ const POSTER: NavPost[] = [
     aktiv: (s) =>
       s === "/kostnad" ||
       s.startsWith("/kostnad/") ||
-      s === "/hogar" ||
-      s.startsWith("/hogar/") ||
       s === "/projekt" ||
       s.startsWith("/projekt/"),
     Ikon: KvittoIkon,
   },
-  {
-    href: "/export",
-    text: "Deklaration",
-    // Varje sida under /export och /forsaljning hor till deklarationen:
-    // forsaljningen, delforsaljningen, en-i-taget-fragorna och underlaget.
-    // Till 2026-12-17 markerades bara de tva rotsidorna.
-    aktiv: (s) => s === "/export" || s.startsWith("/export/") || s === "/forsaljning" || s.startsWith("/forsaljning/"),
-    Ikon: BlankettIkon,
-  },
 ];
+
+const UNDERLAGSFLIKEN: NavPost = {
+  href: "/export",
+  text: UNDERLAG,
+  // Varje sida under /export, /forsaljning och /hogar hor till underlaget:
+  // nedladdningen, forslagets sidor, forsaljningsuppgifterna och sorteringen.
+  aktiv: (s) => ["/export", "/forsaljning", "/hogar"].some((rot) => s === rot || s.startsWith(`${rot}/`)),
+  Ikon: BlankettIkon,
+};
 
 const INSTALLNINGAR: NavPost = {
   href: "/installningar",
@@ -77,21 +75,23 @@ const INSTALLNINGAR: NavPost = {
 
 export function Toppnavigering() {
   const sokvag = usePathname() ?? "/";
+  const poster = useHarForsaljning() ? [...POSTER, UNDERLAGSFLIKEN] : POSTER;
 
   return (
     <nav
       aria-label="Huvudmeny"
       className={[
-        // Mobil: fast forankrad i nederkant, tre lika breda falt. Kugghjulet
+        // Mobil: fast forankrad i nederkant, lika breda falt. Kugghjulet
         // ligger inte har utan i toppraden (se <Installningslank>).
-        "fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)]",
+        "fixed inset-x-0 bottom-0 z-20 grid border-t border-linje bg-yta-upphojd pb-[env(safe-area-inset-bottom)]",
         // Skrivbord: tillbaka i flodet, inline i toppraden mellan adressen och
         // kugghjulet. shrink-0 – flikarna behaller alltid sin fulla bredd, det
         // ar adressen (flex-1) som kapas nar utrymmet tryter, aldrig flikarna.
         "sm:static sm:z-auto sm:flex sm:shrink-0 sm:items-center sm:border-t-0 sm:bg-transparent sm:pb-0",
+        poster.length === 3 ? "grid-cols-3" : "grid-cols-2",
       ].join(" ")}
     >
-      {POSTER.map((post) => {
+      {poster.map((post) => {
         const aktiv = post.aktiv(sokvag);
         return (
           <Link
@@ -195,7 +195,7 @@ function KvittoIkon({ className }: { className?: string }) {
   );
 }
 
-// Deklaration: en blankett – ett dokument med vikt horn och rader.
+// Underlag: en blankett – ett dokument med vikt horn och rader.
 function BlankettIkon({ className }: { className?: string }) {
   return (
     <Ikon className={className}>

@@ -266,23 +266,9 @@ describe("kvittolistans årssektioner vid 390 px, mätt i Chrome", () => {
     expect(r.map((x) => x.text)).toEqual(vantadeRubriker(fall.dagar));
     for (const x of r) expect(x.hojd, `rubriken "${x.text}" ska synas`).toBeGreaterThan(0);
 
-    // Ingangen till fragorna star overst, utanfor alla sektioner, och syns.
-    // Den ar ett kort sedan 2026-11-13: lanken hittas pa kortets rubrik, hela
-    // rubrikens text (docs/design.md, Kvittolistan).
-    const ingang = `${fall.dagar.length} kvitton att sortera`;
-    const placering = await utvardera<{ finns: boolean; iSektion: boolean; hojd: number; foreForsta: boolean }>(`(() => {
-      const el = [...document.querySelectorAll('a')].find(a => [...a.querySelectorAll('h2')].some(h => h.textContent === ${JSON.stringify(ingang)}));
-      if (!el) return { finns: false, iSektion: false, hojd: 0, foreForsta: false };
-      const forsta = document.querySelector('details');
-      return {
-        finns: true,
-        iSektion: el.closest('details') !== null,
-        hojd: el.getBoundingClientRect().height,
-        foreForsta: !!forsta && !!(el.compareDocumentPosition(forsta) & Node.DOCUMENT_POSITION_FOLLOWING),
-      };
-    })()`);
-    expect(placering).toEqual({ finns: true, iSektion: false, hojd: placering.hojd, foreForsta: true });
-    expect(placering.hojd).toBeGreaterThan(0);
+    // Ingen ingang till sorteringen star i listan sedan 2026-12-31: den finns
+    // bara inne i ett deklarationsforslag (docs/design.md, "Fliken Underlag").
+    expect(await utvardera<boolean>("document.body.textContent.includes('att sortera')")).toBe(false);
 
     // Utan betaldatum: rubriken synlig, sist, och fälls som ett år – med
     // samma rubrikrad som åren. Till 2026-11-16 stod den alltid öppen och utan

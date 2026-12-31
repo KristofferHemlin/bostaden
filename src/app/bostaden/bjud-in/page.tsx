@@ -35,7 +35,7 @@ export default async function BjudInSida({
     // med formularet nar inbjudan ar skapad.
     <Skarm
       bostadsnamn={bostadsnamn}
-      bakLank={franExport ? { href: "/export", text: "Deklaration" } : TILL_OVERSIKTEN}
+      bakLank={franExport ? { href: "/export", text: "Underlag" } : TILL_OVERSIKTEN}
       egnaKort
     >
       <Inbjudningserbjudande

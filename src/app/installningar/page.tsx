@@ -28,11 +28,15 @@ export default async function InstallningarSida({
 }: {
   searchParams: Promise<{ fran?: string }>;
 }) {
-  // Bakatlanken leder till fliken hon kom fran och namnger den – fran
-  // oversikten, eller utan ?fran=, visas ingen (src/lib/installningar-fran.ts).
-  const bakLank = tillbakaFranInstallningar((await searchParams).fran);
   const anvandare = await kravAnvandare();
   const { bostadId, agarandel, bostader } = await kravBostad();
+  // Bakatlanken leder till fliken hon kom fran och namnger den – fran
+  // oversikten, eller utan ?fran=, visas ingen (src/lib/installningar-fran.ts).
+  // Fliken Underlag finns bara nar nagot ar salt.
+  const bakLank = tillbakaFranInstallningar(
+    (await searchParams).fran,
+    bostader.find((b) => b.id === bostadId)?.harForsaljning ?? false,
+  );
   const [bostad, andelar, perioder, medlemmarnasKop, antalKvitton, harTips, mejlval] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     hamtaAndelar(bostadId),

@@ -25,7 +25,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -78,12 +78,6 @@ function kortetsText(adress: string): { rubrik: string; rad: string } {
   const rad = celler.find((c) => c[0] === "Rad")?.[1];
   if (!rubrik || !rad) throw new Error("tabellen | Del | Text | saknar Rubrik eller Rad");
   return { rubrik: rubrik.replace("{adress}", adress), rad };
-}
-/** Primärknappens text i slutförsäljningens kort. */
-function svaraPaFragorna(): string {
-  const m = design().match(/har det sist en primärknapp, \*\*"([^"]+)"\*\*/);
-  if (!m) throw new Error("design.md saknar primärknappen i slutförsäljningens kort");
-  return m[1];
 }
 /** Raden om att 0 kr är rätt: citatet efter stycket om den. */
 function ingaForbattringar(): string {
@@ -147,7 +141,9 @@ describe("A och B: översikten för en såld bostad", () => {
     expect(orange(sida)).toEqual(["Lägg till kvitto"]);
   });
 
-  it("såld utan kvitton, frågor kvar: kortet ur design.md, och Svara på frågorna är enda orange", async () => {
+  // Översikten bär inga frågor efter försäljningen (docs/design.md, "Fliken
+  // Underlag"): raden tillbaka till förslaget är grå, inte orange.
+  it("såld utan kvitton, frågor kvar: kortet ur design.md, och inget orange", async () => {
     seeda({ sald: true });
     const sida = await oversikten();
     const { rubrik, rad } = kortetsText(ADRESS);
@@ -157,12 +153,11 @@ describe("A och B: översikten för en såld bostad", () => {
     expect(ren(kort.querySelector("h2")?.textContent)).toBe(rubrik);
     expect(ren(kort.querySelector("p")?.textContent)).toBe(rad);
     expect(laggTill(sida), "ingen Lägg till kvitto på översikten").toEqual([]);
-    expect(orange(sida)).toEqual([svaraPaFragorna()]);
-    const knapp = sida.querySelector("[data-svara-pa-fragorna]");
-    expect(knapp?.getAttribute("href")).toBe("/export/forsaljning");
+    expect(orange(sida)).toEqual([]);
+    expect(sida.querySelector("[data-fortsatt-forslaget]"), "raden tillbaka till förslaget").not.toBeNull();
   });
 
-  it("såld med kvitton, frågor kvar: ingen Lägg till kvitto på översikten, men på fliken Kvitton, och Svara på frågorna orange", async () => {
+  it("såld med kvitton, frågor kvar: ingen Lägg till kvitto på översikten, men på fliken Kvitton, och inget orange", async () => {
     seeda({ sald: true });
     ettKvitto();
     const sida = await oversikten();
@@ -170,10 +165,10 @@ describe("A och B: översikten för en såld bostad", () => {
     expect(laggTill(sida), "ingen Lägg till kvitto på översikten").toEqual([]);
     const lista = await rendera(KvittolistaSida({ searchParams: Promise.resolve({}) }));
     expect(laggTill(lista).length, "fliken Kvitton behåller sin").toBe(1);
-    expect(orange(sida)).toEqual([svaraPaFragorna()]);
+    expect(orange(sida)).toEqual([]);
   });
 
-  it("såld utan kvitton, klar: inget kort, 0 kr är rätt en gång, och Öppna underlaget är enda orange", async () => {
+  it("såld utan kvitton, klar: inget kort, 0 kr är rätt en gång, och Öppna deklarationsförslaget är enda orange", async () => {
     seeda({ sald: true });
     await gorDeklarationenKlar(h.db, X);
     const sida = await oversikten();
@@ -181,7 +176,7 @@ describe("A och B: översikten för en såld bostad", () => {
     expect(sida.querySelector("[data-sald-utan-kvitton]"), "kortet visas inte när deklarationen är klar").toBeNull();
     expect(laggTill(sida)).toEqual([]);
     expect(ren(sida.textContent).split("0 kr är rätt").length - 1, "beskedet står en gång").toBe(1);
-    expect(orange(sida)).toEqual(["Öppna underlaget"]);
+    expect(orange(sida)).toEqual(["Öppna deklarationsförslaget"]);
   });
 });
 

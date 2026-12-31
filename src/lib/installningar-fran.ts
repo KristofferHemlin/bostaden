@@ -16,7 +16,7 @@ export const FLIKAR_TILLBAKA = {
   // Fliken Högar togs bort 2026-12-21 (beslutat av Kristoffer): hogarna hor
   // till fliken Kvitton. Nyckeln ar kvar for en gammal adress med ?fran=projekt.
   projekt: { href: "/kostnad", text: "Kvitton" },
-  deklaration: { href: "/export", text: "Deklaration" },
+  deklaration: { href: "/export", text: "Underlag" },
 } as const;
 
 export type FlikTillbaka = keyof typeof FLIKAR_TILLBAKA;
@@ -24,8 +24,8 @@ export type FlikTillbaka = keyof typeof FLIKAR_TILLBAKA;
 /** Fliken en sokvag hor till, eller null for oversikten och sidor utan flik. */
 export function flikForSokvag(sokvag: string): FlikTillbaka | null {
   const under = (rot: string) => sokvag === rot || sokvag.startsWith(`${rot}/`);
-  if (under("/kostnad") || under("/hogar") || under("/projekt")) return "kvitton";
-  if (under("/export") || under("/forsaljning")) return "deklaration";
+  if (under("/kostnad") || under("/projekt")) return "kvitton";
+  if (under("/export") || under("/forsaljning") || under("/hogar")) return "deklaration";
   return null;
 }
 
@@ -35,10 +35,14 @@ export function installningarHref(sokvag: string): string {
   return flik ? `/installningar?fran=${flik}` : "/installningar";
 }
 
-/** Bakatlanken pa installningssidan, eller undefined nar ingen ska visas. */
+/** Bakatlanken pa installningssidan, eller undefined nar ingen ska visas.
+ *  Underlag finns bara for en bostad med en forsaljning: fran "Markera som
+ *  såld" i en osald bostad finns ingen flik att ga tillbaka till. */
 export function tillbakaFranInstallningar(
   fran: string | undefined,
+  harForsaljning = true,
 ): { href: string; text: string } | undefined {
   if (!fran || !Object.hasOwn(FLIKAR_TILLBAKA, fran)) return undefined;
+  if (fran === "deklaration" && !harForsaljning) return undefined;
   return { ...FLIKAR_TILLBAKA[fran as FlikTillbaka] };
 }

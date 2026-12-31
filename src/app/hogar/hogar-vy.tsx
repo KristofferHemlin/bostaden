@@ -1,33 +1,28 @@
-// Kvittona i hogar – fliken Hogar, som ersatte Projekt (beslutat av
-// Kristoffer 2026-12-21, alternativ A). Sidan ar en lista over hogarna
-// (beslutat samma dag, designforslaget for hogsidan, alternativ C): finns
-// kvitton utan hog star en rad overst med knappen som oppnar valet av kvitton
-// (./valj), forsta skarmen i flodet som svarar for dem (./svara). Hogarna –
-// ocksa projekt fran fore hogarna – oppnas pa projektets egen sida, dar svaren
-// gar att andra som forut. Kvitton som saknar belopp eller datum kompletteras
-// fran kvittolistan och deklarationens fragor, inte har.
+// Sorteringen i deklarationsforslaget (docs/design.md, "Deklarationsförslaget"
+// och "Sortera kvittona"). ./valj ar valet av kvitton, forsta skarmen, som
+// leder till svaren for dem (./svara). Listan har visar det som ar sorterat:
+// arbetena oppnas pa sin egen sida, dar svaren gar att andra.
 //
-// Fore forsaljningen ar urvalet kvitton som gar att lagga i en hog. Efter den
-// ar det slutforsaljningens kvittofragor (src/doman/kvittofragor.ts), sa att
-// listan och checklistan aldrig sager olika om vilka kvitton som behover ett
-// svar. En delforsaljning har egna hogar (./[deklaration]). Ingenting har
-// raknar ett tal.
+// Sedan 2026-12-31 finns sorteringen bara i ett deklarationsforslag; till dess
+// var den en flik ocksa medan hon agde bostaden. Urvalet ar forsaljningens
+// kvittofragor (src/doman/kvittofragor.ts), sa att listan och checklistan
+// aldrig sager olika. En delforsaljning har sina egna (./[deklaration]).
+// Ingenting har raknar ett tal.
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Kort, Skarm } from "@/components/skarm";
-import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
-import { HOGARNAS_ADRESS, HOGARNAS_ORDNING, HOGENS_NAMN, SORTERA_KVITTON, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
-import { SORTERA_KVITTONA as SORTERA_KVITTONA_RUBRIK } from "@/app/kostnad/kvitton-utan-projekt";
-import { deklarationensAdress } from "@/lib/tillbaka";
+import { HOGARNAS_ORDNING, HOGENS_NAMN, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
+import { SORTERA_KVITTONA } from "@/lib/hogar";
+import { deklarationensAdress, forslagetsForstaSida, svaraAdress } from "@/lib/tillbaka";
+import { valjKvittonAdress } from "@/lib/forslagets-vag";
+import { DEKLARATIONSFORSLAG, VILKA_HOR_IHOP, VILKA_HOR_IHOP_RAD } from "@/lib/underlag-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 import { bostadHeader } from "@/lib/bostad-header";
-import { kvittoradText } from "@/lib/kvittolista";
 import { prisma } from "@/lib/prisma";
-import { sparadDag } from "@/lib/format";
 import type { Kvittofraga } from "@/doman/deklarationer";
 import { projektSumma } from "@/doman/berakningar";
 import { atgardKategoriText } from "@/doman/fragetradet";
@@ -41,10 +36,6 @@ import { AngraRaknasInte } from "./angra-raknas-inte";
 
 // Texterna star i docs/design.md, "Sortera kvittona" (ordet hög togs bort ur
 // det hon laser 2026-12-21, beslutat av Kristoffer).
-
-/** Texten overst pa valet av kvitton. */
-export const HOGARNAS_TEXT =
-  "Välj ett eller flera kvitton som gäller samma arbete och svara för dem på en gång. Inget sparas förrän du trycker Spara. Lämnar du mitt i finns dina svar kvar i den här webbläsaren.";
 
 /** Raden overst nar kvitton inte ar sorterade. */
 export function utanHogRubrik(antal: number): string {
@@ -63,9 +54,8 @@ export const VANTAR_RAD = "Frågorna väntar på svar";
 /** Sidan utan sorterade kvitton och utan kvitton att sortera. */
 export const INGA_HOGAR = "Här står kvittona när du sorterat dem.";
 
-/** Hogarna: fliken (utan `deklarationId`) – slutforsaljningens efter
- *  forsaljningen, annars bostadens – eller en delforsaljnings med
- *  `deklarationId` (./[deklaration]), vars urval ar kvittona fram till dess dag. */
+/** Slutforsaljningens kvitton, eller en delforsaljnings med `deklarationId`
+ *  (./[deklaration]), vars urval ar kvittona fram till dess dag. */
 async function hamtaUrvalet(deklarationId: string | undefined) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
@@ -73,40 +63,18 @@ async function hamtaUrvalet(deklarationId: string | undefined) {
     deklarationId === undefined
       ? vy.deklarationer.find((d) => d.slag === "slut")
       : vy.deklarationer.find((d) => d.slag === "del" && d.id === deklarationId);
-  // En delforsaljning som inte ar lasarens: till deklarationerna.
-  if (deklarationId !== undefined && !dekl) redirect("/export");
+  // Sorteringen hor till deklarationsforslaget: utan en forsaljning, eller
+  // utan ett valt forslag, finns den inte (CLAUDE.md, "Deklarationsförslaget
+  // är ett val", 2026-12-31).
+  if (!dekl) redirect("/export");
+  if (vy.forslag.get(dekl.id) !== "pagar") redirect(forslagetsForstaSida(dekl));
 
   const valbara = await hamtaValbaraKvitton(bostadId);
-  let attSortera = valbara;
-  let raknasInte: Pick<Kvittofraga, "id" | "namn" | "belopp">[];
-  let vantar: Pick<Kvittofraga, "id" | "namn">[];
-  if (dekl) {
-    const kvittofragor = dekl.fragor.flatMap((f) => (f.nyckel === "kvitto" && f.kvittofraga ? [f.kvittofraga] : []));
-    const attSorteraIder = new Set(kvittofragor.filter((k) => k.skal === "utan_hog" && !k.raknasInte).map((k) => k.id));
-    raknasInte = kvittofragor.filter((k) => k.raknasInte);
-    vantar = kvittofragor.filter((k) => k.skal === "vantar_pa_fragor");
-    attSortera = valbara.filter((k) => attSorteraIder.has(k.id));
-  } else {
-    // Fore forsaljningen: kvitton som gar att lagga i en hog, utom de med
-    // svaret "Det hör inte till bostaden", som star under Räknas inte. Ett
-    // projekt utan svar vantar pa sina fragor.
-    const inte = await prisma.kostnad.findMany({
-      where: { bostad_id: bostadId, arkiverad: false, raknas_inte_med: true },
-      include: { rader: { include: { fordelningar: true } } },
-      orderBy: [{ skapad_at: "asc" }, { id: "asc" }],
-    });
-    const utanProjekt = inte.filter((k) => !k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id !== null)));
-    const inteIder = new Set(utanProjekt.map((k) => k.id));
-    attSortera = valbara.filter((k) => !inteIder.has(k.id));
-    raknasInte = utanProjekt.map((k) => {
-      const datum = k.dokumentdatum ?? k.betaldatum;
-      const text = kvittoradText({ anteckning: k.anteckning, leverantor: k.leverantor, datum: datum ? sparadDag(datum) : null });
-      return { id: k.id, namn: text.namn ?? "Kvitto", belopp: k.totalbelopp };
-    });
-    vantar = vy.underlag.indata.projekt
-      .filter((p) => p.atgardstyp === null)
-      .map((p) => ({ id: p.id, namn: vy.projektval.find((x) => x.id === p.id)?.namn ?? "Projekt" }));
-  }
+  const kvittofragor = dekl.fragor.flatMap((f) => (f.nyckel === "kvitto" && f.kvittofraga ? [f.kvittofraga] : []));
+  const attSorteraIder = new Set(kvittofragor.filter((k) => k.skal === "utan_hog" && !k.raknasInte).map((k) => k.id));
+  const raknasInte: Pick<Kvittofraga, "id" | "namn" | "belopp">[] = kvittofragor.filter((k) => k.raknasInte);
+  const vantar: Pick<Kvittofraga, "id" | "namn">[] = kvittofragor.filter((k) => k.skal === "vantar_pa_fragor");
+  const attSortera = valbara.filter((k) => attSorteraIder.has(k.id));
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
     select: { adress: true, upplatelseform: true },
@@ -114,37 +82,27 @@ async function hamtaUrvalet(deklarationId: string | undefined) {
   return { bostadId, vy, dekl, attSortera, raknasInte, vantar, bostadsnamn: bostadHeader(bostad).bostadsnamn };
 }
 
-/** Hogarnas och valets adress for en deklaration, eller bostadens. */
-function adresserna(dekl: Awaited<ReturnType<typeof hamtaUrvalet>>["dekl"]) {
-  const hogarna = dekl ? hogarnasAdress(dekl) : HOGARNAS_ADRESS;
-  return { hogarna, valj: `${hogarna}/valj` };
-}
-
-/** Valet av kvitton (./valj): forsta skarmen i hogflodet. Kvittona kryssas,
- *  och Lägg i en hög leder till fragorna (./svara). */
+/** Valet av kvitton (./valj): forsta skarmen i sorteringen. Efter varje svar
+ *  kommer hon tillbaka hit tills inget ar kvar, och sedan till fragorna. */
 export async function HogarValjVy({ deklarationId }: { deklarationId?: string }) {
-  const { dekl, attSortera } = await hamtaUrvalet(deklarationId);
-  const { hogarna } = adresserna(dekl);
-  if (attSortera.length === 0) redirect(hogarna);
+  const { dekl, attSortera, bostadsnamn } = await hamtaUrvalet(deklarationId);
+  if (attSortera.length === 0) redirect(dekl.kvar === 0 ? deklarationensAdress(dekl) : svaraAdress(dekl, Math.min(dekl.kvar, 99)));
   return (
-    <div className="min-h-screen w-full bg-yta-bas">
-      <Topprad
-        titel={SORTERA_KVITTON}
-        avbryt={
-          <Link href={hogarna} className={AVBRYT_KLASS}>
-            Stäng
-          </Link>
-        }
+    <Skarm
+      bostadsnamn={bostadsnamn}
+      rubrik={VILKA_HOR_IHOP}
+      bakLank={{ href: deklarationensAdress(dekl), text: DEKLARATIONSFORSLAG }}
+      egnaKort
+    >
+      <p className="font-granssnitt text-base text-text-sekundar" data-hogarnas-text="">
+        {VILKA_HOR_IHOP_RAD}
+      </p>
+      <HogLista
+        kvitton={attSortera}
+        deklarationId={dekl.slag === "del" ? dekl.id : undefined}
+        tillbaka={valjKvittonAdress(dekl)}
       />
-      <ToppradInnehall>
-        <div className="flex flex-col gap-5">
-          <p className="font-granssnitt text-base text-text-sekundar" data-hogarnas-text="">
-            {HOGARNAS_TEXT}
-          </p>
-          <HogLista kvitton={attSortera} deklarationId={dekl?.slag === "del" ? dekl.id : undefined} />
-        </div>
-      </ToppradInnehall>
-    </div>
+    </Skarm>
   );
 }
 
@@ -187,7 +145,8 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
       varav: varav > 0 ? varavRaknasInteText(varav) : null,
     };
   };
-  const { hogarna: adress, valj } = adresserna(dekl);
+  const adress = hogarnasAdress(dekl);
+  const valj = valjKvittonAdress(dekl);
   const tillbaka = encodeURIComponent(adress);
   const perKategori = HOGARNAS_ORDNING.flatMap((hog): [Hog, typeof vy.projektval][] => {
     const rader = perHog.get(hog) ?? [];
@@ -307,26 +266,9 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
         </div>
   );
 
-  // En delforsaljnings hogar ar ett steg i dess deklaration: topprad med
-  // Stäng tillbaka dit. Fliken har bostadens topprad och flikraden.
-  if (dekl?.slag === "del") {
-    return (
-      <div className="min-h-screen w-full bg-yta-bas">
-        <Topprad
-          titel={SORTERA_KVITTONA_RUBRIK}
-          avbryt={
-            <Link href={deklarationensAdress(dekl)} className={AVBRYT_KLASS}>
-              Stäng
-            </Link>
-          }
-        />
-        <ToppradInnehall>{innehall}</ToppradInnehall>
-      </div>
-    );
-  }
   return (
     // egnaKort: listan har sitt eget kort, och raden overst sitt.
-    <Skarm bostadsnamn={bostadsnamn} rubrik={SORTERA_KVITTONA_RUBRIK} bakLank={{ href: "/kostnad", text: "Kvitton" }} egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} rubrik={SORTERA_KVITTONA} bakLank={{ href: deklarationensAdress(dekl), text: DEKLARATIONSFORSLAG }} egnaKort>
       {innehall}
     </Skarm>
   );

@@ -3,7 +3,7 @@ import { REGELPARAMETRAR } from "./_hjalp";
 
 // Att lamna installningarna leder tillbaka dit man kom ifran (docs/design.md,
 // "Installningssidan"). Kugghjulet skickar med vilken flik hon stod i, och
-// bakatlanken namnger fliken: "← Kvitton", "← Projekt", "← Deklaration".
+// bakatlanken namnger fliken: "← Kvitton", "← Underlag".
 // Fran oversikten visas ingen lank alls – Oversikt ar en flik
 // (docs/design.md, Navigation). Fran en sida langre in leder lanken till
 // fliken, inte till sidan.
@@ -48,6 +48,7 @@ vi.mock("@/lib/dokumentavlasning/analysera", () => ({ analyseraDokumentbuffert: 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import InstallningarSida from "@/app/installningar/page";
+import { BostadsvalProvider } from "@/components/bostadsvaxlare";
 import { Installningslank, Toppnavigering } from "@/components/toppnavigering";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
@@ -83,7 +84,12 @@ function kugghjuletsHref(sokvag: string): string {
 
 /** Flikens namn och adress, som flikraden renderar dem – samma namn ska lanken bara. */
 function flik(href: string): { href: string; text: string } {
-  const html = renderToStaticMarkup(createElement(Toppnavigering));
+  const html = renderToStaticMarkup(
+    createElement(BostadsvalProvider, {
+      varde: { aktivId: X, bostader: [{ id: X, namn: "Storgatan 1", upplatelseform: "fastighet" as const, saldDatum: "2026-06-01", harForsaljning: true }] },
+      children: createElement(Toppnavigering),
+    }),
+  );
   const lank = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].find((m) => m[1] === href);
   if (!lank) throw new Error(`flikraden har ingen flik till ${href}`);
   return { href, text: lank[2]!.replace(/<svg.*?<\/svg>/g, "") };
@@ -105,8 +111,8 @@ describe("kugghjulet skickar med fliken hon stod i", () => {
     ["/kostnad", "/installningar?fran=kvitton"],
     ["/kostnad/d0000000-0000-4000-8000-000000000001", "/installningar?fran=kvitton"],
     ["/kostnad/nytt", "/installningar?fran=kvitton"],
-    // Fliken Högar togs bort 2026-12-21: högarna hör till Kvitton.
-    ["/hogar", "/installningar?fran=kvitton"],
+    // Sorteringen hör till deklarationsförslaget sedan 2026-12-31.
+    ["/hogar", "/installningar?fran=deklaration"],
     ["/projekt/c0000000-0000-4000-8000-000000000001/redigera", "/installningar?fran=kvitton"],
     ["/export", "/installningar?fran=deklaration"],
     ["/forsaljning/skick", "/installningar?fran=deklaration"],
@@ -128,7 +134,12 @@ describe("bakatlanken pa installningssidan namnger fliken", () => {
     ["projekt", "/kostnad"],
     ["deklaration", "/export"],
   ])("fran=%s ger en lank till %s med flikens namn", async (fran, href) => {
+    h.db.tabell("bostad")[0].forsaljningsdatum = datum("2026-06-01");
     expect(await bakatlankar(fran)).toEqual([flik(href)]);
+  });
+
+  it("fran=deklaration i en osald bostad ger ingen lank – fliken finns inte", async () => {
+    expect(await bakatlankar("deklaration")).toEqual([]);
   });
 
   it("utan fran visas ingen lank – oversikten ar en flik", async () => {

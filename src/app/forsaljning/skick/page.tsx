@@ -24,7 +24,7 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
-import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
 import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
 import { hamtaLasarensKop, lasarensKopstillfalle } from "@/lib/skick-vid-kop";
@@ -112,7 +112,7 @@ export default async function SkickForsaljningSida({
     const p = kandidater.find((x) => x.id === andraProjekt && x.skick_forsaljning !== null);
     if (!p) redirect(tillbaka ?? "/export");
     return (
-      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={{ href: tillbaka ? bakatFranFragan(tillbaka) : "/export", text: "Deklaration" }}>
+      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={forslagetsBakatlank(tillbaka)}>
         <SkickForsaljningFlode
           atgarder={[{ id: p.id, namn: p.namn, arText: arText.get(p.id) ?? null, skickForvarv: p.skick_forvarv, forval: p.skick_forsaljning }]}
           antal={1}
@@ -156,7 +156,7 @@ export default async function SkickForsaljningSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Skick vid försäljningen"
-      bakLank={{ href: tillbaka ? bakatFranFragan(tillbaka) : "/export", text: "Deklaration" }}
+      bakLank={forslagetsBakatlank(tillbaka)}
     >
       {atgarder.length === 0 ? (
         <div className="p-5">

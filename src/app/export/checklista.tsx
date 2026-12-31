@@ -26,15 +26,19 @@ import {
   gruppRubrik,
   ingaKvittonUnderRaden,
   OMBILDNING_RAD,
+  RUTA_SAMMA_DAG,
   samlatAntal,
 } from "@/lib/deklaration-text";
 import { INGA_KVITTON_RAD, svaraPaFragornaText } from "@/lib/sald-bostad-text";
+import { forslagetsVag } from "@/lib/forslagets-vag";
+import { hogarnasAdress } from "@/lib/hogar";
 import { svaraAdress } from "@/lib/tillbaka";
 
 /** Vad en fraga leder till: en sida, eller ett svar som bara deklarationen
  *  fragar om och som besvaras i en fraga i taget. */
 export type Svarsvag =
   | { slag: "sida"; href: string }
+  | { slag: "pris"; delad: boolean }
   | { slag: "utgifter"; utgifter: number | null; hjalp: string }
   | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
@@ -52,8 +56,9 @@ export type Svarsvag =
   | { slag: "inget" };
 
 /** Gruppernas ordning, och darmed fragornas – i rutan, i listan och i en
- *  fraga i taget. */
-export const GRUPPER: Fragegrupp[] = ["bostaden", "forsaljningen", "kvittona", "skicket"];
+ *  fraga i taget. Forsaljningen forst (docs/design.md, "Deklarationsförslaget",
+ *  2026-12-31): priset ar det hon har narmast. */
+export const GRUPPER: Fragegrupp[] = ["forsaljningen", "bostaden", "kvittona", "skicket"];
 
 /** Fragorna i den ordning de visas. */
 export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {
@@ -109,6 +114,7 @@ export function Checklista({
   svar,
   beloppen,
   ombildning = null,
+  sammaDag = false,
 }: {
   deklaration: Deklaration;
   delad: boolean;
@@ -122,6 +128,8 @@ export function Checklista({
   /** Ombildningens svar, pa en egen rad efter forsta agaren
    *  (src/app/export/kortsvar.ts, ombildningsSvar). */
   ombildning?: string | null;
+  /** Delagarna kopte samma dag: ett svar om bostaden galler for bada. */
+  sammaDag?: boolean;
 }) {
   const totalt = d.fragor.length;
   const besvarade = totalt - d.kvar;
@@ -151,6 +159,11 @@ export function Checklista({
         {d.kvar > 0 ? (
           <p className="mt-3 font-granssnitt text-sm text-text-sekundar">{checklistansIngress(d.blankett)}</p>
         ) : null}
+        {sammaDag ? (
+          <p className="mt-2 font-granssnitt text-sm text-text-sekundar" data-deklarationsruta="">
+            {RUTA_SAMMA_DAG}
+          </p>
+        ) : null}
       </div>
 
       {obesvarade.length > 0 ? (
@@ -165,7 +178,7 @@ export function Checklista({
               </li>
             ))}
           </ul>
-          <Link href={svaraAdress(d, obesvarade.length)} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
+          <Link href={forslagetsVag(d)} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
             {svaraPaFragornaText(obesvarade.length)}
           </Link>
         </section>
@@ -231,7 +244,7 @@ export function Checklista({
               </span>
             </span>
             {antalKvitton === 0 ? null : (
-              <Link href="/kostnad" className={LANK_KLASS}>
+              <Link href={hogarnasAdress(d)} className={LANK_KLASS}>
                 {VISA}
               </Link>
             )}

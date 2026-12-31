@@ -16,7 +16,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -197,7 +197,7 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     bostad.nybyggd_vid_forvarv = null;
     bostad.ombildning_fran_hyresratt = null;
     const svar = await lagg(formular({ byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "liknande", skick_forvarv: "3", forsakringsarende: "nej" }, [ROR]));
-    expect(svar).toEqual({ nasta: "/bostaden/fragor?fran=projekt", omdirigerad: true });
+    expect(svar).toEqual({ nasta: "/bostaden/fragor?fran=export&tillbaka=%2Fhogar", omdirigerad: true });
     expect(h.db.tabell("projekt")).toHaveLength(1);
   });
 
@@ -244,9 +244,9 @@ describe("en hog ger samma rader och samma deklaration som ett projekt", () => {
     // Olika anteckningar, så att ordningen avgör förslaget: det äldsta kvittot.
     h.db.tabell("kostnad").find((k) => k.id === KAKEL)!.anteckning = "Kakel i duschen";
     const vy = (await SvaraForHogSida({ searchParams: Promise.resolve({ k: [KAKEL, ROR] }) })) as {
-      props: { children: { props: { namnForslag: string } } };
+      props: { children: { props: { namnForslag?: string } }[] };
     };
-    const forslag = vy.props.children.props.namnForslag;
+    const forslag = vy.props.children.find((c) => c.props.namnForslag !== undefined)?.props.namnForslag;
     await lagg(formular({ byggde_nytt: "ja" }, [KAKEL, ROR]));
     expect(forslag).toBe(h.db.tabell("projekt")[0]!.namn);
     expect(forslag).toBe("Badrummet");
@@ -348,10 +348,6 @@ describe("listan Kvittona i högar", () => {
     // blandade kvittot och dess belopp.
     expect(text).toMatch(/\|Förbättring\|Badrummet\|[0-9–]+\|/);
     expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
-    // Ocksa efter forsaljningen hor hogarna till fliken Kvitton (fliken
-    // Högar togs bort 2026-12-21), inte ett steg med Stäng tillbaka till
-    // deklarationen.
-    expect(html).toMatch(/<a[^>]*href="\/kostnad"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/kostnad"/);
   });
 
   it("utan nagot kvar: alla kvitton ligger i en hög", async () => {
@@ -378,9 +374,9 @@ describe("listan Kvittona i högar", () => {
     expect(orange(efter.html)).toBe(0);
   });
 
-  it("valet av kvitton leder till högarna när inget kvitto är kvar att välja", async () => {
+  it("valet av kvitton leder vidare till frågorna när inget kvitto är kvar att välja", async () => {
     await lagg(formular({ byggde_nytt: "ja" }, [ROR, KAKEL, BLANDAT]));
-    await expect(ValjKvittonSida()).rejects.toThrow("NEXT_REDIRECT /hogar");
+    await expect(ValjKvittonSida()).rejects.toThrow(/NEXT_REDIRECT \/export\/(svara\/)?forsaljning/);
   });
 
   it("utan högar och utan kvitton att välja säger sidan var högarna kommer att stå", async () => {
@@ -391,23 +387,14 @@ describe("listan Kvittona i högar", () => {
     expect(text).not.toContain("är inte sorter");
   });
 
-  // Hogarna ersatte fliken Projekt 2026-12-21 (beslutat av Kristoffer,
-  // alternativ A): de gar att anvanda fore forsaljningen.
-  it("en osald bostad har sina hogar i fliken: att sortera, i en hög och Räknas inte", async () => {
+  // Sorteringen hör till deklarationsförslaget sedan 2026-12-31, och det
+  // finns först när bostaden är såld.
+  it("en osåld bostad har ingen sortering, och kvittona rörs inte", async () => {
     h.db.tabell("bostad").find((b) => b.id === X)!.forsaljningsdatum = null;
-    await lagg(formular({ byggde_nytt: "ja" }, [ROR]));
-    await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
-    const { html, text } = await listan();
-    expect(text).toContain("|1 kvitto är inte sorterat.|");
-    const v = await valet();
-    expect(v.text).toContain("|Att sortera · 1|");
-    expect(v.text).toContain("|Badrummet|");
-    expect(v.text).not.toContain("Bauhaus");
-    expect(text).toMatch(/\|Förbättring\|Badrummet\|[0-9–]+\|/);
-    expect(text).toContain("|Räknas inte|Bauhaus|10 000 kr|");
-    // Fliken, inte ett steg i deklarationen: flikraden med Kvitton aktiv,
-    // och ingen Stäng tillbaka till en deklaration som inte finns.
-    expect(html).toMatch(/<a[^>]*href="\/kostnad"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/kostnad"/);
-    expect(text).not.toContain("|Stäng|");
+    const fore = h.db.ogonblick();
+    await expect(HogarSida()).rejects.toThrow("NEXT_REDIRECT /export");
+    await expect(ValjKvittonSida()).rejects.toThrow("NEXT_REDIRECT /export");
+    await expect(SvaraForHogSida({ searchParams: Promise.resolve({ k: [ROR] }) })).rejects.toThrow("NEXT_REDIRECT /export");
+    expect(h.db.ogonblick()).toEqual(fore);
   });
 });

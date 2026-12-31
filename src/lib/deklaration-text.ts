@@ -243,6 +243,8 @@ export const RAKNAS_INTE_MED_HJALP =
  *  tillbaka (fynd 10 i testrundan 2026-12-21). */
 export const RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN =
   "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen.";
+/** Utan ett deklarationsforslag pa gang: kvittot gar bara att rakna med igen. */
+export const VALT_ATT_INTE_RAKNA_MED = "Du har valt att inte räkna med kvittot.";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
 export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =

@@ -35,6 +35,7 @@ import {
   sparaKopkostnader,
   sparaForsaljningsutgifter,
   sparaArbeteForeForsaljningen,
+  sparaForsaljningspriset,
   sparaRedanDeklarerad,
   type DeklarationssvarResultat,
 } from "./deklaration-actions";
@@ -80,6 +81,25 @@ function somText(oren: number | null): string {
   const kronor = String(Math.trunc(oren / 100));
   const rest = oren % 100;
   return formateraBeloppInmatning(rest === 0 ? kronor : `${kronor},${String(rest).padStart(2, "0")}`);
+}
+
+/** Slutforsaljningens pris, nar det saknas. Datumet angavs nar bostaden
+ *  markerades som sald; priset behovs bara har (docs/design.md,
+ *  "Deklarationsförslaget"). */
+export function PrisSvar({ hjalp, vidare }: { hjalp?: string; vidare?: Vidare }) {
+  const [resultat, action, pagar] = useActionState(useMedVidare(sparaForsaljningspriset, vidare), START);
+  const [belopp, setBelopp] = useState("");
+  const hanteraSubmit = useForhindraDubbelinskick(pagar);
+  return (
+    <form action={action} onSubmit={hanteraSubmit} className="mt-4 flex flex-col gap-4" data-svar="pris">
+      <Falt etikett="Försäljningspris" hjalp={hjalp} fel={resultat.fel}>
+        <BeloppFalt name="forsaljningspris" autoComplete="off" value={belopp} onValueChange={setBelopp} className={INPUT_KLASS} />
+      </Falt>
+      <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
+        {pagar ? "Sparar…" : (vidare?.knapp ?? "Spara")}
+      </button>
+    </form>
+  );
 }
 
 export function UtgifterSvar({

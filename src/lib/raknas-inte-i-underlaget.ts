@@ -115,13 +115,19 @@ export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | nu
  *  innehavet forst, sedan svaret "Räkna inte med det" (docs/design.md,
  *  "Kvittona efter försäljningen", 2026-12-17). Svaret andrar inget tal, bara
  *  att raden slutar saga "räknas med" om ett kvitto som inte raknas. */
-export function listradensTillstand(k: Kostnad, granser: Innehavsgranser): string | null {
+export function listradensTillstand(
+  k: Kostnad,
+  granser: Innehavsgranser,
+  /** Har lasaren ett deklarationsforslag pa gang? Annars sager raden inget om
+   *  sorteringen (docs/design.md, "Deklarationsförslaget"). */
+  sorteras: boolean,
+): string | null {
   // Ett kvitto som inte ar sorterat raknas inte med forran det ar det, och
   // raden sager det i stallet for "räknas med" (docs/design.md, Kristoffer
   // 2026-12-23). Ett utkast har sin egen rad.
   return (
     raknasInteRad(k, granser) ??
-    (k.raknas_inte_med === true ? RAKNAS_INTE_MED : vadKvittotVantarPa(k) === "sortering" ? INTE_SORTERAT : null)
+    (k.raknas_inte_med === true ? RAKNAS_INTE_MED : sorteras && vadKvittotVantarPa(k) === "sortering" ? INTE_SORTERAT : null)
   );
 }
 

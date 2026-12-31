@@ -129,6 +129,7 @@ export function KvittoKort({
   bilagor,
   arkiverad,
   projekt,
+  sorteras,
   lasVarden,
   redigeraVarden,
   innehav,
@@ -138,6 +139,8 @@ export function KvittoKort({
   bilagor: Bilagevy[];
   arkiverad: boolean;
   projekt: Projektval[];
+  /** Lasaren har ett deklarationsforslag pa gang: arbetet gar att valja. */
+  sorteras: boolean;
   lasVarden: LasVarden;
   redigeraVarden: RedigeraVarden;
   innehav: Innehavsgranser;
@@ -165,6 +168,7 @@ export function KvittoKort({
         varden={lasVarden}
         arkiverad={arkiverad}
         dold={redigerar}
+        sorteras={sorteras}
         onAndra={() => setRedigerar(true)}
       />
       {redigerar ? (
@@ -174,6 +178,7 @@ export function KvittoKort({
             <Bilagor kostnadId={kostnadId} bilagor={bilagor} dolgUppladdningshjalp redigerbar />
           }
           projekt={projekt}
+          sorteras={sorteras}
           varden={redigeraVarden}
           innehav={innehav}
           privatDel={privatDel}
@@ -208,6 +213,7 @@ function LasVy({
   varden,
   arkiverad,
   dold,
+  sorteras,
   onAndra,
 }: {
   kostnadId: string;
@@ -217,6 +223,7 @@ function LasVy({
   /** Andringslaget ligger over skarmen: lasläget doljs for skarmlasaren och
    *  stannar monterat, sa att det star kvar dar det var efter Avbryt. */
   dold: boolean;
+  sorteras: boolean;
   onAndra: () => void;
 }) {
   const [radera, raderaAction, raderar] = useActionState(taBortKostnad, START);
@@ -264,6 +271,7 @@ function LasVy({
         <VadGalldeKvittot
           kostnadId={kostnadId}
           raknasInte={varden.utanProjekt.raknasInte}
+          sorteras={sorteras}
           sald={varden.utanProjekt.sald}
           projekt={varden.utanProjekt.projekt}
         />
@@ -373,6 +381,7 @@ export function RedigeraVy({
   kostnadId,
   bilageredigering,
   projekt,
+  sorteras,
   varden,
   innehav,
   privatDel,
@@ -384,6 +393,7 @@ export function RedigeraVy({
    *  eget element in, sa att lagret inte kraver en router for att visas. */
   bilageredigering: ReactNode;
   projekt: Projektval[];
+  sorteras: boolean;
   varden: RedigeraVarden;
   innehav: Innehavsgranser;
   privatDel: { forvalt: string } | null;
@@ -616,7 +626,12 @@ export function RedigeraVy({
             och star bara i vagen for den som vill ratta ett belopp. Finns
             inga projekt visas INGEN rullista alls – inte ens ett meddelande
             i dess stalle. */}
-        {beloppsgruppRedigerbar && projekt.length > 0 ? (
+        {/* Utan ett deklarationsforslag pa gang visas inget arbete, och
+            kopplingen som redan finns skickas med orord. */}
+        {beloppsgruppRedigerbar && !sorteras && varden.projektId !== "" ? (
+          <input type="hidden" name="projekt_id" value={varden.projektId} />
+        ) : null}
+        {beloppsgruppRedigerbar && sorteras && projekt.length > 0 ? (
           <Falt etikett="Arbete" fel={felFor("projekt_id")}>
             <select
               name="projekt_id"

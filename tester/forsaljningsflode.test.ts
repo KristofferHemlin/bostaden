@@ -187,13 +187,15 @@ describe("ordningen, som ren funktion", () => {
 });
 
 describe("stegen, mot databasen", () => {
-  it("markera som såld leder först till bostadsfrågorna när de är obesvarade", async () => {
-    expect(await omdirigeringFran(salj)).toBe("/bostaden/fragor");
-  });
-
-  it("besvarade bostadsfrågor hoppas över – datumet leder till skicket", async () => {
-    seeda({ nybyggd: false });
-    expect(await omdirigeringFran(salj)).toBe("/forsaljning/skick");
+  // Sedan 2026-12-31 är underlaget färdigt utan en fråga (docs/design.md,
+  // "Fliken Underlag och deklarationsförslaget"). Bostadsfrågorna och skicket
+  // frågas i deklarationsförslaget.
+  it.each([
+    ["obesvarade bostadsfrågor", {}],
+    ["besvarade bostadsfrågor", { nybyggd: false }],
+  ] as const)("markera som såld leder till underlaget: %s", async (_namn, opt) => {
+    seeda(opt);
+    expect(await omdirigeringFran(salj)).toBe("/export");
   });
 
   it("nej på första ägaren leder till skicket", async () => {

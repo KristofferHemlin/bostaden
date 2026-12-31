@@ -300,8 +300,8 @@ export function InstallningarKort({
 }
 
 /** Den grona raden overst nar bostaden ar sald (docs/design.md,
- *  "Inställningssidan, ny form"). Hela raden leder till Deklaration. */
-export const SALD_RAD_TEXT = "Försäljningen och underlaget finns under Deklaration.";
+ *  "Inställningssidan, ny form"). Hela raden leder till Underlag. */
+export const SALD_RAD_TEXT = "Försäljningen och alla kvitton finns under Underlag.";
 export const LAST_EFTER_FORSALJNINGEN = "Låst efter försäljningen";
 
 function SaldRad({ datum }: { datum: string }) {

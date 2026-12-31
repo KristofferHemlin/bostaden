@@ -18,9 +18,6 @@ const ROT = process.cwd();
 const UNDANTAG: Record<string, string> = {
   // Färgen förstärker; meningen vid fältet bär beskedet och har role="alert".
   "src/app/forsaljning/andel/form.tsx#tabular-nums": "summan vid försäljningen – meningen vid fältet läses upp",
-  // Inget fel: deklarationens läge, i samma ton som listan över deklarationer.
-  // Orden – "3 frågor kvar" – bär beskedet, och färgen förstärker det.
-  "src/app/startsidans-deklarationer.tsx#text-accent": "deklarationens läge på startsidan – orden säger frågor kvar",
   // Inget fel: pilen på guidekortet, i accentfärgen och dold för uppläsare
   // (docs/design.md, "Guiderna").
   "src/components/guide-sida.tsx#font-semibold text-accent": "guidekortets pil, dold för uppläsare",

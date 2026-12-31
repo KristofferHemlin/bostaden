@@ -27,7 +27,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -307,48 +307,6 @@ describe("väntetexten i beräkningen", () => {
 // Ett underlag utan en enda post skriver ingen nolla (docs/design.md,
 // Exportvyn). Uppmätt 2026-11-16 på ett nyskapat konto: "Förs till K6,
 // ruta 4 — 0 kr". Lydelsen läses ur design.md.
-describe("ett tomt underlag", () => {
-  /** Lydelserna i tabellen under Deklarationsresan: "| {namn} | *"…"* |". */
-  function tabellrad(namn: string): string {
-    const m = design().match(new RegExp(`^\\| ${namn} \\| \\*"([^"]+)"\\* \\|$`, "m"));
-    if (!m) throw new Error(`design.md saknar raden "${namn}" i lydelsetabellen`);
-    return m[1];
-  }
-
-  // Sedan 2026-12-26 har en osåld bostad utan kvitton samma sida som med
-  // kvitton: kortet Det du har samlat, med Inga kvitton än, Lägg till kvitto
-  // och Markera som såld (docs/design.md, "Före försäljningen", Kristoffer
-  // 2026-12-26). Till dess var det ett eget tomt tillstånd utan Markera som
-  // såld, och en bostad utan kvitton gick inte att sälja härifrån.
-  for (const nybyggd of [false, null]) {
-    it(`utan kvitton: Det du har samlat med Inga kvitton än, Lägg till kvitto och Markera som såld, inget tal (nybyggd: ${nybyggd})`, async () => {
-      seeda({ kvitton: false, nybyggd, sald: false });
-      const s = document.createElement("div");
-      s.innerHTML = renderToStaticMarkup(await DeklarationSida());
-      const kort = s.querySelector("[data-samlat]");
-      if (!kort) throw new Error("kortet Det du har samlat saknas");
-      const texter = [...kort.querySelectorAll("h2, p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
-      expect(texter).toEqual([
-        tabellrad("Det samlade kortets rubrik"),
-        tabellrad("Antalet utan kvitton"),
-        tabellrad("Raden om kvittona utan kvitton"),
-        tabellrad("Raden om försäljningen"),
-      ]);
-      const lankar = [...kort.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
-      expect(lankar).toEqual([
-        ["Lägg till kvitto", "/kostnad/nytt"],
-        ["Markera som såld", "/forsaljning"],
-      ]);
-      // Inga summor, ingen K-rad, inga sidrubriker, och inget belopp som
-      // står för sig. Meningen om att avdraget blir 0 kr är en förklaring.
-      expect(s.textContent).not.toMatch(/Förs till|Summa sida|Sida 1|Sida 2|ruta \d/);
-      const belopp = [...s.querySelectorAll("*")].filter((e) => /^[\d\s\u00a0]+(,\d+)? kr$/.test(e.textContent ?? ""));
-      expect(belopp.map((e) => e.textContent)).toEqual([]);
-      expect(s.querySelectorAll("table")).toHaveLength(0);
-    });
-  }
-});
-
 describe("Frågor om bostaden", () => {
   function rubrikenIDesign(): string {
     const m = design().match(/Sidans rubrik är \*\*"([^"]+)"\*\*/);

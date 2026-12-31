@@ -197,13 +197,16 @@ describe("den utestaende inbjudan pa startskarmen", () => {
     expect(utanTaggar(kort)).toMatch(new RegExp(`^${initialerUrEpost(DORIS)} ${esc(rubrikFor(DORIS))} .+ Visa →$`));
   });
 
-  it("star efter fragekortet om agarandelen nar bada visas", async () => {
-    seeda({ kvitto: true, inbjudan: "utestaende", agarandel: null });
+  // Nasta steg ar sedan 2026-12-31 bara kvitton som saknar belopp.
+  it("star efter nasta steg nar bada visas", async () => {
+    seeda({ kvitto: true, inbjudan: "utestaende" });
+    const k = h.db.lagg("kostnad", { bostad_id: h.db.tabell("bostad")[0].id, totalbelopp: null });
+    h.db.lagg("bilaga", { kostnad_id: k.id, sokvag: `x/${k.id}.jpg`, filtyp: "image/jpeg" });
     const html = await startsidan();
-    const fragekort = html.indexOf("data-fragekort");
-    // Forutsattningen: fragekortet visas.
-    expect(fragekort).toBeGreaterThan(-1);
-    expect(kortetsPlats(html)).toBeGreaterThan(fragekort);
+    const steg = html.indexOf("data-nasta-steg");
+    // Forutsattningen: nasta steg visas.
+    expect(steg).toBeGreaterThan(-1);
+    expect(kortetsPlats(html)).toBeGreaterThan(steg);
   });
 
   it("lanken bakom kortet ar samma inbjudan som kortet Tillgang, och skapar ingen ny", async () => {

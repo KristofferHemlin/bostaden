@@ -12,7 +12,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -315,10 +315,12 @@ describe("vägen tillbaka, renderad", () => {
   };
 
   // Hogflodet ersatte Nytt projekt 2026-12-21; vagen tillbaka till kvittots
-  // sida ar kvar, och dess Stäng ar flodets Avbryt.
-  const stang = (html: string) => {
-    const m = html.match(/<a[^>]*href="([^"]*)"[^>]*>Stäng<\/a>/);
-    if (!m) throw new Error("Stäng finns inte");
+  // sida ar kvar.
+  const bakat = (html: string) => {
+    // Sorteringen har en tillbakalänk i huvudet sedan 2026-12-31, i stället
+    // för Stäng: flikarna syns hela vägen genom förslaget.
+    const m = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].find((x) => x[2].replace(/<[^>]+>/g, "").trim().startsWith("←"));
+    if (!m) throw new Error("tillbakalänken finns inte");
     return m[1].replace(/&amp;/g, "&");
   };
 
@@ -343,22 +345,22 @@ describe("vägen tillbaka, renderad", () => {
     expect(html).not.toContain("Det hör inte till bostaden");
   });
 
-  it("en hög från kvittots sida: Stäng och det dolda fältet leder dit", async () => {
+  it("en hög från kvittots sida: tillbakalänken och det dolda fältet leder dit", async () => {
     await seeda();
     const html = renderToStaticMarkup(
       (await SvaraForHogSida({ searchParams: Promise.resolve({ k: SNICKERI, tillbaka: `/kostnad/${SNICKERI}` }) })) as ReactElement,
     );
-    expect(stang(html)).toBe(`/kostnad/${SNICKERI}`);
+    expect(bakat(html)).toBe(`/kostnad/${SNICKERI}`);
     expect(html).toContain(`name="hogarna" value="/kostnad/${SNICKERI}"`);
   });
 
-  it("en främmande adress styr ingenting: Stäng och fältet leder till högarna", async () => {
+  it("en främmande adress styr ingenting: tillbakalänken och fältet leder till högarna", async () => {
     await seeda();
     for (const tillbaka of ["https://exempel.se", "//exempel.se", `/kostnad/${SNICKERI}/../../projekt`, "/kostnad/inte-ett-id"]) {
       const html = renderToStaticMarkup(
         (await SvaraForHogSida({ searchParams: Promise.resolve({ k: SNICKERI, tillbaka }) })) as ReactElement,
       );
-      expect(stang(html), tillbaka).toBe("/hogar");
+      expect(bakat(html), tillbaka).toBe("/hogar");
       expect(html, tillbaka).toContain('name="hogarna" value="/hogar"');
     }
   });

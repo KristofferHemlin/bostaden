@@ -29,7 +29,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -59,6 +59,7 @@ import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
 import {
   sparaArbeteForeForsaljningen,
+  sparaForsaljningspriset,
   sparaForsaljningsutgifter,
   sparaKopkostnader,
   sparaRedanDeklarerad,
@@ -217,6 +218,8 @@ async function svaraIFormularet(sida: HTMLElement): Promise<string | null> {
             ? await sparaArbeteForeForsaljningen({}, formular(form, { arbete_fore_forsaljning: "ja" }))
             : slag === "skick_del"
               ? await sparaSkickVidDelforsaljning({}, formular(form, { skick: "5" }))
+              : slag === "pris"
+                ? await sparaForsaljningspriset({}, formular(form, { forsaljningspris: "4 000 000" }))
               : (() => {
                   throw new Error(`okänt formulär: ${form.outerHTML.slice(0, 200)}`);
                 })();
@@ -303,7 +306,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
 
     // Varje sorts svar prövades, och varje fråga i båda deklarationerna nåddes.
     expect([...slagen].sort()).toEqual(
-      ["arbete_fore_forsaljning", "direkt", "kopkostnader", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
+      ["arbete_fore_forsaljning", "direkt", "kopkostnader", "pris", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
     );
     expect(sett).toContain("del:skick");
     expect(sett).toContain("slut:skick");
@@ -365,7 +368,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     expect(svar("skick")).toBe("0 Mycket dåligt skick → 0 Mycket dåligt skick");
     const kvitton = lista.querySelector('[data-fraga="kvitton"]')!;
     expect(kvitton.querySelector("[data-svaret]")?.textContent).toBe("1 arbete · 2 kvitton");
-    expect(kvitton.querySelector("a")?.getAttribute("href")).toBe("/kostnad");
+    expect(kvitton.querySelector("a")?.getAttribute("href")).toBe("/hogar");
     // Allt besvarat: ingen ruta med det som återstår, och länken till beloppen.
     expect(lista.querySelector("[data-att-svara-pa]")).toBeNull();
     expect(lista.querySelector("[data-raknare]")?.textContent).toBe("8 av 8 besvarade");

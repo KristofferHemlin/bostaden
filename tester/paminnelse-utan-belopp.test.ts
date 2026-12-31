@@ -22,7 +22,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -119,13 +119,6 @@ function utkast(leverantor = "Snickeri Nord AB"): string {
 function tomtUtkast() {
   h.db.lagg("kostnad", { bostad_id: X, totalbelopp: null, skapad_at: stampel() });
 }
-function kvittoUtanProjekt() {
-  const k = h.db.lagg("kostnad", {
-    bostad_id: X, leverantor: "Beijer Bygg", totalbelopp: 120_000,
-    dokumentdatum: datum("2025-05-02"), betaldatum: datum("2025-05-02"), skapad_at: stampel(),
-  });
-  h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp: 120_000 });
-}
 
 async function sidan(): Promise<HTMLElement> {
   const div = document.createElement("div");
@@ -159,28 +152,14 @@ describe("nästa steg: kvitton som saknar belopp", () => {
     expect(kort.getAttribute("href")).toBe("/kostnad");
   });
 
-  it("går före kvitton utan projekt", async () => {
+  it("ett tomt utkast ger inget kort, och räknas inte i det som finns", async () => {
     seeda();
-    kvittoUtanProjekt();
-    kvittoUtanProjekt();
-    // Kontrollen: utan utkastet står kortet för kvitton utan projekt där.
-    expect((await sidan()).querySelector("[data-nasta-steg] [data-kvitton-utan-projekt]")).not.toBeNull();
-    utkast();
-    const sida = await sidan();
-    expect(sida.querySelector("[data-nasta-steg] [data-kvitton-utan-belopp]")).not.toBeNull();
-    expect(sida.querySelector("[data-nasta-steg] [data-kvitton-utan-projekt]")).toBeNull();
-  });
-
-  it("ett tomt utkast ger inget kort", async () => {
-    seeda();
-    // Obesvarad andel: nästa steg finns, så att frånvaron av kortet betyder
-    // något och inte bara att inget steg visades.
-    h.db.tabell("medlemskap")[0].agarandel = null;
     tomtUtkast();
-    const sida = await sidan();
-    // Kontrollen: sidan renderade nästa steg, så att frånvaron betyder något.
-    expect(sida.querySelector("[data-nasta-steg]")).not.toBeNull();
-    expect(sida.querySelector("[data-kvitton-utan-belopp]")).toBeNull();
+    expect((await sidan()).querySelector("[data-nasta-steg]")).toBeNull();
+    // Kontrollen: kortet kommer med ett riktigt utkast, och säger ett.
+    utkast();
+    const kort = (await sidan()).querySelector("[data-kvitton-utan-belopp]");
+    expect(ren(kort?.querySelector("h2")?.textContent)).toBe(nastaSteget(1).rubrik);
   });
 });
 

@@ -153,7 +153,19 @@ export const hamtaAktivBostad = cache(async (): Promise<AktivBostad | null> => {
             bostad_id: true,
             skapad_at: true,
             agarandel: true,
-            bostad: { select: { adress: true, upplatelseform: true, forsaljningsdatum: true } },
+            bostad: {
+              select: {
+                adress: true,
+                upplatelseform: true,
+                forsaljningsdatum: true,
+                // Hennes egna delforsaljningar, for fliken Underlag.
+                agarperioder: {
+                  where: { anvandare_id: anvandare.id, forvarvssatt: "salde_del" },
+                  select: { id: true },
+                  take: 1,
+                },
+              },
+            },
           },
           orderBy: [{ skapad_at: "asc" }, { id: "asc" }],
         },
@@ -179,6 +191,7 @@ export const hamtaAktivBostad = cache(async (): Promise<AktivBostad | null> => {
       namn: bostadHeader(m.bostad).bostadsnamn,
       upplatelseform: m.bostad.upplatelseform,
       saldDatum: m.bostad.forsaljningsdatum ? sparadDag(m.bostad.forsaljningsdatum) : null,
+      harForsaljning: m.bostad.forsaljningsdatum !== null || m.bostad.agarperioder.length > 0,
     })),
   };
 });

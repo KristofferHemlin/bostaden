@@ -10,7 +10,7 @@
 // anvander, sa en omklassificering aldrig kan glida isar fran hur hogen
 // klassificerades forsta gangen.
 
-import { tolkaTillbaka, tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
+import { medTillbaka, tolkaTillbaka, tolkaTillbakaFranProjekt } from "@/lib/tillbaka";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { tolkaSkickForvarv } from "@/doman/fragetradet";
@@ -239,7 +239,11 @@ export async function skapaProjekt(
   }
 
   revalideraProjektvyer(projektId);
-  const fragor = await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp);
+  const tillbaka = tolkaTillbaka(formData.get("tillbaka"));
+  const efterBytet = await fragorOmBostadenOmBytet(bostadId, tolkat.atgardstyp);
+  // I deklarationsforslaget leder fragorna tillbaka till sorteringen eller
+  // fragan hon kom fran.
+  const fragor = efterBytet && tillbaka ? medTillbaka("/bostaden/fragor?fran=export", tillbaka) : efterBytet;
   // Fran deklarationens kvittofraga eller kvittots sida leder sparandet
   // tillbaka dit (CLAUDE.md, "Kvittona efter försäljningen");
   // bostadsfragorna gar fore.

@@ -22,7 +22,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     inloggad: null as { id: string; email: string } | null,
   };
 });
@@ -127,7 +127,7 @@ function seeda() {
     adress: "Storgatan 1",
     upplatelseform: "fastighet",
     inkopsdatum: datum("2019-06-01"),
-    nybyggd_vid_forvarv: false,
+    nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Tva hogar lagda ihop 2025, fragorna obesvarade – namnen ar tomma.
@@ -199,6 +199,7 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
       createElement(RedigeraVy, {
         // Som KvittoKort skickar det: kvittot hör till bostaden.
         bilageredigering: null,
+      sorteras: true,
         kostnadId: p.kostnadId as string,
         projekt: p.projekt as never,
         varden: p.redigeraVarden as never,
@@ -284,6 +285,7 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     const redigera = rendera(
       createElement(RedigeraVy, {
         bilageredigering: null,
+      sorteras: true,
         kostnadId: p.kostnadId as string,
         projekt: p.projekt as never,
         varden: p.redigeraVarden as never,

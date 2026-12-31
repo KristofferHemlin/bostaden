@@ -6,6 +6,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { rapporteraFel } from "@/lib/feltrapportering";
+import { avslutaForslag, SLUT } from "@/lib/deklarationsforslag";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { sparaSvaret, tolkaSvar } from "@/lib/paminnelser/val";
 import { prisma } from "@/lib/prisma";
@@ -46,7 +47,7 @@ export async function svaraISteg3(_foreg: { fel: boolean }, formData: FormData):
   redirect("/");
 }
 
-/** "Det är redan gjort" pa kortet Dags att deklarera. */
+/** "Jag har redan deklarerat" pa kortet Dags att deklarera. */
 export async function deklarationenArGjord(bostadIder: string[]): Promise<{ ok: boolean }> {
   const { id } = await kravAnvandare();
   const ider = (Array.isArray(bostadIder) ? bostadIder : []).filter((b) => typeof b === "string" && arGiltigtId(b));
@@ -61,6 +62,8 @@ export async function deklarationenArGjord(bostadIder: string[]): Promise<{ ok: 
         create: { anvandare_id: id, bostad_id },
         update: {},
       });
+      // Den som redan har deklarerat vantar inte pa ett forslag.
+      await avslutaForslag(prisma, { anvandareId: id, bostadId: bostad_id, forsaljning: SLUT });
     }
     return { ok: mina.length > 0 };
   } catch (fel) {

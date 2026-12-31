@@ -99,6 +99,7 @@ function inmatningen() {
 function andringslaget() {
   return createElement(RedigeraVy, {
     bilageredigering: null,
+      sorteras: true,
     kostnadId: "c0000000-0000-4000-8000-00000000000a",
     projekt: [],
     varden: {

@@ -1,31 +1,32 @@
 // Deklarationskortet nar slutforsaljningens deklaration ar klar
 // (docs/design.md, "Översikten, ny form"): talen att fora in – ruta 4, ruta 5
-// och vinsten eller forlusten – och knappen "Öppna underlaget" som skarmens
+// och vinsten eller forlusten – och knappen "Öppna deklarationsförslaget" som skarmens
 // orange element. Talen raknas av samma funktion som deklarationens eget kort
 // (src/lib/slutforsaljningens-tal.ts) och visas pa det forvalda sattet, sa
 // att samma tal star har som overst i underlaget nar det oppnas.
 
 import Link from "next/link";
 import { Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import type { Deklaration } from "@/doman/deklarationer";
 import { DELFORS_FORLUST, DELFORS_VINST } from "@/lib/agarperioder-text";
 import { PAMINNELSE_VISA, PRELIMINART, paminnelseText } from "@/lib/aterstar";
-import { MARKET_KLAR, deklarationensRubrik } from "@/lib/deklaration-text";
+import { MARKET_KLAR } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { RESULTAT_FORLUST_BOSTADSRATT, RESULTAT_VINST_BOSTADSRATT } from "@/lib/foreningstal-text";
 import { formateraAndel } from "@/lib/samagande";
 import { INGA_FORBATTRINGAR } from "@/lib/sald-bostad-text";
+import { DITT_FORSLAG } from "@/lib/underlag-text";
+import { BetaMarke } from "@/components/beta-marke";
 import { forvaltSatt, resultatet, slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 
-export const OPPNA_UNDERLAGET = "Öppna underlaget";
+export const OPPNA_FORSLAGET = "Öppna deklarationsförslaget";
 
 /** Raden om sattet nar bada satten finns: talen ovan ar hela bostadens. */
 export function gemensammaBeloppRad(andel: number): string {
   return `Gemensamma belopp. Din andel att fylla i: ${formateraAndel(andel)}.`;
 }
 
-export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Deklarationsvy }) {
+export function KlarDeklarationKort({ vy }: { vy: Deklarationsvy }) {
   let rader: { namn: string; varde: string; dampat: boolean }[] = [];
   let sattRad: string | null = null;
   let varfor: string[] = [];
@@ -64,7 +65,7 @@ export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Dekla
     <Kort>
       <section className="p-4" data-klar-deklaration="">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-rubrik text-lg text-text-primar">{deklarationensRubrik(slut)}</h2>
+          <h2 className="font-rubrik text-lg text-text-primar">{DITT_FORSLAG} <BetaMarke /></h2>
           <span className="whitespace-nowrap rounded-md bg-bg-klart px-2 py-0.5 font-granssnitt text-sm font-medium text-text-klart">
             {MARKET_KLAR}
           </span>
@@ -109,7 +110,7 @@ export function KlarDeklarationKort({ slut, vy }: { slut: Deklaration; vy: Dekla
           </div>
         ) : null}
         <Link href="/export/forsaljning" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-          {OPPNA_UNDERLAGET}
+          {OPPNA_FORSLAGET}
         </Link>
       </section>
     </Kort>

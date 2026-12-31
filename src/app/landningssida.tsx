@@ -496,13 +496,10 @@ function LitenSkarm({ steg }: { steg: number }) {
   if (steg === 1)
     return (
       <>
-        <p className="mb-2 font-medium">Satte du in något nytt, eller bytte du ut något som fanns?</p>
-        <div className="grid grid-cols-2 gap-1.5 text-center">
-          <span className="rounded-[10px] border border-linje bg-yta-upphojd p-2">Det är nytt</span>
-          <span className="rounded-[10px] border border-text-primar bg-text-primar p-2 text-yta-upphojd">
-            Jag bytte ut något som fanns
-          </span>
-        </div>
+        <p className="mb-2 font-medium">Vad gällde det?</p>
+        <p className="rounded-[10px] border border-linje bg-yta-upphojd p-2">
+          Nytt golv i vardagsrummet, det gamla var slitet
+        </p>
       </>
     );
   return (

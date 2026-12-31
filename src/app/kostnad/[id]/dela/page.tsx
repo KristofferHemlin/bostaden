@@ -12,6 +12,7 @@ import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topp
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
+import { forslagPagar } from "@/lib/deklarationsforslag";
 import { kravBostad } from "@/lib/session";
 
 export const metadata = { title: "Dela upp kvittot" };
@@ -37,7 +38,7 @@ export default async function DelaUppSida({
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
 
   const [kostnad, projektRader] = await Promise.all([
     prisma.kostnad.findFirst({
@@ -56,7 +57,12 @@ export default async function DelaUppSida({
   const projektnamn = await hamtaProjektnamn(bostadId, projektRader);
   // Namnformen – namn och ar ur kvittona – som projektlistan visar den
   // (src/lib/projektnamn.ts, hamtaProjektval).
-  const projekt = await hamtaProjektval(bostadId, projektRader);
+  // Utan ett deklarationsforslag pa gang gar det inte att lagga en rad i ett
+  // nytt arbete; ett arbete som en rad redan har star kvar (docs/design.md,
+  // "Deklarationsförslaget").
+  const sorteras = await forslagPagar(bostadId, anvandareId);
+  const valda = new Set(kostnad.rader.flatMap((r) => r.fordelningar.map((f) => f.projekt_id)));
+  const projekt = (await hamtaProjektval(bostadId, projektRader)).filter((p) => sorteras || valda.has(p.id));
   // Ett utkast har inga rader att dela – det kompletteras i inmatningsformularet.
   if (kostnad.totalbelopp === null) redirect(`/kostnad/nytt?utkast=${id}`);
 

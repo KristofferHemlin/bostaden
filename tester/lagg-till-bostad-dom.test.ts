@@ -52,9 +52,9 @@ const X = "b0000000-0000-4000-8000-00000000000a";
 const Y = "b0000000-0000-4000-8000-00000000000b";
 const Z = "b0000000-0000-4000-8000-00000000000c";
 
-const STORGATAN: Bostadsval = { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null };
-const LILLGATAN: Bostadsval = { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: null };
-const SALD: Bostadsval = { id: Z, namn: "Tredje gatan 3", upplatelseform: "fastighet", saldDatum: "2026-09-01" };
+const STORGATAN: Bostadsval = { id: X, namn: "Storgatan 1", upplatelseform: "fastighet", saldDatum: null, harForsaljning: false };
+const LILLGATAN: Bostadsval = { id: Y, namn: "Lillgatan 2", upplatelseform: "bostadsratt", saldDatum: null, harForsaljning: false };
+const SALD: Bostadsval = { id: Z, namn: "Tredje gatan 3", upplatelseform: "fastighet", saldDatum: "2026-09-01", harForsaljning: true };
 
 let behallare: HTMLDivElement;
 let rot: Root;

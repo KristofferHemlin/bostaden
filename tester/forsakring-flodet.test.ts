@@ -14,7 +14,7 @@ import { normalisera } from "./_merkostnadslydelser";
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     inloggad: null as { id: string; email: string } | null,
     laggIHog: vi.fn(async (_f: unknown, _d: FormData): Promise<{ skapat?: string; nasta?: string; fel?: string; falt?: string }> => ({})),
     ersatt: vi.fn(),
@@ -78,7 +78,7 @@ function seeda() {
   db.lagg("anvandare", { id: ANNA, epost: "anna@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Kvarnvägen 3", upplatelseform: "bostadsratt",
-    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false,
+    inkopsdatum: datum("2021-03-01"), nybyggd_vid_forvarv: false, forsaljningsdatum: datum("2026-12-30"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // Bauhaus-kvittot (produktspec 11): 1 020,95 kr, varav 229 kr privat.

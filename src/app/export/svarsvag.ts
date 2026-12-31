@@ -48,7 +48,7 @@ export function svarsvagFor(
       case "forsta_agaren":
         return { slag: "sida", href: tb("/bostaden/fragor?fran=export") };
       case "andelar":
-        if (!fakta.andelAngiven) return { slag: "sida", href: `${UPPGIFTENS_SOKVAG.agarandel}?fran=export` };
+        if (!fakta.andelAngiven) return { slag: "sida", href: tb(`${UPPGIFTENS_SOKVAG.agarandel}?fran=export`) };
         if (d.slag === "slut" && fakta.delad && fakta.andelarnaGarIhop && !fakta.andelBekraftad) {
           return { slag: "sida", href: tb("/forsaljning/andel?nasta=export") };
         }
@@ -56,8 +56,11 @@ export function svarsvagFor(
       case "datum_pris":
         // En delforsaljnings datum och pris andras av den som salde, pa en
         // egen sida (docs/design.md, "Delförsäljningens datum och pris").
+        // Ett saknat pris fragas pa raden; ett svar andras med datumet.
         return d.slag === "slut"
-          ? { slag: "sida", href: tb("/forsaljning") }
+          ? f.besvarad
+            ? { slag: "sida", href: tb("/forsaljning") }
+            : { slag: "pris", delad: delas }
           : { slag: "sida", href: tb(`/export/delforsaljning/${d.id}/datum-pris`) };
       case "utgifter":
         return {

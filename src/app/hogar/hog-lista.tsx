@@ -7,12 +7,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
-import { FastFot } from "@/components/kvitto/topprad";
 import { KvittoKryssLista, type ValbartKvitto } from "@/components/kvitto-kryssruta";
 import { formateraKronor } from "@/lib/format";
-import { SVARA_PA_FRAGORNA } from "@/lib/hogar";
+import { VALJ_KVITTON, svaraForKvitton } from "@/lib/underlag-text";
 
-export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[]; deklarationId?: string }) {
+export function HogLista({
+  kvitton,
+  deklarationId,
+  tillbaka,
+}: {
+  kvitton: ValbartKvitto[];
+  deklarationId?: string;
+  /** Dit svaren leder: hit igen, tills inget ar kvar att sortera. */
+  tillbaka: string;
+}) {
   const [valda, setValda] = useState<Set<string>>(new Set());
   if (kvitton.length === 0) return null;
   const valdaKvitton = kvitton.filter((k) => valda.has(k.id));
@@ -21,6 +29,7 @@ export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[];
   const href = `/hogar/svara?${[
     ...valdaKvitton.map((k) => `k=${k.id}`),
     ...(deklarationId ? [`d=${deklarationId}`] : []),
+    `tillbaka=${encodeURIComponent(tillbaka)}`,
   ].join("&")}`;
 
   function vaxla(id: string) {
@@ -45,23 +54,21 @@ export function HogLista({ kvitton, deklarationId }: { kvitton: ValbartKvitto[];
           <KvittoKryssLista kvitton={kvitton} valda={valda} onVaxla={vaxla} />
         </div>
       </div>
-      <FastFot>
-        <div className="flex flex-col gap-2">
+      <div className="mt-2 flex flex-col gap-2">
           <p className="flex justify-between font-granssnitt text-sm text-text-sekundar" aria-live="polite">
             <span>{valdaKvitton.length === 1 ? "1 kvitto valt" : `${valdaKvitton.length} kvitton valda`}</span>
             {valdaKvitton.length > 0 ? <span className="text-text-primar">{formateraKronor(summa)}</span> : null}
           </p>
           {valdaKvitton.length > 0 ? (
             <Link href={href} className={`${PRIMARKNAPP_KLASS} w-full`}>
-              {SVARA_PA_FRAGORNA}
+              {svaraForKvitton(valdaKvitton.length)}
             </Link>
           ) : (
             <button type="button" disabled className={`${PRIMARKNAPP_KLASS} w-full`}>
-              {SVARA_PA_FRAGORNA}
+              {VALJ_KVITTON}
             </button>
           )}
-        </div>
-      </FastFot>
+      </div>
     </section>
   );
 }

@@ -23,7 +23,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), inloggad: null as { id: string; email: string } | null };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -57,10 +57,8 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
-import { attSorteraText, deklarationerMedFragorKvar } from "@/app/startsidans-deklarationer";
 import { BostadsvalProvider, ToppradAdress } from "@/components/bostadsvaxlare";
 import { PRIMARKNAPP_KLASS } from "@/components/skarm";
-import type { Deklaration } from "@/doman/deklarationer";
 import { sparadDag } from "@/lib/format";
 
 const design = () => readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
@@ -112,11 +110,11 @@ function kvittoUtanProjekt(dag = "2025-05-02") {
   h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Material", belopp: 120_000 });
 }
 
-/** Ett kvitto utan projekt med svaret Räkna inte med det: sidan har ett
- *  kvitto, och deklarationen ingen fråga om det. */
-function kvittoSomInteRaknas() {
-  kvittoUtanProjekt();
-  h.db.tabell("kostnad").at(-1)!.raknas_inte_med = true;
+/** Ett fotat kvitto vars belopp aldrig fylldes i. */
+function kvittoUtanBelopp() {
+  n += 1;
+  const k = h.db.lagg("kostnad", { bostad_id: X, totalbelopp: null, skapad_at: new Date(Date.UTC(2025, 0, 1, 0, 0, n)) });
+  h.db.lagg("bilaga", { kostnad_id: k.id, sokvag: `x/${k.id}.jpg`, filtyp: "image/jpeg" });
 }
 
 /** En inbjudan till Anna från Bertils bostad. */
@@ -150,7 +148,7 @@ function kortenOverst(sida: HTMLElement): string[] {
   const kortet = sida.querySelector("[data-bostadskort]");
   if (!kortet) throw new Error("bostadskortet renderas inte");
   const slag: [string, string][] = [
-    ["[data-startsidans-deklaration]", "deklaration"],
+    ["[data-startsidans-deklaration], [data-fragekort]", "fråga"],
     ["[data-inbjudan-till-mig]", "inbjudan till mig"],
     ["[data-nasta-steg]", "nästa steg"],
     ["[data-vantande-inbjudan]", "min väntande inbjudan"],
@@ -216,49 +214,59 @@ describe("bostadskortet", () => {
 });
 
 describe("korten ovanför bostadskortet", () => {
-  it("ett ensamt kort är fullt: nästa steg med etiketten och frågan", async () => {
-    seeda({ kopeskilling: null });
+  it("ett kvitto som saknar belopp: nästa steg med etiketten, ikonen och länken", async () => {
+    seeda();
     kvittoUtanProjekt();
+    kvittoUtanBelopp();
     const sida = await sidan();
     expect(kortenOverst(sida)).toEqual(["nästa steg"]);
     const steg = sida.querySelector("[data-nasta-steg]")!;
     // Etiketten är "NÄSTA STEG" i design.md, satt i versaler av stilen.
-    const etikett = steg.firstElementChild!;
-    expect(ren(etikett.textContent).toUpperCase()).toBe(ur(/får etiketten "([^"]+)"/));
-    expect(steg.querySelector("[data-fragekort] h2")?.textContent).toBe("Lägg till köpeskillingen");
+    expect(ren(steg.firstElementChild!.textContent).toUpperCase()).toBe(ur(/får etiketten "([^"]+)"/));
+    expect(steg.querySelector("[data-kvitton-utan-belopp]")).not.toBeNull();
     expect(sida.querySelector("[data-samlad-rad]")).toBeNull();
   });
 
-  it("fyra kort: de två första i ordningen, sedan den samlade raden med de andra två", async () => {
-    // Nästa steg är köpeskillingen: efter försäljningen står kvitton utan
-    // projekt i deklarationens kort, inte i nästa steg (2026-12-21).
-    seeda({ kopeskilling: null });
-    kvittoSomInteRaknas();
+  // Köpeskillingen, andelen, sorteringen och deklarationens frågor frågas i
+  // deklarationsförslaget sedan 2026-12-31, aldrig på översikten.
+  it("saknade uppgifter och osorterade kvitton ger inget kort, varken före eller efter försäljningen", async () => {
+    seeda({ kopeskilling: null, agarandel: null });
+    kvittoUtanProjekt();
+    kvittoUtanProjekt();
+    kvittoUtanProjekt();
+    expect(kortenOverst(await sidan())).toEqual([]);
     saltMedFragorKvar();
+    const sida = await sidan();
+    expect(kortenOverst(sida)).toEqual([]);
+    expect(ord(sida)).not.toMatch(/frågor? kvar|att sortera|besvarade/i);
+  });
+
+  it("efter försäljningen är ett kvitto utan belopp inget nästa steg – det står i underlaget", async () => {
+    seeda();
+    kvittoUtanBelopp();
+    expect(kortenOverst(await sidan())).toEqual(["nästa steg"]);
+    saltMedFragorKvar();
+    expect(kortenOverst(await sidan())).toEqual([]);
+  });
+
+  it("tre kort: de två första i ordningen, sedan den samlade raden med det tredje", async () => {
+    seeda();
+    kvittoUtanBelopp();
     inbjudanTillMig();
     minVantandeInbjudan();
     const sida = await sidan();
-    expect(kortenOverst(sida)).toEqual(["deklaration", "inbjudan till mig", "samlad rad"]);
+    expect(kortenOverst(sida)).toEqual(["inbjudan till mig", "nästa steg", "samlad rad"]);
     const rad = sida.querySelector<HTMLButtonElement>("[data-samlad-rad]")!;
     expect(rad.getAttribute("aria-expanded")).toBe("false");
-    // Brickan, "2 saker till" och vad de är, åtskilda med " · ".
-    expect(ord(rad)).toBe("2 2 saker till Köpeskillingen saknas · Doris har inte svarat");
+    expect(ord(rad)).toBe("1 1 sak till Doris har inte svarat");
   });
 
-  it("fler än ett kort: alla kompakta, ingen framstegsrad och ingen anslutknapp", async () => {
+  it("fler än ett kort: inbjudan är kompakt, utan anslutknapp", async () => {
     seeda();
-    kvittoSomInteRaknas();
-    saltMedFragorKvar();
+    kvittoUtanBelopp();
     inbjudanTillMig();
     const sida = await sidan();
-    expect(kortenOverst(sida)).toEqual(["deklaration", "inbjudan till mig"]);
-    const dekl = sida.querySelector<HTMLAnchorElement>("a[data-startsidans-deklaration]");
-    if (!dekl) throw new Error("deklarationen är inte ett kompakt kort");
-    expect(dekl.getAttribute("href")).toBe("/export/forsaljning");
-    // "Försäljningen 2026" / "{n} frågor kvar · {b} av {m} besvarade".
-    expect(ren(dekl.querySelector("h2")?.textContent)).toBe("Försäljningen 2026");
-    expect(ren(dekl.querySelector("h2 + p, h2 ~ p")?.textContent)).toMatch(/^(\d+) frågor kvar · (\d+) av (\d+) besvarade$/);
-    expect(sida.querySelector("[data-startsidans-fraga]")).toBeNull();
+    expect(kortenOverst(sida)).toEqual(["inbjudan till mig", "nästa steg"]);
     const inb = sida.querySelector<HTMLAnchorElement>("a[data-inbjudan-till-mig]");
     if (!inb) throw new Error("inbjudan är inte ett kompakt kort");
     expect(inb.getAttribute("href")).toMatch(/^\/inbjudan\/[0-9a-f-]{36}$/);
@@ -267,11 +275,8 @@ describe("korten ovanför bostadskortet", () => {
   });
 
   it("den samlade raden fäller ut korten på plats och blir Visa färre", async () => {
-    // Nästa steg är köpeskillingen: efter försäljningen står kvitton utan
-    // projekt i deklarationens kort, inte i nästa steg (2026-12-21).
-    seeda({ kopeskilling: null });
-    kvittoSomInteRaknas();
-    saltMedFragorKvar();
+    seeda();
+    kvittoUtanBelopp();
     inbjudanTillMig();
     minVantandeInbjudan();
     const vy = (await OversiktSida({ searchParams: Promise.resolve({}) })) as ReactElement;
@@ -281,76 +286,20 @@ describe("korten ovanför bostadskortet", () => {
     await act(async () => rot.render(vy));
     try {
       const rad = () => behallare.querySelector<HTMLButtonElement>("[data-samlad-rad]")!;
-      expect(behallare.querySelector("[data-nasta-steg]")).toBeNull();
+      expect(behallare.querySelector("[data-vantande-inbjudan]")).toBeNull();
       await act(async () => rad().click());
       expect(rad().getAttribute("aria-expanded")).toBe("true");
       expect(ren(rad().textContent)).toBe(ur(/raden blir "([^"]+)"/));
-      // Ingenting försvann: alla fyra står ovanför bostadskortet, i ordning,
+      // Ingenting försvann: alla tre står ovanför bostadskortet, i ordning,
       // och raden sist.
-      expect(kortenOverst(behallare)).toEqual([
-        "deklaration", "inbjudan till mig", "nästa steg", "min väntande inbjudan", "samlad rad",
-      ]);
+      expect(kortenOverst(behallare)).toEqual(["inbjudan till mig", "nästa steg", "min väntande inbjudan", "samlad rad"]);
       await act(async () => rad().click());
       expect(rad().getAttribute("aria-expanded")).toBe("false");
-      expect(behallare.querySelector("[data-nasta-steg]")).toBeNull();
+      expect(behallare.querySelector("[data-vantande-inbjudan]")).toBeNull();
     } finally {
       act(() => rot.unmount());
       behallare.remove();
     }
-  });
-
-  it("efter försäljningen: kvitton utan projekt är en rad i deklarationens kort och inget nästa steg", async () => {
-    seeda();
-    kvittoUtanProjekt();
-    kvittoUtanProjekt();
-    kvittoUtanProjekt();
-    const fore = await sidan();
-    // Före försäljningen står de i nästa steg, som förut.
-    expect(kortenOverst(fore)).toEqual(["nästa steg"]);
-    saltMedFragorKvar();
-    const sida = await sidan();
-    expect(kortenOverst(sida)).toEqual(["deklaration"]);
-    const rader = [...sida.querySelectorAll("[data-startsidans-fraga]")];
-    expect(rader.filter((r) => r.getAttribute("data-startsidans-fraga") === "kvitto")).toEqual([]);
-    const hograd = sida.querySelector('[data-startsidans-fraga="hogar"] a');
-    if (!hograd) throw new Error("raden om högarna saknas");
-    expect(hograd.getAttribute("href")).toBe("/hogar");
-    // Lydelserna ur design.md, "Startsidans kort för deklarationer".
-    expect(ren(hograd.firstElementChild?.textContent)).toBe(ur(/\| Startsidans rad för kvitton att sortera \| \*"([^"]+)"/));
-    const knapp = sida.querySelector("[data-fortsatt-med-kvittona]");
-    expect(knapp?.getAttribute("href")).toBe("/hogar");
-    expect(ren(knapp?.textContent)).toBe(ur(/\| Knappen när kvitton är kvar att sortera \| \*"([^"]+)"/));
-    expect(sida.querySelector("[data-svara-pa-fragorna]")).toBeNull();
-  });
-
-  it("raden for ett kvitto utan hog har design.md:s lydelse i singular", () => {
-    expect(attSorteraText(1)).toBe(ur(/\| Startsidans rad för kvitton att sortera \| [^|]*vid ett \*"([^"]+)"/));
-  });
-
-  it("bekräftelsen efter anslutning räknas inte bland korten", async () => {
-    seeda();
-    kvittoUtanProjekt();
-    saltMedFragorKvar();
-    const div = document.createElement("div");
-    div.innerHTML = renderToStaticMarkup(
-      (await OversiktSida({ searchParams: Promise.resolve({ ansluten: "1" }) })) as ReactElement,
-    );
-    // Ett ensamt deklarationskort: fullt, med frågorna.
-    expect(kortenOverst(div)).toEqual(["deklaration"]);
-    expect(div.querySelector("[data-startsidans-fraga]")).not.toBeNull();
-  });
-});
-
-describe("deklarationerna med frågor kvar", () => {
-  const d = (id: string, datum_: string, lage: Deklaration["lage"] = "fragor_kvar"): Deklaration => ({
-    slag: id === "slut" ? "slut" : "del", id, datum: datum_, ar: Number(datum_.slice(0, 4)),
-    blankett: "K5", lage, fragor: [], kvar: 1,
-  });
-  it("den äldsta försäljningen först, en per deklaration, och bara de med frågor kvar", () => {
-    const ut = deklarationerMedFragorKvar([
-      d("slut", "2026-12-01"), d("p2", "2025-03-01"), d("p1", "2024-01-01"), d("p0", "2023-01-01", "klar"),
-    ]);
-    expect(ut.map((x) => x.id)).toEqual(["p1", "p2", "slut"]);
   });
 });
 
@@ -385,7 +334,7 @@ describe("när deklarationen är klar", () => {
     return ut;
   }
 
-  it("deklarationskortet visar samma tal som underlaget, och Öppna underlaget leder dit", async () => {
+  it("deklarationskortet visar samma tal som underlaget, och Öppna deklarationsförslaget leder dit", async () => {
     await klar();
     const sida = await sidan();
     const kort = sida.querySelector("[data-klar-deklaration]");
@@ -406,13 +355,13 @@ describe("när deklarationen är klar", () => {
   // Till 2026-12-16 blev knappen en sandknapp här; sedan dess har en såld
   // bostad ingen Lägg till kvitto på översikten (docs/design.md, "En såld
   // bostad"). Den finns på fliken Kvitton, se tester/sald-utan-kvitton.test.ts.
-  it("Lägg till kvitto står inte på översikten, och Öppna underlaget är det enda orange", async () => {
+  it("Lägg till kvitto står inte på översikten, och Öppna deklarationsförslaget är det enda orange", async () => {
     await klar();
     const sida = await sidan();
     const lagg = [...sida.querySelectorAll("a")].filter((a) => ren(a.textContent) === "Lägg till kvitto");
     expect(lagg).toHaveLength(0);
     expect([...sida.querySelectorAll("a, button")].filter((e) => e.className.includes(PRIMARKNAPP_KLASS)).map((e) => ren(e.textContent))).toEqual([
-      "Öppna underlaget",
+      "Öppna deklarationsförslaget",
     ]);
   });
 
@@ -431,8 +380,8 @@ describe("bostadsväljaren", () => {
     const lista = {
       aktivId: X,
       bostader: [
-        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet" as const, saldDatum: null },
-        { id: Z, namn: "Lillgatan 2", upplatelseform: "bostadsratt" as const, saldDatum: null },
+        { id: X, namn: "Storgatan 1", upplatelseform: "fastighet" as const, saldDatum: null, harForsaljning: false },
+        { id: Z, namn: "Lillgatan 2", upplatelseform: "bostadsratt" as const, saldDatum: null, harForsaljning: false },
       ],
     };
     const behallare = document.createElement("div");

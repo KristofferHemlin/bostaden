@@ -65,6 +65,13 @@ export function BostadsvalProvider({
   return <Kontext.Provider value={varde}>{children}</Kontext.Provider>;
 }
 
+/** Har den aktiva bostaden en forsaljning att visa underlag for? Fliken
+ *  Underlag finns bara da (docs/design.md, "Fliken Underlag"). */
+export function useHarForsaljning(): boolean {
+  const lista = useContext(Kontext);
+  return lista?.bostader.find((b) => b.id === lista.aktivId)?.harForsaljning === true;
+}
+
 export const UPPLATELSEFORM: Record<Bostadsval["upplatelseform"], string> = {
   bostadsratt: "Bostadsrätt",
   fastighet: "Villa eller radhus",

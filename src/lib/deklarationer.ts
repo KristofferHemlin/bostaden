@@ -27,6 +27,8 @@ import { dateratEfterForsaljningen } from "@/doman/atgardsberakning";
 import { kvittonamn } from "@/lib/aterstar";
 import { sparadDag } from "@/lib/format";
 import { arDeladBostad } from "@/lib/samagande";
+import { hamtaForslagsrader } from "@/lib/deklarationsforslag";
+import { forslagslage, type Forslagslage } from "@/doman/deklarationsforslag";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { hamtaUnderlagetsIndata } from "@/lib/underlagets-indata";
 import { byggK6aExport, OgiltigAgarandel, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "@/doman/export-k6a";
@@ -41,6 +43,9 @@ export interface Deklarationsvy {
   underlag: Underlaget;
   fakta: Deklarationsfakta;
   deklarationer: Deklaration[];
+  /** Om lasaren valt ett deklarationsforslag, per deklarations-id
+   *  (CLAUDE.md, "Deklarationsförslaget är ett val"). */
+  forslag: Map<string, Forslagslage>;
   satt: Agarsatt;
   /** Lasarens andel i procent, null nar den inte ar angiven. */
   andel: number | null;
@@ -161,7 +166,7 @@ export async function hamtaDeklarationerna(
   const sald = bostad.forsaljningsdatum !== null;
 
   const utbytta = projekt.filter((p) => p.atgardstyp === "utbytt");
-  const [galler, sammaDelVy, kopare, koptIn] = await Promise.all([
+  const [galler, sammaDelVy, kopare, koptIn, forslagsrader] = await Promise.all([
     // Bara projekt som raknas for lasaren (src/doman/skickfragan.ts), samma
     // urval som skickflodet.
     sald
@@ -170,6 +175,7 @@ export async function hamtaDeklarationerna(
     sald ? hamtaSammaDelVy(bostadId, anvandareId) : Promise.resolve(null),
     hamtaKopare(bostadId, anvandareId),
     antalSomKoptIn(bostadId),
+    hamtaForslagsrader(bostadId, anvandareId),
   ]);
 
   const namn = projektnamnKarta(projektRader, kostnadRader);
@@ -259,10 +265,12 @@ export async function hamtaDeklarationerna(
   // (fynd 1, testrundan 2026-12-27). Utan det raknades bostaden som hennes
   // ensam, och kortet visade vaxeln med gemensamma belopp forvalt.
   const satt: Agarsatt = olikaTillfallen ? "olika" : !fakta.delad ? "ensam" : "samma_dag";
+  const lista = deklarationer(fakta);
   return {
     underlag,
     fakta,
-    deklarationer: deklarationer(fakta),
+    deklarationer: lista,
+    forslag: new Map(lista.map((d) => [d.id, forslagslage(d, forslagsrader)])),
     satt,
     andel: andelslage.slag === "andel" ? andelslage.andel : egenAndel,
     delforsaljningar: new Map(delar.filter((d) => d.id !== null).map((d) => [d.id as string, d])),

@@ -5,24 +5,21 @@
 // innan dess (sida 1 och exportvyn i ovrigt fungerar anda, se
 // src/app/export/page.tsx).
 //
-// Efter datumet gar flodet vidare i den ordning som src/doman/
-// forsaljningsflode.ts haller: bostadsfragorna, skicket vid forsaljningen,
-// samma del, agarandelen, underlaget.
-//
-// Flodet far inte blockera. Datum kravs for att exporten alls ska ga att
-// skapa, men priset far lamnas tomt.
+// Efter datumet oppnas Underlag, och inget mer fragas (docs/design.md,
+// "Fliken Underlag"). Priset, skicket och ovriga fragor hor till
+// deklarationsforslaget. Priset gar att lamna tomt.
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { idagISverige } from "@/lib/datum";
 import { forsaljningsdatumFel } from "./validering";
 import { sparadDag, oreFranKronor } from "@/lib/format";
-import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { prisma } from "@/lib/prisma";
 import type { Underlagsbesked } from "@/lib/underlagsbesked";
 import { arBekraftat, underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
+import { SLUT } from "@/lib/deklarationsforslag";
 import { kravBostad } from "@/lib/session";
-import { deklarationensAdress, tolkaTillbaka } from "@/lib/tillbaka";
+import { tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
 
 export interface ForsaljningResultat {
   fel?: string;
@@ -42,7 +39,7 @@ export async function markeraSald(
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
-    select: { inkopsdatum: true, forsaljningsdatum: true },
+    select: { inkopsdatum: true, forsaljningsdatum: true, forsaljningspris: true },
   });
   const tilltrade = sparadDag(bostad.inkopsdatum);
 
@@ -71,8 +68,12 @@ export async function markeraSald(
       };
     }
   }
-  const forsaljningspris =
-    forsaljningsprisOren === null ? null : BigInt(forsaljningsprisOren);
+  // Formularet utan prisfalt (forsta markeringen) ror inte ett sparat pris.
+  const forsaljningspris = !formData.has("forsaljningspris")
+    ? bostad.forsaljningspris
+    : forsaljningsprisOren === null
+      ? null
+      : BigInt(forsaljningsprisOren);
 
   // Ett datum som andras EFTER forsaljningen flyttar femarsfonstret, och det
   // sags innan det sparas. Den forsta registreringen ar forsaljningen sjalv –
@@ -93,17 +94,12 @@ export async function markeraSald(
   });
 
   // Fran en rad i en deklarations checklista: tillbaka dit (src/lib/tillbaka.ts).
-  // En andring av en sald bostad: till deklarationen, dar fragor som
-  // andringen oppnat star i checklistan (docs/design.md, "Ändrade
-  // försäljningsuppgifter leder tillbaka till deklarationen", 2026-12-12).
-  // Forsta gangen: vidare till forsta steget som galler bostaden (src/doman/
-  // forsaljningsflode.ts): bostadsfragorna om de ar obesvarade, sedan
-  // skicket, samma del, andelen och underlaget (produktspec 4.1).
+  // En andring av en sald bostad: till underlaget. Forsta gangen: fliken
+  // Underlag, som da visas for forsta gangen – darav hela layouten.
+  revalidatePath("/", "layout");
   redirect(
     tolkaTillbaka(formData.get("tillbaka")) ??
-      (bostad.forsaljningsdatum !== null
-        ? deklarationensAdress({ slag: "slut" })
-        : await nastaSidaIForsaljningen(bostadId, anvandareId, "datum")),
+      (bostad.forsaljningsdatum !== null ? underlagetsAdress({ slag: "slut" }) : "/export"),
   );
 }
 
@@ -152,13 +148,12 @@ export async function angraForsaljningen(
         where: { bostad_id: bostadId, arbete_fore_forsaljning: { not: null } },
         data: { arbete_fore_forsaljning: null },
       });
+      // Valet av deklarationsforslag gallde den har forsaljningen.
+      await tx.deklarationsforslag.deleteMany({ where: { bostad_id: bostadId, forsaljning: SLUT } });
     });
   } catch {
     return { fel: "Försäljningen gick inte att ta bort. Försök igen." };
   }
-  revalidatePath("/");
-  revalidatePath("/export");
-  revalidatePath("/installningar");
-  revalidatePath("/forsaljning");
+  revalidatePath("/", "layout");
   redirect("/forsaljning");
 }

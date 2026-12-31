@@ -38,7 +38,7 @@ export default async function BilagepaketSida() {
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik="Bilagepaket"
-      bakLank={{ href: "/export", text: "Deklaration" }}
+      bakLank={{ href: "/export", text: "Underlag" }}
     >
       <BilagepaketFlode
         // Tomt nar andelen inte ar angiven – aldrig "null", "0" eller "100".

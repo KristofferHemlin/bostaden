@@ -25,7 +25,7 @@ const h = await vi.hoisted(async () => {
   }
   class SidanFinnsInte extends Error {}
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     SidanFinnsInte,
     inloggad: null as { id: string; email: string } | null,
@@ -1195,10 +1195,10 @@ describe("en delägare som köpte sin andel senare", () => {
     it("Anna har en deklaration för delförsäljningen 2024 innan bostaden är såld, Doris inte", async () => {
       await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       loggaIn(ANNA);
-      const listan = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
-      expect(listan).toContain('data-deklaration="del"');
-      expect(listan).not.toContain('data-deklaration="slut"');
-      expect(mellanslagNormala(listan)).toContain("Delförsäljningen 2024");
+      // En enda försäljning: fliken visar dess underlag direkt, utan lista.
+      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida()) as ReactElement));
+      expect(underlaget).not.toContain("data-deklaration=");
+      expect(underlaget).toContain("Du har sålt 50 % av bostaden");
 
       // Försäljningsutgifterna och om den redan är deklarerad är obesvarade:
       // checklistan, inga belopp.
@@ -1224,7 +1224,8 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(html).toContain("Deklareras våren 2025, för inkomståret 2024.");
 
       loggaIn(DORIS);
-      expect(renderToStaticMarkup((await DeklarationSida()) as ReactElement)).not.toContain('data-deklaration="del"');
+      // Doris har inte sålt något: fliken finns inte för henne.
+      await expect(DeklarationSida()).rejects.toThrow(/NEXT_REDIRECT \/$/);
     });
 
     // CLAUDE.md, "Köpkostnaderna": Annas köpkostnader vid tillträdet är
@@ -1265,25 +1266,18 @@ describe("en delägare som köpte sin andel senare", () => {
       });
     });
 
-    it("redan deklarerad: inga belopp och inga andra frågor, bara svaret som går att ändra", async () => {
+    it("redan deklarerad: inget förslag, inga frågor och inga avdragsbelopp, och svaret går att ändra", async () => {
       await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       loggaIn(ANNA);
       const deklaration = annasPeriod().id as string;
       expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "ja" }))).toEqual({ sparat: true });
 
-      const sidan = await kortetPa();
-      expect(sidan.d, "inga belopp").toBeUndefined();
-      expect(sidan.checklista, "ingen checklista").toBe(0);
-      const html = renderToStaticMarkup((await delforsaljningssidan()) as ReactElement);
-      expect(html).toContain("data-redan-deklarerad");
-      // Försäljningspriset står i undertexten (docs/design.md, "Delförsäljningens
-      // undertext redan deklarerad") och är inget avdragsbelopp – det ska vara
-      // det enda beloppet på sidan.
-      const belopp = mellanslagNormala(html).match(/\d[\d ]*\d kr|\d kr/g);
-      expect(belopp, "bara försäljningspriset").toEqual(["500 000 kr"]);
-
-      const listan = renderToStaticMarkup((await DeklarationSida()) as ReactElement);
-      expect(listan).toMatch(/<li[^>]*data-deklaration="del"[^>]*data-lage="redan_deklarerad"/);
+      // Sedan 2026-12-31 finns ingen sida med svaret: den leder till sidan före
+      // förslaget, där hon kan börja om (docs/design.md, "Fliken Underlag").
+      await expect(delforsaljningssidan()).rejects.toThrow(`NEXT_REDIRECT /export/forslag/${deklaration}`);
+      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida()) as ReactElement));
+      expect(underlaget).toContain('data-deklarationsforslag="ej_startad"');
+      expect(underlaget).not.toMatch(/Ruta|Vinst|Förlust/);
 
       // Svaret går att ändra: ett nej ger checklistan tillbaka.
       expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "nej" }))).toEqual({ sparat: true });

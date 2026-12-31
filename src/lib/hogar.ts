@@ -13,14 +13,12 @@ import { tolkaTillbaka } from "@/lib/tillbaka";
 
 /** Sorteringsflodets titel (docs/design.md, "Sortera kvittona"). */
 export const SORTERA_KVITTON = "Sortera kvitton";
-/** Knappen pa valet av kvitton. */
-export const SVARA_PA_FRAGORNA = "Svara på frågorna";
 
 /** Slutforsaljningens hogar, dit sorteringen leder tillbaka. */
 export const HOGARNAS_ADRESS = "/hogar";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const HOGARNAS_MONSTER = new RegExp(`^/hogar(/${UUID})?$`);
+const HOGARNAS_MONSTER = new RegExp(`^/hogar(/${UUID})?(/valj)?$`);
 
 /** Hogarna for en deklaration: slutforsaljningens, eller en delforsaljnings
  *  med dess id i adressen. */
@@ -112,3 +110,6 @@ export function namnForHog(
     "Kvitton";
   return namn.length > MAX_NAMN ? `${namn.slice(0, MAX_NAMN - 1).trimEnd()}…` : namn;
 }
+
+/** Sidans rubrik (docs/design.md, "Sortera kvittona"). */
+export const SORTERA_KVITTONA = "Sortera kvittona";

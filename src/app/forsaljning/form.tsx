@@ -1,15 +1,16 @@
 "use client";
 
-// Steg 7: forsaljningsdatum och forsaljningspris. Fraga 7 (skick vid
-// forsaljningen, per reparation) stalls inte har utan i /forsaljning/skick,
-// dit actionen redirectar efter att datumet sparats.
+// Dagen kopekontraktet skrevs under. Priset fragas inte nar bostaden
+// markeras som sald, bara nar uppgifterna andras efterat (docs/design.md,
+// "Fliken Underlag").
 
-import { KONTRAKTSDATUM_HJALPTEXT, TILLTRADESFALTETS_ETIKETT } from "@/app/registrera/validering";
+import { KONTRAKTSDATUM_HJALPTEXT } from "@/app/registrera/validering";
 import { useActionState, useState } from "react";
 import { markeraSald, type ForsaljningResultat } from "./actions";
 import {
   FORSALJNINGSDATUM_FORE_GRANSEN,
   FORSALJNINGSDATUM_I_FRAMTIDEN,
+  FORSALJNINGSPRIS_HELA_BOSTADEN,
   forsaljningsdatumFel,
 } from "./validering";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -19,13 +20,10 @@ import { idagISverige } from "@/lib/datum";
 import { formateraBeloppInmatning, orenTillFaltHelaKronor } from "@/lib/format";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
 import { useFormularfel } from "@/lib/formularfel-klient";
+import { KONTRAKTSDATUM_FALT } from "@/lib/underlag-text";
 import { useUnderlagsfraga } from "@/components/underlagsfraga";
 
 const START: ForsaljningResultat = {};
-
-/** Hjalptexten under priset nar bostaden har fler an en medlem (docs/design.md,
- *  Deklarationsresan, 2026-12-05). Appen raknar sjalv ut var och ens del. */
-export const FORSALJNINGSPRIS_HELA_BOSTADEN = "Hela bostadens pris, också om ni är flera som säljer.";
 
 export function ForsaljningForm({
   forvaltDatum,
@@ -66,7 +64,7 @@ export function ForsaljningForm({
 
   return (
     <form ref={formRef} action={action} onSubmit={hanteraSubmit} noValidate className="flex flex-col gap-6 p-5">
-      <Falt etikett={TILLTRADESFALTETS_ETIKETT} obligatoriskt hjalp={KONTRAKTSDATUM_HJALPTEXT}>
+      <Falt etikett={KONTRAKTSDATUM_FALT} obligatoriskt hjalp={KONTRAKTSDATUM_HJALPTEXT}>
         <DatumFalt
           name="forsaljningsdatum"
           defaultValue={forvaltDatum}
@@ -78,23 +76,25 @@ export function ForsaljningForm({
       </Falt>
 
       {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
-      <Falt
-        etikett="Försäljningspris"
-        hjalp={delad ? FORSALJNINGSPRIS_HELA_BOSTADEN : undefined}
-        fel={felFor("forsaljningspris")}
-      >
-        <BeloppFalt
-          name="forsaljningspris"
-          {...markering("forsaljningspris")}
-          value={pris}
-          onValueChange={(v) => {
-            setPris(v);
-            rensa();
-          }}
-          className={INPUT_KLASS}
-          placeholder="t.ex. 3 450 000"
-        />
-      </Falt>
+      {redanSald ? (
+        <Falt
+          etikett="Försäljningspris"
+          hjalp={delad ? FORSALJNINGSPRIS_HELA_BOSTADEN : undefined}
+          fel={felFor("forsaljningspris")}
+        >
+          <BeloppFalt
+            name="forsaljningspris"
+            {...markering("forsaljningspris")}
+            value={pris}
+            onValueChange={(v) => {
+              setPris(v);
+              rensa();
+            }}
+            className={INPUT_KLASS}
+            placeholder="t.ex. 3 450 000"
+          />
+        </Falt>
+      ) : null}
 
       {formularfel ? (
         <p role="alert" tabIndex={-1} {...{ [FORMULARFEL_ATTRIBUT]: "" }} className={`${FALTFEL_KLASS} outline-none`}>

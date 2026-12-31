@@ -212,6 +212,7 @@ describe("kvittots ändringsläge: resten av fälten", () => {
       createElement(RedigeraVy, {
         // Som KvittoKort skickar det: kvittot hör till bostaden.
         bilageredigering: null,
+      sorteras: true,
         kostnadId: "k1",
         projekt: [{ id: "p1", namn: "Badrummet", arText: "2026" }],
         varden: {
