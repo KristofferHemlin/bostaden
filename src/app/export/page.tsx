@@ -60,7 +60,7 @@ export default async function DeklarationSida() {
   // Knuffen till projekt (docs/design.md, "Varför projekt, och knuffen från
   // deklarationen", 2026-12-18): kvitton som varken ar arkiverade, kopplade
   // eller har svaret "Räkna inte med det". Tomma utkast finns inte i indata.
-  const utanProjekt = antalKvittonUtanProjekt(indata.kostnader, vy.raknasInteMed);
+  const utanProjekt = antalKvittonUtanProjekt(indata.kostnader);
   // Fore all forsaljning: en mening, ingen ruta.
   const ingenDeklaration = ds.length === 0 ? (vy.satt === "ensam" ? INGEN_DEKLARATION_ENSAM : INGEN_DEKLARATION_DELAD) : null;
 

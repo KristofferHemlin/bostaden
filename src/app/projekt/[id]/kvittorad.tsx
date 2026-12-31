@@ -9,7 +9,8 @@
 // ar leverantoren huvudtext och andraraden bara datumet.
 
 import { Kvittorad } from "@/components/kvittorad";
-import { arUtkast, beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
+import { beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
+import { vadKvittotVantarPa } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { BILAGA_FINNS, BILAGA_SAKNAS } from "@/lib/kvittolista";
@@ -38,7 +39,7 @@ export function ProjektetsKvittorad({
   granser,
 }: {
   kostnad: Kostnad;
-  original: KvittoradKalla & Parameters<typeof arUtkast>[0];
+  original: KvittoradKalla;
   projektId: string;
   /** Bostadens tilltrade och forsaljning: ett kvitto utanfor dem ingar i
    *  projektets bas men inte i avdraget, och raden sager det. */
@@ -65,7 +66,7 @@ export function ProjektetsKvittorad({
   const leverantor = original.leverantor?.trim();
   const datumRad = original.dokumentdatum ?? original.betaldatum;
   const datum = datumRad ? sparadDag(datumRad) : null;
-  const utkast = arUtkast(original);
+  const vantarPaBelopp = vadKvittotVantarPa(k) === "belopp";
   return (
     <Kvittorad
       // Till kvittot, som i kvittolistan – dar ratta man ett belopp utan att
@@ -75,12 +76,12 @@ export function ProjektetsKvittorad({
       anteckning={!!notering}
       leverantor={leverantor ?? null}
       datum={datum}
-      utkast={utkast}
+      vantarPaBelopp={vantarPaBelopp}
       utkastText="Utkast · komplettera uppgifterna"
       // Bilagan i ikonrutan, som i kvittolistan och pa oversikten
       // (docs/design.md, "Kvittosidorna, ny form").
       bilaga={
-        utkast
+        vantarPaBelopp
           ? undefined
           : original._count.bilagor > 0
             ? { finns: true, etikett: BILAGA_FINNS }

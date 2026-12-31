@@ -15,6 +15,7 @@ function kvitto(id: string, betaldatum: string, rader: Kostnad["rader"], rot = 0
     rot_utnyttjat: rot,
     arkiverad: false,
     arbete_fore_forsaljning: null,
+    raknas_inte_med: null,
     rader,
   };
 }

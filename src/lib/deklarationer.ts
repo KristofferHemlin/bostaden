@@ -126,8 +126,7 @@ interface KvittoForKvittofragan {
   betaldatum: Date | null;
   anteckning: string | null;
   leverantor: string | null;
-  /** Saknas i prov som bygger raderna for hand. */
-  raknas_inte_med?: boolean | null;
+  raknas_inte_med: boolean | null;
 }
 
 /** Kvittots fakta for kvittofragan (src/doman/kvittofragor.ts). */

@@ -37,7 +37,7 @@ export function Kvittorad({
   anteckning,
   leverantor,
   datum,
-  utkast,
+  vantarPaBelopp,
   utkastText = KOMPLETTERA,
   bilaga,
   belopp,
@@ -55,10 +55,12 @@ export function Kvittorad({
   /** Leverantoren pa andra raden, nar namnet ar anteckningen. */
   leverantor: string | null;
   datum: string | null;
-  utkast: boolean;
-  /** Andra raden pa ett utkast. */
+  /** Kvittot saknar belopp och ar inte bortvalt (vadKvittotVantarPa): pricken,
+   *  och raden ber om uppgifterna. */
+  vantarPaBelopp: boolean;
+  /** Andra raden nar kvittot vantar pa sitt belopp. */
   utkastText?: string;
-  /** Utelamnad for ett utkast, som har pricken i stallet. */
+  /** Utelamnad nar kvittot vantar pa sitt belopp, som har pricken i stallet. */
   bilaga?: { finns: boolean; etikett: string };
   belopp?: string;
   /** Avdragsraderna, med "räknas med" sist pa den sista (kvittolistan och
@@ -89,24 +91,26 @@ export function Kvittorad({
       data-kvittorad=""
       className="flex min-w-0 flex-1 items-start gap-3 p-4 transition-colors hover:bg-yta-hover"
     >
-      <Ikonen utkast={utkast} bilaga={bilaga} />
+      <Ikonen vantarPaBelopp={vantarPaBelopp} bilaga={bilaga} />
       <div className="min-w-0 flex-1">
         <p
           className={`${anteckning ? "line-clamp-2 break-words" : "truncate"} font-granssnitt text-base text-text-primar`}
         >
           {namn}
         </p>
-        <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-andra-raden="">
-          {utkast ? (
-            utkastText
-          ) : (
-            <>
-              {visadLeverantor}
-              {visadLeverantor && datum ? " · " : null}
-              {datum ? <span className="whitespace-nowrap">{datum}</span> : null}
-            </>
-          )}
-        </p>
+        {vantarPaBelopp || visadLeverantor || datum ? (
+          <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-andra-raden="">
+            {vantarPaBelopp ? (
+              utkastText
+            ) : (
+              <>
+                {visadLeverantor}
+                {visadLeverantor && datum ? " · " : null}
+                {datum ? <span className="whitespace-nowrap">{datum}</span> : null}
+              </>
+            )}
+          </p>
+        ) : null}
         {tillstand ? (
           <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-tillstand="">
             {tillstand}
@@ -183,8 +187,8 @@ export function Kvittorad({
   );
 }
 
-function Ikonen({ utkast, bilaga }: { utkast: boolean; bilaga?: { finns: boolean; etikett: string } }) {
-  if (utkast || !bilaga) {
+function Ikonen({ vantarPaBelopp, bilaga }: { vantarPaBelopp: boolean; bilaga?: { finns: boolean; etikett: string } }) {
+  if (vantarPaBelopp || !bilaga) {
     return (
       <span aria-hidden className={`${IKONRUTA_KLASS} bg-yta-nedsankt`} data-utkastprick="">
         <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />

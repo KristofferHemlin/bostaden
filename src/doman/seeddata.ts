@@ -140,6 +140,7 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
+    raknas_inte_med: null,
     rader: [
       {
         artikel: "XT KORT VINKELPENSEL",
@@ -185,6 +186,7 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
+    raknas_inte_med: null,
     rader: [
       {
         artikel: "Köksblandare",
@@ -204,6 +206,7 @@ export const SEED_KOSTNADER: SeedKostnad[] = [
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
+    raknas_inte_med: null,
     rader: [
       {
         artikel: "Taklampa x2",

@@ -29,6 +29,7 @@ function utkast(over: Partial<Kostnad> = {}): Kostnad {
     rot_utnyttjat: 0,
     arkiverad: false,
     arbete_fore_forsaljning: null,
+    raknas_inte_med: null,
     rader: [],
     ...over,
   };

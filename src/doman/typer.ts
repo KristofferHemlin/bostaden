@@ -57,6 +57,13 @@ export interface Kostnad {
    *  efter forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
    *  obesvarat och raknas som nej. Saknar betydelse for ovriga kvitton. */
   arbete_fore_forsaljning: boolean | null;
+  /** Svaret "Räkna inte med det" (CLAUDE.md, "Kvittona efter försäljningen").
+   *  Null ar obesvarat. Andrar inget tal, men kvittot ar besvarat: ingen
+   *  skarm ber om nagot mer for det (vadKvittotVantarPa,
+   *  src/doman/genomgang.ts). Obligatoriskt, sa att en skarm inte kan lasa
+   *  ett kvitto utan att svaret foljer med – till 2026-12-31 fick varje skarm
+   *  sjalv minnas det, och fem glomde. */
+  raknas_inte_med: boolean | null;
   rader: Kostnadsrad[];
 }
 

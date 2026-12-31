@@ -23,7 +23,7 @@ import { arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
 import { INTE_SORTERAT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
-import { arOklassificerad } from "@/doman/genomgang";
+import { vadKvittotVantarPa } from "@/doman/genomgang";
 import { formateraKronor, sparadDag } from "@/lib/format";
 
 // Ordagrant ur docs/design.md, samma avsnitt
@@ -115,13 +115,13 @@ export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | nu
  *  innehavet forst, sedan svaret "Räkna inte med det" (docs/design.md,
  *  "Kvittona efter försäljningen", 2026-12-17). Svaret andrar inget tal, bara
  *  att raden slutar saga "räknas med" om ett kvitto som inte raknas. */
-export function listradensTillstand(k: Kostnad, granser: Innehavsgranser, raknasInteMed: boolean): string | null {
+export function listradensTillstand(k: Kostnad, granser: Innehavsgranser): string | null {
   // Ett kvitto som inte ar sorterat raknas inte med forran det ar det, och
   // raden sager det i stallet for "räknas med" (docs/design.md, Kristoffer
   // 2026-12-23). Ett utkast har sin egen rad.
   return (
     raknasInteRad(k, granser) ??
-    (raknasInteMed ? RAKNAS_INTE_MED : arOklassificerad(k) && !arUtkast(k) ? INTE_SORTERAT : null)
+    (k.raknas_inte_med === true ? RAKNAS_INTE_MED : vadKvittotVantarPa(k) === "sortering" ? INTE_SORTERAT : null)
   );
 }
 

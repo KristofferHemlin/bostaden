@@ -33,6 +33,7 @@ export function verifieringensKostnader(f: Facit): Kostnad[] {
       rot_utnyttjat: k.rot,
       arkiverad: false,
       arbete_fore_forsaljning: null,
+      raknas_inte_med: null,
       rader: [
         ...(k.privat > 0
           ? [{ artikel: "Privat", belopp: k.privat, fordelningar: [{ projekt_id: null, privat: true, andel: 1 }] }]

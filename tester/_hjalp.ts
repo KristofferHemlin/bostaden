@@ -69,6 +69,7 @@ export function kostnad(over: KostnadOver = {}): Kostnad {
     ...(over.forsakring ? { forsakring: over.forsakring } : {}),
     arkiverad: over.arkiverad ?? false,
     arbete_fore_forsaljning: over.arbete_fore_forsaljning ?? null,
+    raknas_inte_med: over.raknas_inte_med ?? null,
     rader: over.rader ?? [
       {
         artikel: "rad",

@@ -249,9 +249,7 @@ export default async function ExportSida() {
     // försäljningen") star kvar under Återstår med sitt skal och svaret
     // efter. Det gor inte talen preliminara (beslutat av Kristoffer
     // 2026-12-16).
-    const raknasInte = new Set(
-      kostnadRader.filter((k) => (k as { raknas_inte_med?: boolean | null }).raknas_inte_med === true).map((k) => k.id),
-    );
+    const raknasInte = vy.raknasInteMed;
     const preliminart = arPreliminart(ex, raknasInte);
     // Kvitton utan projekt behover ett projekt – vagen dit ar Sortera
     // kvitton, och knappen visas bara nar ett kvitto behover sorteras

@@ -25,6 +25,23 @@ export function arOklassificerad(kostnad: Kostnad): boolean {
   return harledKostnadstillstand(kostnad).okopplad;
 }
 
+/** Det ett kvitto vantar pa fran henne: sitt belopp, eller att sorteras. */
+export type KvittotVantarPa = "belopp" | "sortering" | null;
+
+/**
+ * Vad kvittot vantar pa – en regel for varje kort, rad och antal som ber om
+ * nagot (docs/design.md, "Kvitton som saknar belopp går först i nästa steg"
+ * och Kvittolistan). Null for ett kvitto med svaret "Räkna inte med det": det
+ * ar besvarat, och ingen skarm ber om nagot mer. Ett utkast gar inte att
+ * sortera forran det har ett belopp, sa beloppet gar forst. Tomma utkast ar
+ * redan borta ur listan anroparen skickar (src/lib/tomt-utkast.ts).
+ */
+export function vadKvittotVantarPa(kostnad: Kostnad): KvittotVantarPa {
+  if (kostnad.arkiverad || kostnad.raknas_inte_med === true) return null;
+  if (arUtkast(kostnad)) return "belopp";
+  return arOklassificerad(kostnad) ? "sortering" : null;
+}
+
 /**
  * Antalet kvitton utan projekt som kortet "N kvitton utan projekt" och
  * knuffen pa deklarationen visar – samma tal pa varje stalle, beslutat av
@@ -32,15 +49,15 @@ export function arOklassificerad(kostnad: Kostnad): boolean {
  * kvitton utom de med svaret "Räkna inte med det". Tomma utkast ar redan
  * borta ur listan anroparen skickar (src/lib/tomt-utkast.ts).
  */
-export function antalKvittonUtanProjekt(kostnader: readonly Kostnad[], raknasInteMed: ReadonlySet<string>): number {
+export function antalKvittonUtanProjekt(kostnader: readonly Kostnad[]): number {
   // Ett utkast gar inte att sortera forran det har ett belopp, och raknas
   // inte (docs/design.md, "Kvittolistans ingång", Kristoffer 2026-12-23).
-  return kostnader.filter((k) => arOklassificerad(k) && !arUtkast(k) && !raknasInteMed.has(k.id)).length;
+  return kostnader.filter((k) => vadKvittotVantarPa(k) === "sortering").length;
 }
 
 /** Id:n for kvitton med svaret "Räkna inte med det" (kostnad.raknas_inte_med). */
-export function raknasInteMedIder(rader: readonly { id: string; raknas_inte_med: boolean | null }[]): Set<string> {
-  return new Set(rader.filter((k) => k.raknas_inte_med === true).map((k) => k.id));
+export function raknasInteMedIder(kostnader: readonly Pick<Kostnad, "id" | "raknas_inte_med">[]): Set<string> {
+  return new Set(kostnader.filter((k) => k.raknas_inte_med === true).map((k) => k.id));
 }
 
 // ---- Ett projekt utan namn --------------------------------------------------

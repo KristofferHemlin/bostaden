@@ -64,7 +64,7 @@ import { hogarnasAdress } from "@/lib/hogar";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { deklarationensRubrik, fragorKvar } from "@/lib/deklaration-text";
 import { deklarationensAdress } from "@/lib/tillbaka";
-import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt, vadKvittotVantarPa } from "@/doman/genomgang";
 import {
   KVITTON_UTAN_PROJEKT_RAD,
   kvittonUtanProjektText,
@@ -197,7 +197,7 @@ export default async function Oversikt({
   // De sex senast tillagda kvittona for listan – egen lasning eftersom domanens
   // kostnadstyp inte bar leverantor, anteckning eller dokumentdatum. Antal
   // kvitton lases separat: listan ar kapad till sex.
-  const [senasteKvitton, antalKvitton, utanBelopp] = await Promise.all([
+  const [senasteKvitton, antalKvitton] = await Promise.all([
     prisma.kostnad.findMany({
       // Tomma utkast visas inte bland de sex senaste (src/lib/tomt-utkast.ts).
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
@@ -218,8 +218,6 @@ export default async function Oversikt({
         // falt som tomt-utkast-regeln laser (src/lib/tomt-utkast.ts).
         utkast_belopp: true,
         rot_utnyttjat: true,
-        // Svaret "Räkna inte med det" ger raden sitt tillstand.
-        raknas_inte_med: true,
         // Soptunnan pa ett utkast fragar nar det har bilagor
         // (src/lib/bilageborttagning.ts).
         _count: { select: { bilagor: true } },
@@ -227,14 +225,6 @@ export default async function Oversikt({
     }),
     prisma.kostnad.count({
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
-    }),
-    // Kvitton som saknar belopp: utkast som inte ar tomma, samma urval som
-    // Återstår (docs/design.md, "Kvitton som saknar belopp går först i nästa
-    // steg"). Senast tillagda forst, och id:t racker for lanken.
-    prisma.kostnad.findMany({
-      where: { bostad_id: bostadId, arkiverad: false, totalbelopp: null, ...INTE_TOMT_UTKAST },
-      orderBy: [{ skapad_at: "desc" }, { id: "asc" }],
-      select: { id: true },
     }),
   ]);
 
@@ -250,7 +240,11 @@ export default async function Oversikt({
   const samlat = samlatBelopp({ kostnader });
 
   // Samma tal som knuffen pa deklarationen (antalKvittonUtanProjekt, 2026-12-20).
-  const antalUtanProjekt = antalKvittonUtanProjekt(kostnader, raknasInteMedIder(kostnadRader));
+  const antalUtanProjekt = antalKvittonUtanProjekt(kostnader);
+  // Kvitton som saknar belopp (docs/design.md, "Kvitton som saknar belopp går
+  // först i nästa steg"), ur samma regel. Till 2026-12-31 en egen fraga mot
+  // databasen, som inte kande till svaret "Räkna inte med det".
+  const utanBelopp = kostnader.filter((k) => vadKvittotVantarPa(k) === "belopp").map((k) => k.id);
   const domanKostnadPerId = new Map(kostnader.map((k) => [k.id, k]));
 
   const tomt = kostnader.length === 0;
@@ -297,7 +291,7 @@ export default async function Oversikt({
   // (docs/design.md, "Översikten, ny form", beslutat av Kristoffer
   // 2026-12-21). Nasta steg upprepar dem inte.
   const nastaStegForst = nastaStegFor(
-    utanBelopp.map((k) => k.id),
+    utanBelopp,
     antalUtanProjekt,
     { kopeskilling: bostad.kopeskilling, agarandel },
   );
@@ -487,8 +481,11 @@ export default async function Oversikt({
                 const granser = innehavsgranser(bostad);
                 const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null : false;
                 const raknasInteText = domanKostnad
-                  ? listradensTillstand(domanKostnad, granser, k.raknas_inte_med === true)
+                  ? listradensTillstand(domanKostnad, granser)
                   : null;
+                // Ett utkast som inte ska raknas med ber inte om sina uppgifter:
+                // raden ser ut som ovriga, med tillståndet "Räknas inte med".
+                const vantarPaBelopp = domanKostnad ? vadKvittotVantarPa(domanKostnad) === "belopp" : utkast;
                 const datumRad = k.dokumentdatum ?? k.betaldatum;
                 return (
                   <Kvittorad
@@ -498,8 +495,8 @@ export default async function Oversikt({
                     anteckning={!!notering}
                     leverantor={k.leverantor}
                     datum={datumRad ? sparadDag(datumRad) : null}
-                    utkast={utkast}
-                    bilaga={bilagemarke({ arkiverad: false, utkast, antalBilagor: k._count.bilagor })}
+                    vantarPaBelopp={vantarPaBelopp}
+                    bilaga={bilagemarke({ arkiverad: false, utkast: vantarPaBelopp, antalBilagor: k._count.bilagor })}
                     belopp={utkast ? undefined : formateraKronor(k.totalbelopp ?? 0)}
                     // Bara vad kvittot raknas med, ur berakningen – inte
                     // avdragsraderna (docs/design.md, "Översikten, ny form").

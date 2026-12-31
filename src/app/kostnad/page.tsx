@@ -34,7 +34,7 @@ import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { arUtkast } from "@/doman/berakningar";
-import { antalKvittonUtanProjekt, raknasInteMedIder } from "@/doman/genomgang";
+import { antalKvittonUtanProjekt, vadKvittotVantarPa } from "@/doman/genomgang";
 import { KvittonUtanProjektKort, SORTERA_KVITTONA, visasIKvittolistan } from "@/app/kostnad/kvitton-utan-projekt";
 import type { Kostnad } from "@/doman/typer";
 import { bostadHeader } from "@/lib/bostad-header";
@@ -87,6 +87,8 @@ interface KvittoRad {
    *  Beloppet dampas da. */
   tillstand: string | undefined;
   utkast: boolean;
+  /** Ett utkast som inte ar bortvalt: raden ber om uppgifterna. */
+  vantarPaBelopp: boolean;
   /** Bilagor sparade pa kostnaden – avgor om utkastets soptunna fragar. */
   antalBilagor: number;
   belopp: string | undefined;
@@ -138,7 +140,7 @@ export default async function KvittolistaSida({
   // talen vara ungefarliga utan att nagot sager det.
   // Sedan 2026-12-20 utom kvitton med svaret "Räkna inte med det" – samma tal
   // som knuffen pa deklarationen (antalKvittonUtanProjekt).
-  const antalOklassificerade = antalKvittonUtanProjekt(kostnadRader.map(tillDomanKostnad), raknasInteMedIder(kostnadRader));
+  const antalOklassificerade = antalKvittonUtanProjekt(kostnadRader.map(tillDomanKostnad));
 
   // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
   // "varav försäkringen" och "räknas med" stammer med projektsidan (CLAUDE.md,
@@ -154,12 +156,15 @@ export default async function KvittolistaSida({
     const datumRad = k.dokumentdatum ?? k.betaldatum;
     const datum = datumRad ? sparadDag(datumRad) : null;
     const kostnad = domanKostnader.get(k.id)!;
+    // Ett utkast som inte ska raknas med ber inte om sina uppgifter: raden ser
+    // ut som ovriga, med tillståndet "Räknas inte med".
+    const vantarPaBelopp = vadKvittotVantarPa(kostnad) === "belopp";
     return {
       id: k.id,
       namn: notering || leverantor || "Kvitto",
       anteckning: !!notering,
       leverantor,
-      bilaga: utkast
+      bilaga: vantarPaBelopp
         ? undefined
         : k._count.bilagor > 0
           ? { finns: true, etikett: BILAGA_FINNS }
@@ -177,8 +182,9 @@ export default async function KvittolistaSida({
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad
         ? HOR_INTE_TILL_BOSTADEN
-        : (listradensTillstand(kostnad, granser, k.raknas_inte_med === true) ?? undefined),
+        : (listradensTillstand(kostnad, granser) ?? undefined),
       utkast,
+      vantarPaBelopp,
       antalBilagor: k._count.bilagor,
       // Soptunnans fraga hor till raden (src/lib/bilageborttagning.ts). Listan
       // visar inga tomma utkast (INTE_TOMT_UTKAST ovan), men regeln laser
@@ -337,7 +343,7 @@ function Kvittorader({ poster }: { poster: KvittoRad[] }) {
           anteckning={r.anteckning}
           leverantor={r.leverantor}
           datum={r.datum}
-          utkast={r.utkast}
+          vantarPaBelopp={r.vantarPaBelopp}
           utkastText="Utkast · komplettera uppgifterna"
           bilaga={r.bilaga}
           belopp={r.belopp}
