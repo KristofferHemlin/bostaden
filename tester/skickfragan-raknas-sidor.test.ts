@@ -116,7 +116,7 @@ describe("skickflödet frågar bara om det som räknas", () => {
     const f = new FormData();
     f.set("forsaljningsdatum", "2026-09-15");
     f.set("forsaljningspris", "");
-    expect(await omdirigeringFran(() => markeraSald({}, f))).toBe("/export");
+    expect(await omdirigeringFran(() => markeraSald({}, f))).toBe("/export?sald=1");
   });
 
 });

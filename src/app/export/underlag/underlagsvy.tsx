@@ -15,6 +15,7 @@ import {
 } from "@/components/skarm";
 import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
+import { deklarationensRubrik } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { forslagetsVag } from "@/lib/forslagets-vag";
@@ -29,7 +30,7 @@ import { LaddaNerUnderlaget } from "./ladda-ner";
 const LANK_KLASS =
   "-my-3 whitespace-nowrap py-3 font-granssnitt text-sm font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork";
 
-export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration }) {
+export function UnderlagSkarm({ vy, d, nySald = false }: { vy: Deklarationsvy; d: Deklaration; nySald?: boolean }) {
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
   const u = byggUnderlaget(vy, d);
   const flera = vy.deklarationer.length > 1;
@@ -39,13 +40,13 @@ export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration })
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={T.UNDERLAG}
+      rubrik={flera ? deklarationensRubrik(d) : T.UNDERLAG}
       bakLank={flera ? { href: "/export", text: T.UNDERLAG } : undefined}
       egnaKort
     >
-      <Bekraftelseruta>
-        {u.salt.andel === null ? T.SALD_RAD : T.saltAndelRad(u.salt.andel, u.salt.kopare)}
-      </Bekraftelseruta>
+      {/* Bara direkt efter "Markera som såld": gront betyder nagot som just
+          hant. */}
+      {nySald ? <Bekraftelseruta>{T.SALD_RAD}</Bekraftelseruta> : null}
 
       <Kort>
         <dl className="divide-y divide-linje px-4" data-kopt-salt="">
@@ -56,8 +57,9 @@ export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration })
             lank={u.kopt.pris === null ? { href: INSTALLNINGARNA, text: T.LAGG_TILL_PRISET } : null}
           />
           <Uppgift
-            namn={u.salt.andel === null ? T.SALT : T.ANDELEN_SALD}
+            namn={u.salt.andel === null ? T.SALT : `${T.ANDELEN_SALD} ${formateraAndel(u.salt.andel)}`}
             under={u.salt.pris === null ? u.salt.datum : `${u.salt.datum} · ${formateraKronor(u.salt.pris)}`}
+            extra={u.salt.kopare ? T.saltTill(u.salt.kopare) : null}
             varde={null}
             lank={{ href: medTillbaka(andra, underlagetsAdress(d)), text: "Ändra" }}
           />
@@ -102,13 +104,14 @@ export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration })
       </Kort>
 
       <LaddaNerUnderlaget
+        bostadId={vy.underlag.bostad.id}
         forsaljning={d.id}
         klart={`${underlagetsAdress(d)}?nedladdat=1`}
         text={T.LADDA_NER}
         className={PRIMARKNAPP_KLASS}
       />
 
-      <ForslagsKort vy={vy} d={d} />
+      <ForslagsKort vy={vy} d={d} harKvitton={alla > 0} />
     </Skarm>
   );
 }
@@ -116,11 +119,13 @@ export function UnderlagSkarm({ vy, d }: { vy: Deklarationsvy; d: Deklaration })
 function Uppgift({
   namn,
   under,
+  extra = null,
   varde,
   lank,
 }: {
   namn: string;
   under: string;
+  extra?: string | null;
   varde: number | null;
   lank: { href: string; text: string } | null;
 }) {
@@ -129,6 +134,7 @@ function Uppgift({
       <dt className="font-granssnitt text-base text-text-primar">
         {namn}
         <span className="mt-0.5 block text-sm tabular-nums text-text-sekundar">{under}</span>
+        {extra ? <span className="mt-0.5 block break-words text-sm text-text-sekundar">{extra}</span> : null}
       </dt>
       <dd className="whitespace-nowrap font-rubrik text-base tabular-nums text-text-primar">
         {varde !== null ? (
@@ -158,6 +164,8 @@ function Upplysningar({ u }: { u: Underlagsvy }) {
         </Link>
       </span>
     ) : null,
+    u.daterat_efter > 0 ? <span key="efter">{T.dateratEfterRad(u.daterat_efter)}</span> : null,
+    u.delad && u.per_ar.length > 0 ? <span key="delad">{T.GALLER_HELA_BOSTADEN}</span> : null,
     u.fran !== null ? <span key="fran">{T.koptInSigRad(u.fran)}</span> : null,
   ].filter((r) => r !== null);
   if (rader.length === 0) return null;
@@ -171,21 +179,33 @@ function Upplysningar({ u }: { u: Underlagsvy }) {
 }
 
 /** Erbjudandet, eller vagen tillbaka till ett forslag hon borjat pa. */
-function ForslagsKort({ vy, d }: { vy: Deklarationsvy; d: Deklaration }) {
+function ForslagsKort({ vy, d, harKvitton }: { vy: Deklarationsvy; d: Deklaration; harKvitton: boolean }) {
   const pagar = vy.forslag.get(d.id) === "pagar";
   const klart = pagar && d.kvar === 0;
+  const redan = d.lage === "redan_deklarerad";
+  const avslutat = vy.forslag.get(d.id) === "avslutad" && !redan;
   return (
     <Kort>
       <section className="p-4" data-deklarationsforslag={pagar ? "pagar" : "ej_startad"}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="font-rubrik text-lg text-text-primar">{pagar ? T.DITT_FORSLAG : T.FA_ETT_FORSLAG}</h2>
+          <h2 className="font-rubrik text-lg text-text-primar">{redan ? T.DEKLARATIONSFORSLAG : pagar || avslutat ? T.DITT_FORSLAG : T.FA_ETT_FORSLAG}</h2>
           <BetaMarke />
         </div>
         <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
-          {klart ? T.FORSLAGET_KLART_RAD : pagar ? T.SVAREN_SPARADE : T.FA_ETT_FORSLAG_RAD}
+          {redan
+            ? T.REDAN_DEKLARERAD_RAD
+            : klart
+              ? T.FORSLAGET_KLART_RAD
+              : pagar
+                ? T.SVAREN_SPARADE
+                : avslutat
+                  ? T.SVAREN_SPARADE_AVSLUTAT
+                  : harKvitton
+                    ? T.FA_ETT_FORSLAG_RAD
+                    : T.FA_ETT_FORSLAG_RAD_UTAN_KVITTON}
         </p>
         <Link href={pagar ? forslagetsVag(d) : forslagetsForstaSida(d)} className={`${SEKUNDARKNAPP_KLASS} mt-4`}>
-          {klart ? T.VISA_BELOPPEN : pagar ? T.FORTSATT : T.KOM_IGANG}
+          {redan ? T.ANDRA_SVARET : klart ? T.VISA_BELOPPEN : pagar || avslutat ? T.FORTSATT : T.KOM_IGANG}
         </Link>
         {pagar ? <AvslutaForslaget forsaljning={d.id} /> : null}
       </section>
@@ -199,7 +219,7 @@ export function NedladdatSkarm({ vy, d, antalFiler }: { vy: Deklarationsvy; d: D
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={T.UNDERLAG}
+      rubrik={vy.deklarationer.length > 1 ? deklarationensRubrik(d) : T.UNDERLAG}
       bakLank={{ href: underlagetsAdress(d), text: T.UNDERLAG }}
       egnaKort
     >
@@ -223,7 +243,7 @@ export function NedladdatSkarm({ vy, d, antalFiler }: { vy: Deklarationsvy; d: D
         </section>
       </Kort>
       <Meddelanderuta>{T.SPARA_FILEN}</Meddelanderuta>
-      <LaddaNerUnderlaget forsaljning={d.id} klart={null} text={T.LADDA_NER_IGEN} className={SEKUNDARKNAPP_KLASS} />
+      <LaddaNerUnderlaget bostadId={vy.underlag.bostad.id} forsaljning={d.id} klart={null} text={T.LADDA_NER_IGEN} className={SEKUNDARKNAPP_KLASS} />
     </Skarm>
   );
 }

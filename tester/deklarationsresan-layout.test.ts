@@ -166,7 +166,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
   "underlag-tva-forsaljningar": {
     bygg: async () => {
       seeda({ olika: true, sald: true });
-      return html(await DeklarationSida());
+      return html(await DeklarationSida({ searchParams: Promise.resolve({}) }));
     },
     kanne: `/export/underlag/${SALDE}`,
   },

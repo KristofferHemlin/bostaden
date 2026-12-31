@@ -716,7 +716,6 @@ function ForvarvetIntro({ koptIn, delad }: { koptIn: boolean; delad: boolean }) 
       ) : (
         <>
           Uppgifterna gäller bostaden och delas av alla som har tillgång till den.
-          Var och en bekräftar sina egna när bostaden markeras som såld.
         </>
       )}
     </p>

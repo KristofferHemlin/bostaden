@@ -57,7 +57,7 @@ import {
 } from "@/lib/kvittolista";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { forslagPagar } from "@/lib/deklarationsforslag";
+import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 
 export const metadata = { title: "Kvitton" };
@@ -109,8 +109,8 @@ export default async function KvittolistaSida({
   const { sparat } = await searchParams;
   const { anvandareId, bostadId } = await kravBostad();
 
-  const [sorteras, bostad, kostnadRader] = await Promise.all([
-    forslagPagar(bostadId, anvandareId),
+  const [sorteringsurval, bostad, kostnadRader] = await Promise.all([
+    hamtaSorteringsurval(bostadId, anvandareId),
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     // Tomma utkast visas inte och raknas inte i "N kvitton utan projekt"
     // (src/lib/tomt-utkast.ts).
@@ -174,7 +174,7 @@ export default async function KvittolistaSida({
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad
         ? HOR_INTE_TILL_BOSTADEN
-        : (listradensTillstand(kostnad, granser, sorteras) ?? undefined),
+        : (listradensTillstand(kostnad, granser, sorteringenGaller(sorteringsurval, datum)) ?? undefined),
       utkast,
       vantarPaBelopp,
       antalBilagor: k._count.bilagor,

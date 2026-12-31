@@ -12,7 +12,8 @@ import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topp
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
-import { forslagPagar } from "@/lib/deklarationsforslag";
+import { sparadDag } from "@/lib/format";
+import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { kravBostad } from "@/lib/session";
 
 export const metadata = { title: "Dela upp kvittot" };
@@ -60,7 +61,8 @@ export default async function DelaUppSida({
   // Utan ett deklarationsforslag pa gang gar det inte att lagga en rad i ett
   // nytt arbete; ett arbete som en rad redan har star kvar (docs/design.md,
   // "Deklarationsförslaget").
-  const sorteras = await forslagPagar(bostadId, anvandareId);
+  const dag = kostnad.dokumentdatum ?? kostnad.betaldatum;
+  const sorteras = sorteringenGaller(await hamtaSorteringsurval(bostadId, anvandareId), dag ? sparadDag(dag) : null);
   const valda = new Set(kostnad.rader.flatMap((r) => r.fordelningar.map((f) => f.projekt_id)));
   const projekt = (await hamtaProjektval(bostadId, projektRader)).filter((p) => sorteras || valda.has(p.id));
   // Ett utkast har inga rader att dela – det kompletteras i inmatningsformularet.

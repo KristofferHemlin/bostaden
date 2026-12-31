@@ -11,6 +11,8 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AvslutaForslaget } from "@/app/export/forslag/avsluta";
+import { BetaMarke } from "@/components/beta-marke";
 import { Kort, Skarm } from "@/components/skarm";
 import { HOGARNAS_ORDNING, HOGENS_NAMN, hogFor, hogarnasAdress, type Hog } from "@/lib/hogar";
 import { SORTERA_KVITTONA } from "@/lib/hogar";
@@ -91,6 +93,7 @@ export async function HogarValjVy({ deklarationId }: { deklarationId?: string })
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={VILKA_HOR_IHOP}
+      rubrikExtra={<BetaMarke />}
       bakLank={{ href: deklarationensAdress(dekl), text: DEKLARATIONSFORSLAG }}
       egnaKort
     >
@@ -102,6 +105,7 @@ export async function HogarValjVy({ deklarationId }: { deklarationId?: string })
         deklarationId={dekl.slag === "del" ? dekl.id : undefined}
         tillbaka={valjKvittonAdress(dekl)}
       />
+      <AvslutaForslaget forsaljning={dekl.id} />
     </Skarm>
   );
 }

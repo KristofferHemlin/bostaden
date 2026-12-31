@@ -65,6 +65,13 @@ import { avslutaForslaget, startaForslaget } from "@/app/export/forslag/actions"
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import BakomBeloppenSida from "@/app/export/forsaljning/kvitton/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
+import SkickSida from "@/app/forsaljning/skick/page";
+import SammaDelSida from "@/app/forsaljning/samma-del/page";
+import AndelSida from "@/app/forsaljning/andel/page";
+import FragorSida from "@/app/bostaden/fragor/page";
+import KvittoSida from "@/app/kostnad/[id]/page";
+import SvaraForHogSida from "@/app/hogar/svara/page";
+import { laggIHog, raknaInteMedKvittona } from "@/app/hogar/actions";
 import HogarSida from "@/app/hogar/page";
 import ValjKvittonSida from "@/app/hogar/valj/page";
 import { forslagslage } from "@/doman/deklarationsforslag";
@@ -180,13 +187,67 @@ describe("utan ett valt förslag", () => {
 
   it("underlaget visas direkt, med nedladdningen och erbjudandet, och utan en fråga", async () => {
     kvitto({ belopp: 1_000_000, datum: "2023-05-01" });
-    const s = await rendera(DeklarationSida());
+    const s = await rendera(DeklarationSida(tom));
     expect(s.querySelector("[data-deklarationsforslag]")?.getAttribute("data-deklarationsforslag")).toBe("ej_startad");
     expect(ren(s.textContent)).toContain("Ladda ner underlaget");
     expect(ren(s.textContent)).not.toMatch(/frågor? kvar|Ruta \d|att sortera/i);
-    const fil = await hamtaUnderlagsfilen("slut");
+    const fil = await hamtaUnderlagsfilen("slut", SALD);
     expect(fil.ok).toBe(true);
     expect(rader(), "nedladdningen är inget val").toEqual([]);
+  });
+});
+
+describe("förslagets frågor utan ett förslag", () => {
+  const tomt = { searchParams: Promise.resolve({}) };
+  it.each([
+    ["skicket", () => SkickSida(tomt)],
+    ["samma del", () => SammaDelSida(tomt)],
+    ["andelen", () => AndelSida(tomt)],
+    ["bostadsfrågorna", () => FragorSida(tomt)],
+  ])("%s leder till underlaget", async (_namn, sidan) => {
+    await gorDeklarationenKlar(h.db, SALD);
+    expect(await vart(sidan)).toBe("NEXT_REDIRECT /export");
+  });
+
+  it("med ett förslag visas andelen och bostadsfrågorna", async () => {
+    await gorDeklarationenKlar(h.db, SALD);
+    await borja();
+    expect(await vart(() => AndelSida(tomt))).toBe("visas");
+    expect(await vart(() => FragorSida(tomt))).toBe("visas");
+  });
+});
+
+describe("sorteringen gäller bara förslagets kvitton", () => {
+  const svara = (id: string) => vart(() => SvaraForHogSida({ searchParams: Promise.resolve({ k: id }) }));
+  const kvittosidan = async (id: string) =>
+    ren((await rendera(KvittoSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) }))).textContent);
+
+  it("den som köpt in sig sorterar inte ett kvitto från före sitt köp", async () => {
+    h.db.lagg("agarperiod", { bostad_id: SALD, anvandare_id: LYDIA, fran: dag("2024-01-01"), andel: 50, forvarvssatt: "kop" });
+    const fore = kvitto({ belopp: 100_000, datum: "2022-05-01" }).id as string;
+    const efter = kvitto({ belopp: 100_000, datum: "2025-05-01" }).id as string;
+    await borja();
+    expect(await svara(efter), "förutsättningen").toBe("visas");
+    expect(await svara(fore)).toMatch(/^NEXT_REDIRECT/);
+    expect(await kvittosidan(efter), "förutsättningen").toContain("Vad gällde kvittot?");
+    expect(await kvittosidan(fore)).not.toContain("Vad gällde kvittot?");
+    const f = new FormData();
+    f.append("kostnad_ider", fore);
+    f.set("byggde_nytt", "ja");
+    expect((await laggIHog({}, f)).fel).toBeTruthy();
+    expect((await raknaInteMedKvittona({}, f)).fel).toBeTruthy();
+    expect(h.db.tabell("projekt")).toEqual([]);
+  });
+
+  it("ett förslag för bara delförsäljningen gäller kvittona till och med dess dag", async () => {
+    h.db.tabell("bostad").find((b) => b.id === SALD)!.forsaljningsdatum = null;
+    h.db.lagg("agarperiod", { bostad_id: SALD, anvandare_id: LYDIA, fran: dag("2019-06-01"), andel: 100, forvarvssatt: "tilltrade" });
+    const del = h.db.lagg("agarperiod", { bostad_id: SALD, anvandare_id: LYDIA, fran: dag("2024-01-01"), andel: 50, forvarvssatt: "salde_del" }).id as string;
+    h.db.lagg("deklarationsforslag", { bostad_id: SALD, anvandare_id: LYDIA, forsaljning: del, avslutat_at: null });
+    const fore = kvitto({ belopp: 100_000, datum: "2022-05-01" }).id as string;
+    const efter = kvitto({ belopp: 100_000, datum: "2025-05-01" }).id as string;
+    expect(await svara(fore), "förutsättningen").toBe("visas");
+    expect(await svara(efter)).toMatch(/^NEXT_REDIRECT/);
   });
 });
 
@@ -195,13 +256,13 @@ describe("valet: börja, avsluta och börja om", () => {
     kvitto({ belopp: 1_000_000, datum: "2023-05-01" });
     expect(await borja()).toBe("NEXT_REDIRECT /hogar/valj");
     expect(rader()).toEqual([[LYDIA, SALD, "slut", true]]);
-    const pagar = await rendera(DeklarationSida());
+    const pagar = await rendera(DeklarationSida(tom));
     expect(pagar.querySelector("[data-deklarationsforslag]")?.getAttribute("data-deklarationsforslag")).toBe("pagar");
 
     expect(await avsluta()).toBe("NEXT_REDIRECT /export/underlag/forsaljning");
     expect(rader()).toEqual([[LYDIA, SALD, "slut", false]]);
     expect((await rendera(OversiktSida(tom))).querySelector("[data-fortsatt-forslaget]")).toBeNull();
-    expect((await rendera(DeklarationSida())).querySelector("[data-deklarationsforslag]")?.getAttribute("data-deklarationsforslag")).toBe("ej_startad");
+    expect((await rendera(DeklarationSida(tom))).querySelector("[data-deklarationsforslag]")?.getAttribute("data-deklarationsforslag")).toBe("ej_startad");
 
     // Om igen: samma rad, inte en till.
     expect(await borja()).toBe("NEXT_REDIRECT /hogar/valj");
@@ -236,7 +297,7 @@ describe("valet: börja, avsluta och börja om", () => {
     h.db.tabell("anvandare").find((a) => a.id === LYDIA)!.aktiv_bostad_id = OSALD;
     expect(await startaForslaget({}, form())).toEqual({ fel: "Försäljningen hittades inte." });
     expect(rader()).toEqual([]);
-    expect(await vart(() => DeklarationSida())).toBe("NEXT_REDIRECT /");
+    expect(await vart(() => DeklarationSida(tom))).toBe("NEXT_REDIRECT /");
     expect(await vart(() => UnderlagSida(slut))).toBe("NEXT_REDIRECT /export");
     expect(await vart(() => ForslagetsForstaSida(slut))).toBe("NEXT_REDIRECT /export");
   });
@@ -274,7 +335,7 @@ describe("underlagets summor", () => {
 
   it("sidan: per år och totalt efter ROT, och det som inte är med står för sig", async () => {
     kvittona();
-    const s = await rendera(DeklarationSida());
+    const s = await rendera(DeklarationSida(tom));
     expect([...s.querySelectorAll("[data-ar]")].map((r) => ren(r.textContent))).toEqual(["20232 kvitton9 500 kr", "20211 kvitto4 000 kr"]);
     expect(ren(s.querySelector("[data-totalt]")?.textContent)).toBe("Totalt13 500 kr");
     const vid = ren(s.querySelector("[data-inte-med]")?.textContent);
@@ -284,7 +345,7 @@ describe("underlagets summor", () => {
 
   it("filen: samma summa, alla kvitton med, och en pdf som går att läsa", async () => {
     kvittona();
-    const fil = await hamtaUnderlagsfilen("slut");
+    const fil = await hamtaUnderlagsfilen("slut", SALD);
     if (!fil.ok) throw new Error(fil.fel);
     expect(fil.pdf.underlag.totalt).toBe(1_350_000);
     expect(fil.pdf.underlag.inte_med.map((k) => [k.leverantor ?? k.namn, k.notering])).toEqual([["Före köpet AB", "Daterat före köpet"]]);
@@ -298,13 +359,49 @@ describe("underlagets summor", () => {
     const k = kvitto({ belopp: 100_000, datum: "2023-05-01" });
     h.db.lagg("bilaga", { kostnad_id: k.id, lagringsnyckel: `${SALD}/${k.id}/a.jpg`, filnamn: "a.jpg", mimetyp: "image/jpeg", uppladdning_bekraftad: true });
     h.lankar.mockResolvedValue({ data: null, error: { message: "relation storage.objects" } });
-    expect(await hamtaUnderlagsfilen("slut")).toEqual({ ok: false, fel: lydelse("Fel, servern kunde inte göra filen") });
+    expect(await hamtaUnderlagsfilen("slut", SALD)).toEqual({ ok: false, fel: lydelse("Fel, servern kunde inte göra filen") });
     expect(h.lankar, "förutsättningen: länkarna begärdes").toHaveBeenCalled();
+  });
+
+  it("saknas en enda fil säger felet hur många och vilken", async () => {
+    for (const [i, lev] of ["Bauhaus", "Hornbach"].entries()) {
+      const k = kvitto({ belopp: 100_000, datum: `2023-05-0${i + 1}`, leverantor: lev });
+      h.db.lagg("bilaga", { kostnad_id: k.id, lagringsnyckel: `${SALD}/${k.id}/a.jpg`, filnamn: "a.jpg", mimetyp: "image/jpeg", uppladdning_bekraftad: true });
+    }
+    h.lankar.mockResolvedValue({ data: [{ signedUrl: "https://x/1" }, { signedUrl: null }], error: null });
+    const fil = await hamtaUnderlagsfilen("slut", SALD);
+    if (fil.ok) throw new Error("filen skulle inte bli av");
+    expect(fil.fel).toBe("1 av 2 filer kunde inte hämtas, så ingenting laddades ner.");
+    expect(fil.saknade).toHaveLength(1);
+    expect(fil.saknade![0]).toContain("Hornbach");
+  });
+
+  it("är bostaden bytt i en annan flik laddas inte den andras fil ner", async () => {
+    expect(await hamtaUnderlagsfilen("slut", OSALD)).toEqual({
+      ok: false,
+      fel: lydelse("Fel, bostaden är bytt i en annan flik"),
+    });
+  });
+
+  it("ett obesvarat kvitto från efter försäljningen är med i summan och har en rad, och kostnaderna sägs gälla hela bostaden", async () => {
+    kvitto({ belopp: 90_000, datum: "2026-06-01" });
+    const s = await rendera(DeklarationSida(tom));
+    expect(ren(s.querySelector("[data-totalt]")?.textContent)).toBe("Totalt900 kr");
+    const vid = ren(s.querySelector("[data-inte-med]")?.textContent);
+    expect(vid).toContain("1 kvitto är daterat efter försäljningen.");
+    expect(vid).toContain(lydelse("Underlag, när bostaden delas"));
+    expect(ren((await rendera(KvittolistaSida(tom))).textContent)).not.toContain("räknas inte i underlaget");
+  });
+
+  it("den gröna raden visas bara direkt efter markeringen", async () => {
+    const grona = lydelse("Underlag, gröna raden");
+    expect(ren((await rendera(DeklarationSida({ searchParams: Promise.resolve({ sald: "1" }) }))).textContent)).toContain(grona);
+    expect(ren((await rendera(DeklarationSida(tom))).textContent)).not.toContain(grona);
   });
 
   it("ett tecken pdf:ens typsnitt saknar stoppar inte filen", async () => {
     kvitto({ belopp: 100_000, datum: "2023-05-01", leverantor: "Målar’n 🎨 Łódź − 漢字", anteckning: "Rad ett\nrad två" });
-    const fil = await hamtaUnderlagsfilen("slut");
+    const fil = await hamtaUnderlagsfilen("slut", SALD);
     if (!fil.ok) throw new Error(fil.fel);
     await expect(byggUnderlagspdf(fil.pdf)).resolves.toBeInstanceOf(Uint8Array);
     expect(rensa("Målar’n 🎨 5\u202f000 − 1\nnytt")).toBe("Målar’n  5\u00a0000 - 1 nytt");

@@ -7,7 +7,7 @@
 
 import { downloadZip } from "client-zip";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FALTFEL_KLASS } from "@/components/skarm";
 import { hamtaAllaFiler, laddaNerBlob } from "@/lib/arkivexport/hamta-filer";
 import { FORBEREDER, FORSOK_IGEN, NADDE_INTE_SERVERN, PACKAR, SAMMANSTALLNING, filerSaknas, hamtarFil } from "@/lib/underlag-text";
@@ -16,11 +16,14 @@ import { hamtaUnderlagsfilen } from "./actions";
 type Steg = { fas: "vilar" } | { fas: "pagar"; text: string } | { fas: "fel"; fel: string; saknade: string[] };
 
 export function LaddaNerUnderlaget({
+  bostadId,
   forsaljning,
   klart,
   text,
   className,
 }: {
+  /** Bostaden sidan visar. */
+  bostadId: string;
   forsaljning: string;
   /** Sidan efter nedladdningen, eller null for att stanna. */
   klart: string | null;
@@ -30,14 +33,20 @@ export function LaddaNerUnderlaget({
   const router = useRouter();
   const [steg, setSteg] = useState<Steg>({ fas: "vilar" });
   const pagar = steg.fas === "pagar";
+  // Knappen ligger langst ned pa en telefon: felet star ovanfor den och rullas
+  // fram, annars hamnar det bakom flikraden.
+  const felruta = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (steg.fas === "fel") felruta.current?.scrollIntoView?.({ block: "center" });
+  }, [steg]);
 
   async function laddaNer() {
     if (pagar) return;
     setSteg({ fas: "pagar", text: FORBEREDER });
     try {
-      const svar = await hamtaUnderlagsfilen(forsaljning);
+      const svar = await hamtaUnderlagsfilen(forsaljning, bostadId);
       if (!svar.ok) {
-        setSteg({ fas: "fel", fel: svar.fel, saknade: [] });
+        setSteg({ fas: "fel", fel: svar.fel, saknade: svar.saknade ?? [] });
         return;
       }
       const totalt = svar.filer.length;
@@ -67,11 +76,8 @@ export function LaddaNerUnderlaget({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" onClick={laddaNer} disabled={pagar} className={className} data-ladda-ner="">
-        <span aria-live="polite">{steg.fas === "pagar" ? steg.text : steg.fas === "fel" ? FORSOK_IGEN : text}</span>
-      </button>
       {steg.fas === "fel" ? (
-        <div className="flex flex-col gap-2">
+        <div ref={felruta} className="flex flex-col gap-2">
           <p role="alert" className={FALTFEL_KLASS}>{steg.fel}</p>
           {steg.saknade.length > 0 ? (
             <ul className="max-h-40 overflow-y-auto rounded-lg bg-yta-nedsankt p-3 font-granssnitt text-sm text-text-sekundar">
@@ -84,6 +90,9 @@ export function LaddaNerUnderlaget({
           ) : null}
         </div>
       ) : null}
+      <button type="button" onClick={laddaNer} disabled={pagar} className={className} data-ladda-ner="">
+        <span aria-live="polite">{steg.fas === "pagar" ? steg.text : steg.fas === "fel" ? FORSOK_IGEN : text}</span>
+      </button>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaAndelar } from "@/lib/andelar";
+import { slutforslagPagar } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 
@@ -33,6 +34,9 @@ export default async function AndelSida({
   ]);
   // Steget hor till forsaljningen – innan den finns ar andelen ett utgangsvarde.
   if (bostad.forsaljningsdatum === null) redirect("/forsaljning");
+  // Fragan hor till deklarationsforslaget (CLAUDE.md, "Deklarationsförslaget
+  // är ett val"): utan ett ar sidan underlaget.
+  if (!(await slutforslagPagar(bostadId, anvandareId))) redirect("/export");
 
   const { bostadsnamn } = bostadHeader(bostad);
   const sok = await searchParams;

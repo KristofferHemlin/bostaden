@@ -7,10 +7,12 @@
 // Redan givna svar visas som valda, så att sidan också går att använda för att
 // rätta dem.
 
+import { redirect } from "next/navigation";
 import { BostadsfragorFormular } from "@/components/bostadsfragor-formular";
 import { Skarm } from "@/components/skarm";
 import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { bostadHeader } from "@/lib/bostad-header";
+import { forslagPagar } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
 import { kravBostad } from "@/lib/session";
@@ -28,7 +30,7 @@ export default async function FragorOmBostadenSida({
 }: {
   searchParams: Promise<{ fran?: string; projekt?: string; tillbaka?: string }>;
 }) {
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
   const sok = await searchParams;
   const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } });
   const { bostadsnamn } = bostadHeader(bostad);
@@ -56,6 +58,11 @@ export default async function FragorOmBostadenSida({
           })
         )?.id ?? null)
       : null;
+  // Fragan hor till deklarationsforslaget (CLAUDE.md, "Deklarationsförslaget
+  // är ett val"): utan ett leder sidan dit hon annars hade kommit.
+  if (!(await forslagPagar(bostadId, anvandareId))) {
+    redirect(projektId ? `/projekt/${projektId}` : franProjekt ? "/kostnad" : franAndel ? "/" : "/export");
+  }
 
   return (
     <Skarm

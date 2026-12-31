@@ -22,7 +22,7 @@ import { kravBostad } from "@/lib/session";
 import { Checklista } from "../../checklista";
 import { DelforsaljningKort } from "../../delforsaljning";
 import { svarsvagFor } from "../../svarsvag";
-import { fragelistansAdress, forslagetsForstaSida, underlagetsAdress } from "@/lib/tillbaka";
+import { fragelistansAdress, underlagetsAdress, utanForslag } from "@/lib/tillbaka";
 import { DEKLARATIONSFORSLAG, KONTROLLERA_BELOPPEN, UNDERLAG } from "@/lib/underlag-text";
 import { BetaMarke } from "@/components/beta-marke";
 import { AvslutaForslaget } from "../../forslag/avsluta";
@@ -48,7 +48,7 @@ export default async function DelforsaljningSida({
   if (!d || !belopp) notFound();
   // Utan ett valt forslag, eller med svaret att den redan ar deklarerad, finns
   // inga fragor och inga belopp. Sidan fore forslaget ar vagen in igen.
-  if (vy.forslag.get(d.id) !== "pagar") redirect(forslagetsForstaSida(d));
+  if (vy.forslag.get(d.id) !== "pagar") redirect(utanForslag(d));
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
 
   return (

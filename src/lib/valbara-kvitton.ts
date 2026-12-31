@@ -14,12 +14,34 @@ import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { sparadDag } from "@/lib/format";
 import { avgarForKvitto, avgarRader, kvittoradText } from "@/lib/kvittolista";
 import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
+import { sorteringenGaller, type Sorteringsurval } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { hamtaProjektnamn } from "@/lib/projektnamn";
 import { INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 
 /** `projektId` nar listan visas pa ett projekt som finns – kvitton som redan
  *  hor dit ar da inte med. Utan den: projektskapandets sista steg. */
+/** Bara de av kvittona som deklarationsforslaget galler
+ *  (src/lib/deklarationsforslag.ts, sorteringenGaller). */
+export async function urvaletGaller(
+  bostadId: string,
+  ider: string[],
+  urval: Sorteringsurval | null,
+): Promise<Set<string>> {
+  const rader = await prisma.kostnad.findMany({
+    where: { id: { in: ider }, bostad_id: bostadId },
+    select: { id: true, dokumentdatum: true, betaldatum: true },
+  });
+  return new Set(
+    rader
+      .filter((k) => {
+        const dag = k.dokumentdatum ?? k.betaldatum;
+        return sorteringenGaller(urval, dag ? sparadDag(dag) : null);
+      })
+      .map((k) => k.id),
+  );
+}
+
 export async function hamtaValbaraKvitton(bostadId: string, projektId?: string): Promise<ValbartKvitto[]> {
   const [bostad, kostnadRader, projektRader] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId }, select: { inkopsdatum: true, forsaljningsdatum: true } }),

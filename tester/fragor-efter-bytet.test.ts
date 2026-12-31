@@ -23,7 +23,7 @@ const h = await vi.hoisted(async () => {
       super(`NEXT_REDIRECT ${url}`);
     }
   }
-  return { db: skapaFalskDatabas(), Omdirigering, bostadId: "", anvandareId: "" };
+  return { db: skapaFalskDatabas({ forslagForAlla: true }), Omdirigering, bostadId: "", anvandareId: "" };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -210,13 +210,25 @@ describe("sidan efter ett projekt", () => {
     div.querySelector<HTMLInputElement>('input[name="nasta"]')?.value ?? null;
   const bakLank = (div: HTMLElement) => [...div.querySelectorAll("a")].find((a) => a.textContent?.includes("Kvitton"));
 
+  // Frågan hör till deklarationsförslaget (CLAUDE.md, 2026-12-31): bostaden är såld.
+  const salj = () => {
+    h.db.tabell("bostad").find((b) => b.id === BOSTAD)!.forsaljningsdatum = datum("2026-05-04");
+  };
+
+  it("på en osåld bostad ställs frågan inte: sidan leder till arbetet eller kvittolistan", async () => {
+    await expect(sida({ fran: "projekt", projekt: GOLVET })).rejects.toThrow(`NEXT_REDIRECT /projekt/${GOLVET}`);
+    await expect(sida({ fran: "projekt" })).rejects.toThrow("NEXT_REDIRECT /kostnad");
+  });
+
   it("bakåtlänken heter Kvitton och leder till kvittolistan (fliken Högar togs bort 2026-12-21)", async () => {
+    salj();
     const div = await sida({ fran: "projekt" });
     expect(bakLank(div)?.getAttribute("href")).toBe("/kostnad");
     expect(nastaI(div)).toBe("projekt");
   });
 
   it("med bostadens projekt leder svaret till det, med en annan bostads till listan", async () => {
+    salj();
     expect(nastaI(await sida({ fran: "projekt", projekt: GOLVET }))).toBe(`projekt/${GOLVET}`);
     expect(nastaI(await sida({ fran: "projekt", projekt: ANNANS_PROJEKT }))).toBe("projekt");
     expect(nastaI(await sida({ fran: "projekt", projekt: "inte-ett-id" }))).toBe("projekt");

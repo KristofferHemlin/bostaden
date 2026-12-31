@@ -242,7 +242,7 @@ describe.each(FALL)("$namn har sålt en andel", ({ fall, vantat }) => {
     it(`${lage}: deklarationslistan har rutan om två deklarationer och säger egna belopp`, async () => {
       seeda({ ...fall, medlem });
       await gorDeklarationenKlar(h.db, X);
-      const t = text(renderToStaticMarkup((await ExportSida()) as ReactElement));
+      const t = text(renderToStaticMarkup((await ExportSida({ searchParams: Promise.resolve({}) })) as ReactElement));
       const ruta = rutaSaljaren(Number(fall.delDatum.slice(0, 4)), Number(fall.forsaljningsdatum.slice(0, 4)), KOPARENS_EPOST);
       expect(t).toContain(`|${ruta}|`);
       expect(t).toMatch(/\|Din andel 50 % · K5 · egna belopp · deklareras våren \d{4}\|/);

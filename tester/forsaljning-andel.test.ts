@@ -166,7 +166,7 @@ describe("steget ligger i flodet, sist fore underlaget", () => {
     loggaIn(ANNA);
     expect(medlemskap(ANNA).bekraftad_andel ?? null, "forutsattningen").toBeNull();
     const till = await omdirigeringFran(() => markeraSald({}, fd({ forsaljningsdatum: "2026-09-15" })));
-    expect(till).toBe("/export");
+    expect(till).toBe("/export?sald=1");
   });
 
   it("ar andelen redan bekraftad gar flodet forbi den, till underlaget", async () => {
@@ -175,7 +175,7 @@ describe("steget ligger i flodet, sist fore underlaget", () => {
     const till = await omdirigeringFran(() =>
       markeraSald({}, fd({ forsaljningsdatum: "2026-09-15", forsaljningspris: "" })),
     );
-    expect(till).toBe("/export");
+    expect(till).toBe("/export?sald=1");
   });
 
   it("bekraftelsen lagrar andelen och gar vidare till underlaget", async () => {
@@ -372,7 +372,7 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
 
   it("fore forsaljningen finns inget underlag och inget forslag", async () => {
     loggaIn(ANNA);
-    expect(await omdirigeringFran(() => DeklarationSida())).toBe("/");
+    expect(await omdirigeringFran(() => DeklarationSida({ searchParams: Promise.resolve({}) }))).toBe("/");
   });
 });
 

@@ -1892,8 +1892,7 @@ function TilltradeDialog({
       </p>
       <p className={SPARFRAGA_TEXT}>
         Utgifter från innan du ägde bostaden räknas inte med i
-        deklarationsunderlaget. Kvittot sparas ändå och syns under{" "}
-        <em>Återstår</em>.
+        deklarationsunderlaget. Kvittot sparas ändå.
       </p>
     </Sparfraga>
   );

@@ -82,7 +82,7 @@ const PROVADE: Record<string, () => Promise<unknown>> = {
   "kostnad/page.tsx": () => KvittolistaSida(tomSok()),
   "hogar/page.tsx": () => HogarSida(),
   "hogar/valj/page.tsx": () => ValjKvittonSida(),
-  "export/page.tsx": () => DeklarationSida(),
+  "export/page.tsx": () => DeklarationSida(tomSok()),
   "export/forsaljning/page.tsx": () => SlutforsaljningSida(tomSok()),
   "export/forsaljning/kvitton/page.tsx": () => UnderlagetSida(),
   "export/underlag/[forsaljning]/page.tsx": () => UnderlagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }), searchParams: Promise.resolve({}) }),

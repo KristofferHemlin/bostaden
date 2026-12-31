@@ -111,7 +111,7 @@ export function AndelFormular({
 // Steget Bjud in en delägare (docs/design.md, samma rubrik). Lydelserna star
 // i design.md och provas mot den i tester/inbjudan-bjud-in-steget-dom.test.ts.
 export const BJUD_IN_RUBRIK = "Vill ni dela arkivet?";
-export const ANDELEN_AR_SPARAD = "Din andel är sparad. Ditt underlag visar din del.";
+export const ANDELEN_AR_SPARAD = "Din andel är sparad.";
 export const VAD_SOM_DELAS = "Ni ser samma kvitton och underlag, och båda kan lägga in nya.";
 /** Bockraden nar bostaden redan har andra delagare (docs/design.md, "När
  *  bostaden redan har andra delägare"). */

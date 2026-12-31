@@ -19,6 +19,7 @@ import { SkickForsaljningFlode } from "./skick-forsaljning-flode";
 import { PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { behoverSkickForsaljning } from "@/doman/fragetradet";
 import { bostadHeader } from "@/lib/bostad-header";
+import { slutforslagPagar } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljningsflode";
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
@@ -51,6 +52,9 @@ export default async function SkickForsaljningSida({
     where: { id: bostadId },
   });
   if (bostad.forsaljningsdatum === null) redirect("/forsaljning");
+  // Fragan hor till deklarationsforslaget (CLAUDE.md, "Deklarationsförslaget
+  // är ett val"): utan ett ar sidan underlaget.
+  if (!(await slutforslagPagar(bostadId, anvandareId))) redirect("/export");
   const { bostadsnamn } = bostadHeader(bostad);
 
   // Bostadsfragorna kommer fore skicket (produktspec 4.1): utan dem gar det
@@ -120,7 +124,7 @@ export default async function SkickForsaljningSida({
           tillbaka={tillbaka}
           andra
           kop={kop}
-          nasta={{ href: tillbaka ?? "/export", text: "Till deklarationen" }}
+          nasta={{ href: tillbaka ?? "/export", text: "Till deklarationsförslaget" }}
         />
       </Skarm>
     );

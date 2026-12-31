@@ -25,11 +25,14 @@ export const metadata = { title: UNDERLAG };
 
 export const dynamic = "force-dynamic";
 
-export default async function UnderlagenSida() {
+export default async function UnderlagenSida({ searchParams }: { searchParams: Promise<{ sald?: string }> }) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
   const ds = vy.deklarationer;
   if (ds.length === 0) redirect("/");
+  const nySald = (await searchParams).sald === "1";
+  const slut = ds.find((d) => d.slag === "slut");
+  if (nySald && slut) return <UnderlagSkarm vy={vy} d={slut} nySald />;
   if (ds.length === 1) return <UnderlagSkarm vy={vy} d={ds[0]} />;
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
   const ruta = rutaFor(vy);

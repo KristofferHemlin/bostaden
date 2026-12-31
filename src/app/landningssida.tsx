@@ -505,11 +505,11 @@ function LitenSkarm({ steg }: { steg: number }) {
   return (
     <>
       <div className={rad}>
-        <span className="text-text-sekundar">Förbättringsutgifter</span>
+        <span className="text-text-sekundar">Kvitton och fakturor</span>
         <b className="whitespace-nowrap font-semibold">284 450 kr</b>
       </div>
       <div className="mt-2 flex items-baseline justify-between rounded-[10px] bg-bg-klart px-3 py-2.5 text-text-klart">
-        <span>Klart att föra in</span>
+        <span>Klart att ladda ner</span>
         <b className="font-rubrik text-lg">✓</b>
       </div>
     </>

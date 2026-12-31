@@ -35,7 +35,7 @@ export const AVSTANGNING_FORSOK_IGEN = "Försök igen";
 
 export const DEKLARERA_RUBRIK = "Dags att deklarera bostaden du sålde";
 export const DEKLARERA_RAD =
-  "Försäljningen ska med i årets deklaration. Köpet, försäljningen och dina kostnader finns samlade i Kvittobo.";
+  "Försäljningen ska med i årets deklaration. Det du har sparat finns samlat i Kvittobo.";
 export const DEKLARERA_TVA_VAGAR =
   "Deklarerar du själv laddar du ner underlaget. Vill du ha ett deklarationsförslag kan du få det också.";
 export const DEKLARERA_OPPNA = "Öppna underlaget";

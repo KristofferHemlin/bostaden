@@ -154,7 +154,7 @@ async function main(e: unknown): Promise<string> {
 async function sidorna(): Promise<Record<string, string>> {
   return {
     oversikten: await main(OversiktSida({ searchParams: Promise.resolve({}) })),
-    deklarationerna: await main(DeklarationSida()),
+    deklarationerna: await main(DeklarationSida({ searchParams: Promise.resolve({}) })),
     slutforsaljningen: await main(SlutforsaljningSida({ searchParams: Promise.resolve({}) })),
     kvittona: await main(KvittonSida()),
   };

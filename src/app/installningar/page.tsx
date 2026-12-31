@@ -94,7 +94,7 @@ export default async function InstallningarSida({
       // Vilken bostad sidan galler, under rubriken (docs/design.md,
       // "Inställningssidan, ny form").
       rubrikExtra={
-        <p className="-mt-2 font-granssnitt text-sm text-text-sekundar" data-galler="">
+        <p className="-mt-1 w-full font-granssnitt text-sm text-text-sekundar" data-galler="">
           {`Gäller ${bostadsnamn}`}
         </p>
       }

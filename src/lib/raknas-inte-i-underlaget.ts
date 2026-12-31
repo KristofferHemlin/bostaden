@@ -33,10 +33,14 @@ import { formateraKronor, sparadDag } from "@/lib/format";
 // (docs/design.md, "Tillträdesraden bryter på negationen").
 export const RAKNAS_INTE_FORE_TILLTRADET = "Daterat före köpet · räknas\u00a0inte i underlaget";
 
-// Obesvarat eller nej pa fragan om arbetet gjordes fore forsaljningen
+// Nej pa fragan om arbetet gjordes fore forsaljningen
 // (docs/design.md, "Kvittodatum utanför innehavet", 2026-12-07). Samma harda
 // mellanslag, av samma skal.
 export const RAKNAS_INTE_EFTER_FORSALJNINGEN = "Daterat efter försäljningen · räknas\u00a0inte i underlaget";
+
+// Obesvarat: om det raknas avgors av hennes svar, och underlagets summa har
+// kvittot med (2026-12-31).
+export const DATERAT_EFTER_FORSALJNINGEN = "Daterat efter försäljningen";
 
 /** Bostadens tva granser for vilka kvitton som var hennes. Forsaljnings-
  *  datumet ar null fore forsaljningen, och da finns ingen ovre grans. */
@@ -108,7 +112,9 @@ export function innehavsgranser(bostad: { inkopsdatum: Date; forsaljningsdatum: 
 /** Tillstandsraden for ett kvitto utanfor innehavet, eller null. */
 export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | null {
   const u = utanforInnehavet(k, granser);
-  return u === "fore_tilltradet" ? RAKNAS_INTE_FORE_TILLTRADET : u === "efter_forsaljningen" ? RAKNAS_INTE_EFTER_FORSALJNINGEN : null;
+  if (u === "fore_tilltradet") return RAKNAS_INTE_FORE_TILLTRADET;
+  if (u === null) return null;
+  return efterForsaljningen(k, granser.forsaljningsdatum) === "obesvarad" ? DATERAT_EFTER_FORSALJNINGEN : RAKNAS_INTE_EFTER_FORSALJNINGEN;
 }
 
 /** Tillstandsraden i kvittolistan och oversiktens Senaste kvitton: utanfor
@@ -125,8 +131,11 @@ export function listradensTillstand(
   // Ett kvitto som inte ar sorterat raknas inte med forran det ar det, och
   // raden sager det i stallet for "räknas med" (docs/design.md, Kristoffer
   // 2026-12-23). Ett utkast har sin egen rad.
+  const utanfor = raknasInteRad(k, granser);
+  // Obesvarat om arbetet, men svarat om kvittot: det svaret sager mer.
+  if (utanfor === DATERAT_EFTER_FORSALJNINGEN && k.raknas_inte_med === true) return RAKNAS_INTE_MED;
   return (
-    raknasInteRad(k, granser) ??
+    utanfor ??
     (k.raknas_inte_med === true ? RAKNAS_INTE_MED : sorteras && vadKvittotVantarPa(k) === "sortering" ? INTE_SORTERAT : null)
   );
 }

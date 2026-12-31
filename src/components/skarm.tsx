@@ -689,12 +689,11 @@ export function Skarm({
         {bakLink(bakLank)}
 
         {rubrik ? (
-          <h1 className="mb-3 px-1 font-rubrik text-xl text-text-primar sm:text-2xl">
-            {rubrik}
-          </h1>
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
+            <h1 className="font-rubrik text-xl text-text-primar sm:text-2xl">{rubrik}</h1>
+            {rubrikExtra}
+          </div>
         ) : null}
-
-        {rubrikExtra ? <div className="mb-3 px-1">{rubrikExtra}</div> : null}
 
         {egnaKort ? (
           <div className="flex flex-col gap-4 sm:gap-5">{children}</div>

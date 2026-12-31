@@ -1213,7 +1213,8 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 | Meningen under | *"Kvittot är daterat efter försäljningen. Arbete du gjorde innan räknas med, arbete efter försäljningen gör det inte."* |
 | Under *Återstår*, obesvarat | *"Daterat efter försäljningen"* |
 | Under *Återstår*, svarat nej | *"Arbetet gjordes efter försäljningen"* |
-| Kvittots rad i listorna, obesvarat eller nej | *"Daterat efter försäljningen · räknas&nbsp;inte i underlaget"* |
+| Kvittots rad i listorna, obesvarat | *"Daterat efter försäljningen"* |
+| Kvittots rad i listorna, nej | *"Daterat efter försäljningen · räknas&nbsp;inte i underlaget"* |
 
 **Ett kvitto som besvarats nej, eller inte besvarats, får aldrig raden *räknas med***, av samma skäl som ett kvitto före tillträdet – se *Ett kvitto före tillträdet räknas inte med någonstans*. Det bär i stället tillståndsraden ovan, på samma platser och i samma form som den raden: beloppet dämpat, ROT och privat del kvar. Med ja räknas kvittot som vilket annat som helst och har ingen egen rad.
 
@@ -1249,7 +1250,7 @@ Sparas ett kvitto daterat före tillträdet ställs en fråga. En enda, med båd
 >
 > Du köpte bostaden 2022-02-02, och kvittot är daterat 2019-05-08. Stämmer det?
 >
-> Utgifter från innan du ägde bostaden räknas inte med i deklarationsunderlaget. Kvittot sparas ändå och syns under *Återstår*.
+> Utgifter från innan du ägde bostaden räknas inte med i deklarationsunderlaget. Kvittot sparas ändå.
 >
 > [ **Ändra datumet** ] [ Datumet stämmer ]
 
@@ -1817,7 +1818,7 @@ I den här ordningen, var och en på ett eget band. **Varje avsnitt har en `<h2>
 >
 > Köpet, försäljningen och alla kvitton i en fil. Vill du ha ett deklarationsförslag kan du få det också.
 
-**Tre steg i varsitt kort, med en liten skärm i appens eget formspråk under texten**: ett avläst kvitto, inmatningens fråga *Vad gällde det?* med ett ifyllt svar, och en rad med förbättringsutgifterna markerad som klar. **En spalt upp till 1024 px och tre i bredd därifrån**; vid 768 px blev tre kort 226 px breda, rubrikerna fyra rader och knappen i den lilla skärmen fem, uppmätt 2026-12-12. **Ett belopp i en liten skärm bryts aldrig**, inte heller mellan talet och *kr*. Stegens nummer står i en rund bricka i `--sand`. Till 2026-12-12 var avsnittet fyra punkter i en numrerad lista.
+**Tre steg i varsitt kort, med en liten skärm i appens eget formspråk under texten**: ett avläst kvitto, inmatningens fråga *Vad gällde det?* med ett ifyllt svar, och en rad med summan av kvitton och fakturor och *Klart att ladda ner*. **En spalt upp till 1024 px och tre i bredd därifrån**; vid 768 px blev tre kort 226 px breda, rubrikerna fyra rader och knappen i den lilla skärmen fem, uppmätt 2026-12-12. **Ett belopp i en liten skärm bryts aldrig**, inte heller mellan talet och *kr*. Stegens nummer står i en rund bricka i `--sand`. Till 2026-12-12 var avsnittet fyra punkter i en numrerad lista.
 
 **3. Varför kvitton på renovering försvinner**
 
@@ -4233,19 +4234,19 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 **Före försäljningen** har översikten raden *Har du sålt bostaden?* under *Lägg till kvitto*, i samma streckade form som *Har du köpt en ny bostad?*, utan orange. Den leder till *Markera som såld*, som bara frågar om dagen köpekontraktet skrevs under. Priset och resten frågas i deklarationsförslaget. Efter knappen öppnas Underlag.
 
-**Underlag** är fliken när något är sålt. Överst en grön rad som säger att allt finns kvar. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antal och belopp. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
+**Underlag** är fliken när något är sålt. Direkt efter *Markera som såld* står en grön rad överst som säger att allt finns kvar; den visas en gång, eftersom grönt betyder något som just hänt. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antal och belopp. Kvitton daterade efter försäljningen, där frågan om arbetet är obesvarad, är med i summan och har en egen rad. Delas bostaden säger en rad att kostnaderna gäller hela bostaden. Har hon mer än en försäljning är sidans rubrik försäljningens namn. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
 
-**Är en fil trasig laddas ingenting ner.** Skärmen säger hur många filer som saknas och har *Försök igen*. En fil som ser hel ut men inte är det upptäcks först när Skatteverket frågar.
+**Är en fil trasig laddas ingenting ner.** Skärmen säger hur många filer som saknas och vilka, ovanför knappen, som då heter *Försök igen*. Felet rullas fram så att det inte hamnar bakom flikraden. En fil som ser hel ut men inte är det upptäcks först när Skatteverket frågar.
 
 **Efter nedladdningen** säger skärmen vad filen innehåller, att appen inte har räknat ut vad hon får dra av, och att filen ska sparas.
 
-**Under underlaget står kortet *Få ett deklarationsförslag*** med märket *Beta* och sekundärknappen *Kom igång*. Den leder till en sida som säger hur det går till, vad beloppen bygger på och att hon kan avbryta. Först *Börja* startar förslaget. Har hon börjat heter kortet *Ditt deklarationsförslag* och knappen *Fortsätt*, och är allt besvarat *Visa beloppen*.
+**Under underlaget står kortet *Få ett deklarationsförslag*** med märket *Beta* och sekundärknappen *Kom igång*. Den leder till en sida som säger hur det går till, vad beloppen bygger på och att hon kan avbryta. Först *Börja* startar förslaget. Har hon börjat heter kortet *Ditt deklarationsförslag* och knappen *Fortsätt*, och är allt besvarat *Visa beloppen*. Har hon valt *Jag deklarerar på annat sätt* heter kortet också *Ditt deklarationsförslag*, och raden säger att svaren är sparade. Har hon svarat att en såld andel redan är deklarerad säger kortet det, med *Ändra svaret*. Utan kvitton nämns ingen sortering.
 
 **Förslaget tar vid där hon är.** Först *Vilka hör ihop?*, där hon väljer kvitton från samma arbete och svarar för dem tillsammans, sedan frågorna en i taget, sedan beloppen. På en fråga i taget står det som återstår i kortet *Sedan frågar vi om*. Flikarna syns hela vägen.
 
 **Märket *Beta*** står på deklarationsförslaget och bara där: kant i `--sand-mork`, ingen fyllning. Resultatet bär dessutom meningen om att kontrollera beloppen mot Skatteverket.
 
-***Jag deklarerar på annat sätt*** står sist på förslagets sidor. Den avslutar förslaget för henne. Svaren finns kvar, och *Kom igång* tar vid där hon var. Valet är var och ens och gäller en försäljning. Svaren om kvittona är gemensamma för bostaden, som förut.
+***Jag deklarerar på annat sätt*** står på underlaget, på *Vilka hör ihop?* och på förslagets egen sida, sist. På en fråga i taget står den inte: där är vägen ut tillbakalänken. Den avslutar förslaget för henne. Svaren finns kvar, och *Kom igång* tar vid där hon var. Valet är var och ens och gäller en försäljning. Svaren om kvittona är gemensamma för bostaden, som förut.
 
 **Översikten efter försäljningen** är densamma vare sig hon laddat ner eller inte: raderna om en ny bostad, det gröna bostadskortet och *Senaste kvitton*. Bara den som har ett förslag på gång har raden *Fortsätt med deklarationsförslaget*. Har hon två förslag på gång står försäljningens namn först i raden under. Raderna om en ny bostad visas från försäljningen, inte först när en deklaration är klar.
 
@@ -4258,7 +4259,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Översikten före försäljningen, rad | *"Markera den som såld, så samlar vi underlaget."* |
 | Markera som såld, fältet | *"Datum på köpekontraktet"* |
 | Underlag, gröna raden | *"Bostaden är markerad som såld. Allt du har sparat finns kvar."* |
-| Underlag för en såld andel, gröna raden, exempel | *"Du har sålt 50 % av bostaden till ali@exempel.se. Allt du har sparat finns kvar."* |
+| Underlag för en såld andel, köparen, exempel | *"Till ali@exempel.se"* |
 | Underlag, kortets rader | *"Köpt"*, *"Såld"*, *"Andelen såld"* |
 | Underlag, när priset saknas | *"Lägg till priset"* |
 | Underlag, kvittokortet | *"Kvitton och fakturor"* och *"Visa alla"* |
@@ -4267,29 +4268,36 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Underlag, utan kvitton | *"Inga kvitton. Då finns bara köpet och försäljningen i underlaget."* |
 | Underlag, kvitton utanför summan, exempel | *"2 kvitton på 3 000 kr är inte med i summan. I filen står varför."* |
 | Underlag, kvitton utan belopp, exempel | *"1 kvitto saknar belopp och är inte med i summan."* och länken *"Fyll i"* |
+| Underlag, daterat efter försäljningen, exempel | *"1 kvitto är daterat efter försäljningen. Det ger bara avdrag om arbetet gjordes före."*, *"2 kvitton är daterade efter försäljningen. De ger bara avdrag om arbetet gjordes före."* |
+| Underlag, när bostaden delas | *"Kostnaderna gäller hela bostaden, inte bara din andel."* |
 | Underlag, den som köpt in sig, exempel | *"Kvitton från före ditt köp 2024-01-01 är inte med."* |
 | Knappen | *"Ladda ner underlaget"* |
 | Knappen medan filen görs | *"Förbereder…"*, *"Hämtar fil 3 av 20…"*, *"Packar filen…"* |
 | Fel, exempel | *"1 av 20 filer kunde inte hämtas, så ingenting laddades ner."* och *"Försök igen"* |
+| Fel, den enda filen | *"Filen kunde inte hämtas, så ingenting laddades ner."* |
+| Fel, bostaden är bytt i en annan flik | *"Du har bytt bostad i en annan flik. Ladda om sidan."* |
 | Fel, ingen kontakt | *"Det gick inte att nå servern. Försök igen."* |
 | Fel, servern kunde inte göra filen | *"Underlaget kunde inte laddas ner. Försök igen om en liten stund."* |
 | Efter nedladdningen | *"Underlaget är nedladdat."* |
 | Efter nedladdningen, rubrik | *"Det här finns i filen"* |
 | Efter nedladdningen, pdf:en | *"Sammanställning"*, *"En pdf med köp, försäljning och alla kostnader"* |
-| Efter nedladdningen, filerna, exempel | *"20 filer, sorterade per år"* |
+| Efter nedladdningen, filerna, exempel | *"20 filer, sorterade per år"*, *"1 fil"* |
 | Efter nedladdningen, förbehållet | *"Vi har inte räknat ut vad du får dra av."* |
 | Efter nedladdningen, rådet | *"Spara filen. Du kan behöva visa kvittona om Skatteverket frågar."* |
 | Efter nedladdningen, knappen | *"Ladda ner igen"* |
 | Förslaget, namnet och märket | *"Deklarationsförslag"*, *"Beta"* |
 | Kortet före | *"Få ett deklarationsförslag"* |
 | Kortet före, rad | *"Sortera kvittona och svara på några frågor, så räknar vi fram beloppen. Du kan börja när du vill."* |
+| Kortet före, rad utan kvitton | *"Svara på några frågor, så räknar vi fram beloppen. Du kan börja när du vill."* |
 | Kortet före, knapp | *"Kom igång"* |
 | Kortet när hon börjat | *"Ditt deklarationsförslag"*, *"Dina svar är sparade."*, *"Fortsätt"* |
+| Kortet när hon valt att deklarera på annat sätt | *"Dina svar är sparade. Du kan fortsätta när du vill."* |
+| Kortet när andelen redan är deklarerad | *"Du har svarat att försäljningen redan är deklarerad."*, *"Ändra svaret"* |
 | Kortet när allt är besvarat | *"Alla frågor är besvarade."*, *"Visa beloppen"* |
 | Sidan före, rubrik | *"Så går det till"* |
 | Sidan före, steg 1 | *"Du sorterar kvittona och svarar på vad som gjordes."* |
 | Sidan före, steg 2 | *"Du svarar på frågor om köpet och försäljningen."* |
-| Sidan före, steg 3, exempel | *"Du får beloppen att föra in på K5."* |
+| Sidan före, steg 3, exempel | *"Du får beloppen för köpet, försäljningen och förbättringarna på K5."* |
 | Sidan före, förbehållet | *"Beloppen bygger på dina svar. Kontrollera dem mot Skatteverket innan du deklarerar."* |
 | Sidan före, knappen | *"Börja"* |
 | Sidan före, under knappen | *"Du kan avbryta när du vill. Svaren sparas."* |
@@ -4304,7 +4312,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Översikten, knappen när det är klart | *"Öppna deklarationsförslaget"* |
 | Kvittots sida utan förslag, valt att inte räkna med | *"Du har valt att inte räkna med kvittot."* |
 | Vårens kort och mejl, rubrik | *"Dags att deklarera bostaden du sålde"* |
-| Vårens kort och mejl | *"Försäljningen ska med i årets deklaration. Köpet, försäljningen och dina kostnader finns samlade i Kvittobo."* |
+| Vårens kort och mejl | *"Försäljningen ska med i årets deklaration. Det du har sparat finns samlat i Kvittobo."* |
 | Vårens kort och mejl | *"Deklarerar du själv laddar du ner underlaget. Vill du ha ett deklarationsförslag kan du få det också."* |
 | Vårens kort och mejl, knappen | *"Öppna underlaget"* |
 | Vårens kort, länken | *"Jag har redan deklarerat"* |
@@ -4380,7 +4388,7 @@ Finns inget att visa står bara frågan.
 
 **Ändra vid skicket vid slutförsäljningen** öppnar skickfrågan för just det arbetet – samma skärm som när skicket var obesvarat, med svaret markerat – och knappen *"Spara och gå tillbaka"* sparar och leder tillbaka dit hon tryckte på Ändra: till frågelistan när deklarationen är klar och frågorna visas med *Ändra svaren*, annars till deklarationen. Detsamma gäller varje fråga med en egen sida som öppnas därifrån. Till 2026-12-23 ledde sparandet i en klar deklaration till beloppen, och hon fick trycka på *Ändra svaren* igen. *Hoppa över* och räknaren *1 av N* finns inte där. Till 2026-12-23 ledde Ändra till arbetets sida, där skicket låg bakom *Visa alla svar* och sparandet stannade kvar. Svaret står fortfarande också på arbetets sida. Beslutat av Kristoffer 2026-12-23, efter testrundan.
 
-**Kvittona är ingen fråga.** De står sist i kortet under rubriken *Underlaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. **I en delförsäljning räknas bara kvitton daterade fram till och med delförsäljningen**, och kvitton utan datum, samma kvitton som dess frågor. Beslutat av Kristoffer 2026-12-27. Inga tal ändras. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
+**Kvittona är ingen fråga.** De står sist i kortet under rubriken *Förslaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. **I en delförsäljning räknas bara kvitton daterade fram till och med delförsäljningen**, och kvitton utan datum, samma kvitton som dess frågor. Beslutat av Kristoffer 2026-12-27. Inga tal ändras. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
 
 **Ingen avstängd knapp.** Återstår något står sist en rad i sekundär ton, centrerad: *"Beloppen räknas fram när N fråga till är besvarad."* När allt är besvarat visas den klara deklarationen i stället för checklistan. Till 2026-12-16 stod här en avstängd primärknapp, *"Beloppen visas när allt är besvarat"*, som såg trasig ut.
 
@@ -4519,6 +4527,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om andelarna, delad bostad | *"Ägarandelar och när ni fick dem"* |
 | Frågan om andelen, ensam ägare | *"Din ägarandel"* |
 | Frågan om datum och pris | *"Datum och försäljningspris"* |
+| Samma fråga när bara priset saknas | *"Försäljningspris"* |
 | Hjälptexten till försäljningspriset, delad bostad | *"Hela bostadens pris, också om ni är flera som säljer."* |
 | Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
 | Frågan om samma del | *"Har du renoverat samma sak mer än en gång?"* |
@@ -4533,7 +4542,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Köpkostnaderna, vems, köpte samma dag eller en egen andel under 100 % utan att ha köpt in sig | *"Hela bostadens, som ni betalade när ni köpte. Hade ni inga, skriv 0."* |
 | Köpkostnaderna, vems, köpte in sig | *"Det du betalade när du köpte din andel. Hade du inga, skriv 0."* |
 | När köpkostnaderna saknas | *"Ange köpkostnaderna i kronor. Hade du inga, skriv 0."* |
-| Rubriken över kvittona | *"Underlaget bygger på"* |
+| Rubriken över kvittona | *"Förslaget bygger på"* |
 | Raden om kvitton | *"Kvitton och arbeten"* |
 | Under raden, exempel | *"3 arbeten · 6 kvitton"* |
 | Under raden, ett kvitto, exempel | *"1 arbete · 1 kvitto"* |
@@ -4936,7 +4945,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Beslutat av Kristoffer 2026-12-18.** Steget kommer efter *Spara ägarandelen* när andelen är under 100 % och ingen annan har bostaden. Andelen är redan sparad. Ovanifrån:
 
-- **Ett kort med andelen:** en cirkel på 64 px där den mörka delen är hennes andel (`--text-primar`, resten `--yta-nedsankt`), talet i rubrikstil och meningen *Din andel är sparad. Ditt underlag visar din del.* under. Cirkeln följer talet och döljs för uppläsare – talet bredvid säger samma sak
+- **Ett kort med andelen:** en cirkel på 64 px där den mörka delen är hennes andel (`--text-primar`, resten `--yta-nedsankt`), talet i rubrikstil och meningen *Din andel är sparad.* under. Cirkeln följer talet och döljs för uppläsare – talet bredvid säger samma sak
 - **Rubriken** *Vill ni dela arkivet?*, sidans enda `h1`, och under den en rad med en bock: *Ni ser samma kvitton och underlag, och båda kan lägga in nya.*
 - **Formuläret i ett kort:** delägarens e-post, delägarens andel och frågan om samma dag, utan förval. Under det tomma andelsfältet står ett märke med det som är kvar, *Resten: 50 %*; det försvinner när hon skriver. Vid *Nej, senare* frågan om hur, och vid *Köpte av mig* datum och pris. Hennes egen andel är inget fält här – den skickas med som den sparades
 - **Knapparna sist i formuläret:** en orange *Skapa inbjudan* och under den textknappen *Inte nu*, som leder dit *Spara ägarandelen* annars leder. De står inte i en fast fot, eftersom menyn ligger i nederkanten på telefonen
@@ -4954,7 +4963,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Var | Text |
 |---|---|
 | Inbjudningssidans rubrik | *"Vill ni dela arkivet?"* |
-| Meningen under andelen | *"Din andel är sparad. Ditt underlag visar din del."* |
+| Meningen under andelen | *"Din andel är sparad."* |
 | Raden om vad som delas | *"Ni ser samma kvitton och underlag, och båda kan lägga in nya."* |
 | Fältet e-post | *"Delägarens e-post"* |
 | Fältet andel | *"Delägarens andel"* |

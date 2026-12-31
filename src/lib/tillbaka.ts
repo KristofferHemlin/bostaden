@@ -54,6 +54,13 @@ export function forslagetsForstaSida(d: { slag: "slut" | "del"; id?: string }): 
   return `/export/forslag/${d.slag === "slut" ? "forsaljning" : d.id}`;
 }
 
+/** Dit en sida i forslaget leder nar inget forslag pagar: sidan fore det. Har
+ *  hon svarat att den salda andelen redan ar deklarerad ar det underlaget –
+ *  en uppmaning att borja vore fel svar pa det. */
+export function utanForslag(d: { slag: "slut" | "del"; id?: string; lage: string }): string {
+  return d.lage === "redan_deklarerad" ? underlagetsAdress(d) : forslagetsForstaSida(d);
+}
+
 /** En fraga i taget for deklarationen: den forsta obesvarade. `av` ar antalet
  *  som aterstod nar hon borjade, for "Fråga N av M". */
 export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: number): string {

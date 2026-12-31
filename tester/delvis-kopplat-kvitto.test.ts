@@ -141,7 +141,9 @@ async function listan(projekt: string): Promise<{ rader: Map<string, string[]>; 
     [...div.querySelectorAll("label")]
       .filter((l) => l.querySelector('input[type="checkbox"]'))
       .map((l) => {
-        const delar = [...l.querySelectorAll("span")].filter((s) => s.children.length === 0).map((s) => normalisera(s.textContent ?? ""));
+        const delar = [...l.querySelectorAll("span")]
+          // Radernas egna element; datumet inuti en rad är ett element för sig.
+          .filter((s) => !s.querySelector(".block") && s.parentElement?.closest("span.block") == null && !s.className.includes("flex-1")).map((s) => normalisera(s.textContent ?? ""));
         return [delar[0], delar.slice(1)] as const;
       }),
   );

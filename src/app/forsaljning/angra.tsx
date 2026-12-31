@@ -40,7 +40,7 @@ export function AngraForsaljningen() {
         <button
           type="button"
           onClick={() => setFragar(true)}
-          className="font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+          className="-my-3 py-3 font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
         >
           {INTE_SALD_KNAPP}
         </button>

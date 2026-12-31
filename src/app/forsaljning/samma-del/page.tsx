@@ -11,6 +11,7 @@
 import { redirect } from "next/navigation";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
+import { slutforslagPagar } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { FORSALJNINGSSTEG_SIDA } from "@/doman/forsaljningsflode";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
@@ -35,6 +36,9 @@ export default async function SammaDelSida({
 
   const bostad = await prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } });
   if (bostad.forsaljningsdatum === null) redirect("/forsaljning");
+  // Fragan hor till deklarationsforslaget (CLAUDE.md, "Deklarationsförslaget
+  // är ett val"): utan ett ar sidan underlaget.
+  if (!(await slutforslagPagar(bostadId, anvandareId))) redirect("/export");
   const { bostadsnamn } = bostadHeader(bostad);
 
   // Utan bostadsfragorna gar urvalet inte att rakna – de kommer forst i

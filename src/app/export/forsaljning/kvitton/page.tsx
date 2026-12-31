@@ -118,7 +118,7 @@ const KAN_RAKNAS_BORT: ReadonlySet<string> = BESVARAS_AV_RAKNAS_INTE;
 
 const ANDELSFRAGAN_FRAN_EXPORT = `${UPPGIFTENS_SOKVAG.agarandel}?fran=export`;
 
-export const metadata = { title: "Deklarationsunderlag" };
+export const metadata = { title: "Kvittona bakom beloppen" };
 
 import { KOPTE_IN_RUTRAD } from "@/lib/deklaration-text";
 
@@ -184,7 +184,7 @@ export default async function ExportSida() {
     <RedovisningssattVal>
       <Skarm
         bostadsnamn={bostadsnamn}
-        rubrik="Deklarationsunderlag"
+        rubrik="Kvittona bakom beloppen"
         bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar), lank: LankMedValet }}
         egnaKort
       >

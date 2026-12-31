@@ -579,7 +579,7 @@ const VAGAR_MED_ID: Vag[] = [
   // upp bland lasarens egna (CLAUDE.md, "Deklarationsförslaget är ett val").
   { vag: "startaForslaget", anrop: () => startaForslaget({}, formular({ forsaljning: DX })), avslag: "fel" },
   { vag: "avslutaForslaget", anrop: () => avslutaForslaget({}, formular({ forsaljning: DX })), avslag: "fel" },
-  { vag: "hamtaUnderlagsfilen", anrop: () => hamtaUnderlagsfilen(DX), avslag: "fel" },
+  { vag: "hamtaUnderlagsfilen", anrop: () => hamtaUnderlagsfilen(DX, Y), avslag: "fel" },
   {
     vag: "sparaRedanDeklarerad",
     anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
@@ -761,7 +761,7 @@ const VAGAR_UTAN_ID: Vag[] = [
     anrop: () => sparaKopkostnader({}, formular({ deklaration: "slut", kopkostnader: "45 000" })),
     avslag: "fel",
   },
-  { vag: "sida /export", anrop: () => DeklarationSida(), avslag: "fel" },
+  { vag: "sida /export", anrop: () => DeklarationSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /export/forsaljning", anrop: () => SlutforsaljningSida({ searchParams: Promise.resolve({}) }), avslag: "fel" },
   { vag: "sida /export/forsaljning/kvitton", anrop: () => ExportSida(), avslag: "fel" },
   { vag: "sida /hogar", anrop: () => HogarSida(), avslag: "fel" },

@@ -1196,9 +1196,9 @@ describe("en delägare som köpte sin andel senare", () => {
       await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       loggaIn(ANNA);
       // En enda försäljning: fliken visar dess underlag direkt, utan lista.
-      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida()) as ReactElement));
+      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida({ searchParams: Promise.resolve({}) })) as ReactElement));
       expect(underlaget).not.toContain("data-deklaration=");
-      expect(underlaget).toContain("Du har sålt 50 % av bostaden");
+      expect(underlaget).toContain("Andelen såld 50 %");
 
       // Försäljningsutgifterna och om den redan är deklarerad är obesvarade:
       // checklistan, inga belopp.
@@ -1225,7 +1225,7 @@ describe("en delägare som köpte sin andel senare", () => {
 
       loggaIn(DORIS);
       // Doris har inte sålt något: fliken finns inte för henne.
-      await expect(DeklarationSida()).rejects.toThrow(/NEXT_REDIRECT \/$/);
+      await expect(DeklarationSida({ searchParams: Promise.resolve({}) })).rejects.toThrow(/NEXT_REDIRECT \/$/);
     });
 
     // CLAUDE.md, "Köpkostnaderna": Annas köpkostnader vid tillträdet är
@@ -1272,11 +1272,13 @@ describe("en delägare som köpte sin andel senare", () => {
       const deklaration = annasPeriod().id as string;
       expect(await sparaRedanDeklarerad({}, formular({ deklaration, redan_deklarerad: "ja" }))).toEqual({ sparat: true });
 
-      // Sedan 2026-12-31 finns ingen sida med svaret: den leder till sidan före
-      // förslaget, där hon kan börja om (docs/design.md, "Fliken Underlag").
-      await expect(delforsaljningssidan()).rejects.toThrow(`NEXT_REDIRECT /export/forslag/${deklaration}`);
-      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida()) as ReactElement));
+      // Sedan 2026-12-31 finns ingen sida med svaret: den leder till
+      // underlaget, som säger vad hon svarat och har Ändra svaret (docs/design.md, "Fliken Underlag").
+      await expect(delforsaljningssidan()).rejects.toThrow(`NEXT_REDIRECT /export/underlag/${deklaration}`);
+      const underlaget = mellanslagNormala(renderToStaticMarkup((await DeklarationSida({ searchParams: Promise.resolve({}) })) as ReactElement));
       expect(underlaget).toContain('data-deklarationsforslag="ej_startad"');
+      expect(underlaget).toContain("redan är deklarerad");
+      expect(underlaget).toContain("Ändra svaret");
       expect(underlaget).not.toMatch(/Ruta|Vinst|Förlust/);
 
       // Svaret går att ändra: ett nej ger checklistan tillbaka.

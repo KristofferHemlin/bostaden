@@ -99,7 +99,7 @@ export async function markeraSald(
   revalidatePath("/", "layout");
   redirect(
     tolkaTillbaka(formData.get("tillbaka")) ??
-      (bostad.forsaljningsdatum !== null ? underlagetsAdress({ slag: "slut" }) : "/export"),
+      (bostad.forsaljningsdatum !== null ? underlagetsAdress({ slag: "slut" }) : "/export?sald=1"),
   );
 }
 

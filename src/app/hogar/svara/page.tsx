@@ -6,14 +6,15 @@
 import { redirect } from "next/navigation";
 import { HogFlode } from "./hog-flode";
 import { HOGARNAS_ADRESS, SORTERA_KVITTON, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
+import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
-import { forslagPagar } from "@/lib/deklarationsforslag";
+import { hamtaSorteringsurval } from "@/lib/deklarationsforslag";
 import { lasarensKopstillfalle } from "@/lib/skick-vid-kop";
 import { bakatFranFragan, tillbakansText, tolkaTillbaka } from "@/lib/tillbaka";
-import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
+import { hamtaValbaraKvitton, urvaletGaller } from "@/lib/valbara-kvitton";
 import { nyaKvittonasSenaste, sorteringensKandidater } from "@/lib/samma-del-sortering";
 
 export const metadata = { title: "Sortera kvitton" };
@@ -27,15 +28,18 @@ export default async function SvaraForHogSida({
 }) {
   const { bostadId, anvandareId } = await kravBostad();
   // Sorteringen finns bara i ett deklarationsforslag (CLAUDE.md, 2026-12-31).
-  if (!(await forslagPagar(bostadId, anvandareId))) redirect("/export");
+  const sorteringsurval = await hamtaSorteringsurval(bostadId, anvandareId);
+  if (sorteringsurval === null) redirect("/export");
   const sok = await searchParams;
   const valda = new Set(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
-  const [kvitton, kop, bostad] = await Promise.all([
+  const [galler, kvitton, kop, bostad] = await Promise.all([
+    // Aldrig ett kvitto fran fore hennes kop, eller efter andelen hon salde.
+    urvaletGaller(bostadId, [...valda].filter(arGiltigtId), sorteringsurval),
     hamtaValbaraKvitton(bostadId),
     lasarensKopstillfalle(bostadId, anvandareId),
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
   ]);
-  const urval = kvitton.filter((k) => valda.has(k.id));
+  const urval = kvitton.filter((k) => galler.has(k.id));
   // `tillbaka` deklarationens fragor, nar hon kom fran en fraga om kvittot
   // (Kristoffer 2026-12-27); `d` en delforsaljnings id; `tillbaka` kvittots
   // sida, nar hon borjade dar. Allt annat ger hogarna.

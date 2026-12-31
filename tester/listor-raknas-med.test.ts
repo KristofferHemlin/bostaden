@@ -63,7 +63,7 @@ import Oversikt from "@/app/page";
 import { inlagtForKostnad } from "@/doman/berakningar";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { formateraKronor } from "@/lib/format";
-import { RAKNAS_INTE_EFTER_FORSALJNINGEN, RAKNAS_INTE_FORE_TILLTRADET } from "@/lib/raknas-inte-i-underlaget";
+import { DATERAT_EFTER_FORSALJNINGEN, RAKNAS_INTE_EFTER_FORSALJNINGEN, RAKNAS_INTE_FORE_TILLTRADET } from "@/lib/raknas-inte-i-underlaget";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 const ANNA = "a0000000-0000-4000-8000-000000000001";
@@ -300,7 +300,7 @@ describe.each(listor)("%s, efter försäljningen", (_namn, sida) => {
     salj(null);
     const rad = raderPerKvitto(await sida()).get(EFTER);
     expect(rad, "ingen rad för kvittot efter försäljningen").toBeTruthy();
-    expect(rad).toContain(RAKNAS_INTE_EFTER_FORSALJNINGEN);
+    expect(rad).toContain(DATERAT_EFTER_FORSALJNINGEN);
     expect(rad!.some((t) => t.endsWith("räknas med"))).toBe(false);
   });
 

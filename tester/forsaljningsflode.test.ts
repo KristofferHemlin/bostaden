@@ -22,7 +22,7 @@ const h = await vi.hoisted(async () => {
     }
   }
   return {
-    db: skapaFalskDatabas(),
+    db: skapaFalskDatabas({ forslagForAlla: true }),
     Omdirigering,
     inloggad: null as { id: string; email: string } | null,
   };
@@ -195,7 +195,7 @@ describe("stegen, mot databasen", () => {
     ["besvarade bostadsfrågor", { nybyggd: false }],
   ] as const)("markera som såld leder till underlaget: %s", async (_namn, opt) => {
     seeda(opt);
-    expect(await omdirigeringFran(salj)).toBe("/export");
+    expect(await omdirigeringFran(salj)).toBe("/export?sald=1");
   });
 
   it("nej på första ägaren leder till skicket", async () => {

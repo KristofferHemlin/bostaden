@@ -14,16 +14,19 @@ import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { rapporteraFel } from "@/lib/feltrapportering";
-import { KUNDE_INTE_LADDAS_NER } from "@/lib/underlag-text";
+import { BYTT_BOSTAD, KUNDE_INTE_LADDAS_NER, filerSaknas } from "@/lib/underlag-text";
 import { byggUnderlaget, underlagetsKvitton } from "@/lib/underlaget";
 import type { Pdfdata } from "@/lib/underlagspdf";
 
 export type Underlagsfil =
   | { ok: true; filnamn: string; pdf: Pdfdata; filer: Arkivfil[] }
-  | { ok: false; fel: string };
+  | { ok: false; fel: string; saknade?: string[] };
 
-export async function hamtaUnderlagsfilen(forsaljning: string): Promise<Underlagsfil> {
+export async function hamtaUnderlagsfilen(forsaljning: string, sidansBostad: string): Promise<Underlagsfil> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  // Den aktiva bostaden kan ha bytts i en annan flik sedan sidan visades: da
+  // hade filen gallt en annan bostad an den hon ser.
+  if (sidansBostad !== bostadId) return { ok: false, fel: BYTT_BOSTAD };
   const sammanhang = { sida: "export/underlag", anrop: "hamtaUnderlagsfilen", anvandareId };
   try {
     const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
@@ -41,7 +44,9 @@ export async function hamtaUnderlagsfilen(forsaljning: string): Promise<Underlag
     // Texten ar skriven for loggen, inte for henne.
     if (!lista.ok) {
       rapporteraFel(new Error("underlagets länkar gick inte att skapa"), sammanhang);
-      return { ok: false, fel: KUNDE_INTE_LADDAS_NER };
+      return lista.saknade && lista.totalt
+        ? { ok: false, fel: filerSaknas(lista.saknade.length, lista.totalt), saknade: lista.saknade }
+        : { ok: false, fel: KUNDE_INTE_LADDAS_NER };
     }
     const medFil = new Set(bilagor.map((b) => b.kostnad_id));
     const { bostad } = vy.underlag;

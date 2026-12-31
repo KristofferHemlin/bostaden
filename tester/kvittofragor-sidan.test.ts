@@ -469,6 +469,9 @@ describe("listornas rad för ett kvitto som inte räknas med", () => {
     await seeda();
     snickeri().raknas_inte_med = true;
     snickeri().dokumentdatum = datum("2026-10-01");
+    // Obesvarat om arbetet: hennes svar om kvittot är det som avgör.
+    expect(raden(await listan()).text).toContain(`|${RAKNAS_INTE_MED}|`);
+    snickeri().arbete_fore_forsaljning = false;
     const r = raden(await listan());
     expect(r.text).toContain("|Daterat efter försäljningen · räknas inte i underlaget|");
     expect(r.text).not.toContain(`|${RAKNAS_INTE_MED}|`);

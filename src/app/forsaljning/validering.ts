@@ -6,7 +6,7 @@ import { fortidigtDatumFel, TIDIGASTE_DATUM } from "@/lib/datum";
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
-export const FORSALJNINGSDATUM_SAKNAS = "Fyll i försäljningsdatum.";
+export const FORSALJNINGSDATUM_SAKNAS = "Fyll i datumet på köpekontraktet.";
 export const FORSALJNINGSDATUM_I_FRAMTIDEN = "Försäljningsdatum kan inte ligga i framtiden.";
 export const FORSALJNINGSDATUM_FORE_GRANSEN = fortidigtDatumFel("Försäljningsdatum");
 

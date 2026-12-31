@@ -14,7 +14,7 @@ Kvittobo drivs i dag av en privatperson, inte av ett bolag. Det står här för 
 
 Delar du en bostad med någon ser de andra medlemmarna din e-postadress, bland annat vid de kvitton du lagt in. Bjuder du in någon skickar vi ett mejl med inbjudan till den adress du skrivit in. Mottagaren ser din e-postadress och bostadens namn. Vi använder adressen bara för inbjudan, och den sparas tills inbjudan besvarats eller återkallats.
 
-**Din bostad.** Adress, upplåtelseform, tillträdesdatum, storlek, köpeskilling, ägarandel och liknande uppgifter du själv fyller i.
+**Din bostad.** Adress, upplåtelseform, köpekontraktets datum, storlek, köpeskilling, ägarandel, försäljningens datum och pris och liknande uppgifter du själv fyller i. Börjar du på ett deklarationsförslag sparar vi det, så att du kan fortsätta där du var.
 
 **Dina kvitton och fakturor.** Den bild eller PDF du laddar upp, och de uppgifter som hör till kvittot: belopp, datum, leverantör, eventuellt ROT-avdrag, en eventuell privat del och de anteckningar du skriver.
 

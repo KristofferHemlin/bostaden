@@ -23,7 +23,8 @@ export interface Arkivfil {
 
 export type Arkivlista =
   | { ok: true; filer: Arkivfil[] }
-  | { ok: false; fel: string };
+  /** `saknade` nar enstaka filer inte finns: vilka, och av hur manga. */
+  | { ok: false; fel: string; saknade?: string[]; totalt?: number };
 
 /**
  * Samtliga bilagor for bostaden, som signerade URL:er med fardiga filnamn.
@@ -99,6 +100,8 @@ export async function hamtaArkivlista(bostadId: string, kostnadIder?: string[]):
     return {
       ok: false,
       fel: `Kunde inte skapa nedladdningslänkar för ${saknade.length} av ${bilagor.length} bilagor. Försök igen.`,
+      saknade,
+      totalt: bilagor.length,
     };
   }
 

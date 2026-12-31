@@ -12,6 +12,7 @@ import { PageSizes, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage 
 import { formateraKronor } from "@/lib/format";
 import { TJANSTENS_NAMN } from "@/lib/kontakt";
 import { formateraAndel } from "@/lib/samagande";
+import { GALLER_HELA_BOSTADEN, dateratEfterRad } from "@/lib/underlag-text";
 import type { Underlagskvitto, Underlagsvy } from "@/lib/underlaget";
 
 const [BREDD, HOJD] = PageSizes.A4;
@@ -35,6 +36,10 @@ export interface Pdfdata {
 
 export const PDF_INLEDNING =
   "Kostnader sparade för bostaden. Det är inte uträknat vad som får dras av. Vilka kostnader som ger avdrag avgörs av vad som gjordes och när.";
+export const PDF_OCKSA =
+  "Köpkostnader som lagfart och pantbrev, försäljningsutgifter som mäklararvode och ett tidigare uppskov påverkar också vinsten.";
+export const PDF_OCKSA_BOSTADSRATT =
+  "Köpkostnader som pantbrev, försäljningsutgifter som mäklararvode och ett tidigare uppskov påverkar också vinsten. Föreningens belopp står i kontrolluppgiften KU55.";
 export const PDF_KOLUMN_KVITTOT = "Kvittot";
 export const PDF_KOLUMN_KOSTNAD = "Kostnad";
 export const PDF_KOSTNAD_FORKLARING =
@@ -135,12 +140,16 @@ export async function byggUnderlagspdf(data: Pdfdata): Promise<Uint8Array> {
     u.salt.andel === null ? "Såld" : "Andelen såld",
     `${u.salt.andel === null ? "" : `${formateraAndel(u.salt.andel)}${u.salt.kopare ? ` till ${u.salt.kopare}` : ""} `}${u.salt.datum}${pris(u.salt.pris)}`,
   );
-  if (u.andel !== null && u.andel < 100 && u.salt.andel === null) {
-    uppgift("Din andel", `${formateraAndel(u.andel)}. Beloppen här gäller hela bostaden.`);
-  }
+  if (u.kopkostnader !== null) uppgift("Köpkostnader", formateraKronor(u.kopkostnader));
+  if (u.forsaljningsutgifter !== null) uppgift("Försäljningsutgifter", formateraKronor(u.forsaljningsutgifter));
+  if (u.andel !== null && u.andel < 100 && u.salt.andel === null) uppgift("Din andel", formateraAndel(u.andel));
   uppgift(`Skapat i ${TJANSTENS_NAMN}`, data.skapad);
   y -= 8;
   stycke(PDF_INLEDNING, 10.5);
+  if (u.delad) {
+    y -= 4;
+    stycke(GALLER_HELA_BOSTADEN, 10.5, TEXT);
+  }
   y -= 14;
 
   const tabellhuvud = () => {
@@ -192,6 +201,9 @@ export async function byggUnderlagspdf(data: Pdfdata): Promise<Uint8Array> {
   skriv(formateraKronor(u.totalt), HOGER, 13, { fet: true, hoger: true });
   y -= 18;
   stycke(PDF_KOSTNAD_FORKLARING, 9);
+  if (u.daterat_efter > 0) stycke(dateratEfterRad(u.daterat_efter), 9);
+  y -= 6;
+  stycke(u.deklaration.blankett === "K6" ? PDF_OCKSA_BOSTADSRATT : PDF_OCKSA, 9);
   y -= 18;
 
   if (u.utan_belopp.length > 0) avsnitt(PDF_UTAN_BELOPP, u.utan_belopp, null);

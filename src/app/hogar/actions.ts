@@ -14,8 +14,10 @@ import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { HOGARNAS_ADRESS, namnForHog, tolkaHogflodetsRetur } from "@/lib/hogar";
+import { hamtaSorteringsurval } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { urvaletGaller } from "@/lib/valbara-kvitton";
 
 function valdaIder(formData: FormData): string[] {
   return [...new Set(formData.getAll("kostnad_ider").map(String).filter(arGiltigtId))];
@@ -23,7 +25,7 @@ function valdaIder(formData: FormData): string[] {
 
 /** Lagger de valda kvittona i en hog: ett projekt med svaren. */
 export async function laggIHog(_foreg: SkapaProjektResultat, formData: FormData): Promise<SkapaProjektResultat> {
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
   const ider = valdaIder(formData);
   if (ider.length === 0) return { fel: "Välj minst ett kvitto." };
   const kvitton = await prisma.kostnad.findMany({
@@ -36,6 +38,9 @@ export async function laggIHog(_foreg: SkapaProjektResultat, formData: FormData)
   // lagga i en till. Projektflodet hoppar over det; har skulle hogen da bli
   // utan det, eller tom.
   if (!kvitton.every((k) => kvittoGarAttKoppla(tillDomanKostnad(k)))) {
+    return { fel: "Ett av kvittona hann ändras. Ladda om sidan och välj igen." };
+  }
+  if ((await urvaletGaller(bostadId, ider, await hamtaSorteringsurval(bostadId, anvandareId))).size !== ider.length) {
     return { fel: "Ett av kvittona hann ändras. Ladda om sidan och välj igen." };
   }
   const data = new FormData();
@@ -77,6 +82,9 @@ export async function raknaInteMedKvittona(_foreg: RaknasInteResultat, formData:
   const ider = valdaIder(formData);
   if (ider.length === 0) return { fel: "Välj minst ett kvitto." };
   try {
+    if ((await urvaletGaller(bostadId, ider, await hamtaSorteringsurval(bostadId, anvandareId))).size !== ider.length) {
+      return { fel: "Ett av kvittona hann ändras. Ladda om sidan och välj igen." };
+    }
     const kvitton = await prisma.kostnad.findMany({
       where: { id: { in: ider }, bostad_id: bostadId, arkiverad: false },
       include: { rader: { include: { fordelningar: true } } },

@@ -45,7 +45,7 @@ import { arGiltigtId } from "@/lib/giltigt-id";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
 import { prisma } from "@/lib/prisma";
 import { upphovsrad } from "@/lib/samagande";
-import { forslagPagar } from "@/lib/deklarationsforslag";
+import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { antalMedlemmar, kravBostad } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +91,7 @@ export default async function KostnadSida({
   if (!arGiltigtId(id)) notFound();
   const { bostadId, anvandareId } = await kravBostad();
 
-  const [kostnad, bostad, projektRader, medlemmar, sorteras] = await Promise.all([
+  const [kostnad, bostad, projektRader, medlemmar, sorteringsurval] = await Promise.all([
     prisma.kostnad.findFirst({
       where: { id, bostad_id: bostadId },
       include: {
@@ -109,9 +109,11 @@ export default async function KostnadSida({
     // Sorteringen – arbetet kvittot hor till och fragan vad det gallde – syns
     // bara medan lasaren har ett deklarationsforslag pa gang (docs/design.md,
     // "Deklarationsförslaget").
-    forslagPagar(bostadId, anvandareId),
+    hamtaSorteringsurval(bostadId, anvandareId),
   ]);
   if (!kostnad) notFound();
+  const dag = kostnad.dokumentdatum ?? kostnad.betaldatum;
+  const sorteras = sorteringenGaller(sorteringsurval, dag ? sparadDag(dag) : null);
 
   // En hog utan namn heter som i fas 1 – i "Hör till" och i valet "Koppla
   // till projekt" (src/doman/genomgang.ts, projektnamnKarta).

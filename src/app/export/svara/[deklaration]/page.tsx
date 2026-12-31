@@ -25,7 +25,7 @@ import { NASTA, SVARA, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { kravBostad } from "@/lib/session";
-import { deklarationensAdress, forslagetsForstaSida, svaraAdress } from "@/lib/tillbaka";
+import { deklarationensAdress, svaraAdress, utanForslag } from "@/lib/tillbaka";
 import { antalAttSortera, valjKvittonAdress } from "@/lib/forslagets-vag";
 import { DEKLARATIONSFORSLAG, SEDAN_FRAGAR_VI_OM, VAD_SALDES_DEN_FOR } from "@/lib/underlag-text";
 import { fragansId, ordnadeFragor } from "../../checklista";
@@ -62,9 +62,12 @@ export default async function SvaraSida({
     deklaration === "forsaljning"
       ? vy.deklarationer.find((x) => x.slag === "slut")
       : vy.deklarationer.find((x) => x.slag === "del" && x.id === deklaration);
-  if (!d) notFound();
+  if (!d) {
+    if (deklaration === "forsaljning") redirect("/export");
+    notFound();
+  }
   const adress = deklarationensAdress(d);
-  if (vy.forslag.get(d.id) !== "pagar") redirect(forslagetsForstaSida(d));
+  if (vy.forslag.get(d.id) !== "pagar") redirect(utanForslag(d));
 
   const fragor = ordnadeFragor(d);
   const andra = typeof sok.fraga === "string";

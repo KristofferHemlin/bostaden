@@ -27,7 +27,8 @@ ALTER TABLE "deklarationsforslag" ENABLE ROW LEVEL SECURITY;
 
 -- Slutförsäljningen: försäljningsutgifterna, ett skick vid försäljningen
 -- eller en bekräftad andel är svar som bara frågorna gett. Priset räknas
--- inte: det skrevs tillsammans med datumet när bostaden markerades som såld. Andelen och svaren om samma del är personens egna; de andra är
+-- inte: det skrevs tillsammans med datumet när bostaden markerades som såld.
+-- Andelen och svaren om samma del är personens egna; de andra är
 -- bostadens och gäller varje medlem.
 INSERT INTO "deklarationsforslag" ("id", "anvandare_id", "bostad_id", "forsaljning")
 SELECT gen_random_uuid(), m."anvandare_id", m."bostad_id", 'slut'
@@ -37,6 +38,7 @@ WHERE b."forsaljningsdatum" IS NOT NULL
   AND (
     b."forsaljningsutgifter" IS NOT NULL
     OR m."bekraftad_andel" IS NOT NULL
+    OR cardinality(m."samma_del_besvarad_for") > 0
     OR EXISTS (SELECT 1 FROM "projekt" p WHERE p."bostad_id" = b."id" AND p."skick_forsaljning" IS NOT NULL)
   );
 

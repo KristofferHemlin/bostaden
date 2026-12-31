@@ -5,7 +5,6 @@
 
 import type { Blankettnamn } from "@/doman/blankett";
 import { formateraKronor } from "@/lib/format";
-import { formateraAndel } from "@/lib/samagande";
 
 export const UNDERLAG = "Underlag";
 
@@ -17,8 +16,8 @@ export const OVERSIKT = "Översikt";
 
 // Underlagets sida.
 export const SALD_RAD = "Bostaden är markerad som såld. Allt du har sparat finns kvar.";
-export function saltAndelRad(andel: number, kopare: string | null): string {
-  return `Du har sålt ${formateraAndel(andel)} av bostaden${kopare ? ` till ${kopare}` : ""}. Allt du har sparat finns kvar.`;
+export function saltTill(kopare: string): string {
+  return `Till ${kopare}`;
 }
 export const KOPT = "Köpt";
 export const SALT = "Såld";
@@ -40,6 +39,13 @@ export function utanBeloppRad(antal: number): string {
   return `${antalKvitton(antal)} saknar belopp och är inte med i summan.`;
 }
 export const FYLL_I = "Fyll i";
+/** Kvitton daterade efter forsaljningen dar fragan om arbetet ar obesvarad. */
+export function dateratEfterRad(antal: number): string {
+  return antal === 1
+    ? "1 kvitto är daterat efter försäljningen. Det ger bara avdrag om arbetet gjordes före."
+    : `${antal} kvitton är daterade efter försäljningen. De ger bara avdrag om arbetet gjordes före.`;
+}
+export const GALLER_HELA_BOSTADEN = "Kostnaderna gäller hela bostaden, inte bara din andel.";
 export function koptInSigRad(datum: string): string {
   return `Kvitton från före ditt köp ${datum} är inte med.`;
 }
@@ -51,8 +57,10 @@ export function hamtarFil(klara: number, totalt: number): string {
 export const PACKAR = "Packar filen…";
 export const FORSOK_IGEN = "Försök igen";
 export function filerSaknas(saknade: number, totalt: number): string {
+  if (totalt === 1) return "Filen kunde inte hämtas, så ingenting laddades ner.";
   return `${saknade} av ${totalt} filer kunde inte hämtas, så ingenting laddades ner.`;
 }
+export const BYTT_BOSTAD = "Du har bytt bostad i en annan flik. Ladda om sidan.";
 export const KUNDE_INTE_LADDAS_NER = "Underlaget kunde inte laddas ner. Försök igen om en liten stund.";
 export const NADDE_INTE_SERVERN = "Det gick inte att nå servern. Försök igen.";
 
@@ -62,7 +70,7 @@ export const I_FILEN = "Det här finns i filen";
 export const SAMMANSTALLNING = "Sammanställning";
 export const SAMMANSTALLNING_RAD = "En pdf med köp, försäljning och alla kostnader";
 export function filernaRad(antal: number): string {
-  return `${antal} ${antal === 1 ? "fil" : "filer"}, sorterade per år`;
+  return antal === 1 ? "1 fil" : `${antal} filer, sorterade per år`;
 }
 export const INTE_RAKNAT = "Vi har inte räknat ut vad du får dra av.";
 export const SPARA_FILEN = "Spara filen. Du kan behöva visa kvittona om Skatteverket frågar.";
@@ -74,9 +82,14 @@ export const BETA = "Beta";
 export const FA_ETT_FORSLAG = "Få ett deklarationsförslag";
 export const FA_ETT_FORSLAG_RAD =
   "Sortera kvittona och svara på några frågor, så räknar vi fram beloppen. Du kan börja när du vill.";
+export const FA_ETT_FORSLAG_RAD_UTAN_KVITTON =
+  "Svara på några frågor, så räknar vi fram beloppen. Du kan börja när du vill.";
 export const KOM_IGANG = "Kom igång";
 export const DITT_FORSLAG = "Ditt deklarationsförslag";
 export const SVAREN_SPARADE = "Dina svar är sparade.";
+export const SVAREN_SPARADE_AVSLUTAT = "Dina svar är sparade. Du kan fortsätta när du vill.";
+export const REDAN_DEKLARERAD_RAD = "Du har svarat att försäljningen redan är deklarerad.";
+export const ANDRA_SVARET = "Ändra svaret";
 export const FORTSATT = "Fortsätt";
 export const FORSLAGET_KLART_RAD = "Alla frågor är besvarade.";
 export const VISA_BELOPPEN = "Visa beloppen";
@@ -85,11 +98,11 @@ export const FORTSATT_MED_FORSLAGET = "Fortsätt med deklarationsförslaget";
 
 // Sidan fore forslaget.
 export const SA_GAR_DET_TILL = "Så går det till";
-export function saGarDetTill(blankett: Blankettnamn): string[] {
+export function saGarDetTill(blankett: Blankettnamn, harKvitton = true): string[] {
   return [
-    "Du sorterar kvittona och svarar på vad som gjordes.",
+    ...(harKvitton ? ["Du sorterar kvittona och svarar på vad som gjordes."] : []),
     "Du svarar på frågor om köpet och försäljningen.",
-    `Du får beloppen att föra in på ${blankett}.`,
+    `Du får beloppen för köpet, försäljningen och förbättringarna på ${blankett}.`,
   ];
 }
 export const BYGGER_PA_DINA_SVAR =

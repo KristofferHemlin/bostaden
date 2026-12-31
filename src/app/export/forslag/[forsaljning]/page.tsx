@@ -48,7 +48,7 @@ export default async function ForslagetsForstaSida({ params }: { params: Promise
         <section className="p-4" data-sa-gar-det-till="">
           <h2 className="font-rubrik text-lg text-text-primar">{SA_GAR_DET_TILL}</h2>
           <ol className="mt-1 divide-y divide-linje">
-            {saGarDetTill(d.blankett).map((t, i) => (
+            {saGarDetTill(d.blankett, vy.underlag.kostnadRader.length > 0).map((t, i) => (
               <li key={t} className="flex gap-3 py-3 font-granssnitt text-base text-text-primar">
                 <span aria-hidden className="w-4 shrink-0 tabular-nums text-text-sekundar">
                   {i + 1}

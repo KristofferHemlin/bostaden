@@ -61,8 +61,9 @@ const UNDERLAGSFLIKEN: NavPost = {
   href: "/export",
   text: UNDERLAG,
   // Varje sida under /export, /forsaljning och /hogar hor till underlaget:
-  // nedladdningen, forslagets sidor, forsaljningsuppgifterna och sorteringen.
-  aktiv: (s) => ["/export", "/forsaljning", "/hogar"].some((rot) => s === rot || s.startsWith(`${rot}/`)),
+  // nedladdningen, forslagets sidor, forsaljningsuppgifterna och sorteringen –
+  // och forslagets tva fragor om bostaden och andelen.
+  aktiv: (s) => ["/export", "/forsaljning", "/hogar", "/bostaden/fragor", "/bostaden/andel"].some((rot) => s === rot || s.startsWith(`${rot}/`)),
   Ikon: BlankettIkon,
 };
 

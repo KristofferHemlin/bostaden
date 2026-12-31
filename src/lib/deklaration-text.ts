@@ -128,7 +128,7 @@ export function fragaNavAv(nr: number, av: number): string {
   return `Fråga ${nr} av ${av}`;
 }
 export const NASTA = "Nästa";
-export const UNDERLAGET_BYGGER_PA = "Underlaget bygger på";
+export const UNDERLAGET_BYGGER_PA = "Förslaget bygger på";
 export const KVITTON_OCH_PROJEKT = "Kvitton och arbeten";
 export const VISA = "Visa";
 export function ingaKvittonUnderRaden(rad: string): string {
@@ -176,7 +176,7 @@ export function fragansText(
 // på en telefon (design.md, "Frågan på raden i checklistan").
 /** Radens text for en fraga – samma i checklistan och pa startsidan. */
 export function fragansRadtext(
-  f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga">,
+  f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga"> & { besvarad?: boolean },
   delad: boolean,
 ): string {
   // Raden namner skicket, inte bara arbetet (beslutat av Kristoffer
@@ -186,8 +186,11 @@ export function fragansRadtext(
   if (f.nyckel === "arbete_fore_forsaljning") {
     return arbeteForeForsaljningenFraga(f.kvitto?.namn ?? "Kvitto", f.kvitto?.belopp ?? 0, f.kvitto?.datum ?? "");
   }
+  // Datumet ar redan angivet nar fragan ar obesvarad: bara priset fattas.
+  if (f.nyckel === "datum_pris" && f.besvarad === false) return FORSALJNINGSPRIS_FRAGA;
   return fragansText(f.nyckel, delad);
 }
+export const FORSALJNINGSPRIS_FRAGA = "Försäljningspris";
 
 export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum: string): string {
   return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;

@@ -417,7 +417,7 @@ export default async function Oversikt({
               </div>
               <Link
                 href="/kostnad"
-                className="shrink-0 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
+                className="-my-3 shrink-0 py-3 font-granssnitt text-sm text-text-sekundar underline underline-offset-2 hover:text-text-primar"
               >
                 Visa alla
               </Link>

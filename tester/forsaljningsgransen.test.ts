@@ -7,7 +7,7 @@ import { arPreliminart } from "@/lib/aterstar";
 import { raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { ATERSTAR_ORSAK } from "@/lib/aterstar";
 import { ARBETE_FORE_FORSALJNINGEN_HJALP, arbeteForeForsaljningenFraga } from "@/lib/deklaration-text";
-import { RAKNAS_INTE_EFTER_FORSALJNINGEN } from "@/lib/raknas-inte-i-underlaget";
+import { DATERAT_EFTER_FORSALJNINGEN, RAKNAS_INTE_EFTER_FORSALJNINGEN } from "@/lib/raknas-inte-i-underlaget";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
 
@@ -229,6 +229,7 @@ describe("lydelserna står i design.md", () => {
     expect(ATERSTAR_ORSAK.efter_forsaljningen).toBe(citat("Under *Återstår*, svarat nej"));
   });
   it("kvittots rad i listorna", () => {
-    expect(RAKNAS_INTE_EFTER_FORSALJNINGEN).toBe(citat("Kvittots rad i listorna, obesvarat eller nej"));
+    expect(DATERAT_EFTER_FORSALJNINGEN).toBe(citat("Kvittots rad i listorna, obesvarat"));
+    expect(RAKNAS_INTE_EFTER_FORSALJNINGEN).toBe(citat("Kvittots rad i listorna, nej"));
   });
 });

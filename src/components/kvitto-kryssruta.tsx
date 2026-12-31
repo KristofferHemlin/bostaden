@@ -6,6 +6,7 @@
 // "Välj bland dina kvitton" pa ett befintligt projekt – tva listor som ska vara lika
 // blir annars olika inom en manad.
 
+import { Fragment } from "react";
 import { formateraKronorEllerStreck } from "@/lib/format";
 
 export interface ValbartKvitto {
@@ -65,7 +66,13 @@ export function KvittoKryssLista({
                 {k.rubrik}
               </span>
               <span className="block font-granssnitt text-sm text-text-sekundar">
-                {k.underrad}
+                {/* Datumet bryts aldrig mitt i. */}
+                {k.underrad.split(" · ").map((del, i) => (
+                  <Fragment key={i}>
+                    {i > 0 ? " · " : null}
+                    <span className={/^\d{4}-\d{2}-\d{2}$/.test(del) ? "whitespace-nowrap" : undefined}>{del}</span>
+                  </Fragment>
+                ))}
               </span>
               {k.avgar.map((rad) => (
                 <span key={rad} className="block font-granssnitt text-sm text-text-sekundar">

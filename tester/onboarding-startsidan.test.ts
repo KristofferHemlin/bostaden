@@ -860,6 +860,9 @@ describe("bostadsfrågorna följer på ägarandelen", () => {
 
   it("frågesidan efter andelen leder tillbaka till översikten, och svaret leder dit", async () => {
     seeda({ kopeskilling: 325000000n, agarandel: 100, nybyggd: null });
+    // Osåld, alltså utan ett förslag, ställs frågan inte (CLAUDE.md, 2026-12-31).
+    expect(await omdirigering(FragorOmBostadenSida({ searchParams: Promise.resolve({ fran: "andel" }) }))).toBe("/");
+    h.db.tabell("bostad")[0].forsaljningsdatum = new Date("2026-05-04T00:00:00.000Z");
     const html = renderToStaticMarkup(
       (await FragorOmBostadenSida({ searchParams: Promise.resolve({ fran: "andel" }) })) as ReactElement,
     );
