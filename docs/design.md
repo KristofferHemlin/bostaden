@@ -5079,6 +5079,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Andra raden namnger orsakerna, inte kvittona.** *Ett kvitto hamnar utanför ditt innehav* och *ett år faller under 5 000-gränsen* är två olika saker som hänt, och den som ser bara den första förstår inte talet. Listan på enskilda kvitton hör hemma i *Återstår*, där den redan står.
 
+**Ett kvitto med svaret *Räkna inte med det* nämns inte i beskedet**, åt något håll. Det räknades inte före ändringen heller. Rättat 2026-12-31.
+
 **Beskedet visas åt båda hållen.** Ett underlag som **växer** av en ändring är den farliga riktningen i en deklaration, och det är precis vad ett felflyttat försäljningsdatum gör. **Att bara varna för förluster vore att vakta fel håll.**
 
 ***Spara ändå* är den tunga knappen.** Hon har gått till inställningarna, öppnat ändringsläget, skrivit ett datum och tryckt spara — fyra avsiktliga handlingar. **Beskedet finns för att hon ska se priset, inte för att vi ska tvivla på henne**, och ändringen stoppas aldrig.

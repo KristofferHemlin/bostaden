@@ -33,7 +33,6 @@
 import { arBekraftat, underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import type { Underlagsbesked } from "@/lib/underlagsbesked";
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
 import {
   lagringAvBostadsfragor,
   lagringVidBytAvUpplatelseform,
@@ -46,6 +45,7 @@ import { oreFranKronor } from "@/lib/format";
 import { lasarensKop } from "@/lib/agarperioder";
 import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
+import { serialiserbart } from "@/lib/serialiserbar";
 import { kravBostad } from "@/lib/session";
 import { tolkaGeokod } from "@/app/registrera/koordinater";
 import { adressfel } from "@/app/registrera/validering";
@@ -342,7 +342,7 @@ export async function sparaForvarvet(
 
   // Provning och skrivning i samma transaktion, sa att tva samtidiga
   // andringar inte tillsammans kan ta summan over 100 %.
-  const andelsfel = await prisma.$transaction(
+  const andelsfel = await serialiserbart(
     async (tx) => {
       // Andelen forst: provningen mot de andras ar samma som vid
       // bekraftelsen (src/lib/egen-andel.ts). Ett fel avbryter fore bostaden
@@ -378,7 +378,6 @@ export async function sparaForvarvet(
 
       return null;
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
   if (andelsfel) return { fel: andelsfel, falt: "agarandel" };
 

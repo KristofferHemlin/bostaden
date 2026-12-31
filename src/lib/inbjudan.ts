@@ -13,11 +13,11 @@
 // ar inloggad och i vilken bostad; funktionerna har tar det som argument.
 
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { epostfel } from "@/lib/epostfalt";
 import { allaAndelar, hamtaAndelar } from "@/lib/andelar";
 import { prisma } from "@/lib/prisma";
+import { serialiserbart } from "@/lib/serialiserbar";
 import { andelssummaVidInbjudan, summeraAndelar } from "@/lib/samagande";
 import { skrivPerioderForInbjudan, tolkaKopAvAndel } from "@/lib/agarperioder";
 import { sparadDag } from "@/lib/format";
@@ -92,7 +92,7 @@ export async function skapaInbjudan(params: {
     return { ok: false, fel: `Den inbjudnas andel: ${agarandelFel(params.inbjudenAndel)}` };
   }
 
-  const resultat = await prisma.$transaction(
+  const resultat = await serialiserbart(
     async (tx): Promise<{ ok: true; inbjudanId: string } | { ok: false; fel: string }> => {
       const bostad = await tx.bostad.findUnique({
         where: { id: params.bostadId },
@@ -171,7 +171,6 @@ export async function skapaInbjudan(params: {
       });
       return { ok: true, inbjudanId };
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
   if (!resultat.ok) return resultat;
 
@@ -364,7 +363,7 @@ export async function losInInbjudan(params: {
 }): Promise<InlosenResultat> {
   if (!UUID.test(params.inbjudanId)) return { ok: false, fel: "finns_inte" };
   try {
-    const bostadId = await prisma.$transaction(
+    const bostadId = await serialiserbart(
       async (tx) => {
         const inbjudan = await tx.inbjudan.findUnique({
           where: { id: params.inbjudanId },
@@ -420,7 +419,6 @@ export async function losInInbjudan(params: {
         });
         return inbjudan.bostad_id;
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
     return { ok: true, bostadId };
   } catch (fel) {

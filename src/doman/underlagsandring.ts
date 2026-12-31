@@ -23,6 +23,7 @@ import {
   type K6aExport,
   type K6aIndata,
 } from "./export-k6a";
+import { raknasInteMedIder } from "./genomgang";
 import { medSvar } from "./vantande-underlag";
 
 export interface Underlagsandring {
@@ -107,9 +108,15 @@ const UTANFOR_INNEHAVET = new Set<K6aExport["aterstaende_kvitton"][number]["orsa
   "efter_forsaljningen_obesvarad",
 ]);
 
-function orsakerFor(fe: K6aExport, ee: K6aExport): Orsaker {
+function orsakerFor(fe: K6aExport, ee: K6aExport, bortvalda: ReadonlySet<string>): Orsaker {
+  // Ett kvitto med svaret "Räkna inte med det" raknades inte fore andringen
+  // heller. Namndes det har sa beskedet tva kvitton nar bara ett andrar nagot.
   const utanfor = (ex: K6aExport) =>
-    new Set(ex.aterstaende_kvitton.filter((k) => UTANFOR_INNEHAVET.has(k.orsak)).map((k) => k.kostnad_id));
+    new Set(
+      ex.aterstaende_kvitton
+        .filter((k) => UTANFOR_INNEHAVET.has(k.orsak) && !bortvalda.has(k.kostnad_id))
+        .map((k) => k.kostnad_id),
+    );
   const foreUtanfor = utanfor(fe);
   const efterUtanfor = utanfor(ee);
   // Ett ar har vant nar det byter lista: klarade forut och faller nu, eller
@@ -161,7 +168,8 @@ export function jamforUnderlag(fore: K6aIndata, efter: K6aIndata): Underlagsandr
   // Orsakerna for varje svar, och de som ar lika i bada: att ett kvitto
   // hamnar utanfor innehavet beror inte av svaret, men om ett ar vander kan
   // gora det.
-  const orsaker = f.map((fe, i) => orsakerFor(fe, e[i]));
+  const bortvalda = raknasInteMedIder(fore.kostnader);
+  const orsaker = f.map((fe, i) => orsakerFor(fe, e[i], bortvalda));
   const likaOrsak = <K extends keyof Orsaker>(k: K): Orsaker[K] | null =>
     orsaker.every((o) => JSON.stringify(o[k]) === JSON.stringify(orsaker[0][k])) ? orsaker[0][k] : null;
   const kvittonUtanforInnehavet = likaOrsak("kvittonUtanforInnehavet") ?? 0;

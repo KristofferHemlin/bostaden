@@ -10,12 +10,12 @@
 // som appen inte gor – ingenting i berakningen laser dem, och att fraga efter
 // dem vore att be om arbete som inte blir till nagot.
 
-import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
 import { skrivEgenAndel } from "@/lib/egen-andel";
 import { prisma } from "@/lib/prisma";
+import { serialiserbart } from "@/lib/serialiserbar";
 import { kravBostad } from "@/lib/session";
 import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { nastaFran } from "./nasta";
@@ -45,9 +45,8 @@ export async function bekraftaAndel(
     return { fel: agarandelFel(text) ?? "Ange ägarandelen i procent.", falt: "agarandel" };
   }
 
-  const fel = await prisma.$transaction(
+  const fel = await serialiserbart(
     (tx) => skrivEgenAndel(tx, { bostadId, anvandareId, agarandel, bekrafta: true }),
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
   if (fel) return { fel, falt: "agarandel" };
 

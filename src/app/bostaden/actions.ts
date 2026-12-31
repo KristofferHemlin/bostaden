@@ -14,7 +14,6 @@
 // Vart steget leder efter svaret avgors av src/lib/bostadsuppgifter.ts
 // (efterSvaret), med svaren som de ligger i databasen efter sparandet.
 
-import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
@@ -30,6 +29,7 @@ import { oreFranKronor } from "@/lib/format";
 import { lasarensKop } from "@/lib/agarperioder";
 import { BARA_FORSTA_AGARNA_ANDRAR } from "@/lib/delforsaljning-andring";
 import { prisma } from "@/lib/prisma";
+import { serialiserbart } from "@/lib/serialiserbar";
 import { kravBostad } from "@/lib/session";
 import { tolkaTillbaka } from "@/lib/tillbaka";
 import { KOPESKILLING_SOM_BELOPP, kopeskillingsfel } from "./validering";
@@ -143,9 +143,8 @@ export async function sparaAndelen(
   }
 
   const tillbaka = franExport(formData) ? tolkaTillbaka(formData.get("tillbaka")) : null;
-  const fel = await prisma.$transaction(
+  const fel = await serialiserbart(
     (tx) => skrivEgenAndel(tx, { bostadId, anvandareId, agarandel, bekrafta: false }),
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
   if (fel) return { fel, falt: "agarandel" };
 

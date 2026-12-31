@@ -21,8 +21,7 @@
 // bilaga/projekt/medlemskap/inbjudan foljer med via ON DELETE CASCADE.
 
 import "server-only";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { serialiserbart } from "@/lib/serialiserbar";
 import { rapporteraFel } from "@/lib/feltrapportering";
 import { bilagelager, lagringsklient } from "@/lib/lagring/klient";
 
@@ -40,7 +39,7 @@ export async function raderaKonto(anvandareId: string): Promise<RaderaKontoResul
   // 1. Databasposterna, och i samma transaktion beslutet om vad som ar ditt.
   let nycklar: string[];
   try {
-    nycklar = await prisma.$transaction(
+    nycklar = await serialiserbart(
       async (tx) => {
         const medlemskap = await tx.medlemskap.findMany({
           where: { anvandare_id: anvandareId },
@@ -102,7 +101,6 @@ export async function raderaKonto(anvandareId: string): Promise<RaderaKontoResul
         await tx.anvandare.delete({ where: { id: anvandareId } });
         return filnycklar;
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (fel) {
     if (!(fel instanceof SamtidigAndring)) {

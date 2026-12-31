@@ -199,6 +199,34 @@ describe("beskedet när försäljningsdatumet ändras", () => {
     const efter = bygg([fasaden("2026-09-10", true)], { forsaljningsdatum: FORSALJNING });
     expect(jamforUnderlag(fore, efter)).toBeNull();
   });
+
+  // Hittat i genomtestningen 2026-12-31: beskedet sa "Två kvitton" när det
+  // ena redan hade svaret "Räkna inte med det".
+  it("ett kvitto med svaret Räkna inte med det nämns inte, åt något håll", () => {
+    const bortvalt = {
+      ...kostnad({ id: "bortvalt", totalbelopp: 250_000, dokumentdatum: "2026-09-11", projekt_id: null }),
+      raknas_inte_med: true,
+    };
+    const kvitton = [fasaden("2026-09-10", null), bortvalt];
+    const sent = bygg(kvitton, { forsaljningsdatum: "2026-09-15" });
+    const tidigt = bygg(kvitton, { forsaljningsdatum: FORSALJNING });
+
+    // Förutsättningen: utan svaret räknas båda, annars kan provet inte falla.
+    const utanSvar = kvitton.map((k) => ({ ...k, raknas_inte_med: null }));
+    expect(
+      jamforUnderlag(
+        bygg(utanSvar, { forsaljningsdatum: "2026-09-15" }),
+        bygg(utanSvar, { forsaljningsdatum: FORSALJNING }),
+      )!.kvittonUtanforInnehavet,
+    ).toBe(2);
+
+    const ut = jamforUnderlag(sent, tidigt)!;
+    expect(ut.slutarRaknas).toBe(1_000_000);
+    expect(ut.kvittonUtanforInnehavet).toBe(1);
+    const inn = jamforUnderlag(tidigt, sent)!;
+    expect(inn.borjarRaknas).toBe(1_000_000);
+    expect(inn.kvittonInnanforInnehavet).toBe(1);
+  });
 });
 
 describe("lydelserna står i design.md", () => {
