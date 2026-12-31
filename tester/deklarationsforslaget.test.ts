@@ -22,7 +22,7 @@ import { gorDeklarationenKlar } from "./_klar-deklaration";
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
-  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null };
+  return { db: skapaFalskDatabas(), inloggad: null as { id: string; email: string } | null, lankar: vi.fn() };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.db.klient }));
@@ -49,7 +49,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/lagring/klient", () => ({
   BILAGOR_BUCKET: "bilagor",
-  bilagelager: () => ({ createSignedUrls: vi.fn(async () => ({ data: [], error: null })) }),
+  bilagelager: () => ({ createSignedUrls: h.lankar }),
   lagringsklient: () => ({ auth: { admin: { deleteUser: vi.fn() } } }),
 }));
 
@@ -116,6 +116,7 @@ function seeda() {
   db.lagg("medlemskap", { anvandare_id: JOAKIM, bostad_id: SALD, agarandel: 50, skapad_at: dag("2019-06-02") });
   db.lagg("medlemskap", { anvandare_id: LYDIA, bostad_id: OSALD, agarandel: 100, skapad_at: dag("2024-02-01") });
   h.inloggad = { id: LYDIA, email: "lydia@exempel.se" };
+  h.lankar.mockReset().mockResolvedValue({ data: [], error: null });
 }
 beforeEach(seeda);
 
@@ -291,6 +292,14 @@ describe("underlagets summor", () => {
     expect(fil.filnamn).toBe("Underlag Björkvägen 12 2026.zip");
     const pdf = await byggUnderlagspdf(fil.pdf);
     expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("går länkarna till filerna inte att skapa får hon besked i ord, inte serverns fel", async () => {
+    const k = kvitto({ belopp: 100_000, datum: "2023-05-01" });
+    h.db.lagg("bilaga", { kostnad_id: k.id, lagringsnyckel: `${SALD}/${k.id}/a.jpg`, filnamn: "a.jpg", mimetyp: "image/jpeg", uppladdning_bekraftad: true });
+    h.lankar.mockResolvedValue({ data: null, error: { message: "relation storage.objects" } });
+    expect(await hamtaUnderlagsfilen("slut")).toEqual({ ok: false, fel: lydelse("Fel, servern kunde inte göra filen") });
+    expect(h.lankar, "förutsättningen: länkarna begärdes").toHaveBeenCalled();
   });
 
   it("ett tecken pdf:ens typsnitt saknar stoppar inte filen", async () => {

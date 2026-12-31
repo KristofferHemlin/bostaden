@@ -49,6 +49,7 @@ const RADER: Record<string, string[]> = {
   "Knappen medan filen görs": [T.FORBEREDER, T.hamtarFil(3, 20), T.PACKAR],
   "Fel, exempel": [T.filerSaknas(1, 20), T.FORSOK_IGEN],
   "Fel, ingen kontakt": [T.NADDE_INTE_SERVERN],
+  "Fel, servern kunde inte göra filen": [T.KUNDE_INTE_LADDAS_NER],
   "Efter nedladdningen": [T.NEDLADDAT],
   "Efter nedladdningen, rubrik": [T.I_FILEN],
   "Efter nedladdningen, pdf:en": [T.SAMMANSTALLNING, T.SAMMANSTALLNING_RAD],

@@ -4272,6 +4272,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Knappen medan filen görs | *"Förbereder…"*, *"Hämtar fil 3 av 20…"*, *"Packar filen…"* |
 | Fel, exempel | *"1 av 20 filer kunde inte hämtas, så ingenting laddades ner."* och *"Försök igen"* |
 | Fel, ingen kontakt | *"Det gick inte att nå servern. Försök igen."* |
+| Fel, servern kunde inte göra filen | *"Underlaget kunde inte laddas ner. Försök igen om en liten stund."* |
 | Efter nedladdningen | *"Underlaget är nedladdat."* |
 | Efter nedladdningen, rubrik | *"Det här finns i filen"* |
 | Efter nedladdningen, pdf:en | *"Sammanställning"*, *"En pdf med köp, försäljning och alla kostnader"* |

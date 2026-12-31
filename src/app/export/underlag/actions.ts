@@ -7,11 +7,14 @@
 
 import { hamtaArkivlista, type Arkivfil } from "@/lib/arkivexport/hamta";
 import { bostadHeader } from "@/lib/bostad-header";
-import { serverfelMeddelande } from "@/lib/databas-fel";
+import { arDatabasSovande } from "@/lib/databas-fel";
+import { MEDDELANDE_DATABAS_SOVER } from "@/lib/databas-fel-digest";
 import { idagISverige } from "@/lib/datum";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { rapporteraFel } from "@/lib/feltrapportering";
+import { KUNDE_INTE_LADDAS_NER } from "@/lib/underlag-text";
 import { byggUnderlaget, underlagetsKvitton } from "@/lib/underlaget";
 import type { Pdfdata } from "@/lib/underlagspdf";
 
@@ -21,6 +24,7 @@ export type Underlagsfil =
 
 export async function hamtaUnderlagsfilen(forsaljning: string): Promise<Underlagsfil> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const sammanhang = { sida: "export/underlag", anrop: "hamtaUnderlagsfilen", anvandareId };
   try {
     const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
     const d = vy.deklarationer.find((x) => x.id === forsaljning);
@@ -34,7 +38,11 @@ export async function hamtaUnderlagsfilen(forsaljning: string): Promise<Underlag
         select: { kostnad_id: true },
       }),
     ]);
-    if (!lista.ok) return lista;
+    // Texten ar skriven for loggen, inte for henne.
+    if (!lista.ok) {
+      rapporteraFel(new Error("underlagets länkar gick inte att skapa"), sammanhang);
+      return { ok: false, fel: KUNDE_INTE_LADDAS_NER };
+    }
     const medFil = new Set(bilagor.map((b) => b.kostnad_id));
     const { bostad } = vy.underlag;
     const bostadsratt = bostad.upplatelseform === "bostadsratt";
@@ -58,6 +66,10 @@ export async function hamtaUnderlagsfilen(forsaljning: string): Promise<Underlag
       },
     };
   } catch (fel) {
-    return { ok: false, fel: serverfelMeddelande(fel, { sida: "export/underlag", anrop: "hamtaUnderlagsfilen", anvandareId }) };
+    // Samma sovande databas som overallt annars; i ovrigt sager serverns
+    // vanliga text "kunde inte sparas", och har sparas ingenting.
+    if (arDatabasSovande(fel)) return { ok: false, fel: MEDDELANDE_DATABAS_SOVER };
+    rapporteraFel(fel, sammanhang);
+    return { ok: false, fel: KUNDE_INTE_LADDAS_NER };
   }
 }

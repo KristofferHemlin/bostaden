@@ -53,6 +53,7 @@ export const FORSOK_IGEN = "Försök igen";
 export function filerSaknas(saknade: number, totalt: number): string {
   return `${saknade} av ${totalt} filer kunde inte hämtas, så ingenting laddades ner.`;
 }
+export const KUNDE_INTE_LADDAS_NER = "Underlaget kunde inte laddas ner. Försök igen om en liten stund.";
 export const NADDE_INTE_SERVERN = "Det gick inte att nå servern. Försök igen.";
 
 // Efter nedladdningen.
