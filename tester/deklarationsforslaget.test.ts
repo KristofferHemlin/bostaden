@@ -218,6 +218,13 @@ describe("förslagets frågor utan ett förslag", () => {
 });
 
 describe("sorteringen gäller bara förslagets kvitton", () => {
+  /** Tillståndet på kvittots rad i översikten och i kvittolistan. Lydelsen
+   *  läses ur design.md. */
+  const osorteradePa = async () => {
+    const m = lydelse("Kvittots rad i listorna, inte sorterat");
+    const antal = async (e: Promise<unknown>) => (ren((await rendera(e)).textContent).match(new RegExp(m, "g")) ?? []).length;
+    return [await antal(OversiktSida(tom)), await antal(KvittolistaSida(tom))];
+  };
   const svara = (id: string) => vart(() => SvaraForHogSida({ searchParams: Promise.resolve({ k: id }) }));
   const kvittosidan = async (id: string) =>
     ren((await rendera(KvittoSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) }))).textContent);
@@ -227,6 +234,8 @@ describe("sorteringen gäller bara förslagets kvitton", () => {
     const fore = kvitto({ belopp: 100_000, datum: "2022-05-01" }).id as string;
     const efter = kvitto({ belopp: 100_000, datum: "2025-05-01" }).id as string;
     await borja();
+    // Hittat på kvittobo.com 2026-12-31: översikten märkte båda.
+    expect(await osorteradePa(), "bara kvittot från hennes tid").toEqual([1, 1]);
     expect(await svara(efter), "förutsättningen").toBe("visas");
     expect(await svara(fore)).toMatch(/^NEXT_REDIRECT/);
     expect(await kvittosidan(efter), "förutsättningen").toContain("Vad gällde kvittot?");
@@ -248,6 +257,7 @@ describe("sorteringen gäller bara förslagets kvitton", () => {
     const efter = kvitto({ belopp: 100_000, datum: "2025-05-01" }).id as string;
     expect(await svara(fore), "förutsättningen").toBe("visas");
     expect(await svara(efter)).toMatch(/^NEXT_REDIRECT/);
+    expect(await osorteradePa()).toEqual([1, 1]);
   });
 });
 

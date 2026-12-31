@@ -54,6 +54,7 @@ import { Inbjudningskort } from "@/app/inbjudan/inbjudningskort";
 import { VantandeInbjudan } from "@/app/inbjudan/vantande-inbjudan";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { deklarationensRubrik } from "@/lib/deklaration-text";
+import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { forslagetsVag } from "@/lib/forslagets-vag";
 import { FORTSATT_MED_FORSLAGET, HAR_DU_SALT, HAR_DU_SALT_RAD, SVAREN_SPARADE } from "@/lib/underlag-text";
 import { vadKvittotVantarPa } from "@/doman/genomgang";
@@ -170,7 +171,7 @@ export default async function Oversikt({
   // De sex senast tillagda kvittona for listan – egen lasning eftersom domanens
   // kostnadstyp inte bar leverantor, anteckning eller dokumentdatum. Antal
   // kvitton lases separat: listan ar kapad till sex.
-  const [senasteKvitton, antalKvitton] = await Promise.all([
+  const [senasteKvitton, antalKvitton, sorteringsurval] = await Promise.all([
     prisma.kostnad.findMany({
       // Tomma utkast visas inte bland de sex senaste (src/lib/tomt-utkast.ts).
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
@@ -199,6 +200,9 @@ export default async function Oversikt({
     prisma.kostnad.count({
       where: { bostad_id: bostadId, arkiverad: false, ...INTE_TOMT_UTKAST },
     }),
+    // Samma urval som kvittolistan: den som kopt in sig kan inte sortera ett
+    // kvitto fran fore sitt kop, sa det star inte "Inte sorterat" for henne.
+    hamtaSorteringsurval(bostadId, anvandareId),
   ]);
 
   // Aret i Stockholm, inte i UTC (CLAUDE.md, "Ett datum utan sin tidszon är
@@ -438,13 +442,14 @@ export default async function Oversikt({
                 // inget tal, sa raknasAldrig foljer bara innehavet.
                 const granser = innehavsgranser(bostad);
                 const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null : false;
+                const datumRad = k.dokumentdatum ?? k.betaldatum;
+                const datum = datumRad ? sparadDag(datumRad) : null;
                 const raknasInteText = domanKostnad
-                  ? listradensTillstand(domanKostnad, granser, pagar.length > 0)
+                  ? listradensTillstand(domanKostnad, granser, sorteringenGaller(sorteringsurval, datum))
                   : null;
                 // Ett utkast som inte ska raknas med ber inte om sina uppgifter:
                 // raden ser ut som ovriga, med tillståndet "Räknas inte med".
                 const vantarPaBelopp = domanKostnad ? vadKvittotVantarPa(domanKostnad) === "belopp" : utkast;
-                const datumRad = k.dokumentdatum ?? k.betaldatum;
                 return (
                   <Kvittorad
                     key={k.id}
@@ -452,7 +457,7 @@ export default async function Oversikt({
                     namn={notering || k.leverantor || "Utkast"}
                     anteckning={!!notering}
                     leverantor={k.leverantor}
-                    datum={datumRad ? sparadDag(datumRad) : null}
+                    datum={datum}
                     vantarPaBelopp={vantarPaBelopp}
                     bilaga={bilagemarke({ arkiverad: false, utkast: vantarPaBelopp, antalBilagor: k._count.bilagor })}
                     belopp={utkast ? undefined : formateraKronor(k.totalbelopp ?? 0)}
