@@ -37,7 +37,7 @@ const RADER: Record<string, string[]> = {
   "Underlag, gröna raden": [T.SALD_RAD],
   "Underlag för en såld andel, köparen, exempel": [T.saltTill("ali@exempel.se")],
   "Underlag, kortets rader": [T.KOPT, T.SALT, T.ANDELEN_SALD],
-  "Underlag, när priset saknas": [T.LAGG_TILL_PRISET],
+  "Underlag, när köpeskillingen saknas": [T.LAGG_TILL_PRISET],
   "Underlag, kvittokortet": [T.KVITTON_OCH_FAKTUROR, T.VISA_ALLA_KVITTON],
   "Underlag, summan": [T.TOTALT],
   "Underlag, sista gruppen": [T.UTAN_DATUM],

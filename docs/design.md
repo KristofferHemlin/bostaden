@@ -4261,7 +4261,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Underlag, gröna raden | *"Bostaden är markerad som såld. Allt du har sparat finns kvar."* |
 | Underlag för en såld andel, köparen, exempel | *"Till ali@exempel.se"* |
 | Underlag, kortets rader | *"Köpt"*, *"Såld"*, *"Andelen såld"* |
-| Underlag, när priset saknas | *"Lägg till priset"* |
+| Underlag, när köpeskillingen saknas | *"Lägg till priset"* |
 | Underlag, kvittokortet | *"Kvitton och fakturor"* och *"Visa alla"* |
 | Underlag, summan | *"Totalt"* |
 | Underlag, sista gruppen | *"Utan datum"* |
@@ -4329,13 +4329,9 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 **Listan visas bara när bostaden har mer än en försäljning – 2026-12-31.** Annars öppnar fliken underlaget direkt. Raden leder till underlaget för försäljningen.
 
-Rubriken är *Deklaration* och bostadens adress står i sidhuvudet, som på varje annan skärm. Under rubriken en ruta med streckad kant i `--linje` och ingen yta, när rutan visas, och under den en rad per försäljning, nyast först.
+Rubriken är *Underlag* och bostadens adress står i sidhuvudet, som på varje annan skärm. Under rubriken en ruta med streckad kant i `--linje` och ingen yta, när rutan visas, och under den en rad per försäljning, nyast först.
 
-Raden är en länk till deklarationen och följer *Listrader*: rubriken till vänster, läget till höger, undertexten under rubriken i sekundär ton.
-
-- **Frågor kvar** står i `--accent`, beslutat av Kristoffer – ett undantag från *Orange är aldrig en statusfärg*, eftersom läget säger vad hon ska göra härnäst
-- **Klar** står i `--text-klart`
-- **Redan deklarerad** står i `--text-sekundar`, och hela raden är dämpad: rubriken i sekundär ton i stället för primär. Ingen opacitet, eftersom texten ska gå att läsa
+Raden är en länk till underlaget och följer *Listrader*: rubriken till vänster, en pil till höger, undertexten under rubriken i sekundär ton. **Raden visar inget läge sedan 2026-12-31**: deklarationsförslaget är ett val, och en rad som säger *Frågor kvar* ber om något hon kanske inte vill ha. Att en andel redan är deklarerad står i undertexten.
 
 **Rutan förklarar varför listan ser ut som den gör.** Den visas bara i de två lägena tabellen nämner, och bara när det finns en deklaration: *köpte samma dag* och *den som sålt en andel*. Den som köpt in sig får ingen, och inte heller den som sålt en andel innan hela bostaden är såld.
 
