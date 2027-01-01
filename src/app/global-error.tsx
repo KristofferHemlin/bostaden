@@ -12,6 +12,7 @@
 
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { NAGOT_GICK_FEL } from "@/lib/felsida-text";
 
 export default function GlobalFel({
   error,
@@ -43,7 +44,7 @@ export default function GlobalFel({
         }}
       >
         <p style={{ fontSize: "1rem", maxWidth: "32rem" }}>
-          Något gick fel. Ingenting du gjort har försvunnit – försök igen.
+          {NAGOT_GICK_FEL}
         </p>
         <button
           type="button"

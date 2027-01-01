@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { actionnyckel } from "./src/lib/actionnyckel";
+
+const nyckel = actionnyckel(process.env.SUPABASE_SERVICE_ROLE_KEY);
+if (nyckel) process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY ??= nyckel;
 
 const nextConfig: NextConfig = {
   // heic-convert drar in en WASM-byggd libheif som inte ska buntas av Next.

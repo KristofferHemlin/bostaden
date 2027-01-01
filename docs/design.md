@@ -5183,7 +5183,14 @@ Det här var ett verkligt hål, men ett annat än det jag trodde: av listans fyr
 
 **404-sidan är appens egen och på svenska.** Uppmätt 2026-10-02 stod ramverkets standardsida där: *"404 – This page could not be found."* På engelska, i en svensk app, för en användare som klickat på en gammal länk eller skrivit fel.
 
-Sidan säger att sidan inte finns, att ingenting gått förlorat, och leder till översikten. Samma röst som felgränsen, som redan är rätt: *"Något gick fel. Ingenting du gjort har försvunnit – försök igen."* Den raden är mallen – att ingenting är borta är det första användaren behöver veta.
+Sidan säger att sidan inte finns, att ingenting gått förlorat, och leder till översikten. Samma röst som felgränsen.
+
+**Felgränsen lovar bara det som är sparat**, sedan 2027-01-01. Till dess sa den att ingenting du gjort har försvunnit, men det som var ifyllt och inte sparat är borta när den visas. Sett på kvittobo.com när en ny version lades ut mitt i ett formulär. Servern känner sedan dess igen en sida från den förra versionen. Går det ändå inte säger sidan vad som hänt:
+
+| När | Lydelse | Knapp |
+|---|---|---|
+| Något gick fel | *"Något gick fel. Allt du har sparat finns kvar. Försök igen."* | *Försök igen* |
+| En ny version har lagts ut | *"Kvittobo har uppdaterats medan du hade sidan öppen. Allt du har sparat finns kvar, men det du höll på att fylla i behöver du skriva igen."* | *Ladda om sidan* |
 
 **En sak som inte finns är inte ett fel.** Ett projekt eller kvitto med ett id som inte finns ska säga att det inte finns, inte att något gick fel. Ett fel får användaren att tro att appen är trasig; ett saknat objekt säger bara att länken är gammal.
 
