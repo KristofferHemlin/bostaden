@@ -504,3 +504,32 @@ describe("listornas rad för ett kvitto som inte räknas med", () => {
     expect(await talen()).toEqual(fore);
   });
 });
+
+// Genomtestningen 2027-01-01: förslaget sa Klar medan svaret om merkostnaden
+// väntade på att kontrolleras.
+describe("ett arbete som blivit billigare sedan merkostnaden besvarades", () => {
+  async function medMerkostnad(bas: number) {
+    await seeda();
+    const p = h.db.tabell("projekt").find((x) => x.id === FONSTREN)!;
+    Object.assign(p, {
+      atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 500_000, merkostnad_bas: bas,
+      skick_forvarv: 1, skick_forsaljning: 4,
+    });
+    snickeri().raknas_inte_med = true;
+  }
+  it("är en fråga, leder till arbetets svar och döljer beloppen", async () => {
+    await medMerkostnad(3_000_000);
+    const { text } = await deklarationen();
+    expect(text).toContain("|Fönstren: stämmer ditt svar fortfarande?|");
+    expect(text).not.toContain(RAD_INKOPSPRIS);
+    const f = await fragan();
+    expect(f.html).toContain(`href="/projekt/${FONSTREN}/redigera?`);
+    expect(f.text).toContain("|Kontrollera svaret|");
+    expect(f.text).not.toContain(RAKNA_INTE_MED);
+  });
+  it.each([2_000_000, 1_000_000])("ingen fråga när det var %i öre då och är 2 000 000 nu", async (bas) => {
+    await medMerkostnad(bas);
+    expect((await deklarationen()).text).not.toContain("stämmer ditt svar fortfarande?");
+    expect((await deklarationen()).text).toContain(RAD_INKOPSPRIS);
+  });
+});

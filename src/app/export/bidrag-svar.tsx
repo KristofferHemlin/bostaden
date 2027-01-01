@@ -4,7 +4,7 @@
 // 2027-01-01): nej sparas av sig sjalvt, ja leder till vilket arbete och hur
 // mycket, en sak per skarm. Inget sparas forran det sista beloppet.
 
-import { SidansBostad } from "@/components/sidans-bostad";
+import { useSidansBostad } from "@/components/sidans-bostad";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Kortval } from "@/app/projekt/fragetradet";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -24,6 +24,7 @@ import {
   VILKET_ARBETE_FLERA,
 } from "@/lib/bidrag-text";
 import { NASTA } from "@/lib/deklaration-text";
+import { SIDANS_BOSTAD } from "@/lib/sidans-bostad";
 import { FORDROJNING_MS } from "@/lib/fordrojning";
 import { formateraBeloppInmatning, formateraKronor, oreFranKronor } from "@/lib/format";
 import { sparaBidrag, type DeklarationssvarResultat } from "./deklaration-actions";
@@ -48,6 +49,7 @@ export function BidragSvar({
   ni: boolean;
   vidare: Vidare;
 }) {
+  const sidansBostad = useSidansBostad();
   const [resultat, action, sparar] = useActionState(useMedVidare(sparaBidrag, vidare), START);
   // Det gamla svaret star ifyllt, ocksa nar arbetet andrats sedan dess.
   const fore = projekt.filter((p) => (p.bidrag ?? 0) > 0);
@@ -81,6 +83,10 @@ export function BidragSvar({
     const fd = new FormData();
     fd.set("deklaration", deklaration);
     fd.set("svar", s);
+    // Svaret skickas utan formular, och maste sjalv saga vilken bostad sidan
+    // visade: annars hamnade det pa den som en annan flik bytt till (funnet i
+    // genomtestningen 2027-01-01).
+    if (sidansBostad) fd.set(SIDANS_BOSTAD, sidansBostad);
     if (s === "ja") for (const p of urval) fd.set(`bidrag-${p.id}`, texter[p.id] ?? "");
     startTransition(() => action(fd));
   };
@@ -241,7 +247,6 @@ export function BidragSvar({
         {sparar ? "Sparar…" : sista ? vidare.knapp : NASTA}
       </button>
       {bak(steg > 0 ? steg - 1 : projekt.length > 1 ? "arbete" : "fraga")}
-      <SidansBostad />
     </form>
   );
 }

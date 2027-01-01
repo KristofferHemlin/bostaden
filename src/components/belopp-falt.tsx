@@ -13,6 +13,11 @@
 // Backspace/Delete precis vid en avgransare skulle annars kannas dott: tecknet
 // tas bort och formateringen satter tillbaka det. Da tas i stallet siffran pa
 // andra sidan avgransaren bort, vilket ar det anvandaren menade.
+//
+// Skrivs tecken sist i faltet tolkas hela det hon skrivit, inte det som visas.
+// "1.020,95" visas pa vagen som "1,02", och tolkades nasta tecken ur det blev
+// beloppet 102,95 kr (funnet i genomtestningen 2027-01-01). Inklistrat var det
+// ratt hela tiden; nu ger samma tecken samma belopp.
 
 import { useEffect, useRef } from "react";
 import type { InputHTMLAttributes } from "react";
@@ -60,6 +65,9 @@ type Props = Omit<
 export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const onskadMarkor = useRef<number | null>(null);
+  /** Det hon skrivit, tecken for tecken, och hur det visas. Galler bara sa
+   *  lange faltet visar just det. */
+  const skrivet = useRef<{ ra: string; visas: string } | null>(null);
 
   useEffect(() => {
     if (onskadMarkor.current !== null && inputRef.current) {
@@ -88,6 +96,17 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
   function hanteraAndring(e: React.ChangeEvent<HTMLInputElement>) {
     const ra = e.target.value;
     const markor = e.target.selectionStart ?? ra.length;
+    const forut = skrivet.current?.visas === value ? skrivet.current.ra : value;
+    if (markor === ra.length && ra.length > value.length && ra.startsWith(value)) {
+      let nytt = ra.slice(value.length);
+      // Ett decimalkomma till skulle gora orena till kronor.
+      if (forut.includes(",")) nytt = nytt.replace(/[.,]/g, "");
+      const hela = forut + nytt;
+      skrivet.current = { ra: hela, visas: formateraBeloppInmatning(hela) };
+      tillampa(hela, Number.POSITIVE_INFINITY);
+      return;
+    }
+    skrivet.current = null;
     tillampa(ra, signifikantaForeMarkoren(ra, markor));
   }
 

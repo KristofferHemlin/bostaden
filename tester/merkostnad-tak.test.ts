@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { svaretMasteKontrolleras } from "@/lib/projektets-svar";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Fragetradet, TOMMA_SVAR } from "@/app/projekt/fragetradet";
@@ -168,6 +169,23 @@ describe("omfrågningen när projektet ändrats", () => {
     expect(
       merkostnadBehoverBekraftas({ ...BAS, merkostnad: 3_000_000, merkostnad_bas: null }, 3_000_000),
     ).toBe("inte_mindre_an_beloppet");
+  });
+});
+
+// Genomtestningen 2027-01-01: förslaget sa Klar medan svaret om merkostnaden
+// väntade, och hela kostnaden hade blivit grundförbättring.
+describe("när förslaget väntar på att svaret kontrolleras", () => {
+  const P = projekt({ id: "f", namn: NAMN, atgardstyp: "utbytt", battre_kvalitet: true, merkostnad: 1_200_000, skick_forvarv: 1 });
+  const K: Kostnad[] = [kostnad({ id: "a", totalbelopp: 3_000_000, dokumentdatum: "2022-12-10", projekt_id: "f" })];
+  it.each([
+    ["arbetet blev billigare", { merkostnad_bas: 5_000_000 }, true],
+    ["arbetet blev dyrare", { merkostnad_bas: 2_000_000 }, false],
+    ["oförändrat", { merkostnad_bas: 3_000_000 }, false],
+    ["merkostnaden ryms inte längre", { merkostnad: 3_000_000, merkostnad_bas: null }, true],
+    ["försäkringen gavs för ett annat belopp", { merkostnad_bas: 3_000_000, forsakringsersattning: 500_000, forsakringsersattning_bas: 2_000_000 }, true],
+    ["försäkringen stämmer", { merkostnad_bas: 3_000_000, forsakringsersattning: 500_000, forsakringsersattning_bas: 3_000_000 }, false],
+  ] as const)("%s: %o", (_, over, vantar) => {
+    expect(svaretMasteKontrolleras({ ...P, ...over } as never, K)).toBe(vantar);
   });
 });
 

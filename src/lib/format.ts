@@ -113,10 +113,13 @@ export function oreFranKronor(text: string): number | null {
  *
  * Tolkning av avgransare, sa att inklistrade belopp fungerar oavsett form:
  *   - Komma ar alltid decimaltecken. Sista kommat vinner; tidigare tas bort.
- *   - Punkt ar decimaltecken ENDAST nar det saknas komma, det finns exakt en
- *     punkt och den foljs av hogst tva siffror ("1020.95" -> "1 020,95",
- *     "5." -> "5,"). Annars ar punkten en tusentalsavgransare ("4.000.000" ->
- *     "4 000 000", "4.000" -> "4 000").
+ *   - Punkt ar decimaltecken nar det saknas komma, det finns exakt en punkt
+ *     och den foljs av hogst tva siffror ("1020.95" -> "1 020,95",
+ *     "5." -> "5,"). En ensam punkt ar det ocksa nar det som star fore den
+ *     inte kan vara en tusentalsgrupp ("1020.955", "0.505"), och den sista
+ *     punkten efter hela grupper ("1.020.95" -> "1 020,95"). Annars ar
+ *     punkten en tusentalsavgransare ("4.000.000" -> "4 000 000", "4.000" ->
+ *     "4 000").
  *   - Mellanslag, hart mellanslag, "kr", minus och allt annat tas bort.
  *
  * Tom eller osiffrig indata ger tom strang. Funktionen ar idempotent, och
@@ -139,8 +142,12 @@ export function formateraBeloppInmatning(text: string): string {
     const punkter = (rensad.match(/\./g) ?? []).length;
     const sista = rensad.lastIndexOf(".");
     const efterSista = sista === -1 ? "" : rensad.slice(sista + 1);
-    if (punkter === 1 && efterSista.length <= 2) {
-      heltalRa = rensad.slice(0, sista);
+    const fore = sista === -1 ? "" : rensad.slice(0, sista);
+    if (
+      (punkter === 1 && (efterSista.length <= 2 || !/^[1-9]\d{0,2}$/.test(fore))) ||
+      (punkter > 1 && efterSista.length <= 2 && /^[1-9]\d{0,2}(\.\d{3})+$/.test(fore))
+    ) {
+      heltalRa = fore.replace(/\./g, "");
       decimalRa = efterSista;
     } else {
       heltalRa = rensad.replace(/\./g, "");

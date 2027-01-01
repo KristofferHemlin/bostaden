@@ -71,12 +71,18 @@ export function bidragetBesvarat(p: Pick<Bidragsprojekt, "betalt" | "bidrag" | "
 
 /** Varfor ett kvitto inte raknas an (CLAUDE.md, "Kvittona efter
  *  försäljningen"): samma skal som under Återstår som kan andra talen. */
-export type Kvittoskal = "utan_hog" | "utan_datum" | "utan_belopp" | "vantar_pa_fragor";
+export type Kvittoskal = "utan_hog" | "utan_datum" | "utan_belopp" | "vantar_pa_fragor" | "svara_igen";
+
+/** Fragan galler ett projekt och inte ett kvitto: den besvaras i projektets
+ *  fragor och har inget "Räkna inte med det". */
+export function gallerProjektet(skal: Kvittoskal): boolean {
+  return skal === "vantar_pa_fragor" || skal === "svara_igen";
+}
 
 /** Ett kvitto, eller ett projekt som vantar pa sina fragor, som maste ha ett
  *  svar innan deklarationen ar klar. */
 export interface Kvittofraga {
-  /** Kvittots id, eller projektets for "vantar_pa_fragor". */
+  /** Kvittots id, eller projektets (gallerProjektet). */
   id: string;
   skal: Kvittoskal;
   /** Det hon skrev om kvittot, annars leverantoren, eller projektets namn. */
@@ -93,7 +99,7 @@ export interface Kvittofraga {
 /** En kvittofraga ar besvarad bara av "Räkna inte med det": ett kvitto som
  *  kompletteras eller laggs i ett projekt har ingen fraga langre. */
 export function kvittofraganBesvarad(k: Kvittofraga): boolean {
-  return k.skal !== "vantar_pa_fragor" && k.raknasInte;
+  return !gallerProjektet(k.skal) && k.raknasInte;
 }
 
 /** Ett kvitto daterat efter forsaljningsdatumet (CLAUDE.md,

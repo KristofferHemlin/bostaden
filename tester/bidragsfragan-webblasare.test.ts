@@ -23,10 +23,11 @@ const ALTAN = { id: "altan", namn: "Ny altan med räcke och trappa ned mot träd
 const ingang = (projekt: object[]) => `
 import { createRoot } from "react-dom/client";
 import { BidragSvar } from "@/app/export/bidrag-svar";
+import { BostadsvalProvider } from "@/components/bostadsval-kontext";
 window.__inskickat = [];
 createRoot(document.getElementById("rot")!).render(
-  <div className="p-4"><BidragSvar deklaration="d1" projekt={${JSON.stringify(projekt)}} fraga="FRÅGAN" hjalp="Hjälpen" ni={false}
-    vidare={{ efter: { nasta: "/nasta" }, knapp: "Visa beloppen" }} /></div>,
+  <BostadsvalProvider varde={{ aktivId: "b1", bostader: [] }}><div className="p-4"><BidragSvar deklaration="d1" projekt={${JSON.stringify(projekt)}} fraga="FRÅGAN" hjalp="Hjälpen" ni={false}
+    vidare={{ efter: { nasta: "/nasta" }, knapp: "Visa beloppen" }} /></div></BostadsvalProvider>,
 );
 `;
 
@@ -106,7 +107,7 @@ describe("frågan om bidrag", () => {
     expect(await w.utvardera<number>("document.querySelectorAll('[aria-pressed=true], [aria-checked=true]').length")).toBe(0);
     await tryck("Nej");
     await tills("window.__inskickat.length > 0", "sparandet");
-    expect(await inskickat()).toEqual([{ deklaration: "d1", svar: "nej" }]);
+    expect(await inskickat()).toEqual([{ deklaration: "d1", svar: "nej", sidans_bostad: "b1" }]);
   }, 20_000);
 
   it("ett enda arbete: Ja går rakt till beloppet, och inget sparas förrän knappen", async () => {
@@ -122,7 +123,7 @@ describe("frågan om bidrag", () => {
     await tills("window.__inskickat.length > 0", "sparandet");
     await vanta(150);
     expect((await inskickat()).map((x) => ({ ...x, "bidrag-iso": x["bidrag-iso"].replace(/\D/g, "") }))).toEqual([
-      { deklaration: "d1", svar: "ja", "bidrag-iso": "20000" },
+      { deklaration: "d1", svar: "ja", sidans_bostad: "b1", "bidrag-iso": "20000" },
     ]);
   }, 20_000);
 

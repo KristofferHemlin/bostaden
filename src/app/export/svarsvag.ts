@@ -2,7 +2,7 @@
 // En fraga med en egen sida leder dit; de som bara checklistan staller
 // besvaras pa raden.
 
-import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
+import { gallerProjektet, type Deklaration, type Deklarationsfraga } from "@/doman/deklarationer";
 import { bidragsHjalp } from "@/lib/bidrag-text";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp, UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
@@ -124,7 +124,7 @@ export function svarsvagFor(
         // datum kompletteras pa sin egen skarm, som fran Återstår; ett
         // projekt som vantar pa fragor besvarar dem i sin redigering.
         const href =
-          k.skal === "vantar_pa_fragor"
+          gallerProjektet(k.skal)
             ? `/projekt/${k.id}/redigera?fran=${FRAN_ATERSTAR}&tillbaka=${encodeURIComponent(tillbaka)}`
             : k.skal === "utan_belopp"
               ? `/kostnad/nytt?utkast=${k.id}&fran=${encodeURIComponent(deklarationensAdress(d))}`

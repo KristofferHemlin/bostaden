@@ -109,8 +109,27 @@ describe("en gammal flik sparar aldrig på en annan bostad", () => {
         const t = readFileSync(join(src, f), "utf8");
         const anropar = [...t.matchAll(/import \{([^}]*)\} from "[^"]*actions"/g)].some((m) => m[1].split(",").some((n) => med.has(n.trim())));
         const formular = (t.match(/<\/form>/g) ?? []).length;
-        return anropar && formular > 0 && (t.match(/<SidansBostad \/>/g) ?? []).length < formular;
+        // En fil som bygger sin FormData sjalv provas i nasta prov.
+        return anropar && formular > 0 && !/new FormData\(\)/.test(t) && (t.match(/<SidansBostad \/>/g) ?? []).length < formular;
       });
     expect(saknar).toEqual([]);
+  });
+
+  // Bidragssvaret byggde sin FormData själv, så fältet i formuläret nådde
+  // aldrig servern, och svaret hamnade på den andra bostaden (funnet på
+  // kvittobo.com 2027-01-01).
+  it("varje fil som själv bygger det den skickar sätter bostaden där, eller har ett skäl", () => {
+    const UTAN: Record<string, string> = {
+      "app/inbjudan/inbjudningsark.tsx": "inbjudans id måste höra till den aktiva bostaden",
+      "app/registrera/flode.tsx": "registrerar en ny bostad",
+      "app/hogar/actions.ts": "körs på servern, för kvitton i den aktiva bostaden",
+    };
+    const src = join(process.cwd(), "src");
+    const egna = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .map((f) => f.split(sep).join("/"))
+      .filter((f) => /\.tsx?$/.test(f) && /new FormData\(\)/.test(readFileSync(join(src, f), "utf8")));
+    expect(egna).toContain("app/export/bidrag-svar.tsx");
+    expect(egna.filter((f) => !(f in UTAN) && !/\.set\(SIDANS_BOSTAD, /.test(readFileSync(join(src, f), "utf8")))).toEqual([]);
+    expect(Object.keys(UTAN).filter((f) => !egna.includes(f))).toEqual([]);
   });
 });

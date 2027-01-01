@@ -572,6 +572,8 @@ Frågorna per försäljning:
 
 **Detsamma gäller ett projekt som väntar på sina frågor**, också beslutat 2026-12-16: svaret är att frågorna besvaras. Ett sådant projekt har inget *räknas inte med*.
 
+**Och ett arbete vars svar måste kontrolleras**, tillagt 2027-01-01 efter genomtestningen: förslaget sa *Klar* medan frågan om merkostnaden väntade på att besvaras igen. Det gäller arbeten som räknas, i tre fall: arbetet har blivit billigare sedan merkostnaden besvarades, merkostnaden ryms inte längre, eller frågan om försäkringen ska ställas igen. Blir arbetet dyrare väntar förslaget inte. Merkostnaden står då kvar som hon svarade, och avdraget blir inte för högt.
+
 **Skälet är att *Klar* ska betyda klar.** Till dess kunde deklarationen stå som klar medan ett kvitto på 50 287,50 kr inte räknades, och det enda som sa det var ordet *Preliminärt*. Kristoffer missade det själv i produktionen.
 
 **Inga avdrag ändras av regeln.** Ett kvitto i ett projekt räknas som förut, och *räknas inte med* ger samma tal som ett kvitto utan projekt gav förut. Svaret sparas på kvittot, i `kostnad.raknas_inte_med`, och är gemensamt för bostaden, som svaret om arbetet före försäljningen. Läggs kvittot i ett projekt töms svaret, så att ett kvitto som senare tas ur projektet blir en obesvarad fråga igen.

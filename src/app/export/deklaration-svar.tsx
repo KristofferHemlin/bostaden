@@ -22,13 +22,14 @@ import {
   ARBETE_FORE_FORSALJNINGEN_HJALP,
   ETT_NYTT_PROJEKT,
   FYLL_I_KVITTOT,
+  KONTROLLERA_SVARET,
   KVITTOFRAGANS_HJALP,
   RAKNA_INTE_MED,
   RAKNA_INTE_MED_HJALP,
   SVARA_PA_PROJEKTETS_FRAGOR,
   UTGIFTER_FALT,
 } from "@/lib/deklaration-text";
-import type { Kvittofraga } from "@/doman/deklarationer";
+import { gallerProjektet, type Kvittofraga } from "@/doman/deklarationer";
 import Link from "next/link";
 import {
   kopplaKvittotTillProjektet,
@@ -339,12 +340,12 @@ export function KvittofragaSvar({
   const inteSubmit = useForhindraDubbelinskick(kopplar || sparar);
   const fel = koppling.fel ?? inte.fel;
 
-  if (kvitto.skal === "vantar_pa_fragor") {
+  if (gallerProjektet(kvitto.skal)) {
     return (
       <div className="mt-2 flex flex-col gap-3" data-svar="kvitto">
-        <p className="font-granssnitt text-sm text-text-sekundar">{KVITTOFRAGANS_HJALP.vantar_pa_fragor}</p>
+        <p className="font-granssnitt text-sm text-text-sekundar">{KVITTOFRAGANS_HJALP[kvitto.skal]}</p>
         <Link href={href} className={PRIMARKNAPP_KLASS}>
-          {SVARA_PA_PROJEKTETS_FRAGOR}
+          {kvitto.skal === "svara_igen" ? KONTROLLERA_SVARET : SVARA_PA_PROJEKTETS_FRAGOR}
         </Link>
       </div>
     );

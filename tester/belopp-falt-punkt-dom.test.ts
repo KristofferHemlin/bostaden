@@ -57,6 +57,15 @@ describe("ett belopp skrivet tecken för tecken", () => {
     [",50", 50],
     ["4000000", 400000000],
     ["1234567.89", 123456789],
+    // Punkt som tusental, som priser ofta skrivs: 1.020,95 blev 102,95 kr och
+    // 1.000.000 blev 1 kr (genomtestningen 2027-01-01).
+    ["1.020,95", 102095],
+    ["18.500,50", 1850050],
+    ["1.000.000", 100000000],
+    ["1.020.95", 102095],
+    ["4.000", 400000],
+    ["1020.955", 102095],
+    ["1020,95,", 102095],
   ] as const) {
     it(`${text} blir ${ore} öre`, async () => {
       expect(oreFranKronor(await skriv(text))).toBe(ore);

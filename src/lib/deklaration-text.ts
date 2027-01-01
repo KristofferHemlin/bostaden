@@ -240,6 +240,8 @@ export function kvittofragansText(k: Kvittofraga): string {
       return `${om}: vilket datum står på kvittot?`;
     case "vantar_pa_fragor":
       return `${k.namn}: arbetet väntar på sina frågor`;
+    case "svara_igen":
+      return `${k.namn}: stämmer ditt svar fortfarande?`;
   }
 }
 export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
@@ -247,6 +249,7 @@ export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
   utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
   utan_datum: "Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
   vantar_pa_fragor: "Arbetet räknas när du har svarat på dess frågor.",
+  svara_igen: "Kvittona i arbetet har ändrats sedan du svarade. Kontrollera svaret, så räknar appen rätt.",
 };
 export const ETT_NYTT_PROJEKT = "Ett nytt arbete";
 export const RAKNA_INTE_MED = "Räkna inte med det";
@@ -290,6 +293,7 @@ export const LAGG_I_ETT_PROJEKT = "Sortera kvittot";
 export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
 export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
+export const KONTROLLERA_SVARET = "Kontrollera svaret";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =
   "Arbetet väntar på svaret om merkostnaden. Lägg till kvittot från arbetets sida, så frågas det där.";
 

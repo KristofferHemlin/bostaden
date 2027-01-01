@@ -10,7 +10,13 @@ import { useContext } from "react";
 import { BostadsvalKontext } from "@/components/bostadsval-kontext";
 import { SIDANS_BOSTAD } from "@/lib/sidans-bostad";
 
+/** For ett svar som skickas utan ett formular: satt SIDANS_BOSTAD i
+ *  FormData med det har id:t. */
+export function useSidansBostad(): string | undefined {
+  return useContext(BostadsvalKontext)?.aktivId;
+}
+
 export function SidansBostad() {
-  const id = useContext(BostadsvalKontext)?.aktivId;
+  const id = useSidansBostad();
   return id ? <input type="hidden" name={SIDANS_BOSTAD} value={id} /> : null;
 }

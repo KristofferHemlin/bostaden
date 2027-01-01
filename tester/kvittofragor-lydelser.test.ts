@@ -42,6 +42,7 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     ["Hjälptext, utan belopp", T.KVITTOFRAGANS_HJALP.utan_belopp],
     ["Hjälptext, utan datum", T.KVITTOFRAGANS_HJALP.utan_datum],
     ["Hjälptext, projektet väntar", T.KVITTOFRAGANS_HJALP.vantar_pa_fragor],
+    ["Hjälptext, svaret ska kontrolleras", T.KVITTOFRAGANS_HJALP.svara_igen],
     ["Valet", T.RAKNA_INTE_MED],
     ["Valets hjälptext", T.RAKNA_INTE_MED_HJALP],
     ["Svaret under frågan i checklistan", T.RAKNAS_INTE_MED],
@@ -68,6 +69,9 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     expect(normal(T.kvittofragansText(fraga({ skal: "vantar_pa_fragor", namn: "Nytt golv" })))).toBe(
       sätt(citat("Projektet väntar på sina frågor"), v),
     );
+    expect(normal(T.kvittofragansText(fraga({ skal: "svara_igen", namn: "Nytt golv" })))).toBe(
+      sätt(citat("Svaret ska kontrolleras"), v),
+    );
   });
 
   it("kvittots sida: märket och texterna efter svaret", () => {
@@ -77,5 +81,6 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     expect(text).toContain(`*"+ ${T.ETT_NYTT_PROJEKT}"*`);
     expect(text).toContain(`*${T.FYLL_I_KVITTOT}*`);
     expect(text).toContain(`*${T.SVARA_PA_PROJEKTETS_FRAGOR}*`);
+    expect(text).toContain(`*${T.KONTROLLERA_SVARET}*`);
   });
 });

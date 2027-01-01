@@ -187,7 +187,7 @@ Svensk formatering genomgående: `1 020,95 kr` med hårt mellanslag som tusental
 
 **Öre visas bara när de är skilda från noll.** `7 925,90 kr` behåller sina, men ett jämnt belopp skrivs `1 200 kr` och inte `1 200,00 kr`. Två nollor efter ett jämnt belopp är brus, och de gör dessutom att blicken letar efter en decimal som inte finns. Gäller all utskrift av belopp, inte bara tröskeln.
 
-**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen. **Punkten är ett decimaltecken också när hon skriver den:** `1020.95` skrivet tecken för tecken blir `1 020,95`, aldrig `102 095`. Rättat 2027-01-01. Till dess hamnade markören före kommat, och beloppet sparades hundra gånger för stort. Ett decimaltecken först ger en nolla före: `.50` blir `0,50`.
+**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen. **Punkten är ett decimaltecken också när hon skriver den:** `1020.95` skrivet tecken för tecken blir `1 020,95`, aldrig `102 095`. Rättat 2027-01-01. Till dess hamnade markören före kommat, och beloppet sparades hundra gånger för stort. **Ett belopp skrivet tecken för tecken tolkas som samma belopp inklistrat:** `1.020,95` blir `1 020,95` och `1.000.000` blir `1 000 000`, också när fältet på vägen visat `1,02`. Ett decimaltecken först ger en nolla före: `.50` blir `0,50`.
 
 Formateringen får aldrig störa inmatningen: markören ska stanna där användaren har den, det ska gå att radera bakåt genom avgränsarna, och klistrar man in ett belopp från annat håll ska både `4000000`, `4 000 000` och `4.000.000` tolkas rätt. Fälten använder numeriskt tangentbord på mobil.
 
@@ -4507,6 +4507,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Utan belopp, eller ett utkast | *"{kvittot}, {datum}: vad kostade det?"* |
 | Utan datum | *"{kvittot}, {belopp}: vilket datum står på kvittot?"* |
 | Projektet väntar på sina frågor | *"{projekt}: arbetet väntar på sina frågor"* |
+| Svaret ska kontrolleras | *"{projekt}: stämmer ditt svar fortfarande?"* |
 
 ***{kvittot}* är det hon skrev om kvittot, annars butiken.** Beslutat av Kristoffer 2027-01-01. Till dess stod alltid butiken, och två kvitton från samma butik gick inte att skilja åt. Frågan om arbetet sa *vad gällde kvittot?*, vilket inte sa vad hon skulle göra.
 
@@ -4515,6 +4516,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 - **Utan projekt:** projekten som valrader, med namnet och raden under som projektlistan visar, sist en streckad rad *"+ Ett nytt arbete"*. Ett tryck på ett projekt lägger kvittot där och går vidare av sig själv. *Ett nytt projekt* öppnar projektets frågor med kvittot valt, och sparandet leder tillbaka till nästa fråga
 - **Utan belopp eller datum:** primärknappen *Fyll i kvittot*, som öppnar kvittot där uppgiften fylls i
 - **Projektet väntar på sina frågor:** primärknappen *Svara på arbetets frågor*, och inget annat val. Sparandet leder tillbaka till nästa fråga, och *Avbryt* dit hon kom ifrån – inte till projektets sida (beslutat av Kristoffer 2026-12-16)
+- **Svaret ska kontrolleras:** primärknappen *Kontrollera svaret*, som öppnar arbetets frågor med det gamla svaret ifyllt och leder tillbaka som ovan. När frågan ställs står i `CLAUDE.md`. Tillagt 2027-01-01
 - Under de tre första ett dämpat *eller* och valraden *Räkna inte med det*, med sin hjälptext under
 
 | Text | Lydelse |
@@ -4523,6 +4525,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, projektet väntar | *"Arbetet räknas när du har svarat på dess frågor."* |
+| Hjälptext, svaret ska kontrolleras | *"Kvittona i arbetet har ändrats sedan du svarade. Kontrollera svaret, så räknar appen rätt."* |
 | Valet | *"Räkna inte med det"* |
 | Valet, flera kvitton på en gång | *"Räkna inte med de 6 kvittona"* |
 | Hjälptexten, flera kvitton på en gång | *"De hörde inte till bostaden, eller du vill inte dra av dem. Kvittona ligger kvar och svaret går att ändra."* |

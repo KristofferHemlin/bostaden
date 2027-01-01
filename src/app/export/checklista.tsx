@@ -10,7 +10,14 @@
 
 import Link from "next/link";
 import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import type { Bidragsprojekt, Deklaration, Deklarationsfraga, Fragegrupp, Kvittofraga } from "@/doman/deklarationer";
+import {
+  gallerProjektet,
+  type Bidragsprojekt,
+  type Deklaration,
+  type Deklarationsfraga,
+  type Fragegrupp,
+  type Kvittofraga,
+} from "@/doman/deklarationer";
 import {
   ANDRA,
   ATT_SVARA_PA,
@@ -72,7 +79,7 @@ export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {
  *  efter forsaljningen vilket projekt eller kvitto den galler. */
 export function fragansId(f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga">): string {
   if (f.nyckel === "skick") return `skick-${f.projekt?.id ?? ""}`;
-  if (f.nyckel === "kvitto") return `${f.kvittofraga?.skal === "vantar_pa_fragor" ? "projekt" : "kvitto"}-${f.kvittofraga?.id ?? ""}`;
+  if (f.nyckel === "kvitto") return `${f.kvittofraga && gallerProjektet(f.kvittofraga.skal) ? "projekt" : "kvitto"}-${f.kvittofraga?.id ?? ""}`;
   if (f.nyckel === "arbete_fore_forsaljning") return `efter-${f.kvitto?.id ?? ""}`;
   return f.nyckel;
 }

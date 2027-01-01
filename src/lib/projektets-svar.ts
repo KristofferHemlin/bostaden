@@ -52,6 +52,26 @@ export function obesvaratIProjektet(
   return ut;
 }
 
+/**
+ * Maste svaret kontrolleras innan en deklaration ar klar (CLAUDE.md,
+ * "Kvittona efter försäljningen")? Merkostnaden bara nar projektet blivit
+ * billigare eller svaret saknas: blir det dyrare star merkostnaden kvar och
+ * avdraget blir inte hogre an svaret, sa da racker upplysningen pa projektets
+ * sida. Forsakringen alltid nar den ska besvaras igen, som bidraget.
+ */
+export function svaretMasteKontrolleras(
+  projekt: Parameters<typeof obesvaratIProjektet>[0],
+  kostnader: readonly Kostnad[],
+): boolean {
+  return obesvaratIProjektet(projekt, kostnader).some(
+    (o) =>
+      o.typ === "forsakring" ||
+      (o.typ === "merkostnad" &&
+        (o.besked !== "projektet_andrat" ||
+          projektetsBelopp(kostnader, projekt.id) < (projekt.merkostnad_bas ?? 0))),
+  );
+}
+
 /** Den korta raden i projektlistan for det forsta som vantar. */
 export function obesvaratKortText(o: ObesvaratIProjektet, vantarPaFragor: string): string {
   return o.typ === "fragorna"
