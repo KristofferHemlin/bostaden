@@ -17,8 +17,9 @@ import type { Deklaration } from "@/doman/deklarationer";
 import { bostadHeader } from "@/lib/bostad-header";
 import { deklarationensRubrik } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
-import { formateraKronor } from "@/lib/format";
+import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { forslagetsVag } from "@/lib/forslagets-vag";
+import { medUrsprung } from "@/lib/kvitto-ursprung";
 import { formateraAndel } from "@/lib/samagande";
 import { forslagetsForstaSida, medTillbaka, underlagetsAdress } from "@/lib/tillbaka";
 import * as T from "@/lib/underlag-text";
@@ -149,10 +150,45 @@ function Uppgift({
   );
 }
 
+/** Kvittona utanfor summan, ett tryck bort med sitt skal (Kristoffer
+ *  2027-01-01). */
+function InteMed({ u }: { u: Underlagsvy }) {
+  const fran = underlagetsAdress(u.deklaration);
+  return (
+    <details data-utanfor-summan="">
+      <summary className="-my-3 cursor-pointer py-3 font-medium text-text-primar underline underline-offset-2">
+        {T.inteMedRad(u.inte_med.length)}
+      </summary>
+      <ul className="mt-3 divide-y divide-linje border-y border-linje">
+        {u.inte_med.map((k) => {
+          const under = [k.leverantor === k.namn ? null : k.leverantor, k.datum].filter(Boolean).join(" · ");
+          return (
+            <li key={k.id} className="flex items-start justify-between gap-3 py-3">
+              <span className="min-w-0 break-words">
+                <Link
+                  href={medUrsprung(`/kostnad/${k.id}`, fran)}
+                  className="-my-3 inline-block py-3 text-base text-text-primar underline underline-offset-2 hover:text-accent-mork"
+                >
+                  {k.namn}
+                </Link>
+                {under ? <span className="block tabular-nums">{under}</span> : null}
+                {k.notering ? <span className="block">{k.notering}</span> : null}
+              </span>
+              <span className="shrink-0 whitespace-nowrap font-rubrik text-base tabular-nums text-text-sekundar">
+                {formateraKronorEllerStreck(k.belopp)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 /** Det som inte ar med i summan sags dar summan star, en rad per skal. */
 function Upplysningar({ u }: { u: Underlagsvy }) {
   const rader = [
-    u.inte_med.length > 0 ? <span key="inte">{T.inteMedRad(u.inte_med.length, u.inte_med_belopp)}</span> : null,
+    u.inte_med.length > 0 ? <InteMed key="inte" u={u} /> : null,
     u.utan_belopp.length > 0 ? (
       <span key="utan">
         {T.utanBeloppRad(u.utan_belopp.length)}{" "}

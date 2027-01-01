@@ -32,8 +32,8 @@ export function antalKvitton(n: number): string {
   return `${n} ${n === 1 ? "kvitto" : "kvitton"}`;
 }
 /** Kvitton som ar sparade men inte ingar i summan. */
-export function inteMedRad(antal: number, belopp: number): string {
-  return `${antalKvitton(antal)} på ${formateraKronor(belopp)} är inte med i summan. I filen står varför.`;
+export function inteMedRad(antal: number): string {
+  return `${antalKvitton(antal)} räknas inte med`;
 }
 export function utanBeloppRad(antal: number): string {
   return `${antalKvitton(antal)} saknar belopp och är inte med i summan.`;

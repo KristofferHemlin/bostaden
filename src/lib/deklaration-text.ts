@@ -110,6 +110,11 @@ export function samlatAntal(projekt: number, kvitton: number): string {
   return `${projekt} ${projekt === 1 ? "arbete" : "arbeten"} · ${kvitton} ${kvitton === 1 ? "kvitto" : "kvitton"}`;
 }
 
+/** Checklistans rad nar flera kvitton inte ar sorterade. */
+export function kvittonAttSortera(antal: number): string {
+  return `${antal} kvitton att sortera`;
+}
+
 /** "11 av 12 besvarade" – samma rakning som oversiktens deklarationskort
  *  (docs/design.md, "Checklistan", 2026-12-16). */
 export function checklistansRaknare(kvar: number, totalt: number): string {

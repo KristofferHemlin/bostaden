@@ -25,12 +25,13 @@ import {
   fragansRadtext,
   gruppRubrik,
   ingaKvittonUnderRaden,
+  kvittonAttSortera,
   OMBILDNING_RAD,
   RUTA_SAMMA_DAG,
   samlatAntal,
 } from "@/lib/deklaration-text";
 import { INGA_KVITTON_RAD, svaraPaFragornaText } from "@/lib/sald-bostad-text";
-import { forslagetsVag } from "@/lib/forslagets-vag";
+import { arHogfraga, forslagetsVag, synligaFragor } from "@/lib/forslagets-vag";
 import { hogarnasAdress } from "@/lib/hogar";
 import { svaraAdress } from "@/lib/tillbaka";
 
@@ -136,16 +137,18 @@ export function Checklista({
   /** Delagarna kopte samma dag: ett svar om bostaden galler for bada. */
   sammaDag?: boolean;
 }) {
-  const totalt = d.fragor.length;
-  const besvarade = totalt - d.kvar;
+  const { kvar, totalt, attSortera } = synligaFragor(d);
+  const besvarade = totalt - kvar;
   const fragor = ordnadeFragor(d);
-  const obesvarade = fragor.filter((f) => !f.besvarad);
+  // Kvittona att sortera star som en rad pa den forstas plats.
+  const forstaAttSortera = attSortera > 0 ? fragor.find((f) => !f.besvarad && arHogfraga(f)) : undefined;
+  const obesvarade = fragor.filter((f) => !f.besvarad && (attSortera === 0 || !arHogfraga(f) || f === forstaAttSortera));
   return (
     <>
       <div className="px-1" data-checklista={d.id}>
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap font-granssnitt text-sm text-text-sekundar" data-raknare="">
-            {checklistansRaknare(d.kvar, totalt)}
+            {checklistansRaknare(kvar, totalt)}
           </span>
           <div
             className="h-2 flex-1 overflow-hidden rounded-full bg-yta-nedsankt"
@@ -153,7 +156,7 @@ export function Checklista({
             aria-valuemin={0}
             aria-valuemax={totalt}
             aria-valuenow={besvarade}
-            aria-label={checklistansRaknare(d.kvar, totalt)}
+            aria-label={checklistansRaknare(kvar, totalt)}
           >
             <div className="h-full bg-sand-mork" style={{ width: `${totalt === 0 ? 100 : (besvarade / totalt) * 100}%` }} />
           </div>
@@ -179,7 +182,9 @@ export function Checklista({
             {obesvarade.map((f) => (
               <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel}>
                 <Ring />
-                <span className="flex-1 font-granssnitt text-base text-text-primar">{fragansRadtext(f, delad, galler)}</span>
+                <span className="flex-1 font-granssnitt text-base text-text-primar">
+                  {f === forstaAttSortera ? kvittonAttSortera(attSortera) : fragansRadtext(f, delad, galler)}
+                </span>
               </li>
             ))}
           </ul>
@@ -265,7 +270,7 @@ export function Checklista({
         </Link>
       ) : (
         <p className="px-1 text-center font-granssnitt text-sm text-text-sekundar" data-beloppen-raknas="">
-          {beloppenRaknasFram(d.kvar)}
+          {beloppenRaknasFram(kvar)}
         </p>
       )}
     </>

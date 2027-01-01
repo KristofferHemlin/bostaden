@@ -4296,7 +4296,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 **Före försäljningen** har översikten raden *Har du sålt bostaden?* under *Lägg till kvitto*, i samma streckade form som *Har du köpt en ny bostad?*, utan orange. Den leder till *Markera som såld*, som bara frågar om dagen köpekontraktet skrevs under. Priset och resten frågas i deklarationsförslaget. Efter knappen öppnas Underlag.
 
-**Underlag** är fliken när något är sålt. Direkt efter *Markera som såld* står en grön rad överst som säger att allt finns kvar; den visas en gång, eftersom grönt betyder något som just hänt. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antal och belopp. Kvitton daterade efter försäljningen, där frågan om arbetet är obesvarad, är med i summan och har en egen rad. Delas bostaden säger en rad att kostnaderna gäller hela bostaden. Har hon mer än en försäljning är sidans rubrik försäljningens namn. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
+**Underlag** är fliken när något är sålt. Direkt efter *Markera som såld* står en grön rad överst som säger att allt finns kvar; den visas en gång, eftersom grönt betyder något som just hänt. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antalet. Ett tryck på raden öppnar dem, vart och ett med namn, butik och datum, beloppet och skälet, och namnet leder till kvittot. Beslutat av Kristoffer 2027-01-01: *"skriva x antal kvitton räknas inte med och de kan gå till de och få förklaringen"*. Till dess sa raden antal och summa och hänvisade till filen. Kvitton daterade efter försäljningen, där frågan om arbetet är obesvarad, är med i summan och har en egen rad. Delas bostaden säger en rad att kostnaderna gäller hela bostaden. Har hon mer än en försäljning är sidans rubrik försäljningens namn. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
 
 **Är en fil trasig laddas ingenting ner.** Skärmen säger hur många filer som saknas och vilka, ovanför knappen, som då heter *Försök igen*. Felet rullas fram så att det inte hamnar bakom flikraden. En fil som ser hel ut men inte är det upptäcks först när Skatteverket frågar.
 
@@ -4304,7 +4304,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 **Under underlaget står kortet *Få ett deklarationsförslag*** med märket *Beta* och sekundärknappen *Kom igång*. Den leder till en sida som säger hur det går till, vad beloppen bygger på och att hon kan avbryta. Först *Börja* startar förslaget. Har hon börjat heter kortet *Ditt deklarationsförslag* och knappen *Fortsätt*, och är allt besvarat *Visa beloppen*. Har hon valt *Jag deklarerar på annat sätt* heter kortet också *Ditt deklarationsförslag*, och raden säger att svaren är sparade. Har hon svarat att en såld andel redan är deklarerad säger kortet det, med *Ändra svaret*. Utan kvitton nämns ingen sortering.
 
-**Förslaget tar vid där hon är.** Först *Vilka hör ihop?*, där hon väljer kvitton från samma arbete och svarar för dem tillsammans, sedan frågorna en i taget, sedan beloppen. På en fråga i taget står det som återstår i kortet *Sedan frågar vi om*. Flikarna syns hela vägen.
+**Förslaget tar vid där hon är.** Först *Vilka hör ihop?*, där hon väljer kvitton från samma arbete och svarar för dem tillsammans, sedan frågorna en i taget, sedan beloppen. Så snart ett kvitto är valt ligger antalet, summan och knappen fast över flikraden, så att den som har många kvitton inte behöver rulla till slutet. På en fråga i taget står det som återstår i kortet *Sedan frågar vi om*. Flikarna syns hela vägen.
 
 **Märket *Beta*** står på deklarationsförslaget och bara där: kant i `--sand-mork`, ingen fyllning. Resultatet bär dessutom meningen om att kontrollera beloppen mot Skatteverket.
 
@@ -4330,7 +4330,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Underlag, summan | *"Totalt"* |
 | Underlag, sista gruppen | *"Utan datum"* |
 | Underlag, utan kvitton | *"Inga kvitton. Då finns bara köpet och försäljningen i underlaget."* |
-| Underlag, kvitton utanför summan, exempel | *"2 kvitton på 3 000 kr är inte med i summan. I filen står varför."* |
+| Underlag, kvitton utanför summan, exempel | *"2 kvitton räknas inte med"*, *"1 kvitto räknas inte med"* |
 | Underlag, kvitton utan belopp, exempel | *"1 kvitto saknar belopp och är inte med i summan."* och länken *"Fyll i"* |
 | Underlag, daterat efter försäljningen, exempel | *"1 kvitto är daterat efter försäljningen. Det ger bara avdrag om arbetet gjordes före."*, *"2 kvitton är daterade efter försäljningen. De ger bara avdrag om arbetet gjordes före."* |
 | Underlag, när bostaden delas | *"Kostnaderna gäller hela bostaden, inte bara din andel."* |
@@ -4365,6 +4365,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Sidan före, förbehållet | *"Beloppen bygger på dina svar. Kontrollera dem mot Skatteverket innan du deklarerar."* |
 | Sidan före, knappen | *"Börja"* |
 | Sidan före, under knappen | *"Du kan avbryta när du vill. Svaren sparas."* |
+| Checklistan, flera kvitton att sortera, exempel | *"24 kvitton att sortera"* |
 | Sorteringen | *"Vilka hör ihop?"* |
 | Sorteringen, rad | *"Välj kvitton från samma arbete, så svarar du bara en gång."* |
 | Sorteringen, knappen | *"Välj kvitton"*, exempel med val *"Svara för 2 kvitton"* |
@@ -4430,7 +4431,7 @@ Har hon sålt en andel men inte hela bostaden visas listan med delförsäljninge
 
 **En rubrik.** Sidans rubrik är deklarationens; kortet har ingen egen. Under rubriken räknaren *N av M besvarade*, samma räkning som översiktens deklarationskort, med en mätare bredvid: spåret i `--yta-nedsankt`, fyllningen i `--sand-mork` för det som är besvarat. Under det ingressen.
 
-**Det som återstår står överst**, i en ruta med kant i `--sand-mork`: rubriken *Att svara på* i rubrikstil, antalet frågor under i sekundär ton, en rad per obesvarad fråga med en tom ring med kant i `--sand-mork`, och sist primärknappen *Svara på frågorna*, skärmens enda orange element. Raderna i rutan är inga länkar; knappen är vägen in. Ordningen är listans: gruppernas ordning och frågornas ordning inom gruppen. **Är allt besvarat finns ingen ruta.**
+**Det som återstår står överst**, i en ruta med kant i `--sand-mork`: rubriken *Att svara på* i rubrikstil, antalet frågor under i sekundär ton, en rad per obesvarad fråga med en tom ring med kant i `--sand-mork`, och sist primärknappen *Svara på frågorna*, skärmens enda orange element. Raderna i rutan är inga länkar; knappen är vägen in. **Två eller fler kvitton att sortera är en rad**, *24 kvitton att sortera*, och räknas som en fråga i räknaren. Till 2027-01-01 var det en rad per kvitto, och den som hade 24 kvitton såg *1 av 29 besvarade* fast sorteringen tar några få svar. Räknaren kan därför växa när kvittona är sorterade, eftersom arbetena ger frågor om skicket. Ordningen är listans: gruppernas ordning och frågornas ordning inom gruppen. **Är allt besvarat finns ingen ruta.**
 
 **Under rutan det som är besvarat**, i grupper med `Avdelningsrubrik`. En rad per fråga: en bock i `--text-klart`, frågan, svaret under i sekundär ton, och *Ändra* som länk till höger. **Varje rad har samma form**; ingen fälls ut och ingen har en triangel. En grupp utan besvarade frågor visas inte.
 

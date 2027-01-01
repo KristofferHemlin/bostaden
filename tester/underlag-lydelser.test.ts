@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { kvittonAttSortera } from "@/lib/deklaration-text";
 import * as T from "@/lib/underlag-text";
 import { OPPNA_FORSLAGET } from "@/components/oversikt/klar-deklaration";
 import * as P from "@/lib/paminnelser/texter";
@@ -41,7 +42,7 @@ const RADER: Record<string, string[]> = {
   "Underlag, summan": [T.TOTALT],
   "Underlag, sista gruppen": [T.UTAN_DATUM],
   "Underlag, utan kvitton": [T.INGA_KVITTON_RAD],
-  "Underlag, kvitton utanför summan, exempel": [T.inteMedRad(2, 300_000)],
+  "Underlag, kvitton utanför summan, exempel": [T.inteMedRad(2), T.inteMedRad(1)],
   "Underlag, kvitton utan belopp, exempel": [T.utanBeloppRad(1), T.FYLL_I],
   "Underlag, daterat efter försäljningen, exempel": [T.dateratEfterRad(1), T.dateratEfterRad(2)],
   "Underlag, när bostaden delas": [T.GALLER_HELA_BOSTADEN],
@@ -76,6 +77,7 @@ const RADER: Record<string, string[]> = {
   "Sidan före, förbehållet": [T.BYGGER_PA_DINA_SVAR],
   "Sidan före, knappen": [T.BORJA],
   "Sidan före, under knappen": [T.KAN_AVBRYTA],
+  "Checklistan, flera kvitton att sortera, exempel": [kvittonAttSortera(24)],
   "Sorteringen": [T.VILKA_HOR_IHOP],
   "Sorteringen, rad": [T.VILKA_HOR_IHOP_RAD],
   "Sorteringen, knappen": [T.VALJ_KVITTON, T.svaraForKvitton(2)],

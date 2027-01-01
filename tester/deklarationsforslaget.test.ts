@@ -340,7 +340,16 @@ describe("underlagets summor", () => {
     expect([...s.querySelectorAll("[data-ar]")].map((r) => ren(r.textContent))).toEqual(["20232 kvitton9 500 kr", "20211 kvitto4 000 kr"]);
     expect(ren(s.querySelector("[data-totalt]")?.textContent)).toBe("Totalt13 500 kr");
     const vid = ren(s.querySelector("[data-inte-med]")?.textContent);
-    expect(vid).toContain("1 kvitto på 7 777 kr är inte med i summan.");
+    expect(vid).toContain("1 kvitto räknas inte med");
+    // Ett tryck bort: kvittot med butik, datum, skal och belopp.
+    const utanfor = [...s.querySelectorAll("[data-utanfor-summan] li")];
+    expect(utanfor).toHaveLength(1);
+    expect(s.querySelector("[data-utanfor-summan] summary")?.textContent).toBe("1 kvitto räknas inte med");
+    expect(ren(utanfor[0].textContent)).toContain("Före köpet AB");
+    expect(ren(utanfor[0].textContent)).toContain("2019-01-15Daterat före köpet7 777 kr");
+    expect(utanfor[0].querySelector("a")?.getAttribute("href")).toMatch(
+      /^\/kostnad\/[0-9a-f-]{36}\?fran=%2Fexport%2Funderlag%2Fforsaljning$/,
+    );
     expect(vid).toContain("1 kvitto saknar belopp");
   });
 

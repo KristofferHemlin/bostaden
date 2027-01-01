@@ -51,6 +51,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import OversiktSida from "@/app/page";
 import KvittolistaSida from "@/app/kostnad/page";
+import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import HogarSida from "@/app/hogar/page";
 import ValjKvittonSida from "@/app/hogar/valj/page";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
@@ -167,6 +168,39 @@ describe("högarnas Att sortera räknar som deklarationen", () => {
 // "Fliken Underlag och deklarationsförslaget"). Till dess hade kvittolistan
 // och översikten ett kort om kvitton att sortera, också före försäljningen.
 // En såld bostad utan förslag provas i tester/deklarationsforslaget.test.ts.
+describe("checklistan slår ihop kvittona att sortera", () => {
+  async function rutan(antal: number) {
+    seeda({ projekt: true, sald: true });
+    for (let i = 0; i < antal; i++) kvitto();
+    const s = await sida(SlutforsaljningSida({ searchParams: Promise.resolve({}) }));
+    const rader = [...s.querySelectorAll("[data-att-svara-pa] [data-fraga]")].map((r) => ren(r.textContent));
+    const [, besvarade, totalt] = ren(s.querySelector("[data-raknare]")?.textContent).match(/^(\d+) av (\d+) besvarade$/)!;
+    return {
+      rader,
+      kvar: Number(totalt) - Number(besvarade),
+      antal: ren(s.querySelector("[data-att-svara-pa] p")?.textContent),
+      slut: ren(s.querySelector("[data-beloppen-raknas]")?.textContent),
+    };
+  }
+
+  it("24 kvitton är en rad och en fråga, och räknarna säger samma tal som raderna", async () => {
+    const utan = await rutan(0);
+    const r = await rutan(24);
+    expect(r.rader).toContain("24 kvitton att sortera");
+    expect(r.rader).toHaveLength(utan.rader.length + 1);
+    expect(r.kvar).toBe(r.rader.length);
+    expect(r.antal).toBe(`${r.rader.length} frågor`);
+    expect(r.slut).toBe(`Beloppen räknas fram när ${r.rader.length} frågor till är besvarade.`);
+  });
+
+  it("ett ensamt kvitto har kvar sin egen rad", async () => {
+    const r = await rutan(1);
+    expect(r.rader.filter((x) => x.includes("Beijer Bygg"))).toHaveLength(1);
+    expect(r.rader.join()).not.toContain("att sortera");
+    expect(r.kvar).toBe(r.rader.length);
+  });
+});
+
 describe("före försäljningen ber ingen skärm om sortering", () => {
   it.each([
     ["kvittolistan", () => sida(KvittolistaSida({ searchParams: Promise.resolve({}) }))],

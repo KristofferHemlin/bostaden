@@ -54,7 +54,16 @@ export function HogLista({
           <KvittoKryssLista kvitton={kvitton} valda={valda} onVaxla={vaxla} />
         </div>
       </div>
-      <div className="mt-2 flex flex-col gap-2">
+      {/* Fast over flikraden nar nagot ar valt, sa att den som har manga
+          kvitton slipper rulla till slutet (docs/design.md, 2027-01-01). */}
+      <div
+        className={`mt-2 flex flex-col gap-2 ${
+          valdaKvitton.length > 0
+            ? "sticky bottom-[calc(57px+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-linje bg-yta-bas px-4 py-3 sm:bottom-0"
+            : ""
+        }`}
+        data-valda-kvitton=""
+      >
           <p className="flex justify-between font-granssnitt text-sm text-text-sekundar" aria-live="polite">
             <span>{valdaKvitton.length === 1 ? "1 kvitto valt" : `${valdaKvitton.length} kvitton valda`}</span>
             {valdaKvitton.length > 0 ? <span className="text-text-primar">{formateraKronor(summa)}</span> : null}
