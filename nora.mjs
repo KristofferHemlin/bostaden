@@ -1,0 +1,10 @@
+import { prova, indata } from "./kor.mjs";
+const kv = [["Bytte ut köket", 50000, "2023-05-10"], ["Bytte ut badrummet", 80000, "2024-03-12", 9000, 2000], ["Kakel badrum", 6400, "2024-04-01"], ["Byggde garderob", 14500, "2022-02-02", 1500], ["Nya innerdörrar", 22000, "2025-02-01"], ["Ny diskmaskin", 7990, "2023-06-02", 0, 500], ["Bytte golv", 41000, "2025-08-08", 5200], ["Skruv och lister", 1250, "2024-02-02"], ["Ny vägg i vardagsrummet", 26000, "2026-01-15", 3000], ["Fläkt", 3900, "2023-07-07"], ["Borrmaskin", 999, "2022-03-03"]].map(([n, t, d, rot, priv]) => ({ n, t, d, rot, priv }));
+const s = { k: 2, s: 5 };
+const A = [{ kv: ["Bytte ut köket", "Fläkt"], typ: "liknande", skick: s }, { kv: ["Bytte ut badrummet", "Kakel badrum", "Skruv och lister"], typ: "battre", likv: 50000, skick: s, del: "Badrum" }, { kv: ["Byggde garderob"], typ: "nytt" }, { kv: ["Nya innerdörrar"], typ: "battre", likv: 15500, skick: s }, { kv: ["Ny diskmaskin"], typ: "liknande", skick: s }, { kv: ["Bytte golv"], typ: "battre", likv: 30000, skick: s }, { kv: ["Ny vägg i vardagsrummet"], typ: "nytt" }];
+await prova("nora", "Nora", async (h, rakna) => { h.forsta = "Ja";
+ await h.registrera("nora-f@exempel.se", "Bostadsrätt", "2021-08-20", 2900000, "Provgatan 8"); for (const k of kv) await h.nykv(k); await h.salj("2026-04-10", 3400000); await h.borja(); for (const a of A) await h.arbete(a); await h.bort("Borrmaskin");
+ await h.svara("/export/forsaljning", { arbeten: A, kopkost: 30000, saljkost: 70000 });
+ const r = rakna(indata(kv, A), { kopt: "2021-08-20", sald: "2026-04-10", nybyggd: true, andel: () => 1, skick: (a) => [a.skick?.k ?? 0, a.skick?.s ?? 0] });
+ await h.jamfor("Nora, nybyggd", { r4: r.r4, vinst: 3330000 - 2930000 - r.r4 }); console.log("skickfrågor (ska vara tomt):", h.skickfragor.join(", "));
+});

@@ -1,0 +1,14 @@
+import { prova, indata } from "./kor.mjs";
+const kv = [["Byggde altan", 42000, "2023-06-01", 2000], ["Bytte spis", 11900, "2024-02-02"], ["Ny ventilation", 33000, "2022-03-03", 4200], ["Blommor", 700, "2024-05-05"], ["Ny dörr", 15500, "2025-05-05", 0, 500], ["Målade staket", 5200, "2021-08-08"], ["Bytte element", 27000, "2025-09-09", 3000], ["Spik", 480.5, "2023-06-03"], ["Ny mur", 51000, "2021-09-09", 7000], ["Lampor", 3100, "2020-12-12"]].map(([n, t, d, rot, priv]) => ({ n, t, d, rot, priv }));
+const A = [{ kv: ["Byggde altan", "Spik"], typ: "nytt" }, { kv: ["Bytte spis"], typ: "liknande", skick: { k: 2, s: 4 } }, { kv: ["Ny ventilation"], typ: "nytt" }, { kv: ["Ny dörr"], typ: "battre", likv: 9000, skick: { k: 1, s: 5 } }, { kv: ["Målade staket"], typ: "liknande", skick: { k: 0, s: 2 }, del: "Tomt" }, { kv: ["Bytte element"], typ: "liknande", skick: { k: 2, s: 5 } }, { kv: ["Ny mur"], typ: "nytt" }, { kv: ["Lampor"], typ: "nytt" }];
+await prova("emma", "Emma", async (h, rakna) => { const p = h.p;
+ await h.registrera("emma-f@exempel.se", "Villa eller radhus", "2019-03-01", 2600000, "Storgatan 4"); for (const k of kv) await h.nykv(k); await h.salj("2026-03-01", 3100000);
+ await h.ga("/bostader/ny?fran=installningar").catch(() => {}); if (!(await p.getByRole("button", { name: "Bostadsrätt" }).count())) { await h.visa(900); throw new Error("ny bostad"); } await h.bostad("Bostadsrätt", "2026-03-10", 2100000, "Kungsgatan 9"); await p.waitForTimeout(900); await h.ga("/"); if (!(await h.text()).includes("Kungsgatan 9 |")) await h.visa(500);
+ for (const k of [["Kök i nya", 60000, "2026-04-01"], ["Tapet i nya", 8000, "2026-05-01"]]) await h.nykv({ n: k[0], t: k[1], d: k[2] });
+ const byt = async (till) => { await h.ga("/"); await p.getByRole("button", { name: /byt bostad/ }).first().click(); await p.waitForTimeout(300); await p.getByRole("button", { name: new RegExp("^" + till + ".*(Villa|Bostadsrätt|Såld)") }).last().click(); await p.waitForTimeout(900); await h.ga("/"); };
+ const flik = async () => (await p.locator("nav a:visible").evaluateAll((l) => l.map((a) => a.innerText.trim()))).filter((t) => /Översikt|Kvitton|Underlag/.test(t)).join(",");
+ console.log("Kungsgatan:", await flik()); await byt("Storgatan"); console.log("Storgatan:", await flik());
+ await h.borja(); for (const a of A) await h.arbete(a); await h.bort("Blommor"); await h.svara("/export/forsaljning", { arbeten: A, kopkost: 45000, saljkost: 60000 });
+ const r = rakna(indata(kv, A), { kopt: "2019-03-01", sald: "2026-03-01", andel: () => 1, skick: (a) => [a.skick?.k ?? 0, a.skick?.s ?? 0] }); await h.jamfor("Emma, Storgatan", { r4: r.r4, r5: r.r5, vinst: 3040000 - 2645000 - r.r4 - r.r5 });
+ await byt("Kungsgatan"); console.log("Kungsgatan efter:", await flik()); const t = await h.text(); if (/Ruta 4|Vinst|Byggde altan/.test(t)) throw new Error("blandar bostäder");
+});

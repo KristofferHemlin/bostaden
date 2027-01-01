@@ -1,0 +1,13 @@
+import { prova, indata } from "./kor.mjs";
+const kv = [["Köksluckor", 40000, "2021-03-01"], ["Köksbänk", 40000, "2023-03-01", 4000], ["Köksfaktura, sista", 15000, "2026-05-20"], ["Tapeter i hallen", 12000, "2022-05-01"], ["Duschblandare", 3000, "2026-02-01"], ["Spotlights", 4210, "2024-06-01"], ["Ny vask", 5200, "2025-06-01", 0, 150], ["Förråd", 31000, "2022-08-01", 2750], ["Golvlister", 1999.9, "2023-09-09"], ["Extra arbete i köket", 9000, "2026-06-15"], ["Bytte balkongdörr", 17000, "2025-10-01", 0, 1000]].map(([n, t, d, rot, priv]) => ({ n, t, d, rot, priv, fore: n !== "Extra arbete i köket" }));
+const A = [{ kv: ["Köksluckor", "Köksbänk", "Köksfaktura, sista"], typ: "liknande", skick: { k: 1, s: 4 } }, { kv: ["Tapeter i hallen"], typ: "battre", likv: 4000, skick: { k: 2, s: 4 }, del: "Hall" }, { kv: ["Duschblandare"], typ: "liknande", skick: { k: 2, s: 5 }, del: "Badrum" }, { kv: ["Spotlights"], typ: "nytt" }, { kv: ["Ny vask"], typ: "liknande", skick: { k: 3, s: 3 }, del: "Badrum" }, { kv: ["Förråd"], typ: "nytt" }, { kv: ["Golvlister"], typ: "liknande", skick: { k: 4, s: 1 }, del: "Golv" }, { kv: ["Bytte balkongdörr"], typ: "liknande", skick: { k: 0, s: 5 }, del: "Fönster" }];
+const f = { kopt: "2019-02-01", sald: "2026-05-01", andel: () => 1, skick: (a) => [a.skick?.k ?? 0, a.skick?.s ?? 0] };
+await prova("lina", "Lina", async (h, rakna) => {
+ await h.registrera("lina-f@exempel.se", "Bostadsrätt", "2019-02-01", 2500000, "Exempelgatan 30"); for (const k of kv) await h.nykv(k); await h.salj("2026-05-01", 3200000); await h.borja(); for (const a of A) await h.arbete({ ...a, kv: a.kv.filter((n) => n !== "Köksfaktura, sista") });
+ const ut = { jag: "k", arbeten: A, kopkost: 0, saljkost: 60000, efter: { "15 000 kr, 2026-05-20: gjordes": true, "9 000 kr, 2026-06-15: gjordes": false } };
+ await h.svara("/export/forsaljning", ut);
+ const r = rakna(indata(kv, A), f); await h.jamfor("Lina", { r4: r.r4, r5: r.r5, vinst: 640000 - r.r4 - r.r5 }); console.log("skickfrågor", h.skickfragor.join(", "));
+ // Andrar sig: sista köksfakturan gallde arbete efter forsaljningen. Da faller ocksa 2026 under 5 000.
+ const p = h.p; await h.ga("/export/forsaljning?fragor=1"); await p.locator("a[href*=efter-]").first().click(); await p.getByText("15 000 kr, 2026-05-20").first().waitFor(); await p.waitForTimeout(900); await p.getByText(/^Nej/).first().click(); await p.waitForTimeout(900); await h.ga("/export/forsaljning");
+ const r2 = rakna(indata(kv.map((k) => k.n === "Köksfaktura, sista" ? { ...k, fore: false } : k), A), f); await h.jamfor("Lina, ändrat svar", { r4: r2.r4, r5: r2.r5, vinst: 640000 - r2.r4 - r2.r5 });
+});
