@@ -8,7 +8,7 @@ export function rakna(arbeten, f) {
     const B = a.rader.reduce((s, r) => s + r.b, 0), bet = a.rader.reduce((s, r) => s + r.b - r.rot, 0);
     const merk = a.typ === "battre" ? B - a.likv : 0;
     for (const r of a.rader) {
-      const avd = r.b - r.rot - (a.fors ?? 0) * (r.b - r.rot) / bet;
+      const avd = r.b - r.rot - ((a.fors ?? 0) + (a.bid ?? 0)) * (r.b - r.rot) / bet;
       let g = a.typ === "nytt" ? avd : merk * r.b / B * (avd / r.b), rep = avd - g;
       if (ar(r.d) < ar(f.sald) - 5 || f.nybyggd || (a.tidigare && !f.delfors)) rep = 0;
       if (r.d < f.kopt || (r.d > f.sald && (f.delfors || !r.fore))) { g = 0; rep = 0; }

@@ -8,7 +8,7 @@ const kv = [
  { n: "Hyllor före köpet", t: 9000, d: "2019-01-15" }];
 const A = [
  { kv: ["Altan på baksidan", "Virke till räcket"], typ: "nytt" },
- { kv: ["Badrummet, faktura", "Kakel till väggarna"], typ: "battre", likv: 115000, skick: { k: 1, s: 5 }, del: "Badrum" },
+ { kv: ["Badrummet, faktura", "Kakel till väggarna"], typ: "battre", likv: 115000, bid: 18000, skick: { k: 1, s: 5 }, del: "Badrum" },
  { kv: ["Lagt om taket"], typ: "liknande", fors: 25000, skick: { k: 1, s: 4 } , del: "Tak"},
  { kv: ["Målat fasaden"], typ: "liknande", skick: { k: 2, s: 5 }, del: "Fasad" },
  { kv: ["Ny värmepump"], typ: "liknande", skick: { k: 0, s: 4 } },

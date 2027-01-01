@@ -5,15 +5,15 @@ import { appendFileSync, mkdirSync, rmSync, writeFileSync, existsSync } from "no
 import { createHash } from "node:crypto";
 const { chromium } = createRequire(process.env.PW ?? "/opt/node-tools/node_modules/")(process.env.PWNAMN ?? "playwright");
 export const BAS = process.env.BAS ?? "https://kvittobo.com";
-const NAMN = ["david", "viktor", "nora", "emma", "lina", "maja", "omar", "sara", "ali", "lydia", "joakim"];
-const UT = process.env.UT ?? "/tmp/kvittobo-test/bilder/";
+const NAMN = ["david", "viktor", "nora", "emma", "lina", "maja", "omar", "sara", "ali", "lydia", "joakim", "klara"];
+const UT = process.env.UT ?? "/tmp/kvittobo-test-kvall/bilder/";
 async function fonster(namn) {
-  const b = await chromium.connectOverCDP(`http://127.0.0.1:${9301 + NAMN.indexOf(namn)}`); const c = b.contexts()[0];
+  const b = await chromium.connectOverCDP(`http://127.0.0.1:${Number(process.env.PORT0 ?? 9321) + NAMN.indexOf(namn)}`); const c = b.contexts()[0];
   const p = c.pages().find((x) => x.url().startsWith(BAS)) ?? c.pages()[0]; p.setDefaultTimeout(20000); await p.setViewportSize({ width: 390, height: 780 }); p.__namn = namn; p.__b = b;
   // Bild av varje ny skarm personen moter, med en rad text: till UI/UX och produktansvarig.
   const ut = UT + namn + "/"; if (existsSync(ut)) rmSync(ut, { recursive: true }); mkdirSync(ut, { recursive: true }); let n = 0, sist = "";
   p.__fota = async () => { try { const t = await p.evaluate(() => document.body.innerText); const nyckel = createHash("md5").update(p.url() + t).digest("hex"); if (nyckel === sist) return; sist = nyckel; n++; const v = new URL(p.url()).pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "id"); const fil = `${String(n).padStart(3, "0")}${v.replace(/\//g, "-")}.jpg`;
-    await p.screenshot({ path: ut + fil, type: "jpeg", quality: 55, fullPage: true }); appendFileSync(ut + "steg.txt", `${fil} | ${v} | ${t.replace(/\s+/g, " ").slice(0, 400)}\n`); } catch {} };
+    const sh = await p.evaluate(() => document.documentElement.scrollHeight), hog = sh > 780 && sh < 4000; if (hog) { await p.setViewportSize({ width: 390, height: sh }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(80); } await p.screenshot({ path: ut + fil, type: "jpeg", quality: 60, fullPage: true }); if (hog) await p.setViewportSize({ width: 390, height: 780 }); const h1 = await p.evaluate(() => [...document.querySelectorAll("h1,h2")].filter((e) => e.offsetParent).map((e) => e.innerText.trim()).filter(Boolean)[0] ?? ""); appendFileSync(ut + "rubriker.txt", `${fil} | ${h1.replace(/\s+/g, " ")}\n`); appendFileSync(ut + "steg.txt", `${fil} | ${v} | ${t.replace(/\s+/g, " ").slice(0, 400)}\n`); } catch {} };
   p.on("console", (m) => { if (m.type() === "error") appendFileSync(ut + "konsol.txt", m.text().slice(0, 300) + "\n"); }); p.on("response", (r) => { if (r.status() >= 500) appendFileSync(ut + "konsol.txt", r.status() + " " + r.url().slice(0, 200) + "\n"); });
   return p;
 }
