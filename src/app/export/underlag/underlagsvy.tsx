@@ -23,7 +23,7 @@ import { medUrsprung } from "@/lib/kvitto-ursprung";
 import { formateraAndel } from "@/lib/samagande";
 import { forslagetsForstaSida, medTillbaka, underlagetsAdress } from "@/lib/tillbaka";
 import * as T from "@/lib/underlag-text";
-import { byggUnderlaget, type Underlagsvy } from "@/lib/underlaget";
+import { byggUnderlaget, type Underlagskvitto, type Underlagsvy } from "@/lib/underlaget";
 import { INSTALLNINGARNA } from "../svarsvag";
 import { AvslutaForslaget } from "../forslag/avsluta";
 import { LaddaNerUnderlaget } from "./ladda-ner";
@@ -153,14 +153,47 @@ function Uppgift({
 /** Kvittona utanfor summan, ett tryck bort med sitt skal (Kristoffer
  *  2027-01-01). */
 function InteMed({ u }: { u: Underlagsvy }) {
-  const fran = underlagetsAdress(u.deklaration);
   return (
     <details data-utanfor-summan="">
-      <summary className="-my-3 cursor-pointer py-3 font-medium text-text-primar underline underline-offset-2">
-        {T.inteMedRad(u.inte_med.length)}
-      </summary>
+      <summary className={SUMMARY_KLASS}>{T.inteMedRad(u.inte_med.length)}</summary>
+      <Kvittorader kvitton={u.inte_med} fran={underlagetsAdress(u.deklaration)} medSkal />
+    </details>
+  );
+}
+
+const SUMMARY_KLASS = "-my-3 cursor-pointer py-3 font-medium text-text-primar underline underline-offset-2";
+
+/** Kvittona daterade efter forsaljningen, medan fragan om arbetet ar
+ *  obesvarad: ett ensamt namns vid namn, flera star ett tryck bort
+ *  (Kristoffer 2027-01-01). */
+function DateradeEfter({ u }: { u: Underlagsvy }) {
+  const fran = underlagetsAdress(u.deklaration);
+  const k = u.daterat_efter[0];
+  if (u.daterat_efter.length === 1)
+    return (
+      <span data-daterat-efter="">
+        <Link
+          href={medUrsprung(`/kostnad/${k.id}`, fran)}
+          className="-my-3 inline-block max-w-full break-words py-3 font-medium text-text-primar underline underline-offset-2 hover:text-accent-mork"
+        >
+          {k.namn}, {formateraKronor(k.kostnad)}
+        </Link>
+        {T.efterNamnet()}
+      </span>
+    );
+  return (
+    <details data-daterat-efter="">
+      <summary className={SUMMARY_KLASS}>{T.dateradeEfter(u.daterat_efter.length)}</summary>
+      <Kvittorader kvitton={u.daterat_efter} fran={fran} />
+      <p className="mt-3">{T.avdragOmFore(u.daterat_efter.length)}</p>
+    </details>
+  );
+}
+
+function Kvittorader({ kvitton, fran, medSkal = false }: { kvitton: Underlagskvitto[]; fran: string; medSkal?: boolean }) {
+  return (
       <ul className="mt-3 divide-y divide-linje border-y border-linje">
-        {u.inte_med.map((k) => {
+        {kvitton.map((k) => {
           const under = [k.leverantor === k.namn ? null : k.leverantor, k.datum].filter(Boolean).join(" · ");
           return (
             <li key={k.id} className="flex items-start justify-between gap-3 py-3">
@@ -172,16 +205,15 @@ function InteMed({ u }: { u: Underlagsvy }) {
                   {k.namn}
                 </Link>
                 {under ? <span className="block tabular-nums">{under}</span> : null}
-                {k.notering ? <span className="block">{k.notering}</span> : null}
+                {medSkal && k.notering ? <span className="block">{k.notering}</span> : null}
               </span>
               <span className="shrink-0 whitespace-nowrap font-rubrik text-base tabular-nums text-text-sekundar">
-                {formateraKronorEllerStreck(k.belopp)}
+                {formateraKronorEllerStreck(medSkal ? k.belopp : k.kostnad)}
               </span>
             </li>
           );
         })}
       </ul>
-    </details>
   );
 }
 
@@ -200,7 +232,7 @@ function Upplysningar({ u }: { u: Underlagsvy }) {
         </Link>
       </span>
     ) : null,
-    u.daterat_efter > 0 ? <span key="efter">{T.dateratEfterRad(u.daterat_efter)}</span> : null,
+    u.daterat_efter.length > 0 ? <DateradeEfter key="efter" u={u} /> : null,
     u.delad && u.per_ar.length > 0 ? <span key="delad">{T.GALLER_HELA_BOSTADEN}</span> : null,
     u.fran !== null ? <span key="fran">{T.koptInSigRad(u.fran)}</span> : null,
   ].filter((r) => r !== null);

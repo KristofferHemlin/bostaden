@@ -398,7 +398,14 @@ describe("underlagets summor", () => {
     const s = await rendera(DeklarationSida(tom));
     expect(ren(s.querySelector("[data-totalt]")?.textContent)).toBe("Totalt900 kr");
     const vid = ren(s.querySelector("[data-inte-med]")?.textContent);
-    expect(vid).toContain("1 kvitto är daterat efter försäljningen.");
+    expect(vid).toContain(", 900 kr, är daterat efter försäljningen. Det är med i summan, men ger bara avdrag om arbetet gjordes före försäljningen.");
+    const ett = s.querySelector("[data-daterat-efter]")!;
+    expect(ett.querySelector("a")?.getAttribute("href")).toMatch(/^\/kostnad\/.+fran=/);
+    // Flera: en rad att fälla ut, med en länk per kvitto.
+    kvitto({ belopp: 50_000, datum: "2026-06-02" });
+    const flera = (await rendera(DeklarationSida(tom))).querySelector("details[data-daterat-efter]")!;
+    expect(ren(flera.querySelector("summary")?.textContent)).toBe("2 kvitton är daterade efter försäljningen");
+    expect(flera.querySelectorAll("li a")).toHaveLength(2);
     expect(vid).toContain(lydelse("Underlag, när bostaden delas"));
     expect(ren((await rendera(KvittolistaSida(tom))).textContent)).not.toContain("räknas inte i underlaget");
   });

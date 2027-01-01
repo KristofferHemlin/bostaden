@@ -44,7 +44,7 @@ const RADER: Record<string, string[]> = {
   "Underlag, utan kvitton": [T.INGA_KVITTON_RAD],
   "Underlag, kvitton utanför summan, exempel": [T.inteMedRad(2), T.inteMedRad(1)],
   "Underlag, kvitton utan belopp, exempel": [T.utanBeloppRad(1), T.FYLL_I],
-  "Underlag, daterat efter försäljningen, exempel": [T.dateratEfterRad(1), T.dateratEfterRad(2)],
+  "Underlag, daterat efter försäljningen, exempel": [`Stängsel, 2 500 kr${T.efterNamnet()}`, T.dateratEfterRad(2)],
   "Underlag, när bostaden delas": [T.GALLER_HELA_BOSTADEN],
   "Underlag, den som köpt in sig, exempel": [T.koptInSigRad("2024-01-01")],
   "Knappen": [T.LADDA_NER],

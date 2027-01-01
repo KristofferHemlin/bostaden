@@ -41,9 +41,18 @@ export function utanBeloppRad(antal: number): string {
 export const FYLL_I = "Fyll i";
 /** Kvitton daterade efter forsaljningen dar fragan om arbetet ar obesvarad. */
 export function dateratEfterRad(antal: number): string {
-  return antal === 1
-    ? "1 kvitto är daterat efter försäljningen. Det ger bara avdrag om arbetet gjordes före."
-    : `${antal} kvitton är daterade efter försäljningen. De ger bara avdrag om arbetet gjordes före.`;
+  return `${dateradeEfter(antal)}. ${avdragOmFore(antal)}`;
+}
+/** Raden att trycka pa nar de ar flera. */
+export function dateradeEfter(antal: number): string {
+  return antal === 1 ? "1 kvitto är daterat efter försäljningen" : `${antal} kvitton är daterade efter försäljningen`;
+}
+export function avdragOmFore(antal: number): string {
+  return `${antal === 1 ? "Det" : "De"} är med i summan, men ger bara avdrag om arbetet gjordes före försäljningen.`;
+}
+/** Efter kvittots namn och belopp, som ar lanken till det. */
+export function efterNamnet(): string {
+  return `, är daterat efter försäljningen. ${avdragOmFore(1)}`;
 }
 export const GALLER_HELA_BOSTADEN = "Kostnaderna gäller hela bostaden, inte bara din andel.";
 export function koptInSigRad(datum: string): string {

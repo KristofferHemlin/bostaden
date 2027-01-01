@@ -53,7 +53,7 @@ export interface Underlagsvy {
   inte_med: Underlagskvitto[];
   utan_belopp: Underlagskvitto[];
   /** Kvitton i summan som ar daterade efter forsaljningen, obesvarade. */
-  daterat_efter: number;
+  daterat_efter: Underlagskvitto[];
   /** Köpkostnader och försäljningsutgifter hon har svarat pa, annars null. */
   kopkostnader: number | null;
   forsaljningsutgifter: number | null;
@@ -152,7 +152,10 @@ export function byggUnderlaget(vy: Deklarationsvy, d: Deklaration): Underlagsvy 
     per_ar,
     totalt: summeraInlagt([...per.values()].flatMap((g) => g.kostnader)),
     inte_med: sorteraPaDatumFallande(inteMed, (k) => k.datum),
-    daterat_efter: [...per.values()].flatMap((g) => g.kvitton).filter((k) => k.notering === NOT_DATERAT_EFTER).length,
+    daterat_efter: sorteraPaDatumFallande(
+      [...per.values()].flatMap((g) => g.kvitton).filter((k) => k.notering === NOT_DATERAT_EFTER),
+      (k) => k.datum,
+    ),
     utan_belopp: sorteraPaDatumFallande(utanBelopp, (k) => k.datum),
     fran,
   };

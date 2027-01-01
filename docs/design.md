@@ -4332,7 +4332,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Underlag, utan kvitton | *"Inga kvitton. Då finns bara köpet och försäljningen i underlaget."* |
 | Underlag, kvitton utanför summan, exempel | *"2 kvitton räknas inte med"*, *"1 kvitto räknas inte med"* |
 | Underlag, kvitton utan belopp, exempel | *"1 kvitto saknar belopp och är inte med i summan."* och länken *"Fyll i"* |
-| Underlag, daterat efter försäljningen, exempel | *"1 kvitto är daterat efter försäljningen. Det ger bara avdrag om arbetet gjordes före."*, *"2 kvitton är daterade efter försäljningen. De ger bara avdrag om arbetet gjordes före."* |
+| Underlag, daterat efter försäljningen, exempel | *"Stängsel, 2 500 kr, är daterat efter försäljningen. Det är med i summan, men ger bara avdrag om arbetet gjordes före försäljningen."*, *"2 kvitton är daterade efter försäljningen. De är med i summan, men ger bara avdrag om arbetet gjordes före försäljningen."* |
 | Underlag, när bostaden delas | *"Kostnaderna gäller hela bostaden, inte bara din andel."* |
 | Underlag, den som köpt in sig, exempel | *"Kvitton från före ditt köp 2024-01-01 är inte med."* |
 | Knappen | *"Ladda ner underlaget"* |
@@ -4386,6 +4386,10 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Kortet om deklarationen, exempel | *"Försäljningen deklareras våren 2027. Allt du har sparat finns samlat i Kvittobo."* |
 | Kortet om deklarationen, en annan bostad än den öppna, exempel | *"Provgatan 1 deklareras våren 2027. Allt du har sparat finns samlat i Kvittobo."* |
 | Kortet om deklarationen, länken | *"Jag deklarerar på annat sätt"* |
+
+**Kvittot som är daterat efter försäljningen nämns vid namn** – beslutat av Kristoffer 2027-01-01. Är det ett är namnet och beloppet en länk till kvittot. Är de flera står en rad att fälla ut, med en länk per kvitto. Raden visas medan frågan om arbetet är obesvarad.
+
+**Kryssrutorna i bidragsfrågan är mörkblå**, som alla andra kryssrutor. Beslutat av Kristoffer 2027-01-01. Till dess var de orange.
 
 ### Deklarationsresan
 

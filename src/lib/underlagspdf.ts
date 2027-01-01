@@ -201,7 +201,7 @@ export async function byggUnderlagspdf(data: Pdfdata): Promise<Uint8Array> {
   skriv(formateraKronor(u.totalt), HOGER, 13, { fet: true, hoger: true });
   y -= 18;
   stycke(PDF_KOSTNAD_FORKLARING, 9);
-  if (u.daterat_efter > 0) stycke(dateratEfterRad(u.daterat_efter), 9);
+  if (u.daterat_efter.length > 0) stycke(dateratEfterRad(u.daterat_efter.length), 9);
   y -= 6;
   stycke(u.deklaration.blankett === "K6" ? PDF_OCKSA_BOSTADSRATT : PDF_OCKSA, 9);
   y -= 18;

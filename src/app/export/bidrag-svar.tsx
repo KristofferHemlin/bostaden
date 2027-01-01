@@ -159,7 +159,7 @@ export function BidragSvar({
                   setValda(nya);
                   setFel(null);
                 }}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-text-primar"
               />
               <span className="min-w-0">
                 <span className="block break-words">{p.namn}</span>
