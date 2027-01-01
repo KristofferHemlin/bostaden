@@ -3,7 +3,6 @@ import {
   ARSTIDER,
   DAGAR_MELLAN_MEJL,
   EN_GANG,
-  kanVisaDeklarationskortet,
   narsAv,
   plusDagar,
   sparrenSlapper,
@@ -123,14 +122,6 @@ describe("Dags att deklarera", () => {
     const m = { ...SALT, harOsaldBostad: true };
     expect(valjMejl(m, "2027-01-15")).toBeNull();
     expect(valjMejl({ ...m, forsaljningar: [] }, "2027-01-15")?.sort).toBe("januari");
-  });
-
-  it("kortet i appen är för den som inte får mejlet", () => {
-    expect(kanVisaDeklarationskortet(null, "2027-03-15")).toBe(true);
-    expect(kanVisaDeklarationskortet("nej", "2027-05-04")).toBe(true);
-    expect(kanVisaDeklarationskortet("ja", "2027-03-15")).toBe(false);
-    expect(kanVisaDeklarationskortet("nej", "2027-05-05")).toBe(false);
-    expect(kanVisaDeklarationskortet("nej", "2027-03-14")).toBe(false);
   });
 });
 

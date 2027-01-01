@@ -73,6 +73,7 @@ import { RegistreraFlode } from "@/app/registrera/flode";
 import PaminnelserSida from "@/app/registrera/paminnelser/page";
 import { VALKOMST_RAD } from "@/components/valkomstruta";
 import { sammanstallPaminnelser } from "@/lib/paminnelser/statistik";
+import { PA_ANNAT_SATT } from "@/lib/underlag-text";
 import * as T from "@/lib/paminnelser/texter";
 import { VALKOMST_KAKA } from "@/lib/valkomst";
 
@@ -307,41 +308,63 @@ describe("avstängningen från ett mejl", () => {
   });
 });
 
-describe("Dags att deklarera, i appen", () => {
+describe("Kortet om deklarationen, på översikten", () => {
   beforeEach(() => {
-    vi.setSystemTime(new Date("2027-03-20T10:00:00Z"));
     bostad(SALD, ANNA, { forsaljningsdatum: dag("2026-09-10") });
   });
   const kortet = () => document.querySelector("[data-dags-att-deklarera]");
-
-  it("visas för den som sålt förra året och inte får mejlen, tills hon säger att det är gjort", async () => {
-    await rendera(await oversikt());
-    expect(kortet()?.textContent).toContain(T.DEKLARERA_RAD);
-    await tryck(knapp(T.DEKLARERA_REDAN_GJORT));
-    expect(kortet()).toBeNull();
-    expect(h.db.tabell("deklarationskort_klart")).toMatchObject([{ anvandare_id: ANNA, bostad_id: SALD }]);
+  const ladda = async () => {
     act(() => rot.unmount());
     rot = createRoot(behallare);
     await rendera(await oversikt());
+  };
+
+  it("syns oavsett datum och mejl, tills hon säger att hon deklarerar på annat sätt", async () => {
+    for (const nu of ["2026-09-11", "2027-02-20", "2027-03-20", "2027-08-01", "2029-01-01"]) {
+      vi.setSystemTime(new Date(`${nu}T10:00:00Z`));
+      await ladda();
+      expect(kortet()?.textContent, nu).toContain("deklareras våren 2027.");
+    }
+    await svaraOmMejlen({ svar: "ja" });
+    await ladda();
+    expect(kortet()).not.toBeNull();
+    await tryck(knapp(PA_ANNAT_SATT));
+    expect(kortet()).toBeNull();
+    expect(h.db.tabell("deklarationskort_klart")).toMatchObject([{ anvandare_id: ANNA, bostad_id: SALD }]);
+    await ladda();
     expect(kortet()).toBeNull();
   });
 
-  it("inte för den som får mejlen, och inte i februari", async () => {
-    vi.setSystemTime(new Date("2027-02-20T10:00:00Z"));
-    await rendera(await oversikt());
+  it("försvinner när hon börjat på ett förslag, och kommer inte tillbaka när hon avslutar det", async () => {
+    h.db.lagg("deklarationsforslag", { anvandare_id: ANNA, bostad_id: SALD, forsaljning: "slut", avslutat_at: null });
+    await ladda();
     expect(kortet()).toBeNull();
-    vi.setSystemTime(new Date("2027-03-20T10:00:00Z"));
-    await svaraOmMejlen({ svar: "ja" });
-    await rendera(await oversikt());
+    h.db.tabell("deklarationsforslag")[0].avslutat_at = new Date();
+    await ladda();
     expect(kortet()).toBeNull();
+  });
+
+  it("ett förslag för en såld andel är inget val för hela bostaden", async () => {
+    h.db.lagg("deklarationsforslag", { anvandare_id: ANNA, bostad_id: SALD, forsaljning: "b0000000-0000-4000-8000-0000000000aa", avslutat_at: null });
+    await ladda();
+    expect(kortet()).not.toBeNull();
   });
 
   it("knappen öppnar underlaget för bostaden hon sålde, fast en annan är öppen", async () => {
-    expect(await dit(() => deklareraGET())).toBe("/export/underlag/forsaljning");
+    expect(await dit(() => deklareraGET(new Request(`http://x/deklarera?bostad=${SALD}`)))).toBe("/export/underlag/forsaljning");
     expect(h.db.tabell("anvandare").find((a) => a.id === ANNA)?.aktiv_bostad_id).toBe(SALD);
   });
 
-  it("en annans bostad går inte att markera", async () => {
+  it("mejlets länk öppnar bostaden hon sålde förra året", async () => {
+    vi.setSystemTime(new Date("2027-03-20T10:00:00Z"));
+    expect(await dit(() => deklareraGET(new Request("http://x/deklarera")))).toBe("/export/underlag/forsaljning");
+    expect(h.db.tabell("anvandare").find((a) => a.id === ANNA)?.aktiv_bostad_id).toBe(SALD);
+  });
+
+  it("en annans bostad går varken att öppna eller markera", async () => {
+    const aktiv = h.db.tabell("anvandare").find((a) => a.id === ANNA)?.aktiv_bostad_id;
+    expect(await dit(() => deklareraGET(new Request(`http://x/deklarera?bostad=${BERITS}`)))).toBe("/export");
+    expect(h.db.tabell("anvandare").find((a) => a.id === ANNA)?.aktiv_bostad_id).toBe(aktiv);
     expect(await deklarationenArGjord([BERITS, "skräp"])).toEqual({ ok: false });
     expect(h.db.tabell("deklarationskort_klart")).toEqual([]);
   });

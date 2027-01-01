@@ -4248,9 +4248,11 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 ***Jag deklarerar på annat sätt*** står på underlaget, på *Vilka hör ihop?* och på förslagets egen sida, sist. På en fråga i taget står den inte: där är vägen ut tillbakalänken. Den avslutar förslaget för henne. Svaren finns kvar, och *Kom igång* tar vid där hon var. Valet är var och ens och gäller en försäljning. Svaren om kvittona är gemensamma för bostaden, som förut.
 
-**Översikten efter försäljningen** är densamma vare sig hon laddat ner eller inte: raderna om en ny bostad, det gröna bostadskortet och *Senaste kvitton*. Bara den som har ett förslag på gång har raden *Fortsätt med deklarationsförslaget*. Har hon två förslag på gång står försäljningens namn först i raden under. Raderna om en ny bostad visas från försäljningen, inte först när en deklaration är klar.
+**Översikten efter försäljningen** är densamma vare sig hon laddat ner eller inte: kortet om deklarationen tills hon valt, raderna om en ny bostad, det gröna bostadskortet och *Senaste kvitton*. Bara den som har ett förslag på gång har raden *Fortsätt med deklarationsförslaget*. Har hon två förslag på gång står försäljningens namn först i raden under. Raderna om en ny bostad visas från försäljningen, inte först när en deklaration är klar.
 
-**På våren** får den som inte har mejlen kortet *Dags att deklarera bostaden du sålde*, och den som har dem ett mejl med samma text. Båda leder till underlaget.
+**Kortet *Bostaden du sålde ska deklareras*** står överst på översikten från försäljningen tills hon har valt, beslutat av Kristoffer 2027-01-01. Det är hennes val som avgör om det syns, inte datumet och inte om hon får mejlen. Det försvinner när hon börjar på ett deklarationsförslag eller väljer *Jag deklarerar på annat sätt*, i kortet eller på underlaget. *Öppna underlaget* är inget val. Har hon flera sålda bostäder visas en i taget, den öppna först, och är det en annan än den öppna står adressen i raden. Till 2027-01-01 syntes kortet bara 15 mars till 4 maj året efter försäljningen, för den som inte hade mejlen.
+
+**Mejlet *Dags att deklarera bostaden du sålde*** går på våren till den som sagt ja till mejlen, och leder till underlaget.
 
 | Var | Text |
 |---|---|
@@ -4311,11 +4313,14 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Översikten, förslag på gång | *"Fortsätt med deklarationsförslaget"* |
 | Översikten, knappen när det är klart | *"Öppna deklarationsförslaget"* |
 | Kvittots sida utan förslag, valt att inte räkna med | *"Du har valt att inte räkna med kvittot."* |
-| Vårens kort och mejl, rubrik | *"Dags att deklarera bostaden du sålde"* |
-| Vårens kort och mejl | *"Försäljningen ska med i årets deklaration. Det du har sparat finns samlat i Kvittobo."* |
-| Vårens kort och mejl | *"Deklarerar du själv laddar du ner underlaget. Vill du ha ett deklarationsförslag kan du få det också."* |
-| Vårens kort och mejl, knappen | *"Öppna underlaget"* |
-| Vårens kort, länken | *"Jag har redan deklarerat"* |
+| Vårens mejl, rubrik | *"Dags att deklarera bostaden du sålde"* |
+| Vårens mejl | *"Försäljningen ska med i årets deklaration. Det du har sparat finns samlat i Kvittobo."* |
+| Kortet om deklarationen och vårens mejl | *"Deklarerar du själv laddar du ner underlaget. Vill du ha ett deklarationsförslag kan du få det också."* |
+| Kortet om deklarationen och vårens mejl, knappen | *"Öppna underlaget"* |
+| Kortet om deklarationen, rubrik | *"Bostaden du sålde ska deklareras"* |
+| Kortet om deklarationen, exempel | *"Försäljningen deklareras våren 2027. Allt du har sparat finns samlat i Kvittobo."* |
+| Kortet om deklarationen, en annan bostad än den öppna, exempel | *"Provgatan 1 deklareras våren 2027. Allt du har sparat finns samlat i Kvittobo."* |
+| Kortet om deklarationen, länken | *"Jag deklarerar på annat sätt"* |
 
 ### Deklarationsresan
 

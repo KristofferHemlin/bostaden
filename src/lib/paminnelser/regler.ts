@@ -40,8 +40,6 @@ export const NYLIGEN_KVITTO_DAGAR = 30;
 /** Dags att deklarera skickas mellan de har dagarna, aret efter forsaljningen. */
 export const DEKLARERA_FRAN = "03-15";
 export const DEKLARERA_TILL = "04-14";
-/** Kortet i appen star kvar tills deklarationstiden ar over. */
-export const DEKLARATIONSKORT_TILL = "05-04";
 
 const DAG_MS = 24 * 60 * 60 * 1000;
 
@@ -158,11 +156,4 @@ export function narsAv(m: Mottagare, sort: Mejlsort, idag: string): boolean {
     return m.forsaljningar.some((d) => d.slice(0, 4) === String(saldAr));
   }
   return m.harOsaldBostad && ARSTIDER.some((a) => a.mejl === sort);
-}
-
-/** Ar det tid for kortet Dags att deklarera, for den som inte far mejlen? Vilka
- *  bostader det galler svarar attDeklarera pa (./val.ts). */
-export function kanVisaDeklarationskortet(svar: Svar | null, idag: string): boolean {
-  const manadDag = idag.slice(5);
-  return svar !== "ja" && manadDag >= DEKLARERA_FRAN && manadDag <= DEKLARATIONSKORT_TILL;
 }

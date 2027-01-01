@@ -177,7 +177,8 @@ describe("utan ett valt förslag", () => {
     const sidorna = async () => [await rendera(OversiktSida(tom)), await rendera(KvittolistaSida(tom))].map((s) => ren(s.textContent));
     for (const t of await sidorna()) {
       expect(t).toContain("Bauhaus");
-      expect(t).not.toMatch(/att sortera|frågor? kvar|Sortera kvittona|deklarationsförslag|Ruta \d/i);
+      // Kortet om deklarationen namner forslaget som ett val (2027-01-01).
+      expect(t.replace(ren(lydelse("Kortet om deklarationen och vårens mejl")), "")).not.toMatch(/att sortera|frågor? kvar|Sortera kvittona|deklarationsförslag|Ruta \d/i);
     }
     await borja();
     expect((await sidorna())[0], "förutsättningen: med ett förslag står raden på översikten").toContain(

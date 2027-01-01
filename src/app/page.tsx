@@ -32,7 +32,7 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaBostadsdata } from "@/lib/doman-fran-db";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 import { formateraKronor, sparadDag } from "@/lib/format";
-import { aretISverige, idagISverige } from "@/lib/datum";
+import { aretISverige } from "@/lib/datum";
 import { redirect } from "next/navigation";
 import { avgarForKvitto, bilagemarke } from "@/lib/kvittolista";
 import { innehavsgranser, listradensTillstand, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
@@ -75,8 +75,7 @@ import {
 import { Kvittorad } from "@/components/kvittorad";
 import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { DeklareraKort } from "@/components/paminnelser/deklarera-kort";
-import { kanVisaDeklarationskortet } from "@/lib/paminnelser/regler";
-import { attDeklarera, lasMejlval } from "@/lib/paminnelser/val";
+import { lasMejlval, saldaUtanVal } from "@/lib/paminnelser/val";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { ChecklistaIkon, DokumentIkon, HusKronorIkon, KameraIkon } from "@/components/oversiktsikoner";
 
@@ -227,9 +226,10 @@ export default async function Oversikt({
   // Registreringen satter kakan nar bostaden sparats; rutan tar bort den
   // (docs/design.md, "Välkomstrutan efter registreringen").
   const valkomst = (await cookies()).get(VALKOMST_KAKA)?.value === "1";
-  // Kortet Dags att deklarera, pa varen aret efter forsaljningen.
-  const idag = idagISverige();
-  const saldaForraAret = kanVisaDeklarationskortet(mejlval.svar, idag) ? await attDeklarera(anvandareId, idag) : [];
+  // Kortet om deklarationen, fran forsaljningen tills hon valt. En bostad i
+  // taget, den oppna forst.
+  const utanVal = await saldaUtanVal(anvandareId);
+  const attValja = utanVal.find((b) => b.id === bostadId) ?? utanVal[0];
 
   // Bostadskortet blir gront nar bostaden ar sald (docs/design.md,
   // "Översikten, ny form").
@@ -350,7 +350,14 @@ export default async function Oversikt({
             : null}
         </Bekraftelseruta>
       ) : null}
-      {saldaForraAret.length > 0 ? <DeklareraKort bostadIder={saldaForraAret.map((b) => b.id)} /> : null}
+      {attValja ? (
+        <DeklareraKort
+          key={attValja.id}
+          bostadId={attValja.id}
+          saldAr={attValja.ar}
+          adress={attValja.id === bostadId ? null : (bostader.find((b) => b.id === attValja.id)?.namn ?? null)}
+        />
+      ) : null}
       {klarSlut ? <KlarDeklarationKort vy={dekl} /> : null}
       {paborjade.map((d) => (
         <StreckadRad

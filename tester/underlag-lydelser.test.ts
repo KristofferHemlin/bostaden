@@ -87,10 +87,14 @@ const RADER: Record<string, string[]> = {
   "Översikten, förslag på gång": [T.FORTSATT_MED_FORSLAGET],
   "Översikten, knappen när det är klart": [OPPNA_FORSLAGET],
   "Kvittots sida utan förslag, valt att inte räkna med": [VALT_ATT_INTE_RAKNA_MED],
-  "Vårens kort och mejl, rubrik": [P.DEKLARERA_RUBRIK],
-  "Vårens kort och mejl": [P.DEKLARERA_RAD, P.DEKLARERA_TVA_VAGAR],
-  "Vårens kort och mejl, knappen": [P.DEKLARERA_OPPNA],
-  "Vårens kort, länken": [P.DEKLARERA_REDAN_GJORT],
+  "Vårens mejl, rubrik": [P.DEKLARERA_RUBRIK],
+  "Vårens mejl": [P.DEKLARERA_RAD],
+  "Kortet om deklarationen och vårens mejl": [P.DEKLARERA_TVA_VAGAR],
+  "Kortet om deklarationen och vårens mejl, knappen": [P.DEKLARERA_OPPNA],
+  "Kortet om deklarationen, rubrik": [P.DEKLARERAKORT_RUBRIK],
+  "Kortet om deklarationen, exempel": [P.deklarerakortetsRad(null, 2026)],
+  "Kortet om deklarationen, en annan bostad än den öppna, exempel": [P.deklarerakortetsRad("Provgatan 1", 2026)],
+  "Kortet om deklarationen, länken": [T.PA_ANNAT_SATT],
 };
 
 describe("fliken Underlag och deklarationsförslaget har design.md:s lydelser", () => {

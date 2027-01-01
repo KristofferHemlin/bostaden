@@ -47,7 +47,7 @@ export async function svaraISteg3(_foreg: { fel: boolean }, formData: FormData):
   redirect("/");
 }
 
-/** "Jag har redan deklarerat" pa kortet Dags att deklarera. */
+/** "Jag deklarerar på annat sätt" pa oversiktens kort. */
 export async function deklarationenArGjord(bostadIder: string[]): Promise<{ ok: boolean }> {
   const { id } = await kravAnvandare();
   const ider = (Array.isArray(bostadIder) ? bostadIder : []).filter((b) => typeof b === "string" && arGiltigtId(b));

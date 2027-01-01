@@ -39,4 +39,12 @@ export const DEKLARERA_RAD =
 export const DEKLARERA_TVA_VAGAR =
   "Deklarerar du själv laddar du ner underlaget. Vill du ha ett deklarationsförslag kan du få det också.";
 export const DEKLARERA_OPPNA = "Öppna underlaget";
-export const DEKLARERA_REDAN_GJORT = "Jag har redan deklarerat";
+
+// Kortet pa oversikten star fran forsaljningen tills hon valt (beslutat av
+// Kristoffer 2027-01-01), inte mellan tva datum. Darfor sager det nar
+// forsaljningen deklareras i stallet for "Dags att".
+export const DEKLARERAKORT_RUBRIK = "Bostaden du sålde ska deklareras";
+/** adress: bara nar det inte ar bostaden hon har oppen. */
+export function deklarerakortetsRad(adress: string | null, saldAr: number): string {
+  return `${adress ?? "Försäljningen"} deklareras våren ${saldAr + 1}. Allt du har sparat finns samlat i Kvittobo.`;
+}

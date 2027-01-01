@@ -723,7 +723,7 @@ const VAGAR_UTAN_ID: Vag[] = [
   // Påminnelserna: frågan läser bara hennes eget svar, och vägen till
   // deklarationen väljer bland hennes egna medlemskap.
   { vag: "sida /registrera/paminnelser", anrop: () => PaminnelserSida(), avslag: "fel" },
-  { vag: "GET /deklarera", anrop: () => deklareraGET(), avslag: "fel" },
+  { vag: "GET /deklarera", anrop: () => deklareraGET(new Request("http://x/deklarera")), avslag: "fel" },
   { vag: "sida /statistik", anrop: () => StatistikSida(), avslag: "fel" },
   {
     vag: "sida /bostadstips/forslag",

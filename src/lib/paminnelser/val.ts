@@ -4,6 +4,7 @@
 
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { SLUT } from "@/lib/deklarationsforslag";
 import { idagISverige } from "@/lib/datum";
 import { prisma } from "@/lib/prisma";
 import type { Svar } from "./regler";
@@ -69,7 +70,25 @@ export async function markeraSteg3Visat(anvandareId: string): Promise<void> {
   await skriv(prisma, anvandareId, PAMINNELSER, { steg3: "visad" });
 }
 
-/** Bostaderna hon salde forra aret och inte har sagt ar deklarerade. */
+/** Hennes salda bostader dar hon inte har valt: varken borjat pa ett forslag
+ *  eller sagt att hon deklarerar pa annat satt. Inget datum avgor (beslutat av
+ *  Kristoffer 2027-01-01). Den senast salda forst. */
+export async function saldaUtanVal(anvandareId: string): Promise<{ id: string; ar: number }[]> {
+  const rader = await prisma.bostad.findMany({
+    where: {
+      medlemskap: { some: { anvandare_id: anvandareId } },
+      forsaljningsdatum: { not: null },
+      deklarationskort_klart: { none: { anvandare_id: anvandareId } },
+      deklarationsforslag: { none: { anvandare_id: anvandareId, forsaljning: SLUT } },
+    },
+    select: { id: true, forsaljningsdatum: true },
+    orderBy: [{ forsaljningsdatum: "desc" }, { id: "asc" }],
+  });
+  return rader.map((r) => ({ id: r.id, ar: r.forsaljningsdatum!.getUTCFullYear() }));
+}
+
+/** Bostaderna hon salde forra aret och inte har sagt ar deklarerade. For
+ *  mejlets lank. */
 export async function attDeklarera(anvandareId: string, idag: string = idagISverige()): Promise<{ id: string; datum: string }[]> {
   const ar = Number(idag.slice(0, 4)) - 1;
   const rader = await prisma.bostad.findMany({
