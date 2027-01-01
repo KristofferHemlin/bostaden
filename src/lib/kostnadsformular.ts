@@ -148,6 +148,12 @@ export function tolkaKostnadsformular(
  * ocksa. Till 2026-11-21 sa texten inte vilken bas beloppet hade, och en
  * nettorad avlast fran kvittot drog av for lite – bostadens del blev for hog.
  */
+/** Fragan och faltet for avdraget pa fakturan: ROT eller gron teknik
+ *  (docs/design.md, "ROT-avdrag", "Grön teknik"). Samma falt och samma
+ *  uträkning for bada. */
+export const AVDRAG_FRAGA = "Drogs ROT eller grön teknik av på fakturan?";
+export const AVDRAG_ETIKETT = "ROT eller grön teknik";
+
 export const PRIVAT_DEL_HJALPTEXT = "Ange beloppet som inte hörde till bostaden, inklusive moms. Resten räknas med.";
 
 /** En fraga om sparandet som inmatningen kan stalla. */
@@ -238,7 +244,7 @@ export function avdragensFel({
   // har inget eget falt i dag; anroparen visar den dar basen andrades.
   if (rot > 0 && rot >= bas) {
     return {
-      fel: `Ange ett ROT-avdrag mindre än ${formateraKronor(bas)} – ${vad}.`,
+      fel: `Ange ett avdrag mindre än ${formateraKronor(bas)} – ${vad}.`,
       falt: "rot_utnyttjat",
     };
   }
@@ -250,7 +256,7 @@ export function avdragensFel({
   }
   if (rot + forsakring > bas) {
     return {
-      fel: `ROT-avdraget och försäkringsersättningen blir tillsammans ${formateraKronor(rot + forsakring)}, men kvittot kostade ${formateraKronor(bas)}${harPrivatDel ? " utan den privata delen" : ""}.`,
+      fel: `Avdraget på fakturan och försäkringsersättningen blir tillsammans ${formateraKronor(rot + forsakring)}, men kvittot kostade ${formateraKronor(bas)}${harPrivatDel ? " utan den privata delen" : ""}.`,
       falt: "rot_utnyttjat",
     };
   }

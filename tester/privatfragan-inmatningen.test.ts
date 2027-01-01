@@ -164,7 +164,7 @@ describe("privatfrågan i inmatningen", () => {
     await rendera(inmatningen());
 
     const privat = jaNejFraga(behallare, fraga);
-    expect(fore(jaNejFraga(behallare, "Drogs ROT av på fakturan?"), privat)).toBe(true);
+    expect(fore(jaNejFraga(behallare, "Drogs ROT eller grön teknik av på fakturan?"), privat)).toBe(true);
     // Datumfaltet heter Datum på kvittot eller fakturan sedan 2026-12-21 (docs/design.md, "Det enda
     // datumfältet i ett nytt kvitto är betaldatumet").
     expect(fore(privat, faltetikett("Datum på kvittot eller fakturan"))).toBe(true);

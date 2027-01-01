@@ -52,13 +52,13 @@ Paletten mättes 2026-09-29 och gjordes om till ett system. Alla tal nedan är k
 --bg-klart:       #C9D1C6;  /* bekräftelser – förklaringar bär --sand */
 --text-klart:     #3D5E3A;
 
---fel-yta:        #F3DCCB;  /* endast inloggningens ruta för fel e-post eller lösenord */
+--fel-yta:        #F3DCCB;  /* rutan för fel e-post eller lösenord, och rutan för något som fattas */
 
 --andel-yta:      #F6E6D8;  /* endast rutan för andelar över 100 %, i inställningarna och i inbjudan */
 --andel-kant:     #E7C9AF;
 ```
 
-**`--fel-yta` infördes 2026-12-13**, med registrerings- och inloggningsflödet som Kristoffer godkände samma dag. Den bär en enda ruta: *"Fel e-post eller lösenord."* på inloggningen, med text i `--accent-mork` (5,59 mot ytan). Det är en ljus ton av accenten, ingen signalröd, och den används ingen annanstans.
+**`--fel-yta` infördes 2026-12-13**, med registrerings- och inloggningsflödet som Kristoffer godkände samma dag. Den bär en enda ruta: *"Fel e-post eller lösenord."* på inloggningen, med text i `--accent-mork` (5,59 mot ytan). Det är en ljus ton av accenten, ingen signalröd, och sedan 2027-01-01 bär den också rutan i *När något inte kom med*.
 
 **`--andel-yta` och `--andel-kant` infördes 2026-12-14**, med inställningssidans nya form. De bär en enda ruta: meningen om att andelarna inte går ihop i kortet *Tillgång*. Texten i rutan är `--text-primar`. **Sedan 2026-12-18 bär de också samma ruta under delägarens andel i steget *Bjud in en delägare*** – beslutat av Kristoffer, samma mening om samma sak.
 
@@ -1073,13 +1073,30 @@ Rutan är därför stående, ungefär 3:4, med bilden centrerad och inpassad mot
 
 I stället är sista rutan i miniatyrraden en streckad ruta i samma storlek som miniatyrerna, med ett plustecken och texten "Lägg till". Den är hela uppladdningskontrollen: filinputen ligger dold bakom den. Under raden står en dämpad rad med tillåtna format och storleksgräns.
 
-**Den bilaga som inte gick att ladda upp namnges.** Lydelsen, skriven av agenten 2026-11-24 och inflyttad hit för att kunna vaktas:
+#### När något inte kom med
 
-> **faktura-sida-2.jpg kunde inte laddas upp. Ta bort den och välj filen igen.**
+**Beslutat av Kristoffer 2027-01-01**, efter genomtestningen: beskedet stod i grått längst ned medan den gröna rutan överst sa att allt var ifyllt. **Det som fattas står först, och vid sitt fält.** Rutan har `--fel-yta`, en kant i `--accent` och text i `--text-primar`. Rubriken säger vad som är fel i ord, så att kanten aldrig bär beskedet ensam.
 
-**Filnamnet är hela poängen.** Före det lydde meningen *"En bilaga kunde inte laddas upp"*, och med flera valda filer var det bara den orange ramen som pekade ut vilken — alltså ett besked som bars av en färg. **Namnet gör meningen fullständig utan ramen**, och den läses upp, eftersom den är ett svar på något hon just gjort.
+**Den gröna rutan visas först när inget fattas.** Fälten som inte gick att läsa får en kant i `--accent` och en mening i `--text-primar`, tills hon fyllt i dem. Ett belopp som lämnats tomt för att avdraget var oklart har kvar sitt eget besked, se *Totalbeloppet är summan före ROT*.
 
-**Och den säger vad hon ska göra**, inte bara vad som hänt. *Ta bort den och välj filen igen* är en handling; *kunde inte laddas upp* ensamt är ett konstaterande hon får lösa själv.
+**En fil som inte kom fram står vid bilagan.** Filens rad säger *Inte sparad* i stället för storleken, så att det syns vilken det gäller, och knappen försöker med samma fil igen.
+
+| Var | Text |
+|---|---|
+| Rubriken, ett fält | *"Datumet saknas"* |
+| Rubriken, flera fält | *"Beloppet och datumet saknas"* |
+| Raden, ett fält | *"Vi kunde inte läsa det på kvittot. Fyll i det, resten är ifyllt."* |
+| Raden, flera fält | *"Vi kunde inte läsa dem på kvittot. Fyll i dem, resten är ifyllt."* |
+| Raden, inget gick att läsa | *"Vi kunde inte läsa dem på kvittot. Fyll i dem för hand."* |
+| Vid beloppet | *"Fyll i beloppet som står på kvittot."* |
+| Vid datumet | *"Fyll i datumet som står på kvittot."* |
+| Vid leverantören | *"Fyll i leverantören som står på kvittot."* |
+| Filens rad | *"Inte sparad"* |
+| Rubriken, en bild | *"Bilden kom inte fram"* |
+| Rubriken, en annan fil | *"Filen kom inte fram"* |
+| Rubriken, flera filer | *"2 filer kom inte fram"* |
+| Raden under | *"Det du har fyllt i finns kvar."* |
+| Knappen | *"Försök igen"* |
 
 **Formathjälpen hör till uppladdningen, inte till visningen** – och bara till det ögonblick då valet görs. Raden med tillåtna format och storleksgräns står under den tomma rutan, i inmatningen och i kvittots ändringsläge. Så snart en bilaga finns försvinner den: valet är gjort och syns på skärmen, och en regel för vad som hade gått att välja är då samma brus som "Kvitto eller faktura" över en ifylld rad. I läsläget, dit man går för att titta, finns den aldrig.
 
@@ -1148,9 +1165,9 @@ Det är ingen gissning: har modellen läst ett ROT-avdrag på fakturan finns det
 
 Hittades inget belopp är raden hopfälld. Att fälla ut den ändå kräver att appen gissar vem som har ROT, och gissar den fel möter någon som köpt en burk färg ett skattebegrepp utan anledning.
 
-**Raden heter "Drogs ROT av på fakturan?"** – inte "Fick du ROT-avdrag?". ROT dras av direkt av hantverkaren när fakturan ställs ut, så "fick du" pekar på en ansökan som inte finns. Och en rad som heter "avdrag" är tvetydig i en app där allt handlar om avdrag: den kan läsas som att man ska fylla i vad man drar av, inte vad som ska räknas bort. Formuleringen pekar dessutom på dokumentet användaren har framför sig, där svaret faktiskt står.
+**Raden heter "Drogs ROT eller grön teknik av på fakturan?"** sedan 2027-01-01, se *ROT-avdrag*. Till dess *"Drogs ROT av på fakturan?"* – inte "Fick du ROT-avdrag?". ROT dras av direkt av hantverkaren när fakturan ställs ut, så "fick du" pekar på en ansökan som inte finns. Och en rad som heter "avdrag" är tvetydig i en app där allt handlar om avdrag: den kan läsas som att man ska fylla i vad man drar av, inte vad som ska räknas bort. Formuleringen pekar dessutom på dokumentet användaren har framför sig, där svaret faktiskt står.
 
-Fältetiketten inuti sektionen heter fortfarande "ROT-avdrag". Där är sammanhanget redan givet.
+Fältetiketten inuti sektionen heter *"ROT eller grön teknik"*.
 
 **Men den måste se ut som något man kan öppna.** Raden lästes som en rubrik, och den som hade ROT på sin faktura hittade inte fältet – det är bekräftat i användning. En rubrik med en liten pil i kanten räcker inte; raden ska ha den utfällbara sektionens hela form, med tydlig träffyta och en chevron som syns.
 
@@ -1222,8 +1239,12 @@ Ett kvitto daterat före tillträdet eller efter försäljningen får en dämpad
 
 **Det är kvittots datum som prövas**, samma datum som avgör året. Sedan 2026-12-21 finns inget annat.
 
-**Två fall, två texter.** De betyder olika saker och får inte dela formulering.
+**Ett datum i framtiden får en egen ruta, beslutat av Kristoffer 2027-01-01.** Ett felskrivet år sparades utan ett ord. Rutan är *När något inte kom med*s, kommer medan hon skriver och går före de andra texterna. Den stoppar inte sparandet, och *i dag* är dagen i Sverige.
 
+**Tre fall, tre texter.** De betyder olika saker och får inte dela formulering.
+
+> I framtiden: **Datumet ligger i framtiden** / **Kontrollera året.**
+>
 > Före köpet: **Före köpet 2020-05-14. Kontrollera året.**
 >
 > Efter försäljningen: **Datumet ligger efter försäljningen 2026-09-01. Det kan stämma – en faktura för arbete du gjorde innan räknas ändå.**
@@ -1454,7 +1475,9 @@ Hopfällt är alltid förvalet, utom när sektionen redan har ett värde – då
 
 ### ROT-avdrag
 
-**Ett enda fält bakom raden "Drogs ROT av på fakturan?"** Beloppet i kronor, ingenting annat. Radens formulering och skälen till den står under Inmatningen har fem fält, inget mer.
+**Grön teknik hanteras som ROT, beslutat av Kristoffer 2027-01-01.** Solceller, batteri och laddbox kan ha ett avdrag på fakturan, och den delen får inte räknas med (44 kap. 14 § inkomstskattelagen). Frågan, fältet och uträkningen är desamma, och avläsningen letar efter båda. I listorna står bara vad som räknas med.
+
+**Ett enda fält bakom raden "Drogs ROT eller grön teknik av på fakturan?"** Beloppet i kronor, ingenting annat. Radens formulering och skälen till den står under Inmatningen har fem fält, inget mer.
 
 Arbetskostnad och materialkostnad behövs inte. Det enda som påverkar underlaget är hur mycket skattereduktion man faktiskt fick – den delen får inte dras av en gång till vid försäljningen. Detaljerna finns ändå på fakturan, som ligger sparad som bilaga.
 
@@ -1472,7 +1495,7 @@ Raden går att lämna tom. Vet man inte beloppet just nu sparas kvittot ändå, 
 
 1. **Trycker fakturan netto och moms är summan av dem totalbeloppet.** ROT är en reduktion av vad hon betalar, aldrig av fakturans summa, så `netto + moms` är alltid beloppet före avdraget. Står de där finns ingen tvetydighet kvar
 2. **Annars frågas modellen rakt ut om avdraget redan är avräknat från det tryckta talet.** Fakturor säger det nästan alltid i ord — *"att betala efter avdrag"*, *"varav ROT-avdrag"* — och det är en avläsning, inte en uträkning
-3. **Går det inte att fastställa lämnas fältet tomt**, med ett besked som säger varför: *"Vi kunde inte avgöra om ROT-avdraget redan är avräknat – fyll i summan före avdraget."*
+3. **Går det inte att fastställa lämnas fältet tomt**, med ett besked som säger varför: *"Vi kunde inte avgöra om avdraget redan är avräknat – fyll i summan före avdraget."*
 
 **Står totalsumman både som *att betala* och som netto är det ett tal, inte två.** Ett butikskvitto med *"TOTALT SEK"* och *"varav moms"* lästes så tre gånger av tre 2027-01-01, och beloppet lämnades tomt. Ingår momsen i talet, räknat på 25, 12 eller 6 procent, gäller det som totalbelopp. Annars lämnas fältet tomt som förut, och med ROT gäller undantaget aldrig.
 
@@ -1516,7 +1539,7 @@ Det är det enda stället i formuläret där en hjälptext byter lydelse, och de
 
 I inmatningen står den efter ROT-frågan och före datum. De två hör ihop: båda minskar det belopp som räknas med. Avvisar servern beloppet fälls frågan ut av sig själv, så att felet står vid sitt fält och inte bakom en hopfälld rad.
 
-**Beloppsfältet heter "Privat del".** ROT-raden har *"ROT-avdrag"* inuti sig, och fältet här behöver samma sorts etikett — en substantivfras, inte en fråga till. *Del* är ordet därför att beloppet är en del av kvittot och inte ett eget belopp vid sidan av.
+**Beloppsfältet heter "Privat del".** ROT-raden har *"ROT eller grön teknik"* inuti sig, och fältet här behöver samma sorts etikett — en substantivfras, inte en fråga till. *Del* är ordet därför att beloppet är en del av kvittot och inte ett eget belopp vid sidan av.
 
 **Raden som fältet skapar heter "Privat", och det är inte två namn för samma sak.** Det är samma ord med och utan sitt substantiv: etiketten står över en ruta och behöver säga vad rutan är, raden står i en uppdelning där sammanhanget redan säger det. Den som vill göra dem lika ska göra det genom att ändra båda, inte genom att anta att den ena är fel.
 

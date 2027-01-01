@@ -183,7 +183,7 @@ describe("kvittots sida visar vad som raknas med nar nagot dragits av", () => {
     expect(html.split("räknas med").length - 1).toBe(1);
     // Avdragen star kvar som meningar pa sidan.
     expect(html).toContain("hörde inte till bostaden");
-    expect(html).toContain("ROT-avdrag");
+    expect(html).toContain("ROT eller grön teknik");
   });
 });
 

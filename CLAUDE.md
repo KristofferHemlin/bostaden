@@ -364,6 +364,7 @@ Inga avdrag för grundförbättringar i småhus före 1952, eller i bostadsrätt
 - Eget arbete – endast material och hyra av verktyg
 - Inköp av verktyg, arbetskläder, mat och dryck
 - Den del av arbetskostnaden som motsvaras av utnyttjad ROT-skattereduktion
+- Den del av utgiften som motsvaras av skattereduktion för grön teknik (44 kap. 14 § inkomstskattelagen). Den skrivs i samma fält som ROT, `rot_utnyttjat`, och räknas på samma sätt överallt där den här filen säger ROT. Beslutat av Kristoffer 2027-01-01
 - Utgift täckt av försäkringsersättning
 - I bostadsrätt: sådant föreningen ansvarar för
 - Reparation och underhåll om bostaden var nybyggd när den förvärvades – utom vid ombildning från hyresrätt, då lägenheten fanns och var använd. Villkoret är `nybyggd_vid_forvarv` och inte `ombildning_fran_hyresratt`

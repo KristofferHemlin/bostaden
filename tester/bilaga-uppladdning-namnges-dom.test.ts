@@ -1,17 +1,7 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// En bilaga som inte gick att ladda upp namnges (uppräkningen 2026-11-24:
-// "Bilagan som inte gick att ladda upp ska namnges"). Till dess sa beskedet
-// "En bilaga", och med flera valda filer var det bara ramen runt miniatyren –
-// en färg – som pekade ut vilken. Beskedet bär nu filens namn och role=alert.
-//
-// Lydelsen för en fil står i docs/design.md sedan 2026-11-24 ("Den bilaga som
-// inte gick att ladda upp namnges") och läses därifrån, inne i provet. Filnamnet
-// i citatet är ett exempel och byts mot den fil som föll. Pluralformen, för
-// flera filer, står inte i design.md; där kräver provet bara namnen.
+// En bilaga som inte kom fram: vilken, och att försöka igen.
 
 const h = vi.hoisted(() => ({ laddaUpp: vi.fn() }));
 
@@ -27,7 +17,7 @@ vi.mock("@/app/kostnad/[id]/actions", () => ({
 }));
 vi.mock("@/lib/lagring/bilaga-klient", () => ({ laddaUppKostnadsbilaga: h.laddaUpp }));
 vi.mock("@/app/kostnad/bilaga-actions", () => ({
-  analyseraBilaga: vi.fn(async () => ({})),
+  analyseraBilaga: vi.fn(async () => ({ kord: false, falt: {} })),
   taBortBilaga: vi.fn(async () => ({ ok: true })),
   begarBilagauppladdning: vi.fn(async () => ({})),
   bekraftaBilagauppladdning: vi.fn(async () => ({})),
@@ -37,6 +27,7 @@ vi.mock("@/app/kostnad/nytt/actions", () => ({
   sparaKostnad: vi.fn(async () => ({})),
 }));
 
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { NyKostnadForm } from "@/app/kostnad/nytt/form";
@@ -89,38 +80,61 @@ async function valj(filer: File[]) {
   await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
 }
 
-/** Meningen ur design.md, med exemplets filnamn utbytt mot `namn`. */
-function designensMening(namn: string): string {
-  const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-  const avsnitt = design.indexOf("**Den bilaga som inte gick att ladda upp namnges.**");
-  if (avsnitt < 0) throw new Error('design.md saknar "Den bilaga som inte gick att ladda upp namnges."');
-  const m = design.slice(avsnitt).match(/^> \*\*(\S+)( kunde inte laddas upp\.[^*]+)\*\*$/m);
-  if (!m) throw new Error("design.md saknar meningen om den misslyckade uppladdningen");
-  return `${namn}${m[2]}`;
+// Beskedet star vid bilagan sedan 2027-01-01 (docs/design.md, "När något inte
+// kom med"): filens egen rad sager vilken det galler, och "Försök igen" tar
+// samma fil igen.
+function lydelse(rad: string): string {
+  const m = lydelseITabellrad(lasDesign(), rad).match(/^\*"(.+)"\*$/);
+  if (!m) throw new Error(`tabellraden "${rad}" är inget citat`);
+  return m[1];
 }
 
-const fil = (namn: string) => new File([new Uint8Array([0xff, 0xd8, 0xff])], namn, { type: "image/jpeg" });
+const fil = (namn: string, typ = "image/jpeg") => new File([new Uint8Array([0xff, 0xd8, 0xff])], namn, { type: typ });
+const rutan = () => {
+  const r = document.querySelector("[data-varningsruta]");
+  return r ? [...r.querySelectorAll("p, button")].map((e) => e.textContent) : null;
+};
+const rader = () => [...document.querySelectorAll("[data-bilagerad]")].map((r) => [...r.querySelectorAll("p")].map((p) => p.textContent));
 
-describe("den bilaga som inte gick att ladda upp namnges", () => {
-  it("två filer, den andra misslyckas: beskedet namnger den, inte den första", async () => {
+describe("en bilaga som inte kom fram", () => {
+  it("två filer, den andra misslyckas: bara dess rad säger Inte sparad", async () => {
     h.laddaUpp.mockImplementation(async (_id: string, f: File) =>
       f.name === "faktura-sida-2.jpg" ? { ok: false, fel: "nätverket svarade inte." } : { ok: true, bilagaId: "e1" },
     );
     await valj([fil("faktura-sida-1.jpg"), fil("faktura-sida-2.jpg")]);
-    await vantaPa("beskedet", () => larm().some((t) => t.includes("kunde inte laddas upp")));
+    await vantaPa("beskedet", () => rutan() !== null);
     expect(h.laddaUpp, "förutsättningen: båda laddades upp").toHaveBeenCalledTimes(2);
-    const besked = larm().filter((t) => t.includes("kunde inte laddas upp"));
-    expect(besked).toHaveLength(1);
-    expect(besked[0]).toBe(designensMening("faktura-sida-2.jpg"));
-    expect(besked[0]).not.toContain("faktura-sida-1.jpg");
+    expect(rutan()).toEqual([lydelse("Rubriken, en bild"), lydelse("Raden under"), lydelse("Knappen")]);
+    const [ett, tva] = rader();
+    expect(ett[1]).not.toBe(lydelse("Filens rad"));
+    expect(tva).toEqual(["faktura-sida-2.jpg", lydelse("Filens rad")]);
+    expect(larm().join(" ")).toContain(lydelse("Rubriken, en bild"));
   });
 
-  it("båda misslyckas: båda namnges i samma besked", async () => {
+  it("båda misslyckas: rubriken räknar dem, och båda raderna säger det", async () => {
     h.laddaUpp.mockResolvedValue({ ok: false, fel: "nätverket svarade inte." });
     await valj([fil("a.jpg"), fil("b.jpg")]);
-    await vantaPa("beskedet", () => larm().some((t) => t.includes("kunde inte laddas upp")));
-    const [besked] = larm().filter((t) => t.includes("kunde inte laddas upp"));
-    expect(besked).toContain("a.jpg");
-    expect(besked).toContain("b.jpg");
+    await vantaPa("beskedet", () => rutan() !== null);
+    expect(rutan()![0]).toBe(lydelse("Rubriken, flera filer"));
+    expect(rader().map((r) => r[1])).toEqual([lydelse("Filens rad"), lydelse("Filens rad")]);
+  });
+
+  it("en PDF är en fil, inte en bild", async () => {
+    h.laddaUpp.mockResolvedValue({ ok: false, fel: "nätverket svarade inte." });
+    await valj([fil("faktura.pdf", "application/pdf")]);
+    await vantaPa("beskedet", () => rutan() !== null);
+    expect(rutan()![0]).toBe(lydelse("Rubriken, en annan fil"));
+  });
+
+  it("Försök igen laddar upp samma fil, och rutan försvinner när det gick", async () => {
+    h.laddaUpp.mockResolvedValueOnce({ ok: false, fel: "x" }).mockResolvedValue({ ok: true, bilagaId: "e2" });
+    const f = fil("a.jpg");
+    await valj([f]);
+    await vantaPa("beskedet", () => rutan() !== null);
+    await act(async () => document.querySelector<HTMLButtonElement>("[data-varningsruta] button")!.click());
+    await vantaPa("att rutan försvann", () => rutan() === null);
+    expect(h.laddaUpp).toHaveBeenCalledTimes(2);
+    expect(h.laddaUpp.mock.calls[1][1]).toBe(f);
+    expect(rader()[0][1]).not.toBe(lydelse("Filens rad"));
   });
 });

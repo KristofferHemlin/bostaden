@@ -212,7 +212,7 @@ describe("gränsen håller efter uppdelningen", () => {
     ]));
     // Bostadens del ar 2 500 kr; 3 000 kr ROT ryms inte.
     expect(svar).not.toBe("sparad");
-    expect((svar as { fel?: string }).fel).toMatch(/^Ange ett ROT-avdrag mindre än 2\s500\skr/);
+    expect((svar as { fel?: string }).fel).toMatch(/^Ange ett avdrag mindre än 2\s500\skr/);
     expect(h.db.tabell("kostnadsrad").length).toBe(fore);
   });
 

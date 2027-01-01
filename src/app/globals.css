@@ -37,8 +37,8 @@
   --bg-klart: #c9d1c6;
   --text-klart: #3d5e3a;
 
-  /* Inloggningens ruta for "Fel e-post eller lösenord." – och ENDAST den
-     (docs/design.md, Farger, 2026-12-13). Text i --accent-mork, 5,59 mot
+  /* Inloggningens ruta for "Fel e-post eller lösenord.", och Varningsruta
+     (docs/design.md, "När något inte kom med"). Text i --accent-mork, 5,59 mot
      ytan. En ljus ton av accenten, ingen signalrod. */
   --fel-yta: #f3dccb;
 

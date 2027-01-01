@@ -31,7 +31,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
 
 const ROT_FEL =
-  "Ange ett ROT-avdrag mindre än 4 000 kr – det är vad kvittot kostade utan den privata delen.";
+  "Ange ett avdrag mindre än 4 000 kr – det är vad kvittot kostade utan den privata delen.";
 
 function rendera(resultat: { fel?: string; falt?: string }): string {
   h.resultat = resultat;
@@ -97,7 +97,7 @@ describe("ROT-avvisningen i kvittots ändringsläge", () => {
   // ROT-frågan är en Ja/Nej-fråga sedan 2026-12-13 (docs/design.md,
   // "Kvittosidorna, ny form"): ett fel vid fältet håller svaret på Ja.
   it("ROT-frågan står på Ja, så att meningen syns", () => {
-    const start = html.indexOf("Drogs ROT av på fakturan?");
+    const start = html.indexOf("Drogs ROT eller grön teknik av på fakturan?");
     const slut = html.indexOf('name="rot_utnyttjat"');
     expect(start).toBeGreaterThan(-1);
     expect(slut).toBeGreaterThan(start);

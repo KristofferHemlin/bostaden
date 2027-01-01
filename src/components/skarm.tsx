@@ -113,6 +113,37 @@ export function Bekraftelseruta({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Nagot fattas och hon behover gora nagot (docs/design.md, "När något inte
+ * kom med"): en rubrik, en rad och ibland en knapp, med en kant i accent.
+ * Meningen bar beskedet, kanten forstarker det. role="alert", sa att den nar
+ * den som inte ser skarmen.
+ */
+export function Varningsruta({
+  rubrik,
+  rad,
+  children,
+  stilla = false,
+}: {
+  rubrik: string;
+  rad: string;
+  children?: ReactNode;
+  /** Upplysningen kommer medan hon skriver: den ska inte avbryta uppläsningen. */
+  stilla?: boolean;
+}) {
+  return (
+    <div
+      role={stilla ? "status" : "alert"}
+      className="rounded-lg border-l-4 border-accent bg-fel-yta px-3 py-3 font-granssnitt text-sm text-text-primar"
+      data-varningsruta=""
+    >
+      <p className="font-semibold">{rubrik}</p>
+      <p className="mt-0.5">{rad}</p>
+      {children}
+    </div>
+  );
+}
+
 export function Listrad({
   namn,
   status,
@@ -374,6 +405,7 @@ export function Falt({
   children,
   hjalp,
   fel,
+  fattas,
   obligatoriskt,
   markering,
 }: {
@@ -394,6 +426,10 @@ export function Falt({
    * FALTFEL_ATTRIBUT pa inputen, sa att fokus kan flyttas dit.
    */
   fel?: string;
+  /** Avlasningen kunde inte lasa faltet (docs/design.md, "När något inte kom
+   *  med"): meningen tar hjalptextens plats och faltet far en kant. Inget fel
+   *  annu – hon har inte forsokt spara. */
+  fattas?: string;
   /**
    * Liten markering vid etiketten for obligatoriska falt (docs/design.md,
    * "Hjalptexter under falt"). Ersatter hjalptexter som bara sa "Obligatoriskt"
@@ -421,11 +457,18 @@ export function Falt({
       </span>
       {/* Etiketten foljer med till kontroller med egna namn – datumfaltets
           rutor (src/components/falt-etikett.tsx). */}
-      <FaltEtikettGivare etikett={etikett}>{falt}</FaltEtikettGivare>
+      <span
+        className={fattas && !fel ? "block [&_input]:border-accent [&_textarea]:border-accent" : "block"}
+        {...(fattas && !fel ? { "data-fattas": "" } : {})}
+      >
+        <FaltEtikettGivare etikett={etikett}>{falt}</FaltEtikettGivare>
+      </span>
       {fel ? (
         <span id={felId} role="alert" className={`mt-1 block ${FALTFEL_KLASS}`}>
           {fel}
         </span>
+      ) : fattas ? (
+        <span className="mt-1 block font-granssnitt text-sm font-medium text-text-primar">{fattas}</span>
       ) : hjalp ? (
         <span className={`mt-1 block ${HJALPTEXT_KLASS}`}>
           {hjalp}

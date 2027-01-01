@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { KvittodatumNotis } from "@/components/kvittodatum-notis";
-import { kvittodatumNotis } from "@/lib/kvittodatum-notis";
+import { iFramtiden, kvittodatumNotis } from "@/lib/kvittodatum-notis";
 
 // Kvittodatum utanfor innehavet (docs/design.md). Notisen provar
 // dokumentdatumet, aldrig betaldatumet, och tva olika texter for de tva
@@ -83,6 +85,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
   it("texten star dampad och utan roll, och utan notis finns ingen rad alls", () => {
     const html = renderToStaticMarkup(
       createElement(KvittodatumNotis, {
+        datum: "2019-05-08",
         notis: kvittodatumNotis("2019-05-08", TILLTRADD_2022),
       }),
     );
@@ -92,7 +95,7 @@ describe("kvittodatumNotis – uppmatt fall", () => {
     expect(html).toContain("text-text-sekundar");
     // Ingen reserverad yta sedan 2026-12-13 (docs/design.md, "Kvittosidorna,
     // ny form"): utan notis ritas ingenting, sa att formularet saknar halet.
-    expect(renderToStaticMarkup(createElement(KvittodatumNotis, { notis: null }))).toBe("");
+    expect(renderToStaticMarkup(createElement(KvittodatumNotis, { datum: "2023-05-08", notis: null }))).toBe("");
     // En upplysning, inte en varning – aldrig en spärr, aldrig en dialog.
     expect(html).not.toContain("role=");
   });
@@ -137,5 +140,21 @@ describe("notisen före tillträdet ryms i den reserverade raden", () => {
       expect(notis).not.toBeNull();
       expect(notis!.length).toBeLessThanOrEqual(NOTIS_MAX_TECKEN_EN_RAD_360);
     }
+  });
+});
+
+// Ett datum i framtiden (beslutat av Kristoffer 2027-01-01).
+describe("ett datum i framtiden", () => {
+  it("först dagen efter i dag, och aldrig ett halvt datum", () => {
+    expect(iFramtiden("2027-01-01", "2027-01-01")).toBe(false);
+    expect(iFramtiden("2027-01-02", "2027-01-01")).toBe(true);
+    expect(iFramtiden("", "2027-01-01")).toBe(false);
+  });
+
+  it("rutan går före de andra texterna och har designens lydelse", () => {
+    const rad = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8").match(/^> I framtiden: \*\*(.+)\*\* \/ \*\*(.+)\*\*$/m);
+    if (!rad) throw new Error("design.md saknar raden I framtiden");
+    const html = renderToStaticMarkup(createElement(KvittodatumNotis, { datum: "2999-01-01", notis: "Datumet ligger efter försäljningen" }));
+    expect([...html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map((m) => m[1])).toEqual([rad[1], rad[2]]);
   });
 });

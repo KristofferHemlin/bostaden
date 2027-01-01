@@ -31,6 +31,7 @@ vi.mock("@/app/kostnad/nytt/actions", () => ({
   sparaUtkastfalten: vi.fn(async () => ({})),
 }));
 
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { NyKostnadForm } from "@/app/kostnad/nytt/form";
@@ -93,7 +94,7 @@ function beloppetsHjalp(): string {
   const etikett = falt.closest("label");
   if (!etikett) throw new Error("totalbeloppsfältet ligger inte i en etikett");
   const texter = [...etikett.querySelectorAll("p, span")].map((e) => e.textContent ?? "");
-  const traff = texter.filter((t) => t === besked() || t === "Kunde inte läsas av kvittot – fyll i för hand.");
+  const traff = texter.filter((t) => t === besked() || t === "Fyll i beloppet som står på kvittot.");
   return traff[0] ?? "";
 }
 
@@ -108,6 +109,25 @@ describe("beloppet tomt för att ROT-avräkningen inte gick att avgöra", () => 
   it("ett belopp som bara inte gick att läsa får det vanliga beskedet", async () => {
     h.falt = { ...LAST, rot_avrakning_oklar: false };
     await oppnaUtkast();
-    expect(beloppetsHjalp()).toBe("Kunde inte läsas av kvittot – fyll i för hand.");
+    expect(beloppetsHjalp()).toBe("Fyll i beloppet som står på kvittot.");
+  });
+
+  it("det som fattas står överst och det gröna beskedet väntar tills det är ifyllt", async () => {
+    h.falt = { ...LAST, rot_avrakning_oklar: false };
+    await oppnaUtkast();
+    const rutan = () => [...behallare.querySelectorAll("[data-varningsruta] p")].map((p) => p.textContent);
+    const gron = () => behallare.querySelector(".bg-bg-klart")?.textContent ?? null;
+    const cell = (rad: string) => lydelseITabellrad(lasDesign(), rad).slice(2, -2);
+    expect(rutan()).toEqual([cell("Rubriken, ett fält").replace("Datumet", "Beloppet"), cell("Raden, ett fält")]);
+    expect(gron()).toBeNull();
+    expect(behallare.querySelectorAll("[data-fattas]")).toHaveLength(1);
+
+    const falt = behallare.querySelector<HTMLInputElement>('input[name="totalbelopp"]')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(falt, "500");
+      falt.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(rutan()).toEqual([]);
+    expect(gron()).toMatch(/^Fälten som kunde läsas är ifyllda/);
   });
 });

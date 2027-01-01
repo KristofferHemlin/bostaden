@@ -127,7 +127,7 @@ describe("redigeraKostnad: ROT jamfors mot det NYSS INSKRIVNA totalbeloppet, i o
     );
 
     expect(resultat.fel).toBe(
-      "Ange ett ROT-avdrag mindre än 50\u00a0000\u00a0kr – det är vad kvittot kostade.",
+      "Ange ett avdrag mindre än 50\u00a0000\u00a0kr – det är vad kvittot kostade.",
     );
     expect(h.transaction).not.toHaveBeenCalled();
   });
@@ -145,7 +145,7 @@ describe("redigeraKostnad: ROT jamfors mot det NYSS INSKRIVNA totalbeloppet, i o
     );
 
     expect(resultat.fel).toBe(
-      "Ange ett ROT-avdrag mindre än 75\u00a0000\u00a0kr – det är vad kvittot kostade.",
+      "Ange ett avdrag mindre än 75\u00a0000\u00a0kr – det är vad kvittot kostade.",
     );
     expect(h.transaction).not.toHaveBeenCalled();
   });

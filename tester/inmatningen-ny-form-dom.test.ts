@@ -49,7 +49,7 @@ const BOSTAD = { id: "b0000000-0000-4000-8000-0000000000d1", namn: null };
 const INNEHAV = { inkopsdatum: "2019-06-01", forsaljningsdatum: null };
 const PROJEKT = "/projekt/a0000000-0000-4000-8000-0000000000d1";
 const KOSTNAD = "c0000000-0000-4000-8000-0000000000d1";
-const ROT_FRAGA = "Drogs ROT av på fakturan?";
+const ROT_FRAGA = "Drogs ROT eller grön teknik av på fakturan?";
 const PRIVAT_FRAGA = "Var något på kvittot privat?";
 
 let behallare: HTMLDivElement;
@@ -184,7 +184,7 @@ describe("Avläst vid de fält avläsningen fyllde i", () => {
     expect(markering("Datum på kvittot eller fakturan")).toBe(avlastMarkering());
     expect(markering("Leverantör")).toBe(avlastMarkering());
     expect(jaNejValt(jaNejFraga(behallare, ROT_FRAGA))).toBe("Ja");
-    expect(markering("ROT-avdrag")).toBe(avlastMarkering());
+    expect(markering("ROT eller grön teknik")).toBe(avlastMarkering());
 
     await skriv('input[name="leverantor"]', "Badrumsfixarna AB");
     expect(markering("Leverantör")).toBeNull();

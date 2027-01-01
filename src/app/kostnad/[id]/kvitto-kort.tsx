@@ -68,7 +68,7 @@ import {
   type Innehavsgranser,
 } from "@/lib/kvittodatum-notis";
 import type { Bilagevy } from "@/lib/lagring/bilagor";
-import { PRIVAT_DEL_HJALPTEXT } from "@/lib/kostnadsformular";
+import { AVDRAG_ETIKETT, AVDRAG_FRAGA, PRIVAT_DEL_HJALPTEXT } from "@/lib/kostnadsformular";
 import { useNarKlar } from "@/lib/nar-klar";
 import { skickaUtanNollstallning } from "@/lib/skicka-utan-nollstallning";
 import { Projektalternativ, type Projektval } from "@/components/projektval";
@@ -285,7 +285,7 @@ function LasVy({
       <Kort className="p-4">
         <div className="space-y-2 font-granssnitt text-sm">
           <Rad etikett="Belopp" varde={varden.belopp} />
-          {varden.rot ? <Rad etikett="ROT-avdrag" varde={varden.rot} /> : null}
+          {varden.rot ? <Rad etikett={AVDRAG_ETIKETT} varde={varden.rot} /> : null}
           {/* Kvittots datum, det som avgor aret. */}
           <Rad etikett={KVITTODATUM_ETIKETT} varde={varden.datum} />
           <Rad etikett="Leverantör" varde={varden.leverantor} />
@@ -548,7 +548,7 @@ export function RedigeraVy({
             Knapp med chevron, öppen från start när fältet redan har ett
             värde. */}
         <JaNejSektion
-          etikett="Drogs ROT av på fakturan?"
+          etikett={AVDRAG_FRAGA}
           ja={rotOppen || felFor("rot_utnyttjat") !== undefined}
           onSvar={(ja) => {
             setRotOppen(ja);
@@ -556,7 +556,7 @@ export function RedigeraVy({
           }}
         >
           <Falt
-            etikett="ROT-avdrag"
+            etikett={AVDRAG_ETIKETT}
             hjalp="Beloppet står på fakturan som det avdrag som redan dragits av. Anges i kronor, inte procent."
             fel={felFor("rot_utnyttjat")}
           >
@@ -588,7 +588,7 @@ export function RedigeraVy({
             }}
           />
         </Falt>
-        <KvittodatumNotis notis={kvittodatumNotis(dokumentdatum, innehav)} />
+        <KvittodatumNotis datum={dokumentdatum} notis={kvittodatumNotis(dokumentdatum, innehav)} />
 
         <Falt etikett="Leverantör" obligatoriskt fel={felFor("leverantor")}>
           <input

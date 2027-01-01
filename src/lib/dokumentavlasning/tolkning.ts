@@ -64,7 +64,7 @@ export interface Dokumentfalt {
 
 /** Beskedet vid beloppet nar rot_avrakning_oklar – ordagrant ur docs/design.md. */
 export const ROT_AVRAKNING_OKLAR_BESKED =
-  "Vi kunde inte avgöra om ROT-avdraget redan är avräknat – fyll i summan före avdraget.";
+  "Vi kunde inte avgöra om avdraget redan är avräknat – fyll i summan före avdraget.";
 
 export const TOMT_DOKUMENTFALT: Dokumentfalt = {
   betaldatum: null,

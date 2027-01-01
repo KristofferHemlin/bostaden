@@ -99,6 +99,16 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { skapaUtkast, sparaKostnad, sparaUtkastfalten, type KostnadResultat } from "./actions";
 import type { Utkastfalt } from "@/lib/utkastfalt";
 import { ROT_AVRAKNING_OKLAR_BESKED } from "@/lib/dokumentavlasning/tolkning";
+import {
+  FORSOK_IGEN,
+  INTE_SPARAD,
+  KOM_INTE_FRAM_RAD,
+  komInteFramRubrik,
+  saknasRad,
+  saknasRubrik,
+  SAKNAS_VID_FALTET,
+  type Avlastfalt,
+} from "@/lib/inmatningens-besked";
 import { analyseraBilaga, taBortBilaga } from "@/app/kostnad/bilaga-actions";
 import { UtkastRaderaKnapp } from "@/app/kostnad/utkast-radera";
 import { BekraftaBorttagning } from "@/components/bekrafta-borttagning";
@@ -127,6 +137,7 @@ import {
   Meddelanderuta,
   PRIMARKNAPP_KLASS,
   SEKUNDARKNAPP_KLASS,
+  Varningsruta,
 } from "@/components/skarm";
 import { JaNejSektion } from "@/components/kvitto/ja-nej";
 import {
@@ -148,6 +159,8 @@ import {
   type Faltfel,
 } from "@/lib/formularfel";
 import {
+  AVDRAG_ETIKETT,
+  AVDRAG_FRAGA,
   PRIVAT_DEL_HJALPTEXT,
   sparfragor,
   tolkaKostnadsformular,
@@ -276,14 +289,6 @@ interface Filstatus {
   pagar: boolean;
   bilagaId?: string;
   fel?: string;
-}
-
-/** Beskedet nar en eller flera valda filer inte gick att ladda upp, med
- *  filernas namn. Lydelsen ar inte bestamd i docs/design.md. */
-function uppladdningenFallerText(namn: string[]): string {
-  if (namn.length === 1) return `${namn[0]} kunde inte laddas upp. Ta bort den och välj filen igen.`;
-  const lista = `${namn.slice(0, -1).join(", ")} och ${namn[namn.length - 1]}`;
-  return `${lista} kunde inte laddas upp. Ta bort dem och välj filerna igen.`;
 }
 
 export function NyKostnadForm({
@@ -460,6 +465,9 @@ export function NyKostnadForm({
   // Beloppet lamnades tomt for att det inte gick att avgora om ROT redan ar
   // avraknat (docs/design.md, "Totalbeloppet är summan före ROT", punkt 3).
   const [rotAvrakningOklar, setRotAvrakningOklar] = useState(false);
+  // Falten som var tomma efter avlasningen. De markeras tills hon fyllt i dem
+  // (docs/design.md, "När något inte kom med").
+  const [olasta, setOlasta] = useState<ReadonlySet<Avlastfalt>>(new Set());
   const [autoFalt, setAutoFalt] = useState({
     belopp: false,
     datum: false,
@@ -770,6 +778,11 @@ export function NyKostnadForm({
         setFalt(nasta);
       }
       setAutoFalt(nyttAuto);
+      setOlasta(
+        new Set(
+          kord ? (["belopp", "datum", "leverantor"] as const).filter((f) => nasta[f].trim() === "") : [],
+        ),
+      );
       setAvlast((a) => ({
         ...a,
         belopp: a.belopp || nyttAuto.belopp,
@@ -855,6 +868,23 @@ export function NyKostnadForm({
       return nasta;
     });
 
+    await laddaUppFiler(tillagda);
+  }
+
+  // "Försök igen" vid en fil som inte kom fram (docs/design.md, "När något
+  // inte kom med"): samma vag som vid valet, for de filer som fattas.
+  async function forsokIgen() {
+    const felade = filer.filter((f) => filstatus[filnyckel(f)]?.fel);
+    if (felade.length === 0) return;
+    setFilstatus((s) => {
+      const nasta = { ...s };
+      for (const fil of felade) nasta[filnyckel(fil)] = { pagar: true };
+      return nasta;
+    });
+    await laddaUppFiler(felade);
+  }
+
+  async function laddaUppFiler(tillagda: File[]) {
     let kostnadId: string;
     try {
       kostnadId = await sakerstallUtkast();
@@ -1128,25 +1158,13 @@ export function NyKostnadForm({
 
   const nagotAutoifyllt =
     autoFalt.belopp || autoFalt.datum || autoFalt.leverantor;
-  // Skiljer "Allt avläst" fran "Nagot falt kunde inte lasas" (produktspec,
-  // "Dokumentavlasning"): om inget falt star tomt efter avlasningen las alla
-  // tre, annars ar det atminstone ett som saknas.
-  const allaTreLasta =
-    falt.belopp.trim() !== "" &&
-    falt.datum.trim() !== "" &&
-    falt.leverantor.trim() !== "";
-
-  // Statusraden for ett enskilt falt (produktspec, "Dokumentavlasning"): sag
-  // inte samma sak tva ganger. Gruppmeddelandet har redan sagt att de ifyllda
-  // falten ska kontrolleras, sa ETT falt far bara en egen rad nar just DET
-  // faltet inte gick att lasa – aldrig nar det lyckades (da racker
-  // gruppmeddelandet) och aldrig nar avlasningen inte kordes alls (da bar
-  // meddelandet over hela gruppen beskedet ensamt). Ett falt anvandaren redan
-  // skrivit i fore avlasningen far ingen rad – avlasningen rorde det aldrig.
-  function faltStatus(tomt: boolean): string | undefined {
-    if (avlasningKord !== true || !tomt) return undefined;
-    return "Kunde inte läsas av kvittot – fyll i för hand.";
-  }
+  // Det som fortfarande fattas av det avlasningen inte kunde lasa. Faltet
+  // slutar vara markerat nar hon fyllt i det.
+  const saknade = new Set<Avlastfalt>(
+    avlasningPagar ? [] : [...olasta].filter((f) => falt[f].trim() === ""),
+  );
+  const beloppetOklart = rotAvrakningOklar && avlasningKord === true && falt.belopp.trim() === "";
+  const felade = filer.filter((f) => filstatus[filnyckel(f)]?.fel);
 
   // Liten roterande indikator i ovre hornet under uppladdning OCH avlasning –
   // en text under bilden ar latt att missa (docs/design.md,
@@ -1376,16 +1394,33 @@ export function NyKostnadForm({
         </div>
       ) : null}
 
-      {/* Forsta/andra laget: nagot fylldes i. ETT meddelande over hela
-          gruppen bar beskedet – sag inte samma sak igen under varje falt
-          (produktspec, "Dokumentavlasning"). Lyckades alla tre far
-          gruppmeddelandet saga det rakt ut i stallet for en text som later
-          som nagot gick fel; lyckades bara nagra ar det den befintliga
-          texten, och de falt som INTE gick att lasa far dessutom sin egen
-          rad (se faltStatus). */}
-      {avlasningKord === true && nagotAutoifyllt ? (
+      {/* En fil som inte kom fram star vid bilagan, inte langst ned
+          (docs/design.md, "När något inte kom med"). Filens rad sager vilken. */}
+      {felade.length > 0 && !uppladdningPagar ? (
+        <Varningsruta
+          rubrik={komInteFramRubrik(felade.length, felade[0].type.startsWith("image/"))}
+          rad={KOM_INTE_FRAM_RAD}
+        >
+          <button type="button" onClick={() => void forsokIgen()} className={`${PRIMARKNAPP_KLASS} mt-3`}>
+            {FORSOK_IGEN}
+          </button>
+        </Varningsruta>
+      ) : null}
+
+      {/* Fattas nagot efter avlasningen star det forst, och det grona
+          beskedet vantar tills allt ar ifyllt. */}
+      {saknade.size > 0 ? (
+        <Varningsruta
+          rubrik={saknasRubrik(saknade)}
+          rad={
+            beloppetOklart && saknade.size === 1
+              ? ROT_AVRAKNING_OKLAR_BESKED
+              : saknasRad(saknade.size, nagotAutoifyllt)
+          }
+        />
+      ) : avlasningKord === true && nagotAutoifyllt ? (
         <Bekraftelseruta>
-          {allaTreLasta
+          {olasta.size === 0
             ? "Belopp, datum och leverantör är ifyllda från kvittot – kontrollera att de stämmer innan du sparar."
             : "Fälten som kunde läsas är ifyllda från kvittot – kontrollera att de stämmer innan du sparar."}
         </Bekraftelseruta>
@@ -1411,12 +1446,8 @@ export function NyKostnadForm({
         obligatoriskt
         markering={avlast.belopp ? AVLAST : undefined}
         fel={faltfel.totalbelopp}
-        hjalp={
-          (rotAvrakningOklar && avlasningKord === true && falt.belopp.trim() === ""
-            ? ROT_AVRAKNING_OKLAR_BESKED
-            : faltStatus(falt.belopp.trim() === "")) ??
-          totalbeloppHjalptext(rotUtnyttjat)
-        }
+        fattas={saknade.has("belopp") && !beloppetOklart ? SAKNAS_VID_FALTET.belopp : undefined}
+        hjalp={beloppetOklart ? ROT_AVRAKNING_OKLAR_BESKED : totalbeloppHjalptext(rotUtnyttjat)}
       >
         <BeloppFalt
           name="totalbelopp"
@@ -1438,12 +1469,12 @@ export function NyKostnadForm({
           avlasningen last ett ROT-belopp ur fakturan (ingen gissning – det
           star dar), hopfalld annars. Ett enda falt – ROT-beloppet i kronor. */}
       <JaNejSektion
-        etikett="Drogs ROT av på fakturan?"
+        etikett={AVDRAG_FRAGA}
         ja={rotOppen}
         onSvar={setRotOppen}
       >
         <Falt
-          etikett="ROT-avdrag"
+          etikett={AVDRAG_ETIKETT}
           markering={avlast.rot ? AVLAST : undefined}
           fel={faltfel.rot_utnyttjat}
           hjalp="Beloppet står på fakturan som det avdrag som redan dragits av. Anges i kronor, inte procent."
@@ -1499,7 +1530,8 @@ export function NyKostnadForm({
         etikett={DATUM_ETIKETT}
         obligatoriskt
         markering={avlast.datum ? AVLAST : undefined}
-        hjalp={faltStatus(falt.datum.trim() === "") ?? DATUM_HJALPTEXT}
+        fattas={saknade.has("datum") ? SAKNAS_VID_FALTET.datum : undefined}
+        hjalp={DATUM_HJALPTEXT}
       >
         {/* Formularets meddelande gar till faltet, som sjalv avgor att
             bara ett visas – har faltet ett eget ("Ogiltig dag.") vinner det.
@@ -1523,16 +1555,14 @@ export function NyKostnadForm({
 
       {/* Kvittodatum utanfor innehavet (docs/design.md): under det falt som
           bar kvittots datum. */}
-      <KvittodatumNotis notis={kvittodatumNotis(kvittodatum, innehav)} />
+      <KvittodatumNotis datum={kvittodatum} notis={kvittodatumNotis(kvittodatum, innehav)} />
 
       <Falt
         etikett="Leverantör"
         obligatoriskt
         markering={avlast.leverantor ? AVLAST : undefined}
         fel={faltfel.leverantor}
-        hjalp={
-          faltStatus(falt.leverantor.trim() === "")
-        }
+        fattas={saknade.has("leverantor") ? SAKNAS_VID_FALTET.leverantor : undefined}
       >
         <input
           type="text"
@@ -1575,21 +1605,6 @@ export function NyKostnadForm({
           fem falt, inget mer"). Klassificeringen – och kopplingen till en
           gruppering – gors i genomgangen nar anvandaren sjalv vill. */}
       <input type="hidden" name="utkast_id" value={utkastId ?? ""} />
-
-      {/* En misslyckad uppladdning vid filvalet blockerar inte sparningen
-          (kvittot ligger kvar som utkast) men visas sa att den gar att gora om
-          via krysset och ett nytt val. */}
-      {/* Namnger filen: med flera valda filer var det annars bara ramen
-          runt miniatyren – en farg – som pekade ut vilken. role="alert", sa
-          att beskedet nar den som inte ser rutorna. */}
-      {(() => {
-        const felade = filer.filter((f) => filstatus[filnyckel(f)]?.fel).map((f) => f.name || "En bilaga");
-        return felade.length > 0 ? (
-          <p role="alert" className="font-granssnitt text-sm text-accent">
-            {uppladdningenFallerText(felade)}
-          </p>
-        ) : null;
-      })()}
 
       {/* Ett fel som inte hor till nagot falt – natverket, servern, en bilaga
           efter sparandet. Meddelas och tar fokus, sa att den som tryckte pa
@@ -1975,7 +1990,9 @@ function Bilagerad({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate font-granssnitt text-sm text-text-primar">{filnamn}</p>
-        <p className="font-granssnitt text-sm text-text-sekundar">{storlek}</p>
+        <p className={`font-granssnitt text-sm ${fel ? "font-medium text-accent-mork" : "text-text-sekundar"}`}>
+          {fel ? INTE_SPARAD : storlek}
+        </p>
       </div>
       <button
         type="button"

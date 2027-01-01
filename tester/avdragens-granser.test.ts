@@ -53,7 +53,7 @@ describe("gränserna, var för sig", () => {
 
   it("ROT lika med beloppet avvisas – gränsen är sträng", () => {
     expect(avdragensFel({ ...BAS, rot: 1_000_000, forsakring: 0 })?.fel).toBe(
-      `Ange ett ROT-avdrag mindre än ${kr(1_000_000)} – det är vad kvittot kostade.`,
+      `Ange ett avdrag mindre än ${kr(1_000_000)} – det är vad kvittot kostade.`,
     );
   });
 
@@ -73,7 +73,7 @@ describe("gränserna, var för sig", () => {
 
   it("var för sig rimliga, tillsammans för mycket: summan avvisas", () => {
     expect(avdragensFel({ ...BAS, rot: 600_000, forsakring: 500_000 })?.fel).toBe(
-      `ROT-avdraget och försäkringsersättningen blir tillsammans ${kr(1_100_000)}, men kvittot kostade ${kr(1_000_000)}.`,
+      `Avdraget på fakturan och försäkringsersättningen blir tillsammans ${kr(1_100_000)}, men kvittot kostade ${kr(1_000_000)}.`,
     );
   });
 
@@ -81,7 +81,7 @@ describe("gränserna, var för sig", () => {
     expect(
       avdragensFel({ bas: 400_000, harPrivatDel: true, rot: 500_000, forsakring: 0 })?.fel,
     ).toBe(
-      `Ange ett ROT-avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
+      `Ange ett avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
     );
   });
 });
@@ -149,7 +149,7 @@ describe("ändringsläget: basen är kvittots del som hör till bostaden", () =>
     h.kostnadFindFirst.mockResolvedValue(kvittoMedPrivatDel());
     const r = await redigeraKostnad({}, formular({ rot_utnyttjat: "5 000" }));
     expect(r.fel).toBe(
-      `Ange ett ROT-avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
+      `Ange ett avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
     );
     // Meningen hor till ROT-faltet och visas dar (docs/design.md).
     expect(r.falt).toBe("rot_utnyttjat");
@@ -184,7 +184,7 @@ describe("dela upp kvittot: en ny privat rad får inte krympa bostadens del unde
     }
     const r = await delaUppKostnad({}, f);
     expect(r.fel).toBe(
-      `Ange ett ROT-avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
+      `Ange ett avdrag mindre än ${kr(400_000)} – det är vad kvittot kostade utan den privata delen.`,
     );
     expect(h.transaction).not.toHaveBeenCalled();
   });

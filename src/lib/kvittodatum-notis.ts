@@ -14,6 +14,7 @@
  */
 
 import { dateratForeTilltradet } from "@/doman/atgardsberakning";
+import { idagISverige } from "@/lib/datum";
 
 /** Kvittodatumets namn pa varje skarm (docs/design.md, "Datumen, sedan
  *  2026-12-21"): formularet, lasläget och andringsläget. Samma dag med tva
@@ -22,6 +23,14 @@ export const KVITTODATUM_ETIKETT = "Datum på kvittot eller fakturan";
 
 /** Hjalptexten under faltet, i formularet och i andringsläget. */
 export const KVITTODATUM_HJALPTEXT = "Det avgör vilket år kvittot hör till.";
+
+/** Ett kvitto daterat efter i dag (docs/design.md, "Kvittodatum utanför
+ *  innehavet"): oftast ett feltypat ar. En upplysning, aldrig en sparr. */
+export const FRAMTID_RUBRIK = "Datumet ligger i framtiden";
+export const FRAMTID_RAD = "Kontrollera året.";
+export function iFramtiden(datum: string, idag: string = idagISverige()): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum > idag;
+}
 
 export interface Innehavsgranser {
   /** ISO-datum ("YYYY-MM-DD"). */

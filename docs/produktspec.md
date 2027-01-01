@@ -748,7 +748,7 @@ Efter att bilagan laddats upp har fältgruppen därför tre tillstånd:
 | Läge | Vad användaren ser |
 |---|---|
 | Allt avläst | "Belopp, datum och leverantör är ifyllda från kvittot – kontrollera att de stämmer." Inga rader under fälten |
-| Något fält kunde inte läsas | "Fälten som kunde läsas är ifyllda från kvittot – kontrollera att de stämmer." Plus en rad **endast** under de fält som saknas |
+| Något fält kunde inte läsas | En ruta överst som säger vad som saknas, och en mening **endast** vid de fält som saknas. Se `docs/design.md`, *När något inte kom med* |
 | Avläsningen kördes inte | Ett meddelande över hela fältgruppen: kvittot är sparat, uppgifterna får fyllas i själv |
 
 **Säg inte samma sak två gånger.** Ett meddelande över gruppen och sedan en identisk rad under varje fält gör ett kort formulär till en vägg av text, och då slutar raderna betyda något. Lyckades allt bär gruppmeddelandet beskedet ensamt. Lyckades två av tre är det den tredje som ska ha text – den raden betyder då något, just för att den är den enda.
