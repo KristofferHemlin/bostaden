@@ -187,7 +187,7 @@ Svensk formatering genomgående: `1 020,95 kr` med hårt mellanslag som tusental
 
 **Öre visas bara när de är skilda från noll.** `7 925,90 kr` behåller sina, men ett jämnt belopp skrivs `1 200 kr` och inte `1 200,00 kr`. Två nollor efter ett jämnt belopp är brus, och de gör dessutom att blicken letar efter en decimal som inte finns. Gäller all utskrift av belopp, inte bara tröskeln.
 
-**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen.
+**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen. **Punkten är ett decimaltecken också när hon skriver den:** `1020.95` skrivet tecken för tecken blir `1 020,95`, aldrig `102 095`. Rättat 2027-01-01. Till dess hamnade markören före kommat, och beloppet sparades hundra gånger för stort. Ett decimaltecken först ger en nolla före: `.50` blir `0,50`.
 
 Formateringen får aldrig störa inmatningen: markören ska stanna där användaren har den, det ska gå att radera bakåt genom avgränsarna, och klistrar man in ett belopp från annat håll ska både `4000000`, `4 000 000` och `4.000.000` tolkas rätt. Fälten använder numeriskt tangentbord på mobil.
 
@@ -4535,7 +4535,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 |---|---|
 | Bidraget, frågan | *"Har du fått bidrag för något av arbetena?"* |
 | Bidraget, frågan, delad bostad | *"Har ni fått bidrag för något av arbetena?"* |
-| Bidraget, hjälpen | *"Till exempel statligt bidrag för energieffektivisering eller solceller, eller kommunens bostadsanpassningsbidrag. ROT och grön teknik räknas inte hit."* |
+| Bidraget, hjälpen | *"Till exempel statligt bidrag för energieffektivisering, radon eller solceller, eller kommunens bostadsanpassningsbidrag. Räkna också med bidrag som är beviljat men inte utbetalt än. ROT och grön teknik räknas inte hit."* |
 | Bidraget, hjälpen, tillägg för en bostadsrätt | *"Bidrag till föreningen räknas inte hit."* |
 | Bidraget, när arbetet ändrats sedan svaret | *"Arbetet har ändrats sedan du svarade. Stämmer bidraget fortfarande?"* |
 | Bidraget, vilket arbete | *"Vilket arbete gällde bidraget?"* |
@@ -4543,7 +4543,8 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Bidraget, inget arbete valt | *"Välj minst ett arbete."* |
 | Bidraget, beloppet | *"Hur mycket fick du i bidrag?"* |
 | Bidraget, beloppet, delad bostad | *"Hur mycket fick ni i bidrag?"* |
-| Bidraget, fältets hjälp | *"Står i beslutet. Gällde bidraget flera arbeten, skriv den del som gäller det här."* |
+| Bidraget, fältets hjälp | *"Står i beslutet om utbetalning. Gällde bidraget flera arbeten, skriv den del som gäller det här."* |
+| Bidraget, pdf:ens förklaring av Kostnad | *"Kostnad är kvittots summa utan ROT, grön teknik, försäkringsersättning, bidrag du har skrivit in i appen och det som inte hörde till bostaden. Har du fått något annat bidrag från stat eller kommun ska det också räknas bort."* |
 | Bidraget, raden om det betalda | *"Du betalade"* |
 | Bidraget, raden om det betalda, delad bostad | *"Ni betalade"* |
 | Bidraget, summan | *"Kvar efter bidraget"* |

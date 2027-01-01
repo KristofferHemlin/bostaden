@@ -25,6 +25,18 @@ function antalSignifikanta(text: string): number {
   return (text.match(/[\d,]/g) ?? []).length;
 }
 
+/** Hur manga signifikanta tecken markoren ska sta efter nar texten formaterats.
+ *  Formateringen kan lagga till ett: punkten som blir decimalkomma, och nollan
+ *  fore ett inledande decimaltecken. Raknades de inte hamnade markoren fore
+ *  kommat, och 1020.95 blev 102 095 kr (funnet 2027-01-01 i produktionen). */
+function signifikantaForeMarkoren(ra: string, markor: number): number {
+  const fore = ra.slice(0, markor);
+  const punktBlirKomma =
+    !ra.includes(",") && fore.includes(".") && formateraBeloppInmatning(ra).includes(",");
+  const nollaForst = /^[^\d]*[.,]/.test(fore) && formateraBeloppInmatning(ra).startsWith("0,");
+  return antalSignifikanta(fore) + (punktBlirKomma ? 1 : 0) + (nollaForst ? 1 : 0);
+}
+
 function positionEfterSignifikanta(text: string, antal: number): number {
   if (antal <= 0) return 0;
   let sedda = 0;
@@ -76,7 +88,7 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
   function hanteraAndring(e: React.ChangeEvent<HTMLInputElement>) {
     const ra = e.target.value;
     const markor = e.target.selectionStart ?? ra.length;
-    tillampa(ra, antalSignifikanta(ra.slice(0, markor)));
+    tillampa(ra, signifikantaForeMarkoren(ra, markor));
   }
 
   function hanteraTangent(e: React.KeyboardEvent<HTMLInputElement>) {

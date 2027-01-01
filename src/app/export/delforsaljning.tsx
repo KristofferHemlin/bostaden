@@ -91,7 +91,7 @@ export function DelforsaljningKort({
         ) : null}
       </section>
     </Kort>
-    {bostadsratt ? null : <ResultatetsDelKort resultat={d.resultat} />}
+    {bostadsratt ? null : <ResultatetsDelKort resultat={d.resultat} egen />}
     </>
   );
 }

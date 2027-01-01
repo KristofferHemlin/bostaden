@@ -10,7 +10,7 @@ export function bidragsFraga(ni: boolean): string {
   return `Har ${ni ? "ni" : "du"} fått bidrag för något av arbetena?`;
 }
 export const BIDRAG_HJALP =
-  "Till exempel statligt bidrag för energieffektivisering eller solceller, eller kommunens bostadsanpassningsbidrag. ROT och grön teknik räknas inte hit.";
+  "Till exempel statligt bidrag för energieffektivisering, radon eller solceller, eller kommunens bostadsanpassningsbidrag. Räkna också med bidrag som är beviljat men inte utbetalt än. ROT och grön teknik räknas inte hit.";
 export const BIDRAG_HJALP_FORENINGEN = "Bidrag till föreningen räknas inte hit.";
 export function bidragsHjalp(upplatelseform: Upplatelseform): string {
   return upplatelseform === "bostadsratt" ? `${BIDRAG_HJALP} ${BIDRAG_HJALP_FORENINGEN}` : BIDRAG_HJALP;
@@ -26,7 +26,7 @@ export function hurMycketBidrag(ni: boolean): string {
 }
 export const BIDRAG_FALT = "Belopp i kronor";
 export const BIDRAG_FALT_HJALP =
-  "Står i beslutet. Gällde bidraget flera arbeten, skriv den del som gäller det här.";
+  "Står i beslutet om utbetalning. Gällde bidraget flera arbeten, skriv den del som gäller det här.";
 export function bidragBetalade(ni: boolean): string {
   return ni ? "Ni betalade" : "Du betalade";
 }

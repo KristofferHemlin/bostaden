@@ -43,7 +43,7 @@ export const PDF_OCKSA_BOSTADSRATT =
 export const PDF_KOLUMN_KVITTOT = "Kvittot";
 export const PDF_KOLUMN_KOSTNAD = "Kostnad";
 export const PDF_KOSTNAD_FORKLARING =
-  "Kostnad är kvittots summa utan rotavdrag, försäkringsersättning och det som inte hörde till bostaden.";
+  "Kostnad är kvittots summa utan ROT, grön teknik, försäkringsersättning, bidrag du har skrivit in i appen och det som inte hörde till bostaden. Har du fått något annat bidrag från stat eller kommun ska det också räknas bort.";
 export const PDF_INTE_MED = "Inte med i summan";
 export const PDF_UTAN_BELOPP = "Saknar belopp";
 export const PDF_INGEN_FIL = "Ingen fil sparad";

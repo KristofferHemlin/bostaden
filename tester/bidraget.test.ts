@@ -6,6 +6,7 @@ import { delforsaljningar } from "@/doman/delforsaljning";
 import { byggK6aExport, type K6aIndata } from "@/doman/export-k6a";
 import { betaltEfterForsakringen, fordelaForsakring } from "@/doman/forsakring";
 import type { Kostnad, Projekt } from "@/doman/typer";
+import { PDF_KOSTNAD_FORKLARING } from "@/lib/underlagspdf";
 import * as bidrag from "@/lib/bidrag-text";
 import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { REGELPARAMETRAR, kostnad, projekt } from "./_hjalp";
@@ -200,6 +201,7 @@ describe("lydelserna är design.md:s", () => {
     ["beloppet", bidrag.hurMycketBidrag(false)],
     ["beloppet, delad bostad", bidrag.hurMycketBidrag(true)],
     ["fältets hjälp", bidrag.BIDRAG_FALT_HJALP],
+    ["pdf:ens förklaring av Kostnad", PDF_KOSTNAD_FORKLARING],
     ["raden om det betalda", bidrag.bidragBetalade(false)],
     ["raden om det betalda, delad bostad", bidrag.bidragBetalade(true)],
     ["summan", bidrag.KVAR_EFTER_BIDRAGET],
