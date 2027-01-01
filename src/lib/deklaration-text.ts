@@ -2,6 +2,7 @@
 // kalla i koden; provet tester/deklarationer-lydelser.test.ts haller dem lika
 // med designfilen.
 
+import { bidragsFraga } from "@/lib/bidrag-text";
 import type { Blankettnamn } from "@/doman/blankett";
 import type { Agarsatt, Deklaration, Deklarationsfraga, Fragegrupp, Fragenyckel, Kvittofraga } from "@/doman/deklarationer";
 import { formateraKronor } from "@/lib/format";
@@ -146,6 +147,7 @@ export function gruppRubrik(grupp: Fragegrupp, slag: Deklaration["slag"]): strin
   if (grupp === "bostaden") return "Bostaden";
   if (grupp === "forsaljningen") return "Försäljningen";
   if (grupp === "kvittona") return "Kvittona";
+  if (grupp === "bidraget") return "Bidrag";
   return slag === "slut" ? "Skicket när bostaden såldes" : "Skicket när du sålde andelen";
 }
 
@@ -170,6 +172,8 @@ export function fragansText(
       return SAMMA_DEL_FRAGA;
     case "redan_deklarerad":
       return "Har du redan deklarerat den försäljningen?";
+    case "bidrag":
+      return bidragsFraga(delad);
   }
 }
 

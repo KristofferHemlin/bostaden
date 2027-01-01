@@ -103,8 +103,8 @@ Ordningen är bindande.
       radens_betalda   = radens_belopp * rot_faktor
       avdragsgrundande = radens_betalda - radens_ersattning
       reduktionsfaktor = avdragsgrundande / radens_belopp
-    radens_ersattning = projektets forsakringsersattning, fördelad
-      över projektets rader efter radens_betalda (se nedan)
+    radens_ersattning = projektets forsakringsersattning och bidrag,
+      fördelade över projektets rader efter radens_betalda (se nedan)
 
 2.  grundforbattringsdel:
       nybyggnad | planlosning | nytt_tillagg → hela avdragsgrundande
@@ -152,6 +152,16 @@ Ordningen är bindande.
 
 **Är ersättningen större än det hon betalade minskar överskottet inköpspriset** (45 kap. 26 § inkomstskattelagen, och Skatteverkets ställningstagande 2010-10-01). Appen räknar inte ut det, men säger det vid fältet. Det är en känd lucka, noterad 2026-12-09.
 
+**Bidraget hör till projektet — beslutat av Kristoffer 2027-01-01.** En utgift som täckts av ett bidrag från stat eller kommun räknas inte med (44 kap. 18 § inkomstskattelagen). Regeln står i kapitlet som gäller både fastighet och bostadsrätt. Exempel är bidrag för energieffektivisering eller solceller och kommunens bostadsanpassningsbidrag. ROT och grön teknik är skattereduktioner och inte bidrag. Ett bidrag till bostadsrättsföreningen gäller föreningens kostnad och räknas inte hit.
+
+**Frågan ställs sist i deklarationsförslaget**, en gång per försäljning där minst ett arbete räknas för läsaren efter steg 1–4, med bidragen borträknade ur urvalet. Den har inget förval och är obligatorisk: inga belopp visas förrän den är besvarad. Hon pekar ut vilket arbete bidraget gällde och hur mycket, för annars vet appen inte vilket år och vilken ruta det hör till. Svaret sparas i `projekt.erhallet_bidrag`: null är obesvarat och 0 ett svar. Det är ett faktum om arbetet och är gemensamt för bostaden. **Ett obesvarat bidrag dras inte av i beräkningen**, men når aldrig en deklaration, eftersom den väntar på svaret.
+
+**Bidraget dras i steg 1, efter ROT och försäkringsersättningen**, alltså före tröskeln och på kvittonas år, inte på året det betalades ut. Att det dras före tröskeln är härlett ur regeln för försäkringsersättningen. Ingen källa säger det rakt ut, och det ger det lägre avdraget. Inom projektet fördelas det efter det hon själv betalade för varje rad efter ROT och försäkringen, och delarna summerar till exakt bidraget. `radens_ersattning` i formeln är försäkringens och bidragets del tillsammans.
+
+**Gränsen är `0 < bidrag ≤` det hon betalade för projektet efter ROT och försäkringen.** Lika med är tillåtet, som för försäkringen. Ändras det hon betalade ställs frågan igen med det gamla svaret ifyllt (`projekt.erhallet_bidrag_bas`), och tills dess gäller `min(bidrag, betalat)`.
+
+**Räkneexempel, som också är testfall:** tilläggsisolering för 80 000 kr med 20 000 kr i bidrag räknas med **60 000 kr**. Ett arbete för 12 000 kr med 8 000 kr i bidrag, utan något annat det året, har 4 000 kr kvar. Det är under tröskeln, och avdraget är **0 kr**.
+
 **`kostnad.forsakringsersattning` är borttagen sedan 2026-12-11.** Kolumnen fanns före regeln, kunde aldrig fyllas i, skrevs och lästes inte sedan 2026-12-09 och var tom i produktionen när den togs bort. Godkänt av Kristoffer (migreringen `20261211120000_ta_bort_foreningstal`).
 
 **Tidsgränsen räknas bort före tröskeln, skickbedömningen efter.** Det är den enda ordningen som stämmer med Skatteverkets verktyg, och den är lätt att få fel. En reparation som fallit ur femårsfönstret kan inte lyfta året över tröskeln. En reparation vars skick knappt förbättrats räknas däremot med hela sitt underlag i tröskelprövningen, även om avdraget blir nästan noll.
@@ -177,7 +187,8 @@ Ordningen är bindande.
 | `merkostnad` | `0 < merkostnad < belopp` | Är premien hela kostnaden var det likvärdiga bytet gratis. Skatteverkets egen gräns, avläst i deras e-tjänst. Gäller projektets belopp, inte ett enskilt kvittos |
 | `rot_utnyttjat` | `0 ≤ rot < bostadens_del` | ROT är en skattereduktion på **arbetsdelen** av en faktura och kan aldrig vara hela den. En hantverkare ställer aldrig ut en faktura där avdraget är lika stort som eller större än det fakturan går på |
 | `forsakringsersattning` | `0 ≤ ersättning ≤` det hon betalade för projektet, summan av `radens_betalda` | **Lika med är tillåtet här**, till skillnad från de andra: en försäkring kan ha betalat hela skadan, och då finns ingen egen utgift att dra av. Mer än så är alltid fel. Gäller projektets svar; per rad håller gränsen av sig själv genom fördelningen. Ändras projektets innehåll ställs frågan igen, med det gamla svaret förifyllt, och tills dess gäller `min(ersättning, betalat)` |
-| summan | `rot + ersättning ≤ bostadens_del`, per rad | Var för sig rimliga, tillsammans kan de äta upp hela kostnaden |
+| `erhallet_bidrag` | `0 < bidrag ≤` det hon betalade för projektet efter ROT och försäkringen | Som försäkringen: ett bidrag kan ha betalat allt som var kvar, men aldrig mer |
+| summan | `rot + ersättning + bidrag ≤ bostadens_del`, per rad | Var för sig rimliga, tillsammans kan de äta upp hela kostnaden |
 | privat belopp | `0 < privat < belopp` | Noll är ingen uppdelning, och är allt privat hör kvittot inte till bostaden alls utan i *Räknas inte*. Gäller kvittots totalbelopp, inte bostadens del, eftersom det är den privata delen som definierar bostadens del |
 
 **Den privata gränsen flyttade hit 2026-10-27.** Den bodde till dess bara i `docs/produktspec.md`, alltså i den fil som inte får innehålla regler, medan den här filen bara hade summan `rot + privat < totalbelopp`. Koden prövade den hela tiden. En regel som avgör ett tal och saknas i den ensamma källan är samma fel som en dubblett, fast åt andra hållet.
@@ -366,6 +377,7 @@ Inga avdrag för grundförbättringar i småhus före 1952, eller i bostadsrätt
 - Den del av arbetskostnaden som motsvaras av utnyttjad ROT-skattereduktion
 - Den del av utgiften som motsvaras av skattereduktion för grön teknik (44 kap. 14 § inkomstskattelagen). Den skrivs i samma fält som ROT, `rot_utnyttjat`, och räknas på samma sätt överallt där den här filen säger ROT. Beslutat av Kristoffer 2027-01-01
 - Utgift täckt av försäkringsersättning
+- Utgift täckt av bidrag från stat eller kommun (44 kap. 18 § inkomstskattelagen)
 - I bostadsrätt: sådant föreningen ansvarar för
 - Reparation och underhåll om bostaden var nybyggd när den förvärvades – utom vid ombildning från hyresrätt, då lägenheten fanns och var använd. Villkoret är `nybyggd_vid_forvarv` och inte `ombildning_fran_hyresratt`
 
@@ -544,6 +556,7 @@ Frågorna per försäljning:
 - för en delförsäljning: om den redan är deklarerad
 - vid slutförsäljningen, för varje kvitto daterat efter försäljningsdatumet: gjordes arbetet före försäljningen (se *Försäljningsgränsen*)
 - för varje kvitto som saknar projekt, belopp eller datum, eller som är ett utkast, och för varje projekt som väntar på sina frågor: se *Kvittona efter försäljningen*
+- sist, när minst ett arbete räknas: om hon fått bidrag för något av arbetena (se *Bidraget hör till projektet*)
 
 **Skickfrågan ställs bara där svaret kan ändra ett tal — beslutat av Kristoffer 2026-12-07.** Till dess frågade slutförsäljningen om skicket för varje bytt projekt läsaren ägde något av, också en reparation utanför femårsfönstret eller före tillträdet, vars underlag redan är noll. Upptäckt i produktionen med Hammartallen. Urvalet är nu detsamma som delförsäljningens, och det omfattar regeln att den som köpt in sig inte svarar för ett arbete från före sin tid, eftersom hennes del av det är 0 %. Skickflödet, försäljningsflödets ordning och checklistan frågar om samma projekt.
 

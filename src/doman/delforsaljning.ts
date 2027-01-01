@@ -36,6 +36,7 @@
 
 import { avrundaUppatTillKronor } from "./berakningar";
 import { andelPaDatum, bostadensAnskaffning, kopetsAnskaffning, type Agarperiod } from "./agarperioder";
+import { projektSomBidragsfraganGaller } from "./bidragsfragan";
 import { bostadsfragornaKanAndra } from "./forsta-agaren-fragan";
 import { byggK6aExport, VantarPaBostadsfragor, type K6aExport, type K6aIndata } from "./export-k6a";
 import { medSvar } from "./vantande-underlag";
@@ -68,6 +69,8 @@ export interface Delforsaljning {
   /** Svaret om forsta agaren kan andra ett tal i den har delforsaljningen
    *  (src/doman/forsta-agaren-fragan.ts, Kristoffer 2026-12-22). */
   bostadsfragorKanAndra: boolean;
+  /** Arbetena fragan om bidrag galler (src/doman/bidragsfragan.ts). */
+  bidragsprojekt: ReadonlySet<string>;
   /** forsaljningspris - forsaljningsutgifter - inkopspris - forbattringar,
    *  i oren. Negativt ar en forlust. Null nar nagot av talen saknas. */
   resultat: number | null;
@@ -214,6 +217,7 @@ export function delforsaljningar(
       reparationer: rep,
       skickfragor,
       bostadsfragorKanAndra: bostadsfragornaKanAndra(del),
+      bidragsprojekt: projektSomBidragsfraganGaller(del),
       resultat,
     });
   }

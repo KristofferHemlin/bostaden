@@ -345,6 +345,13 @@ model projekt {
   // Vad hon betalade for projektet (efter ROT) nar fragan besvarades. Skiljer
   // det sig i dag stalls fragan igen. Null for nej och obesvarat.
   forsakringsersattning_bas Int?
+  // Bidrag fran stat eller kommun for hela projektet, i oren (CLAUDE.md,
+  // "Bidraget hör till projektet", beslutat 2027-01-01). Null = obesvarat;
+  // 0 = inget bidrag. Dras efter ROT och forsakringsersattningen.
+  erhallet_bidrag           Int?
+  // Vad hon betalade for projektet (efter ROT och forsakringen) nar fragan
+  // besvarades. Skiljer det sig i dag stalls fragan igen. Null for nej.
+  erhallet_bidrag_bas       Int?
   skick_forvarv           Int? // fraga 6, 0-5, stalls bara nar atgarden har en reparationsdel
   skick_forsaljning       Int? // fraga 7, 0-5, null fram till forsaljningen
   motivering              String? // fraga 8, "hur vet du det?" – fritext, valfri, bar bevisningen

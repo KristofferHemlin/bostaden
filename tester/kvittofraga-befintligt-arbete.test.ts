@@ -79,7 +79,7 @@ async function seeda({ koket = true }: { koket?: boolean } = {}) {
   });
   db.lagg("medlemskap", { anvandare_id: LINA, bostad_id: X, agarandel: 100 });
   if (koket) {
-    db.lagg("projekt", { id: KOKET, bostad_id: X, namn: "Köket", ar: 2024, atgardstyp: "nybyggnad", skapad_at: datum("2024-01-01") });
+    db.lagg("projekt", { id: KOKET, bostad_id: X, namn: "Köket", ar: 2024, erhallet_bidrag: 0, atgardstyp: "nybyggnad", skapad_at: datum("2024-01-01") });
     db.lagg("kostnad", {
       id: KOKSKVITTO, bostad_id: X, leverantor: "Kökshuset", totalbelopp: 4_000_000,
       dokumentdatum: datum("2024-04-01"), betaldatum: datum("2024-04-01"), skapad_at: datum("2024-04-01"),

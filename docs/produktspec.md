@@ -367,6 +367,8 @@ En åtgärd. Klassificeringen sitter här, inte på kostnaden.
 | merkostnad | int? | ören, obligatorisk när `battre_kvalitet` är true; gränserna står i `CLAUDE.md` |
 | merkostnad_bas | int? | ören, projektets belopp när merkostnaden besvarades; tom för svar från före 2026-10-18, och de raderas vid lanseringen |
 | forsakringsersattning | int? | ören, vad försäkringen betalade för projektet; null = obesvarat, räknas som nej. Fördelningen och gränsen står i `CLAUDE.md` |
+| erhallet_bidrag | int? | ören, bidrag från stat eller kommun för projektet; null = obesvarat, 0 = inget. Regeln står i `CLAUDE.md` |
+| erhallet_bidrag_bas | int? | ören, vad hon betalade för projektet när bidragsfrågan besvarades; skiljer det sig i dag ställs frågan igen |
 | forsakringsersattning_bas | int? | ören, vad hon betalade för projektet när försäkringsfrågan besvarades; skiljer det sig i dag ställs frågan igen |
 | skick_forvarv | int? | skickskalan, se `CLAUDE.md`; ställs i klassificeringen |
 | skick_forsaljning | int? | skickskalan, se `CLAUDE.md`; null fram till försäljningen |

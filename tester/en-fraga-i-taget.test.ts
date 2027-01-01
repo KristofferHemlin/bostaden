@@ -59,6 +59,7 @@ import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import { sparaSkickVidDelforsaljning } from "@/app/export/delforsaljning-actions";
 import {
   sparaArbeteForeForsaljningen,
+  sparaBidrag,
   sparaForsaljningspriset,
   sparaForsaljningsutgifter,
   sparaKopkostnader,
@@ -112,7 +113,7 @@ beforeEach(async () => {
     bostad_id: X, anvandare_id: DORIS, inbjudan_id: INBJUDAN, fran: datum("2024-03-01"), andel: 50, forvarvssatt: "kop",
     inkopspris: 150_000_000n,
   });
-  db.lagg("projekt", { id: PROJ, bostad_id: X, namn: "Fasad", ar: 2022, atgardstyp: "utbytt", skick_forvarv: 0, battre_kvalitet: false });
+  db.lagg("projekt", { id: PROJ, bostad_id: X, namn: "Fasad", ar: 2022, atgardstyp: "utbytt", skick_forvarv: 0, battre_kvalitet: false, erhallet_bidrag: 0 });
   kvitto(undefined, "2022-05-01", 2_000_000);
   // Daterat efter försäljningen (CLAUDE.md, "Försäljningsgränsen").
   kvitto(EFTER, "2026-07-01", 1_000_000);
@@ -155,6 +156,7 @@ const SVARENS_FALT: Record<string, Falt[]> = {
   redan_deklarerad: [{ rad: salde, falt: "redan_deklarerad" }],
   skick: [{ rad: fasaden, falt: "skick_forsaljning" }],
   arbete_fore_forsaljning: [{ rad: efter, falt: "arbete_fore_forsaljning" }],
+  bidrag: [{ rad: fasaden, falt: "erhallet_bidrag" }],
 };
 
 /** Tommer varje svar och ger en funktion som skriver tillbaka en fragas. */
@@ -203,7 +205,16 @@ function formular(form: Element, svar: Record<string, string>): FormData {
 
 /** Svarar pa fragan genom formularet som renderades, med samma atgard som
  *  komponenten anvander. Ger atgardens svar, eller null for en sida. */
-async function svaraIFormularet(sida: HTMLElement): Promise<string | null> {
+async function svaraIFormularet(sida: HTMLElement, deklaration: string): Promise<string | null> {
+  // Frågan om bidrag har inget formulär i första steget: Nej sparas direkt.
+  if (sida.querySelector('[data-svar="bidrag"]')) {
+    const fd = new FormData();
+    fd.set("deklaration", deklaration);
+    fd.set("svar", "nej");
+    const r = await sparaBidrag({}, fd);
+    expect(r.fel).toBeUndefined();
+    return "bidrag";
+  }
   const form = sida.querySelector("form");
   if (!form) return null;
   const slag = form.getAttribute("data-svar") ?? (form.querySelector('input[name="projekt_id"]') ? "skick_del" : "");
@@ -285,7 +296,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
         expect(sida!.querySelector("[data-fraga-nr]")?.textContent).toBe(`Fråga ${av - d.kvar + 1} av ${av}`);
         sett.push(`${d.slag}:${vantad.nyckel}`);
 
-        const slag = await svaraIFormularet(sida!);
+        const slag = await svaraIFormularet(sida!, d.id);
         if (slag !== null) {
           slagen.add(slag);
           continue;
@@ -306,7 +317,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
 
     // Varje sorts svar prövades, och varje fråga i båda deklarationerna nåddes.
     expect([...slagen].sort()).toEqual(
-      ["arbete_fore_forsaljning", "direkt", "kopkostnader", "pris", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
+      ["arbete_fore_forsaljning", "bidrag", "direkt", "kopkostnader", "pris", "redan_deklarerad", "sida", "skick_del", "utgifter"].sort(),
     );
     expect(sett).toContain("del:skick");
     expect(sett).toContain("slut:skick");
@@ -353,7 +364,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
           const { sida, dit } = await svaraSidan(slugg(d), { fraga: fragansId(f) });
           expect(dit).toBeNull();
           expect(sida!.querySelector("[data-en-fraga]")?.getAttribute("data-en-fraga")).toBe(fragansId(f));
-          expect(sida!.querySelector("form"), f.nyckel).not.toBeNull();
+          expect(sida!.querySelector("form, [data-svar]"), f.nyckel).not.toBeNull();
           // Ingen "Fråga N av M" när hon ändrar ett svar.
           expect(sida!.querySelector("[data-fraga-nr]")).toBeNull();
         } else if (f.nyckel !== "tilltrade" && f.nyckel !== "andelar") {
@@ -379,13 +390,14 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     expect(svar("datum_pris")).toBe("2026-06-01 · 4 000 000 kr");
     expect(svar("utgifter")).toBe("0 kr");
     expect(svar("arbete_fore_forsaljning")).toBe("Ja");
+    expect(svar("bidrag")).toBe("Nej");
     expect(svar("skick")).toBe("0 Mycket dåligt skick → 0 Mycket dåligt skick");
     const kvitton = lista.querySelector('[data-fraga="kvitton"]')!;
     expect(kvitton.querySelector("[data-svaret]")?.textContent).toBe("1 arbete · 2 kvitton");
     expect(kvitton.querySelector("a")?.getAttribute("href")).toBe("/hogar");
     // Allt besvarat: ingen ruta med det som återstår, och länken till beloppen.
     expect(lista.querySelector("[data-att-svara-pa]")).toBeNull();
-    expect(lista.querySelector("[data-raknare]")?.textContent).toBe("8 av 8 besvarade");
+    expect(lista.querySelector("[data-raknare]")?.textContent).toBe("9 av 9 besvarade");
   });
 
   // Testrundan 2026-12-26: Ali såg bostadens köp, inte sitt eget

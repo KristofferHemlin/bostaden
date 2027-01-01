@@ -61,6 +61,20 @@ export function forsakringForKostnad(kostnad: Kostnad): number {
   return summa;
 }
 
+/** Kvittots del av projektens bidrag fran stat eller kommun, summerad over
+ *  alla projekt (Kostnad.erhallet_bidrag, src/doman/forsakring.ts). */
+export function erhalletBidragForKostnad(kostnad: Kostnad): number {
+  let summa = 0;
+  for (const del of Object.values(kostnad.erhallet_bidrag ?? {})) summa += del;
+  return summa;
+}
+
+/** Det nagon annan betalade av kvittots del i projektet: forsakringen och
+ *  bidraget tillsammans (radens_ersattning i CLAUDE.md, steg 1). */
+function ersattningIProjektet(kostnad: Kostnad, projektId: string): number {
+  return (kostnad.forsakring?.[projektId] ?? 0) + (kostnad.erhallet_bidrag?.[projektId] ?? 0);
+}
+
 /**
  * ROT-faktorn, (bostadens_del - rot_utnyttjat) / bostadens_del (CLAUDE.md,
  * steg 1). Den del av varje krona pa bostaden som hon sjalv betalade. 0 for
@@ -86,7 +100,8 @@ export function avdragsgrundandeBelopp(kostnad: Kostnad): number {
     0,
     bostadensBelopp(kostnad) -
       kostnad.rot_utnyttjat -
-      forsakringForKostnad(kostnad),
+      forsakringForKostnad(kostnad) -
+      erhalletBidragForKostnad(kostnad),
   );
 }
 
@@ -153,7 +168,7 @@ export function bidragForRad(
   projektId: string,
 ): number {
   const betalda = rad.belopp * andelTillProjekt(rad, projektId) * rotFaktor(kostnad);
-  const ersattning = kostnad.forsakring?.[projektId] ?? 0;
+  const ersattning = ersattningIProjektet(kostnad, projektId);
   if (ersattning <= 0 || betalda <= 0) return avrunda(betalda);
   const kvittotsBetalda = beloppForKostnad(kostnad, projektId) * rotFaktor(kostnad);
   return avrunda(Math.max(0, betalda - (ersattning * betalda) / kvittotsBetalda));
@@ -169,7 +184,7 @@ export function reduktionsfaktorForProjekt(kostnad: Kostnad, projektId: string):
   const brutto = beloppForKostnad(kostnad, projektId);
   if (brutto <= 0) return 0;
   const betalda = brutto * rotFaktor(kostnad);
-  const ersattning = kostnad.forsakring?.[projektId] ?? 0;
+  const ersattning = ersattningIProjektet(kostnad, projektId);
   return Math.max(0, betalda - ersattning) / brutto;
 }
 
@@ -190,7 +205,7 @@ export function bidragForKostnad(kostnad: Kostnad, projektId: string): number {
  */
 export function projektSumma(
   kostnader: readonly Kostnad[],
-  projekt: Pick<Projekt, "id" | "forsakringsersattning">,
+  projekt: Pick<Projekt, "id" | "forsakringsersattning" | "erhallet_bidrag">,
 ): number {
   // Projektets forsakringsersattning fordelas har, ur svaret, och aldrig ur
   // det som foljt med kvittona in (CLAUDE.md, 2026-12-09).

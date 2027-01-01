@@ -54,7 +54,7 @@ const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 function utbyte(namn: string, dag: string) {
   const { db } = h;
   const p = db.lagg("projekt", {
-    bostad_id: X, namn, ar: Number(dag.slice(0, 4)), atgardstyp: "utbytt", battre_kvalitet: false, skick_forvarv: 1,
+    bostad_id: X, namn, ar: Number(dag.slice(0, 4)), erhallet_bidrag: 0, atgardstyp: "utbytt", battre_kvalitet: false, skick_forvarv: 1,
   });
   const k = db.lagg("kostnad", {
     bostad_id: X, leverantor: namn, totalbelopp: 2_000_000, dokumentdatum: datum(dag), betaldatum: datum(dag),

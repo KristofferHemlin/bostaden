@@ -156,3 +156,13 @@ export const MERKOSTNAD_TAK_SIDA2 =
  *  inte kan vara sant, förklara det som kan"). */
 export const FORSAKRING_HELA_KOSTNADEN =
   "Försäkringsersättningen täckte hela kostnaden, så det finns ingen egen utgift att dra av.";
+
+/** Detsamma nar det var ett bidrag, eller forsakringen och bidraget
+ *  tillsammans (docs/design.md, "Frågan om bidrag"). */
+export const BIDRAG_HELA_KOSTNADEN = "Bidraget täckte hela kostnaden, så det finns ingen egen utgift att dra av.";
+export const FORSAKRING_OCH_BIDRAG_HELA_KOSTNADEN =
+  "Försäkringen och bidraget täckte hela kostnaden, så det finns ingen egen utgift att dra av.";
+export function ersattningenTackteAlltText(p: { forsakringsersattning?: number | null; erhallet_bidrag?: number | null }): string {
+  if ((p.erhallet_bidrag ?? 0) <= 0) return FORSAKRING_HELA_KOSTNADEN;
+  return (p.forsakringsersattning ?? 0) > 0 ? FORSAKRING_OCH_BIDRAG_HELA_KOSTNADEN : BIDRAG_HELA_KOSTNADEN;
+}

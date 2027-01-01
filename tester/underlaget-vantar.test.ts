@@ -120,10 +120,10 @@ function seeda({ nybyggd = null as boolean | null, sald = true, medAltan = true,
     nybyggd_vid_forvarv: nybyggd, ...(sald ? { forsaljningsdatum: datum("2026-09-15") } : {}),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel });
-  db.lagg("projekt", { id: ALTAN, bostad_id: X, namn: "Ny altan", ar: 2025, atgardstyp: "nybyggnad" });
-  db.lagg("projekt", { id: FORRAD, bostad_id: X, namn: "Nytt förråd", ar: 2024, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: ALTAN, bostad_id: X, namn: "Ny altan", ar: 2025, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: FORRAD, bostad_id: X, namn: "Nytt förråd", ar: 2024, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   db.lagg("projekt", {
-    id: FONSTER, bostad_id: X, namn: "Nya fönster", ar: 2025, atgardstyp: "utbytt",
+    id: FONSTER, bostad_id: X, namn: "Nya fönster", ar: 2025, erhallet_bidrag: 0, atgardstyp: "utbytt",
     battre_kvalitet: false, skick_forvarv: 1, skick_forsaljning: 4,
   });
   if (!kvitton) {
@@ -166,7 +166,7 @@ function seeda({ nybyggd = null as boolean | null, sald = true, medAltan = true,
         dokumentdatum: null, betaldatum: null,
       });
     } else if (t === "oklassificerad") {
-      const p = db.lagg("projekt", { bostad_id: X, namn: "Nytt golv", ar: 2025, atgardstyp: null });
+      const p = db.lagg("projekt", { bostad_id: X, namn: "Nytt golv", ar: 2025, erhallet_bidrag: 0, atgardstyp: null });
       const k = db.lagg("kostnad", {
         bostad_id: X, leverantor: "Golvpoolen", anteckning: "Golv", totalbelopp: 80_000,
         dokumentdatum: datum("2025-09-01"), betaldatum: datum("2025-09-01"),

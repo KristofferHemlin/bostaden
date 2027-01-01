@@ -108,7 +108,7 @@ function seeda({ sald }: { sald: boolean }) {
   h.inloggad = { id: ANNA, email: "anna@exempel.se" };
 }
 function ettKvitto() {
-  const p = h.db.lagg("projekt", { bostad_id: X, namn: "Golv", ar: 2023, atgardstyp: "nybyggnad" });
+  const p = h.db.lagg("projekt", { bostad_id: X, namn: "Golv", ar: 2023, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   const k = h.db.lagg("kostnad", {
     bostad_id: X, leverantor: "Bygg AB", totalbelopp: 5_800_000, dokumentdatum: datum("2023-05-01"),
     betaldatum: datum("2023-05-01"), skapad_at: new Date(Date.UTC(2025, 0, 1)),

@@ -18,6 +18,8 @@ import { kravBostad } from "@/lib/session";
 import { KOPKOSTNADER_SAKNAS, PROJEKTET_VANTAR_PA_MERKOSTNADEN, UTGIFTER_SAKNAS } from "@/lib/deklaration-text";
 import { beloppOmKopplade, merkostnadFragasVid } from "@/doman/kvittokoppling";
 import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
+import { bidragetsFel, VALJ_ETT_ARBETE } from "@/lib/bidrag-text";
+import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopplaKvittonTillProjekt } from "@/lib/kvittokoppling";
 
 export interface DeklarationssvarResultat {
@@ -253,4 +255,49 @@ function omladdaKvittot(kostnadId: string) {
   revalidatePath("/export", "layout");
   revalidatePath(`/kostnad/${kostnadId}`);
   revalidatePath("/kostnad");
+}
+
+/**
+ * Bidraget fran stat eller kommun (CLAUDE.md, "Bidraget hör till projektet").
+ * `svar` ar "nej", eller "ja" med faltet `bidrag-<projekt-id>` for varje
+ * arbete bidraget gallde. Svaret skrivs pa de arbeten fragan galler for
+ * lasaren i den har forsaljningen, och inga andra: urvalet tas fram pa nytt
+ * har, aldrig ur formularet. De hon inte pekat ut far 0, som ar ett svar.
+ */
+export async function sparaBidrag(
+  _foreg: DeklarationssvarResultat,
+  formData: FormData,
+): Promise<DeklarationssvarResultat> {
+  const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const deklaration = String(formData.get("deklaration") ?? "");
+  const svar = String(formData.get("svar") ?? "");
+  if (svar !== "ja" && svar !== "nej") return { fel: "Välj Ja eller Nej." };
+  try {
+    const vy = await hamtaDeklarationerna(bostadId, anvandareId, agarandel);
+    const d = vy.deklarationer.find((x) => x.id === deklaration);
+    const arbeten = d?.fragor.find((f) => f.nyckel === "bidrag")?.bidragsprojekt;
+    if (!arbeten) return { fel: OKAND };
+    const valda = svar === "ja" ? arbeten.filter((p) => formData.has(`bidrag-${p.id}`)) : [];
+    if (svar === "ja" && valda.length === 0) return { fel: VALJ_ETT_ARBETE };
+    const belopp = new Map(valda.map((p) => [p.id, oreFranKronor(String(formData.get(`bidrag-${p.id}`) ?? ""))]));
+    for (const p of valda) {
+      const fel = bidragetsFel(belopp.get(p.id) ?? null, p.betalt, vy.fakta.delad);
+      if (fel) return { fel: arbeten.length > 1 ? `${p.namn}: ${fel}` : fel };
+    }
+    await prisma.$transaction(
+      arbeten.map((p) => {
+        const bidrag = belopp.get(p.id) ?? 0;
+        return prisma.projekt.updateMany({
+          where: { id: p.id, bostad_id: bostadId },
+          data: { erhallet_bidrag: bidrag, erhallet_bidrag_bas: bidrag > 0 ? p.betalt : null },
+        });
+      }),
+    );
+  } catch (fel) {
+    return { fel: serverfelMeddelande(fel, { sida: "export", anrop: "sparaBidrag", anvandareId }) };
+  }
+  omladda(deklaration);
+  // Kvittonas och arbetenas "räknas med" bar bidraget.
+  revalidatePath("/", "layout");
+  return { sparat: true };
 }

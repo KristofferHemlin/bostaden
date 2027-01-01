@@ -178,6 +178,7 @@ describe("delarna i sorteringen", () => {
       laggIHog({}, formular({ byggde_nytt: "nej", andrade_planlosning: "nej", nytt_eller_bytt: "bytt", battre_eller_liknande: "liknande", skick_forvarv: "0" }, [del(HALL)])),
     ).rejects.toThrow("NEXT_REDIRECT");
     for (const p of h.db.tabell("projekt")) if (p.atgardstyp === "utbytt") p.skick_forsaljning = 5;
+    for (const p of h.db.tabell("projekt")) p.erhallet_bidrag = 0;
     await gorDeklarationenKlar(h.db, X, { kvitton: false });
     // Ruta 4: staketet, 10 000 − 2 000. Ruta 5: hallen, 20 000 − 4 000.
     const html = ren(renderToStaticMarkup((await ForsaljningSida({ searchParams: Promise.resolve({}) } as never)) as never));

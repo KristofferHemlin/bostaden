@@ -79,7 +79,7 @@ export function useValSomSparas(vidare: Vidare | undefined, setValt: (v: string)
 }
 
 /** Ett belopp i oren som det skrivs i faltet: "60 000" eller "60 000,50". */
-function somText(oren: number | null): string {
+export function somText(oren: number | null): string {
   if (oren === null) return "";
   const kronor = String(Math.trunc(oren / 100));
   const rest = oren % 100;

@@ -32,6 +32,7 @@ import { deklarationensAdress, svaraAdress, utanForslag } from "@/lib/tillbaka";
 import { antalAttSortera, valjKvittonAdress } from "@/lib/forslagets-vag";
 import { DEKLARATIONSFORSLAG, SEDAN_FRAGAR_VI_OM, vadSaldesDenFor } from "@/lib/underlag-text";
 import { fragansId, ordnadeFragor } from "../../checklista";
+import { BidragSvar } from "../../bidrag-svar";
 import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, PrisSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
 import { FORSALJNINGSPRIS_HELA_BOSTADEN } from "@/app/forsaljning/validering";
 import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
@@ -111,7 +112,8 @@ export default async function SvaraSida({
     >
       <Kort>
         <section className="p-4" data-en-fraga={nyckel}>
-          <h1 className="font-rubrik text-xl text-text-primar">{fraga}</h1>
+          {/* Fragan om bidrag har flera steg, med var sin rubrik. */}
+          {vag.slag === "bidrag" ? null : <h1 className="font-rubrik text-xl text-text-primar">{fraga}</h1>}
           {vag.slag === "sida" ? (
             <Link href={vag.href} className={`${PRIMARKNAPP_KLASS} mt-5`}>
               {SVARA}
@@ -140,6 +142,16 @@ export default async function SvaraSida({
               projekt={vag.projekt}
               href={vag.href}
               fraga={fraga}
+              vidare={vidare}
+            />
+          ) : vag.slag === "bidrag" ? (
+            <BidragSvar
+              key={nyckel}
+              deklaration={d.id}
+              projekt={vag.projekt}
+              fraga={fraga}
+              hjalp={vag.hjalp}
+              ni={vag.ni}
               vidare={vidare}
             />
           ) : vag.slag === "skick_del" && f.projekt ? (

@@ -97,6 +97,7 @@ interface LasVarden {
   /** "varav försäkringen … kr, avgår", eller null utan ersattning
    *  (docs/design.md, "Försäkringsärendet"). */
   forsakring: string | null;
+  bidrag: string | null;
   /** Formaterad kronsträng, eller null nar inget av kvittot ar privat. */
   privatbelopp: string | null;
   /** "1 kr räknas med" nar nagot dragits av, annars null (raknasMedRad). */
@@ -315,6 +316,8 @@ function LasVy({
             {varden.forsakring}
           </p>
         ) : null}
+        {/* Detsamma for bidraget (docs/design.md, "Frågan om bidrag"). */}
+        {varden.bidrag ? <p className="mt-2 font-granssnitt text-sm text-text-sekundar">{varden.bidrag}</p> : null}
         {varden.privatbelopp ? (
           <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
             {varden.privatbelopp} hörde inte till bostaden

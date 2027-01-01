@@ -18,7 +18,7 @@ import type { Blankettnamn } from "./blankett";
 /** Hur delagarna fick sina andelar. */
 export type Agarsatt = "ensam" | "samma_dag" | "olika";
 
-export type Fragegrupp = "bostaden" | "forsaljningen" | "kvittona" | "skicket";
+export type Fragegrupp = "bostaden" | "forsaljningen" | "kvittona" | "skicket" | "bidraget";
 
 export type Fragenyckel =
   | "tilltrade"
@@ -31,7 +31,8 @@ export type Fragenyckel =
   | "redan_deklarerad"
   | "arbete_fore_forsaljning"
   | "kvitto"
-  | "skick";
+  | "skick"
+  | "bidrag";
 
 export interface Deklarationsfraga {
   nyckel: Fragenyckel;
@@ -43,6 +44,29 @@ export interface Deklarationsfraga {
   kvitto?: { id: string; namn: string; belopp: number; datum: string; svar: boolean | null; anteckning?: string };
   /** Bara for "kvitto": kvittot eller projektet fragan galler. */
   kvittofraga?: Kvittofraga;
+  /** Bara for "bidrag": arbetena fragan galler. */
+  bidragsprojekt?: Bidragsprojekt[];
+}
+
+/** Ett arbete som fragan om bidrag galler (CLAUDE.md, "Bidraget hör till
+ *  projektet"), med svaret. */
+export interface Bidragsprojekt {
+  id: string;
+  namn: string;
+  /** Kvittonas ar, "2023" eller "2023–2024". Null utan datum. */
+  ar: string | null;
+  /** Oren. Vad hon betalade efter ROT och forsakringen: gransen. */
+  betalt: number;
+  /** Oren. Null ar obesvarat, 0 inget bidrag. */
+  bidrag: number | null;
+  /** Oren. `betalt` nar svaret gavs. Null for nej och obesvarat. */
+  bas: number | null;
+}
+
+/** Ett belopp galler sa lange det hon betalade ar detsamma som nar hon
+ *  svarade; ett nej beror inte pa beloppet. */
+export function bidragetBesvarat(p: Pick<Bidragsprojekt, "betalt" | "bidrag" | "bas">): boolean {
+  return p.bidrag !== null && (p.bidrag <= 0 || p.bas === p.betalt);
 }
 
 /** Varfor ett kvitto inte raknas an (CLAUDE.md, "Kvittona efter
@@ -132,6 +156,8 @@ export interface DelforsaljningsFakta {
   /** Atgarderna med en reparation fore delforsaljningen och skicket den dag
    *  andelen salde (src/doman/delforsaljning.ts, skickfragor). */
   skick: Skickfraga[];
+  /** Arbetena fragan om bidrag galler i delforsaljningen. */
+  bidrag: Bidragsprojekt[];
   /** Kvittona fram till och med delforsaljningen som saknar ett svar
    *  (CLAUDE.md, "Kvittona efter försäljningen"). */
   kvittofragor: Kvittofraga[];
@@ -180,6 +206,8 @@ export interface Deklarationsfakta {
   /** Projekten med en reparationsdel som lasaren agde nagot av, med skicket
    *  vid forsaljningen. */
   skickSlut: Skickfraga[];
+  /** Arbetena fragan om bidrag galler i slutforsaljningen. */
+  bidragSlut: Bidragsprojekt[];
   antalKvitton: number;
   delforsaljningar: DelforsaljningsFakta[];
   /** Kvitton daterade efter forsaljningsdatumet, i datumordning. Tom fore
@@ -220,6 +248,12 @@ function skickfragor(lista: readonly Skickfraga[], slackt: boolean): Deklaration
   }));
 }
 
+/** En enda fraga, sist, och bara nar nagot arbete raknas. */
+function bidragsfragan(lista: readonly Bidragsprojekt[]): Deklarationsfraga[] {
+  if (lista.length === 0) return [];
+  return [{ nyckel: "bidrag", grupp: "bidraget", besvarad: lista.every(bidragetBesvarat), bidragsprojekt: [...lista] }];
+}
+
 function kvittofragorna(lista: readonly Kvittofraga[]): Deklarationsfraga[] {
   return lista.map((k) => ({
     nyckel: "kvitto" as const,
@@ -255,6 +289,7 @@ export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
     })),
     ...kvittofragorna(f.kvittofragor),
     ...skickfragor(f.skickSlut, f.reparationsgrenenSlackt),
+    ...bidragsfragan(f.bidragSlut),
   ];
   return medLage({
     slag: "slut",
@@ -278,6 +313,7 @@ export function delforsaljningen(f: Deklarationsfakta, d: DelforsaljningsFakta):
     { nyckel: "redan_deklarerad", grupp: "forsaljningen", besvarad: d.redan_deklarerad !== null },
     ...kvittofragorna(d.kvittofragor),
     ...skickfragor(d.skick, f.reparationsgrenenSlackt),
+    ...bidragsfragan(d.bidrag),
   ];
   return medLage({ ...bas, fragor });
 }

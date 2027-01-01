@@ -97,9 +97,9 @@ function seeda(delad: boolean) {
     db.lagg("anvandare", { id: DORIS, epost: "doris@exempel.se" });
     db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
   }
-  db.lagg("projekt", { id: UTERUM, bostad_id: X, namn: "Byggde ett uterum mot trädgården", ar: 2024, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: UTERUM, bostad_id: X, namn: "Byggde ett uterum mot trädgården", ar: 2024, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   db.lagg("projekt", {
-    id: FONSTER, bostad_id: X, namn: "Bytte fönster", ar: 2025, atgardstyp: "utbytt", battre_kvalitet: true,
+    id: FONSTER, bostad_id: X, namn: "Bytte fönster", ar: 2025, erhallet_bidrag: 0, atgardstyp: "utbytt", battre_kvalitet: true,
     merkostnad: 1_234_567, merkostnad_bas: 20_597_342, skick_forvarv: 1, skick_forsaljning: 4,
   });
   for (const [projekt, belopp, dag] of [

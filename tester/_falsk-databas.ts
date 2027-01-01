@@ -178,6 +178,7 @@ const STANDARD: Record<Modell, () => Rad> = {
     atgardstyp: null, battre_kvalitet: null, merkostnad: null, skick_forvarv: null,
     skick_forsaljning: null, motivering: null, klassificerad_av: null,
     tidigare_gang_samma_del: null, gjordes_om_i: null,
+    erhallet_bidrag: null, erhallet_bidrag_bas: null,
   }),
   kostnad: () => ({
     leverantor: null, totalbelopp: null, utkast_belopp: null, dokumentdatum: null, betaldatum: null,

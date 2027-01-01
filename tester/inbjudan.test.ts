@@ -147,7 +147,7 @@ function seeda({ doris = true }: { doris?: boolean } = {}) {
   db.lagg("medlemskap", { anvandare_id: BERTIL, bostad_id: Y });
 
   // En grundforbattring i X: altanen, 12 490 kr hos Beijer Bygg 2025.
-  db.lagg("projekt", { id: PX, bostad_id: X, namn: "Altanen", ar: 2025, atgardstyp: "nybyggnad", klassificerad_av: ANNA });
+  db.lagg("projekt", { id: PX, bostad_id: X, namn: "Altanen", ar: 2025, erhallet_bidrag: 0, atgardstyp: "nybyggnad", klassificerad_av: ANNA });
   db.lagg("kostnad", {
     id: KX, bostad_id: X, leverantor: "Beijer Bygg", totalbelopp: 1_249_000,
     dokumentdatum: datum("2025-05-02"), betaldatum: datum("2025-05-02"), skapad_av: ANNA,
@@ -1294,7 +1294,7 @@ describe("en delägare som köpte sin andel senare", () => {
       const KD = "d0000000-0000-4000-8000-0000000000f2";
       await h.db.klient.bostad.update({ where: { id: X }, data: { kopeskilling: BigInt(200_000_000) } });
       h.db.lagg("projekt", {
-        id: FASAD_DEL, bostad_id: X, namn: "Fasadmålning", ar: 2022, atgardstyp: "utbytt",
+        id: FASAD_DEL, bostad_id: X, namn: "Fasadmålning", ar: 2022, erhallet_bidrag: 0, atgardstyp: "utbytt",
         battre_kvalitet: false, skick_forvarv: 0, skick_forsaljning: 5, klassificerad_av: ANNA,
       });
       h.db.lagg("kostnad", {
@@ -1360,7 +1360,7 @@ describe("en delägare som köpte sin andel senare", () => {
 
       beforeEach(async () => {
         h.db.lagg("projekt", {
-          id: FASAD, bostad_id: X, namn: "Fasadmålning", ar: 2025, atgardstyp: "utbytt",
+          id: FASAD, bostad_id: X, namn: "Fasadmålning", ar: 2025, erhallet_bidrag: 0, atgardstyp: "utbytt",
           battre_kvalitet: false, skick_forvarv: 2, klassificerad_av: ANNA,
         });
         h.db.lagg("kostnad", {
@@ -1412,7 +1412,7 @@ describe("en delägare som köpte sin andel senare", () => {
 
         beforeEach(() => {
           h.db.lagg("projekt", {
-            id: KOK, bostad_id: X, namn: "Köket", ar: 2022, atgardstyp: "utbytt",
+            id: KOK, bostad_id: X, namn: "Köket", ar: 2022, erhallet_bidrag: 0, atgardstyp: "utbytt",
             battre_kvalitet: false, skick_forvarv: 1, klassificerad_av: ANNA,
           });
           h.db.lagg("kostnad", {

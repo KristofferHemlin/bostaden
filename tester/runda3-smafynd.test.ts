@@ -125,7 +125,7 @@ function seeda(f: Fall) {
   });
   for (const a of f.arbeten) {
     const p = db.lagg("projekt", {
-      bostad_id: X, namn: a.namn, ar: Number(a.dag.slice(0, 4)), atgardstyp: a.atgardstyp,
+      bostad_id: X, namn: a.namn, ar: Number(a.dag.slice(0, 4)), erhallet_bidrag: 0, atgardstyp: a.atgardstyp,
       battre_kvalitet: a.atgardstyp === "utbytt" ? false : null,
       skick_forvarv: a.skick?.[0] ?? null, skick_forsaljning: a.skick?.[1] ?? null,
       tidigare_gang_samma_del: a.tidigare ?? null,

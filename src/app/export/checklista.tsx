@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { Avdelningsrubrik, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
-import type { Deklaration, Deklarationsfraga, Fragegrupp, Kvittofraga } from "@/doman/deklarationer";
+import type { Bidragsprojekt, Deklaration, Deklarationsfraga, Fragegrupp, Kvittofraga } from "@/doman/deklarationer";
 import {
   ANDRA,
   ATT_SVARA_PA,
@@ -43,6 +43,7 @@ export type Svarsvag =
   | { slag: "kopkostnader"; kopkostnader: number | null; hjalp: string }
   | { slag: "redan_deklarerad"; svar: boolean | null }
   | { slag: "skick_del"; skick: number | null }
+  | { slag: "bidrag"; projekt: Bidragsprojekt[]; ni: boolean; hjalp: string }
   | { slag: "arbete_fore_forsaljning"; kvitto: Deklarationsfraga["kvitto"] | null }
   | {
       slag: "kvitto";
@@ -57,8 +58,9 @@ export type Svarsvag =
 
 /** Gruppernas ordning, och darmed fragornas – i rutan, i listan och i en
  *  fraga i taget. Forsaljningen forst (docs/design.md, "Deklarationsförslaget",
- *  2026-12-31): priset ar det hon har narmast. */
-export const GRUPPER: Fragegrupp[] = ["forsaljningen", "bostaden", "kvittona", "skicket"];
+ *  2026-12-31): priset ar det hon har narmast. Bidraget sist (Kristoffer
+ *  2027-01-01). */
+export const GRUPPER: Fragegrupp[] = ["forsaljningen", "bostaden", "kvittona", "skicket", "bidraget"];
 
 /** Fragorna i den ordning de visas. */
 export function ordnadeFragor(d: Deklaration): Deklarationsfraga[] {

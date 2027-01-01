@@ -32,6 +32,7 @@ function fakta(over: Partial<Deklarationsfakta> = {}): Deklarationsfakta {
     andelBekraftad: false,
     sammaDel: null,
     skickSlut: [],
+    bidragSlut: [],
     antalKvitton: 3,
     delforsaljningar: [],
     efterForsaljningen: [],
@@ -48,6 +49,7 @@ const SARAS_DEL: DelforsaljningsFakta = {
   redan_deklarerad: false,
   bostadsfragorKanAndra: true,
   skick: [],
+  bidrag: [],
   kvittofragor: [],
 };
 

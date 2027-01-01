@@ -87,6 +87,12 @@ export function kortSvar(f: Deklarationsfraga, d: Deklaration, vy: Deklarationsv
       return jaNej(f.kvitto?.svar);
     case "kvitto":
       return f.kvittofraga?.raknasInte ? RAKNAS_INTE_MED : null;
+    case "bidrag": {
+      const svar = f.bidragsprojekt ?? [];
+      if (svar.some((p) => p.bidrag === null)) return null;
+      const summa = svar.reduce((s, p) => s + (p.bidrag ?? 0), 0);
+      return summa > 0 ? `Ja · ${formateraKronor(summa)}` : "Nej";
+    }
     case "skick": {
       const id = f.projekt?.id;
       if (d.slag === "del") return skick(del?.skick.find((s) => s.projekt_id === id)?.skick);

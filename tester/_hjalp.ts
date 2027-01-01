@@ -42,6 +42,8 @@ export function projekt(over: Partial<Projekt> = {}): Projekt {
     merkostnad_bas: over.merkostnad_bas ?? null,
     forsakringsersattning: over.forsakringsersattning ?? null,
     forsakringsersattning_bas: over.forsakringsersattning_bas ?? null,
+    erhallet_bidrag: over.erhallet_bidrag ?? null,
+    erhallet_bidrag_bas: over.erhallet_bidrag_bas ?? null,
     skick_forvarv: over.skick_forvarv === undefined ? null : over.skick_forvarv,
     skick_forsaljning:
       over.skick_forsaljning === undefined ? null : over.skick_forsaljning,

@@ -55,6 +55,9 @@ export interface Kostnad {
    *  bar kvittot ingen ersattning. Exporten och projektsumman fordelar
    *  sjalva och litar aldrig pa det som foljt med in. */
   forsakring?: Readonly<Record<string, number>>;
+  /** Kvittots del av varje projekts bidrag fran stat eller kommun, i oren,
+   *  per projekt-id. Harlett och satt av fordelaForsakring, som ovan. */
+  erhallet_bidrag?: Readonly<Record<string, number>>;
   arkiverad: boolean;
   /** Svaret pa "gjordes arbetet innan du salde?" for ett kvitto daterat
    *  efter forsaljningsdatumet (CLAUDE.md, "Försäljningsgränsen"). Null ar
@@ -91,6 +94,12 @@ export interface Projekt {
   /** Oren. Vad hon betalade for projektet, efter ROT, nar fragan besvarades –
    *  skiljer det sig i dag stalls fragan igen. */
   forsakringsersattning_bas?: number | null;
+  /** Oren. Bidrag fran stat eller kommun for hela projektet (CLAUDE.md,
+   *  "Bidraget hör till projektet", 2027-01-01). Null = obesvarat, 0 = nej. */
+  erhallet_bidrag?: number | null;
+  /** Oren. Vad hon betalade for projektet, efter ROT och forsakringen, nar
+   *  fragan besvarades – skiljer det sig i dag stalls fragan igen. */
+  erhallet_bidrag_bas?: number | null;
   /** Fraga 6, heltal 0-5. Stalls bara nar atgarden har en reparationsdel. */
   skick_forvarv: number | null;
   /** Fraga 7, heltal 0-5. null fram till forsaljningen. */

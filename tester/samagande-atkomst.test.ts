@@ -137,6 +137,7 @@ import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import DatumPrisSida from "@/app/export/delforsaljning/[id]/datum-pris/page";
 import {
   sparaArbeteForeForsaljningen,
+  sparaBidrag,
   sparaRaknasInteMed,
   kopplaKvittotTillProjektet,
   sparaForsaljningspriset,
@@ -585,6 +586,13 @@ const VAGAR_MED_ID: Vag[] = [
     anrop: () => sparaRedanDeklarerad({}, formular({ deklaration: DX, redan_deklarerad: "ja" })),
     avslag: "fel",
   },
+  // Bidraget skrivs pa projekten i lasarens egen forsaljning. Det positiva
+  // fallet, och en annans projekt i det egna svaret, star i bidraget.test.ts.
+  {
+    vag: "sparaBidrag",
+    anrop: () => sparaBidrag({}, formular({ deklaration: DX, svar: "ja", [`bidrag-${PX}`]: "1 000" })),
+    avslag: "fel",
+  },
   {
     // Svaret ligger pa kvittot (CLAUDE.md, "Försäljningsgränsen"): ett kvitto
     // i en annan bostad far inget svar.
@@ -969,6 +977,7 @@ describe("exportvyn", () => {
     // sedan 2026-12-16 (CLAUDE.md, "Kvittona efter försäljningen"); den
     // besvaras, sa att underlaget visas.
     h.db.tabell("projekt").find((p) => p.id === HX)!.atgardstyp = "nybyggnad";
+    for (const p of h.db.tabell("projekt").filter((p) => p.bostad_id === X)) p.erhallet_bidrag = 0;
     await gorDeklarationenKlar(h.db, X);
     expect(text(await ExportSida())).not.toContain("hela bostaden");
   });

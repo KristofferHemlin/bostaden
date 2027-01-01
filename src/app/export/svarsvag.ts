@@ -3,6 +3,7 @@
 // besvaras pa raden.
 
 import type { Deklaration, Deklarationsfraga } from "@/doman/deklarationer";
+import { bidragsHjalp } from "@/lib/bidrag-text";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp, UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
@@ -98,6 +99,14 @@ export function svarsvagFor(
                 : sorteringAvKvittot(k.id, d, tillbaka);
         return { slag: "kvitto", kvitto: k, projekt: vy.projektval, href };
       }
+      case "bidrag":
+        return {
+          slag: "bidrag",
+          projekt: f.bidragsprojekt ?? [],
+          // Samma villkor som fragans rubrik (fragansText).
+          ni: fakta.delad,
+          hjalp: bidragsHjalp(vy.underlag.bostad.upplatelseform),
+        };
       case "samma_del":
         return { slag: "sida", href: tb("/forsaljning/samma-del") };
       case "skick": {

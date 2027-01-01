@@ -117,7 +117,7 @@ function projekt(id: string, namn: string) {
     bostad_id: X,
     namn,
     ar: 2025,
-    atgardstyp: "utbytt",
+    erhallet_bidrag: 0, atgardstyp: "utbytt",
     battre_kvalitet: false,
     skick_forvarv: 1,
     skick_forsaljning: 4,

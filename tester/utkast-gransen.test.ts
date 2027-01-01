@@ -96,7 +96,7 @@ async function seeda() {
     nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
-  db.lagg("projekt", { id: P, bostad_id: X, namn: "Altanen", ar: 2026, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: P, bostad_id: X, namn: "Altanen", ar: 2026, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   // Ett sparat kvitto under troskeln for 2026: 4 000 kr.
   const k = db.lagg("kostnad", {
     bostad_id: X, leverantor: "Bauhaus", totalbelopp: 400_000,

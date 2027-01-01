@@ -89,7 +89,7 @@ function seeda(atgard: "utbytt" | "nybyggnad") {
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
   db.lagg("projekt", {
-    id: P, bostad_id: X, namn: "Arbetet", ar: 2025, atgardstyp: atgard,
+    id: P, bostad_id: X, namn: "Arbetet", ar: 2025, erhallet_bidrag: 0, atgardstyp: atgard,
     battre_kvalitet: atgard === "utbytt" ? false : null, skick_forvarv: atgard === "utbytt" ? 1 : null,
     skick_forsaljning: null, klassificerad_av: ANNA,
   });

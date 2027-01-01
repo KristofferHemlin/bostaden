@@ -185,12 +185,14 @@ export default async function ProjektSida({
   // ROT och forsakringen var for sig: summan utan forsakringen ar kvittonas
   // efter ROT. Bara visning; talen ar beraknings egna.
   const utanForsakring = projektSumma(kostnader, { id, forsakringsersattning: null });
+  const utanBidrag = projektSumma(kostnader, { id, forsakringsersattning: projekt.forsakringsersattning });
   const avdragsRad = oklassificerad
     ? undefined
     : arbetetsAvdragsRad(
         belopp,
         Math.round(belopp - utanForsakring),
-        Math.round(utanForsakring - projektSumma(kostnader, projekt)),
+        Math.round(utanForsakring - utanBidrag),
+        Math.round(utanBidrag - projektSumma(kostnader, projekt)),
       );
   // Under namnet: delen, aret och antalet kvitton – det som saknas utelamnas.
   // Varje del ar ett eget element. Aret bar en etikett for uppläsaren, som
@@ -295,6 +297,11 @@ export default async function ProjektSida({
           }
         />
       ) : null}
+      {/* Svaret fran deklarationsforslaget (docs/design.md, "Frågan om
+          bidrag"). Ett nej ger ingen rad: fragan galler alla arbeten. */}
+      {(projekt.erhallet_bidrag ?? 0) > 0 ? (
+        <Rad etikett="Bidrag" varde={formateraKronor(projekt.erhallet_bidrag as number)} />
+      ) : null}
       {besvaratAv ? <p className="pt-1 text-text-sekundar">{besvaratAv}</p> : null}
     </>
   );
@@ -304,6 +311,7 @@ export default async function ProjektSida({
     !!projekt.motivering ||
     harReparationsdel ||
     projekt.forsakringsersattning != null ||
+    (projekt.erhallet_bidrag ?? 0) > 0 ||
     !!besvaratAv;
 
   return (

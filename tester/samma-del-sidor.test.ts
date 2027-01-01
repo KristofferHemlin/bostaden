@@ -121,7 +121,7 @@ function reparation(id: string, namn: string, ar: number, betald: string, belopp
     bostad_id: X,
     namn,
     ar,
-    atgardstyp: "utbytt",
+    erhallet_bidrag: 0, atgardstyp: "utbytt",
     battre_kvalitet: false,
     skick_forvarv: 1,
     skick_forsaljning: 4,

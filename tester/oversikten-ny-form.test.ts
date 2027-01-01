@@ -306,7 +306,7 @@ describe("korten ovanför bostadskortet", () => {
 describe("när deklarationen är klar", () => {
   async function klar() {
     seeda({ kopeskilling: 270_000_000n });
-    const p = h.db.lagg("projekt", { bostad_id: X, namn: "Altan", ar: 2022, atgardstyp: "nybyggnad" });
+    const p = h.db.lagg("projekt", { bostad_id: X, namn: "Altan", ar: 2022, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
     const k = h.db.lagg("kostnad", {
       bostad_id: X, leverantor: "Bygg AB", totalbelopp: 5_800_000, dokumentdatum: datum("2022-05-01"), betaldatum: datum("2022-05-01"),
     });

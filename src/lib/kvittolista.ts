@@ -12,6 +12,7 @@ import {
   arUtkast,
   avrunda,
   bostadensBelopp,
+  erhalletBidragForKostnad,
   forsakringForKostnad,
   inlagtForKostnad,
   kostnadensAr,
@@ -126,6 +127,12 @@ export function forsakringAvgarRad(forsakring: number | null): string | undefine
   return `varav försäkringen ${formateraKronor(forsakring)}, avgår`;
 }
 
+/** "varav bidrag 20 000 kr, avgår" (docs/design.md, "Frågan om bidrag"). */
+export function bidragAvgarRad(bidrag: number | null): string | undefined {
+  if (bidrag === null || bidrag <= 0) return undefined;
+  return `varav bidrag ${formateraKronor(bidrag)}, avgår`;
+}
+
 /** Under sorteringens rad, nar en del av de valda kvittona inte horde till
  *  bostaden: beloppet pa raden ar da utan den (docs/design.md, "Sortera
  *  kvittona", 2026-12-23). Utan privat del ingen rad. */
@@ -144,13 +151,14 @@ export function arbetetsRaknasMedRad(flerAgare: boolean): string {
 /** Under "räknas med i underlaget" pa ett arbetes sida, nar ROT eller
  *  forsakringen drar ner summan (docs/design.md, "Projektets sida",
  *  2026-12-23): talet pa kvittona och vad som avgar. Ingen rad utan avdrag. */
-export function arbetetsAvdragsRad(paKvittona: number, rot: number, forsakring: number): string | undefined {
+export function arbetetsAvdragsRad(paKvittona: number, rot: number, forsakring: number, bidrag: number): string | undefined {
   const delar = [
     ...(rot > 0 ? [`ROT ${formateraKronor(rot)}`] : []),
     ...(forsakring > 0 ? [`försäkringen ${formateraKronor(forsakring)}`] : []),
+    ...(bidrag > 0 ? [`bidraget ${formateraKronor(bidrag)}`] : []),
   ];
   if (delar.length === 0) return undefined;
-  return `${formateraKronor(paKvittona)} på kvittona, varav ${delar.join(" och ")} avgår`;
+  return `${formateraKronor(paKvittona)} på kvittona, varav ${delar.length > 2 ? `${delar.slice(0, -1).join(", ")} och ${delar[delar.length - 1]}` : delar.join(" och ")} avgår`;
 }
 
 /** Den dampade raden under en rad med privat del: "varav 1 000 kr hörde inte
@@ -229,13 +237,15 @@ export function avgarForKvitto(
 ): {
   rot: number;
   forsakring: number;
+  bidrag: number;
   privat: number;
   raknasMed: string | null;
 } {
-  if (arUtkast(kostnad)) return { rot: 0, forsakring: 0, privat: 0, raknasMed: null };
+  if (arUtkast(kostnad)) return { rot: 0, forsakring: 0, bidrag: 0, privat: 0, raknasMed: null };
   return {
     rot: rotForBelopp(kostnad, bostadensBelopp(kostnad)),
     forsakring: avrunda(forsakringForKostnad(kostnad)),
+    bidrag: avrunda(erhalletBidragForKostnad(kostnad)),
     privat: privatBelopp(kostnad),
     raknasMed: raknasMedRad(kostnad, raknasAldrig),
   };
@@ -249,7 +259,7 @@ export function avgarForKvitto(
  * lydelsen inte kan glida isar mellan dem.
  */
 export function avgarRader(a: ReturnType<typeof avgarForKvitto>): string[] {
-  return [rotAvgarRad(a.rot), forsakringAvgarRad(a.forsakring), privatAvgarRad(a.privat), a.raknasMed].filter((r): r is string => !!r);
+  return [rotAvgarRad(a.rot), forsakringAvgarRad(a.forsakring), bidragAvgarRad(a.bidrag), privatAvgarRad(a.privat), a.raknasMed].filter((r): r is string => !!r);
 }
 
 /** "120 000 kr räknas med" – talet pa varje kvittorad. */

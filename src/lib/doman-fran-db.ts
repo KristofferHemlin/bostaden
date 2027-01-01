@@ -54,6 +54,8 @@ export function tillDomanProjekt(p: PrismaProjekt): DomanProjekt {
     merkostnad_bas: p.merkostnad_bas,
     forsakringsersattning: p.forsakringsersattning,
     forsakringsersattning_bas: p.forsakringsersattning_bas,
+    erhallet_bidrag: p.erhallet_bidrag,
+    erhallet_bidrag_bas: p.erhallet_bidrag_bas,
     skick_forvarv: p.skick_forvarv,
     skick_forsaljning: p.skick_forsaljning,
     tidigare_gang_samma_del: p.tidigare_gang_samma_del ?? false,
@@ -157,7 +159,7 @@ export async function hamtaProjektetsBelopp(
 
 /**
  * Kvittona med sina delar av projektens forsakringsersattning
- * (Kostnad.forsakring), for en vy som laddat bara nagra av bostadens kvitton
+ * och bidrag (Kostnad.forsakring, Kostnad.erhallet_bidrag), for en vy som laddat bara nagra av bostadens kvitton
  * – kvittolistan, kvittots sida. Fordelningen kraver varje kvitto i de
  * projekt som har en ersattning, sa de hamtas har. Utan ersattning i bostaden
  * kommer kvittona tillbaka oforandrade.
@@ -167,7 +169,7 @@ export async function medForsakring(
   kostnader: DomanKostnad[],
 ): Promise<DomanKostnad[]> {
   const projekt = await prisma.projekt.findMany({
-    where: { bostad_id: bostadId, forsakringsersattning: { gt: 0 } },
+    where: { bostad_id: bostadId, OR: [{ forsakringsersattning: { gt: 0 } }, { erhallet_bidrag: { gt: 0 } }] },
   });
   if (projekt.length === 0) return kostnader;
   const ider = projekt.map((p) => p.id);
@@ -179,11 +181,11 @@ export async function medForsakring(
     include: kostnadMedRader,
   });
   const delar = new Map(
-    fordelaForsakring(bas.map(tillDomanKostnad), projekt.map(tillDomanProjekt)).map((k) => [k.id, k.forsakring]),
+    fordelaForsakring(bas.map(tillDomanKostnad), projekt.map(tillDomanProjekt)).map((k) => [k.id, k]),
   );
   return kostnader.map((k) => {
     const d = delar.get(k.id);
-    return d ? { ...k, forsakring: d } : k;
+    return d ? { ...k, forsakring: d.forsakring, erhallet_bidrag: d.erhallet_bidrag } : k;
   });
 }
 

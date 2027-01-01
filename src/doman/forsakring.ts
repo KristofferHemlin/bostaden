@@ -46,10 +46,14 @@ export function projektetsBetaldaOavrundat(kostnader: readonly Kostnad[], projek
  * poster for andra projekt ligger kvar. Ersattningen raknas som hogst det
  * betalda – taket tills fragan besvarats igen – och delarna summerar till
  * exakt det talet, med resten pa den storsta kostnaden.
+ *
+ * Detsamma for bidraget fran stat eller kommun (Kostnad.erhallet_bidrag;
+ * CLAUDE.md, "Bidraget hör till projektet"), pa det hon betalade efter bade
+ * ROT och forsakringen.
  */
 export function fordelaForsakring(
   kostnader: readonly Kostnad[],
-  projekt: readonly Pick<Projekt, "id" | "forsakringsersattning">[],
+  projekt: readonly Pick<Projekt, "id" | "forsakringsersattning" | "erhallet_bidrag">[],
 ): Kostnad[] {
   const delar = new Map<Kostnad, Record<string, number>>();
   for (const k of kostnader) {
@@ -69,10 +73,32 @@ export function fordelaForsakring(
     const fordelat = fordelaMerkostnad(Math.min(ersattning, betalt), poster);
     for (const [k, del] of fordelat) if (del > 0) delar.get(k)![p.id] = del;
   }
+  const bidragsdelar = new Map<Kostnad, Record<string, number>>();
+  for (const k of kostnader) {
+    const kvar = { ...(k.erhallet_bidrag ?? {}) };
+    for (const p of projekt) delete kvar[p.id];
+    bidragsdelar.set(k, kvar);
+  }
+  for (const p of projekt) {
+    const bidrag = p.erhallet_bidrag ?? 0;
+    if (bidrag <= 0) continue;
+    const poster = kostnader
+      .filter(deltar)
+      .map((k) => ({ id: k, bas: betaltForKostnad(k, p.id) - (delar.get(k)![p.id] ?? 0) }))
+      .filter((x) => x.bas > 0);
+    if (poster.length === 0) continue;
+    const betalt = Math.round(poster.reduce((s, x) => s + x.bas, 0));
+    for (const [k, del] of fordelaMerkostnad(Math.min(bidrag, betalt), poster)) if (del > 0) bidragsdelar.get(k)![p.id] = del;
+  }
   return kostnader.map((k) => {
     const d = delar.get(k)!;
-    const { forsakring: _gammal, ...utan } = k;
-    return Object.keys(d).length > 0 ? { ...utan, forsakring: d } : utan;
+    const b = bidragsdelar.get(k)!;
+    const { forsakring: _gammal, erhallet_bidrag: _gammalt, ...utan } = k;
+    return {
+      ...utan,
+      ...(Object.keys(d).length > 0 ? { forsakring: d } : {}),
+      ...(Object.keys(b).length > 0 ? { erhallet_bidrag: b } : {}),
+    };
   });
 }
 
@@ -89,4 +115,14 @@ export function forsakringBehoverBekraftas(
   if ((projekt.forsakringsersattning ?? 0) <= 0) return null;
   const bas = projekt.forsakringsersattning_bas ?? null;
   return bas !== null && bas !== betalt ? "projektet_andrat" : null;
+}
+
+/** Vad hon betalade for projektet efter ROT och forsakringen, i hela oren:
+ *  gransen for bidraget (0 < bidrag ≤ detta) och det som sparas som
+ *  erhallet_bidrag_bas (CLAUDE.md, "Bidraget hör till projektet"). */
+export function betaltEfterForsakringen(
+  kostnader: readonly Kostnad[],
+  projekt: Pick<Projekt, "id" | "forsakringsersattning">,
+): number {
+  return Math.max(0, projektetsBetalda(kostnader, projekt.id) - Math.max(0, projekt.forsakringsersattning ?? 0));
 }

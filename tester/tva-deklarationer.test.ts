@@ -97,7 +97,7 @@ function laggB({ fragorKvar = false } = {}) {
     forsaljningsutgifter: fragorKvar ? null : 9_000_000n, nybyggd_vid_forvarv: false,
   });
   h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: B, agarandel: 100, skapad_at: new Date(Date.UTC(2024, 0, 2)) });
-  const altan = h.db.lagg("projekt", { bostad_id: B, namn: "Altan", ar: 2023, atgardstyp: "nybyggnad" });
+  const altan = h.db.lagg("projekt", { bostad_id: B, namn: "Altan", ar: 2023, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   const k1 = h.db.lagg("kostnad", {
     bostad_id: B, leverantor: "Snickeri Nord AB", totalbelopp: 8_400_000, rot_utnyttjat: 1_200_000,
     dokumentdatum: dag("2023-06-12"), betaldatum: dag("2023-06-20"), skapad_at: stampel(),
@@ -105,7 +105,7 @@ function laggB({ fragorKvar = false } = {}) {
   const r1 = h.db.lagg("kostnadsrad", { kostnad_id: k1.id, artikel: "Altan, material och arbete", belopp: 8_400_000 });
   h.db.lagg("radfordelning", { kostnadsrad_id: r1.id, projekt_id: altan.id, andel: 1 });
   const fasad = h.db.lagg("projekt", {
-    bostad_id: B, namn: "Fasadmålning", ar: 2024, atgardstyp: "utbytt", battre_kvalitet: false,
+    bostad_id: B, namn: "Fasadmålning", ar: 2024, erhallet_bidrag: 0, atgardstyp: "utbytt", battre_kvalitet: false,
     skick_forvarv: 1, skick_forsaljning: fragorKvar ? null : 4,
   });
   const k2 = h.db.lagg("kostnad", {

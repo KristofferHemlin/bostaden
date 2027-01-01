@@ -134,11 +134,11 @@ function seeda({ olika, sald }: { olika: boolean; sald: boolean }) {
     });
   }
   db.lagg("projekt", {
-    id: BADRUM, bostad_id: X, namn: "Renoverade badrummet på övervåningen med golvvärme", ar: 2020, atgardstyp: "nybyggnad",
+    id: BADRUM, bostad_id: X, namn: "Renoverade badrummet på övervåningen med golvvärme", ar: 2020, erhallet_bidrag: 0, atgardstyp: "nybyggnad",
     klassificerad_av: ANNA,
   });
   db.lagg("projekt", {
-    id: FASAD, bostad_id: X, namn: "Målade om fasaden och bytte stuprännor", ar: 2022, atgardstyp: "utbytt",
+    id: FASAD, bostad_id: X, namn: "Målade om fasaden och bytte stuprännor", ar: 2022, erhallet_bidrag: 0, atgardstyp: "utbytt",
     battre_kvalitet: false, skick_forvarv: 1, klassificerad_av: ANNA,
   });
   for (const [projekt, belopp, dag] of [
@@ -329,7 +329,7 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       seeda({ olika: false, sald: true });
       // Två målningar av fasaden inom fönstret: frågan om samma del ställs.
       h.db.lagg("projekt", {
-        id: FASAD_IGEN, bostad_id: X, namn: "Målade om fasaden igen inför försäljningen", ar: 2025, atgardstyp: "utbytt",
+        id: FASAD_IGEN, bostad_id: X, namn: "Målade om fasaden igen inför försäljningen", ar: 2025, erhallet_bidrag: 0, atgardstyp: "utbytt",
         battre_kvalitet: false, skick_forvarv: 1, skick_forsaljning: 4, klassificerad_av: ANNA,
       });
       h.db.tabell("projekt").find((p) => p.id === FASAD)!.skick_forsaljning = 4;

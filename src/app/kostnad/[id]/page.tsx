@@ -29,8 +29,8 @@ import { kvittotsBakatlank, tolkaUrsprung } from "@/lib/kvitto-ursprung";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
-import { forsakringAvgarRad, raknasMedRad } from "@/lib/kvittolista";
-import { avrunda, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
+import { bidragAvgarRad, forsakringAvgarRad, raknasMedRad } from "@/lib/kvittolista";
+import { avrunda, erhalletBidragForKostnad, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
 import { innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { enkelPrivatUppdelning } from "@/lib/kostnadsuppdelning";
@@ -217,6 +217,7 @@ export default async function KostnadSida({
           // "varav försäkringen … kr, avgår": summan av kvittots delar i alla
           // projekt (docs/design.md, "Försäkringsärendet").
           forsakring: forsakringAvgarRad(avrunda(forsakringForKostnad(domanKostnad))) ?? null,
+          bidrag: bidragAvgarRad(avrunda(erhalletBidragForKostnad(domanKostnad))) ?? null,
           privatbelopp: (() => {
             const privat = privatBelopp(domanKostnad); // 0 for ett utkast
             return privat > 0 ? formateraKronor(privat) : null;

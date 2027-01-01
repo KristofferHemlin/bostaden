@@ -67,7 +67,7 @@ function bygg(agarandel: number | null, belopp: number): K6aIndata {
       nybyggd_vid_forvarv: false,
     },
     medlemskap: { agarandel },
-    projekt: [projekt({ id: "p1", atgardstyp: "nybyggnad", namn: "Altan" })],
+    projekt: [projekt({ id: "p1", erhallet_bidrag: 0, atgardstyp: "nybyggnad", namn: "Altan" })],
     kostnader: [kostnad({ id: "k1", dokumentdatum: "2030-04-01", totalbelopp: belopp, projekt_id: "p1" })],
     utkast_som_inte_ar_tomma: [],
     regelparametrar: REGELPARAMETRAR,
@@ -158,7 +158,7 @@ function seeda(andelar: { anna: number | null; doris?: number | null }) {
   if (andelar.doris !== undefined) {
     db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: andelar.doris });
   }
-  db.lagg("projekt", { id: P, bostad_id: X, namn: "Altanen", ar: 2025, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: P, bostad_id: X, namn: "Altanen", ar: 2025, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   db.lagg("kostnad", {
     id: K,
     bostad_id: X,

@@ -14,6 +14,7 @@ export function verifieringensProjekt(f: Facit): Projekt[] {
   return f.atgarder.map((a) => ({
     id: projektId(a.nummer),
     namn: a.namn,
+    erhallet_bidrag: 0,
     atgardstyp: a.gren === "nybyggnad" ? "nybyggnad" : "utbytt",
     battre_kvalitet: a.gren === "nybyggnad" ? null : a.gren === "utbytt_battre",
     merkostnad: a.merkostnad,

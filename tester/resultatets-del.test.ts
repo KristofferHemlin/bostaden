@@ -205,7 +205,7 @@ describe("delförsäljningens kort får samma förklaring", () => {
     inkopspris: kr(510_000),
     forsaljningsutgifter: 0,
     redan_deklarerad: false,
-    bostadsfragorKanAndra: true,
+    bostadsfragorKanAndra: true, bidragsprojekt: new Set<string>(),
     grundforbattringar: kr(50_000),
     reparationer: 0,
     skickfragor: [],

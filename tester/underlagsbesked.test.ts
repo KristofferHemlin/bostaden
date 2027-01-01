@@ -83,7 +83,7 @@ function seeda(bostad: Record<string, unknown>, kvitton: Kvitto[]) {
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   for (const [namn, typ, belopp, dag] of kvitton) {
     const p = db.lagg("projekt", {
-      bostad_id: X, namn, ar: Number(dag.slice(0, 4)), atgardstyp: typ,
+      bostad_id: X, namn, ar: Number(dag.slice(0, 4)), erhallet_bidrag: 0, atgardstyp: typ,
       ...(typ === "utbytt" ? { battre_kvalitet: false, skick_forvarv: 1, skick_forsaljning: 4 } : {}),
     });
     const k = db.lagg("kostnad", {

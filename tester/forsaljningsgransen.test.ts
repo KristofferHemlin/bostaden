@@ -155,7 +155,7 @@ describe("frågan i slutförsäljningens checklista", () => {
     andelarnaGarIhop: true,
     andelBekraftad: false,
     sammaDel: null,
-    skickSlut: [],
+    skickSlut: [], bidragSlut: [],
     antalKvitton: 1,
     delforsaljningar: [],
     efterForsaljningen: efter,

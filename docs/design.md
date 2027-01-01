@@ -4522,6 +4522,40 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantören, och beloppet dämpat. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*.
 
+#### Frågan om bidrag
+
+**Beslutat av Kristoffer 2027-01-01.** Regeln står i `CLAUDE.md`, *Bidraget hör till projektet*. Frågan är den sista i förslaget och ställs när minst ett arbete räknas. Den har inget förval.
+
+**Ett svar per skärm, i samma ruta.** *Nej* sparas av sig självt. *Ja* leder till vilket arbete det gällde, där flera går att välja, och sedan till ett belopp per valt arbete. Har hon ett enda arbete som räknas hoppas valet av arbete över. Inget sparas förrän det sista beloppet, och *Tillbaka* under knappen leder till steget före. Räknaren *Fråga N av M* står stilla under stegen, eftersom det är en fråga.
+
+**Under beloppet står vad hon betalade, bidraget och vad som är kvar**, så snart beloppet går att läsa. Vad hon betalade är efter ROT och försäkringen. Ett för högt belopp får ett besked vid fältet. *Ni* när bostaden delas, annars *du*.
+
+**Under en kvittorad och på kvittots sida avgår bidraget som försäkringen:** *"varav bidrag 20 000 kr, avgår"*. Under *räknas med i underlaget* på arbetets sida står det med bland det som avgår, och ett bidrag har en egen rad bland svaren.
+
+| Var | Text |
+|---|---|
+| Bidraget, frågan | *"Har du fått bidrag för något av arbetena?"* |
+| Bidraget, frågan, delad bostad | *"Har ni fått bidrag för något av arbetena?"* |
+| Bidraget, hjälpen | *"Till exempel statligt bidrag för energieffektivisering eller solceller, eller kommunens bostadsanpassningsbidrag. ROT och grön teknik räknas inte hit."* |
+| Bidraget, hjälpen, tillägg för en bostadsrätt | *"Bidrag till föreningen räknas inte hit."* |
+| Bidraget, när arbetet ändrats sedan svaret | *"Arbetet har ändrats sedan du svarade. Stämmer bidraget fortfarande?"* |
+| Bidraget, vilket arbete | *"Vilket arbete gällde bidraget?"* |
+| Bidraget, vilket arbete, under rubriken | *"Du kan välja flera."* |
+| Bidraget, inget arbete valt | *"Välj minst ett arbete."* |
+| Bidraget, beloppet | *"Hur mycket fick du i bidrag?"* |
+| Bidraget, beloppet, delad bostad | *"Hur mycket fick ni i bidrag?"* |
+| Bidraget, fältets hjälp | *"Står i beslutet. Gällde bidraget flera arbeten, skriv den del som gäller det här."* |
+| Bidraget, raden om det betalda | *"Du betalade"* |
+| Bidraget, raden om det betalda, delad bostad | *"Ni betalade"* |
+| Bidraget, summan | *"Kvar efter bidraget"* |
+| Bidraget, beloppet saknas | *"Skriv hur mycket du fick, mer än 0 kr. Fick du inget är svaret Nej."* |
+| Bidraget, beloppet saknas, delad bostad | *"Skriv hur mycket ni fick, mer än 0 kr. Fick ni inget är svaret Nej."* |
+| Bidraget, för högt, exempel | *"Det är mer än du betalade för arbetet, 80 000 kr. Gällde bidraget flera arbeten, skriv den del som gäller det här."* |
+| Bidraget, för högt, delad bostad, exempel | *"Det är mer än ni betalade för arbetet, 80 000 kr. Gällde bidraget flera arbeten, skriv den del som gäller det här."* |
+| Bidraget, raden som avgår, exempel | *"varav bidrag 20 000 kr, avgår"* |
+| Bidraget täckte allt | *"Bidraget täckte hela kostnaden, så det finns ingen egen utgift att dra av."* |
+| Försäkringen och bidraget täckte allt | *"Försäkringen och bidraget täckte hela kostnaden, så det finns ingen egen utgift att dra av."* |
+
 #### Den klara deklarationen
 
 **Ser ut som underlaget gjorde före 2026-12-03, med kortet *Det här förs till* överst.** Märket *Klar* står ovanför rubriken, i `--text-klart` på `--bg-klart`. Kortet har tre rader före ruta 4 och ruta 5: försäljningspriset, försäljningsutgifterna och inköpspriset. De följer växeln där den finns. Under kortet meningen om när den deklareras, och knappen *Visa kvittona bakom beloppen* som sekundärknapp. Den leder till sidan som beskrivs under *Exportvyn*.
@@ -5228,6 +5262,7 @@ En varning per projekt som fyller fyra rader var gör skärmen till en vägg av 
 | Åtgärden ligger före den bakre gränsen | Grundförbättringar före gränsen för upplåtelseformen är inte avdragsgilla |
 | Samma byggnadsdel är åtgärdad senare | Bara den senaste utgiften på samma byggnadsdel får dras av |
 | Merkostnadens tak har slagit till | Hela kostnaden räknas som grundförbättring på sida 1 tills merkostnaden ändrats |
+| Bidraget täckte hela kostnaden | Har ett bidrag från stat eller kommun betalat allt finns ingen egen utgift att dra av |
 | Försäkringen täckte hela kostnaden | Har försäkringen betalat allt finns ingen egen utgift att dra av |
 
 **Och nybyggd-raden bär sitt hårda mellanslag här, i tabellen.** Lagt till 2026-11-25: lydelsen i koden har det, och ett prov som vaktade mellanslaget med en konstant i provfilen vaktade provets kopia och inte regeln. **En lydelse som ska vaktas står i regelfilen**, med tecknet och allt — annars finns samma text i två former och bara en av dem är den som gäller.

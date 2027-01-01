@@ -72,7 +72,7 @@ function seeda() {
     forsaljningsdatum: datum("2026-06-01"), forsaljningspris: BigInt(320_000_000), forsaljningsutgifter: BigInt(6_000_000),
   });
   db.lagg("medlemskap", { anvandare_id: SARA, bostad_id: X, agarandel: 100 });
-  db.lagg("projekt", { id: P, bostad_id: X, namn: "Inglasad balkong", ar: 2022, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: P, bostad_id: X, namn: "Inglasad balkong", ar: 2022, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   const k = db.lagg("kostnad", {
     bostad_id: X, leverantor: "Bygg AB", totalbelopp: 5_800_000, dokumentdatum: datum("2022-05-01"), betaldatum: datum("2022-05-01"),
   });
@@ -149,7 +149,7 @@ describe("delförsäljningens kort", () => {
   const bas = {
     id: null, datum: "2024-01-01", ar: 2024, sald_andel: 50, forsaljningspris: 50_000_000, inkopspris: 50_000_000,
     forsaljningsutgifter: 0, redan_deklarerad: false, grundforbattringar: 5_000_000, reparationer: 0, skickfragor: [],
-    bostadsfragorKanAndra: true,
+    bostadsfragorKanAndra: true, bidragsprojekt: new Set<string>(),
   };
   async function rendera(bostadsratt: boolean, resultat: number) {
     const { DelforsaljningKort } = await import("@/app/export/delforsaljning");

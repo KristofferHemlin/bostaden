@@ -90,7 +90,7 @@ function seeda({ sald = false, projekt = "utbytt" as "utbytt" | "nybyggnad", fri
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100, bekraftad_andel: 100 });
   db.lagg("projekt", {
-    id: P, bostad_id: X, namn: projekt === "utbytt" ? "Nya fönster" : "Ny altan", ar: 2025, atgardstyp: projekt,
+    id: P, bostad_id: X, namn: projekt === "utbytt" ? "Nya fönster" : "Ny altan", ar: 2025, erhallet_bidrag: 0, atgardstyp: projekt,
     battre_kvalitet: projekt === "utbytt" ? false : null, skick_forvarv: projekt === "utbytt" ? 1 : null,
     skick_forsaljning: null, klassificerad_av: ANNA,
   });

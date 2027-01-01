@@ -42,7 +42,7 @@ export default async function KvittonaSida({
 
   const projekt = await prisma.projekt.findFirst({
     where: { id, bostad_id: bostadId },
-    select: { id: true, namn: true, forsakringsersattning: true },
+    select: { id: true, namn: true, forsakringsersattning: true, erhallet_bidrag: true },
   });
   if (!projekt) notFound();
 

@@ -11,12 +11,15 @@ import { bostadsfragornaBesvarade, lasBostadsfragor, reparationsgrenenSlackt } f
 import {
   deklarationer,
   type Agarsatt,
+  type Bidragsprojekt,
   type Deklaration,
   type Deklarationsfakta,
   type EfterForsaljningenFakta,
   type Skickfraga,
 } from "@/doman/deklarationer";
 import { delforsaljningar, type Delforsaljning } from "@/doman/delforsaljning";
+import { projektSomBidragsfraganGaller } from "@/doman/bidragsfragan";
+import { betaltEfterForsakringen } from "@/doman/forsakring";
 import { bostadsfragornaKanAndra } from "@/doman/forsta-agaren-fragan";
 import { projektnamnKarta, raknasInteMedIder } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
@@ -228,6 +231,20 @@ export async function hamtaDeklarationerna(
       ? []
       : kvittofragor(aterstar, (id) => kvittoUppslag.get(id), (id) => namn.get(id) ?? "Projekt", { ...urval, fran });
 
+  // Fragan om bidrag (CLAUDE.md, "Bidraget hör till projektet"), i samma
+  // ordning som skickfragorna: kvittonas.
+  const bidragsprojekten = (galler: ReadonlySet<string>): Bidragsprojekt[] =>
+    iKvittonasArsordning(projekt, kostnadRader)
+      .filter((p) => galler.has(p.id))
+      .map((p) => ({
+        id: p.id,
+        namn: namn.get(p.id) ?? "Arbete",
+        ar: arTextKarta.get(p.id) ?? null,
+        betalt: betaltEfterForsakringen(indata.kostnader, p),
+        bidrag: p.erhallet_bidrag ?? null,
+        bas: p.erhallet_bidrag_bas ?? null,
+      }));
+
   const fakta: Deklarationsfakta = {
     blankett: blankettnamn(bostad.upplatelseform),
     forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
@@ -246,6 +263,7 @@ export async function hamtaDeklarationerna(
     andelBekraftad: medlem?.bekraftad ?? false,
     sammaDel,
     skickSlut,
+    bidragSlut: sald ? bidragsprojekten(projektSomBidragsfraganGaller(indata)) : [],
     antalKvitton: kostnadRader.length,
     efterForsaljningen: efterForsaljningenFakta(kostnadRader, fakta_forsaljningsdatum(bostad.forsaljningsdatum)),
     kvittofragor: sald ? kvittofragorFor({}) : [],
@@ -258,6 +276,7 @@ export async function hamtaDeklarationerna(
         redan_deklarerad: d.redan_deklarerad,
         bostadsfragorKanAndra: d.bostadsfragorKanAndra,
         skick: d.skickfragor.map((f) => ({ projekt_id: f.projekt_id, namn: f.atgard, skick: f.skick })),
+        bidrag: bidragsprojekten(d.bidragsprojekt),
         kvittofragor: kvittofragorFor({ till: d.datum }),
       })),
   };

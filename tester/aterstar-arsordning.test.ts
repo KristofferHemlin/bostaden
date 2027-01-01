@@ -74,7 +74,7 @@ function seeda() {
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
   // En hög som väntar på frågorna, med ett kvitto från 2023.
-  db.lagg("projekt", { id: HOGEN, bostad_id: X, namn: "Badrummet", ar: 2026, atgardstyp: null, skapad_at: datum("2026-01-01") });
+  db.lagg("projekt", { id: HOGEN, bostad_id: X, namn: "Badrummet", ar: 2026, erhallet_bidrag: 0, atgardstyp: null, skapad_at: datum("2026-01-01") });
   // Inlagda i ordningen 2025, 2019, 2023 (högens), 2024 och utan datum.
   const kvitton: [string, string | null, string | null][] = [
     ["Färghandeln", "2025-03-01", null],

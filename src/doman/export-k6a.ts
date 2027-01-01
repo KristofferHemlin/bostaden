@@ -50,7 +50,7 @@ import {
 import { SAMMA_DEL_SKAL } from "./samma-del";
 import {
   bakreGransForklaring,
-  FORSAKRING_HELA_KOSTNADEN,
+  ersattningenTackteAlltText,
   MERKOSTNAD_TAK_SIDA2,
   merkostnadUpplysning,
   reparationsfonsterForklaring,
@@ -716,10 +716,11 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
     //
     //   * Forsakringsersattningen tackte hela kostnaden: cellen har ett belopp
     //     men inget avdragsgrundande. ROT kan inte ge det, sedan ROT aldrig
-    //     far na hela beloppet (CLAUDE.md, steg 2) – sa det ar forsakringen.
+    //     far na hela beloppet (CLAUDE.md, steg 2) – sa det ar forsakringen
+    //     eller ett bidrag.
     //   * Taket har slagit till (bara sida 2): merkostnaden ar inte mindre an
     //     projektets belopp, och hela kostnaden ligger pa sida 1.
-    const forsakringenTackteAllt =
+    const ersattningenTackteAllt =
       cell.totalbelopp > 0 && cell.avdragsgrundande <= 0;
     const taketSlogTill =
       p.atgardstyp === "utbytt" &&
@@ -759,8 +760,8 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
         forklaring:
           beloppBrutto === 0 && uppdelning.grundforbattring_orsak
             ? nollforklaring(uppdelning.grundforbattring_orsak, ar)
-            : beloppBrutto === 0 && forsakringenTackteAllt
-              ? FORSAKRING_HELA_KOSTNADEN
+            : beloppBrutto === 0 && ersattningenTackteAllt
+              ? ersattningenTackteAlltText(p)
               : null,
         andel_pa_kvittot: andelPaKvittot,
         fore_din_tid: foreDinTid,
@@ -820,7 +821,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
       }
 
       if (forklaring === null && beloppBrutto === 0) {
-        if (forsakringenTackteAllt) forklaring = FORSAKRING_HELA_KOSTNADEN;
+        if (ersattningenTackteAllt) forklaring = ersattningenTackteAlltText(p);
         else if (taketSlogTill) forklaring = MERKOSTNAD_TAK_SIDA2;
       }
 

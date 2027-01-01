@@ -89,7 +89,7 @@ async function seeda() {
     forsaljningsdatum: datum("2026-09-01"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
-  db.lagg("projekt", { id: FONSTREN, bostad_id: X, namn: "Fönstren", ar: 2025, atgardstyp: "nybyggnad", skapad_at: datum("2025-01-01") });
+  db.lagg("projekt", { id: FONSTREN, bostad_id: X, namn: "Fönstren", ar: 2025, erhallet_bidrag: 0, atgardstyp: "nybyggnad", skapad_at: datum("2025-01-01") });
   db.lagg("kostnad", {
     id: FONSTERKVITTO, bostad_id: X, leverantor: "Fönsterfabriken", totalbelopp: 2_000_000,
     dokumentdatum: datum("2025-04-01"), betaldatum: datum("2025-04-01"), skapad_at: datum("2025-04-01"),
@@ -390,7 +390,7 @@ describe("vägen tillbaka, renderad", () => {
 
   it("ett projekt som väntar: frågan leder till redigeringen med vägen tillbaka, och redigeringen bär den", async () => {
     await seeda();
-    h.db.lagg("projekt", { id: VANTAR, bostad_id: X, namn: "Golvet", ar: 2026, atgardstyp: null, skapad_at: datum("2026-01-01") });
+    h.db.lagg("projekt", { id: VANTAR, bostad_id: X, namn: "Golvet", ar: 2026, erhallet_bidrag: 0, atgardstyp: null, skapad_at: datum("2026-01-01") });
     const rad = h.db.tabell("kostnadsrad").find((r) => r.kostnad_id === SNICKERI)!;
     h.db.lagg("radfordelning", { kostnadsrad_id: rad.id, projekt_id: VANTAR, andel: 1 });
     const f = await fragan();

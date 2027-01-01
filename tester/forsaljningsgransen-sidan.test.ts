@@ -59,7 +59,7 @@ async function seeda(svar: boolean | null) {
     forsaljningsdatum: datum("2026-09-01"),
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: 100 });
-  db.lagg("projekt", { id: P, bostad_id: X, namn: "Fasaden", ar: 2026, atgardstyp: "nybyggnad" });
+  db.lagg("projekt", { id: P, bostad_id: X, namn: "Fasaden", ar: 2026, erhallet_bidrag: 0, atgardstyp: "nybyggnad" });
   db.lagg("kostnad", {
     id: FASADEN,
     bostad_id: X,
