@@ -2,6 +2,8 @@
 // (docs/design.md, "Ägarandelen frågas från startsidan" och "Ägarandelen
 // har inget förval"). Fran exportvyn gar vagen tillbaka dit.
 
+import { Fragehuvud } from "@/components/fragehuvud";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { UPPGIFTENS_TEXT } from "@/lib/bostadsuppgifter";
 import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
@@ -22,11 +24,13 @@ export default async function AndelSida({
   const franExport = sok?.fran === "export";
   // Fran deklarationsforslagets fraga: tillbaka dit efter svaret.
   const tillbaka = franExport ? tolkaTillbaka(sok?.tillbaka) : null;
+  const nummer = nummerUrTillbaka(tillbaka);
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={UPPGIFTENS_TEXT.agarandel.fraga}
       bakLank={franExport ? forslagetsBakatlank(tillbaka) : TILL_OVERSIKTEN}
+      huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <AndelFormular
         forval={egenAndel === null ? "" : String(egenAndel).replace(".", ",")}

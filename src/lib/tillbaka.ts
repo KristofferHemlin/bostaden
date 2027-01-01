@@ -19,7 +19,7 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 // en deklarations hogar och valet av kvitton (src/app/hogar), eller
 // underlaget for en forsaljning (docs/design.md, "Fliken Underlag").
 const MONSTER = new RegExp(
-  `^(/hogar(/${UUID})?(/valj)?|/export/((forsaljning|delforsaljning/${UUID})(\\?fragor=1)?|underlag/(forsaljning|${UUID})|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?))$`,
+  `^(/hogar(/${UUID})?(/valj)?|/export/((forsaljning|delforsaljning/${UUID})(\\?fragor=1)?|underlag/(forsaljning|${UUID})|svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?(&kvar=[1-9][0-9]?)?)?))$`,
 );
 
 /** En deklarations adress, eller null for allt annat. */
@@ -62,13 +62,14 @@ export function utanForslag(d: { slag: "slut" | "del"; id?: string; lage: string
 }
 
 /** En fraga i taget for deklarationen: den forsta obesvarade. `av` ar antalet
- *  som aterstod nar hon borjade, for "Fråga N av M". */
-export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: number): string {
+ *  nar hon borjade och `kvar` antalet nar hon lamnar sidan for att svara
+ *  (src/lib/fragans-nummer.ts). */
+export function svaraAdress(d: { slag: "slut" | "del"; id?: string }, av?: number, kvar?: number): string {
   const bas = `/export/svara/${d.slag === "slut" ? "forsaljning" : d.id}`;
-  return av === undefined ? bas : `${bas}?av=${av}`;
+  return av === undefined ? bas : `${bas}?av=${av}${kvar === undefined ? "" : `&kvar=${kvar}`}`;
 }
 
-const SVARA_MONSTER = new RegExp(`^/export/svara/(forsaljning|${UUID})(\\?av=[1-9][0-9]?)?$`);
+export const SVARA_MONSTER = new RegExp(`^/export/svara/(forsaljning|${UUID})(\\?av=([1-9][0-9]?)(?:&kvar=([1-9][0-9]?))?)?$`);
 
 /** Bakatlanken pa en sida som en fraga i taget oppnar sjalv (andelen,
  *  samma del och skicket; beslutat av Kristoffer 2026-12-27): deklarationen,

@@ -9,6 +9,8 @@
 
 import { redirect } from "next/navigation";
 import { BostadsfragorFormular } from "@/components/bostadsfragor-formular";
+import { Fragehuvud } from "@/components/fragehuvud";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { bostadHeader } from "@/lib/bostad-header";
@@ -64,6 +66,7 @@ export default async function FragorOmBostadenSida({
     redirect(projektId ? `/projekt/${projektId}` : franProjekt ? "/kostnad" : franAndel ? "/" : "/export");
   }
 
+  const nummer = nummerUrTillbaka(tillbaka);
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
@@ -75,6 +78,7 @@ export default async function FragorOmBostadenSida({
             ? { href: "/kostnad", text: "Kvitton" }
             : forslagetsBakatlank(tillbaka)
       }
+      huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <BostadsfragorFormular
         action={sparaFragorOmBostaden}

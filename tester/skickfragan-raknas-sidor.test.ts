@@ -97,9 +97,9 @@ describe("skickflödet frågar bara om det som räknas", () => {
   it("visar reparationen inom fönstret, inte den utanför", async () => {
     seeda();
     const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
-    expect(t).toContain("|Nya fönster|");
+    expect(t).toContain("|Nya fönster · 2024|");
     expect(t).not.toContain("Gamla fasaden");
-    expect(t, "räknaren räknar bara det som frågas").toContain("|1 av 1|");
+    expect(t, "räknaren räknar bara det som frågas").toContain("|Fråga 1 av 1|");
   });
 
   it("med bara en reparation utanför fönstret finns inget att bedöma", async () => {

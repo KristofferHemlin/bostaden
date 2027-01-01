@@ -123,7 +123,7 @@ describe.each(FALL)("etiketten för skicket när läsaren köpte, %s", (fall) =>
   it("skickflödet", async () => {
     seeda(fall);
     const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
-    expect(t).toContain(`2024 · ${lydelse(ETIKETT[fall])}: 1 – Dåligt skick|`);
+    expect(t).toContain(`|Nya fönster · 2024|${lydelse(ETIKETT[fall])}: 1 – Dåligt skick|`);
     for (const f of andra) expect(t).not.toContain(`${lydelse(ETIKETT[f])}:`);
   });
 
@@ -143,11 +143,11 @@ describe("den som köpt in sig utan eget svar", () => {
     expect(t).not.toContain("3 – Bra skick");
   });
 
-  it("skickflödet frågar efter hans köp först, på samma kort", async () => {
+  it("skickflödet frågar efter hans köp först, på en egen sida", async () => {
     seeda("andelen", { alisSvar: null });
     const t = text(renderToStaticMarkup((await SkickSida({ searchParams: Promise.resolve({}) })) as ReactElement));
     expect(t).toContain(`|${lydelse("Frågan, köpte in sig")}|`);
     expect(t).not.toContain(": 3 – Bra skick");
-    expect(t.indexOf(lydelse("Frågan, köpte in sig"))).toBeLessThan(t.indexOf("när du sålde bostaden?"));
+    expect(t, "frågan om försäljningen är nästa sida").not.toContain("när du sålde bostaden?");
   });
 });

@@ -337,7 +337,7 @@ describe("bekraftelsen ar en fraga i deklarationen", () => {
     // steget direkt, utan ett extra Svara (beslutat av Kristoffer
     // 2026-12-27), med vägen tillbaka till frågorna.
     expect(await omdirigeringFran(() => SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(
-      "/forsaljning/andel?nasta=export&tillbaka=%2Fexport%2Fsvara%2Fforsaljning%3Fav%3D1",
+      "/forsaljning/andel?nasta=export&tillbaka=%2Fexport%2Fsvara%2Fforsaljning%3Fav%3D1%26kvar%3D1",
     );
     expect(await omdirigeringFran(() => ExportSida())).toBe("/export/forsaljning");
   });

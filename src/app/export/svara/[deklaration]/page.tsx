@@ -4,7 +4,8 @@
 // ingen aterstar deklarationen. Sidan har inget eget tillstand – ett sparat
 // svar later nasta fraga visas pa samma adress – sa ordningen och vad som ar
 // besvarat avgors bara av deklarationen (src/doman/deklarationer.ts).
-// `av` ar antalet som aterstod nar hon borjade, for "Fråga N av M".
+// `av` ar antalet sedan hon borjade och `kvar` antalet nar hon senast lamnade
+// sidan, for "Fråga N av M" (src/lib/fragans-nummer.ts).
 //
 // Med `fraga`: just den fragan, fran "Ändra", och sparandet leder tillbaka
 // till checklistan.
@@ -19,9 +20,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
+import { Fragehuvud } from "@/components/fragehuvud";
 import { bostadHeader } from "@/lib/bostad-header";
+import { antaletEfterSvar, fragansNummer } from "@/lib/fragans-nummer";
 import { sorteringAvKvittot } from "@/lib/hogar";
-import { NASTA, SVARA, fragaNavAv, fragansRadtext } from "@/lib/deklaration-text";
+import { NASTA, SVARA, fragansRadtext } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { kravBostad } from "@/lib/session";
@@ -52,7 +55,7 @@ export default async function SvaraSida({
   searchParams,
 }: {
   params: Promise<{ deklaration: string }>;
-  searchParams: Promise<{ av?: string; fraga?: string }>;
+  searchParams: Promise<{ av?: string; kvar?: string; fraga?: string }>;
 }) {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
   const { deklaration } = await params;
@@ -73,21 +76,26 @@ export default async function SvaraSida({
   const andra = typeof sok.fraga === "string";
   const f = andra ? fragor.find((x) => fragansId(x) === sok.fraga) : fragor.find((x) => !x.besvarad);
   if (!f) redirect(andra ? `${adress}?fragor=1` : adress);
+  const angivet = angivetAv(sok.av, d.kvar);
+  const kvarFore = Number(sok.kvar);
+  const av = Number.isInteger(kvarFore) && kvarFore > 0 ? Math.min(99, antaletEfterSvar(angivet, kvarFore, d.kvar)) : angivet;
+  // Svaret gav nya fragor: antalet skrivs om i adressen, sa att nasta svar
+  // raknas fran det.
+  if (!andra && av !== angivet) redirect(svaraAdress(d, av));
+  const hit = svaraAdress(d, av, Math.min(99, d.kvar));
   // Ett kvitto utan hog leder direkt till sorteringen av just det kvittot,
   // dar fragorna och "Räkna inte med det" finns (docs/design.md, Kristoffer
   // 2026-12-23; till dess till listan over hogar) – nar bostaden inte har
   // nagot arbete att lagga det i. Annars visas svarsrutan med arbetena
   // (fynd 2, testrundan 2026-12-27, forslag A).
   if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog" && vy.projektval.length === 0) {
-    redirect(sorteringAvKvittot(f.kvittofraga.id, d, svaraAdress(d, angivetAv(sok.av, d.kvar))));
+    redirect(sorteringAvKvittot(f.kvittofraga.id, d, hit));
   }
 
-  const av = angivetAv(sok.av, d.kvar);
-  const nr = Math.min(av, Math.max(1, av - d.kvar + 1));
   const listan = andra ? `${adress}?fragor=1` : adress;
-  const vag = svarsvagFor(d, vy, andra ? adress : svaraAdress(d, av))(f);
+  const vag = svarsvagFor(d, vy, andra ? adress : hit)(f);
   if (vag.slag === "sida" && OPPNAS_DIREKT.has(f.nyckel) && vag.href !== INSTALLNINGARNA) redirect(vag.href);
-  const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: "nasta", knapp: NASTA };
+  const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: { nasta: hit }, knapp: NASTA };
   const fraga = vag.slag === "pris" ? VAD_SALDES_DEN_FOR : fragansRadtext(f, vy.fakta.delad);
   // Det som aterstar efter den har fragan, i samma ordning.
   const sedan = andra ? [] : fragor.filter((x) => !x.besvarad && x !== f);
@@ -95,15 +103,13 @@ export default async function SvaraSida({
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
 
   return (
-    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: DEKLARATIONSFORSLAG }} egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: DEKLARATIONSFORSLAG }}
+      huvud={andra ? null : <Fragehuvud {...fragansNummer(av, d.kvar)} />}
+      egnaKort
+    >
       <Kort>
         <section className="p-4" data-en-fraga={nyckel}>
-          {andra ? null : (
-            <p className="font-granssnitt text-sm text-text-sekundar" data-fraga-nr="">
-              {fragaNavAv(nr, av)}
-            </p>
-          )}
-          <h1 className="mt-2 font-rubrik text-xl text-text-primar">{fraga}</h1>
+          <h1 className="font-rubrik text-xl text-text-primar">{fraga}</h1>
           {vag.slag === "sida" ? (
             <Link href={vag.href} className={`${PRIMARKNAPP_KLASS} mt-5`}>
               {SVARA}

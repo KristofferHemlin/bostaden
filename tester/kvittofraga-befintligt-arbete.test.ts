@@ -97,7 +97,7 @@ async function seeda({ koket = true }: { koket?: boolean } = {}) {
   await gorDeklarationenKlar(db, X, { kvitton: false });
 }
 
-const FRAGAN_I_TAGET = "/export/svara/forsaljning?av=1";
+const FRAGAN_I_TAGET = "/export/svara/forsaljning?av=1&kvar=1";
 
 async function fragan(): Promise<string> {
   return renderToStaticMarkup(
@@ -163,7 +163,7 @@ describe("Linas elfaktura: frågan om ett osorterat kvitto när bostaden har arb
     );
     expect(bakat(sortering)).toBe("/export/forsaljning");
     // Ett sparat svar leder fortfarande tillbaka till fragan i taget (docs/design.md, 2026-12-27).
-    expect(sortering).toContain(`name="hogarna" value="${FRAGAN_I_TAGET}"`);
+    expect(sortering).toContain(`name="hogarna" value="${FRAGAN_I_TAGET.replace("&", "&amp;")}"`);
     // Checklistan stannar: ingen omdirigering, och fragan star kvar som obesvarad.
     const checklistan = renderToStaticMarkup((await SlutforsaljningSida({ searchParams: Promise.resolve({}) })) as ReactElement);
     expect(checklistan).toMatch(/<li[^>]*data-fraga="kvitto"(?![^>]*data-besvarad)[^>]*>/);

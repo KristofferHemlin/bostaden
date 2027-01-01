@@ -42,10 +42,13 @@ import {
 
 const START: DeklarationssvarResultat = {};
 
-/** Efter ett sparat svar i en fraga i taget: "nasta" visar nasta obesvarade
- *  fraga pa samma adress, en adress leder dit. `knapp` ar beloppsfragans
+/** Efter ett sparat svar i en fraga i taget: `nasta` visar nasta obesvarade
+ *  fraga (samma sida, med raknarens tal i adressen), `till` leder dit. `knapp` ar beloppsfragans
  *  primarknapp ("Nästa" eller "Spara"). */
-export type Vidare = { efter: "nasta" | { till: string }; knapp: string };
+export type Vidare = { efter: { nasta: string } | { till: string }; knapp: string };
+
+/** Kvittofragans val sparas alltid av sig sjalva, ocksa utan vag vidare. */
+const SPARAS_DIREKT: Vidare = { efter: { nasta: "" }, knapp: "" };
 
 /** Serveratgarden som den ar, och sedan vidare om svaret sparades. */
 export function useMedVidare<R extends { fel?: string }>(
@@ -56,7 +59,7 @@ export function useMedVidare<R extends { fel?: string }>(
   return async (prev, fd) => {
     const r = await spara(prev, fd);
     if (vidare && !r.fel) {
-      if (vidare.efter === "nasta") router.refresh();
+      if ("nasta" in vidare.efter) router.replace(vidare.efter.nasta);
       else router.push(vidare.efter.till);
     }
     return r;
@@ -324,8 +327,8 @@ export function KvittofragaSvar({
   const [inte, inteAction, sparar] = useActionState(useMedVidare(sparaRaknasInteMed, vidare), START);
   const [valtProjekt, setValtProjekt] = useState("");
   const [valtInte, setValtInte] = useState(kvitto.raknasInte ? "ja" : "");
-  const projektVal = useValSomSparas(vidare ?? { efter: "nasta", knapp: "" }, setValtProjekt);
-  const inteVal = useValSomSparas(vidare ?? { efter: "nasta", knapp: "" }, setValtInte);
+  const projektVal = useValSomSparas(vidare ?? SPARAS_DIREKT, setValtProjekt);
+  const inteVal = useValSomSparas(vidare ?? SPARAS_DIREKT, setValtInte);
   const kopplaSubmit = useForhindraDubbelinskick(kopplar || sparar);
   const inteSubmit = useForhindraDubbelinskick(kopplar || sparar);
   const fel = koppling.fel ?? inte.fel;

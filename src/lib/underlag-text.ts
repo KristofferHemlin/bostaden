@@ -77,6 +77,8 @@ export const SPARA_FILEN = "Spara filen. Du kan behöva visa kvittona om Skattev
 export const LADDA_NER_IGEN = "Ladda ner igen";
 
 // Deklarationsforslaget.
+/** Knappen fran en fragesida till fragorna och beloppen. */
+export const TILL_FORSLAGET = "Till deklarationsförslaget";
 export const DEKLARATIONSFORSLAG = "Deklarationsförslag";
 export const BETA = "Beta";
 export const FA_ETT_FORSLAG = "Få ett deklarationsförslag";

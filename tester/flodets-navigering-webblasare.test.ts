@@ -51,10 +51,15 @@ createRoot(document.getElementById("rot")!).render(
     besvarade={0}
     tillbaka={null}
     kop="bostaden"
-    nasta={{ href: "/export", text: "Till deklarationsunderlaget" }}
+    nummer={{ nr: 1, av: 2 }}
+    bak={{ href: "/export", text: "Underlag" }}
+    nasta={{ href: "/export", text: "Till deklarationsförslaget" }}
   />,
 );
 `;
+
+// Den som kopt in sig och inte svarat om skicket nar hon kopte: tva sidor.
+const KOP_INGANG = SKICK_INGANG.replace("skickForvarv: 1", "skickForvarv: null").replace('kop="bostaden"', 'kop="andelen"');
 
 let webblasare: Webblasare;
 
@@ -69,7 +74,7 @@ beforeAll(async () => {
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head>
 <body class="font-granssnitt"><main class="mx-auto max-w-md"><div id="rot"></div></main><script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
   webblasare = await startaWebblasare(
-    { skick: sida(await paketera(SKICK_INGANG)) },
+    { skick: sida(await paketera(SKICK_INGANG)), kop: sida(await paketera(KOP_INGANG)) },
     "kvittobo-navigering-",
   );
 }, 60_000);
@@ -125,7 +130,7 @@ async function lage(): Promise<Lage> {
     // synliga raden "N av M" i flöden som har en sådan.
     const indikator = rot.querySelector("[data-stegindikator]");
     const rad = [...rot.querySelectorAll("*")].find(
-      (e) => e.checkVisibility() && /^\\d+ av \\d+$/.test(e.textContent.trim()));
+      (e) => e.checkVisibility() && /^(Fråga )?\\d+ av \\d+$/.test(e.textContent.trim()));
     const stegen = indikator ? [...indikator.querySelectorAll("li")] : [];
     const aktuellt = stegen.findIndex((li) => li.getAttribute("aria-current") === "step");
     return {
@@ -141,15 +146,46 @@ function logga(flode: string, steg: Lage[]) {
 }
 
 describe("flödenas navigeringskontroller, räknade i Chrome", () => {
-  it("skickflödet: Spara med Svara senare, i varje steg – inget mer", async () => {
+  it("skickflödet: tillbakalänken och Nästa med Svara senare, i varje steg – inget mer", async () => {
     await oppna("skick");
     const steg: Lage[] = [await lage()];
     await tryck("Svara senare");
     steg.push(await lage());
     logga("skick", steg);
 
-    expect(steg.map((s) => s.framsteg)).toEqual(["1 av 2", "2 av 2"]);
+    expect(steg.map((s) => s.framsteg)).toEqual(["Fråga 1 av 2", "Fråga 2 av 2"]);
     expect(steg[0].utanfor.length, "inga svarsalternativ utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
-    for (const s of steg) expect(s.navigering, s.framsteg).toEqual(["Spara", "Svara senare"]);
+    for (const s of steg) expect(s.navigering, s.framsteg).toEqual(["← Underlag", "Nästa", "Svara senare"]);
+  }, 60_000);
+
+  // docs/design.md, "Saknas läsarens svar om sitt köp" (Kristoffer
+  // 2027-01-01): en fraga per sida, samma nummer, och svaret star kvar.
+  it("skicket när hon köpte är en egen sida före den om försäljningen", async () => {
+    await oppna("kop");
+    const ser = () =>
+      webblasare.utvardera<{ fraga: string; svar: string | null; form: Record<string, string>; text: string }>(`(() => ({
+        fraga: [...document.querySelectorAll("h1")].map((e) => e.textContent).join("|"),
+        svar: document.querySelector("[data-skick-vid-kop]")?.textContent ?? null,
+        form: Object.fromEntries(new FormData(document.querySelector("form"))),
+        text: document.querySelector("[data-fraga-nr]").textContent,
+      }))()`);
+    const forst = await ser();
+    expect(forst).toMatchObject({ fraga: "Hur var skicket när du köpte din andel?", svar: null, text: "Fråga 1 av 2" });
+    // Nästa är släckt utan svar: trycket gör ingenting.
+    await tryck("Nästa");
+    expect((await ser()).fraga).toBe(forst.fraga);
+    await tryck("1 – Dåligt skick");
+    await tryck("Nästa");
+    const sedan = await ser();
+    expect(sedan.fraga).toContain("när du sålde bostaden?");
+    expect(sedan).toMatchObject({ svar: "Skick när du köpte din andel: 1 – Dåligt skick", text: "Fråga 1 av 2" });
+    expect(sedan.form).toMatchObject({ skick_kop: "1", skick_forsaljning: "" });
+    await tryck("4 – Nästan nytt skick");
+    expect((await ser()).form).toMatchObject({ skick_kop: "1", skick_forsaljning: "4" });
+    // Tillbaka till den första, med svaret kvar.
+    await tryck("← Skicket när du köpte");
+    const igen = await ser();
+    expect(igen.fraga).toBe(forst.fraga);
+    expect(igen.form).toMatchObject({ skick_kop: "1", skick_forsaljning: "4" });
   }, 60_000);
 });

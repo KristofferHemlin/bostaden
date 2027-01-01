@@ -10,6 +10,8 @@ import { delaUppAdress } from "@/lib/dela-upp";
 import { tolkaKvittoval } from "@/lib/kvittoval";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
+import { Fragehuvud } from "@/components/fragehuvud";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaSorteringsurval } from "@/lib/deklarationsforslag";
@@ -80,8 +82,12 @@ export default async function SvaraForHogSida({
     sorteringensKandidater(bostadId, anvandareId),
     nyaKvittonasSenaste(bostadId, valdaDelar.kostnadIder),
   ]);
+  const nummer = nummerUrTillbaka(hogarna);
   return (
-    <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} bakLank={{ href: stang, text: stangText }} egnaKort>
+    <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} bakLank={{ href: stang, text: stangText }}
+      huvud={nummer ? <Fragehuvud {...nummer} /> : null}
+      egnaKort
+    >
       <h1 className="sr-only">{SORTERA_KVITTON}</h1>
       <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} namnForslag={namnForHog(namnkallor(namnKallor, valdaDelar.delar))}
         delaUpp={enda ? delaUppAdress(enda, hogarna) : null}

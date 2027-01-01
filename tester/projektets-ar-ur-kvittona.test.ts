@@ -141,13 +141,9 @@ async function skickskarmen(sok: { av?: string } = {}): Promise<HTMLElement> {
   return behallare;
 }
 
-/** Raden under åtgärdens namn i skickflödet: året och skicket vid förvärvet. */
-function skickflodetsUnderrad(s: HTMLElement, namn: string): string {
-  const rubriker = [...s.querySelectorAll("p")].filter((p) => p.textContent === namn);
-  expect(rubriker, `åtgärden "${namn}" ska stå en gång`).toHaveLength(1);
-  const under = rubriker[0].nextElementSibling;
-  expect(under, `raden under "${namn}"`).not.toBeNull();
-  return under!.textContent ?? "";
+/** Raderna överst i skickfrågan: åtgärdens namn och år, och skicket vid köpet. */
+function skickflodetsRader(s: HTMLElement): (string | null)[] {
+  return ["[data-arbetet]", "[data-skick-vid-kop]"].map((v) => s.querySelector(v)?.textContent ?? null);
 }
 
 /** Högarnas rad för ett projekt (fliken som ersatte projektlistan
@@ -169,12 +165,12 @@ describe("årtalet i skickflödet räknas ur kvittona", () => {
   it("Slipade golven: kvittot är från 2020, etiketten säger 2026", async () => {
     await svara(VARDAGSRUMMET);
     const s = await skickskarmen();
-    expect(skickflodetsUnderrad(s, "Slipade golven")).toBe(`2020 · ${SKICKET}`);
+    expect(skickflodetsRader(s)).toEqual(["Slipade golven · 2020", SKICKET]);
   });
 
   it("Målade om vardagsrummet: kvittot är från 2019, etiketten säger 2020", async () => {
     const s = await skickskarmen();
-    expect(skickflodetsUnderrad(s, "Målade om vardagsrummet")).toBe(`2019 · ${SKICKET}`);
+    expect(skickflodetsRader(s)).toEqual(["Målade om vardagsrummet · 2019", SKICKET]);
   });
 
   it("ett projekt utan kvitton ställs inte alls – inget skick kan ändra ett tal", async () => {
@@ -182,8 +178,8 @@ describe("årtalet i skickflödet räknas ur kvittona", () => {
     // fråga om (CLAUDE.md, "Deklarationerna"). Räknaren säger samma sak:
     // två obesvarade åtgärder, inte tre.
     const s = await skickskarmen();
-    expect([...s.querySelectorAll("p")].map((p) => p.textContent)).not.toContain("Nya lister");
-    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["1 av 2"]);
+    expect(s.textContent).not.toContain("Nya lister");
+    expect(texter(s).filter((t) => /^Fråga \d+ av \d+$/.test(t))).toEqual(["Fråga 1 av 2"]);
   });
 });
 
@@ -194,18 +190,16 @@ describe("ordningen i skickflödet följer kvittona, inte etiketten", () => {
     // Etiketten ensam hade satt golven (2026) före vardagsrummet (2027).
     await h.db.klient.projekt.update({ where: { id: VARDAGSRUMMET }, data: { ar: 2027 } });
     const s = await skickskarmen();
-    const namn = [...s.querySelectorAll("p")].map((p) => p.textContent);
-    expect(namn).toContain("Målade om vardagsrummet");
-    expect(namn).not.toContain("Slipade golven");
+    expect(skickflodetsRader(s)[0]).toBe("Målade om vardagsrummet · 2019");
+    expect(s.textContent).not.toContain("Slipade golven");
   });
 
   it("ett projekt utan kvitton kommer aldrig först, inte heller med den lägsta etiketten", async () => {
     await h.db.klient.projekt.update({ where: { id: TOMT }, data: { ar: 2001 } });
     await svara(VARDAGSRUMMET);
     const s = await skickskarmen();
-    const namn = [...s.querySelectorAll("p")].map((p) => p.textContent);
-    expect(namn).toContain("Slipade golven");
-    expect(namn).not.toContain("Nya lister");
+    expect(skickflodetsRader(s)[0]).toBe("Slipade golven · 2020");
+    expect(s.textContent).not.toContain("Nya lister");
   });
 });
 
@@ -218,8 +212,8 @@ describe("räknaren i skickflödet: nämnaren står still", () => {
   // och frågas inte (CLAUDE.md, "Deklarationerna", 2026-12-07).
   it("med en av tre besvarad står den första obesvarade som 1 av 2, inte 2 av 3", async () => {
     const s = await skickskarmen();
-    const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["1 av 2"]);
+    const raknare = texter(s).filter((t) => /^Fråga \d+ av \d+$/.test(t));
+    expect(raknare).toEqual(["Fråga 1 av 2"]);
   });
 
   it("efter ett svar till: 2 av 2, inte 1 av 1 – nämnaren följer med i adressen", async () => {
@@ -228,13 +222,13 @@ describe("räknaren i skickflödet: nämnaren står still", () => {
     expect(forst.querySelector('input[name="av"]')?.getAttribute("value")).toBe("2");
     await svara(GOLVEN);
     const s = await skickskarmen({ av: "2" });
-    const raknare = texter(s).filter((t) => /^\d+ av \d+$/.test(t));
-    expect(raknare).toEqual(["2 av 2"]);
+    const raknare = texter(s).filter((t) => /^Fråga \d+ av \d+$/.test(t));
+    expect(raknare).toEqual(["Fråga 2 av 2"]);
   });
 
   it("ett av som är mindre än det som återstår gäller inte: 1 av 2", async () => {
     const s = await skickskarmen({ av: "1" });
-    expect(texter(s).filter((t) => /^\d+ av \d+$/.test(t))).toEqual(["1 av 2"]);
+    expect(texter(s).filter((t) => /^Fråga \d+ av \d+$/.test(t))).toEqual(["Fråga 1 av 2"]);
   });
 });
 

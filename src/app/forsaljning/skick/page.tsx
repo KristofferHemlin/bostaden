@@ -25,7 +25,9 @@ import { FORSALJNINGSSTEG_SIDA, nastaForsaljningssteg } from "@/doman/forsaljnin
 import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
-import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
+import { bakatFranFragan, forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { TILL_FORSLAGET } from "@/lib/underlag-text";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
 import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
 import { hamtaLasarensKop, lasarensKopstillfalle } from "@/lib/skick-vid-kop";
@@ -116,15 +118,17 @@ export default async function SkickForsaljningSida({
     const p = kandidater.find((x) => x.id === andraProjekt && x.skick_forsaljning !== null);
     if (!p) redirect(tillbaka ?? "/export");
     return (
-      <Skarm bostadsnamn={bostadsnamn} rubrik="Skick vid försäljningen" bakLank={forslagetsBakatlank(tillbaka)}>
+      <Skarm bostadsnamn={bostadsnamn} egnaKort>
         <SkickForsaljningFlode
           atgarder={[{ id: p.id, namn: p.namn, arText: arText.get(p.id) ?? null, skickForvarv: p.skick_forvarv, forval: p.skick_forsaljning }]}
           antal={1}
           besvarade={0}
+          bak={forslagetsBakatlank(tillbaka)}
           tillbaka={tillbaka}
           andra
           kop={kop}
-          nasta={{ href: tillbaka ?? "/export", text: "Till deklarationsförslaget" }}
+          nasta={{ href: tillbaka ?? "/export", text: TILL_FORSLAGET }}
+          nummer={null}
         />
       </Skarm>
     );
@@ -149,6 +153,9 @@ export default async function SkickForsaljningSida({
   const angivetAv = Number(sok.av);
   const antal = Number.isInteger(angivetAv) && angivetAv >= atgarder.length && angivetAv < 100 ? angivetAv : atgarder.length;
   const besvarade = antal - atgarder.length;
+  // Numret i hela forslaget nar hon kom fran fragorna i taget, annars i de har
+  // fragorna (docs/design.md, "En räknare på alla frågor").
+  const nummer = nummerUrTillbaka(tillbaka) ?? { nr: 1, av: antal };
 
   // Efter skickfragorna: nasta steg som galler bostaden – samma del, nar den
   // kan andra ett tal, och agarandelen nar den inte ar bekraftad
@@ -159,8 +166,9 @@ export default async function SkickForsaljningSida({
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik="Skick vid försäljningen"
-      bakLank={forslagetsBakatlank(tillbaka)}
+      rubrik={atgarder.length === 0 ? "Skick vid försäljningen" : undefined}
+      bakLank={atgarder.length === 0 ? forslagetsBakatlank(tillbaka) : undefined}
+      egnaKort={atgarder.length > 0}
     >
       {atgarder.length === 0 ? (
         <div className="p-5">
@@ -173,7 +181,7 @@ export default async function SkickForsaljningSida({
             behöver samma bedömning.
           </p>
           <Link href="/export" className={`${PRIMARKNAPP_KLASS} mt-4`}>
-            Till deklarationsunderlaget
+            {TILL_FORSLAGET}
           </Link>
         </div>
       ) : (
@@ -181,11 +189,15 @@ export default async function SkickForsaljningSida({
           atgarder={atgarder}
           antal={antal}
           besvarade={besvarade}
+          bak={forslagetsBakatlank(tillbaka)}
           tillbaka={tillbaka}
           kop={kop}
+          nummer={nummer}
           nasta={
+            // Fran en fraga i taget till listan over fragorna: fragan i taget
+            // hade oppnat den hon hoppade over igen.
             tillbaka || nasta === FORSALJNINGSSTEG_SIDA.export
-              ? { href: nasta, text: "Till deklarationsunderlaget" }
+              ? { href: tillbaka ? bakatFranFragan(tillbaka) : nasta, text: TILL_FORSLAGET }
               : { href: nasta, text: "Nästa fråga" }
           }
         />

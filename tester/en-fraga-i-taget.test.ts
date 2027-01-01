@@ -180,7 +180,7 @@ function dom(html: string): HTMLElement {
 }
 
 /** Sidan, eller omdirigeringens adress. */
-async function svaraSidan(d: string, sok: { av?: string; fraga?: string } = {}) {
+async function svaraSidan(d: string, sok: { av?: string; kvar?: string; fraga?: string } = {}) {
   try {
     const el = await SvaraSida({ params: Promise.resolve({ deklaration: d }), searchParams: Promise.resolve(sok) });
     return { sida: dom(renderToStaticMarkup(el as ReactElement)), dit: null as string | null };
@@ -272,7 +272,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
           // till frågorna. En obesvarad andel sparas i inställningarna.
           expect(["andelar", "samma_del", "skick"], `${d.slag}, steg ${steg}: ${dit}`).toContain(vantad!.nyckel);
           if (!dit.startsWith("/installningar")) {
-            expect(dit, vantad!.nyckel).toContain(`tillbaka=${encodeURIComponent(svaraAdress(d, av))}`);
+            expect(dit, vantad!.nyckel).toContain(`tillbaka=${encodeURIComponent(svaraAdress(d, av, d.kvar))}`);
           }
           sett.push(`${d.slag}:${vantad!.nyckel}`);
           slagen.add("direkt");
@@ -297,7 +297,7 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
         // Tillträdet och en obesvarad andel sparas i inställningarna, som förut
         // (docs/design.md, "Checklistan", "En fråga i taget").
         if (vantad.nyckel !== "tilltrade" && vantad.nyckel !== "andelar") {
-          expect(href, vantad.nyckel).toContain(`tillbaka=${encodeURIComponent(svaraAdress(d, av))}`);
+          expect(href, vantad.nyckel).toContain(`tillbaka=${encodeURIComponent(svaraAdress(d, av, d.kvar))}`);
         }
         // Svaret ges på sidan, som inte har ändrats – här skrivs det tillbaka.
         aterstall(vantad.nyckel);
@@ -313,6 +313,20 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     expect(sett).toContain("slut:arbete_fore_forsaljning");
     // Samma deklarationer, frågor, fakta och underlag som innan svaren tömdes.
     expect(await ogonblick()).toBe(fore);
+  });
+
+  // docs/design.md, "En räknare på alla frågor" (Kristoffer 2027-01-01).
+  it("gav det förra svaret nya frågor växer antalet i adressen, så att numret går framåt", async () => {
+    tomAllaSvar();
+    const kvar = (await vyn()).deklarationer.find((d) => d.slag === "slut")!.kvar;
+    // Hon lämnade fråga 3 av kvar+2 med lika många kvar som nu.
+    const { dit } = await svaraSidan("forsaljning", { av: String(kvar + 2), kvar: String(kvar) });
+    expect(dit).toBe(`/export/svara/forsaljning?av=${kvar + 3}`);
+    const { sida } = await svaraSidan("forsaljning", { av: String(kvar + 3) });
+    expect(sida!.querySelector("[data-fraga-nr]")?.textContent).toBe(`Fråga 4 av ${kvar + 3}`);
+    // Utan nya frågor går hon rakt på nästa.
+    const utan = await svaraSidan("forsaljning", { av: String(kvar + 2), kvar: String(kvar + 1) });
+    expect(utan.sida!.querySelector("[data-fraga-nr]")?.textContent).toBe(`Fråga 3 av ${kvar + 2}`);
   });
 
   it("varje besvarad fråga nås via Ändra, och Ändra leder tillbaka till checklistan", async () => {

@@ -675,6 +675,9 @@ export interface SkarmProps {
   /** `lank` ersatter next/link for en tillbakalank som bar mer an sin adress,
    *  t.ex. redovisningssattet (src/app/export/redovisningssatt.tsx). */
   bakLank?: BakLank;
+  /** Direkt under tillbakalanken: raknaren i deklarationsforslaget
+   *  (src/components/fragehuvud.tsx). */
+  huvud?: ReactNode;
   /**
    * Later sidan komponera sina egna <Kort> med luft emellan i stallet for att
    * <Skarm> sveper in alla children i ETT kort. Anvands pa oversikten.
@@ -696,6 +699,7 @@ export function Skarm({
   rubrik,
   rubrikExtra,
   bakLank,
+  huvud,
   egnaKort,
   children,
 }: SkarmProps) {
@@ -730,6 +734,7 @@ export function Skarm({
           mobilnavigationen. */}
       <main className={`${KOLUMN_KLASS} px-4 py-6 pb-28 sm:py-10 sm:pb-10`}>
         {bakLink(bakLank)}
+        {huvud}
 
         {rubrik ? (
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
@@ -759,6 +764,11 @@ type BakLank = {
   lank?: ComponentType<{ href: string; className: string; children: ReactNode }>;
 };
 
+/** Tillbakalankens utseende, ocksa for en knapp som gar ett steg tillbaka
+ *  inne i en fraga (skickflodet vid forsaljningen). */
+export const BAKLANK_KLASS =
+  "-mb-1 -mt-3 inline-block px-1 py-3 font-granssnitt text-sm text-text-sekundar hover:text-text-primar";
+
 function bakLink(bak?: BakLank) {
   if (!bak) return null;
   const L = bak.lank ?? Link;
@@ -769,7 +779,7 @@ function bakLink(bak?: BakLank) {
       // tillbakalank namns uttryckligen). Padding med negativ marginal, sa att
       // texten och rubriken under star dar de stod: 20 px text + py-3 = 44,
       // -mt-3 tar tillbaka det ovanfor och -mb-1 lamnar de 8 px mb-2 gav.
-      className="-mb-1 -mt-3 inline-block px-1 py-3 font-granssnitt text-sm text-text-sekundar hover:text-text-primar"
+      className={BAKLANK_KLASS}
     >
       ← {bak.text}
     </L>

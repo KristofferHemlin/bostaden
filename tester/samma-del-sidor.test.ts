@@ -287,7 +287,7 @@ describe("i underlaget", () => {
     // frågans sida direkt, utan ett extra Svara (beslutat av Kristoffer
     // 2026-12-27), med vägen tillbaka till frågorna.
     expect(await omdirigeringFran(() => SvaraSida({ params: Promise.resolve({ deklaration: "forsaljning" }), searchParams: Promise.resolve({}) }))).toBe(
-      `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=1")}`,
+      `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=1&kvar=1")}`,
     );
     await omdirigeringFran(() => sparaSammaDel({}, fd({ svar: "nej" })));
     expect((await checklistansRad()).hasAttribute("data-besvarad")).toBe(true);
@@ -790,7 +790,7 @@ describe("från checklistan tillbaka till checklistan", () => {
     // Svara på frågorna: tillbaka till frågorna, som visar nästa.
     expect(await svaraLank()).toEqual({
       id: "samma_del",
-      href: `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=2")}`,
+      href: `/forsaljning/samma-del?tillbaka=${encodeURIComponent("/export/svara/forsaljning?av=2&kvar=2")}`,
     });
   });
 
@@ -871,6 +871,8 @@ describe("från checklistan tillbaka till checklistan", () => {
     "/export/svara/forsaljning?av=3&till=https://exempel.se",
     "/export/svara/forsaljning?fraga=samma_del",
     "/export/svara/forsaljning?av=0",
+    "/export/svara/forsaljning?kvar=2",
+    "/export/svara/forsaljning?av=3&kvar=0",
     "/export/svara/nagot-annat",
     "/export/svara/forsaljning/",
   ])("en adress till frågorna som inte är exakt den styr ingenting: %s", async (adress) => {

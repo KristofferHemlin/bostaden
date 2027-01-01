@@ -1642,7 +1642,14 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 | Etiketten, flera samma dag | *"Skick när ni köpte"* |
 | Etiketten, köpte in sig | *"Skick när du köpte din andel"* |
 
-**Saknas läsarens svar om sitt köp** frågar skickflödet efter det först, på samma kort som skicket vid försäljningen, och etikettens värde är *"Inte besvarat"* på projektets sida.
+| Tillbakalänken från frågan om försäljningen till den om köpet | *"Skicket när du köpte"* |
+| Tillbakalänken, flera samma dag | *"Skicket när ni köpte"* |
+| Länken som hoppar över skickfrågan | *"Svara senare"* |
+| Raden under den | *"Beloppen visas när du har svarat."* |
+
+**Saknas läsarens svar om sitt köp** frågar skickflödet efter det först, på en egen sida före frågan om försäljningen. Beslutat av Kristoffer 2027-01-01; till dess stod båda frågorna på samma kort, med samma sex svar två gånger. Alla texter är desamma. Överst på varje sida står arbetets namn och år. På sidan om försäljningen står svaret om köpet ovanför frågan, och tillbakalänken leder till den första sidan. Båda sparas när den andra är besvarad, och de är en fråga i räknaren. Etikettens värde är *"Inte besvarat"* på projektets sida.
+
+**Har hon valt *Svara senare* på det sista leder knappen till listan över frågorna**, inte till en fråga i taget, som hade öppnat samma skickfråga igen.
 
 **Skalan har inget förval.** Värdet har större hävstång på slutsiffran än något annat i appen, och ett förval mitt på skalan blir det svar de flesta lämnar orört.
 
@@ -3017,7 +3024,7 @@ Fältet står därför i projektets redigering, direkt under skickfrågan där d
 
 **Frågan ställs bara när skicket vid förvärvet är 0–2.** Agentens val, och det är rätt: ett lågt skick vid förvärvet är det som **ökar** avdraget, alltså det påstående som behöver bäras av något. Ett högt skick hjälper henne inte, och då är bevisningen ingen hon behöver. Finns redan ett svar visas fältet oavsett, så att ingenting hon skrivit blir oåtkomligt.
 
-**En räknare säger var hon är, inte hur mycket som är kvar.** Uppmätt 2026-11-19 i skickflödet vid försäljningen: det stod *1 AV 8*, och efter ett besvarat prov *1 AV 7*, sedan *1 AV 6*. Siffran före *AV* stod stilla medan den efter krympte. **Att svara såg ut som att ingenting hände** — och den som räknar fel på det slutar räkna. Räknaren ska gå *1 av 8*, *2 av 8*, *3 av 8*: nämnaren ligger still, täljaren rör sig. **I skickflödet är nämnaren de åtgärder som saknade svar när hon började**, inte alla som frågan gäller. Med ett av tre besvarat går den *1 av 2*, *2 av 2*. Beslutat av Kristoffer 2026-12-27.
+**En räknare säger var hon är, inte hur mycket som är kvar.** Uppmätt 2026-11-19 i skickflödet vid försäljningen: det stod *1 AV 8*, och efter ett besvarat prov *1 AV 7*, sedan *1 AV 6*. Siffran före *AV* stod stilla medan den efter krympte. **Att svara såg ut som att ingenting hände** — och den som räknar fel på det slutar räkna. Räknaren ska gå *1 av 8*, *2 av 8*, *3 av 8*: nämnaren ligger still, täljaren rör sig. **I skickflödet är nämnaren de åtgärder som saknade svar när hon började**, inte alla som frågan gäller. Med ett av tre besvarat går den *1 av 2*, *2 av 2*. Beslutat av Kristoffer 2026-12-27. **Sedan 2027-01-01 har skickfrågorna ingen egen räknare i deklarationsförslaget** (se *En räknare på alla frågor*).
 
 **Framsteget räknas i steg, inte i frågor och inte i kvitton.** *"1 av 3"* räcker, utan ordet före. Stegen är alltid tre; frågorna inuti steg två varierar med grenen, och **det antalet sägs aldrig** – regeln under *Frågeträdet* gäller oförändrad. Rättat 2026-11-13 efter att agenten såg att orden sa *frågor* medan räknaren räknade steg, och minskat från fyra till tre 2026-11-19.
 
@@ -4441,6 +4448,8 @@ Har hon sålt en andel men inte hela bostaden visas listan med delförsäljninge
 Finns inget att visa står bara frågan.
 
 **En fråga i taget.** *Svara på frågorna* öppnar de obesvarade frågorna en i taget, i rutans ordning, på en egen sida med deklarationens rubrik som tillbakalänk. Överst *Fråga N av M*, där M är antalet som återstod när hon började. Frågan står i rubrikstil, och under den samma fält, hjälptexter och svar som förut, sparade med samma serveråtgärder. **En valfråga går vidare av sig själv**: ett tryck på *Ja* eller *Nej* sparar och visar nästa fråga, som i projektets frågeflöde. **En beloppsfråga har *Nästa*** som primärknapp. En fråga med en egen sida – tillträdet, första ägaren och datum och pris – står som de andra, med primärknappen *Svara* under, som öppnar den sidan. **Andelen, samma del och skicket vid slutförsäljningen öppnas direkt**, utan ett extra *Svara*. Beslutat av Kristoffer 2026-12-27, efter testrundan. Deras tillbakalänk leder till deklarationen, inte till flödet, så att flödet inte skickar henne tillbaka dit igen. De sidor som redan leder tillbaka till checklistan leder då vidare i flödet; tillträdet och en obesvarad andel sparas i inställningarna, som förut. Skicket när andelen såldes har sex kortval och går vidare av sig själv. När ingen fråga återstår leder flödet till deklarationen.
+
+**En räknare på alla frågor.** Beslutat av Kristoffer 2027-01-01. *Fråga N av M* och en stapel står direkt under tillbakalänken på varje fråga i förslaget, också på de sidor som öppnas för andelen, första ägaren, samma del, skicket och sorteringen av ett kvitto. Till dess började skickfrågorna om på *1 av 4*, och de andra sidorna hade ingen räknare alls, så att det såg ut som att hon hade lämnat förslaget. **Ett svar flyttar alltid numret framåt.** Ger svaret nya frågor, som när ett sorterat kvitto ger frågan om skicket, växer M i stället för att N står stilla. Kommer hon till en sida från *Ändra* finns ingen räknare, eftersom det är en enda fråga.
 
 **Ändra öppnar samma vy för just den frågan**, med svaret ifyllt eller markerat, och sparandet leder tillbaka till deklarationen. En fråga med en egen sida öppnar den sidan, som förut.
 

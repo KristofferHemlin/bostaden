@@ -9,6 +9,8 @@
 // svaret andras – nas via Försäljningsuppgifter och fran underlaget.
 
 import { redirect } from "next/navigation";
+import { Fragehuvud } from "@/components/fragehuvud";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { slutforslagPagar } from "@/lib/deklarationsforslag";
@@ -49,11 +51,13 @@ export default async function SammaDelSida({
     redirect(tillbaka ?? (await nastaSidaIForsaljningen(bostadId, anvandareId, "samma_del")));
   }
 
+  const nummer = nummerUrTillbaka(tillbaka);
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={SAMMA_DEL_RUBRIK}
       bakLank={forslagetsBakatlank(tillbaka)}
+      huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <SammaDelFormular
         // Hoppa over gar dit ett svar hade gatt: tillbaka till checklistan hon

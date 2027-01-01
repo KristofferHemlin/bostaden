@@ -11,6 +11,8 @@ import { redirect } from "next/navigation";
 import { BekraftaAndel } from "./form";
 import { nastaFran } from "./nasta";
 import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { Fragehuvud } from "@/components/fragehuvud";
+import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaAndelar } from "@/lib/andelar";
@@ -44,6 +46,7 @@ export default async function AndelSida({
   const tillbaka = tolkaTillbaka(sok.tillbaka);
   const egen = andelar.medlemmar.find((m) => m.anvandareId === anvandareId);
 
+  const nummer = nummerUrTillbaka(tillbaka);
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
@@ -52,6 +55,7 @@ export default async function AndelSida({
       // "Inuti ett flöde heter utgången inte Avbryt alls"). Till 2026-12-08
       // fanns den bara fran underlaget, och steget i flodet saknade en vag ut.
       bakLank={forslagetsBakatlank(tillbaka)}
+      huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <BekraftaAndel
         egenAndel={egen?.andel ?? null}

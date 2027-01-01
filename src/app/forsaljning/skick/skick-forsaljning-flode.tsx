@@ -1,29 +1,38 @@
 "use client";
 
-// Steg 4: fraga 7, en atgard i taget – samma monster som klassificerings-
-// den gamla genomgangens fas 2 (riven 2026-11-13). "Hoppa over" gar
-// vidare till nasta atgard utan att spara – den ligger kvar obesvarad och
-// dyker upp nasta gang sidan oppnas. "Spara och nasta" satter
-// skick_forsaljning; server-actionen redirectar tillbaka hit med en atgard
+// Steg 4: fraga 7, ett arbete i taget. "Svara senare" gar vidare till nasta
+// arbete utan att spara – det ligger kvar obesvarat. "Nästa" satter
+// skick_forsaljning; server-actionen redirectar tillbaka hit med ett arbete
 // farre.
 //
-// Skick vid forvarvet (fraga 6) visas bredvid frågan, som anvandaren sjalv
-// svarade i genomgangen – utan den gar jamforelsen inte att gora
-// (produktspec 4.1, "Fraga 6 stalls tidigt, fraga 7 sent").
+// Saknas hennes svar om skicket nar hon kopte ar det en egen sida fore den
+// om forsaljningen, samma fraga i raknaren (docs/design.md, "Saknas läsarens
+// svar om sitt köp", Kristoffer 2027-01-01). Svaret star ovanfor fragan om
+// forsaljningen: utan det gar jamforelsen inte att gora.
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { sparaSkickForsaljning, type SkickForsaljningResultat } from "./actions";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
-import { Avdelningsrubrik, PRIMARKNAPP_KLASS } from "@/components/skarm";
+import { Fragehuvud } from "@/components/fragehuvud";
+import { BAKLANK_KLASS, Kort, PRIMARKNAPP_KLASS } from "@/components/skarm";
 import { SKICK_FORSALJNING_FRAGA, SKICK_KOP_TEXT, SKICK_ORD, type Kopstillfalle } from "@/doman/fragetradet";
+import { NASTA } from "@/lib/deklaration-text";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
+import type { Fragenummer } from "@/lib/fragans-nummer";
 
 const START: SkickForsaljningResultat = {};
 
 /** Knappen nar ett svar andras (docs/design.md, "Ändra vid skicket"). */
 export const SKICK_ANDRA_KNAPP = "Spara och gå tillbaka";
-
+/** Tillbakalanken fran fragan om forsaljningen till den om kopet. */
+export const SKICKET_VID_KOPET: Record<Kopstillfalle, string> = {
+  bostaden: "Skicket när du köpte",
+  ni: "Skicket när ni köpte",
+  andelen: "Skicket när du köpte",
+};
+export const SVARA_SENARE = "Svara senare";
+export const SVARA_SENARE_RAD = "Beloppen visas när du har svarat.";
 
 interface Atgard {
   id: string;
@@ -45,17 +54,23 @@ export function SkickForsaljningFlode({
   nasta,
   tillbaka,
   kop,
+  nummer,
+  bak,
   andra = false,
 }: {
+  /** Forsta fragans nummer, eller null nar ett svar andras. */
+  nummer: Fragenummer | null;
+  /** Sidans tillbakalank. Den star har, eftersom den pa fragan om
+   *  forsaljningen leder till den om kopet. */
+  bak: { href: string; text: string };
   /** Fran "Ändra": ett projekt, svaret valt, och sparandet leder tillbaka. */
   andra?: boolean;
   /** Vilket kop skickfragorna jamfor med. */
   kop: Kopstillfalle;
   /** De obesvarade, i tur och ordning. */
   atgarder: Atgard[];
-  /** Raknarens namnare: alla atgarder fragan galler, besvarade eller inte.
-   *  Den ligger still medan hon svarar (docs/design.md, "En räknare säger
-   *  var hon är"). */
+  /** Antalet skickfragor nar hon borjade. Det foljer med i formularet, sa att
+   *  numret gar framat (docs/design.md, "En räknare säger var hon är"). */
   antal: number;
   /** Hur manga av dem som redan har ett svar – taljaren borjar efter dem. */
   besvarade: number;
@@ -70,18 +85,17 @@ export function SkickForsaljningFlode({
 
   if (!atgard) {
     return (
-      <div className="p-5">
-        <p className="font-rubrik text-lg text-text-primar">
-          Du hoppade över resten
-        </p>
-        <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
-          Det du hoppade över ligger kvar och dyker upp nästa gång du öppnar
-          den här sidan.
-        </p>
-        <Link href={nasta.href} className={`${PRIMARKNAPP_KLASS} mt-4`}>
-          {nasta.text}
-        </Link>
-      </div>
+      <Kort>
+        <div className="p-5">
+          <h1 className="font-rubrik text-lg text-text-primar">Du hoppade över resten</h1>
+          <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
+            Det du hoppade över ligger kvar och dyker upp nästa gång du öppnar den här sidan.
+          </p>
+          <Link href={nasta.href} className={`${PRIMARKNAPP_KLASS} mt-4`}>
+            {nasta.text}
+          </Link>
+        </div>
+      </Kort>
     );
   }
 
@@ -90,7 +104,8 @@ export function SkickForsaljningFlode({
       key={atgard.id}
       atgard={atgard}
       antal={antal}
-      position={besvarade + index + 1}
+      nummer={nummer ? { nr: Math.min(nummer.av, nummer.nr + besvarade + index), av: nummer.av } : null}
+      bak={bak}
       onHoppaOver={() => setIndex((i) => i + 1)}
       tillbaka={tillbaka}
       kop={kop}
@@ -102,7 +117,8 @@ export function SkickForsaljningFlode({
 function AtgardFormular({
   atgard,
   antal,
-  position,
+  nummer,
+  bak,
   onHoppaOver,
   tillbaka,
   kop,
@@ -112,7 +128,8 @@ function AtgardFormular({
   kop: Kopstillfalle;
   atgard: Atgard;
   antal: number;
-  position: number;
+  nummer: Fragenummer | null;
+  bak: { href: string; text: string };
   onHoppaOver: () => void;
   tillbaka: string | null;
 }) {
@@ -124,95 +141,104 @@ function AtgardFormular({
   const [skickKop, setSkickKop] = useState("");
   const text = SKICK_KOP_TEXT[kop];
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
+  const [sida, setSida] = useState<"kop" | "forsaljning">(fragaKop ? "kop" : "forsaljning");
+  // Ny fraga, nytt kort: den borjar overst.
+  const forsta = useRef(true);
+  useEffect(() => {
+    if (!forsta.current) window.scrollTo(0, 0);
+    forsta.current = false;
+  }, [sida]);
+  const vidKop = atgard.skickForvarv ?? (skickKop === "" ? null : Number(skickKop));
+  const [fraga, hjalp, valt, valj] =
+    sida === "kop"
+      ? ([text.fraga, text.hjalp, skickKop, setSkickKop] as const)
+      : ([SKICK_FORSALJNING_FRAGA, text.hjalpForsaljning, skick, setSkick] as const);
 
   return (
-    <div className="flex flex-col">
-      {/* Ingen raknare nar ett svar andras: det ar en fraga, inte en av flera
-          (docs/design.md, "Ändra vid skicket"). */}
-      {andra ? null : (
-        <div className="border-b border-linje px-4 py-3" data-raknare="">
-          <Avdelningsrubrik>
-            {position} av {antal}
-          </Avdelningsrubrik>
-        </div>
-      )}
-
-      <div className="border-b border-linje px-4 py-3">
-        <p className="font-rubrik text-lg text-text-primar">{atgard.namn}</p>
-        <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">
-          {[
-            atgard.arText,
-            atgard.skickForvarv !== null
-              ? `${text.etikett}: ${atgard.skickForvarv} – ${SKICK_ORD[atgard.skickForvarv]}`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+    <>
+      <div>
+        {sida === "forsaljning" && fragaKop ? (
+          <button key="bak-kop" type="button" onClick={() => setSida("kop")} className={BAKLANK_KLASS}>
+            ← {SKICKET_VID_KOPET[kop]}
+          </button>
+        ) : (
+          <Link key="bak-ut" href={bak.href} className={BAKLANK_KLASS}>
+            ← {bak.text}
+          </Link>
+        )}
+        {nummer ? <Fragehuvud {...nummer} /> : null}
       </div>
 
-      <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-6 p-5">
-        <input type="hidden" name="projekt_id" value={atgard.id} />
-        {andra ? <input type="hidden" name="andra" value="1" /> : null}
-        {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
-        <input type="hidden" name="av" value={antal} />
+      <Kort>
+        <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-5 p-4" data-skicksida={sida}>
+          <input type="hidden" name="projekt_id" value={atgard.id} />
+          {andra ? <input type="hidden" name="andra" value="1" /> : null}
+          {tillbaka ? <input type="hidden" name="tillbaka" value={tillbaka} /> : null}
+          <input type="hidden" name="av" value={antal} />
+          {fragaKop ? <input type="hidden" name="skick_kop" value={skickKop} /> : null}
+          <input type="hidden" name="skick_forsaljning" value={skick} />
 
-        {fragaKop ? (
-          <Fraga rubrik={text.fraga} hjalp={text.hjalp}>
+          <div>
+            <p className="break-words font-granssnitt text-sm text-text-sekundar" data-arbetet="">
+              {[atgard.namn, atgard.arText].filter(Boolean).join(" · ")}
+            </p>
+            {sida === "forsaljning" && vidKop !== null ? (
+              <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-skick-vid-kop="">
+                {text.etikett}: {vidKop} – {SKICK_ORD[vidKop]}
+              </p>
+            ) : null}
+          </div>
+
+          <Fraga key={sida} rubrik={fraga} hjalp={hjalp} stor sidrubrik>
             {SKICK_ORD.map((ord, siffra) => (
               <Kortval
                 key={siffra}
-                vald={skickKop === String(siffra)}
+                vald={valt === String(siffra)}
                 text={`${siffra} – ${ord}`}
-                onClick={() => setSkickKop(String(siffra))}
+                onClick={() => valj(String(siffra))}
               />
             ))}
           </Fraga>
-        ) : null}
-        {fragaKop ? <input type="hidden" name="skick_kop" value={skickKop} /> : null}
 
-        <Fraga rubrik={SKICK_FORSALJNING_FRAGA} hjalp={text.hjalpForsaljning}>
-          {SKICK_ORD.map((ord, siffra) => (
-            <Kortval
-              key={siffra}
-              vald={skick === String(siffra)}
-              text={`${siffra} – ${ord}`}
-              onClick={() => setSkick(String(siffra))}
-            />
-          ))}
-        </Fraga>
+          {resultat.fel ? (
+            <p role="alert" className="font-granssnitt text-sm text-accent">
+              {resultat.fel}
+            </p>
+          ) : null}
 
-        <input type="hidden" name="skick_forsaljning" value={skick} />
+          {/* Egna nycklar: två knappar, inte en som byter roll mitt i ett
+              tryck (CLAUDE.md, "Två kontroller på samma plats i trädet är
+              samma kontroll"). */}
+          {sida === "kop" ? (
+            <button
+              key="nasta"
+              type="button"
+              disabled={skickKop === ""}
+              onClick={() => setSida("forsaljning")}
+              className={PRIMARKNAPP_KLASS}
+            >
+              {NASTA}
+            </button>
+          ) : (
+            <button key="spara" type="submit" disabled={pagar || skick === ""} className={PRIMARKNAPP_KLASS}>
+              {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : NASTA}
+            </button>
+          )}
 
-        {resultat.fel ? (
-          <p role="alert" className="font-granssnitt text-sm text-accent">
-            {resultat.fel}
-          </p>
-        ) : null}
-
-        <button type="submit" disabled={pagar || skick === "" || (fragaKop && skickKop === "")} className={PRIMARKNAPP_KLASS}>
-          {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : "Spara"}
-        </button>
-
-        {andra ? null : (
-          <button
-            type="button"
-            onClick={onHoppaOver}
-            className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
-          >
-            Svara senare
-          </button>
-        )}
-
-        {/* Ingen Avbryt har (docs/design.md, "Regeln gäller varje flöde"):
-            Hoppa over gar vidare och hor till Spara och nasta, medan att
-            lamna flodet ar tillbakalanken i huvudet, till underlaget
-            varifran flodet startades (page.tsx). */}
-
-        {/* Ingen friskrivning har sedan 2026-11-22 (docs/design.md, "de två
-            skärmarna vid försäljningen tappar också friskrivningen"): den bor
-            pa exportvyn, en skarm eller tva bort i samma sittning. */}
-      </form>
-    </div>
+          {andra ? null : (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={onHoppaOver}
+                className="inline-flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
+              >
+                {SVARA_SENARE}
+              </button>
+              <p className="font-granssnitt text-sm text-text-sekundar">{SVARA_SENARE_RAD}</p>
+            </div>
+          )}
+        </form>
+      </Kort>
+    </>
   );
 }

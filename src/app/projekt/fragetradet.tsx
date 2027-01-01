@@ -145,6 +145,7 @@ export function Fraga({
   hjalpBakomLank = false,
   hjalpAlltid = false,
   stor = false,
+  sidrubrik = false,
   children,
 }: {
   rubrik: string;
@@ -163,6 +164,8 @@ export function Fraga({
   hjalpAlltid?: boolean;
   /** Fragan som rubrik i ett fragekort – en fraga per skarm. */
   stor?: boolean;
+  /** Fragan ar ocksa sidans <h1>. */
+  sidrubrik?: boolean;
   children: ReactNode;
 }) {
   const [visaHjalp, setVisaHjalp] = useState(!hjalpBakomLank);
@@ -176,7 +179,7 @@ export function Fraga({
             : "mb-1.5 font-granssnitt text-sm text-text-sekundar"
         }
       >
-        {rubrik}
+        {sidrubrik ? <h1>{rubrik}</h1> : rubrik}
       </legend>
       {hjalpAlltid ? (
         <div data-hjalpruta="" className="mb-3 mt-1 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
