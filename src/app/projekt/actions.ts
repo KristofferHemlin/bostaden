@@ -23,6 +23,7 @@ import { serverfelMeddelande } from "@/lib/databas-fel";
 import { taBortTommaArbeten } from "@/lib/tomma-arbeten";
 import { HOGARNAS_ADRESS } from "@/lib/hogar";
 import { arGiltigtId } from "@/lib/giltigt-id";
+import { tolkaKvittoval } from "@/lib/kvittoval";
 import { kopplaKvittonTillProjekt } from "@/lib/kvittokoppling";
 import { sparaBostadsdelar } from "@/lib/bostadsdel-lagring";
 import {
@@ -132,9 +133,7 @@ export async function skapaProjekt(
 ): Promise<SkapaProjektResultat> {
   const { bostadId, anvandareId } = await kravBostad();
 
-  const kostnadIder = [
-    ...new Set(formData.getAll("kostnad_ider").map(String).filter(arGiltigtId)),
-  ];
+  const { kostnadIder, delar } = tolkaKvittoval(formData.getAll("kostnad_ider"));
   const hittade = await prisma.kostnad.findMany({
     where: { id: { in: kostnadIder }, bostad_id: bostadId },
     include: { rader: { include: { fordelningar: true } } },
@@ -144,16 +143,16 @@ export async function skapaProjekt(
   if (hittade.length !== kostnadIder.length) {
     return { fel: "Ett av kvittona hittades inte. Ladda om sidan och välj igen." };
   }
-  const valda = hittade.filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k)));
+  const valda = hittade.filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k), undefined, delar(k.id)));
 
-  const belopp = beloppOmKopplade(valda.map(tillDomanKostnad));
-  const harRot = harRotOmKopplade(valda.map(tillDomanKostnad));
+  const belopp = beloppOmKopplade(valda.map(tillDomanKostnad), delar);
+  const harRot = harRotOmKopplade(valda.map(tillDomanKostnad), delar);
   const tolkat = tolkaFragetradetFormData(formData, { belopp, harRot });
   if ("fel" in tolkat) return tolkat;
   // Forsakringsfragan (CLAUDE.md, 2026-12-09): bara nar de valda kvittona
   // har nagot hon betalat – annars stalls den inte, och ett svar som anda
   // skickats lases inte.
-  const betalt = Math.round(betaltOmKoppladeOavrundat(valda.map(tillDomanKostnad)));
+  const betalt = Math.round(betaltOmKoppladeOavrundat(valda.map(tillDomanKostnad), delar));
   const forsakring =
     betalt > 0 ? tolkaForsakringFormData(formData, betalt) : { forsakringsersattning: undefined };
   if ("fel" in forsakring) return forsakring;
@@ -206,6 +205,7 @@ export async function skapaProjekt(
         bostadId,
         projekt.id,
         valda.map((k) => k.id),
+        delar,
       );
       // Beloppet ovan – och darmed merkostnadens grans och bas – raknades pa
       // just de har kvittona. Hann nagot av dem kopplas nagon annanstans

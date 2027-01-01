@@ -22,8 +22,7 @@
 import { arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
-import { INTE_SORTERAT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
-import { vadKvittotVantarPa } from "@/doman/genomgang";
+import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { formateraKronor, sparadDag } from "@/lib/format";
 
 // Ordagrant ur docs/design.md, samma avsnitt
@@ -41,6 +40,9 @@ export const RAKNAS_INTE_EFTER_FORSALJNINGEN = "Daterat efter försäljningen ·
 // Obesvarat: om det raknas avgors av hennes svar, och underlagets summa har
 // kvittot med (2026-12-31).
 export const DATERAT_EFTER_FORSALJNINGEN = "Daterat efter försäljningen";
+
+/** Ett kvitto utan datum, i varje lista: det raknas inte an. */
+export const SAKNAR_DATUM = "Saknar datum – räknas när datumet är ifyllt";
 
 /** Bostadens tva granser for vilka kvitton som var hennes. Forsaljnings-
  *  datumet ar null fore forsaljningen, och da finns ingen ovre grans. */
@@ -124,20 +126,11 @@ export function raknasInteRad(k: Kostnad, granser: Innehavsgranser): string | nu
 export function listradensTillstand(
   k: Kostnad,
   granser: Innehavsgranser,
-  /** Har lasaren ett deklarationsforslag pa gang? Annars sager raden inget om
-   *  sorteringen (docs/design.md, "Deklarationsförslaget"). */
-  sorteras: boolean,
 ): string | null {
-  // Ett kvitto som inte ar sorterat raknas inte med forran det ar det, och
-  // raden sager det i stallet for "räknas med" (docs/design.md, Kristoffer
-  // 2026-12-23). Ett utkast har sin egen rad.
   const utanfor = raknasInteRad(k, granser);
   // Obesvarat om arbetet, men svarat om kvittot: det svaret sager mer.
   if (utanfor === DATERAT_EFTER_FORSALJNINGEN && k.raknas_inte_med === true) return RAKNAS_INTE_MED;
-  return (
-    utanfor ??
-    (k.raknas_inte_med === true ? RAKNAS_INTE_MED : sorteras && vadKvittotVantarPa(k) === "sortering" ? INTE_SORTERAT : null)
-  );
+  return utanfor ?? (k.raknas_inte_med === true ? RAKNAS_INTE_MED : null);
 }
 
 /** Sant for ett kvitto som steg 3 nollar helt, betalt eller inte. */

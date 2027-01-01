@@ -1,17 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Raden "… räknas med" i kvittolistan och pa startskarmens sex senaste
-// (docs/design.md, Listrader). En egen dampad rad, sist bland beloppen, efter
-// bada avdragen – pa samma rad som ett avdrag lases den som det avdragets
-// resultat: "varav ROT 11 999 kr, avgår · 1 kr räknas med" far lasaren att
-// rakna 18 000 − 11 999. Visas nar berakningens tal skiljer sig fran kvittots
-// belopp, aldrig nar hela beloppet raknas med.
-//
-// Bada listorna visar hela kvittot med samma komponent och samma avdrag
-// (avgarForKvitto) – inga undantag per skarm. Projektsidan visar projektets
-// del av kvittot och har inte raden: samma lydelse med ett annat tal vore
-// varre an ingen rad.
+// Kvittoraden i kvittolistan och pa startskarmens sex senaste (docs/design.md,
+// "Kvittoraden är samma rad på tre skärmar"): titeln, leverantoren och "… räknas
+// med" efter alla avdrag, och kvittots summa till hoger. Star pa varje kvitto
+// som raknas, ocksa nar inget dragits av (Kristoffer 2027-01-01).
 //
 // Talet ar berakningens (inlagtForKostnad), framraknat ur samma kalla i
 // testet. Paståendena provar elementets hela text: "6 001 kr räknas med"
@@ -174,10 +167,7 @@ const listor: [string, () => Promise<unknown>][] = [
 
 beforeEach(seeda);
 
-describe.each(listor)("%s", (namn, sida) => {
-  // Översikten visar inga avdragsrader sedan 2026-12-13 (docs/design.md,
-  // "Översikten, ny form"): "räknas med" står ensam under beloppet där.
-  const oversikten = namn === "startskarmens sex senaste";
+describe.each(listor)("%s", (_namn, sida) => {
   it("visar berakningens tal nar nagot dragits av", async () => {
     const rader = raderPerKvitto(await sida());
     for (const id of [BADA, PRIVAT, ROT]) {
@@ -190,28 +180,15 @@ describe.each(listor)("%s", (namn, sida) => {
     expect(rader.get(ROT)).toContain("31 000 kr räknas med");
   });
 
-  it("raden star sist bland beloppen, efter bada avdragen", async (ctx) => {
-    if (oversikten) ctx.skip();
+  // Kristoffer 2027-01-01: titeln, leverantoren och talet, och kvittots summa
+  // till hoger. Vad som dragits av och datumet star pa kvittots egen sida.
+  it("raden ar leverantoren, talet och kvittots summa, utan avdragsrader och utan datum", async () => {
     const rad = raderPerKvitto(await sida()).get(BADA)!;
-    const plats = (slutar: RegExp) => rad.findIndex((t) => slutar.test(t));
-    const rot = plats(/^varav ROT .*, avgår$/);
-    const privat = plats(/^varav .* hörde inte till bostaden, avgår$/);
-    const raknas = plats(/^.* räknas med$/);
-    expect(rot).toBeGreaterThan(-1);
-    expect(privat).toBeGreaterThan(-1);
-    expect(raknas).toBeGreaterThan(rot);
-    expect(raknas).toBeGreaterThan(privat);
-    // Som egen rad: pa kvittolistan ar lydelsen sedan 2026-11-11 ett markes
-    // etikett pa den kursiva raden (docs/design.md, Kvittolistan), inte en
-    // textrad.
-    const bifogat = rad.indexOf("Inget kvitto bifogat");
-    if (bifogat > -1) expect(bifogat).toBeGreaterThan(raknas);
+    expect(rad).toEqual(["Hantverkarna AB", "1 kr räknas med", "18\u00a0000\u00a0kr"].map((t) => t.replace("1 kr", "1\u00a0kr")));
   });
 
-  it("ingen rad nar hela beloppet raknas med", async () => {
-    const rad = raderPerKvitto(await sida()).get(HELT);
-    expect(rad).toBeTruthy();
-    expect(rad!.some((t) => t.endsWith("räknas med"))).toBe(false);
+  it("raden star ocksa nar hela beloppet raknas med", async () => {
+    expect(raderPerKvitto(await sida()).get(HELT)).toContain(await berakningensTal(HELT));
   });
 
   // Uppmätt i produktionen 2026-11-26: ett kvitto daterat före tillträdet
@@ -222,37 +199,7 @@ describe.each(listor)("%s", (namn, sida) => {
     expect(rad, "ingen rad för kvittot före tillträdet").toBeTruthy();
     expect(rad!.some((t) => t.endsWith("räknas med"))).toBe(false);
     expect(rad).toContain(RAKNAS_INTE_FORE_TILLTRADET);
-    // ROT-raden står kvar i kvittolistan: beloppet ingår i årsrubrikens
-    // summa. På översikten visas inga avdragsrader.
-    if (oversikten) expect(rad!.some((t) => t.startsWith("varav"))).toBe(false);
-    else expect(rad).toContain("varav ROT 9\u00a0000\u00a0kr, avgår");
-  });
-});
-
-// Översiktens kvittorader sedan 2026-12-13 (docs/design.md, "Översikten, ny
-// form"): inga "varav …"-rader, och "{x} räknas med" står under beloppet –
-// i samma högerspalt, inte bland textraderna i mitten.
-describe("startskärmens sex senaste, ny form", () => {
-  function raden(dok: Document, id: string): Element {
-    const a = dok.querySelector(`a[href="/kostnad/${id}?fran=/"]`);
-    if (!a) throw new Error(`ingen rad för ${id} på översikten`);
-    return a;
-  }
-
-  it("inga avdragsrader, och räknas med under beloppet", async () => {
-    const dok = new DOMParser().parseFromString(
-      renderToStaticMarkup((await Oversikt({ searchParams: Promise.resolve({}) })) as ReactElement),
-      "text/html",
-    );
-    for (const id of [BADA, PRIVAT, ROT]) {
-      const a = raden(dok, id);
-      expect([...a.querySelectorAll("p")].some((p) => (p.textContent ?? "").startsWith("varav"))).toBe(false);
-      const raknas = a.querySelector("[data-raknas-med]");
-      expect(raknas?.textContent).toBe(await berakningensTal(id));
-      // Beloppet står närmast ovanför, i samma spalt.
-      const belopp = raknas!.previousElementSibling;
-      expect(belopp?.textContent).toMatch(/^[\d\u00a0]+\u00a0kr$/);
-    }
+    expect(rad!.some((t) => t.startsWith("varav"))).toBe(false);
   });
 });
 
@@ -276,12 +223,6 @@ describe("kvittolistans årsrubrik", () => {
     // 40 000 kr minus 9 000 kr ROT: årsrubrikens eget mått.
     expect(r.get("2019 · 1 kvitto")).toContain("varav\u00a031\u00a0000\u00a0kr räknas\u00a0inte");
     expect(r.get("2025 · 4 kvitton")?.some((t) => t.startsWith("varav"))).toBe(false);
-  });
-
-  it("tillståndet står före ROT-raden, som på projektsidan", async () => {
-    const rad = raderPerKvitto(await KvittolistaSida({ searchParams: Promise.resolve({}) })).get(FORE)!;
-    expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeGreaterThan(-1);
-    expect(rad.indexOf(RAKNAS_INTE_FORE_TILLTRADET)).toBeLessThan(rad.findIndex((t) => t.startsWith("varav ROT")));
   });
 });
 

@@ -214,7 +214,7 @@ export function kvittofragansText(k: Kvittofraga): string {
   }
 }
 export const KVITTOFRAGANS_HJALP: Record<Kvittofraga["skal"], string> = {
-  utan_hog: "Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation.",
+  utan_hog: "Kvittot är inte sorterat än. Det är svaren som avgör om det är en förbättring eller en reparation.",
   utan_belopp: "Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det.",
   utan_datum: "Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det.",
   vantar_pa_fragor: "Arbetet räknas när du har svarat på dess frågor.",

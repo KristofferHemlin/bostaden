@@ -19,6 +19,7 @@ import { hamtaProjektetsBelopp, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { provaLikvardigtByte } from "@/lib/fragetradet-formdata";
 import { oreFranKronor } from "@/lib/format";
 import { arGiltigtId } from "@/lib/giltigt-id";
+import { tolkaKvittoval } from "@/lib/kvittoval";
 import { kopplaKvittonTillProjekt } from "@/lib/kvittokoppling";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
@@ -45,9 +46,7 @@ export async function laggTillKvitton(
   });
   if (!projekt) return { fel: "Arbetet hittades inte." };
 
-  const kostnadIder = [
-    ...new Set(formData.getAll("kostnad_ider").map(String).filter(arGiltigtId)),
-  ];
+  const { kostnadIder, delar } = tolkaKvittoval(formData.getAll("kostnad_ider"));
   if (kostnadIder.length === 0) return { fel: "Välj minst ett kvitto.", falt: "kvitton" };
 
   const valda = (
@@ -55,10 +54,10 @@ export async function laggTillKvitton(
       where: { id: { in: kostnadIder }, bostad_id: bostadId },
       include: { rader: { include: { fordelningar: true } } },
     })
-  ).filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k), id));
+  ).filter((k) => kvittoGarAttKoppla(tillDomanKostnad(k), id, delar(k.id)));
 
   const fore = await hamtaProjektetsBelopp(bostadId, id);
-  const beloppEfter = fore.belopp + beloppOmKopplade(valda.map(tillDomanKostnad));
+  const beloppEfter = fore.belopp + beloppOmKopplade(valda.map(tillDomanKostnad), delar);
   const fragas = merkostnadFragasVid(projekt, beloppEfter);
   let merkostnad: number | null = null;
   if (fragas) {
@@ -68,7 +67,7 @@ export async function laggTillKvitton(
     const svar = provaLikvardigtByte(
       oreFranKronor(String(formData.get("likvardigt_byte") ?? "")),
       beloppEfter,
-      fore.harRot || harRotOmKopplade(valda.map(tillDomanKostnad)),
+      fore.harRot || harRotOmKopplade(valda.map(tillDomanKostnad), delar),
     );
     if ("fel" in svar) return { fel: svar.fel, falt: "merkostnad" };
     merkostnad = svar.merkostnad;
@@ -76,7 +75,7 @@ export async function laggTillKvitton(
 
   try {
     await prisma.$transaction(async (tx) => {
-      const kopplade = await kopplaKvittonTillProjekt(tx, bostadId, id, valda.map((k) => k.id));
+      const kopplade = await kopplaKvittonTillProjekt(tx, bostadId, id, valda.map((k) => k.id), delar);
       // Beloppet ovan – och merkostnadens grans – raknades pa just de har
       // kvittona. Hann nagot kopplas nagon annanstans sparas ingenting.
       if (kopplade.length !== valda.length || valda.length === 0) throw new KvittonaHannAndras();

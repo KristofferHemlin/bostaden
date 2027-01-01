@@ -143,6 +143,7 @@ export function Fraga({
   hjalp,
   fel,
   hjalpBakomLank = false,
+  hjalpAlltid = false,
   stor = false,
   children,
 }: {
@@ -158,6 +159,8 @@ export function Fraga({
    *  tryck, med samma text. Utan: rutan ar utfalld och gar att stanga, som i
    *  bostadsfragorna och skickfragorna vid forsaljningen. */
   hjalpBakomLank?: boolean;
+  /** Hjalptexten syns alltid och gar inte att stanga. */
+  hjalpAlltid?: boolean;
   /** Fragan som rubrik i ett fragekort – en fraga per skarm. */
   stor?: boolean;
   children: ReactNode;
@@ -175,7 +178,11 @@ export function Fraga({
       >
         {rubrik}
       </legend>
-      {hjalpBakomLank ? (
+      {hjalpAlltid ? (
+        <div data-hjalpruta="" className="mb-3 mt-1 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
+          {hjalpInnehall}
+        </div>
+      ) : hjalpBakomLank ? (
         <div className="mb-3">
           <button
             type="button"
@@ -240,8 +247,10 @@ const HJALP_BYGGDE_NYTT =
 const HJALP_PLANLOSNING =
   "Du slog ihop två rum till ett, tog bort eller flyttade en vägg, eller gjorde om ett förråd till ett rum. Räknas som grundförbättring, precis som att bygga nytt.";
 
+// Syns alltid (Kristoffer 2027-01-01): den som bytt badrum har ett nytt badrum
+// och svarade "Det är nytt", och da blev avdraget for hogt.
 const HJALP_NYTT_ELLER_BYTT =
-  "Nytt: du satte in något där det aldrig funnits något liknande förut, till exempel en diskmaskin i ett kök som saknade en. Bytt: du bytte ut något som redan fanns, till exempel en diskmaskin som stod där sedan tidigare.";
+  "Fanns samma sak på samma plats förut har du bytt ut den, även om det nya är helt nytt. Ett extra badrum, eller ett kök i ett rum som inte hade något, är nytt.";
 
 // Fraga 5:s hjalpruta, ordagrant ur docs/design.md ("Projektfragorna").
 // Tredje delen bar regeln om teknisk utveckling (CLAUDE.md, fragetradet): en
@@ -363,6 +372,8 @@ export interface Fragedef {
   }[];
   /** Skickfragan: sex val som stora rader. */
   stora?: boolean;
+  /** Forklaringen syns alltid, utan lank att falla ut den med. */
+  hjalpAlltid?: boolean;
 }
 
 const NOLLA_EFTER_GRUNDFORBATTRING: Partial<FragetradetUIState> = {
@@ -419,9 +430,10 @@ export function fragetradetsFragor(varden: FragetradetUIState, kop: Kopstillfall
       rubrik: "Satte du in något nytt, eller bytte du ut något som fanns?",
       kort: "Nytt eller bytt",
       hjalp: HJALP_NYTT_ELLER_BYTT,
+      hjalpAlltid: true,
       alternativ: [
         {
-          text: "Det är nytt",
+          text: "Jag satte in något som inte fanns",
           kortSvar: "Nytt",
           vald: varden.nyttEllerBytt === "nytt",
           andring: { nyttEllerBytt: "nytt", ...NOLLA_EFTER_GRUNDFORBATTRING },
@@ -538,7 +550,7 @@ export function Fragetradet({
               mot: utan skjuts fragan upp (docs/design.md, "Att skapa ett
               projekt"). */}
           {f.falt === "skick_forvarv" ? merkostnad : null}
-          <Fraga rubrik={f.rubrik} hjalp={f.hjalp} fel={felFor(f.falt)} hjalpBakomLank={hjalpBakomLank}>
+          <Fraga rubrik={f.rubrik} hjalp={f.hjalp} fel={felFor(f.falt)} hjalpBakomLank={hjalpBakomLank} hjalpAlltid={f.hjalpAlltid}>
             {f.alternativ.map((a) => (
               <Fragments key={a.text}>
                 <Kortval vald={a.vald} text={a.text} onClick={() => onChange(a.andring)} />

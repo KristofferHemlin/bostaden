@@ -8,11 +8,23 @@ import "server-only";
 // projekt som redan finns") – samma urval pa bada stallena.
 
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
-import { beloppOmKopplade, betaltOmKoppladeOavrundat, harRotOmKopplade, kvittoGarAttKoppla, kvittotsDelar } from "@/doman/kvittokoppling";
+import { avrunda, privatBelopp } from "@/doman/berakningar";
+import {
+  beloppOmKopplade,
+  betaltOmKoppladeOavrundat,
+  friAndel,
+  harRotOmKopplade,
+  kvittoGarAttKoppla,
+  kvittotsDelar,
+  kvittotsValbaraDelar,
+  type DelarFor,
+  type ValdaDelar,
+} from "@/doman/kvittokoppling";
 import { delvisKoppladRad } from "@/lib/delvis-kopplat";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { sparadDag } from "@/lib/format";
-import { avgarForKvitto, avgarRader, kvittoradText } from "@/lib/kvittolista";
+import { delAv, kvittoradText, raknasMedText } from "@/lib/kvittolista";
+import { kvittovalId } from "@/lib/kvittoval";
 import { innehavsgranser, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { sorteringenGaller, type Sorteringsurval } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
@@ -55,49 +67,68 @@ export async function hamtaValbaraKvitton(bostadId: string, projektId?: string):
   const projektnamn = await hamtaProjektnamn(bostadId, projektRader);
   return kostnadRader
     .map((k) => ({ rad: k, doman: tillDomanKostnad(k) }))
-    .filter(({ doman }) => kvittoGarAttKoppla(doman, projektId))
-    .map(({ rad: k, doman }) => {
+    .flatMap(({ rad: k, doman }) => {
       const datum = k.dokumentdatum ?? k.betaldatum;
-      const text = kvittoradText({
-        anteckning: k.anteckning,
-        leverantor: k.leverantor,
-        datum: datum ? sparadDag(datum) : null,
-      });
-      return {
-        id: k.id,
-        rubrik: text.namn ?? "Kvitto",
-        anteckning: !!k.anteckning?.trim(),
-        underrad: text.underrad,
-        // Beloppet pa pappret, som overallt annars (docs/design.md, "Samma
-        // belopp ska se likadant ut overallt").
-        belopp: k.totalbelopp ?? 0,
-        // Det kvittot bidrar med till projektets belopp om det valjs – for
-        // merkostnadens grans innan nagot skickats. Servern raknar om.
-        bidrag: beloppOmKopplade([doman]),
-        rot: harRotOmKopplade([doman]),
-        // Det hon betalade for kvittot, efter ROT, om det valjs – for
-        // forsakringsfragans grans (CLAUDE.md, 2026-12-09). Servern raknar om.
-        betalt: betaltOmKoppladeOavrundat([doman]),
-        // Hon valjer efter beloppet, sa det ar har skillnaden mellan kvittot
-        // och det som raknas betyder mest.
-        // Ett kvitto daterat fore tilltradet raknas aldrig, ocksa i ett
-        // projekt: tillstandet forst, sedan avdragen utan "räknas med"
-        // (docs/design.md, "Ett kvitto före tillträdet räknas inte med någonstans").
-        // Ett delvis kopplat kvitto far en rad om vad som redan hor till
-        // andra projekt och vad som laggs till har, i stallet for raderna om
-        // ROT och "räknas med" – de galler hela kvittot och hade sagt ett
-        // annat tal om vad som raknas (docs/design.md, "Ett delvis kopplat
-        // kvitto"). En rad om att kvittot inte raknas alls star kvar forst.
-        avgar: ((rad) => {
-          const delar = kvittotsDelar(doman);
-          if (delar.projekt.length > 0) {
-            const namn = delar.projekt.map((id) => projektnamn.get(id) ?? "ett annat projekt");
-            return [...(rad ? [rad] : []), delvisKoppladRad(delar.hosAndra, namn, delar.fritt)];
-          }
-          return rad ? [rad, ...avgarRader(avgarForKvitto(doman, true))] : avgarRader(avgarForKvitto(doman, false));
-        })(raknasInteRad(doman, granser)),
-        sortering: datum ? datum.getTime() : 0,
+      const text = kvittoradText({ anteckning: k.anteckning, leverantor: k.leverantor });
+      const rubrik = text.namn ?? "Kvitto";
+      // Ett kvitto som aldrig raknas sager det i stallet for "räknas med"
+      // (docs/design.md, "Ett kvitto före tillträdet räknas inte med
+      // någonstans").
+      const raknasInte = raknasInteRad(doman, granser);
+      const gemensamt = (delar: ValdaDelar) => {
+        const for_: DelarFor = () => delar;
+        const betalt = betaltOmKoppladeOavrundat([doman], for_);
+        return {
+          kostnadId: k.id,
+          privat: delar === null ? privatBelopp(doman) : 0,
+          // Det kvittot bidrar med till projektets belopp om det valjs – for
+          // merkostnadens grans innan nagot skickats. Servern raknar om.
+          bidrag: beloppOmKopplade([doman], for_),
+          rot: harRotOmKopplade([doman], for_),
+          // Det hon betalade, efter ROT – for forsakringsfragans grans
+          // (CLAUDE.md, 2026-12-09), och talet raden visar. Servern raknar om.
+          betalt,
+          raknas: raknasInte ?? raknasMedText(avrunda(betalt)),
+          sortering: datum ? datum.getTime() : 0,
+        };
       };
+      // En faktura som delats upp ar en rad per del, och hon svarar for en i
+      // taget (docs/design.md, "En faktura för flera arbeten").
+      const delar = kvittotsValbaraDelar(doman).filter((r) => r.id && kvittoGarAttKoppla(doman, projektId, new Set([r.id])));
+      if (delar.length > 0) {
+        return [...delar]
+          .sort((a, b) => b.belopp - a.belopp || a.artikel.localeCompare(b.artikel, "sv"))
+          .map((r) => ({
+            ...gemensamt(new Set([r.id!])),
+            id: kvittovalId(k.id, r.id),
+            rubrik: r.artikel,
+            anteckning: true,
+            underrad: delAv(rubrik),
+            belopp: Math.round(r.belopp * friAndel(r)),
+          }));
+      }
+      if (!kvittoGarAttKoppla(doman, projektId)) return [];
+      // Ett delvis kopplat kvitto sager vad som redan hor till andra projekt
+      // och vad som laggs till har, i stallet for "räknas med", som galler
+      // hela kvittot (docs/design.md, "Ett delvis kopplat kvitto").
+      const hos = kvittotsDelar(doman);
+      const allt = gemensamt(null);
+      return [
+        {
+          ...allt,
+          id: k.id,
+          rubrik,
+          anteckning: !!k.anteckning?.trim(),
+          underrad: text.underrad,
+          // Beloppet pa pappret, som overallt annars (docs/design.md, "Samma
+          // belopp ska se likadant ut overallt").
+          belopp: k.totalbelopp ?? 0,
+          raknas:
+            hos.projekt.length > 0 && raknasInte === null
+              ? delvisKoppladRad(hos.hosAndra, hos.projekt.map((id) => projektnamn.get(id) ?? "ett annat projekt"), hos.fritt)
+              : allt.raknas,
+        },
+      ];
     })
     .sort((a, b) => b.sortering - a.sortering)
     .map(({ sortering: _s, ...k }) => k);

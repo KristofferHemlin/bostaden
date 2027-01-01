@@ -99,19 +99,19 @@ function rader(vy: unknown): Map<string, string[]> {
 beforeEach(seeda);
 
 describe("projektets kvittolista visar raden som kvittolistan", () => {
-  it("anteckningen överst, leverantör och datum under – som i kvittolistan", async () => {
+  it("anteckningen överst, leverantören och vad som räknas med under – som i kvittolistan", async () => {
     const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const lista = rader(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
-    // Förutsättningen: kvittolistan visar anteckningen och leverantör · datum.
-    expect(lista.get(MED)!.slice(0, 2)).toEqual(["Kakel och fix till badrummet", "Bauhaus Bromma · 2025-03-18"]);
-    expect(projekt.get(MED)!.slice(0, 2)).toEqual(lista.get(MED)!.slice(0, 2));
+    // Förutsättningen: kvittolistan visar anteckningen, leverantören och talet.
+    expect(lista.get(MED)!.slice(0, 3)).toEqual(["Kakel och fix till badrummet", "Bauhaus Bromma", `${formateraKronor(740_000)} räknas med`]);
+    expect(projekt.get(MED)).toEqual(lista.get(MED));
   });
 
-  it("saknas anteckning är leverantören huvudtext och raden under datumet", async () => {
+  it("saknas anteckning är leverantören huvudtext, och står inte en gång till", async () => {
     const projekt = rader(await ProjektSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const lista = rader(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
-    expect(lista.get(UTAN)!.slice(0, 2)).toEqual(["Byggmax", "2025-04-02"]);
-    expect(projekt.get(UTAN)!.slice(0, 2)).toEqual(lista.get(UTAN)!.slice(0, 2));
+    expect(lista.get(UTAN)!.slice(0, 2)).toEqual(["Byggmax", `${formateraKronor(740_000)} räknas med`]);
+    expect(projekt.get(UTAN)).toEqual(lista.get(UTAN));
   });
 
   it("ett kvitto utan datum: anteckningen, leverantören, och raden om underlaget under", async () => {

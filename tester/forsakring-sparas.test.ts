@@ -201,18 +201,17 @@ describe("under kvittoraden avgår ersättningen som ROT", () => {
     return projektet().id as string;
   }
 
-  it("på projektsidan, efter ROT-raden", async () => {
+  it("i arbetets lista och kvittolistan är den avdragen ur talet, och på kvittots sida står den", async () => {
     const id = await medSvar();
-    const html = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
-    expect(avgarRader(html).sort()).toEqual(RADER.map(normalisera).sort());
-    const t = normalisera(html.replace(/<[^>]+>/g, "\n"));
-    expect(t.indexOf("varav ROT 12 000 kr, avgår")).toBeLessThan(t.indexOf(normalisera(RADER[0])));
-  });
-
-  it("i kvittolistan och på kvittots sida", async () => {
-    await medSvar();
+    // 72 000 − 12 000 i ROT − 27 777,78 och 48 000 − 22 222,22 (listorna
+    // visar bara talet sedan 2027-01-01).
+    const vantat = ["32 222,22 kr räknas med", "25 777,78 kr räknas med"].map(normalisera).sort();
+    const raknas = (html: string) =>
+      [...html.matchAll(/data-raknas-med="">(.*?)<\/p>/g)].map((m) => normalisera(m[1].replace(/<[^>]+>/g, ""))).filter((t) => t.endsWith("räknas med"));
+    const arbetet = renderToStaticMarkup(await ProjektSida({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) } as never));
+    expect(raknas(arbetet).sort()).toEqual(vantat);
     const lista = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
-    expect(avgarRader(lista).sort()).toEqual(RADER.map(normalisera).sort());
+    expect(raknas(lista)).toEqual(expect.arrayContaining(vantat));
     const kvitto = renderToStaticMarkup(await KvittoSida({ params: Promise.resolve({ id: ids.kakel }), searchParams: Promise.resolve({}) }));
     expect(avgarRader(kvitto)).toEqual([normalisera(RADER[1])]);
   });

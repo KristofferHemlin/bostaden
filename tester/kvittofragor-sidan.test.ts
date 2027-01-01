@@ -437,20 +437,15 @@ describe("listornas rad för ett kvitto som inte räknas med", () => {
     return m[1].split(" ").includes("text-text-sekundar");
   };
 
-  // Till 2026-12-23 sade ett osorterat kvitto "räknas med" (testrundan
-  // 2026-12-21, beslutat av Kristoffer 2026-12-23): nu "Inte sorterat", ur
-  // design.md, och beloppet dämpat.
-  it("osorterat och obesvarat: raden säger Inte sorterat, och beloppet dämpat", async () => {
+  // Kristoffer 2027-01-01: samma rad for varje kvitto som raknas, ocksa innan
+  // det ar sorterat. Att det inte ar det sager sorteringen och kvittots sida.
+  it("osorterat och obesvarat: samma rad som ett sorterat", async () => {
     await seeda();
-    const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-    const text = design.match(/\| Kvittots rad i listorna, inte sorterat \| \*"([^"]+)"\* \|/)?.[1];
-    if (!text) throw new Error("design.md saknar raden för ett kvitto som inte är sorterat");
     for (const html of [(await oversikten()).html, await listan()]) {
       const r = raden(html);
-      expect(r.html).not.toContain("data-raknas-med");
-      const t = r.html.match(/<p[^>]*data-tillstand=""[^>]*>([^<]*)<\/p>/)?.[1];
-      expect(t).toBe(text);
-      expect(beloppetDampat(r.html)).toBe(true);
+      expect(r.text).toMatch(/[|\s]43 807,50 kr[|\s]*räknas med\|/);
+      expect(r.html).not.toContain("data-tillstand");
+      expect(beloppetDampat(r.html)).toBe(false);
     }
   });
 
@@ -478,12 +473,12 @@ describe("listornas rad för ett kvitto som inte räknas med", () => {
     expect(beloppetDampat(r.html)).toBe(true);
   });
 
-  it("kvittolistan: Räknas inte med, ROT-raden kvar, och ingen räknas med", async () => {
+  it("kvittolistan: Räknas inte med, och ingen räknas med", async () => {
     await seeda();
     snickeri().raknas_inte_med = true;
     const r = raden(await listan());
     expect(r.html).toMatch(new RegExp(`<p[^>]*data-tillstand=""[^>]*>${RAKNAS_INTE_MED}</p>`));
-    expect(r.text).toContain("|varav ROT 6 480 kr, avgår|");
+    expect(r.text).not.toContain("avgår");
     expect(r.html).not.toContain("data-raknas-med");
     expect(beloppetDampat(r.html)).toBe(true);
   });

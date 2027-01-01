@@ -30,6 +30,8 @@
 import { arbetenSomAndrades } from "@/doman/samma-del";
 import { oppnaSammaDelIgen } from "@/lib/samma-del-sortering";
 import { revalidatePath } from "next/cache";
+import { efterDelningen } from "@/lib/dela-upp";
+import { tolkaHogflodetsRetur } from "@/lib/hogar";
 import { redirect } from "next/navigation";
 import { bostadensAndel, bostadensBelopp } from "@/doman/berakningar";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
@@ -393,7 +395,7 @@ export async function delaUppKostnad(
   // (CLAUDE.md, Berakningen: "ROT fordelas proportionellt mellan atgarder pa
   // samma kvitto"). Det enda som provas ar att avdragen ryms i den nya
   // bostadsdelen, nedan.
-  const tolkad = tolkaUppdelning(indata, kostnad.totalbelopp);
+  const tolkad = tolkaUppdelning(indata, kostnad.totalbelopp, formData.get("sortera") ? "Del" : "Rad");
   if ("fel" in tolkad) return { fel: tolkad.fel };
 
   // En ny privat rad krymper kvittots del som hor till bostaden – och ROT och
@@ -465,6 +467,12 @@ export async function delaUppKostnad(
   await taBortTommaArbeten(prisma, bostadId, arbetenFore);
 
   revalideraKostnadsvyer(id);
+  // Fran sorteringen: tillbaka till den, dar varje del ar en egen rad.
+  const sortera = tolkaHogflodetsRetur(formData.get("sortera"));
+  if (sortera) {
+    revalidatePath(sortera);
+    redirect(efterDelningen(sortera));
+  }
   redirect(`/kostnad/${id}`);
 }
 

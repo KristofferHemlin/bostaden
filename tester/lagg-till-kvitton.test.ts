@@ -245,7 +245,7 @@ describe("sidan", () => {
   // kvittolistan sade vad som avgår och vad som räknas med. Det är samma
   // kvitto och samma tal (avgarForKvitto), så raderna jämförs med
   // kvittolistans – hela texten, rad för rad.
-  it("kryssrutelistan säger vad som avgår och vad som räknas med, som kvittolistan", async () => {
+  it("kryssrutelistan är samma rad som i kvittolistan: leverantören, vad som räknas med och kvittots summa", async () => {
     seeda();
     const id = "d0000000-0000-4000-8000-000000000061";
     h.db.lagg("kostnad", {
@@ -256,29 +256,17 @@ describe("sidan", () => {
     const egen = h.db.lagg("kostnadsrad", { kostnad_id: id, artikel: "Privat", belopp: 600_000 });
     h.db.lagg("radfordelning", { kostnadsrad_id: egen.id, projekt_id: null, privat: true, andel: 1 });
 
-    const avdrag = (t: string) => /, avgår$| räknas med$/.test(t);
     const lista = document.createElement("div");
     lista.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
-    // I kvittolistan star "räknas med" sist pa den sista avdragsraden sedan
-    // 2026-12-13 (docs/design.md, "Kvittosidorna, ny form"), atskilt med " · ".
-    const iListan = [...lista.querySelector(`a[href="/kostnad/${id}"]`)!.querySelectorAll("p")]
-      .flatMap((p) => (p.textContent ?? "").split(" · ")).filter(avdrag);
-    // Förutsättningen: kvittolistan har båda avdragsraderna. Kvittot är inte
-    // sorterat, så kvittolistan säger "Inte sorterat" i stället för "räknas
-    // med" sedan 2026-12-23 (Kristoffer, docs/design.md). I kryssrutelistan,
-    // där varje kvitto är osorterat, står "räknas med" kvar: den säger vad
-    // kvittot räknas med när det läggs i arbetet.
-    expect(iListan).toHaveLength(2);
+    const iListan = [...lista.querySelector(`a[href="/kostnad/${id}"]`)!.querySelectorAll("p")].map((p) => p.textContent);
+    // 18 000 minus 6 000 privat minus 3 000 i ROT.
+    expect(iListan).toEqual(["Kvitto med avdrag", "Hantverkarna AB", "9\u00a0000\u00a0kr räknas med", "18\u00a0000\u00a0kr"]);
 
     const s = await rendera(LaggTillSida({ params: Promise.resolve({ id: P }), searchParams: Promise.resolve({}) }));
     const etikett = [...s.div.querySelectorAll("label")].find((l) => l.textContent?.includes("Kvitto med avdrag"));
     expect(etikett, "kvittot i kryssrutelistan").toBeTruthy();
-    const iRutan = [...etikett!.querySelectorAll("span")]
-      .filter((e) => e.children.length === 0)
-      .map((e) => e.textContent ?? "").filter(avdrag);
-    expect(iRutan.slice(0, 2)).toEqual(iListan);
-    expect(iRutan).toHaveLength(3);
-    expect(iRutan[2]).toMatch(/ räknas med$/);
+    const iRutan = [...etikett!.querySelectorAll("span")].filter((e) => e.children.length === 0).map((e) => e.textContent);
+    expect(iRutan).toEqual(iListan);
     s.stang();
   });
 

@@ -375,10 +375,10 @@ describe("kvittoraden på /kostnad, mätt i Chrome vid 390 px", () => {
   // docs/design.md, "Raden visar tillståndet i stället för talet, inte utöver
   // det": leverantör och datum som varje annan rad, tillståndstexten, och
   // beloppet dämpat – ingen ROT-rad och ingen privatrad.
-  it("kvittot som inte hör till bostaden: leverantör och datum, tillståndet, och beloppet dämpat", async () => {
+  it("kvittot som inte hör till bostaden: leverantören, tillståndet, och beloppet dämpat", async () => {
     await oppna("kostnad");
     const [arkiverat] = await matRader([ARKIVERAT]);
-    expect(arkiverat.rader.map((r) => r.text)).toEqual(["Elgiganten · 2025-06-10", "Hör inte till bostaden"]);
+    expect(arkiverat.rader.map((r) => r.text)).toEqual(["Elgiganten", "Hör inte till bostaden"]);
     const farger = await utvardera<{ arkiverat: string; annat: string; sekundar: string; primar: string }>(`(() => {
       const prov = document.createElement('span');
       document.body.appendChild(prov);
@@ -560,7 +560,7 @@ describe.each(["oversikt", "kostnad", "projekt"])("%s: ikonrutan visar bilagan",
       expect(r.oense, `${k.anteckning}: måtten är oense om rutan`).toBe(false);
       expect(r.synlig, `${k.anteckning}: rutan ska synas`).toBe(true);
       expect(r.title, `${k.anteckning}: beskrivningen vid hovring är etiketten`).toBe(r.etikett);
-      expect(r.rader[0], `${k.anteckning}: raden under anteckningen`).toEqual({ text: `${k.leverantor} · ${k.dag}`, stil: "normal" });
+      expect(r.rader[0], `${k.anteckning}: raden under anteckningen`).toEqual({ text: k.leverantor, stil: "normal" });
       if (k.bilaga) {
         expect(r).toMatchObject({ lage: "finns", etikett: etiketter.finns, yta: ytor.finns, farg: toner.finns, snedstreck: [] });
       } else {

@@ -337,7 +337,7 @@ describe("listan Kvittona i högar", () => {
     await raknaInteMedKvittona({}, formular({}, [BLANDAT]));
     const { html, text } = await listan();
     // Raden overst: ett kvitto utan hog, och knappen till valet.
-    expect(text).toContain("|1 kvitto är inte sorterat.|Det räknas inte med förrän det är sorterat.|Sortera|");
+    expect(text).toContain("|1 kvitto är inte sorterat.|Svaren avgör om det är en förbättring eller en reparation.|Sortera|");
     expect(html).toMatch(/<a[^>]*href="\/hogar\/valj"[^>]*>Sortera<\/a>/);
     // Valet: bara kakelkvittot.
     const v = await valet();

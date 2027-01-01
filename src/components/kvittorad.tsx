@@ -6,43 +6,29 @@
 //     pa --yta-nedsankt nar kvittot ar bifogat, ett dokument med snedstreck pa
 //     ljust tegel (--fel-yta) nar det saknas, och en orange prick for ett
 //     utkast. Formen bar beskedet, fargen forstarker det.
-//   * Mitt: vad det gallde (hogst tva rader) och under det "{leverantör} ·
-//     {datum}", dar datumet aldrig bryts. Ingen kursiv.
-//   * Hoger: beloppet i Fraunces.
-//   * Avdragsraderna ("varav ROT … avgår" och deras slakt) under raden i
-//     kvittolistan och projektet, med "{x} räknas med" sist pa den sista av
-//     dem i --text-klart. Pa oversikten, som inte har avdragsrader, star
-//     "räknas med" i stallet under beloppet.
-//   * Tillstanden (fore tilltradet, efter forsaljningen, hor inte till
-//     bostaden) star under raden och dampar beloppet.
+//   * Mitt: vad det gallde (hogst tva rader), leverantoren, och "{x} räknas
+//     med" – talet efter alla avdrag (raknasMedIListan). Vad som dragits av,
+//     och datumet, star pa kvittots egen sida (Kristoffer 2027-01-01).
+//   * Hoger: kvittots summa i Fraunces.
+//   * Ett kvitto som inte raknas bar sitt tillstand i stallet for talet, och
+//     beloppet dampas.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IKONRUTA_KLASS } from "@/components/oversiktsikoner";
-import { forsakringAvgarRad, privatAvgarRad, rotAvgarRad } from "@/lib/kvittolista";
 
 export const KOMPLETTERA = "Komplettera uppgifterna";
-
-export interface Avdrag {
-  rot?: number | null;
-  forsakring?: number | null;
-  privat?: number | null;
-  /** "{x} räknas med", ur berakningen. Null ger ingen text. */
-  raknasMed?: string | null;
-}
 
 export function Kvittorad({
   href,
   namn,
   anteckning,
   leverantor,
-  datum,
   vantarPaBelopp,
   utkastText = KOMPLETTERA,
   bilaga,
   belopp,
-  avdrag,
-  raknasMedUnderBelopp,
+  raknasMed,
   tillstand,
   underStatus,
   atgard = false,
@@ -54,7 +40,6 @@ export function Kvittorad({
   anteckning: boolean;
   /** Leverantoren pa andra raden, nar namnet ar anteckningen. */
   leverantor: string | null;
-  datum: string | null;
   /** Kvittot saknar belopp och ar inte bortvalt (vadKvittotVantarPa): pricken,
    *  och raden ber om uppgifterna. */
   vantarPaBelopp: boolean;
@@ -63,11 +48,8 @@ export function Kvittorad({
   /** Utelamnad nar kvittot vantar pa sitt belopp, som har pricken i stallet. */
   bilaga?: { finns: boolean; etikett: string };
   belopp?: string;
-  /** Avdragsraderna, med "räknas med" sist pa den sista (kvittolistan och
-   *  projektet). */
-  avdrag?: Avdrag;
-  /** "räknas med" under beloppet (oversikten, som inte har avdragsrader). */
-  raknasMedUnderBelopp?: string | null;
+  /** "{x} räknas med" (raknasMedIListan), eller null nar det inte raknas. */
+  raknasMed?: string | null;
   tillstand?: string | null;
   /** En dampad rad om posten, t.ex. "Obetald – räknas i underlaget när den
    *  är betald". */
@@ -79,12 +61,6 @@ export function Kvittorad({
   // Leverantoren star pa andra raden bara nar anteckningen ar namnet – annars
   // ar leverantoren redan namnet.
   const visadLeverantor = anteckning ? leverantor : null;
-  const avdragsrader = avdrag
-    ? [rotAvgarRad(avdrag.rot ?? null), forsakringAvgarRad(avdrag.forsakring ?? null), privatAvgarRad(avdrag.privat ?? null)].filter(
-        (r): r is string => !!r,
-      )
-    : [];
-  const raknasMed = avdrag?.raknasMed && !tillstand ? avdrag.raknasMed : null;
   const rad = (
     <Link
       href={href}
@@ -98,17 +74,9 @@ export function Kvittorad({
         >
           {namn}
         </p>
-        {vantarPaBelopp || visadLeverantor || datum ? (
-          <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-andra-raden="">
-            {vantarPaBelopp ? (
-              utkastText
-            ) : (
-              <>
-                {visadLeverantor}
-                {visadLeverantor && datum ? " · " : null}
-                {datum ? <span className="whitespace-nowrap">{datum}</span> : null}
-              </>
-            )}
+        {vantarPaBelopp || visadLeverantor ? (
+          <p className="mt-0.5 break-words font-granssnitt text-sm text-text-sekundar" data-andra-raden="">
+            {vantarPaBelopp ? utkastText : visadLeverantor}
           </p>
         ) : null}
         {tillstand ? (
@@ -122,58 +90,19 @@ export function Kvittorad({
             {underStatus}
           </p>
         ) : null}
-        {avdragsrader.map((text, i) => {
-          const sist = Boolean(raknasMed) && i === avdragsrader.length - 1;
-          // Punkten hör till avdraget: dess sista ord och " ·" hålls ihop med
-          // ett vanligt mellanslag i en enhet som inte bryts, och "{x} räknas
-          // med" är en egen enhet efter det. Ryms den inte flyttar den hel
-          // till nästa rad, så att "räknas med" aldrig står ensamt och ingen
-          // rad börjar med en punkt (live 2026-12-14, 375 px). Texten är
-          // densamma som förut, " · " med vanliga mellanslag.
-          const delning = sist ? text.lastIndexOf(" ") : -1;
-          return (
-            <p key={text} className="mt-0.5 font-granssnitt text-sm text-text-sekundar" data-avdragsrad="">
-              {sist ? (
-                <>
-                  {delning > 0 ? `${text.slice(0, delning)} ` : null}
-                  <span className="whitespace-nowrap">{`${text.slice(delning + 1)} ·`}</span>{" "}
-                  {/* Inline-block flyttar enheten hel, och bryter inuti –
-                      mellan beloppet och "räknas med", aldrig i beloppet –
-                      bara när den är bredare än raden, som vid 320 px. */}
-                  <span className="inline-block max-w-full text-text-klart" data-raknas-med="">
-                    <RaknasMed text={raknasMed!} />
-                  </span>
-                </>
-              ) : (
-                text
-              )}
-            </p>
-          );
-        })}
-        {raknasMed && avdragsrader.length === 0 ? (
-          // Raknas med utan avdrag kan inte uppsta i dag, men talet ska inte
-          // forsvinna om det gor det.
+        {raknasMed && !tillstand && !underStatus && !vantarPaBelopp ? (
           <p className="mt-0.5 font-granssnitt text-sm text-text-klart" data-raknas-med="">
             <RaknasMed text={raknasMed} />
           </p>
         ) : null}
       </div>
       {belopp ? (
-        // w-min: spalten blir lika bred som beloppet, som aldrig bryts, och
-        // "{x} räknas med" under det bryts i tva delar i stallet. Utan det tog
-        // raden sin bredd fran anteckningen, som da bröts mitt i ord –
-        // sett i skarmbilderna 2026-12-13. Fran sm ryms raden hel.
-        <div className={`${raknasMedUnderBelopp ? "w-min min-w-[6rem] sm:w-auto" : ""} shrink-0 text-right`}>
+        <div className="shrink-0 text-right">
           <p
             className={`whitespace-nowrap font-rubrik text-base tabular-nums ${tillstand ? "text-text-sekundar" : "text-text-primar"}`}
           >
             {belopp}
           </p>
-          {raknasMedUnderBelopp && !tillstand ? (
-            <p className="mt-0.5 font-granssnitt text-sm text-text-klart" data-raknas-med="">
-              <RaknasMed text={raknasMedUnderBelopp} />
-            </p>
-          ) : null}
         </div>
       ) : null}
     </Link>

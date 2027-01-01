@@ -218,7 +218,7 @@ describe("fragorna for en hog, i Chrome", () => {
     await oppna();
     await svara("Nej");
     await svara("Nej");
-    await svara("Det är nytt");
+    await svara("Jag satte in något som inte fanns");
     expect(await fragan()).toBeNull();
     expect(await text("[data-hamnar-i]")).toBe("Sorteras under Förbättring");
     expect(await text("[data-delsteg]")).toBeNull();

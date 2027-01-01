@@ -3,8 +3,7 @@
 // av och blir en rad. Ersatte skarmbilden 2026-12-12.
 //
 // Etiketterna ar appens egna, ordagrant: "Utgifter totalt", "Antal kvitton",
-// "Lägg till kvitto", "Senaste kvitton", "varav ROT … kr, avgår" och "… kr
-// räknas med". Byter en etikett namn i appen byts den har ocksa.
+// "Lägg till kvitto", "Senaste kvitton" och "… kr räknas med". Byter en etikett namn i appen byts den har ocksa.
 //
 // Rorelsen ar fyra CSS-animationer pa nio sekunder (src/app/globals.css,
 // lp-*), och bara under motion-safe:. Med reducerad rorelse star allt i sitt
@@ -21,9 +20,9 @@
 // Adressen ar demobostadens, uppenbart pahittad (docs/design.md, "Bilden").
 
 const RADER = [
-  { namn: "Målning av samtliga rum", belopp: "38 000 kr", lev: "Måleri & Co · 2026-09-18", fakta: "varav ROT 9 000 kr, avgår" },
-  { namn: "Byte till treglasfönster", belopp: "86 000 kr", lev: "Fönstermästarna AB · 2025-03-04", fakta: "varav ROT 18 000 kr, avgår" },
-  { namn: "Nytt badrum med kakel", belopp: "148 000 kr", lev: "Kakel & Klinker AB · 2024-09-12", fakta: null },
+  { namn: "Målning av samtliga rum", belopp: "38 000 kr", lev: "Måleri & Co", raknas: "29 000 kr räknas med" },
+  { namn: "Byte till treglasfönster", belopp: "86 000 kr", lev: "Fönstermästarna AB", raknas: "68 000 kr räknas med" },
+  { namn: "Nytt badrum med kakel", belopp: "148 000 kr", lev: "Kakel & Klinker AB", raknas: "148 000 kr räknas med" },
 ];
 
 const SKUGGA = "shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--text-primar)_33%,transparent)]";
@@ -32,15 +31,13 @@ function Rad({
   namn,
   belopp,
   lev,
-  fakta,
-  klar = false,
+  raknas,
   ny = false,
 }: {
   namn: string;
   belopp: string;
   lev: string;
-  fakta: string | null;
-  klar?: boolean;
+  raknas: string;
   ny?: boolean;
 }) {
   return (
@@ -54,9 +51,7 @@ function Rad({
       <span className="text-[13px] font-medium">{namn}</span>
       <span className="whitespace-nowrap text-right font-rubrik text-sm font-semibold">{belopp}</span>
       <span className="col-span-2 text-[11.5px] text-text-sekundar">{lev}</span>
-      {fakta ? (
-        <span className={`col-span-2 text-[11.5px] ${klar ? "text-text-klart" : "text-text-sekundar"}`}>{fakta}</span>
-      ) : null}
+      <span className="col-span-2 text-[11.5px] text-text-klart">{raknas}</span>
     </div>
   );
 }
@@ -94,11 +89,10 @@ export function Telefonen() {
             <p data-telefon-innehall="" className="border-b border-linje px-3 py-2.5 font-rubrik text-sm font-semibold">Senaste kvitton</p>
             <Rad
               ny
-              klar
               namn="Nytt golv i hallen"
               belopp="12 450 kr"
-              lev="Bygghandeln · 2026-11-03"
-              fakta="12 450 kr räknas med"
+              lev="Bygghandeln"
+              raknas="12 450 kr räknas med"
             />
             {RADER.map((r) => (
               <Rad key={r.namn} {...r} />

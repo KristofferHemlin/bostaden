@@ -9,6 +9,8 @@ import { DelaUppForm } from "./form";
 import Link from "next/link";
 import { Kort } from "@/components/skarm";
 import { AVBRYT_KLASS, Topprad, ToppradInnehall } from "@/components/kvitto/topprad";
+import { tolkaHogflodetsRetur } from "@/lib/hogar";
+import { sorteringTillbaka } from "@/lib/dela-upp";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { prisma } from "@/lib/prisma";
 import { hamtaProjektnamn, hamtaProjektval } from "@/lib/projektnamn";
@@ -32,10 +34,16 @@ function andelTillFalt(andel: number): string {
 
 export default async function DelaUppSida({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ sortera?: string }>;
 }) {
   const { id } = await params;
+  // Fran sorteringen (docs/design.md, "En faktura för flera arbeten"): bara
+  // namn och belopp per del, och tillbaka till listan efterat. Vardet styr en
+  // omdirigering och tolkas som varje annan adress dar.
+  const sortera = tolkaHogflodetsRetur((await searchParams).sortera);
   // Ett id som inte ar en uuid finns inte – "finns inte", inte felgransen
   // (src/lib/giltigt-id.ts).
   if (!arGiltigtId(id)) notFound();
@@ -95,7 +103,10 @@ export default async function DelaUppSida({
       <Topprad
         titel="Dela upp kvittot"
         avbryt={
-          <Link href={`/kostnad/${id}`} className={AVBRYT_KLASS}>
+          <Link
+            href={sortera ? sorteringTillbaka(id, sortera) : `/kostnad/${id}`}
+            className={AVBRYT_KLASS}
+          >
             Avbryt
           </Link>
         }
@@ -106,7 +117,8 @@ export default async function DelaUppSida({
             kostnadId={id}
             totalbelopp={kostnad.totalbelopp}
             projekt={projekt}
-            startRader={startRader}
+            startRader={sortera && befintliga.length < 2 ? [{ ...startRader[0], artikel: "", belopp: "" }, startRader[1]] : startRader}
+            sortera={sortera}
           />
         </Kort>
       </ToppradInnehall>

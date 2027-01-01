@@ -218,7 +218,7 @@ describe("en hog utan namn heter som i fas 1, overallt", () => {
   });
 
   it("Dela upp", async () => {
-    const vy = await DelaUppSida({ params: Promise.resolve({ id: K_BAUHAUS }) });
+    const vy = await DelaUppSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) });
     const [form] = elementFor(vy, "DelaUppForm");
     const html = rendera(form);
     expect(html).toContain(`2025 · ${NAMN_A}`);
@@ -297,7 +297,7 @@ describe("ett projekt har samma år i listan och i rullistorna", () => {
     );
     expect(projektalternativ(redigera).filter((t) => t.endsWith("Fönstren"))).toEqual([`${ar} · Fönstren`]);
 
-    const [form] = elementFor(await DelaUppSida({ params: Promise.resolve({ id: K_BAUHAUS }) }), "DelaUppForm");
+    const [form] = elementFor(await DelaUppSida({ params: Promise.resolve({ id: K_BAUHAUS }), searchParams: Promise.resolve({}) }), "DelaUppForm");
     // Dela upp har en rullista per del – varje ska säga samma år.
     const delar = projektalternativ(rendera(form)).filter((t) => t.endsWith("Fönstren"));
     expect(delar.length).toBeGreaterThanOrEqual(1);

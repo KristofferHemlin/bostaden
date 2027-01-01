@@ -43,12 +43,7 @@ import { AngraRaknasInte } from "./angra-raknas-inte";
 export function utanHogRubrik(antal: number): string {
   return antal === 1 ? "1 kvitto är inte sorterat." : `${antal} kvitton är inte sorterade.`;
 }
-export const UTAN_HOG_RAD = "De räknas inte med förrän de är det.";
-/** Ett kvitto: singular (fynd 15 i testrundan 2026-12-21). */
-export const UTAN_HOG_RAD_ETT = "Det räknas inte med förrän det är sorterat.";
-export function utanHogRad(antal: number): string {
-  return antal === 1 ? UTAN_HOG_RAD_ETT : UTAN_HOG_RAD;
-}
+export const UTAN_HOG_RAD = "Svaren avgör om det är en förbättring eller en reparation.";
 /** Knappen pa raden overst. */
 export const SORTERA = "Sortera";
 /** Raden under ett arbete vars fragor vantar pa svar. */
@@ -76,7 +71,7 @@ async function hamtaUrvalet(deklarationId: string | undefined) {
   const attSorteraIder = new Set(kvittofragor.filter((k) => k.skal === "utan_hog" && !k.raknasInte).map((k) => k.id));
   const raknasInte: Pick<Kvittofraga, "id" | "namn" | "belopp">[] = kvittofragor.filter((k) => k.raknasInte);
   const vantar: Pick<Kvittofraga, "id" | "namn">[] = kvittofragor.filter((k) => k.skal === "vantar_pa_fragor");
-  const attSortera = valbara.filter((k) => attSorteraIder.has(k.id));
+  const attSortera = valbara.filter((k) => attSorteraIder.has(k.kostnadId));
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
     select: { adress: true, upplatelseform: true },
@@ -172,7 +167,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
             <Kort className="flex flex-col gap-3 p-4">
               <div className="font-granssnitt">
                 <h2 className="font-semibold text-text-primar">{utanHogRubrik(attSortera.length)}</h2>
-                <p className="text-sm text-text-sekundar">{utanHogRad(attSortera.length)}</p>
+                <p className="text-sm text-text-sekundar">{UTAN_HOG_RAD}</p>
               </div>
               <Link href={valj} className={`${PRIMARKNAPP_KLASS} w-full`}>
                 {SORTERA}

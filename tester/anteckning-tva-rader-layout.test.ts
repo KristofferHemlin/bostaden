@@ -352,10 +352,10 @@ describe("anteckningen får två rader där den är radens huvudtext, vid 390 px
     provaParet(sida, await mat(sida, kort), await mat(sida, LANG));
   }, 60_000);
 
-  // Och raden under anteckningen är leverantör och datum, som i kvittolistan
+  // Och raden under anteckningen är leverantören, som i kvittolistan
   // – samma kvitto, samma rad (docs/design.md, Kvittolistan). Raden läses i
   // Chrome, hela texten: elementet efter anteckningens.
-  it.each(["oversikt", "kostnad", "projekt", "kvittona"])("%s: leverantör och datum under anteckningen", async (sida) => {
+  it.each(["oversikt", "kostnad", "projekt", "kvittona"])("%s: leverantören under anteckningen", async (sida) => {
     await cdp("Page.navigate", { url: `${adress}${sida}` });
     await vanta(300);
     const svar = await cdp<{ result: { value: (string | null)[] } }>("Runtime.evaluate", {
@@ -371,7 +371,7 @@ describe("anteckningen får två rader där den är radens huvudtext, vid 390 px
     const tabell = h.db.tabell("kostnad");
     const vantat = [KORT, LANG].map((t) => {
       const k = tabell.find((x) => x.anteckning === t)!;
-      return `${k.leverantor} · ${(k.betaldatum as Date).toISOString().slice(0, 10)}`;
+      return k.leverantor;
     });
     expect(svar.result.value).toEqual(vantat);
   }, 60_000);

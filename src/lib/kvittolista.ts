@@ -252,17 +252,43 @@ export function avgarRader(a: ReturnType<typeof avgarForKvitto>): string[] {
   return [rotAvgarRad(a.rot), forsakringAvgarRad(a.forsakring), privatAvgarRad(a.privat), a.raknasMed].filter((r): r is string => !!r);
 }
 
+/** "120 000 kr räknas med" – talet pa varje kvittorad. */
+export function raknasMedText(oren: number): string {
+  return `${formateraKronor(oren)} räknas med`;
+}
+
+/** Underraden for en del av en delad faktura: "Del av Blandad faktura". */
+export function delAv(kvittonamn: string): string {
+  return `Del av ${kvittonamn}`;
+}
+
 /**
- * Kvittoradens huvudtext och dampade rad (docs/design.md, Kvittolistan):
- * anteckningen som huvudtext med leverantor och datum under. Saknas
- * anteckningen ar leverantoren huvudtext och den dampade raden bara datumet –
- * aldrig leverantoren tva ganger. `namn` ar null nar varken anteckning eller
- * leverantor finns; anroparen valjer da sin egen text (t.ex. for ett utkast).
+ * Kvittoradens sista rad i listorna (docs/design.md, "Kvittoraden är samma rad
+ * på tre skärmar", Kristoffer 2027-01-01): vad kvittot raknas med efter alla
+ * avdrag – ROT och gron teknik, forsakringen och den privata delen. Star pa
+ * varje kvitto som raknas, ocksa nar inget dragits av. Vad som dragits av
+ * forklaras pa kvittots egen sida. Null for ett kvitto som inte raknas, ett
+ * utkast och ett med svaret "Räkna inte med det" – de sager det sjalva.
+ */
+export function raknasMedIListan(kostnad: Kostnad, raknasAldrig: boolean): string | null {
+  if (kostnad.arkiverad || arUtkast(kostnad) || kostnad.raknas_inte_med === true || raknasAldrig) return null;
+  // Utan datum hor det inte till nagot ar och raknas inte an.
+  if (kostnad.dokumentdatum === null) return null;
+  return raknasMedText(avrunda(inlagtForKostnad(kostnad)));
+}
+
+/**
+ * Kvittoradens huvudtext och rad under (docs/design.md, Kvittolistan):
+ * anteckningen med leverantoren under. Saknas anteckningen ar leverantoren
+ * huvudtext och har ingen rad under – aldrig leverantoren tva ganger. `namn`
+ * ar null nar varken anteckning eller leverantor finns; anroparen valjer da
+ * sin egen text. Datumet star pa kvittots sida och i underlagets fil, inte i
+ * listorna; `datum` ges bara av den som vill ha det med.
  */
 export function kvittoradText(k: {
   anteckning: string | null;
   leverantor: string | null;
-  datum: string | null;
+  datum?: string | null;
 }): { namn: string | null; underrad: string } {
   const anteckning = k.anteckning?.trim();
   const leverantor = k.leverantor?.trim() || null;

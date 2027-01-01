@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 // Ett delvis kopplat kvitto i "Välj bland dina kvitton" (docs/design.md, "Ett
@@ -153,26 +154,35 @@ async function listan(projekt: string): Promise<{ rader: Map<string, string[]>; 
 beforeEach(seeda);
 
 describe("urvalet", () => {
-  it("ett kvitto där en rad hör till Badrum och en inte hör till något visas i Köks lista, med raden ur design.md", async () => {
-    kvitto("golv", [["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]], ["Lim", 400_000, []]]);
+  it("ett kvitto där en del hör till Badrum visas i Köks lista, med raden ur design.md", async () => {
+    kvitto("golv", [["Klinker", 1_000_000, [{ projekt_id: BADRUM, andel: 0.6 }]]]);
     const { en } = lydelsen();
     const l = await listan(KOK);
-    const rad = l.rader.get("Kvitto för golv");
-    expect(rad, "kvittot står i listan").toBeTruthy();
-    expect(rad).toEqual(["Bauhaus · 2026-03-12", en, "10 000 kr"]);
+    expect(l.rader.get("Kvitto för golv"), "kvittot står i listan").toEqual(["Bauhaus", en, "10 000 kr"]);
     l.stang();
   });
 
   it("två projekt står med och, och ett gemensamt belopp", async () => {
-    kvitto("golv", [
-      ["Klinker", 400_000, [{ projekt_id: BADRUM, andel: 1 }]],
-      ["Trall", 200_000, [{ projekt_id: ALTAN, andel: 1 }]],
-      ["Lim", 400_000, []],
-    ]);
+    kvitto("golv", [["Klinker", 1_000_000, [{ projekt_id: BADRUM, andel: 0.4 }, { projekt_id: ALTAN, andel: 0.2 }]]]);
     const { tva } = lydelsen();
     const l = await listan(KOK);
     expect(l.rader.get("Kvitto för golv")?.[1]).toBe(tva);
     l.stang();
+  });
+
+  // docs/design.md, "En faktura för flera arbeten" (2027-01-01).
+  it("ett uppdelat kvitto är en rad per del som är kvar, med delens belopp efter dess ROT", async () => {
+    kvitto("golv", [["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]], ["Lim", 300_000, []], ["Fog", 100_000, []]]);
+    h.db.tabell("kostnad").find((k) => k.id === ids.golv)!.rot_utnyttjat = 200_000;
+    const delAv = lydelseITabellrad(lasDesign(), "En dels rad i listan, exempel").replace(/^\*"|"\*$/g, "").replace("Blandad faktura", "Kvitto för golv");
+    for (const projekt of [KOK, BADRUM]) {
+      const l = await listan(projekt);
+      expect(l.rader.has("Kvitto för golv")).toBe(false);
+      expect(l.rader.has("Klinker")).toBe(false);
+      expect(l.rader.get("Lim")).toEqual([delAv, "2 400 kr räknas med", "3 000 kr"]);
+      expect(l.rader.get("Fog")).toEqual([delAv, "800 kr räknas med", "1 000 kr"]);
+      l.stang();
+    }
   });
 
   it("en rad kopplad till 60 % visar resten som det som läggs till", async () => {
@@ -182,15 +192,15 @@ describe("urvalet", () => {
     l.stang();
   });
 
-  it("ett helt okopplat kvitto har ingen tredje rad", async () => {
+  it("ett helt okopplat kvitto säger vad som räknas med", async () => {
     kvitto("lim", [["Lim", 400_000, []]]);
     const l = await listan(KOK);
-    expect(l.rader.get("Kvitto för lim")).toEqual(["Bauhaus · 2026-03-12", "4 000 kr"]);
+    expect(l.rader.get("Kvitto för lim")).toEqual(["Bauhaus", "4 000 kr räknas med", "4 000 kr"]);
     l.stang();
   });
 
   it("ett kvitto som redan hör till projektet visas inte i dess lista, men i ett annat projekts", async () => {
-    kvitto("golv", [["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]], ["Lim", 400_000, []]]);
+    kvitto("golv", [["Klinker", 1_000_000, [{ projekt_id: BADRUM, andel: 0.6 }]]]);
     const badrum = await listan(BADRUM);
     expect(badrum.rader.has("Kvitto för golv")).toBe(false);
     badrum.stang();
@@ -214,12 +224,11 @@ describe("urvalet", () => {
 
   it("den privata delen ingår i ingetdera av talen", async () => {
     kvitto("golv", [
-      ["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]],
+      ["Klinker", 900_000, [{ projekt_id: BADRUM, andel: 0.5 }]],
       ["Godis", 100_000, [{ projekt_id: null, privat: true, andel: 1 }]],
-      ["Lim", 300_000, []],
     ]);
     const l = await listan(KOK);
-    expect(l.rader.get("Kvitto för golv")?.[1]).toBe("6 000 kr hör redan till Badrum · 3 000 kr läggs till");
+    expect(l.rader.get("Kvitto för golv")?.[1]).toBe("4 500 kr hör redan till Badrum · 4 500 kr läggs till");
     l.stang();
   });
 });
@@ -244,6 +253,15 @@ describe("texten ovanför listan", () => {
 });
 
 describe("kopplingen", () => {
+  it("bara den valda delen kopplas, den andra ligger kvar", async () => {
+    kvitto("golv", [["Lim", 300_000, []], ["Fog", 100_000, []]]);
+    const f = formular(KOK, []);
+    f.append("kostnad_ider", `${ids.golv}.${rader["golv/Fog"]}`);
+    await expect(laggTillKvitton({}, f)).rejects.toThrow(`NEXT_REDIRECT /projekt/${KOK}`);
+    expect(fordelningar("golv/Fog")).toEqual([{ projekt_id: KOK, privat: false, andel: 1 }]);
+    expect(fordelningar("golv/Lim")).toEqual([]);
+  });
+
   it("bara det som är kvar kopplas; Badrums del rörs inte", async () => {
     kvitto("golv", [["Klinker", 600_000, [{ projekt_id: BADRUM, andel: 1 }]], ["Lim", 400_000, []]]);
     await expect(laggTillKvitton({}, formular(KOK, ["golv"]))).rejects.toThrow(`NEXT_REDIRECT /projekt/${KOK}`);

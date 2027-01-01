@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import { REGELPARAMETRAR } from "./_hjalp";
 
 // Projektsidorna i ny form (docs/design.md, "Projektsidorna, ny form",
@@ -378,17 +379,19 @@ describe("Frågorna och Välj bland dina kvitton", () => {
     const visa = lydelse("Visa förklaringen");
     const lankar = [...s.div.querySelectorAll("button")].filter((b) => b.textContent === visa);
     expect(lankar.length, "en länk per fråga med hjälp").toBeGreaterThan(0);
-    // Hjälptexten finns inte förrän hon bett om den.
-    expect(s.div.querySelectorAll("[data-hjalpruta]")).toHaveLength(0);
+    // Hjälptexten finns inte förrän hon bett om den, utom på nytt eller bytt,
+    // där den alltid syns (Kristoffer 2027-01-01).
+    const alltid = [...s.div.querySelectorAll("[data-hjalpruta]")];
+    expect(alltid.map((r) => r.textContent)).toEqual([lydelseITabellrad(lasDesign(), "Nytt eller bytt, förklaringen").replace(/^\*"|"\*$/g, "")]);
     await act(async () => lankar[0].click());
     expect(lankar[0].textContent).toBe(lydelse("Dölj förklaringen"));
     expect(lankar[0].getAttribute("aria-expanded")).toBe("true");
-    const rutor = s.div.querySelectorAll("[data-hjalpruta]");
+    const rutor = [...s.div.querySelectorAll("[data-hjalpruta]")].filter((r) => r !== alltid[0]);
     expect(rutor, "en utfälld hjälptext").toHaveLength(1);
     expect(rutor[0].closest("fieldset")).toBe(lankar[0].closest("fieldset"));
     await act(async () => lankar[0].click());
     expect(lankar[0].textContent).toBe(visa);
-    expect(s.div.querySelectorAll("[data-hjalpruta]")).toHaveLength(0);
+    expect(s.div.querySelectorAll("[data-hjalpruta]")).toHaveLength(1);
     s.stang();
   });
 

@@ -40,12 +40,44 @@ export function radGarAttKoppla(rad: {
  * redan i projektets lista. Ett utkast har inga rader och kan alltsa inte
  * kopplas forran det kompletterats.
  */
-export function kvittoGarAttKoppla(kostnad: Kostnad, projektId?: string): boolean {
+export function kvittoGarAttKoppla(kostnad: Kostnad, projektId?: string, delar: ValdaDelar = null): boolean {
   if (kostnad.arkiverad) return false;
-  if (projektId !== undefined && kostnad.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === projektId))) {
+  if (
+    projektId !== undefined &&
+    kostnad.rader.some((r) => (delar === null || arVald(r, delar)) && r.fordelningar.some((f) => f.projekt_id === projektId))
+  ) {
     return false;
   }
+  // Ar bara en del vald ska just den ga att koppla, och alla valda delar.
+  if (delar !== null) {
+    const valda = kostnad.rader.filter((r) => arVald(r, delar));
+    return valda.length === delar.size && valda.length > 0 && valda.every(radGarAttKoppla);
+  }
   return kostnad.rader.some(radGarAttKoppla);
+}
+
+/**
+ * Vilka rader i ett kvitto valet galler: null ar hela kvittot, annars radernas
+ * id. En faktura som delats i sorteringen ar flera rader dar, och hon svarar
+ * for en i taget (docs/design.md, "En faktura för flera arbeten").
+ */
+export type ValdaDelar = ReadonlySet<string> | null;
+
+/** Hor raden till valet? */
+export function arVald(rad: { id?: string }, delar: ValdaDelar): boolean {
+  return delar === null || (rad.id !== undefined && delar.has(rad.id));
+}
+
+/**
+ * De delar av kvittot som visas som egna rader nar hon valjer kvitton: de som
+ * inte ar privata och har nagot kvar att koppla. Tomt nar kvittot inte ar
+ * delat mellan flera arbeten – en privat del gor det inte – och da ar kvittot
+ * en rad.
+ */
+export function kvittotsValbaraDelar(kostnad: Kostnad): Kostnadsrad[] {
+  const bostadens = kostnad.rader.filter((r) => !r.fordelningar.some((f) => f.privat));
+  if (bostadens.length < 2) return [];
+  return bostadens.filter(radGarAttKoppla);
 }
 
 /**
@@ -53,12 +85,12 @@ export function kvittoGarAttKoppla(kostnad: Kostnad, projektId?: string): boolea
  * aldrig for att lagra. Ett kvitto som inte gar att koppla kommer tillbaka
  * oforandrat.
  */
-export function kopplatTillProjekt(kostnad: Kostnad, projektId: string): Kostnad {
-  if (!kvittoGarAttKoppla(kostnad, projektId)) return kostnad;
+export function kopplatTillProjekt(kostnad: Kostnad, projektId: string, delar: ValdaDelar = null): Kostnad {
+  if (!kvittoGarAttKoppla(kostnad, projektId, delar)) return kostnad;
   return {
     ...kostnad,
     rader: kostnad.rader.map((rad) =>
-      radGarAttKoppla(rad)
+      radGarAttKoppla(rad) && arVald(rad, delar)
         ? { ...rad, fordelningar: [...rad.fordelningar, { projekt_id: projektId, privat: false, andel: friAndel(rad) }] }
         : rad,
     ),
@@ -86,6 +118,11 @@ export function kvittotsDelar(kostnad: Kostnad): { hosAndra: number; fritt: numb
   return { hosAndra: Math.round(hosAndra), fritt: Math.round(fritt), projekt };
 }
 
+/** Vilka delar av ett kvitto valet galler, per kvittots id. Utan uppgift:
+ *  hela kvittot. */
+export type DelarFor = (kostnadId: string) => ValdaDelar;
+const HELA: DelarFor = () => null;
+
 // Ett id som aldrig finns i databasen – bara for att rakna pa en koppling som
 // inte gjorts an.
 const OSPARAT_PROJEKT = "osparat-projekt";
@@ -96,9 +133,9 @@ const OSPARAT_PROJEKT = "osparat-projekt";
  * rader och utan obetalda kvitton. Det tal merkostnaden ska vara mindre an
  * och sparas mot (CLAUDE.md, steg 2) – innan projektet finns.
  */
-export function beloppOmKopplade(kostnader: readonly Kostnad[]): number {
+export function beloppOmKopplade(kostnader: readonly Kostnad[], delar: DelarFor = HELA): number {
   return projektetsBelopp(
-    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT)),
+    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT, delar(k.id))),
     OSPARAT_PROJEKT,
   );
 }
@@ -109,17 +146,17 @@ export function beloppOmKopplade(kostnader: readonly Kostnad[]): number {
  * 2026-12-09). Oavrundat: flodet summerar de valda och avrundar, som
  * projektetsBetalda pa servern.
  */
-export function betaltOmKoppladeOavrundat(kostnader: readonly Kostnad[]): number {
+export function betaltOmKoppladeOavrundat(kostnader: readonly Kostnad[], delar: DelarFor = HELA): number {
   return projektetsBetaldaOavrundat(
-    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT)),
+    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT, delar(k.id))),
     OSPARAT_PROJEKT,
   );
 }
 
 /** Bar nagot av kvittona ROT, om de kopplades – se projektetsBeloppHarRot. */
-export function harRotOmKopplade(kostnader: readonly Kostnad[]): boolean {
+export function harRotOmKopplade(kostnader: readonly Kostnad[], delar: DelarFor = HELA): boolean {
   return projektetsBeloppHarRot(
-    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT)),
+    kostnader.map((k) => kopplatTillProjekt(k, OSPARAT_PROJEKT, delar(k.id))),
     OSPARAT_PROJEKT,
   );
 }

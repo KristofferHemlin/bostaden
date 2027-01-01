@@ -223,39 +223,30 @@ describe.each([375, 320])("vid %i px", (bredd) => {
     expect(andra.topp === m.etikett[0].topp && andra.topp < svaretsRad, "Ändra inklämd mellan etikett och svar").toBe(false);
   }, 30_000);
 
-  it("kvittolistans avdragsrad: räknas med står med sitt belopp, efter avdraget", async () => {
+  it("kvittolistans rad: räknas med står med sitt belopp, och kvittots summa ryms till höger", async () => {
     await oppna("kvitton", bredd);
-    const m = await w.utvardera<{ fonster: number; rullar: boolean; text: string; ord: Ord[]; enheten: Ord[] }>(`(async () => {
+    const m = await w.utvardera<{ fonster: number; rullar: boolean; text: string; ord: Ord[]; belopp: Ord[] }>(`(async () => {
       ${VANTA_PA_TYPSNITT}
       ${ORDEN}
       document.querySelectorAll('details').forEach((d) => { d.open = true; });
-      const rad = [...document.querySelectorAll('[data-avdragsrad]')].find((p) => p.querySelector('[data-raknas-med]'));
-      if (!rad) throw new Error('ingen avdragsrad med räknas med');
-      const enheten = rad.querySelector('[data-raknas-med]');
+      const rad = [...document.querySelectorAll('[data-raknas-med]')].find((p) => p.textContent.startsWith('8'));
+      if (!rad) throw new Error('ingen rad med 8 000 kr räknas med');
+      const belopp = [...rad.closest('a').querySelectorAll('p')].at(-1);
       return {
         fonster: window.innerWidth,
         rullar: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         text: rad.textContent.replace(/\\u00a0/g, ' '),
         ord: orden(rad),
-        enheten: orden(enheten),
+        belopp: orden(belopp),
       };
     })()`);
-    console.log(`Kvittolistan ${bredd} px: ${rader(m.ord).map((r) => `"${r}"`).join(" / ")}`);
     expect(m.fonster, "förutsättningen: emuleringen gav bredden").toBe(bredd);
-    expect(m.text, "förutsättningen: raden från produktionen").toBe("varav försäkringen 2 000 kr, avgår · 8 000 kr räknas med");
-    expect(rader(m.ord).length, "förutsättningen: raden ryms inte på en rad").toBeGreaterThan(1);
+    // 10 000 kr minus försäkringens 2 000 kr.
+    expect(m.text).toBe("8 000 kr räknas med");
+    // I 320 px far den två rader: då bryts den mellan talet och orden.
+    expect([["8 000 kr räknas med"], ["8 000 kr", "räknas med"]], rader(m.ord).join(" / ")).toContainEqual(rader(m.ord));
+    expect(rader(m.belopp)).toEqual(["10 000 kr"]);
+    expect(m.belopp.at(-1)!.hoger).toBeLessThanOrEqual(bredd);
     expect(m.rullar).toBe(false);
-    // Punkten hör till avdraget: ingen rad börjar med den.
-    expect(rader(m.ord).some((r) => r.startsWith("·")), "en rad börjar med punkten").toBe(false);
-    // Vid 375 px ryms enheten på en rad, och då står den på en rad: "räknas
-    // med" aldrig ensamt. Vid 320 px är textspalten smalare än enheten
-    // (uppmätt: "varav" och "försäkringen" står på var sin rad), och där
-    // prövas bara att ingenting bryts mitt i ett ord eller ett belopp.
-    if (bredd >= 375) {
-      expect(rader(m.enheten), "enheten på en rad").toEqual(["8 000 kr räknas med"]);
-      expect(rader(m.ord), "räknas med ensamt på en rad").not.toContain("räknas med");
-    }
-    // Beloppet bryts aldrig – ett brutet ord kastar redan i mätningen.
-    expect(rader(m.enheten).some((r) => r.includes("8 000 kr")), "beloppet på en rad").toBe(true);
   }, 30_000);
 });

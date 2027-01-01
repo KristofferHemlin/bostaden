@@ -6,11 +6,13 @@
 // "Välj bland dina kvitton" pa ett befintligt projekt – tva listor som ska vara lika
 // blir annars olika inom en manad.
 
-import { Fragment } from "react";
 import { formateraKronorEllerStreck } from "@/lib/format";
 
 export interface ValbartKvitto {
+  /** Valet: kvittots id, eller en del av en delad faktura
+   *  (src/lib/kvittoval.ts). */
   id: string;
+  kostnadId: string;
   rubrik: string;
   /** Rubriken ar kvittots anteckning – far tva rader (docs/design.md,
    *  "Anteckningen får två rader där den är radens huvudtext"). */
@@ -21,17 +23,18 @@ export interface ValbartKvitto {
   /** Det kvittot bidrar med till projektets belopp om det valjs, i oren –
    *  merkostnaden ska vara mindre an summan av de valda. */
   bidrag: number;
+  /** Den del av kvittot som inte horde till bostaden, i oren. */
+  privat: number;
   /** Bar kvittots bidrag ett ROT-avdrag? Avgor bara lydelsen i
    *  merkostnadsfragan – "fore ROT-avdraget" ar brus utan ROT. */
   rot: boolean;
   /** Det hon betalade for kvittot efter ROT, om det valjs, i oren och
    *  oavrundat – forsakringsfragans grans ar summan av de valda, avrundad. */
   betalt: number;
-  /** Det som avgar och vad som blir kvar – "varav ROT … kr, avgår", en
-   *  privat del, "… kr räknas med" – med samma lydelser som kvittolistan och
-   *  projektlistan (docs/design.md, "Kryssrutelistan visar vad som räknas").
-   *  Tom nar inget avgar. */
-  avgar: string[];
+  /** Sista raden: "120 000 kr räknas med", efter alla avdrag. Ett kvitto som
+   *  inte raknas, eller som delvis hor till ett annat arbete, sager det i
+   *  stallet (docs/design.md, "Kvittoraden är samma rad på tre skärmar"). */
+  raknas: string;
 }
 
 export function KvittoKryssLista({
@@ -65,20 +68,12 @@ export function KvittoKryssLista({
               >
                 {k.rubrik}
               </span>
-              <span className="block font-granssnitt text-sm text-text-sekundar">
-                {/* Datumet bryts aldrig mitt i. */}
-                {k.underrad.split(" · ").map((del, i) => (
-                  <Fragment key={i}>
-                    {i > 0 ? " · " : null}
-                    <span className={/^\d{4}-\d{2}-\d{2}$/.test(del) ? "whitespace-nowrap" : undefined}>{del}</span>
-                  </Fragment>
-                ))}
+              {k.underrad ? (
+                <span className="block break-words font-granssnitt text-sm text-text-sekundar">{k.underrad}</span>
+              ) : null}
+              <span className="block font-granssnitt text-sm text-text-sekundar" data-raknas-med="">
+                {k.raknas}
               </span>
-              {k.avgar.map((rad) => (
-                <span key={rad} className="block font-granssnitt text-sm text-text-sekundar">
-                  {rad}
-                </span>
-              ))}
             </span>
             <span className="shrink-0 font-rubrik text-base tabular-nums text-text-primar">
               {formateraKronorEllerStreck(k.belopp)}

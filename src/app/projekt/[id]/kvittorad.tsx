@@ -9,13 +9,14 @@
 // ar leverantoren huvudtext och andraraden bara datumet.
 
 import { Kvittorad } from "@/components/kvittorad";
-import { beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
+import { avrunda, beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
 import { vadKvittotVantarPa } from "@/doman/genomgang";
 import type { Kostnad } from "@/doman/typer";
-import { formateraKronor, sparadDag } from "@/lib/format";
-import { BILAGA_FINNS, BILAGA_SAKNAS } from "@/lib/kvittolista";
+import { formateraKronor } from "@/lib/format";
+import { BILAGA_FINNS, BILAGA_SAKNAS, raknasMedText } from "@/lib/kvittolista";
 import {
   HOR_INTE_TILL_BOSTADEN,
+  SAKNAR_DATUM,
   RAKNAS_INTE_EFTER_FORSALJNINGEN,
   RAKNAS_INTE_FORE_TILLTRADET,
   projektradensTillstand,
@@ -64,8 +65,7 @@ export function ProjektetsKvittorad({
   const arkiverad = tillstand === "hor_inte_till_bostaden";
   const notering = original.anteckning?.trim();
   const leverantor = original.leverantor?.trim();
-  const datumRad = original.dokumentdatum ?? original.betaldatum;
-  const datum = datumRad ? sparadDag(datumRad) : null;
+  const del = beloppForKostnad(k, projektId);
   const vantarPaBelopp = vadKvittotVantarPa(k) === "belopp";
   return (
     <Kvittorad
@@ -75,7 +75,6 @@ export function ProjektetsKvittorad({
       namn={notering || leverantor || "Kvitto"}
       anteckning={!!notering}
       leverantor={leverantor ?? null}
-      datum={datum}
       vantarPaBelopp={vantarPaBelopp}
       utkastText="Utkast · komplettera uppgifterna"
       // Bilagan i ikonrutan, som i kvittolistan och pa oversikten
@@ -98,23 +97,14 @@ export function ProjektetsKvittorad({
               ? RAKNAS_INTE_EFTER_FORSALJNINGEN
               : undefined
       }
-      underStatus={tillstand === "utan_datum" ? "Saknar datum – räknas när datumet är ifyllt" : undefined}
+      underStatus={tillstand === "utan_datum" ? SAKNAR_DATUM : undefined}
       atgard={!arkiverad && !k.dokumentdatum}
       // Beloppet pa pappret, inte det ROT-reducerade bidraget (docs/design.md,
       // "Samma belopp ska se likadant ut overallt"). Dampat via tillstandet.
-      belopp={formateraKronor(beloppForKostnad(k, projektId))}
-      // ROT och forsakring som avgar fran just den har delen av kvittot
-      // (docs/design.md, Listrader och "Försäkringsärendet"). Ingen "räknas
-      // med": det talet finns bara for hela kvittot, och raden visar
-      // projektets del av det.
-      avdrag={
-        arkiverad
-          ? undefined
-          : {
-              rot: rotForBelopp(k, beloppForKostnad(k, projektId)),
-              forsakring: k.forsakring?.[projektId] ?? null,
-            }
-      }
+      belopp={formateraKronor(del)}
+      // Vad den har delen av kvittot raknas med i arbetet, efter ROT och
+      // forsakringen – samma matt som summan overst pa sidan.
+      raknasMed={raknasMedText(avrunda(del - rotForBelopp(k, del) - (k.forsakring?.[projektId] ?? 0)))}
     />
   );
 }

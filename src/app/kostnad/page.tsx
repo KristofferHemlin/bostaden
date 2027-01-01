@@ -50,14 +50,13 @@ import {
 import {
   antalKvittonText,
   arssektionerHopfallda,
-  avgarForKvitto,
+  raknasMedIListan,
   BILAGA_FINNS,
   BILAGA_SAKNAS,
   grupperaPerAr,
 } from "@/lib/kvittolista";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 
 export const metadata = { title: "Kvitton" };
@@ -78,10 +77,8 @@ interface KvittoRad {
    * faktum om posten, ocksa pa ett kvitto som inte hor till bostaden.
    * Undefined pa ett utkast, som har pricken. */
   bilaga: { finns: boolean; etikett: string } | undefined;
-  /** Det som avgar och vad som blir kvar – ROT, forsakring, privat del och
-   * "… räknas med" – i ett objekt, sa att ett nytt falt i avgarForKvitto
-   * inte kan tappas har i tysthet. */
-  avgar: ReturnType<typeof avgarForKvitto>;
+  /** "{x} räknas med" efter alla avdrag, eller null (raknasMedIListan). */
+  raknasMed: string | null;
   /** Tillstandet pa en egen rad, eller undefined: "Hör inte till
    *  bostaden" eller "Daterat före tillträdet · räknas inte i underlaget".
    *  Beloppet dampas da. */
@@ -107,10 +104,9 @@ export default async function KvittolistaSida({
   searchParams: Promise<{ sparat?: string }>;
 }) {
   const { sparat } = await searchParams;
-  const { anvandareId, bostadId } = await kravBostad();
+  const { bostadId } = await kravBostad();
 
-  const [sorteringsurval, bostad, kostnadRader] = await Promise.all([
-    hamtaSorteringsurval(bostadId, anvandareId),
+  const [bostad, kostnadRader] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     // Tomma utkast visas inte och raknas inte i "N kvitton utan projekt"
     // (src/lib/tomt-utkast.ts).
@@ -161,20 +157,15 @@ export default async function KvittolistaSida({
         : k._count.bilagor > 0
           ? { finns: true, etikett: BILAGA_FINNS }
           : { finns: false, etikett: BILAGA_SAKNAS },
-      // Raden behaller fakturans totalbelopp – summan pa pappret – och visar
-      // avdragen under, sa att arsrubriken (efter ROT) gar att rakna ihop av
-      // raderna (docs/design.md, Listrader). Ett kvitto som inte hor till
-      // bostaden: ingenting raknas, sa inga avdragsrader. Ett kvitto daterat
-      // fore tilltradet raknas aldrig: avdragsraderna star kvar (beloppet
-      // ingar i arsrubriken), men ingen "räknas med" och dampat belopp.
-      avgar: k.arkiverad
-        ? { rot: 0, forsakring: 0, privat: 0, raknasMed: null }
-        : avgarForKvitto(kostnad, raknasInteIUnderlaget(kostnad, granser)),
+      // Kvittots summa till hoger och vad det raknas med under leverantoren
+      // (docs/design.md, "Kvittoraden är samma rad på tre skärmar"). Avdragen
+      // forklaras pa kvittots egen sida.
+      raknasMed: raknasMedIListan(kostnad, raknasInteIUnderlaget(kostnad, granser)),
       // Svaret "Räkna inte med det" bar samma form: raden slutar saga
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad
         ? HOR_INTE_TILL_BOSTADEN
-        : (listradensTillstand(kostnad, granser, sorteringenGaller(sorteringsurval, datum)) ?? undefined),
+        : (listradensTillstand(kostnad, granser) ?? undefined),
       utkast,
       vantarPaBelopp,
       antalBilagor: k._count.bilagor,
@@ -315,12 +306,11 @@ function Kvittorader({ poster }: { poster: KvittoRad[] }) {
           namn={r.namn}
           anteckning={r.anteckning}
           leverantor={r.leverantor}
-          datum={r.datum}
           vantarPaBelopp={r.vantarPaBelopp}
           utkastText="Utkast · komplettera uppgifterna"
           bilaga={r.bilaga}
           belopp={r.belopp}
-          avdrag={r.avgar}
+          raknasMed={r.raknasMed}
           tillstand={r.tillstand}
           slutknapp={
             r.utkast ? (

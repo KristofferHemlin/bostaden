@@ -389,8 +389,8 @@ describe("telefonen i hjälten", () => {
       expect(t, `telefonen visar ${etikett}`).toContain(etikett);
       expect(oversikten, `översikten heter fortfarande ${etikett}`).toContain(etikett);
     }
-    expect(t).toMatch(/varav ROT [\d  ]+ kr, avgår/);
-    expect(t).toMatch(/[\d  ]+ kr räknas med/);
+    expect(t.match(/[\d  ]+ kr räknas med/g), "en per rad").toHaveLength(4);
+    expect(t).not.toMatch(/avgår|\d{4}-\d{2}-\d{2} ·/);
     expect(t).not.toMatch(/inlagt/i);
   });
 

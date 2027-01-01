@@ -5,8 +5,9 @@
 
 import { redirect } from "next/navigation";
 import { HogFlode } from "./hog-flode";
-import { HOGARNAS_ADRESS, SORTERA_KVITTON, namnForHog, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
-import { arGiltigtId } from "@/lib/giltigt-id";
+import { HOGARNAS_ADRESS, SORTERA_KVITTON, namnForHog, namnkallor, tolkaHogarnasAdress, tolkaHogflodetsRetur } from "@/lib/hogar";
+import { delaUppAdress } from "@/lib/dela-upp";
+import { tolkaKvittoval } from "@/lib/kvittoval";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { Skarm } from "@/components/skarm";
@@ -31,15 +32,17 @@ export default async function SvaraForHogSida({
   const sorteringsurval = await hamtaSorteringsurval(bostadId, anvandareId);
   if (sorteringsurval === null) redirect("/export");
   const sok = await searchParams;
-  const valda = new Set(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
+  const { kostnadIder, delar } = tolkaKvittoval(Array.isArray(sok.k) ? sok.k : sok.k ? [sok.k] : []);
   const [galler, kvitton, kop, bostad] = await Promise.all([
     // Aldrig ett kvitto fran fore hennes kop, eller efter andelen hon salde.
-    urvaletGaller(bostadId, [...valda].filter(arGiltigtId), sorteringsurval),
+    urvaletGaller(bostadId, kostnadIder, sorteringsurval),
     hamtaValbaraKvitton(bostadId),
     lasarensKopstillfalle(bostadId, anvandareId),
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
   ]);
-  const urval = kvitton.filter((k) => galler.has(k.id));
+  // Ett kvitto utan del i adressen ar hela kvittot; ar det delat ar det alla
+  // delar som aterstar.
+  const urval = kvitton.filter((k) => galler.has(k.kostnadId) && (delar(k.kostnadId)?.has(k.id.split(".")[1]) ?? true));
   // `tillbaka` deklarationens fragor, nar hon kom fran en fraga om kvittot
   // (Kristoffer 2026-12-27); `d` en delforsaljnings id; `tillbaka` kvittots
   // sida, nar hon borjade dar. Allt annat ger hogarna.
@@ -57,20 +60,31 @@ export default async function SvaraForHogSida({
   // Namnet som sparas om hon inte byter det: samma kvitton, i samma ordning,
   // som sparandet (./actions.ts, laggIHog).
   const namnKallor = await prisma.kostnad.findMany({
-    where: { id: { in: urval.map((k) => k.id) }, bostad_id: bostadId },
-    select: { anteckning: true, leverantor: true },
-    orderBy: [{ dokumentdatum: "asc" }, { id: "asc" }],
+    where: { id: { in: urval.map((k) => k.kostnadId) }, bostad_id: bostadId },
+    select: {
+      id: true,
+      anteckning: true,
+      leverantor: true,
+      totalbelopp: true,
+      rader: { select: { id: true, artikel: true, belopp: true } },
+    },
   });
+  // Dela upp finns bara nar hon svarar for ett enda kvitto som inte redan ar
+  // delat eller delvis i ett arbete (docs/design.md, "En faktura för flera
+  // arbeten").
+  const enda = urval.length === 1 && urval[0].id === urval[0].kostnadId ? urval[0].kostnadId : null;
+  const valdaDelar = tolkaKvittoval(urval.map((k) => k.id));
   // Fragan om samma del (CLAUDE.md, "Beslutet: en fråga när arbetet
   // sorteras", 2026-12-29).
   const [kandidater, nyttSenast] = await Promise.all([
     sorteringensKandidater(bostadId, anvandareId),
-    nyaKvittonasSenaste(bostadId, urval.map((k) => k.id)),
+    nyaKvittonasSenaste(bostadId, valdaDelar.kostnadIder),
   ]);
   return (
     <Skarm bostadsnamn={bostadHeader(bostad).bostadsnamn} bakLank={{ href: stang, text: stangText }} egnaKort>
       <h1 className="sr-only">{SORTERA_KVITTON}</h1>
-      <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} namnForslag={namnForHog(namnKallor)}
+      <HogFlode kvitton={urval} kop={kop} hogarna={hogarna} namnForslag={namnForHog(namnkallor(namnKallor, valdaDelar.delar))}
+        delaUpp={enda ? delaUppAdress(enda, hogarna) : null}
         upplatelseform={bostad.upplatelseform}
         sammaDel={{ kandidater, nyttSenast }}
       />

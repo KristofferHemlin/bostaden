@@ -111,5 +111,33 @@ export function namnForHog(
   return namn.length > MAX_NAMN ? `${namn.slice(0, MAX_NAMN - 1).trimEnd()}…` : namn;
 }
 
+/**
+ * Det namnet tas ur, storst belopp forst: ett arbete heter efter sitt storsta
+ * kvitto, inte efter det som rakade vara aldst (UX-granskningen 2027-01-01).
+ * En del av en delad faktura heter som delen. Samma ordning pa sidan och nar
+ * hon sparar, sa att namnet hon ser ar det som sparas.
+ */
+export function namnkallor(
+  kvitton: readonly {
+    id: string;
+    anteckning: string | null;
+    leverantor: string | null;
+    totalbelopp: number | null;
+    rader: readonly { id: string; artikel: string; belopp: number }[];
+  }[],
+  delar: (kostnadId: string) => ReadonlySet<string> | null,
+): { anteckning: string | null; leverantor: string | null }[] {
+  return kvitton
+    .flatMap((k) => {
+      const valda = delar(k.id);
+      if (valda === null) return [{ id: k.id, belopp: k.totalbelopp ?? 0, anteckning: k.anteckning, leverantor: k.leverantor }];
+      return k.rader
+        .filter((r) => valda.has(r.id))
+        .map((r) => ({ id: r.id, belopp: r.belopp, anteckning: r.artikel, leverantor: k.leverantor }));
+    })
+    .sort((a, b) => b.belopp - a.belopp || a.id.localeCompare(b.id))
+    .map(({ anteckning, leverantor }) => ({ anteckning, leverantor }));
+}
+
 /** Sidans rubrik (docs/design.md, "Sortera kvittona"). */
 export const SORTERA_KVITTONA = "Sortera kvittona";

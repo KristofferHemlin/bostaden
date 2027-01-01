@@ -663,6 +663,10 @@ Visa beloppet före avräkning i listor över kvitton – det är summan på pap
 
 **Men varje summa räknar efter ROT.** Årsrubrikens summa och metrikrutornas tre tal – alla netto. ROT är pengar som redan betalats tillbaka, och just det beloppet får inte dras av som förbättringsutgift. En summa som räknar in det överskattar både vad man lagt ut och vad som kan dras av, och det är det ena talet i appen som aldrig får vara för högt.
 
+**Historik, ersatt 2027-01-01 av *Kvittoraden är samma rad på tre skärmar*.** I kvittolistan, översikten, ett arbetes lista och valen av kvitton står bara *räknas med*. Avdragsraderna nedan gäller under *Återstår*, i underlagets fil och på kvittots egen sida.
+
+**I listorna visar raden sedan 2027-01-01 vad som räknas med, och avdragen står på kvittots egen sida** (se *Kvittoraden är samma rad på tre skärmar*). Resten av avsnittet gäller kvittots sida, *Återstår* och underlagets fil.
+
 **Därav följer att en rad som räknas med ett annat belopp måste visa avdraget.** Annars går rubriken inte att räkna ihop av raderna under den, och en lista vars summa inte stämmer är det snabbaste sättet att förlora användarens tillit. Raden behåller fakturans totalbelopp som sitt belopp och får en dämpad rad under: *varav ROT 11 587,50 kr, avgår*. Samma lydelse som i PDF-paketet – det är samma upplysning och ska inte ha två lydelser.
 
 **Är en del privat får den en rad av samma form:** *varav 1 000 kr hörde inte till bostaden, avgår*. Formuleringen är densamma som i valet, där alternativet heter *Hör inte till bostaden*.
@@ -1689,7 +1693,7 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 
 **Och där en friskrivning ändå behövs står den avskild nederst**, aldrig direkt under ett fälts hjälptext – två dämpade rader under varandra läses som om båda gällde fältet.
 
-**Svarsalternativ är klickbara kort med kort text, inte radioknappar.** "Det är nytt" och "Jag bytte ut något som fanns". "Ja" och "Nej". Inga underrubriker i korten.
+**Svarsalternativ är klickbara kort med kort text, inte radioknappar.** "Jag satte in något som inte fanns" och "Jag bytte ut något som fanns". "Ja" och "Nej". Inga underrubriker i korten.
 
 **Det finns inget *Vet inte*.** Ett sådant alternativ lämnar ett projekt i ett tillstånd beräkningen inte kan hantera, och det blir det bekväma svaret på just de frågor som avgör mest. Den som inte vet hoppar över frågan och kommer tillbaka.
 
@@ -2001,7 +2005,7 @@ Frågorna skiljs åt av en tunn linje i `--linje`. Avsnittet står i textens må
 
 **En telefon ritad i HTML och CSS ur appens egna tokens, inte en skärmbild.** Beslutat av Kristoffer 2026-12-12. Den ersätter skärmbilden av översikten, som dessutom visade *Totalt inlagt* efter att rutan bytt namn. En skärmbild åldras varje gång appen ändras; en ritad telefon skrivs om på samma ställe som texten.
 
-**Den visar översikten som den ser ut i appen:** adressen och *Översikt* överst, rutorna *Utgifter totalt* och *Antal kvitton*, knappen *Lägg till kvitto* och kortet *Senaste kvitton* med fyra rader. Raderna visar leverantör och datum, och två av dem *varav ROT … kr, avgår* och en *… kr räknas med* – det är de raderna som visar att appen räknar och inte bara lagrar. Etiketterna är appens egna, ordagrant; byter en etikett namn i appen byts den här också.
+**Den visar översikten som den ser ut i appen:** adressen och *Översikt* överst, rutorna *Utgifter totalt* och *Antal kvitton*, knappen *Lägg till kvitto* och kortet *Senaste kvitton* med fyra rader. Raderna är appens kvittorader: titeln, leverantören, *… kr räknas med* och kvittots summa. På två av dem är talet lägre än summan, och det är de raderna som visar att appen räknar och inte bara lagrar. Etiketterna är appens egna, ordagrant; byter en etikett namn i appen byts den här också.
 
 **Rörelsen:** ett kvitto glider in över telefonen, en linje i `--accent-ljus` läser av det uppifrån och ned, ett kort med *Avläst på 10 sekunder* och belopp, datum och leverantör tonar fram, och kvittot krymper ned i listan, där det står överst som en ny rad. Nio sekunder, och sedan om. Det svarar på *vad är det här?* utan text.
 
@@ -2401,7 +2405,7 @@ Rubriken och raden, ordagrant:
 
 **Inbjudan till mig** får en rund avatar med avsändarens initialer. Texten och sekundärknappen "Anslut till bostaden" är oförändrade. **Min väntande inbjudan** står kvar högt upp så att man minns att påminna, men som en kompakt rad med streckad kant, avatar med initialer, "Inbjudan till {epost} väntar på svar", den sekundära raden som förut och "Visa →". Ett tryck fäller ut koden och länken som i dag. *(Sedan 2026-12-18 öppnar trycket ett ark, se* Väntande inbjudan i ett ark*.)*
 
-**Kvittoraderna på översikten blir två rader.** Till vänster en ikon i en rundad ruta som visar bilagan: ett dokument i grön kontur på yta-nedsankt när kvittot är bifogat, ett dokument med snedstreck på ljust tegel (#F3DCCB) när det saknas. Mitt: anteckningen (högst två rader) och under den "{leverantör} · {datum}", där datumet aldrig bryts. Höger: beloppet i Fraunces och under det, i text-klart, "{x} räknas med" när något dragits av. Raderna "varav ROT … avgår", "varav försäkringen …" och "varav … hörde inte till bostaden …" visas inte på översikten, bara i kvittolistan och på kvittot. Tillståndsraderna (före tillträdet, efter försäljningen) står kvar under raden och dämpar beloppet. Utkast: orange prick i ikonrutan, "Komplettera uppgifterna" och soptunnan som förut.
+**Kvittoraderna på översikten blir två rader.** Till vänster en ikon i en rundad ruta som visar bilagan: ett dokument i grön kontur på yta-nedsankt när kvittot är bifogat, ett dokument med snedstreck på ljust tegel (#F3DCCB) när det saknas. Mitt och höger: samma rad som i kvittolistan, se *Kvittoraden är samma rad på tre skärmar*. Tillståndsraderna (före köpet, efter försäljningen) dämpar beloppet. Utkast: orange prick i ikonrutan, "Komplettera uppgifterna" och soptunnan som förut. *(Till 2027-01-01 stod datumet efter leverantören och *räknas med* under beloppet, bara när något dragits av.)*
 
 **Projekt står kvar som lista**, de tre senaste med år och åtgärdstyp, inga belopp. Svepbara kort prövas om listan inte fungerar.
 
@@ -2421,14 +2425,14 @@ Kvittolistan, översiktens sex senaste och projektets egen kvittolista visar ett
 
 - **Till vänster en rundad ikonruta** som visar bilagan: ett dokument i grön kontur på `--yta-nedsankt` när kvittot är bifogat, ett dokument med snedstreck på `--fel-yta` när det saknas. Ett utkast har en orange prick i rutan i stället. Ett kvitto som inte hör till bostaden visar sin bilaga som varje annat, eftersom att det inte hör till bostaden inte ändrar om det är bifogat.
 - **Första raden** är vad kvittot gällde – anteckningen, annars leverantören – på högst två rader.
-- **Andra raden** är leverantör och datum, skilda av en mittpunkt, i rak stil. Datumet bryts aldrig.
-- **Beloppet till höger.** På översikten står *räknas med* under beloppet. I kvittolistan och projektets lista står avdragsraderna kvar under andra raden, med dagens lydelse (*"varav ROT 6 000 kr, avgår"*), och *räknas med* står sist på den sista av dem, efter en mittpunkt, i `--text-klart`. **Mittpunkten följer avdraget, och *{belopp} räknas med* bryts aldrig från sitt belopp**: ryms det inte flyttar det helt till nästa rad, så att *räknas med* aldrig står ensamt och ingen rad börjar med mittpunkten. Beslutat 2026-12-14, efter att raden setts bruten vid 375 px.
-- **Projektets lista har ingen *räknas med*.** Talet räknas för hela kvittot och inte för den del som hör till projektet, så det vore fel tal där.
-- **Ett kvitto som inte är sorterat har ingen *räknas med***, i kvittolistan och bland startskärmens senaste kvitton. Det bär i stället tillståndsraden *Inte sorterat*, i samma form som de andra tillståndsraderna: beloppet dämpat, ROT och privat del kvar. Ett kvitto räknas med först när det är sorterat, och raden sa annars emot påminnelsen ovanför. Ett utkast och ett kvitto med svaret *Räkna inte med det* har sina egna rader. Beslutat av Kristoffer 2026-12-23, efter testrundan där ett osorterat kvitto visade *48 000 kr räknas med*. **Märket står bara på kvitton hon själv kan sortera**, i båda listorna: inte på ett från före läsarens köp, och inte på ett från efter en delförsäljning när bara den har ett förslag. Rättat 2026-12-31.
+- **Andra raden** är leverantören, i rak stil. Är leverantören redan namnet finns ingen andra rad. Datumet står på kvittots egen sida, inte i listorna.
+- **Sista raden är *{belopp} räknas med***, i `--text-klart`, på varje kvitto som räknas, också när inget dragits av. Talet är efter alla avdrag: ROT och grön teknik, försäkringen och den privata delen. Momsen är med, eftersom den ingår i det hon betalat. *Räknas med* bryts aldrig mitt i beloppet.
+- **Till höger står kvittots summa**, den på pappret.
+- **Vad som dragits av står på kvittots egen sida**, inte i listorna. Beslutat av Kristoffer 2027-01-01: *"titeln, leverantör, och hur mycket som räknas med (den summan är efter alla avdrag) och sen har vi kvittots totala summa till höger"*, och *"när man går in på kvittot så kommer man ju kunna se förklaringen"*. Till dess hade listorna raderna *varav ROT … avgår* och *varav … hörde inte till bostaden* och datumet.
+- **I ett arbetes lista gäller båda talen arbetets del av kvittot**, så att de går ihop med summan överst på sidan.
+- **Ett kvitto som inte räknas säger det i stället för talet**, och beloppet dämpas: före köpet, efter försäljningen, *Räknas inte med* och *Hör inte till bostaden*. Ett kvitto utan datum har inget tal; i ett arbetes lista står *"Saknar datum – räknas när datumet är ifyllt"* med en orange prick.
+- **Ett kvitto som inte är sorterat ser ut som varje annat.** Till 2027-01-01 bar det märket *Inte sorterat* i stället för *räknas med* (Kristoffer 2026-12-23). Det sägs i sorteringen och på kvittots egen sida, och ingen text säger längre att kvittot räknas först när det är sorterat, eftersom raden då sa emot den.
 
-| Var | Text |
-|---|---|
-| Kvittots rad i listorna, inte sorterat | *"Inte sorterat"* |
 - Tillstånden och deras texter är oförändrade.
 
 Den kursiva andra raden och märket sist på den är borta: ikonrutan bär bilagan.
@@ -2513,7 +2517,7 @@ Beslutat av Kristoffer 2026-12-13, efter designförslaget för projektsidorna. A
 | Skicket vid köpet tas bort | *"Skicket vid köpet: ditt svar 2 tas bort."* |
 | Skicket vid försäljningen används inte längre | *"Skicket när du sålde används inte längre. Ditt svar 4 står kvar ifall du ändrar tillbaka."* |
 
-**Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har den nya formen, utan *räknas med* och med avdragsraderna kvar. **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i arbetet än."**
+**Kvittona** har rubriken *Kvittona* med summan som förut och *Ändra*. Kvittoraderna har samma form som överallt (*Kvittoraden är samma rad på tre skärmar*). **Högst fyra syns**; fler fälls ut med **"Visa {n} till"**. Sist två knappar bredvid varandra: den orange *Lägg till kvitto* med kameraikon och konturknappen **"Välj bland dina"**, den senare bara när det finns kvitton att välja – annars tar *Lägg till kvitto* hela bredden. Utan kvitton står **"Inga kvitton i arbetet än."**
 
 **En svarsrad som inte ryms på en rad har etiketten överst och svaret under, med *Ändra* efter svaret.** Varken etiketten eller svaret bryts mitt i, och *Ändra* står aldrig mellan dem. Det gäller varje svarsrad, också i sammanfattningen när ett projekt skapas. Beslutat 2026-12-14, efter att *Skick vid försäljningen* setts hopträngd vid 375 px.
 
@@ -2539,6 +2543,14 @@ Foten har *Nästa*. *Vad och var*, där ett befintligt projekt ändras, har kvar
 **Steg 2 ställer en fråga per skärm**, i ett frågekort. Frågor hon redan svarat på samlas i en kompakt ruta överst, en rad per fråga: *{frågan kort}: {svaret} · Ändra*. De korta namnen är *Byggde nytt*, *Ändrad planlösning*, *Nytt eller bytt*, *Kvalitet* och skicket när hon köpte, med etiketten under *Skickfrågan frågar om läsarens eget köp*. Svaren skrivs *Ja*, *Nej*, *Nytt*, *Bytt*, *Bättre*, *Liknande* och skicket som siffran och ordet.
 
 - **Hjälptexten står bakom en länk under frågan**, **"Visa förklaringen"**, och fälls ut vid ett tryck; utfälld heter länken **"Dölj förklaringen"**. Texten är ordagrant dagens. Det ersätter, för projektets frågor, regeln att hjälprutan är utfälld som standard.
+- **En fråga har sin förklaring alltid synlig: *Satte du in något nytt, eller bytte du ut något som fanns?*** Beslutat av Kristoffer 2027-01-01. Den som bytt badrum har ett nytt badrum och svarade *Det är nytt*, och då blev avdraget för högt. Frågan är Skatteverkets och ändras inte. Förklaringen går inte att fälla ihop, och svaren säger vad som hände:
+
+| Var | Text |
+|---|---|
+| Nytt eller bytt, förklaringen | *"Fanns samma sak på samma plats förut har du bytt ut den, även om det nya är helt nytt. Ett extra badrum, eller ett kök i ett rum som inte hade något, är nytt."* |
+| Nytt eller bytt, första svaret | *"Jag satte in något som inte fanns"* |
+| Nytt eller bytt, andra svaret | *"Jag bytte ut något som fanns"* |
+
 - **En valfråga går vidare av sig själv**: ett tryck markerar svaret, och efter ett kort ögonblick, så att markeringen hinner synas, kommer nästa fråga. Är det den sista frågan går flödet till steg 3. En obesvarad valfråga har bara *Tillbaka* i foten.
 - **Går hon tillbaka står svaret markerat**, och foten har *Tillbaka* och *Nästa*; *Nästa* går vidare utan att ändra något. Ett tryck på ett annat svar byter svaret och går vidare.
 - **Frågor där hon skriver något har alltid *Nästa*** – merkostnaden, *Hur vet du det?* och försäkringens belopp.
@@ -2575,8 +2587,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Sorteringens rubrik | *"Sortera kvittona"* |
 | Raden överst, ett kvitto | *"1 kvitto är inte sorterat."* |
 | Raden överst, flera, exempel | *"3 kvitton är inte sorterade."* |
-| Raden överst, meningen | *"De räknas inte med förrän de är det."* |
-| Raden överst, meningen, ett kvitto | *"Det räknas inte med förrän det är sorterat."* |
+| Raden överst, meningen | *"Svaren avgör om det är en förbättring eller en reparation."* |
 | Raden överst, knappen | *"Sortera"* |
 | Tom sida | *"Här står kvittona när du sorterat dem."* |
 | Flödets titel | *"Sortera kvitton"* |
@@ -2589,6 +2600,29 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 | Arbetets sida, under summan, när bostaden har flera ägare | *"räknas med i underlaget, för hela bostaden"* |
 | Ett arbetes sida, kategorin överst, exempel | *"Förbättring och reparation"* |
 | Bakåtlänken på sorteringen och på ett arbetes sida | *"← Kvitton"* |
+
+#### En faktura för flera arbeten
+
+**Beslutat av Kristoffer 2027-01-01.** En hantverkare har målat hallen och byggt ett staket, och allt står på samma faktura. Fakturan gick att dela, men bara från kvittots egen sida, och den som sorterar fick aldrig veta det.
+
+**Under den första frågan i sorteringen står länken**, när hon svarar för ett enda kvitto som inte redan är delat. Den leder till *Dela upp kvittot*, där varje del har två fält: vad den gällde och beloppet. Fälten är tomma, och firmans namn står aldrig där. Raden längst ner säger vad som är kvar och blir grön när delarna går ihop. Vilket arbete en del hör till frågas inte här, det svarar hon på i sorteringen.
+
+**Sedan kommer hon till *Vilka hör ihop?*, där varje del är en egen rad** med delens namn, *Del av {kvittot}* och delens belopp. Hon svarar för en del i taget, eller för en del tillsammans med andra kvitton. En del som är sorterad försvinner ur listan. ROT fördelas mellan delarna efter belopp, som i beräkningen. *Räkna inte med det* för en del betyder att bara den inte hörde till bostaden, och resten ligger kvar.
+
+| Var | Text |
+|---|---|
+| Länken under den första frågan | *"Gällde kvittot flera saker? Dela upp det"* |
+| Första delens fält | *"Vad gällde den första delen?"* |
+| Andra delens fält | *"Vad gällde den andra delen?"* |
+| Raden längst ner, exempel | *"12 000 kr kvar att fördela"* |
+| Raden längst ner, för mycket, exempel | *"500 kr för mycket"* |
+| Raden längst ner, när det går ihop | *"Delarna går ihop med totalbeloppet."* |
+| Länken för en del till | *"Lägg till en del"* |
+| Felet när en del saknar namn | *"Del 2: skriv vad delen gäller."* |
+| Felet när delarna inte går ihop, exempel | *"Delarna blir 7 000 kr, men kvittot är på 10 000 kr. Ändra beloppen så att de går ihop."* |
+| En dels rad i listan, exempel | *"Del av Blandad faktura"* |
+
+**Arbetet heter efter sitt största kvitto**, inte efter det äldsta, när kvittona har olika namn. En del heter som delen.
 
 **Frågan i deklarationen om ett osorterat kvitto leder direkt till sorteringen av just det kvittot när bostaden inte har något arbete**, inte till listan. Där finns båda vägarna: frågorna, och sist på första frågan *Räkna inte med det* med valets hjälptext under – samma ord och samma hjälptext som på kvittots sida och i en fråga i taget. Till 2026-12-23 ledde frågan till listan, två steg från valet, och valet hette *Det hör inte till bostaden* i sorteringen. Beslutat av Kristoffer 2026-12-23, efter testrundan. **Svaret leder tillbaka dit hon kom från**, checklistan eller frågorna i taget, både *Räkna inte med det* och ett sparat svar. Till 2026-12-27 ledde *Räkna inte med det* till sorteringen. Beslutat av Kristoffer 2026-12-27, efter testrundan.
 
@@ -3077,12 +3111,11 @@ Frågan skjuts då upp i stället för att stoppa sparandet. Projektet sparas me
 **Raden ser alltså ut som varje annan rad, plus tillståndstexten, med beloppet dämpat:**
 
 > nytt klinkergolv i badrummet, det gamla var sprucket sedan vi flyttade in
-> SNICKERI NORD AB · 2026-03-14
+> SNICKERI NORD AB
 > **Daterat före köpet · räknas&nbsp;inte i underlaget**
-> varav ROT 6 480 kr, avgår
 > *50 287,50 kr* (dämpat)
 
-**ROT-raden står kvar, till skillnad från *Hör inte till bostaden*.** Där togs den bort eftersom ingenting räknas och det då inte finns något att dra av från. **Här är kvittot med i summan ovanför**, och utan ROT-raden går 55 807,50 kr inte att stämma av mot raderna. **Skillnaden mellan de två fallen är om beloppet ingår i en summa på samma skärm**, och den skillnaden är skälet — inte en glömska.
+**Historik: ROT-raden stod kvar till 2027-01-01**, då avdragsraderna och datumet lämnade listorna. Skälet var detta. För *Hör inte till bostaden* togs den bort eftersom ingenting räknas och det då inte finns något att dra av från. **Här är kvittot med i summan ovanför**, och utan ROT-raden går 55 807,50 kr inte att stämma av mot raderna. **Skillnaden mellan de två fallen är om beloppet ingår i en summa på samma skärm**, och den skillnaden är skälet — inte en glömska.
 
 **Och summan säger vad den innehåller**, i samma form som kvittoradens *räknas med*-rad:
 
@@ -3220,14 +3253,11 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 **På kvittolistan och startskärmen bär raden i stället tillståndet, med beloppet dämpat**, samma rad som projektsidan:
 
 > nytt klinkergolv i badrummet, det gamla var sprucket sedan vi flyttade in
-> SNICKERI NORD AB · 2019-03-14
+> SNICKERI NORD AB
 > **Daterat före köpet · räknas&nbsp;inte i underlaget**
-> varav ROT 6 480 kr, avgår
 > *50 287,50 kr* (dämpat)
 
-**ROT-raden och den privata delen står kvar**, av samma skäl som på projektsidan: beloppet ingår i årsrubrikens summa, och utan raderna går summan inte att stämma av. *Räknas med* är den enda raden som går, eftersom den är den enda som påstår något om underlaget.
-
-**I listan att välja kvitton till ett projekt står tillståndet först bland de dämpade raderna**, före ROT. Hon ska se det innan hon kryssar i, inte efter.
+**I listan att välja kvitton till ett projekt står tillståndet i stället för *räknas med***. Hon ska se det innan hon kryssar i, inte efter.
 
 **Under *Återstår* räcker skälet.** Raden *Daterat före köpet* säger redan samma sak, så där tas bara *räknas med* bort. **Kvittosidan** visar sin egen notis om datumet och tappar likaså bara raden.
 
@@ -3489,17 +3519,19 @@ Här stod till 2026-11-20 att *Avbryt* i ett flöde betyder att lämna det, med 
 
 Här stod till 2026-11-16 *Lägg till kvitton*, en bokstav från *Lägg till kvitto* på samma skärm. Jag skrev om namnet på ett ställe och lät det gamla stå kvar här.
 
-**Kryssrutelistan visar vad som räknas, inte bara vad som står på kvittot.** Uppmätt 2026-11-16: listan gav *Bytte avloppsstammen under köksbänken · 28 500 kr*, medan projektet sedan räknade 20 000 kr — ROT-avdraget nämndes inte. Hon väljer kvitton efter beloppet, så det är i listan skillnaden betyder mest. Raden bär därför samma två rader som projektlistan redan har rätt: *"varav ROT 13 000 kr, avgår"* och *"33 000 kr räknas med"*. Samma sak gäller en privat del.
+**Kryssrutelistan visar vad som räknas, inte bara vad som står på kvittot.** Uppmätt 2026-11-16: listan gav *Bytte avloppsstammen under köksbänken · 28 500 kr*, medan projektet sedan räknade 20 000 kr. Hon väljer kvitton efter beloppet, så det är i listan skillnaden betyder mest. Raden är därför samma rad som i kvittolistan: titeln, leverantören och *20 000 kr räknas med*, med kvittots summa till höger. Till 2027-01-01 stod avdragen på egna rader.
 
 ##### Ett delvis kopplat kvitto
 
 **Beslutat av Kristoffer 2026-12-09.** Ett kvitto vars rader bara delvis hör till ett projekt har en del kvar som inte hör till något. Till dess visade listan bara kvitton som var helt okopplade, så den delen gick inte att lägga på ett annat projekt därifrån – kvittot syntes inte alls.
 
+**Har kvittot delats upp i flera rader är varje rad som är kvar en egen rad i listan**, sedan 2027-01-01 (*En faktura för flera arbeten*). Då står *Del av {kvittot}* under delens namn, och den går att lägga i samma arbete som en annan del. Det här avsnittet gäller alltså ett kvitto där en andel av en enda rad redan hör till ett projekt.
+
 **Listan visar varje kvitto som har något kvar att koppla.** Kvar att koppla är den del av en rad som varken hör till ett projekt eller är privat. En privat del är aldrig fri. Ett kvitto som redan hör till projektet hon står i visas inte i det projektets lista, och ett kvitto där ingenting är kvar visas inte alls.
 
-**Ett helt okopplat kvitto ser ut som förut.** Raden får en tredje rad bara när något av kvittot redan hör till ett projekt.
+**Ett helt okopplat kvitto ser ut som varje annan kvittorad.** Raden nedan ersätter *räknas med* bara när något av kvittot redan hör till ett projekt.
 
-**Beloppet till höger är kvittots belopp på pappret**, som överallt annars, så att hon känner igen kvittot. **Under leverantör och datum står en dämpad rad som säger vad som händer om hon väljer det:**
+**Beloppet till höger är kvittots belopp på pappret**, som överallt annars, så att hon känner igen kvittot. **Under leverantören står en dämpad rad som säger vad som händer om hon väljer det:**
 
 > 6 000 kr hör redan till Badrum · 4 000 kr läggs till
 
@@ -3507,7 +3539,7 @@ Hör det till flera projekt står de med *och*, och ett gemensamt belopp: *"6 00
 
 **Båda talen är radernas belopp före ROT**, samma bas som projektets belopp och merkostnadens gräns. Det första är det som redan hör till andra projekt, det andra det som blir det här projektets. Den privata delen ingår i ingetdera.
 
-**Raden ersätter *varav ROT … avgår* och *… räknas med* på ett delvis kopplat kvitto.** De två raderna gäller hela kvittot, och står de bredvid *4 000 kr läggs till* säger skärmen två olika tal om vad som räknas. En rad som säger att kvittot inte räknas med alls – till exempel före tillträdet – står kvar först, som på varje annan rad.
+**Raden ersätter *… räknas med* på ett delvis kopplat kvitto.** Det talet gäller hela kvittot, och står det bredvid *4 000 kr läggs till* säger skärmen två olika tal om vad som räknas. Räknas kvittot inte alls, till exempel före köpet, står det i stället.
 
 **Kryssar hon i kvittot kopplas bara det som är kvar.** En rad som inte hör till något får hela sin andel i projektet; en rad som till 60 % hör till Badrum får sina återstående 40 %. Det som redan hör till andra projekt rörs inte. Kvittots egen sida säger sedan att det hör till båda.
 
@@ -4450,7 +4482,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 | Text | Lydelse |
 |---|---|
-| Hjälptext, utan projekt | *"Ett kvitto räknas först när det är sorterat. Det är svaren som avgör om det är en förbättring eller en reparation."* |
+| Hjälptext, utan projekt | *"Kvittot är inte sorterat än. Det är svaren som avgör om det är en förbättring eller en reparation."* |
 | Hjälptext, utan belopp | *"Kvittot saknar belopp och räknas inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, projektet väntar | *"Arbetet räknas när du har svarat på dess frågor."* |
@@ -4476,7 +4508,7 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 
 **Har hon svarat *Räkna inte med det*** säger märket *"Räknas inte med"*, och kortet har hjälptexten *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka."*, före försäljningen *"Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen."*, eftersom det inte finns någon fråga som kan komma tillbaka förrän bostaden är såld, primärknappen *Sortera kvittot* och länken *"Räkna med det igen"*.
 
-**I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantör och datum, beloppet dämpat, och ROT och privat del kvar i kvittolistan, eftersom beloppet ingår i årsrubrikens summa. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*. Kvitton utan projekt som inte har svarat bär sedan 2026-12-23 tillståndet *Inte sorterat* (se *Listrader*).
+**I listorna bär ett kvitto med svaret *Räkna inte med det* tillståndet *"Räknas inte med"* i stället för raden *räknas med*** – beslutat av Kristoffer 2026-12-17. Det gäller kvittolistan och översiktens *Senaste kvitton*. Raden har samma form som ett kvitto före tillträdet: tillståndet i sekundär ton under leverantören, och beloppet dämpat. Ligger kvittot också utanför innehavet vinner den raden. Talen ändras inte. Till 2026-12-16 ändrades listan inte alls, och översikten visade *"43 807,50 kr räknas med"* under ett kvitto vars sida sa *Räknas inte med*.
 
 #### Den klara deklarationen
 
@@ -4787,7 +4819,7 @@ Meddelanderutan överst under *Försäljningsuppgifter* lovar därför bara datu
 
 **Skrivet 2026-11-26, uppmätt 2026-11-24.** SNICKERI NORD AB stod på kvittolistan som **50 287,50 kr** med *varav ROT 6 480 kr, avgår* och *43 807,50 kr räknas med*, men under *Återstår* bara som **43 807,50 kr**, utan rader. Samma kvitto med två belopp och ingenting som sa varför — precis det *Samma belopp ska se likadant ut överallt* finns för att hindra.
 
-**En kvittorad under *Återstår* som gäller hela kvittot visar kvittots totalbelopp**, med samma dämpade rader under skälet som kvittolistan: ROT-raden, den privata delen och *… räknas med*, i den ordningen. Samma funktion som kvittolistan ger raderna, så att de inte kan få två lydelser. Det gäller ett kvitto utan betaldatum, ett daterat före tillträdet och ett som inte hör till något projekt alls.
+**En kvittorad under *Återstår* som gäller hela kvittot visar kvittots totalbelopp**, med dämpade rader under skälet som kvittots egen sida: ROT-raden, den privata delen och *… räknas med*, i den ordningen. Samma funktion som på kvittots sida ger raderna, så att de inte kan få två lydelser. Det gäller ett kvitto utan betaldatum, ett daterat före tillträdet och ett som inte hör till något projekt alls.
 
 > SNICKERI NORD AB · 2026 · 50 287,50 kr
 > Inte sorterat än

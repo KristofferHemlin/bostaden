@@ -168,11 +168,12 @@ const summan = (d: HTMLElement) => {
 };
 
 describe.each(["projekt", "kvittona"] as const)("%s: ett kvitto före tillträdet", (vilken) => {
-  it("raden bär tillståndet, med leverantör och datum kvar och beloppet dämpat", async () => {
+  it("raden bär tillståndet, med leverantören kvar och beloppet dämpat", async () => {
     seeda([FORE, EFTER]);
     const r = raden(await sida(vilken), FORE.namn);
     expect(r.text).toContain(citaten().rad);
-    expect(r.text, "datumet som skälet handlar om står kvar").toContain("2026-03-14");
+    expect(r.text, "leverantören står kvar").toContain("SNICKERI NORD AB");
+    expect(r.text, "avdragen står på kvittots sida").not.toContain("avgår");
     expect(r.dampad).toBe(true);
   });
 
@@ -347,7 +348,6 @@ describe("Hör inte till bostaden, i ett projekt", () => {
     const d = await sida("projekt");
     expect(raden(d, "Utan").text).toContain(UTAN_DATUM);
     expect(raden(d, "Före").text).toContain(tilltradesraden());
-    expect(raden(d, "Före").text).toContain("avgår");
     expect(raden(d, "Utan").text).not.toContain(horInte());
   });
 

@@ -15,6 +15,7 @@
 // kvar i webblasaren som ett utkast (src/lib/hogens-utkast.ts) och gar att
 // kasta med Börja om. "Tillbaka" gar en fraga bakat.
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { laggIHog, raknaInteMedKvittona, type RaknasInteResultat } from "../actions";
@@ -50,6 +51,7 @@ function harDelsteg(s: FragetradetUIState): boolean {
   return atgardFranSvar(s)?.atgardstyp === "utbytt";
 }
 import { ARBETET_KOMMER_ATT_HETA, BYT_NAMN, HOGARNAS_ADRESS, HOGENS_NAMN, hogFor } from "@/lib/hogar";
+import { DELA_UPP_LANK } from "@/lib/dela-upp";
 import { formateraKronor } from "@/lib/format";
 import { sorteringensPrivatRad } from "@/lib/kvittolista";
 import { FORMULARFEL_ATTRIBUT } from "@/lib/formularfel";
@@ -79,7 +81,10 @@ export function HogFlode({
   namnForslag,
   upplatelseform,
   sammaDel,
+  delaUpp = null,
 }: {
+  /** Adressen till "Dela upp kvittot", nar hon svarar for ett enda kvitto. */
+  delaUpp?: string | null;
   /** Fragan om samma del (./samma-del-i-sorteringen.tsx): de andra arbetena
    *  med en reparationsdel som hon ager nagot av, och de valda kvittonas
    *  senaste datum. Utan kandidater stalls fragan inte. */
@@ -126,7 +131,7 @@ export function HogFlode({
   // "Byt namn" oppnar faltet; tomt ar inget namn, och da sparas forslaget.
   const [byterNamn, setByterNamn] = useState(false);
   const [egetNamn, setEgetNamn] = useState(namnForslag);
-  const privatRad = sorteringensPrivatRad(Math.round(kvitton.reduce((s, k) => s + k.belopp, 0) - belopp));
+  const privatRad = sorteringensPrivatRad(kvitton.reduce((s, k) => s + k.privat, 0));
   const betalt = Math.round(kvitton.reduce((s, k) => s + k.betalt, 0));
   const visaForsakring = betalt > 0;
   const atgard = atgardFranSvar(svar);
@@ -303,7 +308,8 @@ export function HogFlode({
               </p>
             )}
             <p className="mt-1 font-granssnitt text-sm text-text-sekundar" data-valda-antal="">
-              {kvitton.length === 1 ? "1 kvitto" : `${kvitton.length} kvitton`} · {formateraKronor(belopp)}
+              {kvitton.length !== 1 ? `${kvitton.length} kvitton` : kvitton[0].id === kvitton[0].kostnadId ? "1 kvitto" : kvitton[0].underrad} ·{" "}
+              {formateraKronor(belopp)}
             </p>
             {privatRad ? (
               <p className="font-granssnitt text-sm text-text-sekundar" data-valda-privat="">
@@ -344,6 +350,7 @@ export function HogFlode({
                 key={aktuell.falt}
                 stor
                 hjalpBakomLank
+                hjalpAlltid={aktuell.hjalpAlltid}
                 rubrik={aktuell.rubrik}
                 hjalp={aktuell.hjalp}
                 fel={faltfel?.falt === aktuell.falt ? faltfel.fel : undefined}
@@ -418,6 +425,11 @@ export function HogFlode({
               </button>
               <p className="font-granssnitt text-sm text-text-sekundar">{RAKNA_INTE_MED_HJALP}</p>
             </div>
+          ) : null}
+          {delaUpp && !sista && !delsteg && nr === 0 ? (
+            <Link href={delaUpp} className={`${TEXTLANK_KLASS} inline-flex items-center self-start`} data-dela-upp="">
+              {DELA_UPP_LANK}
+            </Link>
           ) : null}
           {/* Börja om star kvar: ett utkast ska alltid ga att kasta. Den
               flyttar henne inte i flodet och ar ingen navigering

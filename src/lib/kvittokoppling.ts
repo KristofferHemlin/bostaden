@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { friAndel, kvittoGarAttKoppla, radGarAttKoppla } from "@/doman/kvittokoppling";
+import { arVald, friAndel, kvittoGarAttKoppla, radGarAttKoppla, type DelarFor } from "@/doman/kvittokoppling";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
 import { oppnaSammaDelIgen } from "@/lib/samma-del-sortering";
 
@@ -22,6 +22,8 @@ export async function kopplaKvittonTillProjekt(
   bostadId: string,
   projektId: string,
   kostnadIder: string[],
+  /** Vilka delar av kvittona som valts; utan den hela. */
+  delar: DelarFor = () => null,
 ): Promise<string[]> {
   if (kostnadIder.length === 0) return [];
 
@@ -33,11 +35,11 @@ export async function kopplaKvittonTillProjekt(
   const kopplade: string[] = [];
   for (const kostnad of kostnader) {
     const doman = tillDomanKostnad(kostnad);
-    if (!kvittoGarAttKoppla(doman, projektId)) continue;
+    if (!kvittoGarAttKoppla(doman, projektId, delar(kostnad.id))) continue;
     await klient.radfordelning.createMany({
       data: kostnad.rader
         .map((rad, i) => ({ id: rad.id, doman: doman.rader[i] }))
-        .filter(({ doman: rad }) => radGarAttKoppla(rad))
+        .filter(({ doman: rad }) => radGarAttKoppla(rad) && arVald(rad, delar(kostnad.id)))
         .map(({ id, doman: rad }) => ({
           kostnadsrad_id: id,
           projekt_id: projektId,

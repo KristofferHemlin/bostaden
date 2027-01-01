@@ -19,7 +19,7 @@ import { HogFlode } from "@/app/hogar/svara/hog-flode";
 import type { ValbartKvitto } from "@/components/kvitto-kryssruta";
 
 const kvitto = (id: string, belopp: number, bidrag: number): ValbartKvitto =>
-  ({ id, rubrik: `Kvitto ${id}`, anteckning: false, underrad: "", belopp, bidrag, rot: false, betalt: bidrag, avgar: [] }) as ValbartKvitto;
+  ({ id, kostnadId: id, rubrik: `Kvitto ${id}`, anteckning: false, underrad: "", belopp, bidrag, privat: belopp - bidrag, rot: false, betalt: bidrag, raknas: "" });
 
 function rendera(kvitton: ValbartKvitto[]): HTMLElement {
   const div = document.createElement("div");

@@ -34,7 +34,7 @@ import { arTomtUtkast, INTE_TOMT_UTKAST } from "@/lib/tomt-utkast";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
 import { redirect } from "next/navigation";
-import { avgarForKvitto, bilagemarke } from "@/lib/kvittolista";
+import { bilagemarke, raknasMedIListan } from "@/lib/kvittolista";
 import { innehavsgranser, listradensTillstand, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { prisma } from "@/lib/prisma";
 import { Landningssida } from "@/app/landningssida";
@@ -435,7 +435,7 @@ export default async function Oversikt({
             </div>
 
             {/* Tva rader per kvitto (docs/design.md, "Översikten, ny form"):
-                bilagan i en ikonruta, anteckningen och "leverantör · datum",
+                bilagan i en ikonruta, anteckningen och leverantoren,
                 beloppet och vad det raknas med. Inga avdragsrader har. */}
             <div className="divide-y divide-linje">
               {senasteKvitton.map((k) => {
@@ -449,10 +449,8 @@ export default async function Oversikt({
                 // inget tal, sa raknasAldrig foljer bara innehavet.
                 const granser = innehavsgranser(bostad);
                 const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null : false;
-                const datumRad = k.dokumentdatum ?? k.betaldatum;
-                const datum = datumRad ? sparadDag(datumRad) : null;
                 const raknasInteText = domanKostnad
-                  ? listradensTillstand(domanKostnad, granser, sorteringenGaller(sorteringsurval, datum))
+                  ? listradensTillstand(domanKostnad, granser)
                   : null;
                 // Ett utkast som inte ska raknas med ber inte om sina uppgifter:
                 // raden ser ut som ovriga, med tillståndet "Räknas inte med".
@@ -464,13 +462,10 @@ export default async function Oversikt({
                     namn={notering || k.leverantor || "Utkast"}
                     anteckning={!!notering}
                     leverantor={k.leverantor}
-                    datum={datum}
                     vantarPaBelopp={vantarPaBelopp}
                     bilaga={bilagemarke({ arkiverad: false, utkast: vantarPaBelopp, antalBilagor: k._count.bilagor })}
                     belopp={utkast ? undefined : formateraKronor(k.totalbelopp ?? 0)}
-                    // Bara vad kvittot raknas med, ur berakningen – inte
-                    // avdragsraderna (docs/design.md, "Översikten, ny form").
-                    raknasMedUnderBelopp={domanKostnad && !utkast ? avgarForKvitto(domanKostnad, raknasAldrig).raknasMed : null}
+                    raknasMed={domanKostnad ? raknasMedIListan(domanKostnad, raknasAldrig) : null}
                     tillstand={raknasInteText}
                     slutknapp={
                       utkast ? (

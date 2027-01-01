@@ -31,6 +31,7 @@ import {
   oreFranKronor,
 } from "@/lib/format";
 import { Projektalternativ, type Projektval } from "@/components/projektval";
+import { DELARNA_GAR_IHOP, delensFraga, kvarAttFordela } from "@/lib/dela-upp";
 import { FastFot } from "@/components/kvitto/topprad";
 
 const START: KostnadRedigeraResultat = {};
@@ -58,11 +59,16 @@ export function DelaUppForm({
   totalbelopp,
   projekt,
   startRader,
+  sortera = null,
 }: {
   kostnadId: string;
   totalbelopp: number;
   projekt: Projektval[];
   startRader: Startrad[];
+  /** Satt nar hon kom fran sorteringen: dit hon ska tillbaka. Da fragas bara
+   *  vad varje del gallde och vad den kostade – vilket arbete den hor till
+   *  svarar hon pa i sorteringen. */
+  sortera?: string | null;
 }) {
   const [resultat, spara, sparar] = useActionState(delaUppKostnad, START);
   const hanteraSubmit = useForhindraDubbelinskick(sparar);
@@ -131,6 +137,7 @@ export function DelaUppForm({
   return (
     <form action={skicka} onSubmit={hanteraSubmit} className="flex flex-col">
       <input type="hidden" name="kostnad_id" value={kostnadId} />
+      {sortera ? <input type="hidden" name="sortera" value={sortera} /> : null}
 
       <div className="border-b border-linje px-5 py-4">
         <span className="font-granssnitt text-sm text-text-sekundar">
@@ -140,7 +147,7 @@ export function DelaUppForm({
           {formateraKronor(totalbelopp)}
         </p>
         <p className={`mt-1 ${HJALPTEXT_KLASS}`}>
-          Radernas belopp ska tillsammans bli exakt den summan.
+          {sortera ? "Delarna ska tillsammans bli exakt den summan." : "Radernas belopp ska tillsammans bli exakt den summan."}
         </p>
       </div>
 
@@ -151,7 +158,7 @@ export function DelaUppForm({
             <div key={r.nyckel} className="flex flex-col gap-4 p-5">
               <div className="flex items-center justify-between">
                 <Avdelningsrubrik som="span">
-                  Rad {index + 1}
+                  {sortera ? `Del ${index + 1}` : `Rad ${index + 1}`}
                 </Avdelningsrubrik>
                 {rader.length > 2 ? (
                   <button
@@ -164,7 +171,7 @@ export function DelaUppForm({
                 ) : null}
               </div>
 
-              <Falt etikett="Vad avser raden?">
+              <Falt etikett={sortera ? (r.mal === "privat" ? "Det som inte hörde till bostaden" : delensFraga(index)) : "Vad avser raden?"}>
                 <input
                   type="text"
                   value={r.artikel}
@@ -172,7 +179,7 @@ export function DelaUppForm({
                     andraRad(r.nyckel, { artikel: e.target.value })
                   }
                   className={INPUT_KLASS}
-                  placeholder="t.ex. Väggfärg"
+                  placeholder={sortera ? undefined : "t.ex. Väggfärg"}
                 />
               </Falt>
 
@@ -185,6 +192,7 @@ export function DelaUppForm({
                 />
               </Falt>
 
+              {sortera ? null : (
               <Falt etikett="Hör raden till">
                 <select
                   value={r.mal}
@@ -196,8 +204,9 @@ export function DelaUppForm({
                   <Projektalternativ projekt={projekt} />
                 </select>
               </Falt>
+              )}
 
-              {arProjekt ? (
+              {arProjekt && !sortera ? (
                 <Falt
                   etikett="Andel till arbetet"
                   hjalp="100 % om hela radens belopp hör dit. Med en lägre andel är resten inte sorterad."
@@ -230,13 +239,13 @@ export function DelaUppForm({
           onClick={laggTillRad}
           className="-my-3 min-h-[44px] self-start font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
         >
-          Lägg till rad
+          {sortera ? "Lägg till en del" : "Lägg till rad"}
         </button>
 
         {garIhop ? (
           <div data-summering="klart">
             <Bekraftelseruta>
-              Raderna går ihop med totalbeloppet.
+              {sortera ? DELARNA_GAR_IHOP : "Raderna går ihop med totalbeloppet."}
             </Bekraftelseruta>
           </div>
         ) : (
@@ -244,6 +253,10 @@ export function DelaUppForm({
             data-summering="kvar"
             className="rounded-lg bg-sand px-3 py-3 font-granssnitt text-sm text-text-sekundar"
           >
+            {sortera ? (
+              <span className="tabular-nums text-text-primar">{kvarAttFordela(differens)}</span>
+            ) : (
+              <>
             Fördelat{" "}
             <span className="tabular-nums text-text-primar">
               {formateraKronor(summaOren)}
@@ -253,6 +266,8 @@ export function DelaUppForm({
               {formateraKronor(Math.abs(differens))}
             </span>{" "}
             {differens > 0 ? "kvar att fördela" : "för mycket"}.
+              </>
+            )}
           </p>
         )}
 

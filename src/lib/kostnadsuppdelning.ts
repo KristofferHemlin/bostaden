@@ -36,6 +36,8 @@ export type UppdelningsResultat =
 export function tolkaUppdelning(
   indata: UppdelningsradIndata[],
   totalbelopp: number,
+  /** Vad formuläret kallar sina rader: "Del" från sorteringen. */
+  radnamn: "Rad" | "Del" = "Rad",
 ): UppdelningsResultat {
   // En rad ar "ifylld" sa fort artikel eller belopp har innehall. Ett tomt
   // extrafalt som anvandaren lade till men inte fyllde i ska inte blockera.
@@ -43,7 +45,7 @@ export function tolkaUppdelning(
     (r) => r.artikel.trim() !== "" || r.belopp.trim() !== "",
   );
   if (ifyllda.length < 2) {
-    return { fel: "Ett delat kvitto behöver minst två rader." };
+    return { fel: radnamn === "Del" ? "Skriv minst två delar." : "Ett delat kvitto behöver minst två rader." };
   }
 
   const rader: Kostnadsrad[] = [];
@@ -55,12 +57,12 @@ export function tolkaUppdelning(
 
     const artikel = r.artikel.trim();
     if (artikel === "") {
-      return { fel: `Rad ${nr}: fyll i vad raden avser.` };
+      return { fel: radnamn === "Del" ? `Del ${nr}: skriv vad delen gäller.` : `Rad ${nr}: fyll i vad raden avser.` };
     }
 
     const belopp = oreFranKronor(r.belopp);
     if (belopp === null || belopp <= 0) {
-      return { fel: `Rad ${nr}: fyll i ett belopp större än noll.` };
+      return { fel: `${radnamn} ${nr}: fyll i ett belopp större än noll.` };
     }
     summa += belopp;
 
@@ -82,8 +84,10 @@ export function tolkaUppdelning(
   if (summa !== totalbelopp) {
     return {
       fel:
-        `Radernas belopp summerar till ${formateraKronor(summa)}, men kvittot ` +
-        `är på ${formateraKronor(totalbelopp)}. Justera raderna så att de går ihop.`,
+        radnamn === "Del"
+          ? `Delarna blir ${formateraKronor(summa)}, men kvittot är på ${formateraKronor(totalbelopp)}. Ändra beloppen så att de går ihop.`
+          : `Radernas belopp summerar till ${formateraKronor(summa)}, men kvittot ` +
+            `är på ${formateraKronor(totalbelopp)}. Justera raderna så att de går ihop.`,
     };
   }
 

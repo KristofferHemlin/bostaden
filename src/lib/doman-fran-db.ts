@@ -79,6 +79,7 @@ export function tillDomanKostnad(k: PrismaKostnadMedRader): DomanKostnad {
     arbete_fore_forsaljning: k.arbete_fore_forsaljning,
     raknas_inte_med: k.raknas_inte_med,
     rader: k.rader.map((rad) => ({
+      id: rad.id,
       artikel: rad.artikel,
       belopp: rad.belopp,
       fordelningar: rad.fordelningar.map((f) => ({

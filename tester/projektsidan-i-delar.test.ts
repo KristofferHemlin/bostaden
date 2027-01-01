@@ -692,7 +692,7 @@ describe("kvittoraden är samma rad på Kvittona som på projektsidan", () => {
     // Förutsättningen: raden har det som kan tappas – anteckningen,
     // andraraden och märket för en bifogad bild, inte det för en saknad.
     expect(pPa.textContent).toContain("Tre nya fönster mot gatan");
-    expect(pPa.textContent).toContain("Fönsterfabriken · 2024-04-02");
+    expect(pPa.textContent).toContain("Fönsterfabriken");
     expect(pPa.innerHTML, "märket säger att kvittot är bifogat").toContain("Kvitto bifogat");
     expect(pPa.innerHTML).not.toContain("Inget kvitto bifogat");
     expect(pKv.outerHTML).toBe(pPa.outerHTML);

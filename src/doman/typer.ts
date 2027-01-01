@@ -26,6 +26,9 @@ export interface Radfordelning {
 }
 
 export interface Kostnadsrad {
+  /** Radens id i databasen. Bara for att valja en del av en delad faktura i
+   *  sorteringen (src/lib/kvittoval.ts); ingen berakning laser det. */
+  id?: string;
   artikel: string;
   belopp: number; // oren
   fordelningar: Radfordelning[];
