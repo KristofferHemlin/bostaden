@@ -102,13 +102,15 @@ const KAN_ANDRA_TALEN: Record<AterstaendeKvitto["orsak"], boolean> = {
  * Skalen som svaret "Räkna inte med det" besvarar (CLAUDE.md, "Kvittona
  * efter försäljningen"). Ett kvitto med det svaret gor inte talen
  * preliminara – det ar ett aktivt val, och talen ar fardiga (docs/design.md,
- * beslutat av Kristoffer 2026-12-16). Fragan om arbetet gjordes fore
- * forsaljningen besvaras inte av det och star kvar.
+ * beslutat av Kristoffer 2026-12-16). Det galler ocksa kvittot daterat
+ * efter forsaljningen: checklistan fragar inte om ett bortvalt kvitto sedan
+ * 2027-01-01, sa Klar och Preliminart stod samtidigt.
  */
 export const BESVARAS_AV_RAKNAS_INTE: ReadonlySet<AterstaendeKvitto["orsak"]> = new Set([
   "utan_hog",
   "utan_datum",
   "utan_belopp",
+  "efter_forsaljningen_obesvarad",
 ]);
 
 /** Ett kvitto under Återstår som kan andra talen: inte ett skal som inte

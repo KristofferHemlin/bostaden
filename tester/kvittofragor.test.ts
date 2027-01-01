@@ -209,13 +209,12 @@ describe("arPreliminart och paminnelser med svaret Räkna inte med det", () => {
     }
   });
 
-  it("svaret besvarar utan projekt, utan betaldatum och utan belopp – inte frågan om arbetet före försäljningen", () => {
-    for (const orsak of ["utan_hog", "utan_datum", "utan_belopp"]) {
+  it("svaret besvarar utan projekt, utan datum, utan belopp och daterat efter försäljningen", () => {
+    for (const orsak of ["utan_hog", "utan_datum", "utan_belopp", "efter_forsaljningen_obesvarad"]) {
       expect(arPreliminart(ex(kv("a", orsak)), new Set()), orsak).toBe(true);
       expect(arPreliminart(ex(kv("a", orsak)), new Set(["a"])), orsak).toBe(false);
       expect(paminnelser(ex(kv("a", orsak)), new Set(["a"])), orsak).toEqual([]);
     }
-    expect(arPreliminart(ex(kv("a", "efter_forsaljningen_obesvarad")), new Set(["a"]))).toBe(true);
   });
 
   it("ett kvitto med två skäl och svaret: inget ord; ett annat obesvarat kvitto: ordet och en rad", () => {
