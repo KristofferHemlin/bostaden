@@ -78,8 +78,6 @@ import RedigeraProjektSida from "@/app/projekt/[id]/redigera/page";
 import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_MARKERA,
-  SAMMA_DEL_OVRIGA,
-  SAMMA_DEL_RAKNAS,
   SAMMA_DEL_RAKNAS_INTE,
   SAMMA_DEL_SKAL,
 } from "@/doman/samma-del";
@@ -202,10 +200,10 @@ describe("när steget visas", () => {
     expect(h.db.tabell("projekt").find((p) => p.id === FASAD)!.ar).toBe(2022);
     const [formular] = elementFor(await SammaDelSida({ searchParams: Promise.resolve({}) }), "SammaDelFormular");
     expect(formular, "sidan visar inte frågan").toBeTruthy();
-    // Det sidan lämnar formuläret; formuläret skriver "år · namn" efter ett
-    // ja (provat under "formuläret" nedan).
-    const kandidater = formular.props.kandidater as { ar: string; namn: string }[];
-    expect(kandidater.map((k) => `${k.ar} · ${k.namn}`)).toEqual(["2023 · Måla fasaden", "2025 · Måla fasaden igen"]);
+    // Det sidan lämnar formuläret; formuläret skriver namnet och månaden efter
+    // ett ja (provat under "formuläret" nedan).
+    const kandidater = formular.props.kandidater as { senast: string; namn: string }[];
+    expect(kandidater.map((k) => `${k.senast.slice(0, 4)} · ${k.namn}`)).toEqual(["2023 · Måla fasaden", "2025 · Måla fasaden igen"]);
   });
 
   it("den ena utanför femårsfönstret: steget visas inte, sidan går till underlaget", async () => {
@@ -615,14 +613,14 @@ describe("formuläret", () => {
   });
 
   const kandidater = [
-    { id: FASAD, namn: "Måla fasaden", ar: "2022", markerad: false, delar: [] },
-    { id: FASAD_IGEN, namn: "Måla fasaden igen", ar: "2025", markerad: false, delar: [] },
+    { id: FASAD, namn: "Måla fasaden", senast: "2022-06-01", markerad: false },
+    { id: FASAD_IGEN, namn: "Måla fasaden igen", senast: "2025-06-01", markerad: false },
   ];
   const knapp = (text: string) => medText(behallare, "button", text)[0] as HTMLButtonElement;
-  // Ett arbete att bocka för heter sitt namn plus vad bocken gör (förslag 2,
-  // 2026-12-26): "2022 · Måla fasaden" och under det "Räknas".
+  // Ett arbete att bocka för: namnet, och månaden under.
+  const raderna = (b: Element) => [...(b.lastElementChild?.children ?? [])].map((c) => c.textContent);
   const arbete = (namn: string) =>
-    [...behallare.querySelectorAll("button")].find((b) => b.firstElementChild?.textContent === namn) as HTMLButtonElement;
+    [...behallare.querySelectorAll('button[role="checkbox"]')].find((b) => raderna(b)[0] === namn) as HTMLButtonElement;
   const markerade = () =>
     [...behallare.querySelectorAll<HTMLInputElement>('input[name="markerad"]')].map((i) => i.value);
 
@@ -633,12 +631,12 @@ describe("formuläret", () => {
     expect(medText(behallare, "legend", SAMMA_DEL_MARKERA)).toHaveLength(0);
     await act(async () => knapp("Ja").click());
     expect(medText(behallare, "legend", SAMMA_DEL_MARKERA)).toHaveLength(1);
-    expect(arbete("2022 · Måla fasaden")).toBeTruthy();
-    expect(arbete("2025 · Måla fasaden igen")).toBeTruthy();
+    expect(arbete("Måla fasaden")).toBeTruthy();
+    expect(arbete("Måla fasaden igen")).toBeTruthy();
 
-    await act(async () => arbete("2022 · Måla fasaden").click());
+    await act(async () => arbete("Måla fasaden").click());
     expect(markerade()).toEqual([FASAD]);
-    expect(arbete("2022 · Måla fasaden").getAttribute("aria-pressed")).toBe("true");
+    expect(arbete("Måla fasaden").getAttribute("aria-checked")).toBe("true");
   });
 
   it("ett tidigare ja är ifyllt med sina markeringar", async () => {
@@ -656,73 +654,48 @@ describe("formuläret", () => {
     expect(markerade()).toEqual([FASAD]);
   });
 
-  // Förslag 2, på prov sedan 2026-12-26: arbeten som rörde samma del står
-  // tillsammans överst, resten under Övriga arbeten, och under varje arbete
-  // står vad bocken gör. Lydias fyra arbeten, med olika namn på köken.
+  // En lista, det senaste först, utan rum och områden (Kristoffer
+  // 2027-01-01). Lydias fyra arbeten, givna i fel ordning.
   const LYDIA = [
-    { id: "k22", namn: "Nytt kök", ar: "2022", markerad: false, delar: ["KOK" as const] },
-    { id: "f23", namn: "Målade fasaden", ar: "2023", markerad: false, delar: ["FASAD" as const] },
-    { id: "b24", namn: "Badrummet", ar: "2024", markerad: false, delar: ["BADRUM" as const] },
-    { id: "k25", namn: "Köket", ar: "2025", markerad: false, delar: ["KOK" as const] },
+    { id: "k22", namn: "Nytt kök", senast: "2022-05-10", markerad: false },
+    { id: "b24", namn: "Badrummet", senast: "2024-09-01", markerad: false },
+    { id: "f23", namn: "Målade fasaden", senast: "2023-08-20", markerad: false },
+    { id: "k25", namn: "Köket", senast: "2025-11-02", markerad: false },
   ];
-  const kastar = (vad: string): never => {
-    throw new Error(vad);
+  /** Allt som står i listan efter Ja, i ordning – också en rubrik. */
+  const listan = () => {
+    const legend = medText(behallare, "legend", SAMMA_DEL_MARKERA)[0];
+    if (!legend) throw new Error("listan saknas");
+    return [...legend.parentElement!.querySelectorAll("p, button")].map((e) =>
+      e.tagName === "BUTTON" ? raderna(e).join(" | ") : `RUBRIK ${e.textContent}`,
+    );
   };
-  /** Det som står på skärmen efter Ja, i ordning: grupprubriker och arbeten. */
-  const listan = () =>
-    [
-      ...(medText(behallare, "legend", SAMMA_DEL_MARKERA)[0]?.parentElement ?? kastar("listan saknas")).querySelectorAll(
-        "p, button",
-      ),
-    ].map((e) =>
-      e.tagName === "BUTTON"
-        ? [...e.children].map((c) => c.textContent).join(" | ")
-        : e.textContent,
-    );
 
-  it("köken står tillsammans överst under Kök, resten under Övriga arbeten", async () => {
+  it("alla arbeten i en lista, det senaste först, utan rubriker", async () => {
     await act(async () =>
       rot.render(createElement(SammaDelFormular, { kandidater: LYDIA, besvarad: false, andrad: false, hoppaOver: "/export" })),
     );
     await act(async () => knapp("Ja").click());
     expect(listan()).toEqual([
-      "Kök",
-      `2022 · Nytt kök | ${SAMMA_DEL_RAKNAS}`,
-      `2025 · Köket | ${SAMMA_DEL_RAKNAS}`,
-      SAMMA_DEL_OVRIGA,
-      `2023 · Målade fasaden | ${SAMMA_DEL_RAKNAS}`,
-      `2024 · Badrummet | ${SAMMA_DEL_RAKNAS}`,
+      "Köket | november 2025",
+      "Badrummet | september 2024",
+      "Målade fasaden | augusti 2023",
+      "Nytt kök | maj 2022",
     ]);
   });
 
-  it("en bock ändrar raden till Räknas inte, gjordes om senare – och tillbaka", async () => {
+  it("en bock säger vad den gör – och tas bort igen", async () => {
     await act(async () =>
       rot.render(createElement(SammaDelFormular, { kandidater: LYDIA, besvarad: false, andrad: false, hoppaOver: "/export" })),
     );
     await act(async () => knapp("Ja").click());
-    await act(async () => arbete("2022 · Nytt kök").click());
-    expect(arbete("2022 · Nytt kök").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS_INTE);
-    expect(arbete("2025 · Köket").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS);
+    await act(async () => arbete("Nytt kök").click());
+    expect(raderna(arbete("Nytt kök"))[1]).toBe(`maj 2022 · ${SAMMA_DEL_RAKNAS_INTE}`);
+    expect(raderna(arbete("Köket"))[1]).toBe("november 2025");
     expect(markerade()).toEqual(["k22"]);
-    await act(async () => arbete("2022 · Nytt kök").click());
-    expect(arbete("2022 · Nytt kök").lastElementChild?.textContent).toBe(SAMMA_DEL_RAKNAS);
-  });
-
-  it("köket 2022 utan svar på Vad rörde arbetet?: inga grupper, alla fyra i årsordning och utan rubrik", async () => {
-    const utanSvar = LYDIA.map((k) => (k.id === "k22" ? { ...k, delar: [] } : k));
-    await act(async () =>
-      rot.render(createElement(SammaDelFormular, { kandidater: utanSvar, besvarad: false, andrad: false, hoppaOver: "/export" })),
-    );
-    await act(async () => knapp("Ja").click());
-    expect(listan()).toEqual([
-      `2022 · Nytt kök | ${SAMMA_DEL_RAKNAS}`,
-      `2023 · Målade fasaden | ${SAMMA_DEL_RAKNAS}`,
-      `2024 · Badrummet | ${SAMMA_DEL_RAKNAS}`,
-      `2025 · Köket | ${SAMMA_DEL_RAKNAS}`,
-    ]);
-    // Det går fortfarande att bocka för det.
-    await act(async () => arbete("2022 · Nytt kök").click());
-    expect(markerade()).toEqual(["k22"]);
+    await act(async () => arbete("Nytt kök").click());
+    expect(raderna(arbete("Nytt kök"))[1]).toBe("maj 2022");
+    expect(markerade()).toEqual([]);
   });
 
   it("ett tidigare nej är ifyllt", async () => {

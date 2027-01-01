@@ -19,7 +19,7 @@ import { paketera } from "./_paketera";
 
 const TILLTRADE = "2025-06-01";
 
-function ingang(falt: { datum: string; dokumentdatum: string }) {
+function ingang(falt: { datum: string; dokumentdatum: string; belopp?: string }) {
   return `
 import { createRoot } from "react-dom/client";
 import { NyKostnadForm } from "@/app/kostnad/nytt/form";
@@ -29,11 +29,12 @@ createRoot(document.getElementById("rot")).render(
     fran={null}
     avbrytTill="/"
     bostad={{ id: "b0000000-0000-4000-8000-000000000095", namn: null }}
+    kopeskilling={250000000}
     innehav={{ inkopsdatum: "${TILLTRADE}", forsaljningsdatum: null }}
     utkast={{
       id: "k0000000-0000-4000-8000-000000000095",
       anteckning: "Trappan",
-      falt: { belopp: "8 500,00", datum: "${falt.datum}", dokumentdatum: "${falt.dokumentdatum}", leverantor: "Snickeri Nord AB", rot: "1 800,00" },
+      falt: { belopp: "${falt.belopp ?? "8 500,00"}", datum: "${falt.datum}", dokumentdatum: "${falt.dokumentdatum}", leverantor: "Snickeri Nord AB", rot: "1 800,00" },
       bilagor: [],
     }}
   />,
@@ -56,7 +57,7 @@ let webblasare: Webblasare;
 
 beforeAll(async () => {
   expect(existsSync(CHROME), `Chrome behövs för att klicka som en användare – sätt CHROME_SOKVAG (${CHROME})`).toBe(true);
-  const sida = async (falt: { datum: string; dokumentdatum: string }) => {
+  const sida = async (falt: { datum: string; dokumentdatum: string; belopp?: string }) => {
     const skript = await paketera(ingang(falt), { "app/kostnad/nytt/actions.ts": ACTIONS });
     return `<!doctype html><html lang="sv"><head><meta charset="utf-8"></head>
 <body><div id="rot"></div><script>${skript.replace(/<\/script/g, "<\\/script")}</script></body></html>`;
@@ -65,6 +66,7 @@ beforeAll(async () => {
     {
       fore: await sida({ datum: "2024-12-28", dokumentdatum: "" }),
       efter: await sida({ datum: "2026-01-08", dokumentdatum: "" }),
+      over: await sida({ datum: "2026-01-08", dokumentdatum: "", belopp: "12 000 000" }),
     },
     "kvittobo-tilltrade-",
   );
@@ -170,5 +172,29 @@ describe("tillträdesfrågans knapp, med riktiga klick i Chrome", () => {
     expect((await lage()).datumfalt).toEqual(["Datum på kvittot eller fakturan 2024-12-28"]);
     await oppna("efter");
     expect((await lage()).datumfalt).toEqual(["Datum på kvittot eller fakturan 2026-01-08"]);
+  }, 60_000);
+
+  // docs/design.md, "Frågan om ett belopp över köpeskillingen". Köpeskillingen
+  // är 2 500 000 kr och kvittot på 12 000 000 kr.
+  it("ett belopp över köpeskillingen: frågan, ändra, frågan igen, och Beloppet stämmer sparar", async () => {
+    const rutan = () =>
+      webblasare.utvardera<string | null>(
+        `document.querySelector('[aria-labelledby="kopeskilling-rubrik"] p')?.textContent.replace(/[\\u00a0\\u202f]/g, " ") ?? null`,
+      );
+    await oppna("over");
+    await tryck("Spara kvittot");
+    expect(await rutan()).toBe("Kvittot är på 12 000 000 kr, och bostaden köptes för 2 500 000 kr. Stämmer det?");
+    expect((await lage()).inskickat).toHaveLength(0);
+
+    await tryck("Ändra beloppet");
+    expect(await rutan()).toBeNull();
+    expect((await lage()).markoren).toBe("Totalbelopp");
+
+    await tryck("Spara kvittot");
+    await tryck("Beloppet stämmer");
+    await tryck("Spara ändå");
+    const { inskickat } = await lage();
+    expect(inskickat).toHaveLength(1);
+    expect(inskickat[0].totalbelopp.replace(/\D/g, "")).toMatch(/^12000000(00)?$/);
   }, 60_000);
 });

@@ -27,7 +27,7 @@
 
 import { raderaKvittoFraga } from "@/lib/radera-kvitto-text";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useActionState, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import {
   redigeraKostnad,
   taBortKostnad,
@@ -39,6 +39,7 @@ import { FORE_DITT_KOP } from "@/lib/raknas-inte-i-underlaget";
 import { HOR_INTE_TILL_NAGOT_PROJEKT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { Bilagerad, Bilagor } from "./bilagor";
 import { BeloppFalt } from "@/components/belopp-falt";
+import { Kopeskillingsfraga } from "@/components/kopeskillingsfraga";
 import { Bekraftelsefraga } from "@/components/bekraftelsefraga";
 import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
@@ -60,6 +61,7 @@ import { useFormularfel } from "@/lib/formularfel-klient";
 import {
   formateraBeloppInmatning,
   formateraKronor,
+  oreFranKronor,
   totalbeloppHjalptext,
 } from "@/lib/format";
 import {
@@ -69,7 +71,13 @@ import {
   type Innehavsgranser,
 } from "@/lib/kvittodatum-notis";
 import type { Bilagevy } from "@/lib/lagring/bilagor";
-import { AVDRAG_ETIKETT, AVDRAG_FRAGA, PRIVAT_DEL_HJALPTEXT } from "@/lib/kostnadsformular";
+import {
+  AVDRAG_ETIKETT,
+  AVDRAG_FRAGA,
+  PRIVAT_DEL_HJALPTEXT,
+  overKopeskillingen,
+  totalbeloppetsFel,
+} from "@/lib/kostnadsformular";
 import { useNarKlar } from "@/lib/nar-klar";
 import { skickaUtanNollstallning } from "@/lib/skicka-utan-nollstallning";
 import { Projektalternativ, type Projektval } from "@/components/projektval";
@@ -137,6 +145,7 @@ export function KvittoKort({
   lasVarden,
   redigeraVarden,
   innehav,
+  kopeskilling,
   privatDel,
 }: {
   kostnadId: string;
@@ -149,6 +158,8 @@ export function KvittoKort({
   lasVarden: LasVarden;
   redigeraVarden: RedigeraVarden;
   innehav: Innehavsgranser;
+  /** Bostadens kopeskilling i oren, null nar den inte ar angiven. */
+  kopeskilling: number | null;
   /**
    * Den kanoniska privata uppdelningen (enkelPrivatUppdelning pa servern):
    * en enda rad, eller tva – Privat plus resten. Styr HELA gruppen belopp,
@@ -185,6 +196,7 @@ export function KvittoKort({
           sorteras={sorteras}
           varden={redigeraVarden}
           innehav={innehav}
+          kopeskilling={kopeskilling}
           privatDel={privatDel}
           onAvbryt={() => setRedigerar(false)}
           onSparat={() => setRedigerar(false)}
@@ -387,6 +399,7 @@ export function RedigeraVy({
   sorteras,
   varden,
   innehav,
+  kopeskilling,
   privatDel,
   onAvbryt,
   onSparat,
@@ -399,6 +412,8 @@ export function RedigeraVy({
   sorteras: boolean;
   varden: RedigeraVarden;
   innehav: Innehavsgranser;
+  /** Bostadens kopeskilling i oren, null nar den inte ar angiven. */
+  kopeskilling: number | null;
   privatDel: { forvalt: string } | null;
   onAvbryt: () => void;
   onSparat: () => void;
@@ -434,6 +449,12 @@ export function RedigeraVy({
   const [totalbelopp, setTotalbelopp] = useState(() =>
     formateraBeloppInmatning(varden.totalbelopp),
   );
+
+  // Ett belopp over kopeskillingen: fragan galler ett ANDRAT belopp, inte det
+  // som redan var sparat (docs/design.md, "Frågan om ett belopp över
+  // köpeskillingen").
+  const beloppBekraftatRef = useRef<number | null>(oreFranKronor(varden.totalbelopp));
+  const [visaKopeskillingsfraga, setVisaKopeskillingsfraga] = useState(false);
 
   // "Vad gällde det?" – samma falt som i inmatningen, sparas i anteckning.
   const [anteckning, setAnteckning] = useState(varden.anteckning);
@@ -508,6 +529,20 @@ export function RedigeraVy({
         ref={formRef}
         id="andra-kvittot"
         onSubmit={(e) => {
+          // Fore hanteraSparaSubmit, som laser mot dubbel inskickning.
+          if (
+            beloppsgruppRedigerbar &&
+            overKopeskillingen({
+              belopp: oreFranKronor(totalbelopp),
+              kopeskilling,
+              bekraftat: beloppBekraftatRef.current,
+            }) &&
+            totalbeloppetsFel(oreFranKronor(totalbelopp)) === null
+          ) {
+            e.preventDefault();
+            setVisaKopeskillingsfraga(true);
+            return;
+          }
           hanteraSparaSubmit(e);
           skickaUtanNollstallning(e, spara);
         }}
@@ -738,6 +773,21 @@ export function RedigeraVy({
           {sparar ? "Sparar…" : "Spara ändringarna"}
         </button>
       </FastFot>
+      {visaKopeskillingsfraga && kopeskilling !== null ? (
+        <Kopeskillingsfraga
+          belopp={oreFranKronor(totalbelopp) ?? 0}
+          kopeskilling={kopeskilling}
+          onAndra={() => {
+            setVisaKopeskillingsfraga(false);
+            formRef.current?.querySelector<HTMLInputElement>('input[name="totalbelopp"]')?.focus();
+          }}
+          onStammer={() => {
+            beloppBekraftatRef.current = oreFranKronor(totalbelopp);
+            setVisaKopeskillingsfraga(false);
+            formRef.current?.requestSubmit();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

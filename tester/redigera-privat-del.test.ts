@@ -120,7 +120,7 @@ describe("ändringsläget för ett kvitto med privat del", () => {
           rotUtnyttjat: "",
           anteckning: "",
         },
-        innehav: { inkopsdatum: "2016-06-01", forsaljningsdatum: null },
+        kopeskilling: null, innehav: { inkopsdatum: "2016-06-01", forsaljningsdatum: null },
         privatDel: { forvalt: "1000,00" },
         onAvbryt: () => {},
         onSparat: () => {},

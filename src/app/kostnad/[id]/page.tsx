@@ -263,6 +263,7 @@ export default async function KostnadSida({
               : "",
           anteckning: kostnad.anteckning ?? "",
         }}
+        kopeskilling={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
         innehav={{
           inkopsdatum: sparadDag(bostad.inkopsdatum),
           forsaljningsdatum: bostad.forsaljningsdatum

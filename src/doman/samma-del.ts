@@ -23,8 +23,6 @@
 // star den markerade kvar nollad tills fragan besvarats igen – for lagt, det
 // ofarliga hallet – och upplysningen bar det.
 
-import { BOSTADSDELAR, BOSTADSDEL_ETIKETT, type Bostadsdel } from "./bostadsdel";
-
 export type SammaDelStatus =
   /** Inget svar kan andra ett tal: farre an tva kandidater och ingen
    *  markering som ligger kvar pa en av dem. Steget visas inte. */
@@ -127,9 +125,7 @@ export const SAMMA_DEL_FRAGA = "Har du renoverat samma sak mer än en gång?";
 export const SAMMA_DEL_HJALP =
   "Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025.";
 export const SAMMA_DEL_MARKERA = "Bocka för de äldre gångerna. Den senaste ska stå kvar.";
-export const SAMMA_DEL_RAKNAS = "Räknas";
-export const SAMMA_DEL_RAKNAS_INTE = "Räknas inte, gjordes om senare";
-export const SAMMA_DEL_OVRIGA = "Övriga arbeten";
+export const SAMMA_DEL_RAKNAS_INTE = "räknas inte, gjordes om senare";
 export const SAMMA_DEL_SKAL =
   "Samma del av bostaden gjordes om senare, och bara den senaste gången räknas.";
 export const SAMMA_DEL_ANDRAD =
@@ -138,30 +134,23 @@ export const SAMMA_DEL_OBESVARAD =
   "Frågan om du gjort om samma del av bostaden mer än en gång är inte besvarad. Har du det räknas bara den senaste gången.";
 
 /**
- * Ordnar fragans arbeten efter svaret pa "Vad rörde arbetet?" (docs/design.md,
- * "Det svaret får alltså göra en sak"): arbeten som rorde samma del star
- * tillsammans, overst, och resten under "Övriga arbeten". Appen sorterar,
- * hon avgor – grupperingen tar aldrig bort ett arbete, markerar inget och
- * staller ingen fraga av sig sjalv. Varje arbete star en gang.
- *
- * Ett arbete hamnar i den forsta delen, i delarnas ordning, som minst ett
- * annat ej placerat arbete ocksa rorde. Annat grupperar aldrig: tva svar
- * Annat sager inget om att de ror samma sak. Ett arbete utan svar hamnar
- * bland ovriga. Ordningen inom en grupp ar den givna (aldst forst).
+ * Arbetena i de tva fragorna om samma del: en enda lista, det senaste forst
+ * (docs/design.md, "Frågan om samma del vid försäljningen", Kristoffer
+ * 2027-01-01). Ett arbete utan datum star sist. Lika datum behaller den
+ * ordning de kom i.
  */
-export function grupperaSammaDel<T extends { id: string; delar: readonly Bostadsdel[] }>(
-  kandidater: readonly T[],
-): { grupper: { del: Bostadsdel; rubrik: string; kandidater: T[] }[]; ovriga: T[] } {
-  const placerade = new Set<string>();
-  const grupper: { del: Bostadsdel; rubrik: string; kandidater: T[] }[] = [];
-  for (const del of BOSTADSDELAR) {
-    if (del === "ANNAT") continue;
-    const med = kandidater.filter((k) => !placerade.has(k.id) && k.delar.includes(del));
-    if (med.length < 2) continue;
-    for (const k of med) placerade.add(k.id);
-    grupper.push({ del, rubrik: BOSTADSDEL_ETIKETT[del], kandidater: med });
-  }
-  return { grupper, ovriga: kandidater.filter((k) => !placerade.has(k.id)) };
+export function senastForst<T extends { senast: string | null }>(kandidater: readonly T[]): T[] {
+  return [...kandidater].sort((a, b) => (b.senast ?? "").localeCompare(a.senast ?? ""));
+}
+
+const MANADER = [
+  "januari", "februari", "mars", "april", "maj", "juni",
+  "juli", "augusti", "september", "oktober", "november", "december",
+];
+
+/** "november 2025" ur kvittonas senaste datum, null utan datum. */
+export function manadOchAr(datum: string | null): string | null {
+  return datum === null ? null : `${MANADER[Number(datum.slice(5, 7)) - 1]} ${datum.slice(0, 4)}`;
 }
 
 /**

@@ -332,7 +332,6 @@ export function HogFlode({
                   <SammaDelISorteringen
                     kandidater={sammaDel.kandidater}
                     nyttSenast={sammaDel.nyttSenast}
-                    delar={delar}
                     varde={sammaDelSvar}
                     onAndring={(v) => {
                       setSammaDelSvar(v);

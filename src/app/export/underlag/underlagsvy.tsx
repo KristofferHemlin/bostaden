@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { BetaMarke } from "@/components/beta-marke";
+import { OppenLista } from "@/components/oppen-lista";
 import {
   Bekraftelseruta,
   Kort,
@@ -101,7 +102,7 @@ export function UnderlagSkarm({ vy, d, nySald = false }: { vy: Deklarationsvy; d
               </div>
             </dl>
           )}
-          <Upplysningar u={u} />
+          <Upplysningar u={u} bostadId={vy.underlag.bostad.id} />
         </section>
       </Kort>
 
@@ -153,12 +154,16 @@ function Uppgift({
 
 /** Kvittona utanfor summan, ett tryck bort med sitt skal (Kristoffer
  *  2027-01-01). */
-function InteMed({ u }: { u: Underlagsvy }) {
+function InteMed({ u, bostadId }: { u: Underlagsvy; bostadId: string }) {
   return (
-    <details data-utanfor-summan="">
-      <summary className={SUMMARY_KLASS}>{T.inteMedRad(u.inte_med.length)}</summary>
+    <OppenLista
+      id={`inte-med:${bostadId}:${u.deklaration.id}`}
+      rubrik={T.inteMedRad(u.inte_med.length)}
+      rubrikKlass={SUMMARY_KLASS}
+      data-utanfor-summan=""
+    >
       <Kvittorader kvitton={u.inte_med} fran={underlagetsAdress(u.deklaration)} medSkal />
-    </details>
+    </OppenLista>
   );
 }
 
@@ -167,7 +172,7 @@ const SUMMARY_KLASS = "-my-3 cursor-pointer py-3 font-medium text-text-primar un
 /** Kvittona daterade efter forsaljningen, medan fragan om arbetet ar
  *  obesvarad: ett ensamt namns vid namn, flera star ett tryck bort
  *  (Kristoffer 2027-01-01). */
-function DateradeEfter({ u }: { u: Underlagsvy }) {
+function DateradeEfter({ u, bostadId }: { u: Underlagsvy; bostadId: string }) {
   const fran = underlagetsAdress(u.deklaration);
   const k = u.daterat_efter[0];
   if (u.daterat_efter.length === 1)
@@ -183,11 +188,15 @@ function DateradeEfter({ u }: { u: Underlagsvy }) {
       </span>
     );
   return (
-    <details data-daterat-efter="">
-      <summary className={SUMMARY_KLASS}>{T.dateradeEfter(u.daterat_efter.length)}</summary>
+    <OppenLista
+      id={`efter:${bostadId}:${u.deklaration.id}`}
+      rubrik={T.dateradeEfter(u.daterat_efter.length)}
+      rubrikKlass={SUMMARY_KLASS}
+      data-daterat-efter=""
+    >
       <Kvittorader kvitton={u.daterat_efter} fran={fran} />
       <p className="mt-3">{T.avdragOmFore(u.daterat_efter.length)}</p>
-    </details>
+    </OppenLista>
   );
 }
 
@@ -219,9 +228,9 @@ function Kvittorader({ kvitton, fran, medSkal = false }: { kvitton: Underlagskvi
 }
 
 /** Det som inte ar med i summan sags dar summan star, en rad per skal. */
-function Upplysningar({ u }: { u: Underlagsvy }) {
+function Upplysningar({ u, bostadId }: { u: Underlagsvy; bostadId: string }) {
   const rader = [
-    u.inte_med.length > 0 ? <InteMed key="inte" u={u} /> : null,
+    u.inte_med.length > 0 ? <InteMed key="inte" u={u} bostadId={bostadId} /> : null,
     u.utan_belopp.length > 0 ? (
       <span key="utan">
         {T.utanBeloppRad(u.utan_belopp.length)}{" "}
@@ -233,7 +242,7 @@ function Upplysningar({ u }: { u: Underlagsvy }) {
         </Link>
       </span>
     ) : null,
-    u.daterat_efter.length > 0 ? <DateradeEfter key="efter" u={u} /> : null,
+    u.daterat_efter.length > 0 ? <DateradeEfter key="efter" u={u} bostadId={bostadId} /> : null,
     u.delad && u.per_ar.length > 0 ? <span key="delad">{T.GALLER_HELA_BOSTADEN}</span> : null,
     u.fran !== null ? <span key="fran">{T.koptInSigRad(u.fran)}</span> : null,
   ].filter((r) => r !== null);

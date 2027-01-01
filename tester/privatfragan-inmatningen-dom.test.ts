@@ -69,7 +69,7 @@ beforeEach(async () => {
         fran: null,
         avbrytTill: "/",
         bostad: { id: "b0000000-0000-4000-8000-00000000000a", namn: null },
-        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
+        kopeskilling: null, innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
       }),
     ),
   );

@@ -9,25 +9,25 @@
 // (src/lib/samma-del-sortering.ts), som ocksa raknar om allt pa servern.
 
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
-import type { BostadsdelSvar } from "@/doman/bostadsdel";
+import { Arbetskryss } from "@/components/arbetskryss";
 import {
   NYTT_ARBETE,
-  SAMMA_DEL_OVRIGA,
   SORTERING_DET_HAR,
   SORTERING_FRAGA,
   SORTERING_HJALP,
   SORTERING_LIKA,
   SORTERING_VALJ_HJALP,
   SORTERING_VALJ_RUBRIK,
-  grupperaSammaDel,
+  manadOchAr,
   markeringarISorteringen,
+  senastForst,
   sorteringensRad,
   type SorteringensArbete,
 } from "@/doman/samma-del";
-import type { Bostadsdel } from "@/doman/bostadsdel";
 
 export interface SorteringensKandidatVy extends SorteringensArbete {
-  delar: Bostadsdel[];
+  /** Namnet utan ar: listan har manaden under. */
+  rubrik: string;
 }
 
 export interface SammaDelSvarUI {
@@ -38,21 +38,15 @@ export interface SammaDelSvarUI {
 
 export const TOMT_SAMMA_DEL_SVAR: SammaDelSvarUI = { svar: "", valda: [], senast: null };
 
-const GRUPPRUBRIK_KLASS =
-  "mt-2 font-granssnitt text-xs font-medium uppercase tracking-wider text-text-sekundar";
-
 export function SammaDelISorteringen({
   kandidater,
   nyttSenast,
-  delar,
   varde,
   onAndring,
 }: {
   kandidater: SorteringensKandidatVy[];
   /** De valda kvittonas senaste datum. */
   nyttSenast: string | null;
-  /** Svaret pa "Vad rörde arbetet?" – bara for ordningen i listan. */
-  delar: BostadsdelSvar[];
   varde: SammaDelSvarUI;
   onAndring: (v: SammaDelSvarUI) => void;
 }) {
@@ -62,13 +56,6 @@ export function SammaDelISorteringen({
   const markering = markeringarISorteringen({ nytt, valda, senast: varde.senast });
   // Har tva samma senaste datum, eller saknar nagot datum, valjer hon sjalv.
   const fragaLika = varde.svar === "ja" && valda.length > 0 && markering.kandidater.length > 1;
-
-  // Arbeten som rorde samma del som det har star overst, under delens namn
-  // (grupperaSammaDel, samma ordning som fragan vid forsaljningen). Det nya
-  // arbetet ar med i grupperingen men visas inte i listan.
-  const { grupper, ovriga } = grupperaSammaDel([{ id: NYTT_ARBETE, delar: delar.map((d) => d.del) }, ...kandidater]);
-  const visa = (lista: readonly { id: string }[]) =>
-    lista.filter((k) => k.id !== NYTT_ARBETE).map((k) => kandidater.find((x) => x.id === k.id) as SorteringensKandidatVy);
 
   function vaxla(id: string) {
     const nya = varde.valda.includes(id) ? varde.valda.filter((x) => x !== id) : [...varde.valda, id];
@@ -86,25 +73,15 @@ export function SammaDelISorteringen({
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 font-granssnitt text-base font-medium text-text-primar">{SORTERING_VALJ_RUBRIK}</legend>
           <p className="font-granssnitt text-sm text-text-sekundar">{SORTERING_VALJ_HJALP}</p>
-          {grupper.map((g) => {
-            const lista = visa(g.kandidater);
-            return lista.length === 0 ? null : (
-              <div key={g.del} className="flex flex-col gap-2">
-                <p className={GRUPPRUBRIK_KLASS}>{g.rubrik}</p>
-                {lista.map((k) => (
-                  <Kryss key={k.id} kandidat={k} vald={varde.valda.includes(k.id)} onClick={() => vaxla(k.id)} />
-                ))}
-              </div>
-            );
-          })}
-          {visa(ovriga).length > 0 ? (
-            <div className="flex flex-col gap-2">
-              {grupper.length > 0 ? <p className={GRUPPRUBRIK_KLASS}>{SAMMA_DEL_OVRIGA}</p> : null}
-              {visa(ovriga).map((k) => (
-                <Kryss key={k.id} kandidat={k} vald={varde.valda.includes(k.id)} onClick={() => vaxla(k.id)} />
-              ))}
-            </div>
-          ) : null}
+          {senastForst(kandidater).map((k) => (
+            <Arbetskryss
+              key={k.id}
+              namn={k.rubrik}
+              under={manadOchAr(k.senast)}
+              vald={varde.valda.includes(k.id)}
+              onClick={() => vaxla(k.id)}
+            />
+          ))}
         </fieldset>
       ) : null}
 
@@ -141,31 +118,5 @@ export function SammaDelDoldaFalt({ varde }: { varde: SammaDelSvarUI }) {
         : null}
       {varde.svar === "ja" && varde.senast ? <input type="hidden" name="samma_del_senast" value={varde.senast} /> : null}
     </>
-  );
-}
-
-function Kryss({ kandidat, vald, onClick }: { kandidat: SorteringensKandidatVy; vald: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={vald}
-      onClick={onClick}
-      className={[
-        "flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left font-granssnitt transition-colors",
-        vald ? "border-text-primar bg-yta-nedsankt" : "border-linje hover:border-text-dampad",
-      ].join(" ")}
-    >
-      <span
-        aria-hidden
-        className={[
-          "flex h-5 w-5 shrink-0 items-center justify-center rounded border-2",
-          vald ? "border-text-primar bg-text-primar text-yta-upphojd" : "border-text-dampad",
-        ].join(" ")}
-      >
-        {vald ? "✓" : null}
-      </span>
-      <span className="text-base text-text-primar">{kandidat.namn}</span>
-    </button>
   );
 }

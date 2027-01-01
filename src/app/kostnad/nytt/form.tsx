@@ -118,6 +118,7 @@ import {
 } from "@/components/bilaga-sidbladdrare";
 import { DatumFalt } from "@/components/datum-falt";
 import { fortidigtDatumFel } from "@/lib/datum";
+import { Kopeskillingsfraga } from "@/components/kopeskillingsfraga";
 import { Sparfraga, SPARFRAGA_TEXT } from "@/components/sparfraga";
 import { KvittodatumNotis } from "@/components/kvittodatum-notis";
 import {
@@ -148,7 +149,7 @@ import {
 import { KameraIkon } from "@/components/oversiktsikoner";
 import { efterSpara } from "@/lib/kvitto-ursprung";
 import { filstorlekText } from "@/lib/filstorlek";
-import { formateraBeloppInmatning, totalbeloppHjalptext } from "@/lib/format";
+import { formateraBeloppInmatning, oreFranKronor, totalbeloppHjalptext } from "@/lib/format";
 import {
   FALTFEL_ATTRIBUT,
   FORMULARFEL_ATTRIBUT,
@@ -293,6 +294,7 @@ export function NyKostnadForm({
   utkast,
   bostad,
   innehav,
+  kopeskilling,
   fran,
   avbrytTill,
 }: {
@@ -305,6 +307,8 @@ export function NyKostnadForm({
   /** Bostaden kvittot sparas pa. `namn` ar null nar anvandaren bara har en. */
   bostad: { id: string; namn: string | null };
   innehav: Innehavsgranser;
+  /** Bostadens kopeskilling i oren, null nar den inte ar angiven. */
+  kopeskilling: number | null;
 }) {
   const router = useRouter();
 
@@ -351,6 +355,9 @@ export function NyKostnadForm({
   // tilltradet stalls fragan igen. En ref av samma skal som ovan.
   const tilltradeBekraftatDatumRef = useRef<string | null>(null);
   const [visaTilltradeDialog, setVisaTilltradeDialog] = useState(false);
+  // Ett belopp over kopeskillingen: bekraftelsen galler just det beloppet.
+  const beloppBekraftatRef = useRef<number | null>(null);
+  const [visaKopeskillingsfraga, setVisaKopeskillingsfraga] = useState(false);
   const datumfaltRef = useRef<HTMLDivElement | null>(null);
   // En sparad bilaga som vantar pa bekraftelse innan den raderas
   // (src/lib/bilageborttagning.ts). En nyss vald fil tas bort direkt.
@@ -1008,6 +1015,9 @@ export function NyKostnadForm({
         kvittodatum,
         inkopsdatum: innehav.inkopsdatum,
         bekraftatKvittodatum: tilltradeBekraftatDatumRef.current,
+        belopp: oreFranKronor(falt.belopp),
+        kopeskilling,
+        bekraftatBelopp: beloppBekraftatRef.current,
         harBilaga: poster.length > 0,
         bilagaBekraftad: bilagaBekraftadRef.current,
       }),
@@ -1020,6 +1030,7 @@ export function NyKostnadForm({
     setFaltfel({});
     if (nasta.steg === "stall-fragan") {
       if (nasta.fraga === "tilltrade") setVisaTilltradeDialog(true);
+      else if (nasta.fraga === "belopp") setVisaKopeskillingsfraga(true);
       else setVisaBilagaDialog(true);
       return;
     }
@@ -1061,6 +1072,17 @@ export function NyKostnadForm({
   function tilltradeDialogStammer() {
     tilltradeBekraftatDatumRef.current = kvittodatum;
     setVisaTilltradeDialog(false);
+    formRef.current?.requestSubmit();
+  }
+
+  function kopeskillingsfraganAndra() {
+    setVisaKopeskillingsfraga(false);
+    formRef.current?.querySelector<HTMLInputElement>('input[name="totalbelopp"]')?.focus();
+  }
+
+  function kopeskillingsfraganStammer() {
+    beloppBekraftatRef.current = oreFranKronor(falt.belopp);
+    setVisaKopeskillingsfraga(false);
     formRef.current?.requestSubmit();
   }
 
@@ -1515,6 +1537,9 @@ export function NyKostnadForm({
       {/* Datumfaltet ar kvittots eller fakturans datum (docs/design.md,
           "Datumen, sedan 2026-12-21"): etiketten och hjalptexten sager vad
           det avgor. */}
+      {/* Omslaget ligger utanfor Falt: "Ändra datumet" staller markoren har,
+          och Falt markerar sitt eget barn nar datumet fattas. */}
+      <div ref={datumfaltRef}>
       <Falt
         etikett={DATUM_ETIKETT}
         obligatoriskt
@@ -1523,10 +1548,7 @@ export function NyKostnadForm({
         hjalp={DATUM_HJALPTEXT}
       >
         {/* Formularets meddelande gar till faltet, som sjalv avgor att
-            bara ett visas – har faltet ett eget ("Ogiltig dag.") vinner det.
-            Omslaget finns for att "Ändra datumet" ska kunna stalla
-            markoren har. */}
-        <div ref={datumfaltRef}>
+            bara ett visas – har faltet ett eget ("Ogiltig dag.") vinner det. */}
         <DatumFalt
           defaultValue={falt.datum}
           tidigtFelmeddelande={fortidigtDatumFel("Datum")}
@@ -1539,8 +1561,8 @@ export function NyKostnadForm({
             rensaFaltfel("dokumentdatum");
           }}
         />
-        </div>
       </Falt>
+      </div>
 
       {/* Kvittodatum utanfor innehavet (docs/design.md): under det falt som
           bar kvittots datum. */}
@@ -1853,6 +1875,15 @@ export function NyKostnadForm({
         kvittodatum={kvittodatum}
         onAndra={tilltradeDialogAndra}
         onStammer={tilltradeDialogStammer}
+      />
+    ) : null}
+
+    {visaKopeskillingsfraga && kopeskilling !== null ? (
+      <Kopeskillingsfraga
+        belopp={oreFranKronor(falt.belopp) ?? 0}
+        kopeskilling={kopeskilling}
+        onAndra={kopeskillingsfraganAndra}
+        onStammer={kopeskillingsfraganStammer}
       />
     ) : null}
 

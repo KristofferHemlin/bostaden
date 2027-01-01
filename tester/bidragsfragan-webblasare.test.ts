@@ -126,6 +126,19 @@ describe("frågan om bidrag", () => {
     ]);
   }, 20_000);
 
+  it("beloppet står kvar när hon går tillbaka till frågan, och inget är sparat", async () => {
+    await oppna("ett");
+    await tryck("Ja");
+    await steget("belopp");
+    await skriv("20000");
+    await tryck("Tillbaka");
+    await steget("fraga");
+    await tryck("Ja");
+    await steget("belopp");
+    expect(await w.utvardera<string>("document.querySelector('form input').value.replace(/\\D/g, '')")).toBe("20000");
+    expect(await inskickat()).toEqual([]);
+  }, 20_000);
+
   it("två arbeten: inget val stoppas med besked, sedan ett belopp i taget, och Tillbaka behåller svaren", async () => {
     await oppna("tva");
     await tryck("Ja");

@@ -292,9 +292,22 @@ describe("bekräftelsen vid sparandet – före tillträdet", () => {
   const BAS = {
     inkopsdatum: "2022-02-02",
     bekraftatKvittodatum: null,
+    belopp: 1_000_000,
+    kopeskilling: 250_000_000,
+    bekraftatBelopp: null,
     harBilaga: true,
     bilagaBekraftad: false,
   };
+
+  it("ett belopp över köpeskillingen ställer frågan, lika med gör det inte", () => {
+    const b = { ...BAS, kvittodatum: "2023-01-01" };
+    expect(sparfragor({ ...b, belopp: 250_000_001 })).toEqual(["belopp"]);
+    expect(sparfragor({ ...b, belopp: 250_000_000 })).toEqual([]);
+    expect(sparfragor({ ...b, belopp: 250_000_001, bekraftatBelopp: 250_000_001 })).toEqual([]);
+    expect(sparfragor({ ...b, belopp: 250_000_002, bekraftatBelopp: 250_000_001 })).toEqual(["belopp"]);
+    expect(sparfragor({ ...b, belopp: 900_000_000, kopeskilling: null })).toEqual([]);
+    expect(sparfragor({ ...b, belopp: null })).toEqual([]);
+  });
 
   it("2019-05-08 mot tillträde 2022-02-02 ställer frågan", () => {
     expect(sparfragor({ ...BAS, kvittodatum: "2019-05-08" })).toEqual([

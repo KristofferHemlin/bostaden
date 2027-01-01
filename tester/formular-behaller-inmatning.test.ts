@@ -143,7 +143,7 @@ describe("redigera kvitto", () => {
           rotUtnyttjat: "",
           anteckning: "",
         },
-        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
+        kopeskilling: null, innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
         privatDel: { forvalt: "" },
         onAvbryt: () => {},
         onSparat: () => {},
@@ -158,6 +158,56 @@ describe("redigera kvitto", () => {
       leverantor: falt<HTMLInputElement>("leverantor").value,
       projekt: falt<HTMLSelectElement>("projekt_id").value,
     }).toEqual({ leverantor: "Byggmax Umeå", projekt: "c0000000-0000-4000-8000-000000000002" });
+  });
+});
+
+// docs/design.md, "Frågan om ett belopp över köpeskillingen": också när
+// beloppet på ett sparat kvitto ändras, aldrig om det som redan var sparat.
+describe("ett ändrat belopp över köpeskillingen", () => {
+  const oppna = (totalbelopp: string) =>
+    rendera(
+      createElement(RedigeraVy, {
+        bilageredigering: null,
+        sorteras: true,
+        kostnadId: "d0000000-0000-4000-8000-000000000001",
+        projekt: [],
+        varden: {
+          leverantor: "BAUHAUS",
+          totalbelopp,
+          totalbeloppVisning: 0,
+          dokumentdatum: "2025-05-02",
+          projektId: "",
+          rotUtnyttjat: "",
+          anteckning: "",
+        },
+        kopeskilling: 250_000_000,
+        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
+        privatDel: { forvalt: "" },
+        onAvbryt: () => {},
+        onSparat: () => {},
+      }),
+    );
+  const rutan = () => document.querySelector('[aria-labelledby="kopeskilling-rubrik"]');
+  const svara = (text: string) =>
+    act(async () => [...rutan()!.querySelectorAll("button")].find((b) => b.textContent === text)!.click());
+
+  it("frågas före sparandet, och Beloppet stämmer sparar", async () => {
+    await oppna("4658,00");
+    await skriv("totalbelopp", "12000000");
+    await tryck("Spara ändringarna");
+    expect(rutan()).not.toBeNull();
+    expect(h.redigeraKostnad).not.toHaveBeenCalled();
+    await svara("Beloppet stämmer");
+    expect(rutan()).toBeNull();
+    expect(h.redigeraKostnad).toHaveBeenCalledTimes(1);
+  });
+
+  it("frågas inte om det belopp som redan var sparat", async () => {
+    await oppna("12000000,00");
+    await skriv("leverantor", "Byggmax Umeå");
+    await tryck("Spara ändringarna");
+    expect(rutan()).toBeNull();
+    expect(h.redigeraKostnad).toHaveBeenCalledTimes(1);
   });
 });
 

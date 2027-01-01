@@ -94,3 +94,11 @@ export function iKvittonasArsordning<P extends { id: string }>(projekt: P[], kvi
   );
   return [...projekt].sort((a, b) => tidigast.get(a.id)! - tidigast.get(b.id)!);
 }
+
+/** Det senaste datumet bland arbetets kvitton, null utan ett daterat kvitto. */
+export function kvittonasSenaste(projektId: string, kvitton: KvittoForAr[]): string | null {
+  return kvitton
+    .filter((k) => k.rader.some((r) => r.fordelningar.some((f) => f.projekt_id === projektId)))
+    .map((k) => kvittoDag(k)?.toISOString().slice(0, 10) ?? null)
+    .reduce((m, d) => (d !== null && (m === null || d > m) ? d : m), null);
+}

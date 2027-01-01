@@ -30,7 +30,7 @@ export function SammaDelAndraForm({
   return (
     <form action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-6 p-5">
       <input type="hidden" name="projekt_id" value={projektId} />
-      <SammaDelISorteringen kandidater={kandidater} nyttSenast={nyttSenast} delar={[]} varde={varde} onAndring={setVarde} />
+      <SammaDelISorteringen kandidater={kandidater} nyttSenast={nyttSenast} varde={varde} onAndring={setVarde} />
       <SammaDelDoldaFalt varde={varde} />
       {resultat.fel ? (
         <p role="alert" className={FALTFEL_KLASS}>

@@ -1313,6 +1313,19 @@ Mindre än ett tecken alltså, och det är avsiktligt knappt: alternativet var e
 
 **Efter-försäljningen-notisen spränger reserven, och det är accepterat.** Den är tre rader vid varje bredd och fyra vid 320 px – den har aldrig rymts, sedan regeln skrevs, och ingen har sett det eftersom en osåld bostad aldrig visar den. Den får stå kvar som den är: den finns bara för en bostad som är markerad som såld, och då matar ingen in kvitton stående i en byggvaruhandel. Före-tillträdet-notisen tänds för var och en som slinter på ett årtal, och det är därför bara den som måste rymmas.
 
+#### Frågan om ett belopp över köpeskillingen
+
+**Beslutat av Kristoffer 2027-01-01.** Är kvittot på mer än bostadens köpeskilling ställs en fråga när det sparas. Den fångar en siffra för mycket och är ingen spärr: en gammal bostad kan ha kostat mindre än renoveringen.
+
+| Var | Text |
+|---|---|
+| Köpeskillingsfrågan, rubriken | *"Beloppet är högre än köpeskillingen"* |
+| Köpeskillingsfrågan, exempel | *"Kvittot är på 12 000 000 kr, och bostaden köptes för 2 500 000 kr. Stämmer det?"* |
+| Köpeskillingsfrågan, den tunga knappen | *"Ändra beloppet"* |
+| Köpeskillingsfrågan, den dämpade | *"Beloppet stämmer"* |
+
+*Ändra beloppet* ställer markören i fältet. *Beloppet stämmer* sparar. Svaret gäller just det beloppet: skriver hon ett annat som också är högre frågas det igen. Frågan ställs i inmatningen och när beloppet ändras på ett sparat kvitto, aldrig om det belopp som redan var sparat. Lika med köpeskillingen ger ingen fråga, och utan köpeskilling finns ingen. Den kommer efter frågan om datumet och före frågan om bilagan.
+
 ### Vad som får plats reserverad
 
 **Plats reserveras för det som dyker upp medan användaren skriver. Inte för det som dyker upp när hon trycker på en knapp.**
@@ -2643,7 +2656,7 @@ Regeln från kvittosidorna gäller också här: varje skärm har högst en orang
 
 #### Frågan om samma del i sorteringen – beslutat av Kristoffer 2026-12-29
 
-Steget kommer direkt efter *Vad rörde arbetet?*, i samma frågekort. Det finns när arbetet har en reparationsdel och hon äger något av minst ett annat arbete med en reparationsdel. *Nästa* fungerar utan svar. Svarar hon *Ja* visas de andra arbetena med en reparationsdel som hon äger något av, med kryssrutor, ordnade som frågan vid försäljningen: arbeten som rörde samma del först, under delens namn, och resten under *Övriga arbeten*. Raden under listan ändras medan hon bockar, så att hon ser följden innan hon sparar. Inga belopp visas. Har två arbeten samma senaste datum frågar raden vilket som var senast.
+Steget kommer direkt efter *Vad rörde arbetet?*, i samma frågekort. Det finns när arbetet har en reparationsdel och hon äger något av minst ett annat arbete med en reparationsdel. *Nästa* fungerar utan svar. Svarar hon *Ja* visas de andra arbetena med en reparationsdel som hon äger något av, med kryssrutor, ordnade som frågan vid försäljningen: en enda lista, det senaste först, med månaden under namnet. Raden under listan ändras medan hon bockar, så att hon ser följden innan hon sparar. Inga belopp visas. Har två arbeten samma senaste datum frågar raden vilket som var senast.
 
 | Var | Text |
 |---|---|
@@ -3383,15 +3396,12 @@ Grupprubriken sitter därför **tätt mot sina knappar och har luft ovanför** �
 | Frågan | *"Har du renoverat samma sak mer än en gång?"* |
 | Hjälptexten | *"Bara den senaste gången räknas. Har du gjort köket 2022 och igen 2025 räknas bara 2025."* |
 | Över listan | *"Bocka för de äldre gångerna. Den senaste ska stå kvar."* |
-| Under ett arbete utan bock | *"Räknas"* |
-| Under ett arbete med bock | *"Räknas inte, gjordes om senare"* |
-| Rubriken över resten | *"Övriga arbeten"* |
+| Under ett arbete, exempel | *"maj 2022"* |
+| Efter månaden, arbete med bock | *"räknas inte, gjordes om senare"* |
 
-**Listan ordnas efter svaret på *Vad rörde arbetet?***, som beslutet ovan tillåter. Arbeten som rörde samma del står tillsammans överst, med delens namn som rubrik, till exempel *Kök*. Resten står under *Övriga arbeten*. Ett arbete står i den första delen, i knapparnas ordning, som det delar med ett annat arbete. Varje arbete står en gång. *Annat* grupperar aldrig, eftersom två svar Annat inte säger att de rör samma sak. Ett arbete utan svar står bland övriga. Finns ingen grupp står listan utan rubrik, i årsordning.
+**Alla arbeten står i en enda lista, det senaste först.** Beslutat av Kristoffer 2027-01-01: *"Här funderar jag om vi bara ska sortera alla sorteringar/projekt baserat på datum. Just för att vi inte helt fått till det med projekt och områden i boendet."* Datumet är arbetets senaste kvitto. Listan har inga rubriker för rum eller områden, och svaret på *Vad rörde arbetet?* påverkar den inte. Till dess stod arbeten som rörde samma del tillsammans överst.
 
-**Namnet grupperar aldrig.** Hon skriver det själv i *Vad gjorde du?*, och samma kök kan heta *Nytt kök* ena gången och *Köket* nästa.
-
-**Raden under arbetet byter när hon bockar**, så att hon ser följden innan hon sparar.
+**Varje arbete har en ruta att bocka i**, namnet och månaden under. En bock lägger till vad den gör efter månaden, så att hon ser följden innan hon sparar. Ingenting är förvalt.
 
 #### Anteckningen får två rader där den är radens huvudtext
 
@@ -4301,7 +4311,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 **Före försäljningen** har översikten raden *Har du sålt bostaden?* under *Lägg till kvitto*, i samma streckade form som *Har du köpt en ny bostad?*, utan orange. Den leder till *Markera som såld*, som bara frågar om dagen köpekontraktet skrevs under. Priset och resten frågas i deklarationsförslaget. Efter knappen öppnas Underlag.
 
-**Underlag** är fliken när något är sålt. Direkt efter *Markera som såld* står en grön rad överst som säger att allt finns kvar; den visas en gång, eftersom grönt betyder något som just hänt. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antalet. Ett tryck på raden öppnar dem, vart och ett med namn, butik och datum, beloppet och skälet, och namnet leder till kvittot. Beslutat av Kristoffer 2027-01-01: *"skriva x antal kvitton räknas inte med och de kan gå till de och få förklaringen"*. Till dess sa raden antal och summa och hänvisade till filen. Kvitton daterade efter försäljningen, där frågan om arbetet är obesvarad, är med i summan och har en egen rad. Delas bostaden säger en rad att kostnaderna gäller hela bostaden. Har hon mer än en försäljning är sidans rubrik försäljningens namn. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
+**Underlag** är fliken när något är sålt. Direkt efter *Markera som såld* står en grön rad överst som säger att allt finns kvar; den visas en gång, eftersom grönt betyder något som just hänt. Sedan ett kort med *Köpt* och *Såld*, datum och pris, och *Ändra*. Sedan *Kvitton och fakturor*: en rad per år med antalet och summan, och *Totalt*. Summan är densamma som i kvittolistan, efter ROT och utan det som inte hör till bostaden. Kvitton som inte är med i summan står i en egen rad med antalet. Ett tryck på raden öppnar dem, vart och ett med namn, butik och datum, beloppet och skälet, och namnet leder till kvittot. Har hon öppnat listan är den öppen när hon kommer tillbaka från kvittot, också beslutat 2027-01-01; det minns fliken i webbläsaren och ingen annan. Beslutat av Kristoffer 2027-01-01: *"skriva x antal kvitton räknas inte med och de kan gå till de och få förklaringen"*. Till dess sa raden antal och summa och hänvisade till filen. Kvitton daterade efter försäljningen, där frågan om arbetet är obesvarad, är med i summan och har en egen rad. Delas bostaden säger en rad att kostnaderna gäller hela bostaden. Har hon mer än en försäljning är sidans rubrik försäljningens namn. Knappen *Ladda ner underlaget* är skärmens orange element. Den ger en zip med en sammanställning som pdf och alla filer, sorterade per år. Ingenting på sidan väntar på svar.
 
 **Är en fil trasig laddas ingenting ner.** Skärmen säger hur många filer som saknas och vilka, ovanför knappen, som då heter *Försök igen*. Felet rullas fram så att det inte hamnar bakom flikraden. En fil som ser hel ut men inte är det upptäcks först när Skatteverket frågar.
 
@@ -4543,6 +4553,8 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 **Beslutat av Kristoffer 2027-01-01.** Regeln står i `CLAUDE.md`, *Bidraget hör till projektet*. Frågan är den sista i förslaget och ställs när minst ett arbete räknas. Den har inget förval.
 
 **Ett svar per skärm, i samma ruta.** *Nej* sparas av sig självt. *Ja* leder till vilket arbete det gällde, där flera går att välja, och sedan till ett belopp per valt arbete. Har hon ett enda arbete som räknas hoppas valet av arbete över. Inget sparas förrän det sista beloppet, och *Tillbaka* under knappen leder till steget före. Räknaren *Fråga N av M* står stilla under stegen, eftersom det är en fråga.
+
+**Inget sparas förrän hon trycker på knappen under beloppet.** Går hon tillbaka och svarar ja igen står beloppet kvar i fältet, men det är inte sparat och ändrar inget avdrag. Kristoffer 2027-01-01.
 
 **Under beloppet står vad hon betalade, bidraget och vad som är kvar**, så snart beloppet går att läsa. Vad hon betalade är efter ROT och försäkringen. Ett för högt belopp får ett besked vid fältet. *Ni* när bostaden delas, annars *du*.
 

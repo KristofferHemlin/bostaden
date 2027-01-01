@@ -57,6 +57,8 @@ export function DatumFalt({
   framtidsFelmeddelande,
   tidigtFelmeddelande,
   fel: formularetsFel,
+  "aria-invalid": markerat,
+  "aria-describedby": markeratMed,
 }: {
   /** Namnet pa den dolda input som haller ISO-vardet vid formularinlamning. Utelamnas nar det anropande formularet redan hanterar submit-vardet sjalv (t.ex. via egna dolda falt). */
   name?: string;
@@ -70,6 +72,9 @@ export function DatumFalt({
   tidigtFelmeddelande?: string;
   /** Formularets meddelande, t.ex. "Fyll i kvittots datum." – visas bara nar faltet inte har ett eget fel. */
   fel?: string;
+  /** Fran Falt nar meningen star dar i stallet (`fattas`). */
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }) {
   const [ar, setAr] = useState(() => defaultValue.slice(0, 4));
   const [manad, setManad] = useState(() => defaultValue.slice(5, 7));
@@ -166,7 +171,7 @@ export function DatumFalt({
       : "";
 
   const meddelande = datumfaltetsMeddelande(fel, formularetsFel);
-  const ogiltigt = meddelande !== null;
+  const ogiltigt = meddelande !== null || markerat === true;
   // Samma bindning som Falt ger (docs/design.md, "När ett formulär vägrar"):
   // varje delfalt pekar pa meningen, sa att den som anvander skarmlasare vet
   // vilket falt felet galler.
@@ -174,7 +179,7 @@ export function DatumFalt({
   // Varje ruta bar faltets namn och sin egen del: "Betaldatum, år"
   // (docs/design.md, "De tre rutorna måste bära fältets namn").
   const faltetsNamn = useFaltEtikett();
-  const beskrivning = ogiltigt ? meddelandeId : undefined;
+  const beskrivning = meddelande !== null ? meddelandeId : markeratMed;
 
   return (
     <div>

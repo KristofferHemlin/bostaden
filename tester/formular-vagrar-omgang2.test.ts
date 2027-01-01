@@ -224,7 +224,7 @@ describe("kvittots ändringsläge: resten av fälten", () => {
           rotUtnyttjat: "",
           anteckning: "",
         },
-        innehav: { inkopsdatum: "2016-06-01", forsaljningsdatum: null },
+        kopeskilling: null, innehav: { inkopsdatum: "2016-06-01", forsaljningsdatum: null },
         privatDel: { forvalt: "" },
         onAvbryt: () => {},
         onSparat: () => {},

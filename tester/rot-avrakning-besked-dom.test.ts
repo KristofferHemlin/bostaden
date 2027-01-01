@@ -73,7 +73,7 @@ async function oppnaUtkast() {
         fran: null,
         avbrytTill: "/",
         bostad: { id: "b0000000-0000-4000-8000-0000000000c7", namn: null },
-        innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
+        kopeskilling: null, innehav: { inkopsdatum: "2019-06-01", forsaljningsdatum: null },
         utkast: {
           id: "k0000000-0000-4000-8000-0000000000c7",
           anteckning: null,
@@ -112,6 +112,17 @@ describe("beloppet tomt för att ROT-avräkningen inte gick att avgöra", () => 
     h.falt = { ...LAST, rot_avrakning_oklar: false };
     await oppnaUtkast();
     expect(beloppetsHjalp()).toBe(cell("Vid beloppet"));
+  });
+
+  it("ett datum som inte gick att läsa: alla tre rutorna är märkta och pekar på meningen", async () => {
+    h.falt = { ...LAST, rot_avrakning_oklar: false, dokumentdatum: null } as never;
+    await oppnaUtkast();
+    const rutor = [...behallare.querySelectorAll('input[aria-label*=", år"], input[aria-label*=", månad"], input[aria-label*=", dag"]')];
+    expect(rutor).toHaveLength(3);
+    for (const r of rutor) {
+      expect(r.getAttribute("aria-invalid")).toBe("true");
+      expect(behallare.querySelector(`[id="${r.getAttribute("aria-describedby")}"]`)?.textContent).toMatch(/^Datumet gick inte att läsa/);
+    }
   });
 
   it("det som fattas står vid sitt fält, en gång, och det gröna beskedet väntar tills det är ifyllt", async () => {

@@ -104,6 +104,7 @@ export default async function NyKostnadSida({
         // Formularet bar bostaden det visas for, och namnger den nar det
         // finns fler an en (docs/design.md, "Att äga flera bostäder").
         bostad={{ id: bostadId, namn: antalBostader > 1 ? bostadsnamn : null }}
+        kopeskilling={bostad.kopeskilling === null ? null : Number(bostad.kopeskilling)}
         innehav={{
           inkopsdatum: sparadDag(bostad.inkopsdatum),
           forsaljningsdatum: bostad.forsaljningsdatum

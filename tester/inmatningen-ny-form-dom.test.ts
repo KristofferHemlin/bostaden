@@ -74,7 +74,7 @@ async function rendera(props: { utkast?: Utkast; fran?: string | null }) {
         fran: props.fran ?? null,
         avbrytTill: props.fran ?? "/",
         bostad: BOSTAD,
-        innehav: INNEHAV,
+        kopeskilling: null, innehav: INNEHAV,
         utkast: props.utkast,
       }),
     ),

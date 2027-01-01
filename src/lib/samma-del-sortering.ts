@@ -13,7 +13,6 @@
 
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { arBostadsdel, type Bostadsdel } from "@/doman/bostadsdel";
 import {
   NYTT_ARBETE,
   andraSomBlirObesvarade,
@@ -30,8 +29,8 @@ import { kvittoDag, projektarTextKarta } from "@/lib/projektar";
 type Klient = Prisma.TransactionClient | typeof prisma;
 
 export interface SorteringensKandidat extends SorteringensArbete {
-  /** Svaret pa "Vad rörde arbetet?" – bara for ordningen i listan. */
-  delar: Bostadsdel[];
+  /** Namnet utan ar. */
+  rubrik: string;
 }
 
 /** Senaste datum bland kvittona, "YYYY-MM-DD", null nar nagot saknar datum
@@ -65,7 +64,6 @@ export async function sorteringensKandidater(
       namn: true,
       battre_kvalitet: true,
       merkostnad: true,
-      bostadsdelar: { select: { del: true } },
     },
   });
   if (projekt.length === 0) return [];
@@ -92,10 +90,10 @@ export async function sorteringensKandidater(
       const ar = arText.get(p.id) ?? null;
       return {
         id: p.id,
+        rubrik: p.namn,
         namn: ar === null ? p.namn : `${p.namn} ${ar}`,
         senast: senastDatum(datumFor(p.id)),
         merkostnad: p.battre_kvalitet === true && (p.merkostnad ?? 0) > 0,
-        delar: p.bostadsdelar.map((d) => String(d.del)).filter(arBostadsdel),
       };
     })
     .sort((a, b) => (a.senast ?? "").localeCompare(b.senast ?? ""));

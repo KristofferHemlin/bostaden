@@ -4,8 +4,6 @@ import {
   SAMMA_DEL_FRAGA,
   SAMMA_DEL_HJALP,
   SAMMA_DEL_MARKERA,
-  SAMMA_DEL_OVRIGA,
-  SAMMA_DEL_RAKNAS,
   SAMMA_DEL_RAKNAS_INTE,
   SAMMA_DEL_RUBRIK,
 } from "@/doman/samma-del";
@@ -36,9 +34,7 @@ describe("lydelserna i frågan om samma del står som i design.md", () => {
     ["Frågan", SAMMA_DEL_FRAGA],
     ["Hjälptexten", SAMMA_DEL_HJALP],
     ["Över listan", SAMMA_DEL_MARKERA],
-    ["Under ett arbete utan bock", SAMMA_DEL_RAKNAS],
-    ["Under ett arbete med bock", SAMMA_DEL_RAKNAS_INTE],
-    ["Rubriken över resten", SAMMA_DEL_OVRIGA],
+    ["Efter månaden, arbete med bock", SAMMA_DEL_RAKNAS_INTE],
   ])("%s", (forsta, kod) => {
     expect(kod).toBe(lydelse(forsta));
   });

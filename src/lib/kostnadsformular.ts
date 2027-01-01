@@ -165,7 +165,31 @@ export const AVDRAG_ETIKETT = "ROT eller grön teknik";
 export const PRIVAT_DEL_HJALPTEXT = "Ange beloppet som inte hörde till bostaden, inklusive moms. Resten räknas med.";
 
 /** En fraga om sparandet som inmatningen kan stalla. */
-export type Sparfraga = "tilltrade" | "bilaga";
+export type Sparfraga = "tilltrade" | "belopp" | "bilaga";
+
+/** Fragan nar ett kvitto ar pa mer an bostaden kostade (docs/design.md,
+ *  "Frågan om ett belopp över köpeskillingen", Kristoffer 2027-01-01). Den
+ *  fangar en siffra for mycket och ar aldrig en sparr. */
+export const OVER_KOPESKILLINGEN_RUBRIK = "Beloppet är högre än köpeskillingen";
+export const overKopeskillingenText = (belopp: number, kopeskilling: number) =>
+  `Kvittot är på ${formateraKronor(belopp)}, och bostaden köptes för ${formateraKronor(kopeskilling)}. Stämmer det?`;
+export const ANDRA_BELOPPET = "Ändra beloppet";
+export const BELOPPET_STAMMER = "Beloppet stämmer";
+
+/** Ska fragan stallas? Inte utan kopeskilling, och inte for det belopp hon
+ *  redan bekraftat (eller som redan var sparat). */
+export function overKopeskillingen({
+  belopp,
+  kopeskilling,
+  bekraftat,
+}: {
+  /** I oren, null nar faltet inte gar att lasa. */
+  belopp: number | null;
+  kopeskilling: number | null;
+  bekraftat: number | null;
+}): boolean {
+  return belopp !== null && kopeskilling !== null && belopp > kopeskilling && belopp !== bekraftat;
+}
 
 /**
  * Vilka fragor om sparandet som aterstar, i turordning.
@@ -174,6 +198,8 @@ export type Sparfraga = "tilltrade" | "bilaga";
  *     daterat fore tilltradet och just det datumet ar inte bekraftat. Forst,
  *     eftersom ett feltypat arstal tar pengarna ur underlaget. Bara den undre
  *     gransen – efter forsaljningen ar det vanliga fallet det korrekta.
+ *   * "belopp": kvittot ar pa mer an kopeskillingen, och just det beloppet ar
+ *     inte bekraftat (overKopeskillingen).
  *   * "bilaga" (produktspec 4.7): ingen bilaga och "Spara ändå" inte valt.
  *     Stalls inte for ett kvitto vars datum just bekraftats fore tilltradet:
  *     det star utanfor underlaget, och "Datumet stämmer" ska spara, precis
@@ -183,6 +209,9 @@ export function sparfragor({
   kvittodatum,
   inkopsdatum,
   bekraftatKvittodatum,
+  belopp,
+  kopeskilling,
+  bekraftatBelopp,
   harBilaga,
   bilagaBekraftad,
 }: {
@@ -191,6 +220,11 @@ export function sparfragor({
   inkopsdatum: string;
   /** Det kvittodatum som bekraftats med "Datumet stämmer", eller null. */
   bekraftatKvittodatum: string | null;
+  /** Totalbeloppet i oren, och bostadens kopeskilling. */
+  belopp: number | null;
+  kopeskilling: number | null;
+  /** Det belopp som bekraftats med "Beloppet stämmer", eller null. */
+  bekraftatBelopp: number | null;
   harBilaga: boolean;
   bilagaBekraftad: boolean;
 }): Sparfraga[] {
@@ -202,6 +236,7 @@ export function sparfragor({
     foreTilltradet && bekraftatKvittodatum === kvittodatum;
   const fragor: Sparfraga[] = [];
   if (foreTilltradet && !tilltradeBekraftat) fragor.push("tilltrade");
+  if (overKopeskillingen({ belopp, kopeskilling, bekraftat: bekraftatBelopp })) fragor.push("belopp");
   if (!harBilaga && !bilagaBekraftad && !tilltradeBekraftat) {
     fragor.push("bilaga");
   }

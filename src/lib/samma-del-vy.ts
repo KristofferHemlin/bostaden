@@ -20,23 +20,19 @@ import {
   tillDomanRegelparameter,
 } from "@/lib/doman-fran-db";
 import { prisma } from "@/lib/prisma";
-import { arBostadsdel, type Bostadsdel } from "@/doman/bostadsdel";
-import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
+import { iKvittonasArsordning, kvittonasSenaste } from "@/lib/projektar";
 
 export interface SammaDelKandidat {
   id: string;
   namn: string;
-  /** Aret som text, samma harledning som overallt (projektarTextKarta). */
-  ar: string | null;
+  /** Kvittonas senaste datum, "YYYY-MM-DD" – aldrig etiketten projekt.ar. */
+  senast: string | null;
   markerad: boolean;
-  /** Svaret pa "Vad rörde arbetet?" – tomt nar hon inte svarat. Bara for
-   *  ordningen i fragan (grupperaSammaDel), aldrig for ett tal. */
-  delar: Bostadsdel[];
 }
 
 export interface SammaDelVy {
   status: SammaDelStatus;
-  /** Lasarens, i samma ordning som fragan visar dem: aldst forst. */
+  /** Lasarens. Formularet ordnar dem, det senaste forst. */
   kandidater: SammaDelKandidat[];
   /** Kandidaterna fran fore lasarens tid – nagon annans att svara pa. */
   ovriga: string[];
@@ -56,7 +52,6 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
       prisma.projekt.findMany({
         where: { bostad_id: bostadId },
         orderBy: [{ ar: "asc" }, { skapad_at: "asc" }],
-        include: { bostadsdelar: { select: { del: true } } },
       }),
       prisma.kostnad.findMany({
         where: { bostad_id: bostadId },
@@ -84,8 +79,6 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
     throw fel;
   }
 
-  // Aret ur kvittona, inte etiketten – samma som varje annan skarm.
-  const arText = projektarTextKarta(projektRader, kostnadRader);
   // I kvittonas ordning, inte etikettens: aret star bredvid varje rad.
   const agda = await projektLasarenAgde(bostadId, anvandareId, ex.samma_del_kandidater);
   const hennes = (id: string) => agda === null || agda.has(id);
@@ -94,9 +87,8 @@ export async function hamtaSammaDelVy(bostadId: string, anvandareId: string): Pr
     .map((p) => ({
       id: p.id,
       namn: p.namn,
-      ar: arText.get(p.id) ?? null,
+      senast: kvittonasSenaste(p.id, kostnadRader),
       markerad: p.tidigare_gang_samma_del === true,
-      delar: p.bostadsdelar.map((d) => String(d.del)).filter(arBostadsdel),
     }));
 
   const ovriga = ex.samma_del_kandidater.filter((id) => !hennes(id));
