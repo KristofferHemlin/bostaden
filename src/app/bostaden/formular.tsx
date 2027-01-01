@@ -5,6 +5,7 @@
 // sparar sitt eget svar – se ./actions.ts. Inga stegnummer: det har ar inte
 // steg tre och fyra i registreringen.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
@@ -56,6 +57,7 @@ export function KopeskillingFormular({ forval }: { forval: string }) {
         />
       </Falt>
       <Knapp pagar={pagar} text="Spara köpeskillingen" />
+      <SidansBostad />
     </form>
   );
 }
@@ -104,6 +106,7 @@ export function AndelFormular({
         />
       </Falt>
       <Knapp pagar={pagar} text="Spara ägarandelen" />
+      <SidansBostad />
     </form>
   );
 }

@@ -33,7 +33,6 @@ import { usePathname } from "next/navigation";
 import {
   type KeyboardEvent,
   type ReactNode,
-  createContext,
   useActionState,
   useContext,
   useEffect,
@@ -41,34 +40,19 @@ import {
   useRef,
   useState,
 } from "react";
+import { BostadsvalKontext, BostadsvalProvider, type Bostadslista } from "@/components/bostadsval-kontext";
 import { bytBostad, hamtaBostadsval, type BytBostadResultat } from "@/app/bostadsval/actions";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { Flerbostadshus, Villa } from "@/components/bostadsikoner";
 import { LOGOTYP_SOKVAG } from "@/lib/kontakt";
 import { nyBostadHref, ordnaBostader, type Bostadsval } from "@/lib/bostader";
 
-export interface Bostadslista {
-  aktivId: string;
-  bostader: Bostadsval[];
-}
-
-const Kontext = createContext<Bostadslista | null>(null);
-
-/** Satts i rot-layouten. `varde` ar null for den som inte har nagon bostad. */
-export function BostadsvalProvider({
-  varde,
-  children,
-}: {
-  varde: Bostadslista | null;
-  children: ReactNode;
-}) {
-  return <Kontext.Provider value={varde}>{children}</Kontext.Provider>;
-}
+export { BostadsvalProvider, type Bostadslista };
 
 /** Har den aktiva bostaden en forsaljning att visa underlag for? Fliken
  *  Underlag finns bara da (docs/design.md, "Fliken Underlag"). */
 export function useHarForsaljning(): boolean {
-  const lista = useContext(Kontext);
+  const lista = useContext(BostadsvalKontext);
   return lista?.bostader.find((b) => b.id === lista.aktivId)?.harForsaljning === true;
 }
 
@@ -113,7 +97,7 @@ function Adresstext({ children }: { children: ReactNode }) {
 }
 
 export function ToppradAdress({ bostadsnamn }: { bostadsnamn: string }) {
-  const lista = useContext(Kontext);
+  const lista = useContext(BostadsvalKontext);
 
   if (!lista || lista.bostader.length < 1) {
     return (

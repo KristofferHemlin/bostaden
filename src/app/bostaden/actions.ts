@@ -14,6 +14,7 @@
 // Vart steget leder efter svaret avgors av src/lib/bostadsuppgifter.ts
 // (efterSvaret), med svaren som de ligger i databasen efter sparandet.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
@@ -108,6 +109,8 @@ export async function sparaKopeskillingen(
   formData: FormData,
 ): Promise<UppgiftResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   // Bostadens kopeskilling ar den forstas (docs/design.md, 2026-12-05).
   if (await lasarensKop(bostadId, anvandareId)) return { fel: BARA_FORSTA_AGARNA_ANDRAR, falt: "kopeskilling" };
   const text = las(formData, "kopeskilling");
@@ -136,6 +139,8 @@ export async function sparaAndelen(
   formData: FormData,
 ): Promise<UppgiftResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const text = String(formData.get("agarandel") ?? "");
   const agarandel = agarandelFranText(text);
   if (agarandel === undefined) {

@@ -25,6 +25,7 @@
 // action, annars ett <div> – t.ex. nar den ligger inuti ett annat formular,
 // dar formular inte far nastlas.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import {
   type FormEvent,
   type ReactNode,
@@ -136,6 +137,7 @@ export function Bekraftelsefraga({
       >
         {form.dolda}
         {innehall}
+        <SidansBostad />
       </form>
     );
   }

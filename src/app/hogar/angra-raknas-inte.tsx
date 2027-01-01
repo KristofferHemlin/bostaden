@@ -3,6 +3,7 @@
 // Angrar "Räknas inte" for ett kvitto: det blir osorterat igen. Samma action
 // som deklarationens kvittofraga (src/app/export/deklaration-actions.ts).
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useActionState } from "react";
 import { sparaRaknasInteMed, type DeklarationssvarResultat } from "@/app/export/deklaration-actions";
 
@@ -26,6 +27,7 @@ export function AngraRaknasInte({ kostnadId, namn }: { kostnadId: string; namn: 
           {resultat.fel}
         </p>
       ) : null}
+      <SidansBostad />
     </form>
   );
 }

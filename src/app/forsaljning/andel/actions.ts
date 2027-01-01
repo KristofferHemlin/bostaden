@@ -10,6 +10,7 @@
 // som appen inte gor – ingenting i berakningen laser dem, och att fraga efter
 // dem vore att be om arbete som inte blir till nagot.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { agarandelFel, agarandelFranText } from "@/lib/agarandel";
@@ -31,6 +32,8 @@ export async function bekraftaAndel(
   formData: FormData,
 ): Promise<BekraftaAndelResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },

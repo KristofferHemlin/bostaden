@@ -9,6 +9,7 @@
 // forvarvssattet salde_del, sa att ett id fran en annan bostad eller en annan
 // delagare inte skriver nagot.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { arGiltigtId } from "@/lib/giltigt-id";
 import { serverfelMeddelande } from "@/lib/databas-fel";
@@ -49,6 +50,8 @@ export async function sparaForsaljningspriset(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const pris = oreFranKronor(String(formData.get("forsaljningspris") ?? ""));
   if (pris === null || pris <= 0) return { fel: PRISET_SAKNAS };
   try {
@@ -72,6 +75,8 @@ export async function sparaForsaljningsutgifter(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const deklaration = String(formData.get("deklaration") ?? "");
   // Null ar obesvarat och 0 ett svar (CLAUDE.md, "Deklarationerna"): ett
   // tomt falt ar inget svar.
@@ -108,6 +113,8 @@ export async function sparaKopkostnader(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const deklaration = String(formData.get("deklaration") ?? "");
   const kopkostnader = oreFranKronor(String(formData.get("kopkostnader") ?? ""));
   if (kopkostnader === null) return { fel: KOPKOSTNADER_SAKNAS };
@@ -137,6 +144,8 @@ export async function sparaRedanDeklarerad(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const deklaration = String(formData.get("deklaration") ?? "");
   const svar = String(formData.get("redan_deklarerad") ?? "");
   if (svar !== "ja" && svar !== "nej") return { fel: "Välj Ja eller Nej." };
@@ -160,6 +169,8 @@ export async function sparaArbeteForeForsaljningen(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const kostnadId = String(formData.get("kostnad") ?? "");
   const svar = String(formData.get("arbete_fore_forsaljning") ?? "");
   if (svar !== "ja" && svar !== "nej") return { fel: "Välj Ja eller Nej." };
@@ -190,6 +201,8 @@ export async function sparaRaknasInteMed(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const kostnadId = String(formData.get("kostnad") ?? "");
   const svar = String(formData.get("raknas_inte_med") ?? "");
   if (svar !== "ja" && svar !== "angra") return { fel: "Välj ett svar." };
@@ -218,6 +231,8 @@ export async function kopplaKvittotTillProjektet(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const kostnadId = String(formData.get("kostnad") ?? "");
   const projektId = String(formData.get("projekt") ?? "");
   if (!arGiltigtId(kostnadId)) return { fel: KVITTOT_OKANT };
@@ -271,6 +286,8 @@ export async function sparaBidrag(
   formData: FormData,
 ): Promise<DeklarationssvarResultat> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const deklaration = String(formData.get("deklaration") ?? "");
   const svar = String(formData.get("svar") ?? "");
   if (svar !== "ja" && svar !== "nej") return { fel: "Välj Ja eller Nej." };

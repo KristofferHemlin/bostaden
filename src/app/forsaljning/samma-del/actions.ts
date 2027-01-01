@@ -11,6 +11,7 @@
 // Att spara ar svaret, aven nar ingenting andrades: da ar svaret aktuellt
 // igen for dagens kandidater (samma regel som for merkostnaden).
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { andraSomBlirObesvarade, sammaDelSvarsfel } from "@/doman/samma-del";
@@ -30,6 +31,8 @@ export async function sparaSammaDel(
   formData: FormData,
 ): Promise<SammaDelResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   const svar = String(formData.get("svar") ?? "");
   if (svar !== "ja" && svar !== "nej") {

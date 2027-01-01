@@ -17,6 +17,7 @@
 // (src/lib/inbjudan.ts); har visas den bara. Den far garna vara under 100 % –
 // kortet namner det utan att kalla det ett fel.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import Link from "next/link";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { AgarandelFalt } from "@/components/agarandel-falt";
@@ -483,6 +484,7 @@ export function SkapaInbjudan({
             {avbrytText}
           </button>
         </div>
+        <SidansBostad />
       </form>
     </>
   );
@@ -928,6 +930,7 @@ export function AterkallaArk({
             Avbryt
           </button>
         </div>
+        <SidansBostad />
       </form>
     </Ark>
   );

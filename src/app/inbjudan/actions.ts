@@ -9,6 +9,7 @@
 // QR-kod och en lank att kopiera, och den inbjudna hittar inbjudan pa sin
 // startskarm nar hon loggar in med adressen.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -70,6 +71,8 @@ export async function skapaInbjudanAction(
 ): Promise<InbjudanResultat> {
   const anvandare = await kravAnvandare();
   const { bostadId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   try {
     const resultat = await skapaInbjudan({
@@ -139,6 +142,8 @@ export async function visaInbjudanAction(
   formData: FormData,
 ): Promise<InbjudanResultat> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   try {
     const inbjudan = await hamtaUtestaendeInbjudan({
       bostadId,
@@ -166,6 +171,8 @@ export async function aterkallaInbjudanAction(
   formData: FormData,
 ): Promise<{ fel?: string }> {
   const { bostadId, anvandareId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   try {
     const { ok, fel } = await aterkallaInbjudan({
       bostadId,

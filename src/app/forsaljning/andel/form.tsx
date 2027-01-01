@@ -10,6 +10,7 @@
 // ordet "Inte angiven" star vid de andras. Lydelsen for det laget ar inte
 // bestamd an (docs/design.md); till dess visas bara faltet och hjalptexten.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useActionState, useState } from "react";
 import { bekraftaAndel, type BekraftaAndelResultat } from "./actions";
 import type { AndelNasta } from "./nasta";
@@ -158,6 +159,7 @@ export function BekraftaAndel({
       <button type="submit" disabled={pagar || overSumma !== null} className={PRIMARKNAPP_KLASS}>
         {pagar ? "Sparar…" : "Bekräfta ägarandelen"}
       </button>
+      <SidansBostad />
     </form>
   );
 }

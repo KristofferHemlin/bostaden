@@ -9,6 +9,7 @@
 // "Fliken Underlag"). Priset, skicket och ovriga fragor hor till
 // deklarationsforslaget. Priset gar att lamna tomt.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { idagISverige } from "@/lib/datum";
@@ -36,6 +37,8 @@ export async function markeraSald(
   formData: FormData,
 ): Promise<ForsaljningResultat> {
   const { bostadId, anvandareId, agarandel: egenAndel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
@@ -125,9 +128,11 @@ export interface AngraResultat {
  */
 export async function angraForsaljningen(
   _foreg: AngraResultat,
-  _formData: FormData,
+  formData: FormData,
 ): Promise<AngraResultat> {
   const { bostadId } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   try {
     await prisma.$transaction(async (tx) => {
       await tx.bostad.update({

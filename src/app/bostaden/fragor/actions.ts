@@ -18,6 +18,7 @@
 // Ordningen i försäljningsflödet är oförändrad: datum → de här frågorna →
 // skick → samma del → andel → underlag.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { BostadsfragorResultat } from "@/components/bostadsfragor-formular";
@@ -33,6 +34,8 @@ export async function sparaFragorOmBostaden(
   formData: FormData,
 ): Promise<BostadsfragorResultat> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   const utfall = await skrivBostadsfragor(bostadId, formData, {
     sida: "bostaden/fragor",

@@ -4,6 +4,7 @@
 // avslutar forslaget och leder till underlaget. Svaren finns kvar, och Kom
 // igång tar vid dar hon var – darfor ingen bekraftelsefraga.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useActionState } from "react";
 import { FALTFEL_KLASS } from "@/components/skarm";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
@@ -30,6 +31,7 @@ export function AvslutaForslaget({ forsaljning }: { forsaljning: string }) {
           {resultat.fel}
         </p>
       ) : null}
+      <SidansBostad />
     </form>
   );
 }

@@ -4,6 +4,7 @@
 // markeras som sald, bara nar uppgifterna andras efterat (docs/design.md,
 // "Fliken Underlag").
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { KONTRAKTSDATUM_HJALPTEXT } from "@/app/registrera/validering";
 import { useActionState, useState } from "react";
 import { markeraSald, type ForsaljningResultat } from "./actions";
@@ -112,6 +113,7 @@ export function ForsaljningForm({
             ? "Spara ändringar"
             : "Markera som såld"}
       </button>
+      <SidansBostad />
     </form>
   );
 }

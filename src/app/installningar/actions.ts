@@ -30,6 +30,7 @@
 // har ocksa ett byte nar forsaljningsdatum finns, oavsett vad formularet
 // faktiskt skickar.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { arBekraftat, underlagsbeskedVidAndring } from "@/lib/underlagsbesked-server";
 import type { Underlagsbesked } from "@/lib/underlagsbesked";
 import { revalidatePath } from "next/cache";
@@ -134,6 +135,8 @@ export async function sparaBostaden(
   formData: FormData,
 ): Promise<InstallningarResultat> {
   const { anvandareId, bostadId, agarandel: egenAndel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   const upplatelseform = las(formData, "upplatelseform");
   if (upplatelseform !== "bostadsratt" && upplatelseform !== "fastighet") {
@@ -260,6 +263,8 @@ export async function sparaForvarvet(
   formData: FormData,
 ): Promise<InstallningarResultat> {
   const { anvandareId, bostadId, agarandel: egenAndel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
 
   // Ett tomt falt andrar ingenting, pa varje rad i kortet (docs/design.md,
   // "Kortet Förvärvet", andrat 2026-11-23). Tilltradesdatumet far inte bli

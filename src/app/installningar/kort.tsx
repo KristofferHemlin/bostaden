@@ -33,6 +33,7 @@
 // "Avbryt" behover darfor ingen egen reset-logik, det rader bort hela
 // EditForm-tradet och nasta gang kortet oppnas monteras det fran props igen.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { KONTRAKTSDATUM_HJALPTEXT, TILLTRADESFALTETS_ETIKETT } from "@/app/registrera/validering";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -665,6 +666,7 @@ function BostadenEditForm({
         {underlagsfraga.dialog}
 
         <SparaFot pagar={pagar} />
+        <SidansBostad />
       </form>
     </>
   );
@@ -998,6 +1000,7 @@ function ForvarvetEditForm({
       {underlagsfraga.falt}
       {underlagsfraga.dialog}
       <SparaFot pagar={pagar} />
+      <SidansBostad />
     </form>
   );
 }

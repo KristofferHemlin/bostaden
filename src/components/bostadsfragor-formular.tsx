@@ -14,6 +14,7 @@
 // obesvarat "Var du forsta agaren?" far aldrig visas som forifyllt "Nej".
 // Ett svar som redan givits visas daremot som valt (`givna`).
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useActionState, useRef, useState } from "react";
 import type { Bostadsfragesvar } from "@/doman/bostadsfragor";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
@@ -129,6 +130,7 @@ export function BostadsfragorFormular({
       <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
         {pagar ? "Sparar…" : "Fortsätt"}
       </button>
+      <SidansBostad />
     </form>
   );
 }

@@ -8,6 +8,7 @@
 // Ett tidigare svar ar ifyllt: nej om inget var markerat, ja med
 // markeringarna annars.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
@@ -119,6 +120,7 @@ export function SammaDelFormular({
       {/* Ingen friskrivning har sedan 2026-11-22 – den bor pa exportvyn
           (docs/design.md, "de två skärmarna vid försäljningen tappar också
           friskrivningen"). */}
+      <SidansBostad />
     </form>
   );
 }

@@ -4065,6 +4065,8 @@ Posten valdes framför en ren länk därför att den överlever ett glömt löse
 
 Regeln som gäller är alltså: **sidor och åtgärder följer den aktiva bostaden, bilagor följer sitt eget medlemskap.** Formuleringen "varje väg prövar den aktiva bostaden" var för grov och rättades 2026-10-02.
 
+**Ett formulär sparar aldrig på en annan bostad än den sidan visade – tillagt 2027-01-01.** Byter hon bostad i en annan flik och sparar sedan i den gamla, skulle försäljningspriset, köpeskillingen eller en inbjudan annars hamna på fel bostad utan att något syns. Formuläret skickar därför bostaden sidan laddades för, och servern avvisar med samma mening som underlaget har, under *Fel, bostaden är bytt i en annan flik*. Det hon skrev sparas då inte. Formulär som skickar ett kvittos eller ett arbetes id behöver det inte, eftersom det bara hittas i sin egen bostad.
+
 **Det farligaste felet är ett kvitto som sparas på fel bostad.** Har användaren fler än en bostad namnger därför inmatningsformuläret bostaden kvittot sparas till. En dämpad rad, inte en varning – den som fotograferar ett kvitto tittar på kvittot, inte på toppraden.
 
 **Utkastet bär sin bostad från den stund det skapas.** Byter man bostad mitt i en inmatning flyttar utkastet inte med. Ett halvfärdigt kvitto som byter bostad under handen är tyst datafel.

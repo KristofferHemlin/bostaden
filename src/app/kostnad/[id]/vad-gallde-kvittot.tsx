@@ -7,6 +7,7 @@
 // (rakna-inte-med.tsx), for alla kvitton. Ett kvitto som inte ska raknas med
 // har inget kort.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { kopplaKvittotTillProjektet, type DeklarationssvarResultat } from "@/app/export/deklaration-actions";
@@ -65,6 +66,7 @@ export function VadGalldeKvittot({
           >
             + {ETT_NYTT_PROJEKT}
           </Link>
+          <SidansBostad />
         </form>
       ) : (
         <button type="button" onClick={() => setVisaProjekt(true)} className={`${PRIMARKNAPP_KLASS} mt-3 w-full`}>

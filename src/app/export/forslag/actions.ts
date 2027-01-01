@@ -7,6 +7,7 @@
 // avsluta, utom ett: den som borjar pa en sald andel hon markerat som
 // deklarerad har den inte deklarerad an.
 
+import { bytBostadFel } from "@/lib/sidans-bostad";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { serverfelMeddelande } from "@/lib/databas-fel";
@@ -25,6 +26,8 @@ const OKAND = "Försäljningen hittades inte.";
 
 export async function startaForslaget(_foreg: ForslagResultat, formData: FormData): Promise<ForslagResultat> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const forsaljning = String(formData.get("forsaljning") ?? "");
   let dit: string;
   try {
@@ -52,6 +55,8 @@ export async function startaForslaget(_foreg: ForslagResultat, formData: FormDat
 
 export async function avslutaForslaget(_foreg: ForslagResultat, formData: FormData): Promise<ForslagResultat> {
   const { bostadId, anvandareId, agarandel } = await kravBostad();
+  const bytt = bytBostadFel(formData, bostadId);
+  if (bytt) return { fel: bytt };
   const forsaljning = String(formData.get("forsaljning") ?? "");
   let dit: string;
   try {

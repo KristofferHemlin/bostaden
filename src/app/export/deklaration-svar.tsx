@@ -9,6 +9,7 @@
 // med `vidare`: en valfraga sparas och gar vidare av sig sjalv, en belopps-
 // fraga har en primarknapp. Serveratgarderna ar desamma som forut.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState } from "react";
 import { FORDROJNING_MS } from "@/lib/fordrojning";
@@ -101,6 +102,7 @@ export function PrisSvar({ hjalp, vidare }: { hjalp?: string; vidare?: Vidare })
       <button type="submit" disabled={pagar} className={PRIMARKNAPP_KLASS}>
         {pagar ? "Sparar…" : (vidare?.knapp ?? "Spara")}
       </button>
+      <SidansBostad />
     </form>
   );
 }
@@ -140,6 +142,7 @@ export function UtgifterSvar({
       <button type="submit" disabled={pagar} className={vidare ? PRIMARKNAPP_KLASS : SEKUNDARKNAPP_KLASS}>
         {pagar ? "Sparar…" : (vidare?.knapp ?? "Spara")}
       </button>
+      <SidansBostad />
     </form>
   );
 }
@@ -176,6 +179,7 @@ export function KopkostnaderSvar({
       <button type="submit" disabled={pagar} className={vidare ? PRIMARKNAPP_KLASS : SEKUNDARKNAPP_KLASS}>
         {pagar ? "Sparar…" : (vidare?.knapp ?? "Spara")}
       </button>
+      <SidansBostad />
     </form>
   );
 }
@@ -212,6 +216,7 @@ export function RedanDeklareradSvar({
           {pagar ? "Sparar…" : "Spara"}
         </button>
       )}
+      <SidansBostad />
     </form>
   );
 }
@@ -267,6 +272,7 @@ export function ArbeteForeForsaljningenSvar({
           {pagar ? "Sparar…" : "Spara"}
         </button>
       )}
+      <SidansBostad />
     </form>
   );
 }
@@ -369,6 +375,7 @@ export function KvittofragaSvar({
           >
             + {ETT_NYTT_PROJEKT}
           </Link>
+          <SidansBostad />
         </form>
       ) : (
         <Link href={href} className={PRIMARKNAPP_KLASS} data-fyll-i="">
@@ -380,6 +387,7 @@ export function KvittofragaSvar({
         <input type="hidden" name="kostnad" value={kvitto.id} />
         <input type="hidden" name="raknas_inte_med" value={valtInte === "ja" ? "ja" : "angra"} />
         <Valrad vald={valtInte === "ja"} text={RAKNA_INTE_MED} under={RAKNA_INTE_MED_HJALP} onClick={() => inteVal.valj("ja")} />
+        <SidansBostad />
       </form>
       {fel ? (
         <p role="alert" className="font-granssnitt text-sm text-accent">

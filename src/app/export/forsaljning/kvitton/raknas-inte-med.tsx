@@ -7,6 +7,7 @@
 // faller ut kvittona pa samma stalle, med "Räkna med det igen" pa varje rad.
 // Samma action som kvittofragan och sorteringen (sparaRaknasInteMed).
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import Link from "next/link";
 import { useActionState } from "react";
 import { sparaRaknasInteMed, type DeklarationssvarResultat } from "@/app/export/deklaration-actions";
@@ -51,6 +52,7 @@ function RaknaMedIgen({ kostnadId, namn }: { kostnadId: string; namn: string }) 
           {resultat.fel}
         </p>
       ) : null}
+      <SidansBostad />
     </form>
   );
 }

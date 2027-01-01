@@ -4,6 +4,7 @@
 // 2027-01-01): nej sparas av sig sjalvt, ja leder till vilket arbete och hur
 // mycket, en sak per skarm. Inget sparas forran det sista beloppet.
 
+import { SidansBostad } from "@/components/sidans-bostad";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Kortval } from "@/app/projekt/fragetradet";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -240,6 +241,7 @@ export function BidragSvar({
         {sparar ? "Sparar…" : sista ? vidare.knapp : NASTA}
       </button>
       {bak(steg > 0 ? steg - 1 : projekt.length > 1 ? "arbete" : "fraga")}
+      <SidansBostad />
     </form>
   );
 }
