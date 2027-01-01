@@ -301,7 +301,8 @@ export function samlatForeDelforsaljningen(
   datum: string,
   fran?: string,
 ): { antalKvitton: number; antalProjekt: number } {
-  return samlatForLasaren(u, { fran, till: datum });
+  const { antalKvitton, antalProjekt } = samlatForLasaren(u, { fran, till: datum });
+  return { antalKvitton, antalProjekt };
 }
 
 /** Antalet kvitton och projekt i raden "Underlaget bygger på", for de kvitton
@@ -313,7 +314,7 @@ export function samlatForeDelforsaljningen(
 export function samlatForLasaren(
   u: Pick<Underlaget, "kostnadRader" | "projektRader" | "indata">,
   { fran, till }: { fran?: string; till?: string },
-): { antalKvitton: number; antalProjekt: number } {
+): { antalKvitton: number; antalProjekt: number; projektIder: Set<string> } {
   const med = new Set(
     u.kostnadRader
       .filter((k) => {
@@ -331,9 +332,13 @@ export function samlatForLasaren(
       }
     }
   }
-  const antalProjekt = u.projektRader.filter((p) => {
-    const ks = kvittonPerProjekt.get(p.id) ?? [];
-    return ks.length === 0 || ks.some((id) => med.has(id));
-  }).length;
-  return { antalKvitton: med.size, antalProjekt };
+  const projektIder = new Set(
+    u.projektRader
+      .filter((p) => {
+        const ks = kvittonPerProjekt.get(p.id) ?? [];
+        return ks.length === 0 || ks.some((id) => med.has(id));
+      })
+      .map((p) => p.id),
+  );
+  return { antalKvitton: med.size, antalProjekt: projektIder.size, projektIder };
 }

@@ -19,7 +19,7 @@ import { SORTERA_KVITTONA } from "@/lib/hogar";
 import { deklarationensAdress, forslagetsForstaSida, svaraAdress } from "@/lib/tillbaka";
 import { valjKvittonAdress } from "@/lib/forslagets-vag";
 import { DEKLARATIONSFORSLAG, VILKA_HOR_IHOP, VILKA_HOR_IHOP_RAD } from "@/lib/underlag-text";
-import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { hamtaDeklarationerna, samlatForLasaren } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
 import { kravBostad } from "@/lib/session";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
@@ -116,8 +116,16 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
   // Projekten, per hog. Projektval har namnet och raden under som
   // projektlistan visar dem (src/lib/projektar.ts).
   const atgard = new Map(vy.underlag.indata.projekt.map((p) => [p.id, p]));
+  // Bara arbetena som raknas i raden "Kvitton och arbeten" i checklistan hon
+  // kom fran (fynd 4 i genomtestningen 2027-01-01: raden sa 3 arbeten och
+  // listan visade 8, ocksa fran efter delforsaljningen).
+  const { projektIder } = samlatForLasaren(vy.underlag, {
+    fran: vy.lasarenFran,
+    till: dekl.slag === "del" ? vy.delforsaljningar.get(dekl.id)?.datum : undefined,
+  });
   const perHog = new Map<Hog, typeof vy.projektval>();
   for (const p of vy.projektval) {
+    if (!projektIder.has(p.id)) continue;
     const d = atgard.get(p.id);
     if (!d) continue;
     const hog = hogFor(d);

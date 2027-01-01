@@ -371,7 +371,7 @@ describe("ett tal som inte är färdigt säger det vid talet", () => {
     return (tal[0].textContent ?? "").replace(/\u00a0/g, " ");
   }
   const SIDA1 = "Summa sida 1 – grundförbättringar";
-  const SIDA2 = "Summa sida 2 – avdragsgill del efter förslitning";
+  const SIDA2 = "Summa sida 2 – den del du får dra av";
 
   // Sedan 2026-12-16 har en klar deklaration ett svar pa varje kvitto som
   // kan andra talen, och svaret "Räkna inte med det" slacker ordet

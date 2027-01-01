@@ -195,6 +195,9 @@ function tolkaLeverantor(varde: unknown): string | null {
  */
 const ORESAVRUNDNING = 50;
 
+/** Momsen raknas pa beloppet fore avrundningen till hela kronor: nagra oren. */
+const MOMSAVRUNDNING = 10;
+
 /** Vilken kontroll som slog fel. Namnet ar det enda som rapporteras – aldrig talen. */
 export type Avlasningsavvikelse =
   | "netto+moms ≠ att_betala, med eller utan rot"
@@ -214,6 +217,26 @@ interface LastaBelopp {
 
 function stammer(a: number, b: number): boolean {
   return Math.abs(a - b) <= ORESAVRUNDNING;
+}
+
+/** Momsen som andel av en summa dar den ingar: 25, 12 och 6 procent. */
+const MOMS_I_TOTALEN = [25 / 125, 12 / 112, 6 / 106];
+
+/**
+ * Har modellen skrivit kvittots totalsumma i netto ocksa? Ett butikskvitto med
+ * "TOTALT SEK 3 038,00" och "varav moms 25% 607,60" gav det svaret tre ganger
+ * av tre 2027-01-01, fast instruktionen sager att netto da ar null. Det ar
+ * inte tva tryckta tal som sager olika utan samma tal tva ganger.
+ *
+ * Momsen avgor. Ar den en femtedel av talet (eller motsvarande for 12 och 6
+ * procent) ingar den i det, och talet ar totalsumman. Ar den en fjardedel ar
+ * talet netto och att_betala fellast – da lamnas beloppet tomt som forut.
+ * Med ROT tillampas det aldrig.
+ */
+function nettoArTotalen(b: LastaBelopp): boolean {
+  const { attBetala, netto, moms } = b;
+  if (attBetala === null || netto !== attBetala || moms === null || b.rot) return false;
+  return MOMS_I_TOTALEN.some((andel) => Math.abs(moms - attBetala * andel) <= MOMSAVRUNDNING);
 }
 
 /**
@@ -247,8 +270,9 @@ function kontrolleraTotalbelopp(b: LastaBelopp): {
   let totalbelopp: number | null = null;
   let rotAvrakningOklar = false;
 
-  if (b.netto !== null && b.moms !== null) {
-    const nettoMoms = b.netto + b.moms;
+  const netto = nettoArTotalen(b) ? null : b.netto;
+  if (netto !== null && b.moms !== null) {
+    const nettoMoms = netto + b.moms;
     const attBetalaStammer =
       b.attBetala === null ||
       stammer(b.attBetala, nettoMoms) ||

@@ -298,20 +298,20 @@ export const SKICK_KOP_TEXT: Record<
   bostaden: {
     fraga: "Hur var skicket när du köpte bostaden?",
     hjalp:
-      "Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.",
+      "Svara för hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs.",
     hjalpForsaljning:
       "Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan.",
     etikett: "Skick när du köpte",
   },
   ni: {
     fraga: "Hur var skicket när ni köpte bostaden?",
-    hjalp: "Jämför med hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då.",
+    hjalp: "Svara för hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då.",
     hjalpForsaljning: "Jämför med hur det såg ut när ni köpte bostaden. Ert svar då visas ovan.",
     etikett: "Skick när ni köpte",
   },
   andelen: {
     fraga: "Hur var skicket när du köpte din andel?",
-    hjalp: "Jämför med hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig.",
+    hjalp: "Svara för hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig.",
     hjalpForsaljning: "Jämför med hur det såg ut när du köpte din andel. Ditt svar då visas ovan.",
     etikett: "Skick när du köpte din andel",
   },

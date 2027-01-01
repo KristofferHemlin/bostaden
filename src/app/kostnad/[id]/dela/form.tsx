@@ -191,7 +191,7 @@ export function DelaUppForm({
                   onChange={(e) => andraRad(r.nyckel, { mal: e.target.value })}
                   className={INPUT_KLASS}
                 >
-                  <option value="">– okopplat –</option>
+                  <option value="">– inte sorterat –</option>
                   <option value="privat">Privat</option>
                   <Projektalternativ projekt={projekt} />
                 </select>
@@ -200,7 +200,7 @@ export function DelaUppForm({
               {arProjekt ? (
                 <Falt
                   etikett="Andel till arbetet"
-                  hjalp="100 % om hela radens belopp hör dit. En lägre andel lämnar resten okopplad."
+                  hjalp="100 % om hela radens belopp hör dit. Med en lägre andel är resten inte sorterad."
                 >
                   <div className="flex items-center gap-2">
                     <input

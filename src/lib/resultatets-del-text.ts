@@ -13,16 +13,16 @@ export const RESULTAT_RUBRIK: Record<Slag, string> = {
 
 /** [fore, efter] kring hela forlusten eller vinsten. */
 export const RESULTAT_STEG1: Record<Slag, [string, string]> = {
-  forlust: ["Skriv hela förlusten, ", ". Den förs vidare till ruta 8.5 i deklarationen."],
-  vinst: ["Skriv hela vinsten, ", ". Den förs vidare till ruta 7.6 i deklarationen."],
+  forlust: ["Skriv hela förlusten, ", ", på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."],
+  vinst: ["Skriv hela vinsten, ", ", på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."],
 };
 
 /** Steg 1 nar talen ar bara hennes andel, vid Bara min andel eller egna
  *  belopp: "hela" kunde lasas som hela bostadens (beslutat av Kristoffer
  *  2026-12-27). */
 export const RESULTAT_STEG1_EGEN: Record<Slag, [string, string]> = {
-  forlust: ["Skriv din förlust, ", ". Den förs vidare till ruta 8.5 i deklarationen."],
-  vinst: ["Skriv din vinst, ", ". Den förs vidare till ruta 7.6 i deklarationen."],
+  forlust: ["Skriv din förlust, ", ", på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."],
+  vinst: ["Skriv din vinst, ", ", på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."],
 };
 
 /** [fore, efter] kring delen. */

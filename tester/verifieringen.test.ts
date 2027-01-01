@@ -282,7 +282,7 @@ describe("exportvyn visar facit", () => {
     // belopp förvalt (docs/design.md, "Två sätt att redovisa").
     for (const [underrad, halv] of [
       ["Summa sida 1 – grundförbättringar", f.summor.halvSida1],
-      ["Summa sida 2 – avdragsgill del efter förslitning", f.summor.halvSida2],
+      ["Summa sida 2 – den del du får dra av", f.summor.halvSida2],
     ] as const) {
       const i = t.indexOf(underrad);
       expect(i, underrad).toBeGreaterThan(1);

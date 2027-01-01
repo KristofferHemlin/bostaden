@@ -342,7 +342,7 @@ export default async function Oversikt({
       {tidigareBostad ? <TillagdRad ny={bostadsnamn} tidigare={tidigareBostad.namn} /> : null}
       {nyssAnsluten ? (
         <Bekraftelseruta>
-          Du tittar nu på {bostadsnamn}.
+          Du är nu ansluten till {bostadsnamn}.
           {antalBostader > 1
             ? antalBostader > 2
               ? " Dina andra bostäder når du genom att trycka på adressen högst upp."
@@ -423,7 +423,7 @@ export default async function Oversikt({
                   Senaste kvitton
                 </h2>
                 <p className="mt-0.5 font-granssnitt text-sm text-text-sekundar">
-                  De sex senast tillagda
+                  Senast tillagda först
                 </p>
               </div>
               <Link

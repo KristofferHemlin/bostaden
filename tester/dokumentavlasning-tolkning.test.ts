@@ -698,8 +698,9 @@ describe("valutan: tystnad är kronor, en annan valuta blockerar", () => {
 // Modellen lade totalsumman i netto, och kontrollen lamnade beloppet tomt –
 // med ratt, eftersom 6 380 + 1 276 inte ar 6 380. Rattelsen ligger i
 // instruktionen (src/lib/dokumentavlasning/analysera.ts): en "varav moms"-rad
-// betyder att ingen nettosumma ar tryckt. Kontrollen ar oforandrad, och de tva
-// fallen nedan vaktar bada sidorna av den.
+// betyder att ingen nettosumma ar tryckt. Det rackte inte: 2027-01-01 gav
+// "TOTALT SEK 3 038,00 / varav moms 607,60" samma svar tre ganger av tre, sa
+// koden kanner nu igen totalsumman i netto pa att momsen ingar i den.
 describe("tolkaDokumentsvar: kvitto med \"varav moms\" under totalsumman", () => {
   it("netto null, som instruktionen ber om: totalsumman gäller", () => {
     const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: 6380.0, netto: null, moms: 1276.0, valuta: "SEK" }));
@@ -707,8 +708,33 @@ describe("tolkaDokumentsvar: kvitto med \"varav moms\" under totalsumman", () =>
     expect(t.avvikelser).toEqual([]);
   });
 
-  it("totalsumman felaktigt som netto: beloppet lämnas tomt, som förut", () => {
-    const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: 6380.0, netto: 6380.0, moms: 1276.0, valuta: "SEK" }));
+  it.each([
+    [6380.0, 1276.0],
+    [3038.0, 607.6], // avlast i produktionen 2027-01-01
+    [1021.0, 204.19], // 1 020,95 avrundat till hela kronor
+    [560.0, 60.0],
+    [106.0, 6.0],
+  ])("totalsumman också som netto, %s med %s i moms: totalsumman gäller", (summa, moms) => {
+    const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: summa, netto: summa, moms, valuta: "SEK" }));
+    expect(t.falt.totalbelopp).toBe(Math.round(summa * 100));
+    expect(t.avvikelser).toEqual([]);
+  });
+
+  it.each([
+    [1000.0, 250.0],
+    [500.0, 60.0],
+    [100.0, 6.0],
+    [1000.0, 150.0],
+  ])("nettot också som att_betala, %s med %s i moms: beloppet lämnas tomt", (summa, moms) => {
+    const t = tolkaDokumentsvarMedKontroll(svar({ att_betala: summa, netto: summa, moms, valuta: "SEK" }));
+    expect(t.falt.totalbelopp).toBeNull();
+    expect(t.avvikelser).toEqual(["netto+moms ≠ att_betala, med eller utan rot"]);
+  });
+
+  it("med ROT gäller det aldrig: beloppet lämnas tomt", () => {
+    const t = tolkaDokumentsvarMedKontroll(
+      svar({ att_betala: 10000.0, netto: 10000.0, moms: 2000.0, rot_utnyttjat: 1000.0, valuta: "SEK" }),
+    );
     expect(t.falt.totalbelopp).toBeNull();
     expect(t.avvikelser).toEqual(["netto+moms ≠ att_betala, med eller utan rot"]);
   });

@@ -10,7 +10,7 @@ import { paketera } from "./_paketera";
 // docs/design.md, "Ett flöde har två sorters kontroller, inte tre": att röra
 // sig i flödet är Nästa, med Tillbaka under, och att lämna det är
 // tillbakalänken i huvudet. "Regeln gäller varje flöde" – försäljningens
-// skickfråga har Spara och nästa med Hoppa över, som går vidare utan att
+// skickfråga har Spara med Svara senare, som går vidare utan att
 // svara och alltså hör till Nästa.
 //
 // Provet är positivt: varje steg har exakt de navigeringskontroller regeln
@@ -141,15 +141,15 @@ function logga(flode: string, steg: Lage[]) {
 }
 
 describe("flödenas navigeringskontroller, räknade i Chrome", () => {
-  it("skickflödet: Spara och nästa med Hoppa över, i varje steg – inget mer", async () => {
+  it("skickflödet: Spara med Svara senare, i varje steg – inget mer", async () => {
     await oppna("skick");
     const steg: Lage[] = [await lage()];
-    await tryck("Hoppa över");
+    await tryck("Svara senare");
     steg.push(await lage());
     logga("skick", steg);
 
     expect(steg.map((s) => s.framsteg)).toEqual(["1 av 2", "2 av 2"]);
     expect(steg[0].utanfor.length, "inga svarsalternativ utanför räkningen – urvalet prövas inte").toBeGreaterThan(0);
-    for (const s of steg) expect(s.navigering, s.framsteg).toEqual(["Spara och nästa", "Hoppa över"]);
+    for (const s of steg) expect(s.navigering, s.framsteg).toEqual(["Spara", "Svara senare"]);
   }, 60_000);
 });

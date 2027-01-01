@@ -191,7 +191,7 @@ function AtgardFormular({
         ) : null}
 
         <button type="submit" disabled={pagar || skick === "" || (fragaKop && skickKop === "")} className={PRIMARKNAPP_KLASS}>
-          {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : "Spara och nästa"}
+          {pagar ? "Sparar…" : andra ? SKICK_ANDRA_KNAPP : "Spara"}
         </button>
 
         {andra ? null : (
@@ -200,7 +200,7 @@ function AtgardFormular({
             onClick={onHoppaOver}
             className="flex min-h-[44px] items-center justify-center font-granssnitt text-sm text-text-sekundar underline hover:text-text-primar"
           >
-            Hoppa över
+            Svara senare
           </button>
         )}
 

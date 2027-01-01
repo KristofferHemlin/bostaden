@@ -103,7 +103,7 @@ export function BekraftaAndel({
       <div>
         {fraga ? <p className="font-rubrik text-lg text-text-primar">{fraga}</p> : null}
         <p className={`mt-1 ${HJALPTEXT_KLASS}`}>
-          Andelen står i köpekontraktet. Den avgör talen du för in i deklarationen.
+          Andelen står i köpekontraktet, eller i avtalet när du köpte din andel. Den avgör talen du för in i deklarationen.
         </p>
       </div>
 

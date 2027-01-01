@@ -11,7 +11,7 @@ export const UNDERLAG = "Underlag";
 // Oversiktens rad medan bostaden ar osald, och "Markera som såld".
 export const HAR_DU_SALT = "Har du sålt bostaden?";
 export const HAR_DU_SALT_RAD = "Markera den som såld, så samlar vi underlaget.";
-export const KONTRAKTSDATUM_FALT = "Datum på köpekontraktet";
+export const KONTRAKTSDATUM_FALT = "Försäljningsdatum enligt köpekontraktet";
 export const OVERSIKT = "Översikt";
 
 // Underlagets sida.

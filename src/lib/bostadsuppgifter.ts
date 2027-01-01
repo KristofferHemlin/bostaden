@@ -79,7 +79,7 @@ export const KOPESKILLINGENS_HJALPTEXT =
 
 /** Hjalptexten under andelsfaltet – samma som fragan vid forsaljningen. */
 export const ANDELENS_HJALPTEXT =
-  "Andelen står i köpekontraktet. Den avgör talen du för in i deklarationen.";
+  "Andelen står i köpekontraktet, eller i avtalet när du köpte din andel. Den avgör talen du för in i deklarationen.";
 
 /**
  * Om erbjudandet om att bjuda in galler: en angiven andel under 100 %, och

@@ -9,7 +9,7 @@
 // bara en deklarations egen adress godtas. Allt annat ar null, och sidan gor
 // som forut.
 
-import { DEKLARATIONSFORSLAG, UNDERLAG, VALJ_KVITTON } from "@/lib/underlag-text";
+import { DEKLARATIONSFORSLAG, UNDERLAG, VILKA_HOR_IHOP } from "@/lib/underlag-text";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 // Deklarationens adress, med eller utan sin fragelista (?fragor=1, dit en
@@ -95,7 +95,7 @@ export function medTillbaka(href: string, tillbaka: string | null): string {
 /** Tillbakalankens ord for en tolkad adress: den sager vart den leder. */
 export function tillbakansText(tillbaka: string): string {
   if (tillbaka.startsWith("/export/underlag/")) return UNDERLAG;
-  if (tillbaka.endsWith("/valj")) return VALJ_KVITTON;
+  if (tillbaka.endsWith("/valj")) return VILKA_HOR_IHOP;
   return DEKLARATIONSFORSLAG;
 }
 

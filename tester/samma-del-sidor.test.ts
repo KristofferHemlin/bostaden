@@ -814,15 +814,15 @@ describe("från checklistan tillbaka till checklistan", () => {
   async function hoppaOverLankar(sok: { tillbaka?: string }): Promise<string[]> {
     const vy = await SammaDelSida({ searchParams: Promise.resolve(sok) });
     return [...dom(renderToStaticMarkup(vy as never)).querySelectorAll("a")]
-      .filter((a) => a.textContent?.trim() === "Hoppa över")
+      .filter((a) => a.textContent?.trim() === "Svara senare")
       .map((a) => a.getAttribute("href") ?? "");
   }
 
-  it("Hoppa över går tillbaka till checklistan", async () => {
+  it("Svara senare går tillbaka till checklistan", async () => {
     expect(await hoppaOverLankar({ tillbaka: SLUT })).toEqual([SLUT]);
   });
 
-  it("Hoppa över i försäljningsflödet går till nästa steg, som skickfrågans", async () => {
+  it("Svara senare i försäljningsflödet går till nästa steg, som skickfrågans", async () => {
     // Andelen är obekräftad, så nästa steg efter samma del är andelen.
     for (const m of h.db.tabell("medlemskap")) m.bekraftad_andel = null;
     expect(await hoppaOverLankar({})).toEqual(["/forsaljning/andel"]);

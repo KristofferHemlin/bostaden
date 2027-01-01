@@ -11,7 +11,7 @@
 **Beslutat av Kristoffer 2026-12-21, se *Datumen* i `CLAUDE.md`.** Ett kvitto har ett enda datum, kvittots eller fakturans, och det avgör året. Inget betaldatum frågas efter eller visas, och *obetald* finns inte. Köpet och försäljningen har köpekontraktets datum, inte tillträdets.
 
 - Kvittots fält heter ***Datum på kvittot eller fakturan***, med hjälptexten *"Det avgör vilket år kvittot hör till."*
-- Bostadens fält heter ***Datum på köpekontraktet***, med hjälptexten *"Dagen ni skrev under."* Samma fält och hjälptext gäller försäljningen.
+- Bostadens fält heter ***Datum på köpekontraktet***, med hjälptexten *"Dagen ni skrev under."* Försäljningens fält heter *Försäljningsdatum enligt köpekontraktet* sedan 2027-01-01, med samma hjälptext, så att hon inte fyller i köpets datum.
 
 **Stycken längre ned som beskriver vad som hände före 2026-12-21 står kvar som historia.** Där de beskriver hur appen ska se ut gäller det här avsnittet.
 
@@ -611,7 +611,7 @@ Formen som gäller: snedstrecket i tjocklek 2, lagt ovanpå ett bredare streck i
 
 **Och att para ihop bruttot med nettot är framskjutet, inte avfärdat.** I dag står kvittots belopp uppe till höger och *"X kr räknas med"* nere till vänster — de två tal som betyder något ligger diagonalt isär, och ögat måste gå i sicksack. Att flytta *räknas med*-raden under beloppet, högerställd, är nästa sak att pröva här om raderna fortfarande är svårlästa.
 
-**Startskärmens lista är undantaget: den sorteras på när kvittot lades in.** Den har inga årsrubriker och lovar ingen tidsordning. Dess jobb är att bekräfta att det du just sparade kom med – och ett gammalt kvitto som hamnar sist i en datumsorterad lista ser ut som om det aldrig sparades. Underrubriken "De sex senast tillagda" säger precis det, och inte mer – att förklara att listan gäller oavsett år besvarar en fråga ingen ställt.
+**Startskärmens lista är undantaget: den sorteras på när kvittot lades in.** Den har inga årsrubriker och lovar ingen tidsordning. Dess jobb är att bekräfta att det du just sparade kom med – och ett gammalt kvitto som hamnar sist i en datumsorterad lista ser ut som om det aldrig sparades. Underrubriken "Senast tillagda först" säger precis det, och inte mer – att förklara att listan gäller oavsett år besvarar en fråga ingen ställt.
 
 ### Listrader
 
@@ -1250,7 +1250,7 @@ Sparas ett kvitto daterat före tillträdet ställs en fråga. En enda, med båd
 >
 > Du köpte bostaden 2022-02-02, och kvittot är daterat 2019-05-08. Stämmer det?
 >
-> Utgifter från innan du ägde bostaden räknas inte med i deklarationsunderlaget. Kvittot sparas ändå.
+> Utgifter från innan du ägde bostaden räknas inte med i deklarationsunderlaget. Du kan spara kvittot ändå.
 >
 > [ **Ändra datumet** ] [ Datumet stämmer ]
 
@@ -1474,6 +1474,8 @@ Raden går att lämna tom. Vet man inte beloppet just nu sparas kvittot ändå, 
 2. **Annars frågas modellen rakt ut om avdraget redan är avräknat från det tryckta talet.** Fakturor säger det nästan alltid i ord — *"att betala efter avdrag"*, *"varav ROT-avdrag"* — och det är en avläsning, inte en uträkning
 3. **Går det inte att fastställa lämnas fältet tomt**, med ett besked som säger varför: *"Vi kunde inte avgöra om ROT-avdraget redan är avräknat – fyll i summan före avdraget."*
 
+**Står totalsumman både som *att betala* och som netto är det ett tal, inte två.** Ett butikskvitto med *"TOTALT SEK"* och *"varav moms"* lästes så tre gånger av tre 2027-01-01, och beloppet lämnades tomt. Ingår momsen i talet, räknat på 25, 12 eller 6 procent, gäller det som totalbelopp. Annars lämnas fältet tomt som förut, och med ROT gäller undantaget aldrig.
+
 **Aldrig lägga till ROT till ett tryckt tal utan att veta att talet är nettot.** Felet går annars åt det farliga hållet: ett yrkande hon inte har rätt till, i ett dokument Skatteverket kan begära in. **Ett tomt fält kostar tio sekunder; ett för högt avdrag kostar något annat.**
 
 **Det tomma fältet den 20 november var alltså skyddet som fungerade** — kontrollen mot netto och moms såg att talen inte gick ihop. Utan de raderna hade det stått 56 767,50 kr på skärmen, ett rimligt tal som är fel med hela ROT-beloppet.
@@ -1603,9 +1605,9 @@ Regeln står i `CLAUDE.md` sedan den 18 oktober och är kontrollerad mot källan
 | Frågan, när bostaden köptes | *"Hur var skicket när du köpte bostaden?"* |
 | Frågan, flera samma dag | *"Hur var skicket när ni köpte bostaden?"* |
 | Frågan, köpte in sig | *"Hur var skicket när du köpte din andel?"* |
-| Hjälptexten, när bostaden köptes | *"Jämför med hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
-| Hjälptexten, flera samma dag | *"Jämför med hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då."* |
-| Hjälptexten, köpte in sig | *"Jämför med hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig."* |
+| Hjälptexten, när bostaden köptes | *"Svara för hur det såg ut när du köpte bostaden, inte dagen innan du åtgärdade det här. Skicket vid försäljningen jämförs mot detta värde när bostaden säljs."* |
+| Hjälptexten, flera samma dag | *"Svara för hur det såg ut när ni köpte bostaden, inte dagen innan arbetet. Svaret gäller er som köpte då."* |
+| Hjälptexten, köpte in sig | *"Svara för hur det såg ut när du köpte din andel, inte dagen innan arbetet. Svaret gäller bara dig."* |
 | Hjälptexten vid försäljningen, när bostaden köptes | *"Jämför med hur det såg ut när du köpte bostaden, inte med hur det såg ut precis innan du gjorde det här. Ditt svar då visas ovan."* |
 | Hjälptexten vid försäljningen, flera samma dag | *"Jämför med hur det såg ut när ni köpte bostaden. Ert svar då visas ovan."* |
 | Hjälptexten vid försäljningen, köpte in sig | *"Jämför med hur det såg ut när du köpte din andel. Ditt svar då visas ovan."* |
@@ -3792,7 +3794,7 @@ En anteckning om hur den här raden blev fel i `docs/`: filen sa att texten skul
 
 **Att svara på frågan räknas som att bekräfta.** Talet sparas som både andelen och den bekräftade andelen, vilket följer av att bekräftelsen lagras som ett tal och inte som en flagga – se nedan.
 
-**Att ensamägaren får frågan är inte en formalitet.** Det är precis där *Två personer, ett hus* fångas: den som äger halva sin bostad men registrerat sig ensam har aldrig haft anledning att röra andelsfältet, och hennes underlag är därför dubbelt så stort som det ska vara. Frågan ställs den enda vecka då hon har köpekontraktet framme. Hjälptexten säger var svaret finns och varför det spelar roll: *"Andelen står i köpekontraktet. Den avgör talen du för in i deklarationen."*
+**Att ensamägaren får frågan är inte en formalitet.** Det är precis där *Två personer, ett hus* fångas: den som äger halva sin bostad men registrerat sig ensam har aldrig haft anledning att röra andelsfältet, och hennes underlag är därför dubbelt så stort som det ska vara. Frågan ställs den enda vecka då hon har köpekontraktet framme. Hjälptexten säger var svaret finns och varför det spelar roll: *"Andelen står i köpekontraktet, eller i avtalet när du köpte din andel. Den avgör talen du för in i deklarationen."*
 
 **Sedan 2026-12-03 är bekräftelsen en fråga i slutförsäljningens checklista** (CLAUDE.md, *Deklarationerna*), och läsarens deklaration visar inga belopp förrän hon bekräftat, när bostaden delas. En ensam ägare får frågan i försäljningsflödet, men den stoppar inte hennes deklaration. Det är bara hennes egen bekräftelse som krävs: en annan delägare som inte svarat stoppar inte hennes deklaration, så skälet i stycket nedan står kvar. Raden *"Inte bekräftad"* i underlaget går inte längre att nå och är borttagen; stycket nedan är historik.
 
@@ -4259,7 +4261,7 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Fliken | *"Underlag"* |
 | Översikten före försäljningen, rubrik | *"Har du sålt bostaden?"* |
 | Översikten före försäljningen, rad | *"Markera den som såld, så samlar vi underlaget."* |
-| Markera som såld, fältet | *"Datum på köpekontraktet"* |
+| Markera som såld, fältet | *"Försäljningsdatum enligt köpekontraktet"*, blankettens ord (2027-01-01) |
 | Underlag, gröna raden | *"Bostaden är markerad som såld. Allt du har sparat finns kvar."* |
 | Underlag för en såld andel, köparen, exempel | *"Till ali@exempel.se"* |
 | Underlag, kortets rader | *"Köpt"*, *"Såld"*, *"Andelen såld"* |
@@ -4617,18 +4619,18 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Var | Text |
 |---|---|
 | Rubriken, förlust | *"Så räknar Skatteverket förlusten"* |
-| Steg 1, förlust | *"Skriv hela förlusten, 500 000 kr. Den förs vidare till ruta 8.5 i deklarationen."* |
+| Steg 1, förlust | *"Skriv hela förlusten, 500 000 kr, på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."* |
 | Steg 2, förlust | *"Skatteverket drar själv av hälften: 250 000 kr."* |
 | Steg 3, förlust | *"Avdraget sänker skatten med 30 % på de första 100 000 kr och 21 % på resten. Hur mycket det blir för dig beror på resten av din deklaration, och Skatteverket räknar ut det."* |
 | Hjälptexten, förlust | *"Sänkningen kan inte bli större än den skatt du betalar samma år, och det som blir över går förlorat. Har du ränteavdrag blir den lägre. Har du kapitalvinster samma år, till exempel på aktier, dras avdraget från dem i stället."* |
 | Rubriken, vinst | *"Så räknar Skatteverket vinsten"* |
-| Steg 1, vinst | *"Skriv hela vinsten, 150 000 kr. Den förs vidare till ruta 7.6 i deklarationen."* |
+| Steg 1, vinst | *"Skriv hela vinsten, 150 000 kr, på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."* |
 | Steg 2, vinst | *"Skatteverket beskattar själv 22/30 av den: 110 000 kr."* |
 | Steg 3, vinst | *"Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det."* |
 | Hjälptexten, vinst | *"Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut."* |
 | Tillägg i steg 1 vid gemensamma belopp | *"Skatteverket räknar ut din del efter din andel."* |
-| Steg 1 vid bara min andel, förlust | *"Skriv din förlust, 500 000 kr. Den förs vidare till ruta 8.5 i deklarationen."* |
-| Steg 1 vid bara min andel, vinst | *"Skriv din vinst, 150 000 kr. Den förs vidare till ruta 7.6 i deklarationen."* |
+| Steg 1 vid bara min andel, förlust | *"Skriv din förlust, 500 000 kr, på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."* |
+| Steg 1 vid bara min andel, vinst | *"Skriv din vinst, 150 000 kr, på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."* |
 
 Talen i tabellen är exempel. Förlusten 500 000 kr är designförslagets, och vinsten 150 000 kr är Skatteverkets eget exempel på sidan *Räkna ut vinst, förlust och skatt*.
 
@@ -4731,7 +4733,7 @@ Poängen är att sidan ska vara meningsfull under hela ägandet i stället för 
 
 **Den frågar innan något händer**, i flödet under länken, som när ett kvitto tas bort:
 
-> Ta bort försäljningen? Försäljningsdatum, pris och försäljningsutgifter försvinner, liksom skicket vid försäljningen och svaren om samma del av bostaden och om kvitton daterade efter försäljningen. Varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, projekt och ägarandelen påverkas inte.
+> Ta bort försäljningen? Försäljningsdatum, pris och försäljningsutgifter försvinner, liksom skicket vid försäljningen och svaren om samma del av bostaden och om kvitton daterade efter försäljningen. Varje delägare får bekräfta sin andel på nytt om bostaden markeras som såld igen. Kvitton, arbeten och ägarandelen påverkas inte.
 
 > **Ja, ta bort försäljningen** · Avbryt
 

@@ -44,6 +44,7 @@ vi.mock("@/app/kostnad/nytt/actions", () => ({
 import { act, createElement, createRef, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ForsaljningForm } from "@/app/forsaljning/form";
+import { KONTRAKTSDATUM_FALT } from "@/lib/underlag-text";
 import { FORSALJNINGSDATUM_FORE_GRANSEN } from "@/app/forsaljning/validering";
 import { ForvarvetKort } from "@/app/installningar/kort";
 import { RedigeraVy } from "@/app/kostnad/[id]/kvitto-kort";
@@ -118,7 +119,7 @@ function faltetsMeddelande(etikett: string): string | null {
 const SKARMARNA: { namn: string; etikett: string; meddelande: string; oppna: () => Promise<void> }[] = [
   {
     namn: "försäljningen",
-    etikett: TILLTRADESFALTETS_ETIKETT,
+    etikett: KONTRAKTSDATUM_FALT,
     meddelande: FORSALJNINGSDATUM_FORE_GRANSEN,
     oppna: () => rendera(createElement(ForsaljningForm, { forvaltDatum: "", forvaltPrisOren: null, redanSald: false, tillbaka: null, delad: false })),
   },
@@ -199,16 +200,16 @@ describe.each(SKARMARNA)("$namn: gränsen i webbläsaren", ({ etikett, meddeland
 describe("försäljningen: formuläret skickas inte, och beskedet står vid fältet", () => {
   it("dagen före gränsen skickas aldrig till servern", async () => {
     await SKARMARNA[0].oppna();
-    await skrivDatum(TILLTRADESFALTETS_ETIKETT, DAGEN_FORE);
+    await skrivDatum(KONTRAKTSDATUM_FALT, DAGEN_FORE);
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).not.toHaveBeenCalled();
-    expect(faltetsMeddelande(TILLTRADESFALTETS_ETIKETT)).toBe(FORSALJNINGSDATUM_FORE_GRANSEN);
+    expect(faltetsMeddelande(KONTRAKTSDATUM_FALT)).toBe(FORSALJNINGSDATUM_FORE_GRANSEN);
     expect(behallare.querySelector(`[${FORMULARFEL_ATTRIBUT}]`), "inget formulärfel överst").toBeNull();
   });
 
   it("gränsens egen dag skickas", async () => {
     await SKARMARNA[0].oppna();
-    await skrivDatum(TILLTRADESFALTETS_ETIKETT, TIDIGASTE_DATUM);
+    await skrivDatum(KONTRAKTSDATUM_FALT, TIDIGASTE_DATUM);
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).toHaveBeenCalledTimes(1);
   });
@@ -217,10 +218,10 @@ describe("försäljningen: formuläret skickas inte, och beskedet står vid fäl
     const fel = "Försäljningsdatum kan inte ligga före köpet (2021-03-01).";
     h.markeraSald.mockResolvedValue({ fel, falt: "forsaljningsdatum" });
     await SKARMARNA[0].oppna();
-    await skrivDatum(TILLTRADESFALTETS_ETIKETT, "2020-01-01");
+    await skrivDatum(KONTRAKTSDATUM_FALT, "2020-01-01");
     await act(async () => behallare.querySelector("form")!.requestSubmit());
     expect(h.markeraSald).toHaveBeenCalledTimes(1);
-    expect(faltetsMeddelande(TILLTRADESFALTETS_ETIKETT)).toBe(fel);
+    expect(faltetsMeddelande(KONTRAKTSDATUM_FALT)).toBe(fel);
     expect(behallare.querySelector(`[${FORMULARFEL_ATTRIBUT}]`), "inget formulärfel överst").toBeNull();
   });
 });

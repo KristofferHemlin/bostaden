@@ -111,7 +111,7 @@ async function exportvyn(): Promise<{ sida1: number | null; sida2: number | null
     if (!m) throw new Error(`summan "${t}" är inget belopp`);
     return Number(m[1].replace(/ /g, "")) * 100;
   };
-  return { sida1: summa("Summa sida 1 – grundförbättringar"), sida2: summa("Summa sida 2 – avdragsgill del efter förslitning") };
+  return { sida1: summa("Summa sida 1 – grundförbättringar"), sida2: summa("Summa sida 2 – den del du får dra av") };
 }
 
 function fd(f: Record<string, string>) {

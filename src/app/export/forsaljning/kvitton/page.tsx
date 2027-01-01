@@ -377,7 +377,7 @@ export default async function ExportSida() {
           {ex.sald ? (
             <RutaCallout
               ruta={rutor.ruta5}
-              underrad="Summa sida 2 – avdragsgill del efter förslitning"
+              underrad="Summa sida 2 – den del du får dra av"
               brutto={ex.ruta5_brutto}
               gemensam={gemensam}
               agarandel={ex.agarandel_procent}

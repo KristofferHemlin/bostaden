@@ -159,6 +159,7 @@ import {
   kvittodatumNotis,
   type Innehavsgranser,
 } from "@/lib/kvittodatum-notis";
+import { TIDSGRANS_ANROP, TIDSGRANS_AVLASNING, inomTid } from "@/lib/inom-tid";
 import { laddaUppKostnadsbilaga } from "@/lib/lagring/bilaga-klient";
 import { avvisningVidVal, kannIgenFormat } from "@/lib/lagring/bilaga-regler";
 import { AVLASNINGEN_KORDES_INTE } from "@/lib/avlasningsbesked";
@@ -722,14 +723,16 @@ export function NyKostnadForm({
   function sakerstallUtkast(): Promise<string> {
     if (utkastId) return Promise.resolve(utkastId);
     if (!utkastPromiseRef.current) {
-      utkastPromiseRef.current = skapaUtkast(bostad.id).then((r) => {
-        if (r.fel || !r.kostnadId) {
+      utkastPromiseRef.current = inomTid(skapaUtkast(bostad.id), TIDSGRANS_ANROP)
+        .then((r) => {
+          if (r.fel || !r.kostnadId) throw new Error(r.fel ?? "Kvittot kunde inte förberedas.");
+          setUtkastId(r.kostnadId);
+          return r.kostnadId;
+        })
+        .catch((fel) => {
           utkastPromiseRef.current = null;
-          throw new Error(r.fel ?? "Kvittot kunde inte förberedas.");
-        }
-        setUtkastId(r.kostnadId);
-        return r.kostnadId;
-      });
+          throw fel;
+        });
     }
     return utkastPromiseRef.current;
   }
@@ -742,7 +745,7 @@ export function NyKostnadForm({
   async function analysera(bilagaId: string) {
     setAvlasningPagar(true);
     try {
-      const { kord, falt: data } = await analyseraBilaga({ bilagaId });
+      const { kord, falt: data } = await inomTid(analyseraBilaga({ bilagaId }), TIDSGRANS_AVLASNING);
       setAvlasningKord(kord);
       setRotAvrakningOklar(data.rot_avrakning_oklar);
 
@@ -1892,7 +1895,7 @@ function TilltradeDialog({
       </p>
       <p className={SPARFRAGA_TEXT}>
         Utgifter från innan du ägde bostaden räknas inte med i
-        deklarationsunderlaget. Kvittot sparas ändå.
+        deklarationsunderlaget. Du kan spara kvittot ändå.
       </p>
     </Sparfraga>
   );
@@ -1921,7 +1924,7 @@ function BilagaSaknasDialog({
       dampade={[{ text: "Spara ändå", onClick: onSparaAnda }]}
     >
       <p className={SPARFRAGA_TEXT}>
-        Kvittot sparas ändå. Men om Skatteverket frågar är underlaget
+        Du kan spara kvittot ändå. Men om Skatteverket frågar är underlaget
         svagare utan något som styrker vad du köpte och när.
       </p>
       <p className={SPARFRAGA_TEXT}>

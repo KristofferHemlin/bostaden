@@ -70,7 +70,7 @@ import { deklarationensRubrik } from "@/lib/deklaration-text";
 import { SVAREN_SPARADE } from "@/lib/underlag-text";
 import OversiktSida from "@/app/page";
 import { svarsvagFor } from "@/app/export/svarsvag";
-import { hamtaDeklarationerna } from "@/lib/deklarationer";
+import { hamtaDeklarationerna, samlatForeDelforsaljningen } from "@/lib/deklarationer";
 import { hogarnasAdress } from "@/lib/hogar";
 import { UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 
@@ -194,6 +194,25 @@ describe("delforsaljningens hogar", () => {
     expect(valet).toContain("Gamla Färghandeln");
     expect(valet, "ett kvitto efter delförsäljningen hör till slutförsäljningen").not.toContain("Byggmax");
     expect(bakat(valet)).toBe(`/export/delforsaljning/${d.id}`);
+  });
+
+  // Fynd 4 i genomtestningen 2027-01-01: checklistan sa 3 arbeten, listan
+  // visade 8, ocksa fran efter delforsaljningen.
+  it("arbetena i listan ar de checklistan raknar, inte de fran efter delforsaljningen", async () => {
+    await seeda();
+    const { d } = await delen();
+    await lagg(formular({ byggde_nytt: "ja" }, [GAMMALT]));
+    await lagg(formular({ byggde_nytt: "ja" }, [SENARE]));
+    const arbeten = h.db.tabell("projekt");
+    expect(arbeten.length, "förutsättningen: två arbeten").toBe(2);
+    const { vy } = await delen();
+    const { antalProjekt } = samlatForeDelforsaljningen(vy.underlag, "2024-03-01");
+    expect(antalProjekt).toBe(1);
+    const html = renderToStaticMarkup(
+      (await DelforsaljningensHogarSida({ params: Promise.resolve({ deklaration: d.id }) })) as ReactElement,
+    );
+    expect(html).toContain("Fasaden");
+    expect(html).not.toContain("Byggmax");
   });
 
   it("en adress som inte ar lasarens delforsaljning leder till deklarationerna", async () => {

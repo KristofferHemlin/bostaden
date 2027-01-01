@@ -162,7 +162,7 @@ function underSidan(s: HTMLElement, underrad: string): [string, string] {
 }
 
 const SIDA1 = "Summa sida 1 – grundförbättringar";
-const SIDA2 = "Summa sida 2 – avdragsgill del efter förslitning";
+const SIDA2 = "Summa sida 2 – den del du får dra av";
 const RUTA4 = "Ruta 4 · grundförbättringar";
 const RUTA5 = "Ruta 5 · förbättrande reparationer";
 

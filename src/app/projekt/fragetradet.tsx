@@ -272,7 +272,7 @@ const HJALP_BATTRE_ELLER_LIKNANDE = (
 );
 
 export const MOTIVERING_ETIKETT = "Hur vet du det?";
-const MOTIVERING_HJALP = "Valfritt, men bär bevisningen om kvitto saknas.";
+const MOTIVERING_HJALP = "Valfritt. Bra att ha om Skatteverket frågar.";
 
 /**
  * Visas fraga 8 (docs/design.md, "Frågan ställs bara när skicket vid

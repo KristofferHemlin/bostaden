@@ -440,7 +440,7 @@ describe("att losa in", () => {
 
     // Appen sager vilken bostad han nu tittar pa, och var den andra finns.
     const efter = text(await OversiktSida({ searchParams: Promise.resolve({ ansluten: "1" }) }));
-    expect(efter).toContain("Du tittar nu på Storgatan 1.");
+    expect(efter).toContain("Du är nu ansluten till Storgatan 1.");
     expect(efter).toContain("Din andra bostad når du genom att trycka på adressen högst upp.");
   });
 
