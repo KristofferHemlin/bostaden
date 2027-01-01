@@ -66,7 +66,7 @@ export const SANDKNAPP_KLASS =
 // ingen av ytorna kan ta den andras tryck.
 export const DIALOGSVAR_RAD_KLASS = "flex gap-4";
 export const DIALOGSVAR_KLASS =
-  "flex min-h-[44px] flex-1 items-center justify-center rounded-full px-4 font-granssnitt text-sm transition-colors hover:bg-yta-nedsankt disabled:opacity-60";
+  "flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 font-granssnitt text-sm transition-colors hover:bg-yta-nedsankt disabled:opacity-60";
 // Den dampade vagen ut ur en dialog dar en annan vag ar primarknappen ("Spara
 // ändå" under "Bifoga något"): textlank till utseendet, men hela radens bredd
 // och 44 px hojd som tryckyta.
