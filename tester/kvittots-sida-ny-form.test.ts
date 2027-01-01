@@ -198,7 +198,7 @@ describe("kvittots lasläge", () => {
     expect(val.map(text)).toEqual([
       "Ändra uppgifterna",
       "Dela upp kvittot",
-      "Hör inte till bostaden",
+      "Räkna inte med detDet hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.",
       "Ta bort kvittot",
     ]);
     expect(val[1].getAttribute("href")).toBe(`/kostnad/${K}/dela`);

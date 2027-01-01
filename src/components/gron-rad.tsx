@@ -1,0 +1,38 @@
+"use client";
+
+// Den grona bekraftelseraden overst pa sidan hon kommer till. Krysset doljer
+// den och tar bort parametern ur adressen, sa att den inte kommer tillbaka vid
+// en omladdning.
+
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useState } from "react";
+
+export function GronRad({ children, ...data }: { children: ReactNode } & Record<`data-${string}`, string>) {
+  const [visas, setVisas] = useState(true);
+  const router = useRouter();
+  const sokvag = usePathname();
+  if (!visas) return null;
+  return (
+    <div
+      role="status"
+      data-gron-rad=""
+      {...data}
+      className="flex items-start gap-3 rounded-lg bg-bg-klart px-3 py-3 font-granssnitt text-sm text-text-klart"
+    >
+      <p className="min-w-0 flex-1">{children}</p>
+      <button
+        type="button"
+        aria-label="Stäng"
+        onClick={() => {
+          setVisas(false);
+          router.replace(sokvag, { scroll: false });
+        }}
+        className="-my-2 -mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-bg-klart"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden className="h-5 w-5">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  );
+}

@@ -49,18 +49,17 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
     ["Projektet väntar på merkostnaden", T.PROJEKTET_VANTAR_PA_MERKOSTNADEN],
     ["Rubrik", T.VAD_GALLDE_KVITTOT],
     ["Primärknapp", T.LAGG_I_ETT_PROJEKT],
-    ["Länk", T.RAKNA_INTE_MED],
   ])("%s", (rad, kod) => {
     expect(normal(kod)).toBe(citat(rad));
   });
 
   it("frågans rad, med kvittots tal insatta", () => {
     const sätt = (mall: string, v: Record<string, string>) =>
-      mall.replace(/\{(\w+|leverantör)\}/g, (_, n: string) => {
+      mall.replace(/\{(\w+|kvittot)\}/g, (_, n: string) => {
         if (!(n in v)) throw new Error(`okänd platshållare {${n}}`);
         return v[n];
       });
-    const v = { leverantör: "SNICKERI NORD AB", belopp: "50 287,50 kr", datum: "2026-03-02", projekt: "Nytt golv" };
+    const v = { kvittot: "SNICKERI NORD AB", belopp: "50 287,50 kr", datum: "2026-03-02", projekt: "Nytt golv" };
     expect(normal(T.kvittofragansText(fraga({})))).toBe(sätt(citat("Utan projekt"), v));
     expect(normal(T.kvittofragansText(fraga({ skal: "utan_belopp", belopp: null })))).toBe(
       sätt(citat("Utan belopp, eller ett utkast"), v),
@@ -74,8 +73,6 @@ describe("kvittofrågornas lydelser står i design.md och koden säger samma sak
   it("kvittots sida: märket och texterna efter svaret", () => {
     const text = avsnitt();
     expect(text).toContain(`*"${T.HOR_INTE_TILL_NAGOT_PROJEKT}"*`);
-    expect(text).toContain(`*"${T.RAKNAS_INTE_MED_HJALP}"*`);
-    expect(text).toContain(`*"${T.RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN}"*`);
     expect(text).toContain(`*"${T.RAKNA_MED_DET_IGEN}"*`);
     expect(text).toContain(`*"+ ${T.ETT_NYTT_PROJEKT}"*`);
     expect(text).toContain(`*${T.FYLL_I_KVITTOT}*`);

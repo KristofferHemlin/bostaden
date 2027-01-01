@@ -8,7 +8,7 @@
 // Ren modul utan databas, sa att den gar att anvanda i webblasaren dar PDF:en
 // byggs.
 
-import { avrunda, bostadensAndel, inlagtForKostnad, rotForBelopp } from "@/doman/berakningar";
+import { avrunda, bostadensAndel, bostadensKostnad, rotForBelopp } from "@/doman/berakningar";
 import type { AterstaendeKvitto, K6aExport } from "@/doman/export-k6a";
 import type { Kostnad } from "@/doman/typer";
 import { avgarForKvitto, avgarRader, rotAvgarRad } from "@/lib/kvittolista";
@@ -355,7 +355,7 @@ function beloppOchAvgar(
   if (!kostnad || kostnad.totalbelopp === null) return { belopp: k.belopp_brutto, avgar: [] };
   // Samma funktion som domanen raknade beloppet med (export-k6a.ts): ar
   // ingenting kopplat ar talen identiska, och raden galler hela kvittot.
-  if (k.orsak === "utan_hog" && k.belopp_brutto !== inlagtForKostnad(kostnad)) {
+  if (k.orsak === "utan_hog" && k.belopp_brutto !== bostadensKostnad(kostnad)) {
     const del = avrunda(okopplatForeAvrakning(kostnad));
     const rot = rotAvgarRad(rotForBelopp(kostnad, del));
     return { belopp: del, avgar: rot ? [rot] : [] };

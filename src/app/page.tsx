@@ -76,6 +76,8 @@ import { Kvittorad } from "@/components/kvittorad";
 import { hamtaSparatKvitto } from "@/components/kvitto/sparat-kvitto";
 import { DeklareraKort } from "@/components/paminnelser/deklarera-kort";
 import { lasMejlval, saldaUtanVal } from "@/lib/paminnelser/val";
+import { GronRad } from "@/components/gron-rad";
+import { LOSENORDET_SPARAT } from "@/lib/losenord";
 import { SparatKvittoRad } from "@/components/kvitto/sparat-kvitto-rad";
 import { ChecklistaIkon, DokumentIkon, HusKronorIkon, KameraIkon } from "@/components/oversiktsikoner";
 
@@ -115,7 +117,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Oversikt({
   searchParams,
 }: {
-  searchParams: Promise<{ ansluten?: string; sparat?: string; tillagd?: string; ny?: string }>;
+  searchParams: Promise<{ ansluten?: string; sparat?: string; tillagd?: string; ny?: string; losenord?: string }>;
 }) {
   // hamtaAnvandare ar cachad per begaran (rot-layouten har redan kallat den)
   // och gor inga databasanrop utan session.
@@ -338,6 +340,7 @@ export default async function Oversikt({
           ar tillfallig (docs/design.md, "Översikten, ny form"). */}
       {/* Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
           "Kvittosidorna, ny form"). Tillfallig, som bekraftelsen nedan. */}
+      {sok?.losenord === "sparat" ? <GronRad>{LOSENORDET_SPARAT}</GronRad> : null}
       {sparatKvitto ? <SparatKvittoRad {...sparatKvitto} /> : null}
       {tidigareBostad ? <TillagdRad ny={bostadsnamn} tidigare={tidigareBostad.namn} /> : null}
       {nyssAnsluten ? (

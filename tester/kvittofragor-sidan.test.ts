@@ -145,7 +145,7 @@ describe("Villagatan: ett kvitto utan projekt efter försäljningen", () => {
     await seeda();
     const { html, text } = await deklarationen();
     expect(html).toMatch(/<li[^>]*data-fraga="kvitto"(?![^>]*data-besvarad)[^>]*>/);
-    expect(text).toContain("|SNICKERI NORD AB, 50 287,50 kr: vad gällde kvittot?|");
+    expect(text).toContain("|SNICKERI NORD AB, 50 287,50 kr: vilket arbete hör kvittot till?|");
     expect(text, "inga belopp").not.toContain(RAD_INKOPSPRIS);
 
     // Fragan i taget: bostaden har Fönstren, sa fragan visar arbetet och

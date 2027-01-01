@@ -8,7 +8,6 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/export/deklaration-actions", () => ({
   kopplaKvittotTillProjektet: vi.fn(async () => ({})),
-  sparaRaknasInteMed: vi.fn(async () => ({})),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {}, replace: () => {}, prefetch: () => {} }),
@@ -30,7 +29,7 @@ describe("Vad gällde kvittot?", () => {
     document.body.append(rot);
     const r = createRoot(rot);
     await act(async () => {
-      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: false, sorteras: true, sald: false, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
+      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
     });
     expect(rot.querySelector("[data-nytt-projekt]"), "förutsättningen: länken syns inte före trycket").toBeNull();
     const knapp = [...rot.querySelectorAll("button")].find((b) => b.textContent === LAGG_I_ETT_PROJEKT);
@@ -45,52 +44,5 @@ describe("Vad gällde kvittot?", () => {
     expect(url.searchParams.getAll("k")).toEqual([ID]);
     expect(url.searchParams.get("tillbaka")).toBe(`/kostnad/${ID}`);
     await act(async () => r.unmount());
-  });
-});
-
-// Fynd 10 i testrundan 2026-12-21: "så kommer frågan tillbaka" lovar en fråga
-// som bara finns i en deklaration, alltså efter försäljningen.
-const T = await import("@/lib/deklaration-text");
-describe("Räknas inte med: hjälptexten före och efter försäljningen", () => {
-  async function hjalptext(sald: boolean): Promise<string> {
-    const rot = document.createElement("div");
-    document.body.append(rot);
-    const r = createRoot(rot);
-    await act(async () => {
-      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: true, sorteras: true, sald, projekt: [] }));
-    });
-    const p = rot.querySelector("[data-vad-gallde-kvittot] h2 + p");
-    if (!p) throw new Error("Hjälptexten under rubriken finns inte");
-    const text = p.textContent ?? "";
-    await act(async () => r.unmount());
-    rot.remove();
-    return text;
-  }
-
-  it("före försäljningen lovar den ingen fråga", async () => {
-    expect(await hjalptext(false)).toBe(T.RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN);
-  });
-
-  it("efter försäljningen säger den att frågan kommer tillbaka", async () => {
-    expect(await hjalptext(true)).toBe(T.RAKNAS_INTE_MED_HJALP);
-  });
-});
-
-// Sorteringen hör till deklarationsförslaget (docs/design.md, "Fliken Underlag
-// och deklarationsförslaget"). Utan ett förslag syns kortet bara för ett
-// kvitto hon valt bort, och valet går alltid att ångra.
-describe("utan ett deklarationsförslag", () => {
-  it("säger valet och går att ångra, men ber inte om sortering", async () => {
-    const rot = document.createElement("div");
-    document.body.append(rot);
-    const r = createRoot(rot);
-    await act(async () => {
-      r.render(createElement(VadGalldeKvittot, { kostnadId: ID, raknasInte: true, sorteras: false, sald: false, projekt: [{ id: "p", namn: "Altanen", underrad: null }] }));
-    });
-    expect(rot.querySelector("h2 + p")?.textContent).toBe(T.VALT_ATT_INTE_RAKNA_MED);
-    expect([...rot.querySelectorAll("button")].map((b) => b.textContent)).toEqual([T.RAKNA_MED_DET_IGEN]);
-    expect(rot.querySelector<HTMLInputElement>('input[name="raknas_inte_med"]')?.value).toBe("angra");
-    await act(async () => r.unmount());
-    rot.remove();
   });
 });

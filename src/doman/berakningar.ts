@@ -307,16 +307,37 @@ export function bostadensAndel(rad: Kostnadsrad): number {
   return Math.max(0, 1 - privatAndel);
 }
 
+interface BortvaltFakta {
+  arkiverad: boolean;
+  raknas_inte_med: boolean | null;
+  rader: readonly { fordelningar: readonly { projekt_id: string | null }[] }[];
+}
+
+/** Hon har valt att inte rakna med kvittot: svaret "Räkna inte med det", eller
+ *  det aldre "Hör inte till bostaden" (arkiverad) som slogs ihop med det
+ *  2027-01-01. Ligger en del av kvittot i ett arbete galler svaret bara det
+ *  som ar kvar, och kvittot raknas: kvittots sida lossar arbetet nar svaret
+ *  ges dar, fragan i deklarationen gor det inte. */
+export function arBortvalt(kostnad: BortvaltFakta): boolean {
+  if (kostnad.arkiverad) return true;
+  return kostnad.raknas_inte_med === true && !kostnad.rader.some((r) => r.fordelningar.some((f) => f.projekt_id !== null));
+}
+
 /**
  * Vad som raknas av ett kvitto i appens summor, i oren: den del som hor till
- * bostaden (bostadensBelopp), efter ROT och forsakringsersattning. Utkast och arkiverade kvitton raknas inte. Det ENDA
+ * bostaden (bostadensBelopp), efter ROT och forsakringsersattning. Utkast och bortvalda kvitton raknas inte. Det ENDA
  * svaret pa "vad raknas av det har kvittot" – "Inlagt {ar}", "Totalt inlagt"
  * och kvittolistans arsrubriker summerar alla detta, och avrundar forst pa
  * summan.
  */
 export function inlagtForKostnad(kostnad: Kostnad): number {
-  if (kostnad.arkiverad) return 0;
-  if (arUtkast(kostnad)) return 0;
+  return arBortvalt(kostnad) ? 0 : bostadensKostnad(kostnad);
+}
+
+/** Det kvittot ar vart for bostaden, ocksa nar hon valt att inte rakna med
+ *  det: underlagets Återstår och raden Räknas inte med visar beloppet. */
+export function bostadensKostnad(kostnad: Kostnad): number {
+  if (kostnad.arkiverad || arUtkast(kostnad)) return 0;
   // Bostadsdelen minus ROT och forsakring – privat del bort forst, ROT
   // darefter (avdragsgrundandeBelopp).
   return avdragsgrundandeBelopp(kostnad);

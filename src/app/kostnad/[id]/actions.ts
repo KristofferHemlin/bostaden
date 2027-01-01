@@ -477,32 +477,25 @@ export async function delaUppKostnad(
 }
 
 /**
- * "Hör inte till bostaden" i kvittots andringslage (docs/design.md, direkt
- * under privatfaltet): markerar hela kvittot som utanfor underlaget, eller
- * for tillbaka det. Fas 1 i genomgangen var till 2026-11-13 det enda stallet
- * markeringen gick att satta, och genomgangen ar riven sedan dess.
- *
- * Den tar inte bort nagot: bilagan och beloppet ligger kvar, och samma
- * kontroll for tillbaka kvittot. En koppling till ett projekt lossas daremot,
- * som i fas 1 – ett kvitto som inte hor till bostaden hor inte till nagon av
- * dess atgarder, och star det kvar under projektet ser det ut att raknas dar.
- * Privata rader rors inte. Ingen omdirigering: en andring pa sidan byter
- * aldrig sida (docs/design.md, "En åtgärd på en rad byter aldrig sida").
+ * "Räkna inte med det" och "Räkna med det igen" pa kvittots sida (docs/design.md,
+ * "Räkna inte med det finns för alla kvitton"). Galler varje kvitto, ocksa ett
+ * som ligger i ett arbete och fore forsaljningen. Kopplingen till arbetet
+ * lossas: lag den kvar skulle berakningen fortfarande rakna kvittot. Bilagan,
+ * beloppet och privata delar ligger kvar, och ett arbete som blir tomt tas
+ * bort. Ingen omdirigering: en andring pa sidan byter aldrig sida.
  */
-export async function sattHorInteTillBostaden(
-  kostnadId: string,
-  horInte: boolean,
-): Promise<{ fel?: string }> {
+export async function sattRaknasInteMed(kostnadId: string, inte: boolean): Promise<{ fel?: string }> {
   const { bostadId, anvandareId } = await kravBostad();
-  const kostnad = await prisma.kostnad.findFirst({
-    where: { id: kostnadId, bostad_id: bostadId },
-    select: { id: true },
-  });
-  if (!kostnad) return { fel: "Kvittot hittades inte." };
-
   try {
-    await prisma.$transaction(async (tx) => {
-      if (horInte) {
+    const hittades = await prisma.$transaction(async (tx) => {
+      // Vagen tillbaka slacker ocksa `arkiverad`, det aldre svaret "Hör inte
+      // till bostaden".
+      const { count } = await tx.kostnad.updateMany({
+        where: { id: kostnadId, bostad_id: bostadId },
+        data: inte ? { raknas_inte_med: true } : { raknas_inte_med: null, arkiverad: false },
+      });
+      if (count !== 1) return false;
+      if (inte) {
         const arbeten = await arbetenForKvittot(tx, bostadId, kostnadId);
         await tx.radfordelning.deleteMany({
           where: { projekt_id: { not: null }, kostnadsrad: { kostnad_id: kostnadId, kostnad: { bostad_id: bostadId } } },
@@ -510,13 +503,11 @@ export async function sattHorInteTillBostaden(
         await oppnaSammaDelIgen(tx, bostadId, arbeten);
         await taBortTommaArbeten(tx, bostadId, arbeten);
       }
-      await tx.kostnad.updateMany({
-        where: { id: kostnadId, bostad_id: bostadId },
-        data: { arkiverad: horInte },
-      });
+      return true;
     });
+    if (!hittades) return { fel: "Kvittot hittades inte." };
   } catch (fel) {
-    return { fel: serverfelMeddelande(fel, { sida: "kostnad/[id]", anrop: "sattHorInteTillBostaden", anvandareId }) };
+    return { fel: serverfelMeddelande(fel, { sida: "kostnad/[id]", anrop: "sattRaknasInteMed", anvandareId }) };
   }
 
   revalideraKostnadsvyer(kostnadId);

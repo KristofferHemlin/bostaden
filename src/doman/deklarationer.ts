@@ -79,7 +79,7 @@ export interface Kvittofraga {
   /** Kvittots id, eller projektets for "vantar_pa_fragor". */
   id: string;
   skal: Kvittoskal;
-  /** Leverantoren, kvittots namn eller projektets namn. */
+  /** Det hon skrev om kvittot, annars leverantoren, eller projektets namn. */
   namn: string;
   /** Oren, kvittots totalbelopp, eller projektets belopp. Null for ett
    *  utkast. */

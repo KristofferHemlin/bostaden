@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as T from "@/lib/underlag-text";
-import { VALT_ATT_INTE_RAKNA_MED } from "@/lib/deklaration-text";
 import { OPPNA_FORSLAGET } from "@/components/oversikt/klar-deklaration";
 import * as P from "@/lib/paminnelser/texter";
 
@@ -89,7 +88,6 @@ const RADER: Record<string, string[]> = {
   "Översikten, förslag på gång, flera försäljningar": [T.FORTSATT_SPARADE],
   "Tillbakalänken i en fråga som öppnat en egen sida": [T.TILL_FORSLAGET],
   "Översikten, knappen när det är klart": [OPPNA_FORSLAGET],
-  "Kvittots sida utan förslag, valt att inte räkna med": [VALT_ATT_INTE_RAKNA_MED],
   "Vårens mejl, rubrik": [P.DEKLARERA_RUBRIK],
   "Vårens mejl": [P.DEKLARERA_RAD],
   "Kortet om deklarationen och vårens mejl": [P.DEKLARERA_TVA_VAGAR],

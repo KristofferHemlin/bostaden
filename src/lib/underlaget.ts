@@ -4,12 +4,12 @@
 // oversikten – summeraInlagt: bostadens del efter ROT och forsakring.
 //
 // Ett kvitto som aldrig kan raknas star for sig med sitt skal och ar inte med
-// i summan: utanfor bostaden, bortvalt, daterat fore kopet, eller arbete hon
+// i summan: bortvalt, daterat fore kopet, eller arbete hon
 // sagt gjordes efter forsaljningen.
 //
 // Ren: fakta kommer ur hamtaDeklarationerna.
 
-import { arUtkast, avrunda, inlagtForKostnad, kostnadensAr, summeraInlagt } from "@/doman/berakningar";
+import { arBortvalt, arUtkast, avrunda, inlagtForKostnad, kostnadensAr, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Deklaration } from "@/doman/deklarationer";
 import type { Kostnad } from "@/doman/typer";
@@ -64,7 +64,6 @@ export interface Underlagsvy {
   fran: string | null;
 }
 
-export const NOT_UTANFOR_BOSTADEN = "Hör inte till bostaden";
 export const NOT_BORTVALT = "Du har valt att inte räkna med det";
 export const NOT_FORE_KOPET = "Daterat före köpet";
 export const NOT_ARBETE_EFTER = "Arbetet gjordes efter försäljningen";
@@ -72,8 +71,7 @@ export const NOT_DATERAT_EFTER = "Daterat efter försäljningen";
 
 /** Varfor kvittot aldrig kan raknas, eller null. */
 function varforInteMed(k: Kostnad, inkopsdatum: string, forsaljningsdatum: string | null): string | null {
-  if (k.arkiverad) return NOT_UTANFOR_BOSTADEN;
-  if (k.raknas_inte_med === true) return NOT_BORTVALT;
+  if (arBortvalt(k)) return NOT_BORTVALT;
   if (dateratForeTilltradet(k.dokumentdatum, inkopsdatum)) return NOT_FORE_KOPET;
   if (efterForsaljningen(k, forsaljningsdatum) === "nej") return NOT_ARBETE_EFTER;
   return null;
@@ -109,7 +107,7 @@ export function byggUnderlaget(vy: Deklarationsvy, d: Deklaration): Underlagsvy 
       belopp: rad.totalbelopp,
       kostnad: avrunda(inlagtForKostnad(k)),
       // Avdragen, men aldrig "räknas med": har raknas inget avdrag.
-      avgar: k.arkiverad ? [] : avgarRader({ ...avgarForKvitto(k, true), raknasMed: null }),
+      avgar: arBortvalt(k) ? [] : avgarRader({ ...avgarForKvitto(k, true), raknasMed: null }),
       notering:
         skal ?? (efterForsaljningen(k, forsaljningsdatum) === "obesvarad" ? NOT_DATERAT_EFTER : null),
     };

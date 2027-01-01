@@ -183,7 +183,7 @@ export function byggRedigeradeRader({
     return {
       fel:
         'Privatbeloppet måste vara mindre än kvittots totalbelopp. Är allt ' +
-        'privat hör kvittot hemma i "Hör inte till bostaden".',
+        'privat väljer du "Räkna inte med det" på kvittots sida.',
     };
   }
 

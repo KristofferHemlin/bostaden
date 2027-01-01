@@ -184,7 +184,7 @@ const KVITTOT_OKANT = "Kvittot hittades inte.";
 /** "Räkna inte med det", eller att det svaret angras, for ett kvitto som
  *  efter forsaljningen saknar projekt, belopp eller betaldatum (CLAUDE.md,
  *  "Kvittona efter försäljningen"). Svaret ligger pa kvittot och ar
- *  gemensamt for bostaden. Ingen berakning laser det. */
+ *  gemensamt for bostaden. */
 export async function sparaRaknasInteMed(
   _foreg: DeklarationssvarResultat,
   formData: FormData,
@@ -195,6 +195,8 @@ export async function sparaRaknasInteMed(
   if (svar !== "ja" && svar !== "angra") return { fel: "Välj ett svar." };
   if (!arGiltigtId(kostnadId)) return { fel: KVITTOT_OKANT };
   try {
+    // Arbetet lossas inte har, som pa kvittots sida: ligger en del av kvittot i
+    // ett arbete galler svaret det som ar kvar.
     const { count } = await prisma.kostnad.updateMany({
       where: { id: kostnadId, bostad_id: bostadId, arkiverad: false },
       data: { raknas_inte_med: svar === "ja" ? true : null },

@@ -30,7 +30,7 @@ import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { bidragAvgarRad, forsakringAvgarRad, raknasMedRad } from "@/lib/kvittolista";
-import { avrunda, erhalletBidragForKostnad, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
+import { arBortvalt, avrunda, erhalletBidragForKostnad, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
 import { innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { enkelPrivatUppdelning } from "@/lib/kostnadsuppdelning";
@@ -189,11 +189,13 @@ export default async function KostnadSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       bakLank={{ ...bakLank, text: await tillbakansNamn(bakLank.href, bostadId, anvandareId, bakLank.text) }}
+      // Varje kort har sin egen ram; en till runt om gav tva kanter.
+      egnaKort
     >
       <KvittoKort
         kostnadId={kostnad.id}
         bilagor={bilagor}
-        arkiverad={kostnad.arkiverad}
+        raknasInte={arBortvalt(domanKostnad)}
         projekt={projekt}
         sorteras={sorteras}
         lasVarden={{
@@ -234,13 +236,11 @@ export default async function KostnadSida({
           // arkiverat): da raknas det inte, och sidan fragar vad det gallde
           // (CLAUDE.md, "Kvittona efter försäljningen").
           utanProjekt:
-            (sorteras || kostnad.raknas_inte_med === true) &&
-            !kostnad.arkiverad &&
+            sorteras &&
+            !arBortvalt(domanKostnad) &&
             kopplatProjektId === "" &&
             !raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad))
               ? {
-                  raknasInte: kostnad.raknas_inte_med === true,
-                  sald: bostad.forsaljningsdatum !== null,
                   projekt: projekt.map((p) => ({ id: p.id, namn: p.namn, underrad: p.arText })),
                 }
               : null,

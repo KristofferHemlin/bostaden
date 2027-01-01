@@ -313,11 +313,11 @@ describe("ett kvitto utan datum i projektet", () => {
 //
 // Ordningen prövas par för par: varje fall har bara de två tillstånd paret
 // gäller, så att en omkastad ordning fäller det fall som heter som paret.
-describe("Hör inte till bostaden, i ett projekt", () => {
+describe("Räknas inte med, i ett projekt", () => {
   /** Tillståndstexten för ett arkiverat kvitto, ur design.md. */
   const horInte = () => {
     const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
-    const m = design.match(/Raden ska i stället bära leverantör och datum som varje annan rad, tillståndstexten \*([^*]+)\*/);
+    const m = design.match(/Raden bär leverantören som varje annan rad, tillståndstexten \*([^*]+)\*/);
     if (!m) throw new Error('design.md saknar "tillståndstexten *…*" för ett arkiverat kvitto');
     return m[1];
   };

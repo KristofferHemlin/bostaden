@@ -155,13 +155,13 @@ describe("vad en halvfärdig användare ser", () => {
     // Ett enda kvitto utan projekt – kortet visas inte då (docs/design.md).
     expect(s.textContent).not.toMatch(/kvitton utan projekt/);
     const markerat = [...s.querySelectorAll("a")].find((a) => a.getAttribute("href") === `/kostnad/${ids.markerat}`);
-    expect(markerat?.textContent).toContain("Hör inte till bostaden");
+    expect(markerat?.textContent).toContain("Räknas inte med");
   });
 
   it("det markerade kvittots sida säger varför det inte räknas", async () => {
     const s = await sida(KostnadSida({ params: Promise.resolve({ id: ids.markerat }), searchParams: Promise.resolve({}) }));
     inget(s, "det markerade kvittot");
-    expect(s.textContent).toContain("Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.");
+    expect(s.textContent).toContain("Räknas inte med");
   });
 
   // Hogarna ersatte projektlistan 2026-12-21.
@@ -204,7 +204,7 @@ describe("vad en halvfärdig användare ser", () => {
     // 2026-12-27, forslag A; till dess ledde fragan alltid dit direkt).
     const kvittot = await sida(Fragan(`kvitto-${ids.fri}`));
     inget(kvittot, "frågan om kvittot");
-    expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Colorama, 1 200 kr: vad gällde kvittot?");
+    expect(kvittot.querySelector("h1")?.textContent?.replace(/[\u00a0\u202f]/g, " ")).toBe("Färg till sovrummet, 1 200 kr: vilket arbete hör kvittot till?");
     const tillHogarna = [...kvittot.querySelectorAll("a[data-nytt-projekt]")].map((a) => a.getAttribute("href"));
     // Med vägen tillbaka till deklarationen, så att Räkna inte med det och
     // ett sparat svar leder dit och inte till sorteringen (beslutat av

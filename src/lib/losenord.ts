@@ -11,3 +11,8 @@ export function losenordsfel(losenord: string): string | null {
   }
   return null;
 }
+
+/** Startskarmen efter ett nytt losenord, med den grona raden som sager det
+ *  (docs/design.md, "Inloggningssidan"). */
+export const LOSENORDET_SPARAT_ADRESS = "/?losenord=sparat";
+export const LOSENORDET_SPARAT = "Ditt nya lösenord är sparat.";

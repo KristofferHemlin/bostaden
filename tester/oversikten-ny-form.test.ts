@@ -375,6 +375,20 @@ describe("när deklarationen är klar", () => {
   });
 });
 
+// Beslutat av Kristoffer 2027-01-01 (docs/design.md, "Inloggningssidan").
+describe("efter ett nytt lösenord", () => {
+  async function rader(sok: Record<string, string>): Promise<string[]> {
+    const div = document.createElement("div");
+    div.innerHTML = renderToStaticMarkup((await OversiktSida({ searchParams: Promise.resolve(sok) })) as ReactElement);
+    return [...div.querySelectorAll('[role="status"] > p')].map((p) => p.textContent ?? "");
+  }
+  it("en grön rad säger att det är sparat, och annars ingen rad", async () => {
+    seeda();
+    expect(await rader({ losenord: "sparat" })).toEqual([ur(/Startskärmen säger då \*"([^"]+)"\*/)]);
+    expect(await rader({})).toEqual([]);
+  });
+});
+
 describe("bostadsväljaren", () => {
   it("arket heter Dina bostäder, och raderna har adress, upplåtelseform och bocken på den aktiva", async () => {
     const lista = {

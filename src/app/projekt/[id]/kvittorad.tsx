@@ -8,6 +8,7 @@
 // overst pa tva rader, leverantor och datum dampat under. Saknas anteckning
 // ar leverantoren huvudtext och andraraden bara datumet.
 
+import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { Kvittorad } from "@/components/kvittorad";
 import { avrunda, beloppForKostnad, rotForBelopp } from "@/doman/berakningar";
 import { vadKvittotVantarPa } from "@/doman/genomgang";
@@ -15,7 +16,6 @@ import type { Kostnad } from "@/doman/typer";
 import { formateraKronor } from "@/lib/format";
 import { BILAGA_FINNS, BILAGA_SAKNAS, raknasMedText } from "@/lib/kvittolista";
 import {
-  HOR_INTE_TILL_BOSTADEN,
   SAKNAR_DATUM,
   RAKNAS_INTE_EFTER_FORSALJNINGEN,
   RAKNAS_INTE_FORE_TILLTRADET,
@@ -48,8 +48,8 @@ export function ProjektetsKvittorad({
 }) {
   // Kvittot ligger i fordelningens bas men nollas i steg 3 (docs/design.md,
   // "Ett kvitto som ingår i basen men inte i avdraget säger det på sin rad").
-  // Leverantor och datum star kvar, som pa raden for "Hör inte till
-  // bostaden" i kvittolistan – datumet ar det skalet handlar om. ROT-raden
+  // Leverantor och datum star kvar, som pa raden for "Räknas inte
+  // med" i kvittolistan – datumet ar det skalet handlar om. ROT-raden
   // star ocksa kvar: kvittot ar med i summan ovanfor, och utan den gar
   // summan inte att stamma av mot raderna.
   // Tillträdet avgor fore betalningen: ett obetalt kvitto fore tilltradet
@@ -58,7 +58,7 @@ export function ProjektetsKvittorad({
   // hålla").
   // Arkiverat avgor fore bada (docs/design.md, "Ett arkiverat kvitto i ett
   // projekt säger ingenting om att det är arkiverat"): det ingar inte i
-  // summan, sa raden sager "Hör inte till bostaden" med dampat belopp och
+  // summan, sa raden sager "Räknas inte med" med dampat belopp och
   // utan ROT-rad – som i kvittolistan, dar ingenting raknas och inget finns
   // att dra av fran.
   const tillstand = projektradensTillstand(k, granser);
@@ -90,7 +90,7 @@ export function ProjektetsKvittorad({
       // troskeln) som vantar pa betaldatumet.
       tillstand={
         arkiverad
-          ? HOR_INTE_TILL_BOSTADEN
+          ? RAKNAS_INTE_MED
           : tillstand === "fore_tilltradet"
             ? RAKNAS_INTE_FORE_TILLTRADET
             : tillstand === "efter_forsaljningen"

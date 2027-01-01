@@ -14,6 +14,7 @@ import {
   bostadensBelopp,
   erhalletBidragForKostnad,
   forsakringForKostnad,
+  arBortvalt,
   inlagtForKostnad,
   kostnadensAr,
   privatBelopp,
@@ -163,7 +164,7 @@ export function arbetetsAvdragsRad(paKvittona: number, rot: number, forsakring: 
 
 /** Den dampade raden under en rad med privat del: "varav 1 000 kr hörde inte
  *  till bostaden, avgår" (docs/design.md, Listrader). Samma ord som valet
- *  "Hör inte till bostaden". Utan privat del ingen rad. */
+ *  av den privata delen. Utan privat del ingen rad. */
 export function privatAvgarRad(privatBelopp: number | null): string | undefined {
   if (privatBelopp === null || privatBelopp <= 0) return undefined;
   return `varav ${formateraKronor(privatBelopp)} hörde inte till bostaden, avgår`;
@@ -193,7 +194,7 @@ export function privatAvgarRad(privatBelopp: number | null): string | undefined 
  * Parametern ar obligatorisk, sa att ingen skarm kan glomma fragan.
  */
 export function raknasMedRad(kostnad: Kostnad, raknasAldrig: boolean): string | null {
-  if (kostnad.arkiverad || kostnad.totalbelopp === null || raknasAldrig) return null;
+  if (arBortvalt(kostnad) || kostnad.totalbelopp === null || raknasAldrig) return null;
   const raknas = avrunda(inlagtForKostnad(kostnad));
   if (raknas === kostnad.totalbelopp) return null;
   return `${formateraKronor(raknas)} räknas med`;
@@ -281,7 +282,7 @@ export function delAv(kvittonamn: string): string {
  * utkast och ett med svaret "Räkna inte med det" – de sager det sjalva.
  */
 export function raknasMedIListan(kostnad: Kostnad, raknasAldrig: boolean): string | null {
-  if (kostnad.arkiverad || arUtkast(kostnad) || kostnad.raknas_inte_med === true || raknasAldrig) return null;
+  if (arBortvalt(kostnad) || arUtkast(kostnad) || raknasAldrig) return null;
   // Utan datum hor det inte till nagot ar och raknas inte an.
   if (kostnad.dokumentdatum === null) return null;
   return raknasMedText(avrunda(inlagtForKostnad(kostnad)));

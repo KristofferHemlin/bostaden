@@ -5,8 +5,8 @@
 // aldrig i redigerbart lage. Lasläget ar ett huvudkort ("{leverantör} ·
 // {datum}", vad det gallde som rubrik, totalbeloppet stort och "{x} räknas
 // med" till hoger), bilagan som en rad med miniatyr, uppgiftsraderna och sist
-// ett kort med atgarderna: Ändra uppgifterna, Dela upp kvittot, Hör inte till
-// bostaden och Ta bort kvittot.
+// ett kort med atgarderna: Ändra uppgifterna, Dela upp kvittot, Räkna inte
+// med det och Ta bort kvittot.
 //
 // Andringslaget ar samma sida, ingen navigering, men det visas som ett lager
 // over hela skarmen med topprad (Avbryt och titeln) och Spara fast i foten.
@@ -33,7 +33,7 @@ import {
   taBortKostnad,
   type KostnadRedigeraResultat,
 } from "./actions";
-import { HorInteTillBostaden } from "./hor-inte-till-bostaden";
+import { RaknaInteMed } from "./rakna-inte-med";
 import { VadGalldeKvittot } from "./vad-gallde-kvittot";
 import { HOR_INTE_TILL_NAGOT_PROJEKT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { Bilagerad, Bilagor } from "./bilagor";
@@ -106,8 +106,6 @@ interface LasVarden {
    *  försäljningen"): market star i stallet for raknasMed, och kortet
    *  "Vad gällde kvittot?" under huvudkortet. Null for alla andra. */
   utanProjekt: {
-    raknasInte: boolean;
-    sald: boolean;
     projekt: { id: string; namn: string; underrad: string | null }[];
   } | null;
   /** "Tillagt av …" (src/lib/samagande.ts), eller null – ensam agare, eller
@@ -128,7 +126,7 @@ interface RedigeraVarden {
 export function KvittoKort({
   kostnadId,
   bilagor,
-  arkiverad,
+  raknasInte,
   projekt,
   sorteras,
   lasVarden,
@@ -138,7 +136,8 @@ export function KvittoKort({
 }: {
   kostnadId: string;
   bilagor: Bilagevy[];
-  arkiverad: boolean;
+  /** Hon har valt att inte rakna med kvittot. */
+  raknasInte: boolean;
   projekt: Projektval[];
   /** Lasaren har ett deklarationsforslag pa gang: arbetet gar att valja. */
   sorteras: boolean;
@@ -167,9 +166,8 @@ export function KvittoKort({
         kostnadId={kostnadId}
         bilagor={bilagor}
         varden={lasVarden}
-        arkiverad={arkiverad}
+        raknasInte={raknasInte}
         dold={redigerar}
-        sorteras={sorteras}
         onAndra={() => setRedigerar(true)}
       />
       {redigerar ? (
@@ -212,19 +210,17 @@ function LasVy({
   kostnadId,
   bilagor,
   varden,
-  arkiverad,
+  raknasInte,
   dold,
-  sorteras,
   onAndra,
 }: {
   kostnadId: string;
   bilagor: Bilagevy[];
   varden: LasVarden;
-  arkiverad: boolean;
+  raknasInte: boolean;
   /** Andringslaget ligger over skarmen: lasläget doljs for skarmlasaren och
    *  stannar monterat, sa att det star kvar dar det var efter Avbryt. */
   dold: boolean;
-  sorteras: boolean;
   onAndra: () => void;
 }) {
   const [radera, raderaAction, raderar] = useActionState(taBortKostnad, START);
@@ -255,9 +251,9 @@ function LasVy({
           <p className="whitespace-nowrap font-rubrik text-3xl tabular-nums text-text-primar" data-totalbelopp="">
             {varden.belopp}
           </p>
-          {varden.utanProjekt ? (
+          {raknasInte || varden.utanProjekt ? (
             <p className="font-granssnitt text-sm text-text-sekundar" data-utan-projekt="">
-              {varden.utanProjekt.raknasInte ? RAKNAS_INTE_MED : HOR_INTE_TILL_NAGOT_PROJEKT}
+              {raknasInte ? RAKNAS_INTE_MED : HOR_INTE_TILL_NAGOT_PROJEKT}
             </p>
           ) : varden.raknasMed ? (
             <p className="font-granssnitt text-sm text-text-klart" data-raknas-med="">
@@ -268,14 +264,8 @@ function LasVy({
       </Kort>
       </div>
 
-      {varden.utanProjekt && !arkiverad ? (
-        <VadGalldeKvittot
-          kostnadId={kostnadId}
-          raknasInte={varden.utanProjekt.raknasInte}
-          sorteras={sorteras}
-          sald={varden.utanProjekt.sald}
-          projekt={varden.utanProjekt.projekt}
-        />
+      {varden.utanProjekt && !raknasInte ? (
+        <VadGalldeKvittot kostnadId={kostnadId} projekt={varden.utanProjekt.projekt} />
       ) : null}
 
       {/* Bilagan som en rad: miniatyr, "Kvittot" och antalet bilder. */}
@@ -328,11 +318,6 @@ function LasVy({
             {varden.tillagtAv}
           </p>
         ) : null}
-        {arkiverad ? (
-          <p className="mt-2 font-granssnitt text-sm text-text-sekundar">
-            Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.
-          </p>
-        ) : null}
       </Kort>
 
       {/* Atgarderna samlade i ett kort (docs/design.md, "Kvittosidorna, ny
@@ -345,7 +330,7 @@ function LasVy({
         <Link href={`/kostnad/${kostnadId}/dela`} className={ATGARD_KLASS}>
           Dela upp kvittot
         </Link>
-        <HorInteTillBostaden kostnadId={kostnadId} arkiverad={arkiverad} knappKlass={ATGARD_KLASS} />
+        <RaknaInteMed kostnadId={kostnadId} raknasInte={raknasInte} knappKlass={ATGARD_KLASS} />
         {bekraftaRadera ? (
           <div className="p-4">
             <RaderaKvittoFraga

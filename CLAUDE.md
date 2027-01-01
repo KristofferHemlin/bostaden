@@ -523,7 +523,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 **Utan ett valt förslag ställer appen inga deklarationsfrågor, ber inte om sortering och visar inga avdragsbelopp.** Det gäller varje skärm, också en gammal länk: sidorna inne i förslaget leder till sidan före det. Där den här filen säger att deklarationen frågar eller väntar på svar menas ett förslag hon har börjat på.
 
-**Underlaget är det hon har sparat, inte vad hon får dra av.** Köpet, försäljningen och kvittona, summerade som i kvittolistan: bostadens del efter ROT och försäkringsersättning. Ingen tidsgräns, tröskel, skickfaktor eller ägarandel räknas in. Ett kvitto som hon sagt inte hör till bostaden, som hon valt bort, som är daterat före köpet eller vars arbete gjordes efter försäljningen är inte med i summan, men finns i filen med sitt skäl. Den som köpt in sig får inte kvitton från före sitt köp, och en delförsäljning har kvittona till och med sin dag. **Saknas en fil laddas ingenting ner**, eftersom en ofullständig fil ser hel ut.
+**Underlaget är det hon har sparat, inte vad hon får dra av.** Köpet, försäljningen och kvittona, summerade som i kvittolistan: bostadens del efter ROT och försäkringsersättning. Ingen tidsgräns, tröskel, skickfaktor eller ägarandel räknas in. Ett kvitto som hon valt att inte räkna med, som är daterat före köpet eller vars arbete gjordes efter försäljningen är inte med i summan, men finns i filen med sitt skäl. Den som köpt in sig får inte kvitton från före sitt köp, och en delförsäljning har kvittona till och med sin dag. **Saknas en fil laddas ingenting ner**, eftersom en ofullständig fil ser hel ut.
 
 **Att markera bostaden som såld frågar bara om köpekontraktets datum.** Försäljningspriset är en fråga i förslaget.
 
@@ -574,7 +574,9 @@ Frågorna per försäljning:
 
 **Skälet är att *Klar* ska betyda klar.** Till dess kunde deklarationen stå som klar medan ett kvitto på 50 287,50 kr inte räknades, och det enda som sa det var ordet *Preliminärt*. Kristoffer missade det själv i produktionen.
 
-**Inga tal ändras av regeln.** Ett kvitto i ett projekt räknas som förut, och *räknas inte med* ger samma tal som ett kvitto utan projekt gav förut. Svaret sparas på kvittot, i `kostnad.raknas_inte_med`, och är gemensamt för bostaden, som svaret om arbetet före försäljningen. Läggs kvittot i ett projekt töms svaret, så att ett kvitto som senare tas ur projektet blir en obesvarad fråga igen.
+**Inga avdrag ändras av regeln.** Ett kvitto i ett projekt räknas som förut, och *räknas inte med* ger samma tal som ett kvitto utan projekt gav förut. Svaret sparas på kvittot, i `kostnad.raknas_inte_med`, och är gemensamt för bostaden, som svaret om arbetet före försäljningen. Läggs kvittot i ett projekt töms svaret, så att ett kvitto som senare tas ur projektet blir en obesvarad fråga igen.
+
+**Räkna inte med det finns för alla kvitton – beslutat av Kristoffer 2027-01-01.** Också för ett kvitto som ligger i ett projekt, och före försäljningen. Det ersatte *Hör inte till bostaden*, som gjorde samma sak. Ett sådant kvitto ger inget avdrag och ingår inte i någon summa i appen, och kopplingen till projektet lossas. Äldre kvitton med `kostnad.arkiverad` räknas på samma sätt.
 
 **Urvalet är detsamma som *Återstår* i underlaget** – de kvitton som där kan ändra talen – och omfattar alltså inte ett kvitto daterat före tillträdet, eller efter försäljningen med svaret att arbetet gjordes efter. Ett kvitto daterat efter försäljningen med frågan om arbetet obesvarad får den frågan först. Den som köpt in sig får inga frågor om kvitton från före sin andel, av samma skäl som skickfrågan. En delförsäljning frågar om kvittona fram till och med sin dag.
 

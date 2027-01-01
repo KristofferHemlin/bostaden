@@ -142,10 +142,11 @@ describe("nytt losenord", () => {
     expect(losenordsfel("12345678")).toBeNull();
   });
 
-  it("efter satt losenord ar personen inloggad och hamnar pa startskarmen", async () => {
+  // Hela adressen: "REDIRECT:/" passerade vilken sida som helst.
+  it("efter satt losenord ar personen inloggad och hamnar pa startskarmen, med raden om losenordet", async () => {
     await expect(
       sattNyttLosenord({}, formular({ losenord: "ett-langt-losenord" })),
-    ).rejects.toThrow("REDIRECT:/");
+    ).rejects.toThrow(/^REDIRECT:\/\?losenord=sparat$/);
     expect(h.updateUser).toHaveBeenCalledWith({ password: "ett-langt-losenord" });
   });
 

@@ -19,7 +19,7 @@
 // forst – fore raden "Obetald". Arkiverade kvitton och utkast ar inte med:
 // de har sina egna tillstand.
 
-import { arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
+import { arBortvalt, arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
 import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
@@ -50,10 +50,6 @@ export interface Innehavsgranser {
   inkopsdatum: string;
   forsaljningsdatum: string | null;
 }
-
-// Raden for ett arkiverat kvitto, samma lydelse som kvittolistan
-// (docs/design.md, "Raden visar tillståndet i stället för talet").
-export const HOR_INTE_TILL_BOSTADEN = "Hör inte till bostaden";
 
 /** "varav 43 807,50 kr räknas inte" – efter summan, i samma matt som den
  *  (projektSumma: utan privat del, efter ROT). Tva harda mellanslag, inte
@@ -129,8 +125,8 @@ export function listradensTillstand(
 ): string | null {
   const utanfor = raknasInteRad(k, granser);
   // Obesvarat om arbetet, men svarat om kvittot: det svaret sager mer.
-  if (utanfor === DATERAT_EFTER_FORSALJNINGEN && k.raknas_inte_med === true) return RAKNAS_INTE_MED;
-  return utanfor ?? (k.raknas_inte_med === true ? RAKNAS_INTE_MED : null);
+  if (utanfor === DATERAT_EFTER_FORSALJNINGEN && arBortvalt(k)) return RAKNAS_INTE_MED;
+  return utanfor ?? (arBortvalt(k) ? RAKNAS_INTE_MED : null);
 }
 
 /** Sant for ett kvitto som steg 3 nollar helt, betalt eller inte. */

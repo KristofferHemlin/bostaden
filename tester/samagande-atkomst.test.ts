@@ -151,7 +151,7 @@ import SkickForsaljningSida from "@/app/forsaljning/skick/page";
 import InstallningarSida from "@/app/installningar/page";
 import {
   delaUppKostnad,
-  sattHorInteTillBostaden,
+  sattRaknasInteMed,
   redigeraKostnad,
   revalideraKostnadssida,
   taBortBilagaAction,
@@ -445,9 +445,9 @@ const VAGAR_MED_ID: Vag[] = [
   },
   { vag: "taBortKostnad", anrop: () => taBortKostnad(START, formular({ kostnad_id: KX })), avslag: "fel" },
   { vag: "taBortUtkastRad", anrop: () => taBortUtkastRad(START, formular({ kostnad_id: UX })), avslag: "fel" },
-  // "Hör inte till bostaden" och vägen tillbaka – en action, två riktningar.
-  { vag: "sattHorInteTillBostaden (markera)", anrop: () => sattHorInteTillBostaden(KX, true), avslag: "fel" },
-  { vag: "sattHorInteTillBostaden (ta tillbaka)", anrop: () => sattHorInteTillBostaden(AX, false), avslag: "fel" },
+  // "Räkna inte med det" och vägen tillbaka – en action, två riktningar.
+  { vag: "sattRaknasInteMed (markera)", anrop: () => sattRaknasInteMed(KX, true), avslag: "fel" },
+  { vag: "sattRaknasInteMed (ta tillbaka)", anrop: () => sattRaknasInteMed(AX, false), avslag: "fel" },
   {
     vag: "sparaKostnad (slutfor utkast)",
     anrop: () =>
@@ -898,7 +898,7 @@ describe("tva medlemmar i samma bostad ser samma data", () => {
     loggaIn(DORIS);
     // Ta tillbaka ett kvitto som inte hörde till bostaden – på kvittots sida
     // sedan genomgången revs.
-    expect(await sattHorInteTillBostaden(AX, false)).toEqual({});
+    expect(await sattRaknasInteMed(AX, false)).toEqual({});
     expect(h.db.tabell("kostnad").find((k) => k.id === AX)?.arkiverad).toBe(false);
 
     const utkast = await skapaUtkast();

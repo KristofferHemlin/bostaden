@@ -220,7 +220,7 @@ export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum
   return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;
 }
 // Kvittona efter forsaljningen (CLAUDE.md, "Kvittona efter försäljningen";
-// docs/design.md, "Kvittona efter försäljningen", 2026-12-16). Leverantor,
+// docs/design.md, "Kvittona efter försäljningen", 2026-12-16). Det hon skrev, annars butiken,
 // belopp och datum, som fragan om arbetet efter forsaljningen.
 export function kvittofragansText(k: Kvittofraga): string {
   const om = [k.namn, k.belopp === null ? null : formateraKronor(k.belopp), k.skal === "utan_hog" || k.skal === "utan_datum" ? null : k.datum]
@@ -228,7 +228,7 @@ export function kvittofragansText(k: Kvittofraga): string {
     .join(", ");
   switch (k.skal) {
     case "utan_hog":
-      return `${om}: vad gällde kvittot?`;
+      return `${om}: vilket arbete hör kvittot till?`;
     case "utan_belopp":
       return `${om}: vad kostade det?`;
     case "utan_datum":
@@ -264,14 +264,6 @@ export const HOR_INTE_TILL_NAGOT_PROJEKT = "Inte sorterat";
 export const VAD_GALLDE_KVITTOT = "Vad gällde kvittot?";
 export const LAGG_I_ETT_PROJEKT = "Sortera kvittot";
 export const RAKNA_MED_DET_IGEN = "Räkna med det igen";
-export const RAKNAS_INTE_MED_HJALP =
-  "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen, så kommer frågan tillbaka.";
-/** Fore forsaljningen finns ingen deklaration och ingen fraga som kan komma
- *  tillbaka (fynd 10 i testrundan 2026-12-21). */
-export const RAKNAS_INTE_MED_HJALP_FORE_FORSALJNINGEN =
-  "Du har valt att inte räkna med kvittot. Sortera det, eller räkna med det igen.";
-/** Utan ett deklarationsforslag pa gang: kvittot gar bara att rakna med igen. */
-export const VALT_ATT_INTE_RAKNA_MED = "Du har valt att inte räkna med kvittot.";
 export const FYLL_I_KVITTOT = "Fyll i kvittot";
 export const SVARA_PA_PROJEKTETS_FRAGOR = "Svara på arbetets frågor";
 export const PROJEKTET_VANTAR_PA_MERKOSTNADEN =

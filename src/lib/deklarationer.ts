@@ -5,7 +5,7 @@
 
 import type { SammaDelStatus } from "@/doman/samma-del";
 import "server-only";
-import { arUtkast, kostnadensAr, summeraInlagt } from "@/doman/berakningar";
+import { arBortvalt, arUtkast, kostnadensAr, summeraInlagt } from "@/doman/berakningar";
 import { blankettnamn } from "@/doman/blankett";
 import { bostadsfragornaBesvarade, lasBostadsfragor, reparationsgrenenSlackt } from "@/doman/bostadsfragor";
 import {
@@ -79,7 +79,7 @@ export interface Deklarationsvy {
 export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null; belopp: number }[] {
   const per = new Map<number | null, Kostnad[]>();
   for (const k of kostnader) {
-    if (k.arkiverad || arUtkast(k)) continue;
+    if (arBortvalt(k) || arUtkast(k)) continue;
     const ar = kostnadensAr(k);
     per.set(ar, [...(per.get(ar) ?? []), k]);
   }
@@ -91,14 +91,14 @@ export function betaltPerAr(kostnader: readonly Kostnad[]): { ar: number | null;
 const fakta_forsaljningsdatum = (d: Date | null) => (d ? sparadDag(d) : null);
 
 /** Kvittona daterade efter forsaljningsdatumet, med svaret (CLAUDE.md,
- *  "Försäljningsgränsen"). Samma urval som berakningen: inte arkiverade,
+ *  "Försäljningsgränsen"). Samma urval som berakningen: inte bortvalda,
  *  inte utkast, kvittots datum efter forsaljningen. I datumordning. */
 export function efterForsaljningenFakta(
   kostnadRader: readonly KostnadsradForFragan[],
   forsaljningsdatum: string | null,
 ): EfterForsaljningenFakta[] {
   return kostnadRader
-    .filter((k) => !k.arkiverad && k.totalbelopp !== null && k.dokumentdatum !== null)
+    .filter((k) => !arBortvalt(k) && k.totalbelopp !== null && k.dokumentdatum !== null)
     .map((k) => ({ k, datum: sparadDag(k.dokumentdatum as Date) }))
     .filter(({ datum }) => dateratEfterForsaljningen(datum, forsaljningsdatum))
     .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.k.id < b.k.id ? -1 : 1))
@@ -143,7 +143,7 @@ interface KvittoForKvittofragan {
 export function kvittotsFakta(k: KvittoForKvittofragan): KvittotsFakta {
   const datum = k.dokumentdatum ?? k.betaldatum;
   return {
-    namn: k.leverantor?.trim() || kvittonamn(k),
+    namn: kvittonamn(k),
     belopp: k.totalbelopp,
     datum: datum ? sparadDag(datum) : null,
     raknasInte: k.raknas_inte_med === true,
@@ -155,6 +155,8 @@ interface KostnadsradForFragan {
   arkiverad: boolean;
   totalbelopp: number | null;
   dokumentdatum: Date | null;
+  raknas_inte_med: boolean | null;
+  rader: readonly { fordelningar: readonly { projekt_id: string | null }[] }[];
   arbete_fore_forsaljning: boolean | null;
   anteckning: string | null;
   leverantor: string | null;

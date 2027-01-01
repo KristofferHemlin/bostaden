@@ -19,7 +19,7 @@ import {
   beloppForKostnad,
   bidragForKostnad,
   individuelltBelopp,
-  inlagtForKostnad,
+  bostadensKostnad,
   kalenderAr,
   kostnadensAr,
   reduktionsfaktorForProjekt,
@@ -171,7 +171,7 @@ export type AterstaendeKvitto =
        *  fore tilltradet som saknar betaldatum). */
       ar: number | null;
       /** Oren, utan privat del och efter ROT/forsakring – samma matt som
-       *  Totalt inlagt (inlagtForKostnad). */
+       *  Totalt inlagt (bostadensKostnad). */
       belopp_brutto: number;
       orsak: "utan_hog" | "utan_datum" | "fore_tilltradet" | "efter_forsaljningen" | "efter_forsaljningen_obesvarad";
     }
@@ -883,7 +883,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
 
   // Det som inte hamnade i nagon cell ovan (docs/design.md, Exportvyn:
   // "redovisar varje krona som lagts in"). Varje kvitto raknas med
-  // inlagtForKostnad – samma tal som Totalt inlagt – och det som inte bidrog
+  // bostadensKostnad – samma tal som Totalt inlagt, ocksa ett bortvalt – och det som inte bidrog
   // till nagon hog aterstar. Ett kvitto utan betaldatum aterstar helt: det hor
   // inte till nagot ar och har darfor ingen plats pa sidorna.
   const aterstaende: AterstaendeKvitto[] = [];
@@ -904,7 +904,7 @@ export function byggK6aExport(indata: K6aIndata): K6aExport {
       }
       continue;
     }
-    const inlagt = inlagtForKostnad(kostnad);
+    const inlagt = bostadensKostnad(kostnad);
     if (inlagt <= 0) continue; // arkiverat, helt privat
     const ar = kostnadensAr(kostnad);
     // Fore tilltradet galler hela beloppet, oavsett hog och betaldatum – det

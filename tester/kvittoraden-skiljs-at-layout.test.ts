@@ -375,10 +375,10 @@ describe("kvittoraden på /kostnad, mätt i Chrome vid 390 px", () => {
   // docs/design.md, "Raden visar tillståndet i stället för talet, inte utöver
   // det": leverantör och datum som varje annan rad, tillståndstexten, och
   // beloppet dämpat – ingen ROT-rad och ingen privatrad.
-  it("kvittot som inte hör till bostaden: leverantören, tillståndet, och beloppet dämpat", async () => {
+  it("kvittot som inte räknas med: leverantören, tillståndet, och beloppet dämpat", async () => {
     await oppna("kostnad");
     const [arkiverat] = await matRader([ARKIVERAT]);
-    expect(arkiverat.rader.map((r) => r.text)).toEqual(["Elgiganten", "Hör inte till bostaden"]);
+    expect(arkiverat.rader.map((r) => r.text)).toEqual(["Elgiganten", "Räknas inte med"]);
     const farger = await utvardera<{ arkiverat: string; annat: string; sekundar: string; primar: string }>(`(() => {
       const prov = document.createElement('span');
       document.body.appendChild(prov);

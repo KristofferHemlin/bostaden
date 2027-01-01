@@ -26,6 +26,7 @@
 // docs/design.md, Kvittolistan. Utkast far ingen egen markering: de flaggas
 // redan som ofullstandiga.
 
+import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import Link from "next/link";
 import { UtkastRaderaKnapp } from "./utkast-radera";
 import { ChevronNed, Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
@@ -41,7 +42,6 @@ import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import {
   arssummaSomRaknasInte,
-  HOR_INTE_TILL_BOSTADEN,
   innehavsgranser,
   raknasInteIUnderlaget,
   listradensTillstand,
@@ -164,7 +164,7 @@ export default async function KvittolistaSida({
       // Svaret "Räkna inte med det" bar samma form: raden slutar saga
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad
-        ? HOR_INTE_TILL_BOSTADEN
+        ? RAKNAS_INTE_MED
         : (listradensTillstand(kostnad, granser) ?? undefined),
       utkast,
       vantarPaBelopp,

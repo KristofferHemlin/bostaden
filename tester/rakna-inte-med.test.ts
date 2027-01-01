@@ -2,13 +2,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REGELPARAMETRAR } from "./_hjalp";
 
-// "Hör inte till bostaden" på kvittots sida (docs/design.md, "Ett kvitto är en
-// skärm, inte två"): direkt under privatfältet i ändringsläget, aldrig i
-// läsläget, och alltid vändbar med samma kontroll. Fas 1 i genomgången var till
-// 2026-11-13 det enda stället markeringen gick att sätta.
+// "Räkna inte med det" på kvittots sida (docs/design.md, "Räkna inte med det
+// finns för alla kvitton", Kristoffer 2027-01-01): en rad i åtgärdskortet för
+// varje kvitto, och alltid vändbar med samma rad.
 //
 // Den tar inte bort något: bilagan och beloppet ligger kvar. En koppling till
-// ett projekt lossas, som i fas 1; privata rader rörs inte.
+// ett arbete lossas; privata rader rörs inte.
 
 const h = await vi.hoisted(async () => {
   const { skapaFalskDatabas } = await import("./_falsk-databas");
@@ -53,9 +52,11 @@ vi.mock("@/lib/lagring/klient", () => ({
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { sattHorInteTillBostaden } from "@/app/kostnad/[id]/actions";
+import { sattRaknasInteMed } from "@/app/kostnad/[id]/actions";
+import { sparaRaknasInteMed } from "@/app/export/deklaration-actions";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import KvittolistaSida from "@/app/kostnad/page";
+import { RAKNA_INTE_MED, RAKNA_INTE_MED_HJALP, RAKNA_MED_DET_IGEN, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -66,6 +67,12 @@ const X = "b0000000-0000-4000-8000-000000000071";
 const Y = "b0000000-0000-4000-8000-000000000072";
 const P = "c0000000-0000-4000-8000-000000000071";
 const datum = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+const fd = (v: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, x] of Object.entries(v)) f.set(k, x);
+  return f;
+};
 
 let kvitto = "";
 let annans = "";
@@ -112,33 +119,60 @@ const fordelningar = () => {
 beforeEach(() => seeda());
 
 describe("markeringen", () => {
-  it("sätter kvittot utanför bostaden, lossar projektet och rör inget annat", async () => {
+  it("sätter svaret, lossar arbetet och rör inget annat", async () => {
     const bilagorFore = h.db.tabell("bilaga").length;
-    expect(await sattHorInteTillBostaden(kvitto, true)).toEqual({});
-    expect(kostnaden()).toMatchObject({ arkiverad: true, totalbelopp: 102_095 });
+    expect(await sattRaknasInteMed(kvitto, true)).toEqual({});
+    expect(kostnaden()).toMatchObject({ raknas_inte_med: true, arkiverad: false, totalbelopp: 102_095 });
     expect(fordelningar()).toMatchObject([{ projekt_id: null, privat: true }]);
     expect(h.db.tabell("bilaga")).toHaveLength(bilagorFore);
   });
 
   it("samma kontroll för tillbaka kvittot – utan projekt, och det går att välja till ett igen", async () => {
-    await sattHorInteTillBostaden(kvitto, true);
-    expect((await hamtaValbaraKvitton(X)).map((k) => k.id), "markerat är inte valbart").toEqual([]);
-    expect(await sattHorInteTillBostaden(kvitto, false)).toEqual({});
-    expect(kostnaden().arkiverad).toBe(false);
+    await sattRaknasInteMed(kvitto, true);
+    expect(await sattRaknasInteMed(kvitto, false)).toEqual({});
+    expect(kostnaden()).toMatchObject({ raknas_inte_med: null, arkiverad: false });
     expect((await hamtaValbaraKvitton(X)).map((k) => k.id)).toEqual([kvitto]);
   });
 
   it("en annan bostads kvitto går inte att markera", async () => {
-    expect(await sattHorInteTillBostaden(annans, true)).toEqual({ fel: "Kvittot hittades inte." });
-    expect(h.db.tabell("kostnad").find((k) => k.id === annans)!.arkiverad).toBe(false);
+    expect(await sattRaknasInteMed(annans, true)).toEqual({ fel: "Kvittot hittades inte." });
+    expect(h.db.tabell("kostnad").find((k) => k.id === annans)!.raknas_inte_med ?? null).toBeNull();
   });
 
-  it("kvittolistan visar tillståndet", async () => {
-    await sattHorInteTillBostaden(kvitto, true);
+  it("ett kvitto med det äldre svaret, arkiverad, tas tillbaka på samma sätt", async () => {
+    seeda({ arkiverad: true });
+    expect(await sattRaknasInteMed(kvitto, false)).toEqual({});
+    expect(kostnaden()).toMatchObject({ raknas_inte_med: null, arkiverad: false });
+  });
+
+  it("kvittolistan visar tillståndet, och kvittot är inte med i årets summa", async () => {
+    const lista = async () => {
+      const div = document.createElement("div");
+      div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
+      return div;
+    };
+    // 1 020,95 kr minus den privata delen 229,00 kr.
+    const text = (e: HTMLElement) => (e.textContent ?? "").replace(/\s/g, " ");
+    expect(text(await lista()), "förutsättningen: summan finns före svaret").toContain("791,95 kr");
+    await sattRaknasInteMed(kvitto, true);
+    const div = await lista();
+    expect(text(div)).not.toContain("791,95 kr");
+    const rad = [...div.querySelectorAll("a")].find((a) => a.getAttribute("href") === `/kostnad/${kvitto}`);
+    expect(rad?.textContent).toContain("Räknas inte med");
+  });
+});
+
+// Frågan i förslaget gäller det som är osorterat: delen som redan ligger i ett
+// arbete ska fortsätta räknas (docs/design.md, samma avsnitt).
+describe("svaret i deklarationsförslaget på ett kvitto som delvis ligger i ett arbete", () => {
+  it("lossar inte arbetet, och kvittot räknas fortfarande i listan", async () => {
+    expect(await sparaRaknasInteMed({}, fd({ kostnad: kvitto, raknas_inte_med: "ja" }))).toEqual({ sparat: true });
+    expect(kostnaden().raknas_inte_med).toBe(true);
+    expect(fordelningar().map((f) => f.projekt_id)).toContain(P);
     const div = document.createElement("div");
     div.innerHTML = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
-    const rad = [...div.querySelectorAll("a")].find((a) => a.getAttribute("href") === `/kostnad/${kvitto}`);
-    expect(rad?.textContent).toContain("Hör inte till bostaden");
+    expect((div.textContent ?? "").replace(/\s/g, " ")).toContain("791,95 kr räknas med");
+    expect(div.textContent).not.toContain("Räknas inte med");
   });
 });
 
@@ -162,7 +196,7 @@ describe("var kontrollen står", () => {
   }
 
   const kontrollen = (div: HTMLElement) =>
-    [...div.querySelectorAll("button")].filter((b) => b.textContent === "Hör inte till bostaden" || b.textContent === "Hör till bostaden ändå");
+    [...div.querySelectorAll("button")].filter((b) => /^Räkna (inte med det|med det igen)/.test(b.textContent ?? ""));
 
   // Sedan 2026-12-13 (docs/design.md, "Kvittosidorna, ny form") står
   // kontrollen i läslägets åtgärdskort, som tredje av fyra val, och inte
@@ -176,7 +210,7 @@ describe("var kontrollen står", () => {
     expect(atgarderna(s.div)).toEqual([
       "Ändra uppgifterna",
       "Dela upp kvittot",
-      "Hör inte till bostaden",
+      `${RAKNA_INTE_MED}${RAKNA_INTE_MED_HJALP}`,
       "Ta bort kvittot",
     ]);
     await s.andra();
@@ -186,12 +220,27 @@ describe("var kontrollen står", () => {
     s.stang();
   });
 
-  it("läsläget på ett markerat kvitto säger varför, och kontrollen tar tillbaka det", async () => {
-    seeda({ arkiverad: true });
+  it.each([
+    ["svaret", async () => void (await sattRaknasInteMed(kvitto, true))],
+    ["det äldre svaret, arkiverad", async () => seeda({ arkiverad: true })],
+  ])("efter %s: märket under beloppet, inget räknas med, och raden tar tillbaka det", async (_namn, satt) => {
+    await satt();
     const s = await kvittosidan();
-    expect(s.div.textContent).toContain("Det här kvittot hör inte till bostaden. Bild och belopp ligger kvar.");
-    expect(kontrollen(s.div).map((b) => b.textContent)).toEqual(["Hör till bostaden ändå"]);
-    expect(atgarderna(s.div)[2]).toBe("Hör till bostaden ändå");
+    const kort = s.div.querySelector("[data-huvudkort]")!;
+    expect(kort.querySelector("[data-utan-projekt]")?.textContent).toBe(RAKNAS_INTE_MED);
+    expect(kort.querySelector("[data-raknas-med]")).toBeNull();
+    expect(s.div.querySelector("[data-vad-gallde-kvittot]")).toBeNull();
+    expect(atgarderna(s.div)[2]).toBe(RAKNA_MED_DET_IGEN);
+    s.stang();
+  });
+
+  // Beslutat av Kristoffer 2027-01-01 (docs/design.md, "Kvittots sida"): varje
+  // kort har sin egen ram, och ingen ram går runt dem.
+  it("inget kort ligger inne i ett annat", async () => {
+    const s = await kvittosidan();
+    const kort = [...s.div.querySelectorAll("main .rounded-xl.border")];
+    expect(kort.length, "förutsättningen: sidan har flera kort").toBeGreaterThan(2);
+    expect(kort.filter((k) => k.parentElement!.closest(".rounded-xl.border"))).toEqual([]);
     s.stang();
   });
 });

@@ -5,7 +5,7 @@ import { REGELPARAMETRAR } from "./_hjalp";
 // "Ett arbete som blir tomt tas bort" (docs/design.md, beslutat av Kristoffer
 // 2026-12-21, fynd 24 i testrundan). Ett arbete skapas bara nar kvitton
 // sorteras, sa det sista kvittot som lamnar det tar arbetet med sig – nar det
-// lyfts ut, flyttas till ett annat arbete, markeras Hör inte till bostaden
+// lyfts ut, flyttas till ett annat arbete, får svaret Räkna inte med det
 // eller raderas. Ett arbete med kvar ett kvitto rors aldrig, och inte heller
 // ett arbete i en annan bostad.
 
@@ -50,7 +50,7 @@ vi.mock("@/lib/lagring/klient", () => ({
 }));
 
 import { lyftUtKvitto } from "@/app/projekt/actions";
-import { delaUppKostnad, redigeraKostnad, sattHorInteTillBostaden, taBortKostnad } from "@/app/kostnad/[id]/actions";
+import { delaUppKostnad, redigeraKostnad, sattRaknasInteMed, taBortKostnad } from "@/app/kostnad/[id]/actions";
 
 const ANNA = "a0000000-0000-4000-8000-0000000002a1";
 const X = "b0000000-0000-4000-8000-0000000002a1";
@@ -126,15 +126,15 @@ describe("lyfta ut", () => {
   });
 });
 
-describe("Hör inte till bostaden", () => {
+describe("Räkna inte med det", () => {
   it("det sista kvittot: arbetet tas bort", async () => {
-    expect(await sattHorInteTillBostaden(TRALL, true)).toEqual({});
+    expect(await sattRaknasInteMed(TRALL, true)).toEqual({});
     expect(finns(ALTAN)).toBe(false);
     expect(finns(FASAD)).toBe(true);
   });
 
   it("ett av två: arbetet står kvar", async () => {
-    expect(await sattHorInteTillBostaden(FARG, true)).toEqual({});
+    expect(await sattRaknasInteMed(FARG, true)).toEqual({});
     expect(finns(FASAD)).toBe(true);
   });
 });

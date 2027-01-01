@@ -22,7 +22,7 @@ import { redirect } from "next/navigation";
 import { rapporteraFel } from "@/lib/feltrapportering";
 import { INGEN_KONTAKT_MED_INLOGGNINGEN } from "@/lib/inloggning";
 import { glomtLosenordFel, nyttLosenordFel } from "@/lib/inloggningsfalt";
-import { LOSENORD_MINSTA_LANGD } from "@/lib/losenord";
+import { LOSENORD_MINSTA_LANGD, LOSENORDET_SPARAT_ADRESS } from "@/lib/losenord";
 import { aterstallningsanvandare } from "@/lib/aterstallningssession";
 import { skapaServerklient } from "@/lib/supabase/server";
 
@@ -129,5 +129,5 @@ export async function sattNyttLosenord(
     return { fel: "Lösenordet kunde inte sparas. Försök igen." };
   }
 
-  redirect("/");
+  redirect(LOSENORDET_SPARAT_ADRESS);
 }
