@@ -24,13 +24,13 @@ import { Fragehuvud } from "@/components/fragehuvud";
 import { bostadHeader } from "@/lib/bostad-header";
 import { antaletEfterSvar, fragansNummer } from "@/lib/fragans-nummer";
 import { sorteringAvKvittot } from "@/lib/hogar";
-import { NASTA, SVARA, fragansRadtext } from "@/lib/deklaration-text";
+import { NASTA, SVARA, deklarationensRubrik, fragansRadtext, fragornaGaller } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopteInSig } from "@/doman/agarperioder";
 import { kravBostad } from "@/lib/session";
 import { deklarationensAdress, svaraAdress, utanForslag } from "@/lib/tillbaka";
 import { antalAttSortera, valjKvittonAdress } from "@/lib/forslagets-vag";
-import { DEKLARATIONSFORSLAG, SEDAN_FRAGAR_VI_OM, VAD_SALDES_DEN_FOR } from "@/lib/underlag-text";
+import { DEKLARATIONSFORSLAG, SEDAN_FRAGAR_VI_OM, vadSaldesDenFor } from "@/lib/underlag-text";
 import { fragansId, ordnadeFragor } from "../../checklista";
 import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, PrisSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
 import { FORSALJNINGSPRIS_HELA_BOSTADEN } from "@/app/forsaljning/validering";
@@ -96,14 +96,16 @@ export default async function SvaraSida({
   const vag = svarsvagFor(d, vy, andra ? adress : hit)(f);
   if (vag.slag === "sida" && OPPNAS_DIREKT.has(f.nyckel) && vag.href !== INSTALLNINGARNA) redirect(vag.href);
   const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: { nasta: hit }, knapp: NASTA };
-  const fraga = vag.slag === "pris" ? VAD_SALDES_DEN_FOR : fragansRadtext(f, vy.fakta.delad);
+  const flera = vy.deklarationer.length > 1;
+  const galler = fragornaGaller(d, vy.deklarationer.length);
+  const fraga = vag.slag === "pris" ? vadSaldesDenFor(flera ? d.ar : null) : fragansRadtext(f, vy.fakta.delad, galler);
   // Det som aterstar efter den har fragan, i samma ordning.
   const sedan = andra ? [] : fragor.filter((x) => !x.besvarad && x !== f);
   const nyckel = fragansId(f);
   const { bostadsnamn } = bostadHeader(vy.underlag.bostad);
 
   return (
-    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: DEKLARATIONSFORSLAG }}
+    <Skarm bostadsnamn={bostadsnamn} bakLank={{ href: listan, text: flera ? deklarationensRubrik(d, vy.satt !== "ensam") : DEKLARATIONSFORSLAG }}
       huvud={andra ? null : <Fragehuvud {...fragansNummer(av, d.kvar)} />}
       egnaKort
     >
@@ -160,7 +162,7 @@ export default async function SvaraSida({
             <h2 className="font-rubrik text-lg text-text-primar">{SEDAN_FRAGAR_VI_OM}</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 font-granssnitt text-sm text-text-sekundar">
               {sedan.map((x) => (
-                <li key={fragansId(x)}>{fragansRadtext(x, vy.fakta.delad)}</li>
+                <li key={fragansId(x)}>{fragansRadtext(x, vy.fakta.delad, galler)}</li>
               ))}
             </ul>
           </section>

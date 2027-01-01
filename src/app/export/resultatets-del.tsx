@@ -8,7 +8,9 @@ import { Kort } from "@/components/skarm";
 import { resultatetsDel } from "@/doman/resultatets-del";
 import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor } from "@/lib/format";
+import { formateraAndel } from "@/lib/samagande";
 import {
+  beloppenGallerHela,
   RESULTAT_HJALP,
   RESULTAT_RUBRIK,
   RESULTAT_STEG1,
@@ -37,6 +39,7 @@ function Steg({ nr, children }: { nr: number; children: React.ReactNode }) {
 export function ResultatetsDelKort({
   resultat,
   gemensamt = false,
+  andel = null,
   egen = false,
   preliminart = false,
 }: {
@@ -44,6 +47,8 @@ export function ResultatetsDelKort({
   resultat: number | null;
   /** Talen ar hela bostadens, vid Gemensamma belopp. */
   gemensamt?: boolean;
+  /** Hennes andel i procent, for meningen overst vid Gemensamma belopp. */
+  andel?: number | null;
   /** Talen ar bara hennes andel, vid Bara min andel eller egna belopp. */
   egen?: boolean;
   preliminart?: boolean;
@@ -64,6 +69,11 @@ export function ResultatetsDelKort({
             <span className="ml-2 font-granssnitt text-sm font-normal text-text-sekundar">{PRELIMINART}</span>
           ) : null}
         </h2>
+        {gemensamt && andel !== null ? (
+          <p data-hela-bostaden="" className="mt-2 font-granssnitt text-sm font-medium text-text-primar">
+            {beloppenGallerHela(r.slag, formateraAndel(andel))}
+          </p>
+        ) : null}
         <ol className="mt-3 space-y-3">
           <Steg nr={1}>
             {fore1}

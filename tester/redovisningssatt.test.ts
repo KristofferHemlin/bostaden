@@ -325,7 +325,7 @@ describe("lydelserna ur design.md", () => {
 // växeln; beslutat av Kristoffer 2026-12-09).
 describe("valet följer med tillbaka till deklarationen", () => {
   const tillbaka = (s: HTMLElement) => {
-    const a = [...s.querySelectorAll("a")].find((e) => /^← Försäljningen \d{4}$/.test(e.textContent ?? ""));
+    const a = [...s.querySelectorAll("a")].find((e) => /^← Bostaden (du|ni) sålde \d{4}$/.test(e.textContent ?? ""));
     if (!a) throw new Error("länken tillbaka till deklarationen finns inte");
     return a.getAttribute("href");
   };

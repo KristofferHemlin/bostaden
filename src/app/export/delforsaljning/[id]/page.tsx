@@ -62,6 +62,7 @@ export default async function DelforsaljningSida({
       {d.lage === "fragor_kvar" || sok?.fragor === "1" ? (
         <Checklista
           deklaration={d}
+          galler={d}
           delad={vy.fakta.delad}
           antalKvitton={samlatForeDelforsaljningen(vy.underlag, d.datum, vy.lasarenFran).antalKvitton}
           antalProjekt={samlatForeDelforsaljningen(vy.underlag, d.datum, vy.lasarenFran).antalProjekt}

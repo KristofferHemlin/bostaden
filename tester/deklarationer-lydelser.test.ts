@@ -30,7 +30,11 @@ const ALI = "ali@exempel.se";
 describe("lydelserna i deklarationsresan står i design.md och koden säger samma sak", () => {
   it.each([
     ["Listans rubrik", T.DEKLARATION_RUBRIK],
-    ["Slutförsäljningens rubrik", T.slutforsaljningRubrik(2026)],
+    ["Slutförsäljningens rubrik", T.slutforsaljningRubrik(2026, true)],
+    ["Slutförsäljningens rubrik, ensam ägare", T.slutforsaljningRubrik(2026, false)],
+    ["Frågan om försäljningsutgifter, en såld andel", T.utgifternasFraga({ slag: "del", ar: 2024 })],
+    ["Frågan om försäljningsutgifter, bostaden när hon också sålt en andel", T.utgifternasFraga({ slag: "slut", ar: 2026 })],
+    ["Frågan om redan deklarerad, med försäljningen", T.redanDeklareradFraga(2024)],
     ["Läget med en fråga kvar", T.fragorKvar(1)],
     ["Läget med flera frågor kvar", T.fragorKvar(3)],
     ["Läget klar", T.lageText({ lage: "klar", kvar: 0 })],

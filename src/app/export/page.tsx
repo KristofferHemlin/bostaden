@@ -85,7 +85,7 @@ function Forsaljningsrad({ d, vy }: { d: Deklaration; vy: Deklarationsvy }) {
     <li data-deklaration={d.slag}>
       <Link href={underlagetsAdress(d)} className="flex min-h-[44px] items-center justify-between gap-3 p-4 hover:bg-yta-hover">
         <span className="min-w-0">
-          <span className="block font-granssnitt text-base font-medium text-text-primar">{deklarationensRubrik(d)}</span>
+          <span className="block font-granssnitt text-base font-medium text-text-primar">{deklarationensRubrik(d, true)}</span>
           <span className="mt-0.5 block font-granssnitt text-sm text-text-sekundar">{undertext}</span>
         </span>
         <HogerpilIkon className="h-5 w-5 shrink-0 text-text-sekundar" />

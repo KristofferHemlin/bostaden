@@ -1221,7 +1221,9 @@ describe("en delägare som köpte sin andel senare", () => {
       });
       expect(html).toContain("Förlust");
       expect(html).toContain("505 000 kr");
-      expect(html).toContain("Deklareras våren 2025, för inkomståret 2024.");
+      expect(html).toContain("Det här förs till K5");
+      // Påminnelsen om när den deklareras är borttagen (Kristoffer 2027-01-01).
+      expect(html).not.toContain("Deklareras våren 2025, för inkomståret 2024.");
 
       loggaIn(DORIS);
       // Doris har inte sålt något: fliken finns inte för henne.

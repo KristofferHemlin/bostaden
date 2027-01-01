@@ -2,6 +2,7 @@
 // docs/design.md, "Delägare som fick sina andelar vid olika tillfällen", och
 // tester/agarperioder-lydelser.test.ts provar att koden sager samma sak.
 
+import type { Blankettnamn } from "@/doman/blankett";
 import { andelIOrd } from "@/doman/agarperioder";
 import { formateraAndel } from "@/lib/samagande";
 import { formateraKronor } from "@/lib/format";
@@ -80,18 +81,12 @@ export function olikaTillfallenText(inkopspris: number | null): string {
 
 // Delforsaljningen – kortet i underlaget for den som salt en andel
 // (src/app/export/delforsaljning.tsx, src/doman/delforsaljning.ts).
-export function delforsaljningRubrik(ar: number): string {
-  return `Delförsäljningen ${ar}`;
-}
-
-export function delforsaljningIngress(salt: number, ar: number): string {
-  return `Du sålde ${andelIOrd(salt)} av bostaden ${ar}. Den försäljningen har egna belopp, räknade på kvittona från före den.`;
+export function blankettensIngress(blankett: Blankettnamn): string {
+  return `Skatteverkets blankett för en såld ${blankett === "K6" ? "bostadsrätt" : "villa"}. Fyll i dina egna belopp.`;
 }
 
 export const DELFORS_FORSALJNINGSPRIS = "Försäljningspris";
 export const DELFORS_INKOPSPRIS = "Inköpspris";
-export const DELFORS_GRUND = "Grundförbättringar";
-export const DELFORS_REP = "Förbättrande reparationer";
 export const DELFORS_VINST = "Vinst";
 export const DELFORS_FORLUST = "Förlust";
 export const DELFORS_UTGIFTER = "Försäljningsutgifter";

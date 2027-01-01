@@ -13,16 +13,19 @@ export const LAGE_KLAR = "Klar";
 export const LAGE_REDAN_DEKLARERAD = "Redan deklarerad";
 export const KOPAREN_UTAN_EPOST = "delägaren";
 
-export function slutforsaljningRubrik(ar: number): string {
-  return `Försäljningen ${ar}`;
+/** Forsaljningens namn, samma pa varje sida som hor till den (docs/design.md,
+ *  "Försäljningens namn", Kristoffer 2027-01-01). */
+export function slutforsaljningRubrik(ar: number, ni: boolean): string {
+  return `Bostaden ${ni ? "ni" : "du"} sålde ${ar}`;
 }
 
 export function delforsaljningensRubrik(ar: number): string {
-  return `Delförsäljningen ${ar}`;
+  return `Andelen du sålde ${ar}`;
 }
 
-export function deklarationensRubrik(d: Pick<Deklaration, "slag" | "ar">): string {
-  return d.slag === "slut" ? slutforsaljningRubrik(d.ar) : delforsaljningensRubrik(d.ar);
+/** `ni`: bostaden har eller har haft fler agare. */
+export function deklarationensRubrik(d: Pick<Deklaration, "slag" | "ar">, ni: boolean): string {
+  return d.slag === "slut" ? slutforsaljningRubrik(d.ar, ni) : delforsaljningensRubrik(d.ar);
 }
 
 export function fragorKvar(kvar: number): string {
@@ -88,7 +91,7 @@ export function rutaSaljaren(delAr: number, slutAr: number, kopare: string | nul
   // bara nar bostaden ar sald, sa bada forsaljningarna ar gjorda (beslutat av
   // Kristoffer 2026-12-27; till dess "andelen ni säljer nu").
   const vem = kopare ?? "Delägaren";
-  return `Du har två deklarationer för bostaden: andelen du sålde ${delAr} och andelen ni sålde ${slutAr}. ${vem} har bara den senare.`;
+  return `Du har två deklarationer: andelen du sålde ${delAr} och bostaden ni sålde ${slutAr}. ${vem} har bara den senare.`;
 }
 
 export const SAMLAT_RUBRIK = "Det du har samlat";
@@ -178,7 +181,13 @@ export function fragansText(
 export function fragansRadtext(
   f: Pick<Deklarationsfraga, "nyckel" | "projekt" | "kvitto" | "kvittofraga"> & { besvarad?: boolean },
   delad: boolean,
+  /** Forsaljningen, nar fragan ska saga vilken den galler: en sald andel, och
+   *  slutforsaljningen for den som ocksa salt en andel (docs/design.md,
+   *  "Försäljningens namn"). */
+  galler: Pick<Deklaration, "slag" | "ar"> | null = null,
 ): string {
+  if (galler && f.nyckel === "utgifter") return utgifternasFraga(galler);
+  if (galler?.slag === "del" && f.nyckel === "redan_deklarerad") return redanDeklareradFraga(galler.ar);
   // Raden namner skicket, inte bara arbetet (beslutat av Kristoffer
   // 2026-12-27; till dess bara arbetets namn).
   if (f.nyckel === "skick") return skickfragansText(f.projekt?.namn ?? "");
@@ -191,6 +200,17 @@ export function fragansRadtext(
   return fragansText(f.nyckel, delad);
 }
 export const FORSALJNINGSPRIS_FRAGA = "Försäljningspris";
+
+export function utgifternasFraga(d: Pick<Deklaration, "slag" | "ar">): string {
+  return `Vad kostade det att sälja ${d.slag === "del" ? "andelen" : "bostaden"} ${d.ar}?`;
+}
+export function redanDeklareradFraga(ar: number): string {
+  return `Har du redan deklarerat andelen du sålde ${ar}?`;
+}
+/** Nar fragorna ska saga vilken forsaljning de galler, eller null. */
+export function fragornaGaller<D extends Pick<Deklaration, "slag" | "ar">>(d: D, antalForsaljningar: number): D | null {
+  return d.slag === "del" || antalForsaljningar > 1 ? d : null;
+}
 
 export function arbeteForeForsaljningenFraga(namn: string, belopp: number, datum: string): string {
   return `${namn}, ${formateraKronor(belopp)}, ${datum}: gjordes arbetet innan du sålde?`;
@@ -278,12 +298,12 @@ export function kopkostnadernasHjalp(
 }
 
 export const UTGIFTER_FALT = "Belopp i kronor";
-export const UTGIFTER_HJALP = "Till exempel mäklararvode och styling. Hade du inga, skriv 0.";
+export const UTGIFTER_HJALP = "Till exempel mäklararvode, energideklaration och styling, men inte städning, flytt eller köpta möbler. Hade du inga, skriv 0.";
 /** Slutforsaljningen nar bostaden har fler an en medlem: utgifterna galler hela
  *  bostaden och lasaren ser sin andel (CLAUDE.md, Deklarationerna; fynd 22 i
  *  testrundan 2026-12-21). En delforsaljnings utgifter ar saljarens egna. */
 export const UTGIFTER_HJALP_DELAD =
-  "Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0.";
+  "Ange beloppet för hela bostaden, till exempel mäklararvode och styling men inte städning, flytt eller köpta möbler, så räknar appen ut din del. Hade ni inga, skriv 0.";
 export const UTGIFTER_SAKNAS = "Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0.";
 
 export const SVARA = "Svara";
@@ -296,6 +316,13 @@ export const RAD_FORSALJNINGSUTGIFTER = "Försäljningsutgifter";
 export const RAD_INKOPSPRIS = "Inköpspris";
 export const VISA_KVITTONA = "Visa kvittona bakom beloppen";
 export const ANDRA_SVAREN = "Ändra svaren";
+
+/** Rubriken i kortet med beloppen, samma for hela bostaden och for en andel. */
+export function detHarForsTill(blankett: Blankettnamn): string {
+  return `Det här förs till ${blankett}`;
+}
+export const RUTA4_NAMN = "grundförbättringar";
+export const RUTA5_NAMN = "förbättrande reparationer";
 
 export function deklarerasNar(ar: number): string {
   return `Deklareras våren ${ar + 1}, för inkomståret ${ar}.`;

@@ -473,7 +473,7 @@ Det ersätter luckan som noterades samma dag: svaret sparades en gång för bost
 
 #### Delförsäljningen
 
-**Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Den är en egen deklaration, *Delförsäljningen [år]*, också innan hela bostaden är såld (se *Deklarationerna*).
+**Beslutat av Kristoffer 2026-12-03.** Den som sålt en del av bostaden till en delägare har en egen försäljning att deklarera, för det år hon sålde. Den är en egen deklaration, *Andelen du sålde [år]*, också innan hela bostaden är såld (se *Deklarationerna*).
 
 - **Försäljningspris:** det köparen betalade för andelen
 - **Inköpspris:** köpeskillingen plus köpkostnaderna, gånger den sålda andelen, eller, om hon själv köpt in sig, hennes eget pris plus hennes köpkostnader, gånger den sålda delen av hennes andel. Resten av köpkostnaderna följer med andelen hon behåller till slutförsäljningen

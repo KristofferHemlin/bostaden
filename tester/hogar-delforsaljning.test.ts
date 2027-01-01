@@ -67,7 +67,7 @@ import DelforsaljningensValjSida from "@/app/hogar/[deklaration]/valj/page";
 import SvaraForHogSida from "@/app/hogar/svara/page";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import { deklarationensRubrik } from "@/lib/deklaration-text";
-import { SVAREN_SPARADE } from "@/lib/underlag-text";
+import { FORTSATT_SPARADE } from "@/lib/underlag-text";
 import OversiktSida from "@/app/page";
 import { svarsvagFor } from "@/app/export/svarsvag";
 import { hamtaDeklarationerna, samlatForeDelforsaljningen } from "@/lib/deklarationer";
@@ -264,7 +264,7 @@ describe("delforsaljningens hogar", () => {
       text: m[2].replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"),
     }));
     expect(rader.map((r) => [r.slag, r.href])).toEqual([["del", `/hogar/${d.id}/valj`], ["slut", "/hogar/valj"]]);
-    expect(rader[0].text).toContain(`|${deklarationensRubrik(d)}. ${SVAREN_SPARADE}|`);
+    expect(rader[0].text).toContain(`|${deklarationensRubrik(d, true)}|${FORTSATT_SPARADE}|`);
     // Inga antal: raden ska inte bli en rakneverk over det som ar kvar.
     expect(html).not.toMatch(/fragor? kvar|kvar att sortera/);
   });

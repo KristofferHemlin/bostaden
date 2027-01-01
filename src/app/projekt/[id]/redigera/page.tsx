@@ -12,7 +12,8 @@ import { FORSAKRING_ANDRAD, forsakringUIFranSparat } from "@/lib/forsakring-form
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projektnamnKarta } from "@/doman/genomgang";
-import { tillbakansText, tolkaTillbaka } from "@/lib/tillbaka";
+import { tillbakansNamn } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { UNDERLAG } from "@/lib/underlag-text";
 import { FRAN_ATERSTAR } from "./fran";
 import { RedigeraProjektForm } from "./form";
@@ -98,7 +99,7 @@ export default async function RedigeraProjektSida({
   // stod"; "Och Frågorna nådd från underlagets Återstår ska återvända dit").
   const tillbaka =
     aterTill !== null
-      ? { href: aterTill, text: tillbakansText(aterTill) }
+      ? { href: aterTill, text: await tillbakansNamn(aterTill, bostadId, anvandareId) }
       : fran === FRAN_ATERSTAR
       ? { href: "/export", text: UNDERLAG }
       : { href: `/projekt/${id}`, text: projektnamnKarta([projekt], kostnadRader).get(id) ?? projekt.namn };

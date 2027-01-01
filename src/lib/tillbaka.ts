@@ -99,11 +99,3 @@ export function tillbakansText(tillbaka: string): string {
   if (tillbaka.endsWith("/valj")) return VILKA_HOR_IHOP;
   return DEKLARATIONSFORSLAG;
 }
-
-/** Tillbakalanken pa en sida som en fraga oppnar: checklistan hon kom fran,
- *  eller underlaget nar adressen saknas. */
-export function forslagetsBakatlank(tillbaka: string | null): { href: string; text: string } {
-  if (tillbaka === null) return { href: "/export", text: UNDERLAG };
-  const href = bakatFranFragan(tillbaka);
-  return { href, text: tillbakansText(href) };
-}

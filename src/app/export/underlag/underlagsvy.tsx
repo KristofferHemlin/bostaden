@@ -40,7 +40,7 @@ export function UnderlagSkarm({ vy, d, nySald = false }: { vy: Deklarationsvy; d
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={flera ? deklarationensRubrik(d) : T.UNDERLAG}
+      rubrik={flera ? deklarationensRubrik(d, true) : T.UNDERLAG}
       bakLank={flera ? { href: "/export", text: T.UNDERLAG } : undefined}
       egnaKort
     >
@@ -219,7 +219,7 @@ export function NedladdatSkarm({ vy, d, antalFiler }: { vy: Deklarationsvy; d: D
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={vy.deklarationer.length > 1 ? deklarationensRubrik(d) : T.UNDERLAG}
+      rubrik={vy.deklarationer.length > 1 ? deklarationensRubrik(d, true) : T.UNDERLAG}
       bakLank={{ href: underlagetsAdress(d), text: T.UNDERLAG }}
       egnaKort
     >

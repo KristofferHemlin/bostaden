@@ -26,7 +26,8 @@ import { hamtaForsaljningslage } from "@/lib/forsaljningsflode";
 import { iKvittonasArsordning, projektarTextKarta } from "@/lib/projektar";
 import { kravBostad } from "@/lib/session";
 import { nummerUrTillbaka } from "@/lib/fragans-nummer";
-import { bakatFranFragan, forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { TILL_FORSLAGET } from "@/lib/underlag-text";
 import { projektSkickfraganGaller } from "@/lib/skickfragan";
 import { lasarensSkickForvarv } from "@/doman/skick-vid-kop";
@@ -123,7 +124,7 @@ export default async function SkickForsaljningSida({
           atgarder={[{ id: p.id, namn: p.namn, arText: arText.get(p.id) ?? null, skickForvarv: p.skick_forvarv, forval: p.skick_forsaljning }]}
           antal={1}
           besvarade={0}
-          bak={forslagetsBakatlank(tillbaka)}
+          bak={await forslagetsBakatlank(tillbaka, bostadId, anvandareId)}
           tillbaka={tillbaka}
           andra
           kop={kop}
@@ -167,7 +168,7 @@ export default async function SkickForsaljningSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={atgarder.length === 0 ? "Skick vid försäljningen" : undefined}
-      bakLank={atgarder.length === 0 ? forslagetsBakatlank(tillbaka) : undefined}
+      bakLank={atgarder.length === 0 ? await forslagetsBakatlank(tillbaka, bostadId, anvandareId) : undefined}
       egnaKort={atgarder.length > 0}
     >
       {atgarder.length === 0 ? (
@@ -189,7 +190,7 @@ export default async function SkickForsaljningSida({
           atgarder={atgarder}
           antal={antal}
           besvarade={besvarade}
-          bak={forslagetsBakatlank(tillbaka)}
+          bak={await forslagetsBakatlank(tillbaka, bostadId, anvandareId)}
           tillbaka={tillbaka}
           kop={kop}
           nummer={nummer}

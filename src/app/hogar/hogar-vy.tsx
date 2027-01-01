@@ -18,6 +18,7 @@ import { HOGARNAS_ORDNING, HOGENS_NAMN, hogFor, hogarnasAdress, type Hog } from 
 import { SORTERA_KVITTONA } from "@/lib/hogar";
 import { deklarationensAdress, forslagetsForstaSida, svaraAdress } from "@/lib/tillbaka";
 import { valjKvittonAdress } from "@/lib/forslagets-vag";
+import { deklarationensRubrik } from "@/lib/deklaration-text";
 import { DEKLARATIONSFORSLAG, VILKA_HOR_IHOP, VILKA_HOR_IHOP_RAD } from "@/lib/underlag-text";
 import { hamtaDeklarationerna, samlatForLasaren } from "@/lib/deklarationer";
 import { formateraKronor } from "@/lib/format";
@@ -76,20 +77,21 @@ async function hamtaUrvalet(deklarationId: string | undefined) {
     where: { id: bostadId },
     select: { adress: true, upplatelseform: true },
   });
-  return { bostadId, vy, dekl, attSortera, raknasInte, vantar, bostadsnamn: bostadHeader(bostad).bostadsnamn };
+  const forsaljningensLank = vy.deklarationer.length > 1 ? deklarationensRubrik(dekl, true) : DEKLARATIONSFORSLAG;
+  return { bostadId, vy, dekl, forsaljningensLank, attSortera, raknasInte, vantar, bostadsnamn: bostadHeader(bostad).bostadsnamn };
 }
 
 /** Valet av kvitton (./valj): forsta skarmen i sorteringen. Efter varje svar
  *  kommer hon tillbaka hit tills inget ar kvar, och sedan till fragorna. */
 export async function HogarValjVy({ deklarationId }: { deklarationId?: string }) {
-  const { dekl, attSortera, bostadsnamn } = await hamtaUrvalet(deklarationId);
+  const { dekl, forsaljningensLank, attSortera, bostadsnamn } = await hamtaUrvalet(deklarationId);
   if (attSortera.length === 0) redirect(dekl.kvar === 0 ? deklarationensAdress(dekl) : svaraAdress(dekl, Math.min(dekl.kvar, 99)));
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={VILKA_HOR_IHOP}
       rubrikExtra={<BetaMarke />}
-      bakLank={{ href: deklarationensAdress(dekl), text: DEKLARATIONSFORSLAG }}
+      bakLank={{ href: deklarationensAdress(dekl), text: forsaljningensLank }}
       egnaKort
     >
       <p className="font-granssnitt text-base text-text-sekundar" data-hogarnas-text="">
@@ -106,7 +108,7 @@ export async function HogarValjVy({ deklarationId }: { deklarationId?: string })
 }
 
 export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
-  const { bostadId, vy, dekl, attSortera, raknasInte, vantar, bostadsnamn } = await hamtaUrvalet(deklarationId);
+  const { bostadId, vy, dekl, forsaljningensLank, attSortera, raknasInte, vantar, bostadsnamn } = await hamtaUrvalet(deklarationId);
 
   // Projekten, per hog. Projektval har namnet och raden under som
   // projektlistan visar dem (src/lib/projektar.ts).
@@ -275,7 +277,7 @@ export async function HogarVy({ deklarationId }: { deklarationId?: string }) {
 
   return (
     // egnaKort: listan har sitt eget kort, och raden overst sitt.
-    <Skarm bostadsnamn={bostadsnamn} rubrik={SORTERA_KVITTONA} bakLank={{ href: deklarationensAdress(dekl), text: DEKLARATIONSFORSLAG }} egnaKort>
+    <Skarm bostadsnamn={bostadsnamn} rubrik={SORTERA_KVITTONA} bakLank={{ href: deklarationensAdress(dekl), text: forsaljningensLank }} egnaKort>
       {innehall}
     </Skarm>
   );

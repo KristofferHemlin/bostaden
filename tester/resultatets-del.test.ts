@@ -154,6 +154,24 @@ describe("kortet under slutförsäljningens kort", () => {
     expect(gemensamt?.steg[0]).toBe(lydelse("Steg 1 vid gemensamma belopp, vinst").replace("150 000", "300 000"));
   });
 
+  it("gemensamma belopp: meningen överst säger vems beloppen är, annars ingen mening", () => {
+    const mening = (props: Partial<Parameters<typeof Redovisningssatt>[0]>) => {
+      const d = document.createElement("div");
+      d.innerHTML = renderToStaticMarkup(
+        createElement(Redovisningssatt, { blankett: "K5", andel: null, ruta4: ruta(50_000), ruta5: ruta(0), preliminart: false, ...props }),
+      );
+      const p = d.querySelector("[data-hela-bostaden]");
+      return p ? n(p.textContent) : null;
+    };
+    expect(mening({ andel: 50, forsaljning: VINST, ruta4: ruta(0) })).toBe(lydelse("Överst vid gemensamma belopp, vinst"));
+    expect(mening({ andel: 50, forsaljning: FORLUST })).toBe(lydelse("Överst vid gemensamma belopp, förlust"));
+    // En ensam ägare har ingen andel att tala om, och egna belopp är hennes.
+    expect(mening({ andel: null, forsaljning: VINST, ruta4: ruta(0) })).toBeNull();
+    expect(mening({ andel: 50, olikaTillfallen: { inkopspris: kr(1) }, forsaljning: VINST, ruta4: ruta(0) })).toBeNull();
+    adress.sok = new URLSearchParams("satt=egen");
+    expect(mening({ andel: 50, forsaljning: VINST, ruta4: ruta(0) })).toBeNull();
+  });
+
   it("resultatet 0 kr: inget kort", () => {
     expect(slut({ ruta4: ruta(0), forsaljning: { ...VINST, pris: tal(1_000_000) } })).toBeNull();
   });

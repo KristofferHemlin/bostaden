@@ -187,7 +187,7 @@ export default async function ExportSida() {
       <Skarm
         bostadsnamn={bostadsnamn}
         rubrik="Kvittona bakom beloppen"
-        bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar), lank: LankMedValet }}
+        bakLank={{ href: "/export/forsaljning", text: slutforsaljningRubrik(slut.ar, vy.satt !== "ensam"), lank: LankMedValet }}
         egnaKort
       >
         {renderaInnehall()}

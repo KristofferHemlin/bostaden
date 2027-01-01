@@ -107,6 +107,7 @@ const LANK_KLASS =
 
 export function Checklista({
   deklaration: d,
+  galler,
   delad,
   antalKvitton,
   antalProjekt,
@@ -117,6 +118,8 @@ export function Checklista({
   sammaDag = false,
 }: {
   deklaration: Deklaration;
+  /** Forsaljningen nar fragorna namner den (fragornaGaller). */
+  galler: Deklaration | null;
   delad: boolean;
   antalKvitton: number;
   antalProjekt: number;
@@ -174,7 +177,7 @@ export function Checklista({
             {obesvarade.map((f) => (
               <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel}>
                 <Ring />
-                <span className="flex-1 font-granssnitt text-base text-text-primar">{fragansRadtext(f, delad)}</span>
+                <span className="flex-1 font-granssnitt text-base text-text-primar">{fragansRadtext(f, delad, galler)}</span>
               </li>
             ))}
           </ul>
@@ -215,7 +218,7 @@ export function Checklista({
                       <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel} data-besvarad="">
                         <Bock />
                         <span className="flex-1 font-granssnitt text-base text-text-primar">
-                          {fragansRadtext(f, delad)}
+                          {fragansRadtext(f, delad, galler)}
                           {s === null ? null : (
                             <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
                               {s}

@@ -11,12 +11,13 @@ import { tolkaKvittoval } from "@/lib/kvittoval";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
 import { Fragehuvud } from "@/components/fragehuvud";
+import { tillbakansNamn } from "@/lib/forsaljningsnamn";
 import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
 import { hamtaSorteringsurval } from "@/lib/deklarationsforslag";
 import { lasarensKopstillfalle } from "@/lib/skick-vid-kop";
-import { bakatFranFragan, tillbakansText, tolkaTillbaka } from "@/lib/tillbaka";
+import { bakatFranFragan, tolkaTillbaka } from "@/lib/tillbaka";
 import { hamtaValbaraKvitton, urvaletGaller } from "@/lib/valbara-kvitton";
 import { nyaKvittonasSenaste, sorteringensKandidater } from "@/lib/samma-del-sortering";
 
@@ -58,7 +59,7 @@ export default async function SvaraForHogSida({
   // sorteringen igen sa lange fragan ar obesvarad (fynd 2, testrundan
   // 2026-12-27). Ett sparat svar leder fortfarande till fragan i taget.
   const stang = bakatFranFragan(hogarna);
-  const stangText = stang.startsWith("/kostnad/") ? "Kvittot" : tillbakansText(stang);
+  const stangText = stang.startsWith("/kostnad/") ? "Kvittot" : await tillbakansNamn(stang, bostadId, anvandareId);
   // Namnet som sparas om hon inte byter det: samma kvitton, i samma ordning,
   // som sparandet (./actions.ts, laggIHog).
   const namnKallor = await prisma.kostnad.findMany({

@@ -33,6 +33,13 @@ export const RESULTAT_STEG1_GEMENSAM: Record<Slag, [string, string]> = {
   vinst: ["Skriv hela vinsten, ", ", och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 7.6."],
 };
 
+/** Overst i kortet vid Gemensamma belopp: vems beloppen ar (Kristoffer
+ *  2027-01-01). Den som laste hela bostadens vinst trodde att hon skulle
+ *  skatta for hela. */
+export function beloppenGallerHela(slag: Slag, andel: string): string {
+  return `Beloppen gäller hela bostaden. ${slag === "vinst" ? "Du betalar bara skatt för din del" : "Du får bara göra avdrag för din del"}, ${andel}.`;
+}
+
 /** [fore, efter] kring delen. */
 export const RESULTAT_STEG2: Record<Slag, [string, string]> = {
   forlust: ["Skatteverket drar själv av hälften: ", "."],

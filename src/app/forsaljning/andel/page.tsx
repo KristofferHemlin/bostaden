@@ -10,7 +10,8 @@
 import { redirect } from "next/navigation";
 import { BekraftaAndel } from "./form";
 import { nastaFran } from "./nasta";
-import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { Fragehuvud } from "@/components/fragehuvud";
 import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
@@ -54,7 +55,7 @@ export default async function AndelSida({
       // Utgangen ur flodet, som skickfragorna och samma del (docs/design.md,
       // "Inuti ett flöde heter utgången inte Avbryt alls"). Till 2026-12-08
       // fanns den bara fran underlaget, och steget i flodet saknade en vag ut.
-      bakLank={forslagetsBakatlank(tillbaka)}
+      bakLank={await forslagetsBakatlank(tillbaka, bostadId, anvandareId)}
       huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <BekraftaAndel

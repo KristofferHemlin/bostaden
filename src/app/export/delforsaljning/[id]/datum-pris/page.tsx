@@ -11,7 +11,8 @@ import { DATUM_PRIS_RUBRIK, datumPrisIngress } from "@/lib/delforsaljning-andrin
 import { formateraBeloppInmatning, sparadDag } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { forslagetsBakatlank, tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
 import { DatumPrisFormular } from "./formular";
 
 export const metadata = { title: DATUM_PRIS_RUBRIK };
@@ -48,7 +49,7 @@ export default async function DatumPrisSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={DATUM_PRIS_RUBRIK}
-      bakLank={forslagetsBakatlank(tillbaka ?? underlagetsAdress({ slag: "del", id: perioden.id }))}
+      bakLank={await forslagetsBakatlank(tillbaka ?? underlagetsAdress({ slag: "del", id: perioden.id }), bostadId, anvandareId)}
     >
       <div className="border-b border-linje p-5">
         <Meddelanderuta>{datumPrisIngress(kopare.get(perioden.id) ?? null)}</Meddelanderuta>

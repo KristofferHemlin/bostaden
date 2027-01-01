@@ -24,6 +24,7 @@
 
 import { notFound, redirect } from "next/navigation";
 import { KvittoKort } from "./kvitto-kort";
+import { tillbakansNamn } from "@/lib/forsaljningsnamn";
 import { kvittotsBakatlank, tolkaUrsprung } from "@/lib/kvitto-ursprung";
 import { Skarm } from "@/components/skarm";
 import { bostadHeader } from "@/lib/bostad-header";
@@ -183,10 +184,11 @@ export default async function KostnadSida({
       .flatMap((r) => r.fordelningar)
       .find((f) => !f.privat && f.projekt_id)?.projekt_id ?? "";
 
+  const bakLank = kvittotsBakatlank(tolkaUrsprung(Array.isArray(fran) ? fran[0] : fran));
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      bakLank={kvittotsBakatlank(tolkaUrsprung(Array.isArray(fran) ? fran[0] : fran))}
+      bakLank={{ ...bakLank, text: await tillbakansNamn(bakLank.href, bostadId, anvandareId, bakLank.text) }}
     >
       <KvittoKort
         kostnadId={kostnad.id}

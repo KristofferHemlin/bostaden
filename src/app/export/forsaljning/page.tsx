@@ -16,6 +16,7 @@ import {
   MARKET_KLAR,
   VISA_KVITTONA,
   deklarerasNar,
+  fragornaGaller,
   slutforsaljningRubrik,
 } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna, samlatForLasaren, type Deklarationsvy } from "@/lib/deklarationer";
@@ -53,7 +54,7 @@ export default async function SlutforsaljningSida({
   return (
     <Skarm
       bostadsnamn={bostadsnamn}
-      rubrik={slutforsaljningRubrik(slut.ar)}
+      rubrik={slutforsaljningRubrik(slut.ar, vy.satt !== "ensam")}
       rubrikExtra={<BetaMarke />}
       bakLank={{ href: underlagetsAdress(slut), text: UNDERLAG }}
       egnaKort
@@ -61,6 +62,7 @@ export default async function SlutforsaljningSida({
       {visaFragor ? (
         <Checklista
           deklaration={slut}
+          galler={fragornaGaller(slut, vy.deklarationer.length)}
           delad={vy.fakta.delad}
           antalKvitton={samlatForLasaren(vy.underlag, { fran: vy.lasarenFran }).antalKvitton}
           antalProjekt={samlatForLasaren(vy.underlag, { fran: vy.lasarenFran }).antalProjekt}

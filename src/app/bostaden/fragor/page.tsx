@@ -16,7 +16,8 @@ import { lasBostadsfragor } from "@/doman/bostadsfragor";
 import { bostadHeader } from "@/lib/bostad-header";
 import { forslagPagar } from "@/lib/deklarationsforslag";
 import { prisma } from "@/lib/prisma";
-import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { kravBostad } from "@/lib/session";
 import { TILL_OVERSIKTEN } from "../sida";
 import { nastaEfterProjekt } from "@/lib/fragor-efter-projekt";
@@ -76,7 +77,7 @@ export default async function FragorOmBostadenSida({
           ? TILL_OVERSIKTEN
           : franProjekt
             ? { href: "/kostnad", text: "Kvitton" }
-            : forslagetsBakatlank(tillbaka)
+            : await forslagetsBakatlank(tillbaka, bostadId, anvandareId)
       }
       huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >

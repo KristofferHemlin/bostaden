@@ -2047,7 +2047,7 @@ De är sidans tyngsta innehåll. En språkmodell som får frågan *"vilka renove
 > Har samma del av bostaden reparerats eller bytts flera gånger får bara den senaste utgiften dras av. Det som gjorde bostaden bättre än förut räknas ändå.
 >
 > **Vi är två som äger bostaden – vem får dra av vad?**
-> Utgifterna fördelas normalt efter ägarandel, inte efter vem som betalat. Två som äger hälften var delar lika på hela summan, även om den ena betalat mer.
+> Utgifterna fördelas normalt efter ägarandel, även om den ena betalat mer. Äger ni hälften var räknar ni alltså med halva summan var. Det finns undantag. Vill ni fördela på annat sätt, fråga Skatteverket.
 >
 > **Räknas det jag gjort själv?**
 > Ditt eget arbete får du inte dra av. Materialet får du, och hyrde du en maskin för jobbet räknas hyran också. Gör du jobbet själv finns ingen hantverkarfaktura som minns åt dig – då är kvittona allt du har.
@@ -2391,7 +2391,7 @@ Gränsen går inte vid hur viktig uppgiften är utan vid om den kräver eftertan
 
 **Finns fler än två visas en samlad rad** efter de två: en mörk rund bricka med antalet, "N saker till" i fetstil och under det vad de är, åtskilda med " · " (till exempel "Inbjudan från Sara · 4 kvitton utan projekt · Ali har inte svarat"), och en nedåtpil. Yta yta-nedsankt, rundad 14 px. Ett tryck fäller ut korten på plats i samma ordning, och raden blir "Visa färre". Ingenting försvinner, det fälls bara ihop.
 
-**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Försäljningen 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Har deklarationen kvitton kvar att sortera är raden i stället *"3 kvitton kvar att sortera"*, och kortet leder till dess *Sortera kvittona*. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
+**Är det fler än ett kort ovanför bostadskortet blir alla kompakta:** ikon i en rundad ruta, rubrik i Fraunces, en sekundär rad och en pil. Ett deklarationskort blir då "Bostaden ni sålde 2026" / "3 frågor kvar · 5 av 8 besvarade" och leder till sin egen checklista. Har deklarationen kvitton kvar att sortera är raden i stället *"3 kvitton kvar att sortera"*, och kortet leder till dess *Sortera kvittona*. Står ett deklarationskort ensamt visar det framstegslinjen, "{n} av {m} besvarade. Beloppen räknas fram när frågorna är besvarade.", högst tre frågor med "Svara →" och "Alla frågor", som förut.
 
 **Nästa steg får etiketten "NÄSTA STEG"** (liten versal rubrik i text-sekundar) ovanför kortet och en ikon: ett dokument för kvitton som saknar belopp, en mapp med plus för kvitton utan projekt, ett hus med kronor för köpeskillingen, ett cirkeldiagram för andelen. Kortets texter är oförändrade.
 
@@ -4371,10 +4371,13 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 | Sorteringen, rad | *"Välj kvitton från samma arbete, så svarar du bara en gång."* |
 | Sorteringen, knappen | *"Välj kvitton"*, exempel med val *"Svara för 2 kvitton"* |
 | Frågan om priset | *"Vad såldes bostaden för?"* |
+| Frågan om priset, när hon också sålt en andel | *"Vad såldes bostaden för 2026?"* |
 | En fråga i taget, kortet | *"Sedan frågar vi om"* |
 | Resultatet | *"Kontrollera beloppen mot Skatteverket innan du deklarerar."* |
 | Avsluta | *"Jag deklarerar på annat sätt"* |
 | Översikten, förslag på gång | *"Fortsätt med deklarationsförslaget"* |
+| Översikten, förslag på gång, flera försäljningar | *"Fortsätt med förslaget. Dina svar är sparade."* |
+| Tillbakalänken i en fråga som öppnat en egen sida | *"Till deklarationsförslaget"* |
 | Översikten, knappen när det är klart | *"Öppna deklarationsförslaget"* |
 | Kvittots sida utan förslag, valt att inte räkna med | *"Du har valt att inte räkna med kvittot."* |
 | Vårens mejl, rubrik | *"Dags att deklarera bostaden du sålde"* |
@@ -4549,12 +4552,15 @@ Antalet är antalet kvitton, eller projekt, inte antalet rader under *Återstår
 
 **Delförsäljningens klara deklaration är kortet beskrivet under *Delägare som fick sina andelar vid olika tillfällen***, utan skickfrågan – den står i checklistan. **En redan deklarerad delförsäljning visar inga belopp och inga andra frågor:** raden i listan leder bara till frågan om den redan är deklarerad, så att svaret går att ändra.
 
+**Försäljningens namn står på varje sida som hör till den – beslutat av Kristoffer 2027-01-01.** Den som sålt en andel och sedan hela bostaden har två underlag och två förslag, och frågorna sa inte vilken försäljning de gällde. Namnen är *Andelen du sålde 2024* och *Bostaden ni sålde 2026*. Har hon flera försäljningar står namnet på översiktens rad, på sidan, på tillbakalänken i stället för *Deklarationsförslag*, och i frågorna om försäljningen. Har hon en enda står tillbakalänken och frågorna som förut. *Ni* när bostaden har eller har haft flera ägare, annars *du*.
+
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024 till Ali, och bostaden, en fastighet, såld 2026.
 
 | Var | Text |
 |---|---|
 | Listans rubrik | *"Deklaration"* |
-| Slutförsäljningens rubrik | *"Försäljningen 2026"* |
+| Slutförsäljningens rubrik | *"Bostaden ni sålde 2026"* |
+| Slutförsäljningens rubrik, ensam ägare | *"Bostaden du sålde 2026"* |
 | Läget med en fråga kvar | *"1 fråga kvar"* |
 | Läget med flera frågor kvar | *"3 frågor kvar"* |
 | Läget klar | *"Klar"* |
@@ -4566,7 +4572,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens undertext redan deklarerad, Sara | *"50 % till ali@exempel.se för 500 000 kr · deklarerad våren 2025"* |
 | Köparen när e-posten saknas | *"delägaren"* |
 | Rutan, köpte samma dag | *"Ni köpte samma dag, så ni har samma underlag. Den som svarar på en fråga om bostaden svarar för båda."* |
-| Rutan, den som sålt en andel, Sara | *"Du har två deklarationer för bostaden: andelen du sålde 2024 och andelen ni sålde 2026. ali@exempel.se har bara den senare."* |
+| Rutan, den som sålt en andel, Sara | *"Du har två deklarationer: andelen du sålde 2024 och bostaden ni sålde 2026. ali@exempel.se har bara den senare."* |
 | Det samlade kortets rubrik | *"Det du har samlat"* |
 | Antalet, exempel | *"2 arbeten · 5 kvitton"* |
 | Kolumnen per år | *"Betalt"* |
@@ -4599,9 +4605,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Frågan om försäljningsutgifter | *"Mäklararvode och andra försäljningsutgifter"* |
 | Frågan om samma del | *"Har du renoverat samma sak mer än en gång?"* |
 | Frågan om redan deklarerad | *"Har du redan deklarerat den försäljningen?"* |
+| Frågan om försäljningsutgifter, en såld andel | *"Vad kostade det att sälja andelen 2024?"* |
+| Frågan om försäljningsutgifter, bostaden när hon också sålt en andel | *"Vad kostade det att sälja bostaden 2026?"* |
+| Frågan om redan deklarerad, med försäljningen | *"Har du redan deklarerat andelen du sålde 2024?"* |
 | Fältet för försäljningsutgifterna | *"Belopp i kronor"* |
-| Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode och styling. Hade du inga, skriv 0."* |
-| Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden delas: fler än en medlem, eller en egen andel under 100 % | *"Till exempel mäklararvode och styling. Gäller hela bostaden – appen räknar ut din del. Hade ni inga, skriv 0."* |
+| Hjälptexten till försäljningsutgifterna | *"Till exempel mäklararvode, energideklaration och styling, men inte städning, flytt eller köpta möbler. Hade du inga, skriv 0."* |
+| Hjälptexten till försäljningsutgifterna, slutförsäljningen när bostaden delas: fler än en medlem, eller en egen andel under 100 % | *"Ange beloppet för hela bostaden, till exempel mäklararvode och styling men inte städning, flytt eller köpta möbler, så räknar appen ut din del. Hade ni inga, skriv 0."* |
 | När försäljningsutgifterna saknas | *"Ange försäljningsutgifterna i kronor. Hade du inga, skriv 0."* |
 | Köpkostnaderna, vad, småhus | *"Lagfart (stämpelskatt), pantbrev och provision."* |
 | Köpkostnaderna, vad, bostadsrätt | *"Pantbrev, provision, upplåtelse- eller inträdesavgift och ersättning för utrustning."* |
@@ -4672,6 +4681,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Talen följer växeln.** Vid *Bara min andel* är de läsarens del, och vid *Gemensamma belopp* är de hela bostadens, och steg 1 säger att andelen i procent också fylls i och att Skatteverket räknar ut hennes del. Bara den delen förs vidare till rutan. Har kortet ovanför ingen växel, eftersom andelarna fåtts vid olika tillfällen, är talen hennes egna.
 
+**Vid *Gemensamma belopp* säger en mening överst vems beloppen är**, beslutat av Kristoffer 2027-01-01. Testet den dagen visade att hela bostadens vinst lästes som den egna. Beloppen i stegen är oförändrade.
+
 **Steg 2 avrundas till hela kronor i hennes favör:** halva förlusten uppåt, och vinsten × 22/30 nedåt.
 
 **Kortet visas inte** när resultatet är 0 kr, och inte när resultatet står med streck för att ett tal saknas. *Preliminärt* och dämpningen gäller kortet på samma villkor som kortet ovanför.
@@ -4692,6 +4703,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Steg 2, vinst | *"Skatteverket beskattar själv 22/30 av den: 110 000 kr."* |
 | Steg 3, vinst | *"Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det."* |
 | Hjälptexten, vinst | *"Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut."* |
+| Överst vid gemensamma belopp, förlust | *"Beloppen gäller hela bostaden. Du får bara göra avdrag för din del, 50 %."* |
+| Överst vid gemensamma belopp, vinst | *"Beloppen gäller hela bostaden. Du betalar bara skatt för din del, 50 %."* |
 | Steg 1 vid gemensamma belopp, förlust | *"Skriv hela förlusten, 500 000 kr, och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 8.5."* |
 | Steg 1 vid gemensamma belopp, vinst | *"Skriv hela vinsten, 150 000 kr, och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 7.6."* |
 | Steg 1 vid bara min andel, förlust | *"Skriv din förlust, 500 000 kr, på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."* |
@@ -4900,6 +4913,8 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Fick delägarna sina andelar vid olika tillfällen har kortet ingen växel**, beslutat av Kristoffer 2026-12-03. Det visar bara läsarens egna belopp. Se *Delägare som fick sina andelar vid olika tillfällen* nedan.
 
+**Den sålda andelens kort är samma kort, sedan 2027-01-01.** Det har rubriken *Det här förs till K5* (K6 för en bostadsrätt), en rad om vilken blankett det är, och rutornas nummer vid förbättringsraderna. Påminnelsen om när den deklareras är borttagen ur det kortet. Beslutat av Kristoffer.
+
 **Växeln är två kort med kant, som andra val mellan två svar**, och den valda har `--text-primar` som kant och `--yta-nedsankt` som yta. Inget orange: att byta visning är ingen handling. Knapparna är minst 44 px höga, har `aria-pressed` och en egen fokusring utanför kanten. Valet sparas inte, **men det följer med till *Visa kvittona bakom beloppen***: har hon valt *Bara min andel* i deklarationen står kortet där på samma sätt. Beslutat av Kristoffer 2026-12-09; till dess återgick det till *Gemensamma belopp*. **Och det följer med tillbaka**: väljer hon *Bara min andel* på kvittonas sida och går tillbaka till deklarationen står den på samma sätt. Beslutat av Kristoffer 2026-12-09.
 
 #### Delägare som fick sina andelar vid olika tillfällen
@@ -4954,6 +4969,8 @@ Rubriken säger K5 för en fastighet. Meningen om avrundningen är första halva
 
 **Till 2026-12-03 stod kortet i underlaget ovanför sidorna, med fem rader, en mening om att resultatet var före försäljningsutgifterna och en rad per obesvarad reparation om att den räknades med 0 kr.** Sedan resultatet räknas som Skatteverket gör och inga belopp visas före svaren behövs ingen av meningarna.
 
+**Försäljningens namn står på varje sida som hör till den – beslutat av Kristoffer 2027-01-01.** Den som sålt en andel och sedan hela bostaden har två underlag och två förslag, och frågorna sa inte vilken försäljning de gällde. Namnen är *Andelen du sålde 2024* och *Bostaden ni sålde 2026*. Har hon flera försäljningar står namnet på översiktens rad, på sidan, på tillbakalänken i stället för *Deklarationsförslag*, och i frågorna om försäljningen. Har hon en enda står tillbakalänken och frågorna som förut. *Ni* när bostaden har eller har haft flera ägare, annars *du*.
+
 Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som sålt hälften 2024, Ali som köpt den.
 
 | Var | Text |
@@ -4981,13 +4998,12 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Rubriken före tillträdet | *"Före din tid"* |
 | Raden före tillträdet | *"ingår i priset du betalade för din andel"* |
 | Tipset i kortet Det här förs till, Ali | *"Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del. Ditt inköpspris är 500 000 kr."* |
-| Delförsäljningens rubrik, Sara | *"Delförsäljningen 2024"* |
-| Delförsäljningens ingress, Sara | *"Du sålde hälften av bostaden 2024. Den försäljningen har egna belopp, räknade på kvittona från före den."* |
+| Delförsäljningens rubrik, Sara | *"Andelen du sålde 2024"* |
+| Delförsäljningens kort, under rubriken, villa | *"Skatteverkets blankett för en såld villa. Fyll i dina egna belopp."* |
+| Delförsäljningens kort, under rubriken, bostadsrätt | *"Skatteverkets blankett för en såld bostadsrätt. Fyll i dina egna belopp."* |
 | Delförsäljningens rad 1 | *"Försäljningspris"* |
 | Delförsäljningens rad om försäljningsutgifter | *"Försäljningsutgifter"* |
 | Delförsäljningens rad 2 | *"Inköpspris"* |
-| Delförsäljningens rad 3 | *"Grundförbättringar"* |
-| Delförsäljningens rad 4 | *"Förbättrande reparationer"* |
 | Delförsäljningens resultat, vinst | *"Vinst"* |
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |

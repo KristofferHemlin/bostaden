@@ -180,7 +180,7 @@ export const VANLIGA_FRAGOR: { id: string; rubrik: string; fragor: Fraga[] } = {
     },
     {
       fraga: "Vi är två som äger bostaden – vem får dra av vad?",
-      svar: "Utgifterna fördelas normalt efter ägarandel, inte efter vem som betalat. Två som äger hälften var delar lika på hela summan, även om den ena betalat mer.",
+      svar: "Utgifterna fördelas normalt efter ägarandel, även om den ena betalat mer. Äger ni hälften var räknar ni alltså med halva summan var. Det finns undantag. Vill ni fördela på annat sätt, fråga Skatteverket.",
     },
     {
       fraga: "Räknas det jag gjort själv?",

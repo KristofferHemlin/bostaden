@@ -97,6 +97,8 @@ export const FORSLAGET_KLART_RAD = "Alla frågor är besvarade.";
 export const VISA_BELOPPEN = "Visa beloppen";
 export const PA_ANNAT_SATT = "Jag deklarerar på annat sätt";
 export const FORTSATT_MED_FORSLAGET = "Fortsätt med deklarationsförslaget";
+/** Raden under forsaljningens namn, nar hon har flera. */
+export const FORTSATT_SPARADE = `Fortsätt med förslaget. ${SVAREN_SPARADE}`;
 
 // Sidan fore forslaget.
 export const SA_GAR_DET_TILL = "Så går det till";
@@ -120,5 +122,7 @@ export function svaraForKvitton(n: number): string {
   return `Svara för ${antalKvitton(n)}`;
 }
 export const VALJ_KVITTON = "Välj kvitton";
-export const VAD_SALDES_DEN_FOR = "Vad såldes bostaden för?";
+export function vadSaldesDenFor(ar: number | null): string {
+  return ar === null ? "Vad såldes bostaden för?" : `Vad såldes bostaden för ${ar}?`;
+}
 export const SEDAN_FRAGAR_VI_OM = "Sedan frågar vi om";

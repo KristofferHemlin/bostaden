@@ -33,7 +33,7 @@ import {
   UNDER_KORTET_BOSTADSRATT,
 } from "@/lib/foreningstal-text";
 import { resultatet as raknaResultatet, type Satt, type TvaTal } from "@/lib/slutforsaljningens-tal";
-import { RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
+import { RUTA4_NAMN, RUTA5_NAMN, detHarForsTill, RAD_FORSALJNINGSPRIS, RAD_FORSALJNINGSUTGIFTER, RAD_INKOPSPRIS } from "@/lib/deklaration-text";
 
 export type { TvaTal } from "@/lib/slutforsaljningens-tal";
 
@@ -146,15 +146,15 @@ export function Redovisningssatt({
       ]
     : [];
   const rutor = [
-    { nummer: "Ruta 4", namn: "grundförbättringar", ruta: ruta4 },
-    ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: "förbättrande reparationer", ruta: ruta5 }]),
+    { nummer: "Ruta 4", namn: RUTA4_NAMN, ruta: ruta4 },
+    ...(ruta5 === undefined ? [] : [{ nummer: "Ruta 5", namn: RUTA5_NAMN, ruta: ruta5 }]),
   ];
   const resultatet = forsaljning ? raknaResultatet(forsaljning, rutor.map((r) => r.ruta), satt) : null;
   return (
     <>
     <Kort>
       <section data-redovisningssatt={satt} className="p-4">
-        <h2 className="font-rubrik text-lg text-text-primar">Det här förs till {blankett}</h2>
+        <h2 className="font-rubrik text-lg text-text-primar">{detHarForsTill(blankett)}</h2>
         {utanVaxel ? null : (
           <>
         <p className="mt-1 font-granssnitt text-sm text-text-sekundar">
@@ -259,6 +259,7 @@ export function Redovisningssatt({
       <ResultatetsDelKort
         resultat={resultatet}
         gemensamt={satt === "gemensamt"}
+        andel={andel}
         // Bara hennes andel: Bara min andel, eller egna belopp nar andelarna
         // kom vid olika tillfallen. En ensam agare har inget annat tal.
         egen={satt === "minAndel" && (olikaTillfallen !== undefined || andel !== null)}

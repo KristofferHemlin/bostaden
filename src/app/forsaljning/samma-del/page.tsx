@@ -20,7 +20,8 @@ import { nastaSidaIForsaljningen } from "@/lib/forsaljningsflode";
 import { hamtaSammaDelVy } from "@/lib/samma-del-vy";
 import { SAMMA_DEL_RUBRIK } from "@/doman/samma-del";
 import { kravBostad } from "@/lib/session";
-import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { SammaDelFormular } from "./formular";
 
 export const metadata = { title: SAMMA_DEL_RUBRIK };
@@ -56,7 +57,7 @@ export default async function SammaDelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={SAMMA_DEL_RUBRIK}
-      bakLank={forslagetsBakatlank(tillbaka)}
+      bakLank={await forslagetsBakatlank(tillbaka, bostadId, anvandareId)}
       huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <SammaDelFormular

@@ -56,7 +56,7 @@ import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { deklarationensRubrik } from "@/lib/deklaration-text";
 import { hamtaSorteringsurval, sorteringenGaller } from "@/lib/deklarationsforslag";
 import { forslagetsVag } from "@/lib/forslagets-vag";
-import { FORTSATT_MED_FORSLAGET, HAR_DU_SALT, HAR_DU_SALT_RAD, SVAREN_SPARADE } from "@/lib/underlag-text";
+import { FORTSATT_MED_FORSLAGET, FORTSATT_SPARADE, HAR_DU_SALT, HAR_DU_SALT_RAD, SVAREN_SPARADE } from "@/lib/underlag-text";
 import { vadKvittotVantarPa } from "@/doman/genomgang";
 import { namnUrEpost } from "@/lib/initialer";
 import { KortenOverst, type PostOverst } from "@/components/oversikt/korten-overst";
@@ -363,8 +363,8 @@ export default async function Oversikt({
         <StreckadRad
           key={d.id}
           href={forslagetsVag(d)}
-          rubrik={FORTSATT_MED_FORSLAGET}
-          rad={pagar.length > 1 ? `${deklarationensRubrik(d)}. ${SVAREN_SPARADE}` : SVAREN_SPARADE}
+          rubrik={dekl.deklarationer.length > 1 ? deklarationensRubrik(d, true) : FORTSATT_MED_FORSLAGET}
+          rad={dekl.deklarationer.length > 1 ? FORTSATT_SPARADE : SVAREN_SPARADE}
           data={{ "data-fortsatt-forslaget": d.slag }}
         >
           <ChecklistaIkon className="h-4 w-4" />

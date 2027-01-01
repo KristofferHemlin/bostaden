@@ -6,7 +6,8 @@ import { Fragehuvud } from "@/components/fragehuvud";
 import { nummerUrTillbaka } from "@/lib/fragans-nummer";
 import { Skarm } from "@/components/skarm";
 import { UPPGIFTENS_TEXT } from "@/lib/bostadsuppgifter";
-import { forslagetsBakatlank, tolkaTillbaka } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka } from "@/lib/tillbaka";
 import { AndelFormular } from "../formular";
 import { TILL_OVERSIKTEN, lasFragesidan } from "../sida";
 
@@ -19,7 +20,7 @@ export default async function AndelSida({
 }: {
   searchParams: Promise<{ fran?: string; tillbaka?: string }>;
 }) {
-  const { bostadsnamn, egenAndel } = await lasFragesidan();
+  const { bostadId, anvandareId, bostadsnamn, egenAndel } = await lasFragesidan();
   const sok = await searchParams;
   const franExport = sok?.fran === "export";
   // Fran deklarationsforslagets fraga: tillbaka dit efter svaret.
@@ -29,7 +30,7 @@ export default async function AndelSida({
     <Skarm
       bostadsnamn={bostadsnamn}
       rubrik={UPPGIFTENS_TEXT.agarandel.fraga}
-      bakLank={franExport ? forslagetsBakatlank(tillbaka) : TILL_OVERSIKTEN}
+      bakLank={franExport ? await forslagetsBakatlank(tillbaka, bostadId, anvandareId) : TILL_OVERSIKTEN}
       huvud={nummer ? <Fragehuvud {...nummer} /> : null}
     >
       <AndelFormular

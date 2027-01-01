@@ -17,15 +17,12 @@ import {
   DELFORS_UTGIFTER,
   DELFORS_FORLUST,
   DELFORS_FORSALJNINGSPRIS,
-  DELFORS_GRUND,
   DELFORS_INKOPSPRIS,
-  DELFORS_REP,
   DELFORS_SKICK_FRAGA,
   delforsSkickHjalp,
   DELFORS_SAKNAS,
   DELFORS_VINST,
-  delforsaljningIngress,
-  delforsaljningRubrik,
+  blankettensIngress,
   FEL_FORE_TILLTRADET,
   FEL_HUR,
   FEL_NYCKLAR,
@@ -36,6 +33,7 @@ import {
   kvarRad,
   olikaTillfallenText,
 } from "@/lib/agarperioder-text";
+import { deklarationensRubrik } from "@/lib/deklaration-text";
 import { lasDesign } from "./_designtabell";
 
 // Lydelserna för delägare som fick sina andelar vid olika tillfällen
@@ -86,8 +84,6 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Raden före tillträdet", FORE_DIN_TID_TEXT],
     ["Delförsäljningens rad 1", DELFORS_FORSALJNINGSPRIS],
     ["Delförsäljningens rad 2", DELFORS_INKOPSPRIS],
-    ["Delförsäljningens rad 3", DELFORS_GRUND],
-    ["Delförsäljningens rad 4", DELFORS_REP],
     ["Delförsäljningens resultat, vinst", DELFORS_VINST],
     ["Delförsäljningens resultat, förlust", DELFORS_FORLUST],
     ["Ett belopp som saknas", DELFORS_SAKNAS],
@@ -110,9 +106,10 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     expect(normal(olikaTillfallenText(50_000_000))).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
   });
 
-  it("delförsäljningens rubrik och ingress, Sara", () => {
-    expect(delforsaljningRubrik(2024)).toBe(lydelse("Delförsäljningens rubrik, Sara"));
-    expect(delforsaljningIngress(50, 2024)).toBe(lydelse("Delförsäljningens ingress, Sara"));
+  it("den sålda andelens rubrik och rad om blanketten", () => {
+    expect(deklarationensRubrik({ slag: "del", ar: 2024 }, true)).toBe(lydelse("Delförsäljningens rubrik, Sara"));
+    expect(blankettensIngress("K5")).toBe(lydelse("Delförsäljningens kort, under rubriken, villa"));
+    expect(blankettensIngress("K6")).toBe(lydelse("Delförsäljningens kort, under rubriken, bostadsrätt"));
   });
 
   it("delförsäljningens skickfråga: hjälpen, Sara", () => {

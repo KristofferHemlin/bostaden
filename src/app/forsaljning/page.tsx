@@ -11,7 +11,8 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { sparadDag } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { kravBostad } from "@/lib/session";
-import { forslagetsBakatlank, tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
+import { forslagetsBakatlank } from "@/lib/forsaljningsnamn";
+import { tolkaTillbaka, underlagetsAdress } from "@/lib/tillbaka";
 import { OVERSIKT, UNDERLAG } from "@/lib/underlag-text";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function ForsaljningSida({
 }: {
   searchParams: Promise<{ tillbaka?: string }>;
 }) {
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
   // Fran en rad i en deklarations checklista (src/lib/tillbaka.ts): dit
   // efter sparandet, och tillbakalanken leder dit.
   const tillbaka = tolkaTillbaka((await searchParams).tillbaka);
@@ -49,7 +50,7 @@ export default async function ForsaljningSida({
 
   const redanSald = bostad.forsaljningsdatum !== null;
   const bakLank = tillbaka
-    ? forslagetsBakatlank(tillbaka)
+    ? await forslagetsBakatlank(tillbaka, bostadId, anvandareId)
     : redanSald
       ? { href: underlagetsAdress({ slag: "slut" }), text: UNDERLAG }
       : { href: "/", text: OVERSIKT };

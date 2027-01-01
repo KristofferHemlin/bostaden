@@ -19,6 +19,8 @@ export async function lasFragesidan() {
   ]);
   const egen = andelar.medlemmar.find((m) => m.anvandareId === anvandareId);
   return {
+    bostadId,
+    anvandareId,
     bostad,
     bostadsnamn: bostadHeader(bostad).bostadsnamn,
     egenAndel: egen?.andel ?? null,
