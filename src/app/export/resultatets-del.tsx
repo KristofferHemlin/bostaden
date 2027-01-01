@@ -9,11 +9,11 @@ import { resultatetsDel } from "@/doman/resultatets-del";
 import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor } from "@/lib/format";
 import {
-  RESULTAT_GEMENSAMT_TILLAGG,
   RESULTAT_HJALP,
   RESULTAT_RUBRIK,
   RESULTAT_STEG1,
   RESULTAT_STEG1_EGEN,
+  RESULTAT_STEG1_GEMENSAM,
   RESULTAT_STEG2,
   RESULTAT_STEG3,
 } from "@/lib/resultatets-del-text";
@@ -53,7 +53,7 @@ export function ResultatetsDelKort({
   const tal = (oren: number) => (
     <b className={`font-medium tabular-nums ${preliminart ? "text-text-sekundar" : ""}`}>{formateraKronor(oren)}</b>
   );
-  const [fore1, efter1] = (egen ? RESULTAT_STEG1_EGEN : RESULTAT_STEG1)[r.slag];
+  const [fore1, efter1] = (egen ? RESULTAT_STEG1_EGEN : gemensamt ? RESULTAT_STEG1_GEMENSAM : RESULTAT_STEG1)[r.slag];
   const [fore2, efter2] = RESULTAT_STEG2[r.slag];
   return (
     <Kort>
@@ -69,7 +69,6 @@ export function ResultatetsDelKort({
             {fore1}
             {tal(r.hela)}
             {efter1}
-            {gemensamt ? ` ${RESULTAT_GEMENSAMT_TILLAGG}` : null}
           </Steg>
           <Steg nr={2}>
             {fore2}

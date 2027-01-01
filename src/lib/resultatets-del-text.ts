@@ -25,6 +25,14 @@ export const RESULTAT_STEG1_EGEN: Record<Slag, [string, string]> = {
   vinst: ["Skriv din vinst, ", ", på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."],
 };
 
+/** Steg 1 vid Gemensamma belopp: blanketten tar hela talet och andelen i
+ *  procent, och bara hennes del fors vidare till rutan (Skatteverkets
+ *  hjalptext till K5 och K6). */
+export const RESULTAT_STEG1_GEMENSAM: Record<Slag, [string, string]> = {
+  forlust: ["Skriv hela förlusten, ", ", och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 8.5."],
+  vinst: ["Skriv hela vinsten, ", ", och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 7.6."],
+};
+
 /** [fore, efter] kring delen. */
 export const RESULTAT_STEG2: Record<Slag, [string, string]> = {
   forlust: ["Skatteverket drar själv av hälften: ", "."],
@@ -43,5 +51,3 @@ export const RESULTAT_HJALP: Record<Slag, string> = {
     "Sänkningen kan inte bli större än den skatt du betalar samma år, och det som blir över går förlorat. Har du ränteavdrag blir den lägre. Har du kapitalvinster samma år, till exempel på aktier, dras avdraget från dem i stället.",
   vinst: "Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut.",
 };
-
-export const RESULTAT_GEMENSAMT_TILLAGG = "Skatteverket räknar ut din del efter din andel.";

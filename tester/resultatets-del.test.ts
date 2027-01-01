@@ -108,7 +108,7 @@ describe("kortet under slutförsäljningens kort", () => {
     });
   });
 
-  it("gemensamma belopp: hela bostadens tal, och tillägget i steg 1", () => {
+  it("gemensamma belopp: hela bostadens tal, och andelen i procent i steg 1", () => {
     const f = slut({
       andel: 50,
       ruta4: ruta(50_000, 25_000),
@@ -118,7 +118,7 @@ describe("kortet under slutförsäljningens kort", () => {
         inkopspris: tal(2_900_000, 1_450_000),
       },
     });
-    expect(f?.steg[0]).toBe(`${lydelse("Steg 1, förlust")} ${lydelse("Tillägg i steg 1 vid gemensamma belopp")}`);
+    expect(f?.steg[0]).toBe(lydelse("Steg 1 vid gemensamma belopp, förlust"));
     expect(f?.steg[1]).toBe(lydelse("Steg 2, förlust"));
   });
 
@@ -151,7 +151,7 @@ describe("kortet under slutförsäljningens kort", () => {
     // Gemensamma belopp i samma läge: hela, med tillägget.
     adress.sok = new URLSearchParams();
     const gemensamt = slut({ ...andel, forsaljning: { pris: tal(2_300_000, 1_150_000), utgifter: tal(0), inkopspris: tal(2_000_000, 1_000_000) } });
-    expect(gemensamt?.steg[0]).toBe(`${lydelse("Steg 1, vinst").replace("150 000", "300 000")} ${lydelse("Tillägg i steg 1 vid gemensamma belopp")}`);
+    expect(gemensamt?.steg[0]).toBe(lydelse("Steg 1 vid gemensamma belopp, vinst").replace("150 000", "300 000"));
   });
 
   it("resultatet 0 kr: inget kort", () => {

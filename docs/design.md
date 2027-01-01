@@ -4606,7 +4606,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 
 **Kortet har samma yta och kant som *Det här förs till*.** Det har en rubrik i fet stil, tre numrerade steg och en hjälptext i sekundär ton. Numren står i cirklar med `--accent` som yta och vit siffra. Talen i stegen är feta. Inga andra tal finns i kortet, och ingen *Förs till*.
 
-**Talen följer växeln.** Vid *Bara min andel* är de läsarens del, och vid *Gemensamma belopp* är de hela bostadens, med en extra mening i steg 1 om att Skatteverket räknar ut hennes del. Har kortet ovanför ingen växel, eftersom andelarna fåtts vid olika tillfällen, är talen hennes egna.
+**Talen följer växeln.** Vid *Bara min andel* är de läsarens del, och vid *Gemensamma belopp* är de hela bostadens, och steg 1 säger att andelen i procent också fylls i och att Skatteverket räknar ut hennes del. Bara den delen förs vidare till rutan. Har kortet ovanför ingen växel, eftersom andelarna fåtts vid olika tillfällen, är talen hennes egna.
 
 **Steg 2 avrundas till hela kronor i hennes favör:** halva förlusten uppåt, och vinsten × 22/30 nedåt.
 
@@ -4628,7 +4628,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Steg 2, vinst | *"Skatteverket beskattar själv 22/30 av den: 110 000 kr."* |
 | Steg 3, vinst | *"Skatten är 30 % av den delen. Har du förluster eller ränteutgifter samma år blir den lägre, och Skatteverket räknar ut det."* |
 | Hjälptexten, vinst | *"Begär du uppskov med vinsten räknas den på ett annat sätt, som appen inte räknar ut."* |
-| Tillägg i steg 1 vid gemensamma belopp | *"Skatteverket räknar ut din del efter din andel."* |
+| Steg 1 vid gemensamma belopp, förlust | *"Skriv hela förlusten, 500 000 kr, och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 8.5."* |
+| Steg 1 vid gemensamma belopp, vinst | *"Skriv hela vinsten, 150 000 kr, och din andel i procent på blanketten K5. Skatteverket räknar ut din del, och den förs vidare till ruta 7.6."* |
 | Steg 1 vid bara min andel, förlust | *"Skriv din förlust, 500 000 kr, på blanketten K5. Den förs vidare till ruta 8.5 i deklarationen."* |
 | Steg 1 vid bara min andel, vinst | *"Skriv din vinst, 150 000 kr, på blanketten K5. Den förs vidare till ruta 7.6 i deklarationen."* |
 
