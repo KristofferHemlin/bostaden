@@ -65,7 +65,10 @@ export default async function ForsaljningSida({
           <Meddelanderuta>Bostaden är markerad som såld. Här ändrar du datum och pris.</Meddelanderuta>
         </div>
       ) : null}
+      {/* Egen nyckel per lage: nar forsaljningen tas bort stannar hon pa sidan,
+          och utan nyckeln behaller faltet det borttagna datumet. */}
       <ForsaljningForm
+        key={redanSald ? "sald" : "inte-sald"}
         forvaltDatum={
           bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : ""
         }

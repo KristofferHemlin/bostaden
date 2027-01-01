@@ -162,6 +162,25 @@ describe("Försäljningsuppgifter", () => {
     expect(intesald).not.toContain(INTE_SALD_KNAPP);
   });
 
+  // Funnet i produktionen 2027-01-01: efter "Ja, ta bort försäljningen" stod
+  // det borttagna datumet kvar ifyllt, sa ett tryck markerade bostaden som sald igen.
+  it("datumfältet är tomt på samma sida när försäljningen tagits bort", async () => {
+    seeda();
+    const ruta = document.createElement("div");
+    document.body.append(ruta);
+    const rot = createRoot(ruta);
+    const visa = async () => {
+      const sida = await ForsaljningSida({ searchParams: Promise.resolve({}) });
+      await act(async () => rot.render(sida));
+      return ruta.querySelector<HTMLInputElement>("[name=forsaljningsdatum]")!.value;
+    };
+    expect(await visa(), "förutsättningen: datumet är ifyllt när bostaden är såld").toBe("2026-09-15");
+    await omdirigering(() => angraForsaljningen({}, new FormData()));
+    expect(await visa()).toBe("");
+    await act(async () => rot.unmount());
+    ruta.remove();
+  });
+
   it("frågar innan något händer, och Avbryt tar tillbaka länken", async () => {
     const d = document.createElement("div");
     document.body.appendChild(d);
