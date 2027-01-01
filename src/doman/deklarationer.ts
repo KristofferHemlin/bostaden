@@ -40,7 +40,7 @@ export interface Deklarationsfraga {
   /** Bara for skicket: projektet fragan galler. */
   projekt?: { id: string; namn: string };
   /** Bara for "arbete_fore_forsaljning": kvittot fragan galler, och svaret. */
-  kvitto?: { id: string; namn: string; belopp: number; datum: string; svar: boolean | null };
+  kvitto?: { id: string; namn: string; belopp: number; datum: string; svar: boolean | null; anteckning?: string };
   /** Bara for "kvitto": kvittot eller projektet fragan galler. */
   kvittofraga?: Kvittofraga;
 }
@@ -83,6 +83,8 @@ export interface EfterForsaljningenFakta {
   /** Kvittots datum, "YYYY-MM-DD". */
   datum: string;
   svar: boolean | null;
+  /** Kvittots anteckning, nar namnet ar leverantoren: visas under fragan. */
+  anteckning?: string;
 }
 
 export type Deklarationslage = "fragor_kvar" | "klar" | "redan_deklarerad";
@@ -249,7 +251,7 @@ export function slutforsaljningen(f: Deklarationsfakta): Deklaration | null {
       nyckel: "arbete_fore_forsaljning" as const,
       grupp: "kvittona" as const,
       besvarad: k.svar !== null,
-      kvitto: { id: k.kostnad_id, namn: k.namn, belopp: k.belopp, datum: k.datum, svar: k.svar },
+      kvitto: { id: k.kostnad_id, namn: k.namn, belopp: k.belopp, datum: k.datum, svar: k.svar, anteckning: k.anteckning },
     })),
     ...kvittofragorna(f.kvittofragor),
     ...skickfragor(f.skickSlut, f.reparationsgrenenSlackt),

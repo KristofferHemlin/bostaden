@@ -111,11 +111,20 @@ describe("kvittot efter försäljningen i checklistan", () => {
     const fragan = await svaraSidan();
     expect(fragan.html).toContain('data-en-fraga="efter-');
     expect(fragan.text).toContain("|Målarfirman, 10 000 kr, 2026-09-10: gjordes arbetet innan du sålde?|");
-    expect(fragan.text).not.toContain("Målade om hela fasaden");
+    // Anteckningen star pa en egen rad under fragan, aldrig i den (2027-01-01).
+    expect(fragan.html).toMatch(/<\/h1><form[^>]*>(<input[^>]*>)*<p data-kvittots-anteckning=""[^>]*>Målade om hela fasaden mot gatan och gaveln mot grannen<\/p>/);
     expect(fragan.text).toContain(`|${ARBETE_FORE_FORSALJNINGEN_HJALP}|`);
     expect(fragan.html).toContain('data-svar="arbete_fore_forsaljning"');
     expect(fragan.text).toContain("|Ja|");
     expect(fragan.text).toContain("|Nej|");
+  });
+
+  it("utan leverantör är anteckningen namnet i frågan, och står inte en gång till", async () => {
+    await seeda(null);
+    h.db.tabell("kostnad")[0].leverantor = null;
+    const { html, text } = await svaraSidan();
+    expect(text).toContain("|Målade om hela fasaden mot gatan och gaveln mot grannen, 10 000 kr, 2026-09-10: gjordes arbetet innan du sålde?|");
+    expect(html).not.toContain("data-kvittots-anteckning");
   });
 
   it("svaret ja sparas, frågan är besvarad och fasaden räknas: 10 000 kr på sida 1", async () => {

@@ -218,11 +218,14 @@ export function RedanDeklareradSvar({
 export function ArbeteForeForsaljningenSvar({
   kostnadId,
   svar,
+  anteckning,
   fraga,
   vidare,
 }: {
   kostnadId: string;
   svar: boolean | null;
+  /** Sager vilket kvitto det ar, nar flera kommer fran samma foretag. */
+  anteckning?: string;
   fraga: string;
   vidare?: Vidare;
 }) {
@@ -241,6 +244,11 @@ export function ArbeteForeForsaljningenSvar({
     >
       <input type="hidden" name="kostnad" value={kostnadId} />
       <input type="hidden" name="arbete_fore_forsaljning" value={valt} />
+      {anteckning ? (
+        <p data-kvittots-anteckning="" className="line-clamp-2 break-words font-granssnitt text-base text-text-primar">
+          {anteckning}
+        </p>
+      ) : null}
       <p className="font-granssnitt text-sm text-text-sekundar">{ARBETE_FORE_FORSALJNINGEN_HJALP}</p>
       <div role="group" aria-label={fraga} className="grid grid-cols-2 gap-2">
         <Kortval vald={valt === "ja"} text="Ja" onClick={() => valj("ja")} />

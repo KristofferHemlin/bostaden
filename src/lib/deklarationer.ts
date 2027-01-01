@@ -105,6 +105,8 @@ export function efterForsaljningenFakta(
       belopp: k.totalbelopp as number,
       datum,
       svar: k.arbete_fore_forsaljning,
+      // Utan leverantor ar anteckningen redan namnet.
+      anteckning: k.leverantor?.trim() ? k.anteckning?.trim() || undefined : undefined,
     }));
 }
 

@@ -121,6 +121,7 @@ export default async function SvaraSida({
               key={nyckel}
               kostnadId={vag.kvitto.id}
               svar={vag.kvitto.svar}
+              anteckning={vag.kvitto.anteckning}
               fraga={fraga}
               vidare={vidare}
             />
