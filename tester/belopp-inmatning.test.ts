@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formateraBeloppInmatning, oreFranKronor } from "@/lib/format";
+import { formateraBeloppInmatning, oreFranKronor, otydligtBelopp } from "@/lib/format";
 
 // docs/design.md, Typografi: "Det gäller även medan man skriver." Ett beloppsfält
 // formaterar löpande – 4000000 blir 4 000 000 under inmatningen, med hårt
@@ -83,8 +83,8 @@ describe("formateraBeloppInmatning: decimalkomma tillsammans med tusentalsavgrä
     );
   });
 
-  it("mer än två decimaler kortas till öre", () => {
-    expect(formateraBeloppInmatning("1020,958")).toBe(`1${HÅRT}020,95`);
+  it("mer än två decimaler gissas inte – det hon skrev står kvar", () => {
+    expect(formateraBeloppInmatning("1020,958")).toBe("1020,958");
   });
 
   it("avslutande komma lämnas kvar medan man skriver", () => {
@@ -97,6 +97,28 @@ describe("formateraBeloppInmatning: decimalkomma tillsammans med tusentalsavgrä
 
   it("avslutande punkt medan man skriver blir ett decimalkomma", () => {
     expect(formateraBeloppInmatning("5.")).toBe("5,");
+  });
+});
+
+// Kristoffers två fall 2027-01-01: 10.20,95 och 1,020.95. Det andra blev 1,02.
+describe("ett otydligt belopp gissas aldrig", () => {
+  it.each(["10.20,95", "1,020.95", "1,020", "1,000,000", "1020.955", "1.02.0", "1020,95,", "1.020.95", "0.505"])("%s", (text) => {
+    expect(otydligtBelopp(text)).toBe(true);
+    expect(formateraBeloppInmatning(text)).toBe(text);
+    expect(oreFranKronor(text)).toBeNull();
+  });
+  it.each([
+    ["1020,95", 102_095],
+    ["1020.95", 102_095],
+    ["1.020,95", 102_095],
+    ["1 020,95 kr", 102_095],
+    ["1.020", 102_000],
+    ["1.000.000", 100_000_000],
+    ["5,", 500],
+    [".5", 50],
+  ])("%s är tydligt", (text, ore) => {
+    expect(otydligtBelopp(text)).toBe(false);
+    expect(oreFranKronor(formateraBeloppInmatning(text))).toBe(ore);
   });
 });
 

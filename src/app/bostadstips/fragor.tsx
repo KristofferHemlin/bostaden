@@ -305,15 +305,5 @@ function RumVal({
 
 /** Beloppsfaltet med "kr" i faltet, som kopeskillingen i registreringen. */
 function KronorFalt(props: React.ComponentProps<typeof BeloppFalt>) {
-  return (
-    <div className="relative">
-      <BeloppFalt {...props} className={`${VAGEN_IN_INPUT_KLASS} pr-10`} />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-granssnitt text-base text-text-sekundar"
-      >
-        kr
-      </span>
-    </div>
-  );
+  return <BeloppFalt {...props} enhet={{ text: "kr", klass: "right-3" }} className={`${VAGEN_IN_INPUT_KLASS} pr-10`} />;
 }

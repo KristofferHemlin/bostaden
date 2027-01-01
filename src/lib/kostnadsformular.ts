@@ -12,7 +12,8 @@ import { dateratForeTilltradet } from "@/doman/atgardsberakning";
 import type { Kostnadsrad } from "@/doman/typer";
 import type { Faltfel } from "@/lib/formularfel";
 import { fortidigtDatumFel, TIDIGASTE_DATUM } from "@/lib/datum";
-import { formateraKronor, oreFranKronor } from "@/lib/format";
+import { OTYDLIGT_BELOPP } from "@/lib/belopp-text";
+import { formateraKronor, oreFranKronor, otydligtBelopp } from "@/lib/format";
 import { byggRedigeradeRader } from "@/lib/kostnadsuppdelning";
 
 /** Faltens namn i FormData. */
@@ -68,11 +69,12 @@ export function tolkaKostnadsformular(
   // ROT-avdraget (docs/design.md, "ROT-avdrag"). Ett enda falt, far lamnas tomt,
   // anges i kronor. Det ar det enda som paverkar underlaget av det en
   // entreprenorsfaktura bar – arbets- och materialuppdelning efterfragas inte.
-  const rotUtnyttjat = positivtEllerNull(
-    oreFranKronor(String(formData.get("rot_utnyttjat") ?? "")),
-  );
+  const rotText = String(formData.get("rot_utnyttjat") ?? "");
+  const rotUtnyttjat = positivtEllerNull(oreFranKronor(rotText));
 
   const felen: Faltfel<Kostnadsfalt>[] = [];
+  // Annars sparades kvittot utan avdraget, och bostadens del blev for hog.
+  if (otydligtBelopp(rotText)) felen.push({ falt: "rot_utnyttjat", fel: OTYDLIGT_BELOPP });
 
   const totalbelopp = oreFranKronor(beloppText);
   const beloppsfel = totalbeloppetsFel(totalbelopp);

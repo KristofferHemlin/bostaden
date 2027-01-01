@@ -274,6 +274,24 @@ describe("ett sparat svar ger samma underlag efter som före", () => {
     expect(h.db.tabell("projekt")[0].merkostnad).toBe(1_000_000);
   });
 
+  // Köksexemplet Kristoffer sa ja till 2027-01-01: svaret 50 000 av 70 000 kr,
+  // och kvittot rättat till 60 000 kr. Till dess stod ett omräknat tal, 40 000.
+  it("blir arbetet billigare står hennes eget svar kvar, och merkostnaden blir lägre när hon sparar", async () => {
+    // Svaret 50 000 kr gavs när arbetet kostade 70 812,50 kr.
+    seeda(2_081_250);
+    h.db.tabell("projekt")[0].merkostnad_bas = 7_081_250;
+    const { falt, formular } = await redigeringen();
+    expect(normalisera(falt!.value)).toBe("50 000,00");
+    await expect(redigeraProjekt({}, formular)).rejects.toThrow("NEXT_REDIRECT");
+    expect(h.db.tabell("projekt")[0]).toMatchObject({ merkostnad: 1_081_250, merkostnad_bas: 6_081_250 });
+  });
+
+  it("ryms hennes svar inte längre är fältet tomt", async () => {
+    seeda(1_000_000);
+    h.db.tabell("projekt")[0].merkostnad_bas = 8_000_000;
+    expect((await redigeringen()).falt!.value).toBe("");
+  });
+
   it("en merkostnad som inte är mindre än beloppet – taket gäller – visas inte som ett påhittat svar", async () => {
     seeda(6_081_250);
     const r = await redigeringen();

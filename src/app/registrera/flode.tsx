@@ -619,17 +619,7 @@ export function Kravrad({ uppfyllt }: { uppfyllt: boolean }) {
 /** Beloppsfaltet med "kr" fast till hoger inne i faltet. Tar emot Falts
  *  bindning (aria-invalid, aria-describedby) och skickar den till faltet. */
 function KronorFalt(props: React.ComponentProps<typeof BeloppFalt>) {
-  return (
-    <div className="relative">
-      <BeloppFalt {...props} className={`${VAGEN_IN_INPUT_KLASS} pr-12`} />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-granssnitt text-base text-text-sekundar"
-      >
-        kr
-      </span>
-    </div>
-  );
+  return <BeloppFalt {...props} enhet={{ text: "kr", klass: "right-4" }} className={`${VAGEN_IN_INPUT_KLASS} pr-12`} />;
 }
 
 function InfoIkon() {

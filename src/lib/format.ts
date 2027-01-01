@@ -75,33 +75,44 @@ export function totalbeloppHjalptext(rotText: string): string {
  * Returnerar null om strangen inte gar att tolka som ett icke-negativt belopp.
  */
 export function oreFranKronor(text: string): number | null {
-  const rensad = text.trim().replace(/[\s ]/g, "");
-  if (rensad === "") return null;
+  const rensad = text.trim().replace(/[\s\u00a0\u202f]/g, "");
+  if (!/\d/.test(rensad) || /[^\d.,]/.test(rensad) || otydligtBelopp(rensad)) return null;
+  const { heltal, decimaler } = delaBelopp(rensad);
 
-  // Sista kommat eller punkten ar decimaltecken; ovriga ar gruppavgransare.
-  const sistaKomma = rensad.lastIndexOf(",");
-  const sistaPunkt = rensad.lastIndexOf(".");
-  const decimalPos = Math.max(sistaKomma, sistaPunkt);
-
-  let heltalsdel: string;
-  let decimaldel: string;
-  if (decimalPos === -1) {
-    heltalsdel = rensad;
-    decimaldel = "";
-  } else {
-    heltalsdel = rensad.slice(0, decimalPos);
-    decimaldel = rensad.slice(decimalPos + 1);
-  }
-
-  heltalsdel = heltalsdel.replace(/[.,]/g, "");
-  if (!/^\d*$/.test(heltalsdel) || !/^\d*$/.test(decimaldel)) return null;
-  if (heltalsdel === "" && decimaldel === "") return null;
-
-  const kronor = Number.parseInt(heltalsdel || "0", 10);
-  const ore = Number.parseInt((decimaldel + "00").slice(0, 2) || "0", 10);
+  const kronor = Number.parseInt(heltal || "0", 10);
+  const ore = Number.parseInt(((decimaler ?? "") + "00").slice(0, 2), 10);
   const summa = kronor * 100 + ore;
   // Over 2^53 ar talet inte exakt, och ingen kolumn tar emot det.
   return Number.isSafeInteger(summa) && summa >= 0 ? summa : null;
+}
+
+/** Tusental med punkt, som pa manga fakturor: 1.020 och 1.020,95. */
+const PUNKTGRUPPERAT = /^[1-9]\d{0,2}(\.\d{3})+(,\d{0,2})?$/;
+/** Hogst ett tecken for oren, och hogst tva siffror efter det. */
+const ETT_DECIMALTECKEN = /^\d*([.,]\d{0,2})?$/;
+
+/**
+ * Ar beloppet skrivet sa att det kan betyda flera saker ("1,020.95",
+ * "10.20,95", "1,020")? Da gissar appen inte (docs/design.md, Typografi,
+ * beslutat av Kristoffer 2027-01-01): faltet blir rott och inget sparas.
+ */
+export function otydligtBelopp(text: string): boolean {
+  const rensad = text.replace(/[^\d.,]/g, "");
+  return !PUNKTGRUPPERAT.test(rensad) && !ETT_DECIMALTECKEN.test(rensad);
+}
+
+/** Mitt i "1.000.000": otydligt an, men blir ett tydligt belopp om hon
+ *  fortsatter. Faltet sager inget forran hon ar klar. */
+export function pabyrjadeTusental(text: string): boolean {
+  return /^[1-9]\d{0,2}(\.\d{3})+\.\d{0,2}$/.test(text);
+}
+
+/** Ett tydligt, rensat belopp i hela kronor och oren. `decimaler` ar null nar
+ *  det saknar decimaltecken. */
+function delaBelopp(rensad: string): { heltal: string; decimaler: string | null } {
+  const utanGrupper = PUNKTGRUPPERAT.test(rensad) ? rensad.replace(/\./g, "") : rensad;
+  const [heltal, decimaler] = utanGrupper.split(/[.,]/);
+  return { heltal, decimaler: decimaler ?? null };
 }
 
 /**
@@ -111,15 +122,12 @@ export function oreFranKronor(text: string): number | null {
  * aven medan man skriver"). Talet behalls medan man skriver: ett avslutande
  * komma ("1 020,") lamnas kvar sa att nasta tecken blir en decimal.
  *
- * Tolkning av avgransare, sa att inklistrade belopp fungerar oavsett form:
- *   - Komma ar alltid decimaltecken. Sista kommat vinner; tidigare tas bort.
- *   - Punkt ar decimaltecken nar det saknas komma, det finns exakt en punkt
- *     och den foljs av hogst tva siffror ("1020.95" -> "1 020,95",
- *     "5." -> "5,"). En ensam punkt ar det ocksa nar det som star fore den
- *     inte kan vara en tusentalsgrupp ("1020.955", "0.505"), och den sista
- *     punkten efter hela grupper ("1.020.95" -> "1 020,95"). Annars ar
- *     punkten en tusentalsavgransare ("4.000.000" -> "4 000 000", "4.000" ->
- *     "4 000").
+ * Tolkning av avgransare, sa att inklistrade belopp fungerar:
+ *   - Ett ensamt komma eller en ensam punkt med hogst tva siffror efter ar
+ *     decimaltecken ("1020.95" -> "1 020,95", "5." -> "5,").
+ *   - Punkter mellan hela grupper om tre ar tusental ("4.000.000" ->
+ *     "4 000 000", "4.000" -> "4 000", "1.020,95" -> "1 020,95").
+ *   - Allt annat ar otydligt (otydligtBelopp) och star kvar som hon skrev det.
  *   - Mellanslag, hart mellanslag, "kr", minus och allt annat tas bort.
  *
  * Tom eller osiffrig indata ger tom strang. Funktionen ar idempotent, och
@@ -129,45 +137,13 @@ export function formateraBeloppInmatning(text: string): string {
   const rensad = text.replace(/[^\d.,]/g, "");
   if (rensad === "") return "";
 
-  const harKomma = rensad.includes(",");
-  let heltalRa: string;
-  /** null = ingen decimaldel skrevs alls (behall inget avslutande komma). */
-  let decimalRa: string | null;
-
-  if (harKomma) {
-    const sista = rensad.lastIndexOf(",");
-    heltalRa = rensad.slice(0, sista).replace(/[.,]/g, "");
-    decimalRa = rensad.slice(sista + 1).replace(/[.,]/g, "");
-  } else {
-    const punkter = (rensad.match(/\./g) ?? []).length;
-    const sista = rensad.lastIndexOf(".");
-    const efterSista = sista === -1 ? "" : rensad.slice(sista + 1);
-    const fore = sista === -1 ? "" : rensad.slice(0, sista);
-    if (
-      (punkter === 1 && (efterSista.length <= 2 || !/^[1-9]\d{0,2}$/.test(fore))) ||
-      (punkter > 1 && efterSista.length <= 2 && /^[1-9]\d{0,2}(\.\d{3})+$/.test(fore))
-    ) {
-      heltalRa = fore.replace(/\./g, "");
-      decimalRa = efterSista;
-    } else {
-      heltalRa = rensad.replace(/\./g, "");
-      decimalRa = null;
-    }
-  }
-
-  const harDecimalavgransare = harKomma || decimalRa !== null;
+  if (otydligtBelopp(rensad)) return rensad;
+  const { heltal, decimaler } = delaBelopp(rensad);
 
   // Inledande nollor bort, men behall en ensam 0.
-  heltalRa = heltalRa.replace(/^0+(?=\d)/, "");
-  const heltalGrupperat =
-    heltalRa === ""
-      ? harDecimalavgransare
-        ? "0"
-        : ""
-      : heltalRa.replace(/\B(?=(\d{3})+(?!\d))/g, HART_MELLANSLAG);
-
-  if (!harDecimalavgransare) return heltalGrupperat;
-  return `${heltalGrupperat},${(decimalRa ?? "").slice(0, 2)}`;
+  const utanNollor = heltal.replace(/^0+(?=\d)/, "");
+  const grupperat = utanNollor.replace(/\B(?=(\d{3})+(?!\d))/g, HART_MELLANSLAG);
+  return decimaler === null ? grupperat : `${grupperat || "0"},${decimaler}`;
 }
 
 /**

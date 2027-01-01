@@ -110,13 +110,9 @@ export default async function RedigeraProjektSida({
   // grundforbattring. Har projektet andrats sedan merkostnaden besvarades
   // stalls fragan igen ovanfor formularet (CLAUDE.md, steg 2).
   const belopp = projektetsBelopp(kostnader, id);
-  // Det sparade svaret visas omraknat till faltets betydelse: beloppet minus
-  // merkostnaden, sa att ett oforandrat svar sparas som exakt samma
-  // merkostnad (docs/design.md, "Och frågan ställs bakvänt"). Gar det inte –
-  // merkostnaden ar inte mindre an beloppet, och taket galler – star faltet
-  // tomt, eftersom inget giltigt svar motsvarar det; spärren hade avvisat det
-  // gamla talet ocksa.
-  const likvardigt = likvardigtFranMerkostnad(projekt.merkostnad, belopp);
+  // Faltet visar talet hon sjalv skrev, ocksa nar arbetet andrats sedan dess.
+  // Ryms det inte langre star faltet tomt: spärren hade avvisat det.
+  const likvardigt = likvardigtFranMerkostnad(projekt.merkostnad, belopp, projekt.merkostnad_bas);
   const besked = merkostnadBehoverBekraftas(tillDomanProjekt(projekt), belopp);
   const merkostnadAndrad =
     besked === null ? null : merkostnadUpplysning(besked, projekt, belopp, "fraga");

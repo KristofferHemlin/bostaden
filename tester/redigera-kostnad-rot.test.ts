@@ -49,6 +49,8 @@ vi.mock("next/cache", () => ({
 }));
 
 import { redigeraKostnad } from "@/app/kostnad/[id]/actions";
+import { OTYDLIGT_BELOPP } from "@/lib/belopp-text";
+import { tolkaKostnadsformular } from "@/lib/kostnadsformular";
 
 /** En enkel, oredigerad kostnad – en enda rad utan fordelning. */
 function kostnadRad(sparatTotalbeloppOren: number) {
@@ -113,6 +115,16 @@ describe("redigeraKostnad: ROT jamfors mot det NYSS INSKRIVNA totalbeloppet, i o
 
     expect(resultat.fel).toBeUndefined();
     expect(h.transaction).toHaveBeenCalledOnce();
+  });
+
+  // Ett otydligt avdrag blev tyst inget avdrag alls, och bostadens del for hog.
+  it.each(["1,020.95", "10.20,95"])("ett otydligt ROT-belopp, %s, avvisas vid sitt fält", async (rot) => {
+    h.kostnadFindFirst.mockResolvedValue(kostnadRad(1_000_000));
+    const data = formulardata({ totalbelopp: "10 000", rot_utnyttjat: rot });
+    expect(await redigeraKostnad({}, data)).toEqual({ fel: OTYDLIGT_BELOPP, falt: "rot_utnyttjat" });
+    expect(h.transaction).not.toHaveBeenCalled();
+    const nytt = tolkaKostnadsformular(data);
+    expect("felen" in nytt && nytt.felen).toEqual([{ falt: "rot_utnyttjat", fel: OTYDLIGT_BELOPP }]);
   });
 
   it("ett ROT-belopp storre an det nya totalbeloppet avvisas, aven om det ar mindre an det gamla sparade beloppet", async () => {

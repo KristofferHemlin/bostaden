@@ -187,7 +187,14 @@ Svensk formatering genomgående: `1 020,95 kr` med hårt mellanslag som tusental
 
 **Öre visas bara när de är skilda från noll.** `7 925,90 kr` behåller sina, men ett jämnt belopp skrivs `1 200 kr` och inte `1 200,00 kr`. Två nollor efter ett jämnt belopp är brus, och de gör dessutom att blicken letar efter en decimal som inte finns. Gäller all utskrift av belopp, inte bara tröskeln.
 
-**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen. **Punkten är ett decimaltecken också när hon skriver den:** `1020.95` skrivet tecken för tecken blir `1 020,95`, aldrig `102 095`. Rättat 2027-01-01. Till dess hamnade markören före kommat, och beloppet sparades hundra gånger för stort. **Ett belopp skrivet tecken för tecken tolkas som samma belopp inklistrat:** `1.020,95` blir `1 020,95` och `1.000.000` blir `1 000 000`, också när fältet på vägen visat `1,02`. Ett decimaltecken först ger en nolla före: `.50` blir `0,50`.
+**Det gäller även medan man skriver.** Ett beloppsfält formaterar löpande: `4000000` blir `4 000 000` under inmatningen. Långa siffersträngar utan avgränsare går inte att läsa av, och just i den här appen är det belopp man ska kontrollera mot ett kvitto – en nolla för mycket ska synas direkt, inte upptäckas i deklarationen. **Punkten är ett decimaltecken också när hon skriver den:** `1020.95` skrivet tecken för tecken blir `1 020,95`, aldrig `102 095`. Rättat 2027-01-01. Till dess hamnade markören före kommat, och beloppet sparades hundra gånger för stort. **Ett belopp skrivet tecken för tecken tolkas som samma belopp inklistrat:** `1.020,95` blir `1 020,95` och `1.000.000` blir `1 000 000`, också när fältet på vägen visat `1,02`.
+
+**Är beloppet otydligt gissar appen aldrig.** Beslutat av Kristoffer 2027-01-01. Tydligt är ett enda komma eller en enda punkt med högst två siffror efter, och punkter mellan hela grupper om tre. Allt annat är otydligt, till exempel `1,020.95`, `10.20,95` och `1,020`. Till dess blev `1,020.95` tyst 1,02 kr. Det hon skrev står kvar i fältet, fältet blir rött, och inget i formuläret sparas förrän det är rättat. Mitt i `1.000.000` väntar meningen tills hon lämnar fältet. Servern avvisar samma belopp.
+
+| Text | Lydelse |
+|---|---|
+| Under ett otydligt belopp | *"Skriv ören med komma, till exempel 1 020,95."* |
+ Ett decimaltecken först ger en nolla före: `.50` blir `0,50`.
 
 Formateringen får aldrig störa inmatningen: markören ska stanna där användaren har den, det ska gå att radera bakåt genom avgränsarna, och klistrar man in ett belopp från annat håll ska både `4000000`, `4 000 000` och `4.000.000` tolkas rätt. Fälten använder numeriskt tangentbord på mobil.
 

@@ -43,7 +43,8 @@ import {
 import { serverfelMeddelande } from "@/lib/databas-fel";
 import { arbetenForKvittot, taBortTommaArbeten } from "@/lib/tomma-arbeten";
 import { fortidigtDatumFel, TIDIGASTE_DATUM } from "@/lib/datum";
-import { oreFranKronor } from "@/lib/format";
+import { OTYDLIGT_BELOPP } from "@/lib/belopp-text";
+import { oreFranKronor, otydligtBelopp } from "@/lib/format";
 import {
   byggRedigeradeRader,
   enkelPrivatUppdelning,
@@ -116,9 +117,10 @@ export async function redigeraKostnad(
 
   // ROT-avdraget (docs/design.md, "ROT-avdrag"). Ett enda falt, far lamnas tomt,
   // anges i kronor.
-  const rotUtnyttjat = positivtEllerNull(
-    oreFranKronor(String(formData.get("rot_utnyttjat") ?? "")),
-  );
+  const rotText = String(formData.get("rot_utnyttjat") ?? "");
+  // Annars sparades kvittot utan avdraget, och bostadens del blev for hog.
+  if (otydligtBelopp(rotText)) return { fel: OTYDLIGT_BELOPP, falt: "rot_utnyttjat" };
+  const rotUtnyttjat = positivtEllerNull(oreFranKronor(rotText));
 
   // Varje fel som hor till ett falt sager vilket – formularet visar meningen
   // vid faltet (docs/design.md, "När ett formulär vägrar").

@@ -4,6 +4,7 @@ import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BeloppFalt } from "@/components/belopp-falt";
 import { oreFranKronor } from "@/lib/format";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 
 // docs/design.md, Typografi: punkten är ett decimaltecken också när hon
 // skriver den. Funnet 2027-01-01 på kvittobo.com: 1020.95 skrivet tecken för
@@ -15,13 +16,19 @@ import { oreFranKronor } from "@/lib/format";
 
 let behallare: HTMLDivElement;
 let rot: Root;
+let skickat = 0;
 
 function Falt() {
   const [v, satt] = useState("");
-  return createElement(BeloppFalt, { value: v, onValueChange: satt });
+  return createElement(
+    "form",
+    { onSubmit: (e: { preventDefault(): void }) => (e.preventDefault(), void (skickat += 1)) },
+    createElement(BeloppFalt, { value: v, onValueChange: satt }),
+  );
 }
 
 beforeEach(async () => {
+  skickat = 0;
   behallare = document.createElement("div");
   document.body.appendChild(behallare);
   rot = createRoot(behallare);
@@ -62,15 +69,48 @@ describe("ett belopp skrivet tecken för tecken", () => {
     ["1.020,95", 102095],
     ["18.500,50", 1850050],
     ["1.000.000", 100000000],
-    ["1.020.95", 102095],
     ["4.000", 400000],
-    ["1020.955", 102095],
-    ["1020,95,", 102095],
   ] as const) {
     it(`${text} blir ${ore} öre`, async () => {
       expect(oreFranKronor(await skriv(text))).toBe(ore);
     });
   }
+
+  // Det hon skrev står kvar, rött, och formuläret skickas inte.
+  for (const text of ["10.20,95", "1,020.95", "1,020", "1020,95,"]) {
+    it(`${text} blir rött och skickas inte`, async () => {
+      const visat = await skriv(text);
+      expect(visat).toBe(text);
+      const f = behallare.querySelector("input")!;
+      expect(f.getAttribute("aria-invalid")).toBe("true");
+      const mening = behallare.querySelector('[role="alert"]')!;
+      expect(f.getAttribute("aria-describedby")).toBe(mening.id);
+      const mall = lydelseITabellrad(lasDesign(), "Under ett otydligt belopp").replace(/^\*"|"\*$/g, "");
+      expect(mening.textContent!.replace(/\u00a0/g, " ")).toBe(mall);
+      await act(async () => behallare.querySelector("form")!.requestSubmit());
+      expect(skickat).toBe(0);
+    });
+  }
+
+  it("rättat går det att skicka", async () => {
+    await skriv("1,020");
+    const f = behallare.querySelector("input")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(f, "1,02");
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(f.getAttribute("aria-invalid")).toBeNull();
+    await act(async () => behallare.querySelector("form")!.requestSubmit());
+    expect(skickat).toBe(1);
+  });
+
+  it("mitt i 1.000.000 sägs inget förrän hon sparar", async () => {
+    await skriv("1.000.0");
+    expect(behallare.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => behallare.querySelector("form")!.requestSubmit());
+    expect(skickat).toBe(0);
+    expect(behallare.querySelector('[role="alert"]')).not.toBeNull();
+  });
 
   it("en punkt som sätts in mitt i talet ger decimaler där", async () => {
     await skriv("102095");

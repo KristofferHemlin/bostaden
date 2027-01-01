@@ -241,12 +241,18 @@ export function provaLikvardigtByte(
 }
 
 /**
- * Svaret som det nya faltet visar for en merkostnad som redan ar sparad:
- * beloppet minus merkostnaden, sa att ett oforandrat svar sparas som exakt
- * samma merkostnad. Null nar det inte gar att visa som ett giltigt svar –
- * merkostnaden ar inte mindre an beloppet (taket galler), eller saknas.
+ * Svaret hon gav, for en merkostnad som redan ar sparad: beloppet nar hon
+ * svarade (merkostnad_bas) minus merkostnaden. Har arbetet andrats sedan dess
+ * ar det fortfarande hennes eget tal som star i faltet, inte ett omraknat
+ * (CLAUDE.md, steg 2). Ett svar utan bas kan bara raknas ur dagens belopp.
+ * Null nar svaret saknas eller inte langre ryms – da star faltet tomt.
  */
-export function likvardigtFranMerkostnad(merkostnad: number | null, belopp: number): number | null {
-  if (merkostnad === null || merkostnad <= 0 || merkostnad >= belopp) return null;
-  return belopp - merkostnad;
+export function likvardigtFranMerkostnad(
+  merkostnad: number | null,
+  belopp: number,
+  bas: number | null,
+): number | null {
+  if (merkostnad === null || merkostnad <= 0) return null;
+  const svar = (bas ?? belopp) - merkostnad;
+  return svar > 0 && svar < belopp ? svar : null;
 }

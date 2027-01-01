@@ -18,10 +18,15 @@
 // "1.020,95" visas pa vagen som "1,02", och tolkades nasta tecken ur det blev
 // beloppet 102,95 kr (funnet i genomtestningen 2027-01-01). Inklistrat var det
 // ratt hela tiden; nu ger samma tecken samma belopp.
+//
+// Ett otydligt belopp ("1,020.95") gissas aldrig: det hon skrev star kvar,
+// faltet blir rott med en mening, och formularet skickas inte.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { InputHTMLAttributes } from "react";
-import { formateraBeloppInmatning } from "@/lib/format";
+import { FALTFEL_KLASS } from "@/components/skarm";
+import { OTYDLIGT_BELOPP } from "@/lib/belopp-text";
+import { formateraBeloppInmatning, otydligtBelopp, pabyrjadeTusental } from "@/lib/format";
 
 const SIGNIFIKANT = /[\d,]/;
 const AVGRANSARE = /[\s ]/;
@@ -60,14 +65,37 @@ type Props = Omit<
 > & {
   value: string;
   onValueChange: (varde: string) => void;
+  /** "kr" fast till hoger inne i faltet, med klassen for avstandet. */
+  enhet?: { text: string; klass: string };
 };
 
-export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
+export function BeloppFalt({ value, onValueChange, enhet, ...rest }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const onskadMarkor = useRef<number | null>(null);
   /** Det hon skrivit, tecken for tecken, och hur det visas. Galler bara sa
    *  lange faltet visar just det. */
   const skrivet = useRef<{ ra: string; visas: string } | null>(null);
+
+  const meddelandeId = useId();
+  // Mitt i "1.000.000" vantar meningen tills hon lamnar faltet eller sparar.
+  const [klar, setKlar] = useState(false);
+  const otydligt = otydligtBelopp(value);
+  const visaOtydligt = otydligt && (klar || !pabyrjadeTusental(value));
+
+  // Ett otydligt belopp far aldrig skickas. Sparren bor har och inte i varje
+  // formular: den stoppar inskickningen innan den nar React.
+  useEffect(() => {
+    const formular = inputRef.current?.form;
+    if (!otydligt || !formular) return;
+    const stoppa = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setKlar(true);
+      inputRef.current?.focus();
+    };
+    formular.addEventListener("submit", stoppa);
+    return () => formular.removeEventListener("submit", stoppa);
+  }, [otydligt]);
 
   useEffect(() => {
     if (onskadMarkor.current !== null && inputRef.current) {
@@ -77,9 +105,11 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
     }
   });
 
-  function tillampa(ra: string, signifikantaFore: number) {
+  function tillampa(ra: string, signifikantaFore: number, teckenFore = Number.POSITIVE_INFINITY) {
     const formaterat = formateraBeloppInmatning(ra);
-    const pos = positionEfterSignifikanta(formaterat, signifikantaFore);
+    const pos = otydligtBelopp(ra)
+      ? Math.min(teckenFore, formaterat.length)
+      : positionEfterSignifikanta(formaterat, signifikantaFore);
     if (formaterat === value) {
       // Formateringen andrade inget (t.ex. ett bokstavstecken som stroks) –
       // da kommer ingen omrendering och markoren maste rattas direkt i DOM:en.
@@ -94,20 +124,18 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
   }
 
   function hanteraAndring(e: React.ChangeEvent<HTMLInputElement>) {
+    setKlar(false);
     const ra = e.target.value;
     const markor = e.target.selectionStart ?? ra.length;
     const forut = skrivet.current?.visas === value ? skrivet.current.ra : value;
     if (markor === ra.length && ra.length > value.length && ra.startsWith(value)) {
-      let nytt = ra.slice(value.length);
-      // Ett decimalkomma till skulle gora orena till kronor.
-      if (forut.includes(",")) nytt = nytt.replace(/[.,]/g, "");
-      const hela = forut + nytt;
+      const hela = forut + ra.slice(value.length);
       skrivet.current = { ra: hela, visas: formateraBeloppInmatning(hela) };
       tillampa(hela, Number.POSITIVE_INFINITY);
       return;
     }
     skrivet.current = null;
-    tillampa(ra, signifikantaForeMarkoren(ra, markor));
+    tillampa(ra, signifikantaForeMarkoren(ra, markor), ra.slice(0, markor).replace(/[^\d.,]/g, "").length);
   }
 
   function hanteraTangent(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -137,7 +165,7 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
     }
   }
 
-  return (
+  const falt = (
     <input
       {...rest}
       ref={inputRef}
@@ -146,6 +174,33 @@ export function BeloppFalt({ value, onValueChange, ...rest }: Props) {
       value={value}
       onChange={hanteraAndring}
       onKeyDown={hanteraTangent}
+      onBlur={(e) => {
+        setKlar(true);
+        rest.onBlur?.(e);
+      }}
+      {...(visaOtydligt ? { "aria-invalid": true, "aria-describedby": meddelandeId } : {})}
     />
+  );
+  return (
+    <>
+      {enhet ? (
+        <span className="relative block">
+          {falt}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 font-granssnitt text-base text-text-sekundar ${enhet.klass}`}
+          >
+            {enhet.text}
+          </span>
+        </span>
+      ) : (
+        falt
+      )}
+      {visaOtydligt ? (
+        <span id={meddelandeId} role="alert" className={`mt-1 block ${FALTFEL_KLASS}`}>
+          {OTYDLIGT_BELOPP}
+        </span>
+      ) : null}
+    </>
   );
 }
