@@ -902,6 +902,8 @@ Finns det projekt står rutan där som vanligt, både för att se vilket projekt
 
 **Ett arbete som blir tomt tas bort.** Ett arbete skapas bara när kvitton sorteras, så ett arbete utan kvitton är aldrig något hon skapat med flit. När det sista kvittot lyfts ut, flyttas till ett annat arbete eller får svaret *Räkna inte med det* tas arbetet bort med sina svar. Beslutat av Kristoffer 2026-12-21. Detsamma gäller när det sista kvittot raderas, beslutat av Kristoffer 2026-12-22. **Frågan innan säger det**, beslutat av Kristoffer 2026-12-27: *"Ta bort kvittot och alla dess bilagor? Arbetet Fasaden försvinner också, med dina svar om det. Det går inte att ångra."* Är kvittot det sista i flera arbeten heter det *Arbetena … och …* och *om dem*. Annars är frågan som förut: *"Ta bort kvittot och alla dess bilagor? Det går inte att ångra."* Lyfts det sista kvittot ut från arbetets sida leder sidan till *Sortera kvittona*, eftersom arbetet inte finns kvar. Till 2026-12-21 stod här att ett tomt projekt inte raderas, och att hon tog bort det själv på redigeringssidan.
 
+**Också *Räkna inte med det* frågar när kvittot är det sista i ett arbete.** Beslutat av Kristoffer 2027-01-01. Till dess försvann arbetet och svaren utan ett ord. Frågan: *"Räkna inte med kvittot? Det är det enda i arbetet Fasaden, så arbetet tas också bort med dina svar. Räknar du med kvittot igen får du svara på nytt."* Delas bostaden står sist *"Det gäller för er alla."* Svaren är *Räkna inte med det* och *Avbryt*. Har arbetet fler kvitton sparas valet direkt som förut.
+
 **Läsläget visar aldrig ett tomt formulär.** Det var det gamla felet: varje kvitto man öppnade slutade med en obesvarad fråga, ett tomt fält och en sparaknapp utan något att spara. En post ska se ut som en post.
 
 **Miniatyrraden i läsläget är rent visande.** Den finns bara när kvittot har fler än en bilaga, och då enbart för att växla mellan dem – ingen papperskorg, ingen `+`-ruta. Har kvittot en enda bilaga visas ingen rad alls, eftersom miniatyren då är en kopia av bilden ovanför.
@@ -1076,22 +1078,17 @@ I stället är sista rutan i miniatyrraden en streckad ruta i samma storlek som 
 
 #### När något inte kom med
 
-**Beslutat av Kristoffer 2027-01-01**, efter genomtestningen: beskedet stod i grått längst ned medan den gröna rutan överst sa att allt var ifyllt. **Det som fattas står först, och vid sitt fält.** Rutan har `--fel-yta`, en kant i `--accent` och text i `--text-primar`. Rubriken säger vad som är fel i ord, så att kanten aldrig bär beskedet ensam.
+**Beslutat av Kristoffer 2027-01-01**, efter genomtestningen: beskedet stod i grått längst ned medan den gröna rutan överst sa att allt var ifyllt. **Det som fattas står vid sitt fält, och bara där.** Fältet har `--fel-yta` och en kant i `--accent`, och meningen under säger varför det är tomt och vad hon gör. Den tar hjälptextens plats i feltextens ton och bär `role="alert"`. Ordagrant: *"det räcker med att själva fältet blir rött och under står en förklaring till varför ett fel uppstår"*. Till samma kväll stod dessutom en ruta överst, *Beloppet saknas*, och samma sak sades tre gånger.
 
-**Den gröna rutan visas först när inget fattas.** Fälten som inte gick att läsa får en kant i `--accent` och en mening i `--text-primar`, tills hon fyllt i dem. Ett belopp som lämnats tomt för att avdraget var oklart har kvar sitt eget besked, se *Totalbeloppet är summan före ROT*.
+**Den gröna rutan visas först när inget fattas.** Fälten är röda tills hon fyllt i dem. Ett belopp som lämnats tomt för att avdraget var oklart har sin egen mening, se *Totalbeloppet är summan före ROT*.
 
 **En fil som inte kom fram står vid bilagan.** Filens rad säger *Inte sparad* i stället för storleken, så att det syns vilken det gäller, och knappen försöker med samma fil igen.
 
 | Var | Text |
 |---|---|
-| Rubriken, ett fält | *"Datumet saknas"* |
-| Rubriken, flera fält | *"Beloppet och datumet saknas"* |
-| Raden, ett fält | *"Vi kunde inte läsa det på kvittot. Fyll i det, resten är ifyllt."* |
-| Raden, flera fält | *"Vi kunde inte läsa dem på kvittot. Fyll i dem, resten är ifyllt."* |
-| Raden, inget gick att läsa | *"Vi kunde inte läsa dem på kvittot. Fyll i dem för hand."* |
-| Vid beloppet | *"Fyll i beloppet som står på kvittot."* |
-| Vid datumet | *"Fyll i datumet som står på kvittot."* |
-| Vid leverantören | *"Fyll i leverantören som står på kvittot."* |
+| Vid beloppet | *"Beloppet gick inte att läsa på kvittot. Fyll i det själv."* |
+| Vid datumet | *"Datumet gick inte att läsa på kvittot. Fyll i det själv."* |
+| Vid leverantören | *"Leverantören gick inte att läsa på kvittot. Fyll i den själv."* |
 | Filens rad | *"Inte sparad"* |
 | Rubriken, en bild | *"Bilden kom inte fram"* |
 | Rubriken, en annan fil | *"Filen kom inte fram"* |
@@ -1496,7 +1493,9 @@ Raden går att lämna tom. Vet man inte beloppet just nu sparas kvittot ändå, 
 
 1. **Trycker fakturan netto och moms är summan av dem totalbeloppet.** ROT är en reduktion av vad hon betalar, aldrig av fakturans summa, så `netto + moms` är alltid beloppet före avdraget. Står de där finns ingen tvetydighet kvar
 2. **Annars frågas modellen rakt ut om avdraget redan är avräknat från det tryckta talet.** Fakturor säger det nästan alltid i ord — *"att betala efter avdrag"*, *"varav ROT-avdrag"* — och det är en avläsning, inte en uträkning
-3. **Går det inte att fastställa lämnas fältet tomt**, med ett besked som säger varför: *"Vi kunde inte avgöra om avdraget redan är avräknat – fyll i summan före avdraget."*
+3. **Går det inte att fastställa lämnas fältet tomt**, med ett besked som säger varför: *"Det gick inte att se om avdraget redan är draget från summan. Fyll i summan före avdraget."*
+
+**För stort belopp.** Ett kvitto kan sparas med högst 21 474 836,47 kr, det största tal kolumnen rymmer. Är beloppet större står *"Beloppet är för stort. Kontrollera antalet siffror."* vid fältet, både när kvittot läggs in och när det ändras. Beslutat av Kristoffer 2027-01-01. Till dess stod det bara att något gick fel. Gränsen är inte en gissning om vad ett kvitto kan kosta: en lägre gräns kan vägra ett sant belopp.
 
 **Står totalsumman både som *att betala* och som netto är det ett tal, inte två.** Ett butikskvitto med *"TOTALT SEK"* och *"varav moms"* lästes så tre gånger av tre 2027-01-01, och beloppet lämnades tomt. Ingår momsen i talet, räknat på 25, 12 eller 6 procent, gäller det som totalbelopp. Annars lämnas fältet tomt som förut, och med ROT gäller undantaget aldrig.
 
@@ -3268,6 +3267,10 @@ Ett flöde har steg, en räknare och ett sparande i slutet. Det är där nedanst
 
 **Det går fortfarande att lägga ett sådant kvitto i ett projekt**, valt av Kristoffer 2026-11-27 framför en spärr. Regeln *Aldrig en spärr* under *Datum* står kvar, och ett tillträdesdatum som ändras i inställningarna gör gamla kvitton till sådana i efterhand, vilket ingen spärr fångar.
 
+#### Ett kvitto från före ditt köp räknas inte för dig
+
+**Beslutat av Kristoffer 2027-01-01.** Den som köpt in sig har 0 % av ett kvitto från före sin andel. Kvittolistan, översiktens *Senaste kvitton* och kvittots sida säger det: *"Från före ditt köp, räknas inte för dig"*, i stället för raden *räknas med*. Till dess stod *100 000 kr räknas med* på ett kvitto som aldrig räknades för henne. Är kvittot också daterat före bostadens köp, eller bortvalt, vinner den raden. Årets summa gäller hela bostaden och ändras inte.
+
 #### Årsrubriken säger vad som inte räknas
 
 **Beslutat 2026-11-27, på agentens förslag.** Årsrubriken räknar kvitton daterade före tillträdet, och det ska den fortsätta göra: den räknar samma sak som *Inlagt {år}* (se *Årsrubriken och Inlagt {år} måste räkna samma sak*), och de kvittona är inlagda. **Men den sa ingenting om att en del av summan aldrig räknas**, och för ett år som ligger helt före tillträdet stod hela summan där som om den gällde.
@@ -4312,6 +4315,8 @@ Vinsten är att appen alltid har något att handla om. Det finns inget tomt till
 
 ***Jag deklarerar på annat sätt*** står på underlaget, på *Vilka hör ihop?* och på förslagets egen sida, sist. På en fråga i taget står den inte: där är vägen ut tillbakalänken. Den avslutar förslaget för henne. Svaren finns kvar, och *Kom igång* tar vid där hon var. Valet är var och ens och gäller en försäljning. Svaren om kvittona är gemensamma för bostaden, som förut.
 
+**Ångrar hon sig fortsätter hon där hon var.** Beslutat av Kristoffer 2027-01-01. *Fortsätt* på ett avslutat förslag startar det igen och öppnar den första obesvarade frågan, sorteringen om kvitton är kvar, eller beloppen när allt är besvarat. Till dess kom hon till förslagets första sida med *Börja*.
+
 **Översikten efter försäljningen** är densamma vare sig hon laddat ner eller inte: kortet om deklarationen tills hon valt, raderna om en ny bostad, det gröna bostadskortet och *Senaste kvitton*. Bara den som har ett förslag på gång har raden *Fortsätt med deklarationsförslaget*. Har hon två förslag på gång står försäljningens namn först i raden under. Raderna om en ny bostad visas från försäljningen, inte först när en deklaration är klar.
 
 **Kortet *Bostaden du sålde ska deklareras*** står överst på översikten från försäljningen tills hon har valt, beslutat av Kristoffer 2027-01-01. Det är hennes val som avgör om det syns, inte datumet och inte om hon får mejlen. Det försvinner när hon börjar på ett deklarationsförslag eller väljer *Jag deklarerar på annat sätt*, i kortet eller på underlaget. *Öppna underlaget* är inget val. Har hon flera sålda bostäder visas en i taget, den öppna först, och är det en annan än den öppna står adressen i raden. Till 2027-01-01 syntes kortet bara 15 mars till 4 maj året efter försäljningen, för den som inte hade mejlen.
@@ -4464,6 +4469,10 @@ Finns inget att visa står bara frågan.
 
 **Kvittona är ingen fråga.** De står sist i kortet under rubriken *Förslaget bygger på*: en kvittoikon i sekundär ton, *Kvitton och projekt*, antalet projekt och kvitton under, och *Visa* till höger som leder till kvittolistan. Raden har ingen bock och räknas inte i *N av M*. **I en delförsäljning räknas bara kvitton daterade fram till och med delförsäljningen**, och kvitton utan datum, samma kvitton som dess frågor. Beslutat av Kristoffer 2026-12-27. Inga tal ändras. Utan kvitton står *"0 kvitton."* och raden *Rad* i tabellen under *En såld bostad*, och ingen *Visa*. Till 2026-12-16 var raden en bockad fråga, *"Kvitton och projekt (N st)"*, för att visa att kvitton inte krävs; meningen säger det nu i ord där det behövs.
 
+**Antalet räknar bara kvitton som räknas med.** Beslutat av Kristoffer 2027-01-01. Ett kvitto med svaret *Räkna inte med det* är inte med i det.
+
+**Ingen tom skärm mellan två frågor.** Beslutat av Kristoffer 2027-01-01. *Svara på frågorna* leder direkt till den sida där första frågan besvaras. Till dess gick knappen via en omdirigering, och skärmen var tom i 0,2 till 0,3 sekunder medan nästa sida hämtades.
+
 **Ingen avstängd knapp.** Återstår något står sist en rad i sekundär ton, centrerad: *"Beloppen räknas fram när N fråga till är besvarad."* När allt är besvarat visas den klara deklarationen i stället för checklistan. Till 2026-12-16 stod här en avstängd primärknapp, *"Beloppen visas när allt är besvarat"*, som såg trasig ut.
 
 Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* – den som köpt in sig ändrar där sina egna, sedan 2026-12-05. Köpkostnadernas hjälptext är två meningar: vad som räknas för upplåtelseformen, sedan vems de är.
@@ -4505,6 +4514,8 @@ Köpkostnaderna går också att ändra i inställningarna, under *Förvärvet* �
 | Hjälptext, utan datum | *"Året bestäms av kvittots datum, och utan det räknas kvittot inte. Fyll i det, eller välj att inte räkna med det."* |
 | Hjälptext, projektet väntar | *"Arbetet räknas när du har svarat på dess frågor."* |
 | Valet | *"Räkna inte med det"* |
+| Valet, flera kvitton på en gång | *"Räkna inte med de 6 kvittona"* |
+| Hjälptexten, flera kvitton på en gång | *"De hörde inte till bostaden, eller du vill inte dra av dem. Kvittona ligger kvar och svaret går att ändra."* |
 | Valets hjälptext | *"Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra."* |
 | Svaret under frågan i checklistan | *"Räknas inte med"* |
 | Kvittots rad i listorna, svarat Räkna inte med det | *"Räknas inte med"* |
@@ -5037,7 +5048,7 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Andelen på raden, Sara | *"du ägde 100 %, äger 50 % nu → 50 %"* |
 | Rubriken före tillträdet | *"Före din tid"* |
 | Raden före tillträdet | *"ingår i priset du betalade för din andel"* |
-| Tipset i kortet Det här förs till, Ali | *"Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del. Ditt inköpspris är 500 000 kr."* |
+| Tipset i kortet Det här förs till, Ali | *"Ni fick era andelar vid olika tillfällen, så här står dina egna belopp."* |
 | Delförsäljningens rubrik, Sara | *"Andelen du sålde 2024"* |
 | Delförsäljningens kort, under rubriken, villa | *"Skatteverkets blankett för en såld villa. Fyll i dina egna belopp."* |
 | Delförsäljningens kort, under rubriken, bostadsrätt | *"Skatteverkets blankett för en såld bostadsrätt. Fyll i dina egna belopp."* |
@@ -5047,7 +5058,8 @@ Texter med tal står här med räkneexemplets tal ur `CLAUDE.md` – Sara som s�
 | Delförsäljningens resultat, vinst | *"Vinst"* |
 | Delförsäljningens resultat, förlust | *"Förlust"* |
 | Ett belopp som saknas | *"saknas"* |
-| Frågan om skicket när andelen såldes | *"Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?"* |
+| Frågan om skicket när andelen såldes | *"Hur var skicket när du sålde andelen 2024?"* |
+| Svaret från köpet, under frågan | *"När du köpte:"* och svaret, till exempel *1 – Dåligt skick* |
 | Hjälpen till skicket när andelen såldes, Sara | *"Jämför med hur det såg ut när du köpte bostaden. Svaret gäller bara försäljningen 2024."* |
 | Hjälpen till skicket när andelen såldes, köpte själv in sig | *"Jämför med hur det såg ut när du köpte din andel. Svaret gäller bara försäljningen {år}."* |
 

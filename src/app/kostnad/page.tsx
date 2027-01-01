@@ -26,6 +26,7 @@
 // docs/design.md, Kvittolistan. Utkast far ingen egen markering: de flaggas
 // redan som ofullstandiga.
 
+import { lasarenFran } from "@/lib/agarperioder";
 import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import Link from "next/link";
 import { UtkastRaderaKnapp } from "./utkast-radera";
@@ -42,6 +43,7 @@ import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { formateraKronor, sparadDag } from "@/lib/format";
 import {
   arssummaSomRaknasInte,
+  foreLasarensEgetKop,
   innehavsgranser,
   raknasInteIUnderlaget,
   listradensTillstand,
@@ -104,9 +106,9 @@ export default async function KvittolistaSida({
   searchParams: Promise<{ sparat?: string }>;
 }) {
   const { sparat } = await searchParams;
-  const { bostadId } = await kravBostad();
+  const { bostadId, anvandareId } = await kravBostad();
 
-  const [bostad, kostnadRader] = await Promise.all([
+  const [bostad, kostnadRader, fran] = await Promise.all([
     prisma.bostad.findUniqueOrThrow({ where: { id: bostadId } }),
     // Tomma utkast visas inte och raknas inte i "N kvitton utan projekt"
     // (src/lib/tomt-utkast.ts).
@@ -125,9 +127,10 @@ export default async function KvittolistaSida({
       },
       orderBy: [{ skapad_at: "desc" }],
     }),
+    lasarenFran(bostadId, anvandareId),
   ]);
   const { bostadsnamn } = bostadHeader(bostad);
-  const granser = innehavsgranser(bostad);
+  const granser = innehavsgranser(bostad, fran);
   const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
 
   // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
@@ -160,7 +163,7 @@ export default async function KvittolistaSida({
       // Kvittots summa till hoger och vad det raknas med under leverantoren
       // (docs/design.md, "Kvittoraden är samma rad på tre skärmar"). Avdragen
       // forklaras pa kvittots egen sida.
-      raknasMed: raknasMedIListan(kostnad, raknasInteIUnderlaget(kostnad, granser)),
+      raknasMed: raknasMedIListan(kostnad, raknasInteIUnderlaget(kostnad, granser) || foreLasarensEgetKop(kostnad, granser)),
       // Svaret "Räkna inte med det" bar samma form: raden slutar saga
       // "räknas med" (docs/design.md, Kvittona efter försäljningen, 2026-12-17).
       tillstand: k.arkiverad

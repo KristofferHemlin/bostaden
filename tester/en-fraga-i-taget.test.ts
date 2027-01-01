@@ -68,6 +68,8 @@ import {
 import SlutforsaljningSida from "@/app/export/forsaljning/page";
 import { sparaSkickForsaljning } from "@/app/forsaljning/skick/actions";
 import SkickForsaljningSida from "@/app/forsaljning/skick/page";
+import { nastaFragansAdress } from "@/app/export/svarsvag";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
 import SvaraSida from "@/app/export/svara/[deklaration]/page";
 import type { Deklaration } from "@/doman/deklarationer";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
@@ -338,6 +340,45 @@ describe("en fråga i taget nås, sparar som förut och gör deklarationerna kla
     // Utan nya frågor går hon rakt på nästa.
     const utan = await svaraSidan("forsaljning", { av: String(kvar + 2), kvar: String(kvar + 1) });
     expect(utan.sida!.querySelector("[data-fraga-nr]")?.textContent).toBe(`Fråga 3 av ${kvar + 2}`);
+  });
+
+  // docs/design.md, "Ingen tom skärm mellan två frågor" (Kristoffer 2027-01-01).
+  it("Svara på frågorna leder dit en fråga i taget hade skickat henne, utan omdirigering", async () => {
+    const knappen = async () => {
+      const el = await SlutforsaljningSida({ searchParams: Promise.resolve({}) });
+      return dom(renderToStaticMarkup(el as ReactElement)).querySelector("[data-svara-pa-fragorna]")!.getAttribute("href")!;
+    };
+    // Bara skicket är kvar: det har en egen sida.
+    fasaden().skick_forsaljning = null;
+    const kvar = async () => (await vyn()).deklarationer.find((d) => d.slag === "slut")!.fragor.filter((f) => !f.besvarad).map((f) => f.nyckel);
+    expect(await kvar()).toEqual(["skick"]);
+    const { dit } = await svaraSidan("forsaljning", { av: "1" });
+    expect(dit, "förutsättningen: frågan i taget skickar vidare").toMatch(/^\/forsaljning\/skick\?/);
+    expect(await knappen()).toBe(dit);
+    // Är utgifterna först leder knappen till frågan i taget, som inte skickar vidare.
+    bostaden().forsaljningsutgifter = null;
+    expect(await knappen()).toBe("/export/svara/forsaljning?av=2");
+    expect((await svaraSidan("forsaljning", { av: "2" })).dit).toBeNull();
+    // Och Nästa där går direkt till skicket, med samma nummer i raden.
+    const vy = await vyn();
+    const slut = vy.deklarationer.find((d) => d.slag === "slut")!;
+    const utgifter = slut.fragor.find((f) => f.nyckel === "utgifter")!;
+    bostaden().forsaljningsutgifter = 0n;
+    expect(nastaFragansAdress(slut, vy, utgifter, 2)).toBe((await svaraSidan("forsaljning", { av: "2", kvar: "2" })).dit);
+  });
+
+  it("skicket för en såld andel: arbetet, dagen i rubriken, svaret från köpet och hjälpen", async () => {
+    h.db.tabell("skick_delforsaljning").splice(0);
+    const cell = (rad: string) => lydelseITabellrad(lasDesign(), rad).slice(2, -2);
+    const { sida } = await svaraSidan(SALDE, { av: "1" });
+    expect(sida!.querySelectorAll("h1")).toHaveLength(1);
+    expect(sida!.querySelector("h1")!.textContent).toBe(cell("Frågan om skicket när andelen såldes"));
+    expect(sida!.querySelector("legend")!.textContent).toMatch(/^FasadHur var skicket/);
+    expect(sida!.querySelector("[data-skick-vid-kop]")!.textContent).toBe("När du köpte: 0 – Mycket dåligt skick");
+    expect(sida!.querySelector("[data-hjalpruta]")!.textContent).toBe(cell("Hjälpen till skicket när andelen såldes, Sara"));
+    // Utan ett svar från köpet står raden inte där.
+    fasaden().skick_forvarv = null;
+    expect((await svaraSidan(SALDE, { av: "1" })).sida!.querySelector("[data-skick-vid-kop]")).toBeNull();
   });
 
   it("varje besvarad fråga nås via Ändra, och Ändra leder tillbaka till checklistan", async () => {

@@ -100,7 +100,8 @@ export function oreFranKronor(text: string): number | null {
   const kronor = Number.parseInt(heltalsdel || "0", 10);
   const ore = Number.parseInt((decimaldel + "00").slice(0, 2) || "0", 10);
   const summa = kronor * 100 + ore;
-  return Number.isFinite(summa) && summa >= 0 ? summa : null;
+  // Over 2^53 ar talet inte exakt, och ingen kolumn tar emot det.
+  return Number.isSafeInteger(summa) && summa >= 0 ? summa : null;
 }
 
 /**

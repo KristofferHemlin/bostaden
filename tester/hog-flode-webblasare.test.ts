@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { raknaInteMedText } from "@/lib/deklaration-text";
 import { join } from "node:path";
 import postcss from "postcss";
 import tailwindcss from "tailwindcss";
@@ -292,7 +293,7 @@ describe("Räkna inte med det i hogflodet, i Chrome", () => {
 
   it("Räkna inte med det skickar de valda kvittona och inget av svaren", async () => {
     await oppna();
-    await tryck("Räkna inte med det");
+    await tryck(raknaInteMedText(KVITTON.length));
     await vanta(300);
     expect(await webblasare.utvardera("window.__inteMed")).toEqual([KVITTON.map((k) => k.id)]);
     expect(await webblasare.utvardera("window.__inskickat")).toEqual([]);
@@ -381,7 +382,7 @@ describe("utkastet for en hog, i Chrome", () => {
 //
 // Orange: varje synligt element vars bakgrund, text eller kant ar nagon av de
 // tre orange tonerna, lasta ur sidans egna tokens.
-const DET_HOR_INTE = "Räkna inte med det";
+const DET_HOR_INTE = raknaInteMedText(KVITTON.length);
 
 interface Lage {
   navigering: string[];

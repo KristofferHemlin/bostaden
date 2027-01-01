@@ -297,6 +297,10 @@ describe("15. delförsäljningens checklista räknar kvittona fram till och med 
     } as unknown as Underlaget;
     // p1 har ett kvitto före, p2 bara ett efter, p3 inga kvitton alls.
     expect(samlatForeDelforsaljningen(u, "2024-03-01")).toEqual({ antalKvitton: 3, antalProjekt: 2 });
+    // Ett bortvalt kvitto räknas inte (Kristoffer 2027-01-01).
+    const k4 = { id: "k4", raknas_inte_med: true, rader: [] } as never;
+    u.indata.kostnader.push(k4);
+    expect(samlatForeDelforsaljningen(u, "2024-03-01")).toEqual({ antalKvitton: 2, antalProjekt: 2 });
   });
 });
 

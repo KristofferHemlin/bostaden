@@ -66,7 +66,7 @@ import {
   lasHogensUtkast,
   sparaHogensUtkast,
 } from "@/lib/hogens-utkast";
-import { RAKNA_INTE_MED, RAKNA_INTE_MED_HJALP } from "@/lib/deklaration-text";
+import { raknaInteMedHjalp, raknaInteMedText } from "@/lib/deklaration-text";
 
 const START: SkapaProjektResultat = {};
 const START_INTE: RaknasInteResultat = {};
@@ -421,9 +421,9 @@ export function HogFlode({
                 disabled={intePagar || klar}
                 className={`${TEXTLANK_KLASS} self-start`}
               >
-                {RAKNA_INTE_MED}
+                {raknaInteMedText(kvitton.length)}
               </button>
-              <p className="font-granssnitt text-sm text-text-sekundar">{RAKNA_INTE_MED_HJALP}</p>
+              <p className="font-granssnitt text-sm text-text-sekundar">{raknaInteMedHjalp(kvitton.length)}</p>
             </div>
           ) : null}
           {delaUpp && !sista && !delsteg && nr === 0 ? (

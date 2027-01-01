@@ -24,7 +24,7 @@ import { kravBostad } from "@/lib/session";
 import { Checklista } from "../checklista";
 import { slutforsaljningensTal } from "@/lib/slutforsaljningens-tal";
 import { Redovisningssatt, RedovisningssattVal, VisaKvittonaLank } from "../redovisningssatt";
-import { svarsvagFor } from "../svarsvag";
+import { forstaFragansAdress, svarsvagFor } from "../svarsvag";
 import { fragelistansAdress, forslagetsForstaSida, underlagetsAdress } from "@/lib/tillbaka";
 import { DEKLARATIONSFORSLAG, KONTROLLERA_BELOPPEN, UNDERLAG } from "@/lib/underlag-text";
 import { BetaMarke } from "@/components/beta-marke";
@@ -72,6 +72,7 @@ export default async function SlutforsaljningSida({
           svar={(f) => kortSvar(f, slut, vy)}
           ombildning={ombildningsSvar(vy)}
           beloppen="/export/forsaljning"
+          forstaFragan={forstaFragansAdress(slut, vy)}
           sammaDag={vy.satt === "samma_dag"}
         />
       ) : (

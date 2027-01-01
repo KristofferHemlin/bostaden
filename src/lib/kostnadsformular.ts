@@ -44,6 +44,18 @@ function positivtEllerNull(varde: number | null): number | null {
   return varde !== null && varde > 0 ? varde : null;
 }
 
+/** Det storsta belopp ett kvitto kan sparas med: kolumnen ar int4, i oren
+ *  (docs/design.md, "För stort belopp"). En grans for vad som gar att spara,
+ *  inte en gissning om vad ett kvitto kan kosta. */
+export const STORSTA_KVITTOBELOPP = 2_147_483_647;
+export const BELOPPET_FOR_STORT = "Beloppet är för stort. Kontrollera antalet siffror.";
+
+/** Varfor ett totalbelopp inte gar att spara, eller null. */
+export function totalbeloppetsFel(oren: number | null): string | null {
+  if (oren === null || oren <= 0) return "Fyll i ett belopp större än noll, t.ex. 1 020,95.";
+  return oren > STORSTA_KVITTOBELOPP ? BELOPPET_FOR_STORT : null;
+}
+
 /** Delad falttolkning for bade "skapa ny" och "slutfor utkast". */
 export function tolkaKostnadsformular(
   formData: FormData,
@@ -63,13 +75,9 @@ export function tolkaKostnadsformular(
   const felen: Faltfel<Kostnadsfalt>[] = [];
 
   const totalbelopp = oreFranKronor(beloppText);
-  const giltigtBelopp = totalbelopp !== null && totalbelopp > 0;
-  if (!giltigtBelopp) {
-    felen.push({
-      falt: "totalbelopp",
-      fel: "Fyll i ett belopp större än noll, t.ex. 1 020,95.",
-    });
-  }
+  const beloppsfel = totalbeloppetsFel(totalbelopp);
+  const giltigtBelopp = totalbelopp !== null && beloppsfel === null;
+  if (beloppsfel) felen.push({ falt: "totalbelopp", fel: beloppsfel });
 
   // Den privata delen (docs/design.md, "Uppdelning av kvitto"). Valfri: saknas
   // faltet (fragan hopfalld) eller ar det tomt ar inget privat. Samma regler och

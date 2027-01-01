@@ -331,14 +331,17 @@ export function samlatForeDelforsaljningen(
  *  som kopt in sig) och till och med en delforsaljning (`till`). Kvitton
  *  utan datum raknas alltid, som i fragorna (CLAUDE.md, "Skicket gäller alla
  *  som ägde bostaden när arbetet gjordes"). Ett projekt raknas nar nagot av
- *  dess kvitton gor det, eller nar det saknar kvitton. Inget tal andras. */
+ *  dess kvitton gor det, eller nar det saknar kvitton. Kvitton med svaret
+ *  "Räkna inte med det" ar inte med. Inget tal andras. */
 export function samlatForLasaren(
   u: Pick<Underlaget, "kostnadRader" | "projektRader" | "indata">,
   { fran, till }: { fran?: string; till?: string },
 ): { antalKvitton: number; antalProjekt: number; projektIder: Set<string> } {
+  const bortvalda = new Set(u.indata.kostnader.filter(arBortvalt).map((k) => k.id));
   const med = new Set(
     u.kostnadRader
       .filter((k) => {
+        if (bortvalda.has(k.id)) return false;
         if (k.dokumentdatum === null) return true;
         const dag = sparadDag(k.dokumentdatum);
         return (fran === undefined || dag >= fran) && (till === undefined || dag <= till);

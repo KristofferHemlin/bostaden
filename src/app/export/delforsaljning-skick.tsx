@@ -10,7 +10,7 @@ import { useMedVidare, useValSomSparas, type Vidare } from "./deklaration-svar";
 import { Fraga, Kortval } from "@/app/projekt/fragetradet";
 import { SEKUNDARKNAPP_KLASS } from "@/components/skarm";
 import { SKICK_ORD } from "@/doman/fragetradet";
-import { DELFORS_SKICK_FRAGA, delforsSkickHjalp } from "@/lib/agarperioder-text";
+import { delforsSkickFraga, delforsSkickHjalp, NAR_DU_KOPTE } from "@/lib/agarperioder-text";
 import { useForhindraDubbelinskick } from "@/lib/dubbelinskick";
 import { sparaSkickVidDelforsaljning, type SkickVidDelforsaljningResultat } from "./delforsaljning-actions";
 
@@ -22,6 +22,7 @@ export function SkickVidDelforsaljning({
   datum,
   ar,
   skick,
+  skickVidKop,
   kopteInSig = false,
   vidare,
 }: {
@@ -33,6 +34,8 @@ export function SkickVidDelforsaljning({
   datum: string;
   ar: number;
   skick: number | null;
+  /** Hennes svar om skicket nar hon kopte, eller null nar det saknas. */
+  skickVidKop: number | null;
   /** En fraga i taget: valet sparas och gar vidare av sig sjalv. */
   vidare?: Vidare;
 }) {
@@ -41,12 +44,28 @@ export function SkickVidDelforsaljning({
   const { form, valj } = useValSomSparas(vidare, setValt);
   const hanteraSubmit = useForhindraDubbelinskick(pagar);
   return (
-    <form ref={form} action={action} onSubmit={hanteraSubmit} className="mt-3 flex flex-col gap-3">
+    <form ref={form} action={action} onSubmit={hanteraSubmit} className="flex flex-col gap-3">
       <input type="hidden" name="projekt_id" value={projektId} />
       <input type="hidden" name="datum" value={datum} />
       <input type="hidden" name="skick" value={valt} />
-      {atgard ? <p className="font-rubrik text-base text-text-primar">{atgard}</p> : null}
-      <Fraga rubrik={DELFORS_SKICK_FRAGA} hjalp={delforsSkickHjalp(ar, kopteInSig)} fel={resultat.fel}>
+      <Fraga
+        over={atgard}
+        rubrik={delforsSkickFraga(ar)}
+        stor
+        sidrubrik
+        under={
+          skickVidKop === null ? undefined : (
+            <p className="mb-3 font-granssnitt text-sm text-text-sekundar" data-skick-vid-kop="">
+              {NAR_DU_KOPTE}{" "}
+              <strong className="font-semibold text-text-primar">
+                {skickVidKop} – {SKICK_ORD[skickVidKop]}
+              </strong>
+            </p>
+          )
+        }
+        hjalp={delforsSkickHjalp(ar, kopteInSig)}
+        fel={resultat.fel}
+      >
         {SKICK_ORD.map((ord, siffra) => (
           <Kortval
             key={siffra}

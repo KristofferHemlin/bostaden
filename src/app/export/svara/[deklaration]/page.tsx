@@ -23,7 +23,6 @@ import { Kort, PRIMARKNAPP_KLASS, Skarm } from "@/components/skarm";
 import { Fragehuvud } from "@/components/fragehuvud";
 import { bostadHeader } from "@/lib/bostad-header";
 import { antaletEfterSvar, fragansNummer } from "@/lib/fragans-nummer";
-import { sorteringAvKvittot } from "@/lib/hogar";
 import { NASTA, SVARA, deklarationensRubrik, fragansRadtext, fragornaGaller } from "@/lib/deklaration-text";
 import { hamtaDeklarationerna } from "@/lib/deklarationer";
 import { kopteInSig } from "@/doman/agarperioder";
@@ -36,14 +35,11 @@ import { BidragSvar } from "../../bidrag-svar";
 import { ArbeteForeForsaljningenSvar, KvittofragaSvar, KopkostnaderSvar, PrisSvar, RedanDeklareradSvar, UtgifterSvar, type Vidare } from "../../deklaration-svar";
 import { FORSALJNINGSPRIS_HELA_BOSTADEN } from "@/app/forsaljning/validering";
 import { SkickVidDelforsaljning } from "../../delforsaljning-skick";
-import { INSTALLNINGARNA, svarsvagFor } from "../../svarsvag";
+import { direktAdress, nastaFragansAdress, svarsvagFor } from "../../svarsvag";
 
 export const metadata = { title: DEKLARATIONSFORSLAG };
 
 export const dynamic = "force-dynamic";
-
-/** Fragorna vars egen sida oppnas direkt i stallet for via knappen Svara. */
-const OPPNAS_DIREKT: ReadonlySet<string> = new Set(["andelar", "samma_del", "skick"]);
 
 /** Antalet fragor som aterstod nar hon borjade, ur adressen. */
 function angivetAv(varde: string | undefined, kvar: number): number {
@@ -84,19 +80,14 @@ export default async function SvaraSida({
   // raknas fran det.
   if (!andra && av !== angivet) redirect(svaraAdress(d, av));
   const hit = svaraAdress(d, av, Math.min(99, d.kvar));
-  // Ett kvitto utan hog leder direkt till sorteringen av just det kvittot,
-  // dar fragorna och "Räkna inte med det" finns (docs/design.md, Kristoffer
-  // 2026-12-23; till dess till listan over hogar) – nar bostaden inte har
-  // nagot arbete att lagga det i. Annars visas svarsrutan med arbetena
-  // (fynd 2, testrundan 2026-12-27, forslag A).
-  if (!andra && f.nyckel === "kvitto" && f.kvittofraga?.skal === "utan_hog" && vy.projektval.length === 0) {
-    redirect(sorteringAvKvittot(f.kvittofraga.id, d, hit));
-  }
+  // Fragor med en egen sida oppnas direkt (./../../svarsvag.ts). Checklistans
+  // knapp leder redan dit; det har ar for gamla lankar och svar emellan.
+  const direkt = direktAdress(d, vy, f, andra ? adress : hit);
+  if (direkt && (!andra || f.nyckel !== "kvitto")) redirect(direkt);
 
   const listan = andra ? `${adress}?fragor=1` : adress;
   const vag = svarsvagFor(d, vy, andra ? adress : hit)(f);
-  if (vag.slag === "sida" && OPPNAS_DIREKT.has(f.nyckel) && vag.href !== INSTALLNINGARNA) redirect(vag.href);
-  const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: { nasta: hit }, knapp: NASTA };
+  const vidare: Vidare = andra ? { efter: { till: listan }, knapp: "Spara" } : { efter: { nasta: nastaFragansAdress(d, vy, f, av) }, knapp: NASTA };
   const flera = vy.deklarationer.length > 1;
   const galler = fragornaGaller(d, vy.deklarationer.length);
   const fraga = vag.slag === "pris" ? vadSaldesDenFor(flera ? d.ar : null) : fragansRadtext(f, vy.fakta.delad, galler);
@@ -112,8 +103,9 @@ export default async function SvaraSida({
     >
       <Kort>
         <section className="p-4" data-en-fraga={nyckel}>
-          {/* Fragan om bidrag har flera steg, med var sin rubrik. */}
-          {vag.slag === "bidrag" ? null : <h1 className="font-rubrik text-xl text-text-primar">{fraga}</h1>}
+          {/* Fragan om bidrag har flera steg med var sin rubrik, och skicket for
+              en sald andel namner arbetet ovanfor sin. */}
+          {vag.slag === "bidrag" || vag.slag === "skick_del" ? null : <h1 className="font-rubrik text-xl text-text-primar">{fraga}</h1>}
           {vag.slag === "sida" ? (
             <Link href={vag.href} className={`${PRIMARKNAPP_KLASS} mt-5`}>
               {SVARA}
@@ -158,10 +150,11 @@ export default async function SvaraSida({
             <SkickVidDelforsaljning
               key={nyckel}
               projektId={f.projekt.id}
-              atgard=""
+              atgard={f.projekt.namn}
               datum={d.datum}
               ar={d.ar}
               skick={vag.skick}
+              skickVidKop={vy.underlag.indata.projekt.find((p) => p.id === f.projekt!.id)?.skick_forvarv ?? null}
               kopteInSig={kopteInSig(vy.underlag.agarperioder)}
               vidare={vidare}
             />

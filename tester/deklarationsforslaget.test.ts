@@ -278,6 +278,23 @@ describe("valet: börja, avsluta och börja om", () => {
     expect(h.db.ogonblick()).toEqual(fore);
   });
 
+  // docs/design.md, "Ångrar hon sig fortsätter hon där hon var" (Kristoffer 2027-01-01).
+  it("Fortsätt på ett avslutat förslag startar det direkt, utan förslagets första sida", async () => {
+    const kortet = async () => (await rendera(UnderlagSida(slut))).querySelector("[data-deklarationsforslag]")!;
+    const lanken = (k: Element) => k.querySelector('a[href^="/export/forslag/"]');
+    expect(lanken(await kortet()), "förutsättningen: innan hon börjat leder Kom igång till sidan").not.toBeNull();
+    await borja();
+    await avsluta();
+    const k = await kortet();
+    expect(lanken(k)).toBeNull();
+    const formular = k.querySelector("form")!;
+    expect(formular.querySelector("button")!.textContent).toBe("Fortsätt");
+    const fd = new FormData();
+    for (const i of formular.querySelectorAll<HTMLInputElement>("input[name]")) fd.set(i.name, i.value);
+    expect(await vart(() => startaForslaget({}, fd))).toMatch(/^NEXT_REDIRECT \/export\/svara\/forsaljning/);
+    expect(rader()).toEqual([[LYDIA, SALD, "slut", true]]);
+  });
+
   it("utan kvitton att sortera leder Börja till frågorna, och med allt besvarat till beloppen", async () => {
     expect(await borja()).toMatch(/^NEXT_REDIRECT \/export\/svara\/forsaljning/);
     await avsluta();

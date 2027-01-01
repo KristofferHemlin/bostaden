@@ -56,7 +56,16 @@ import { sattRaknasInteMed } from "@/app/kostnad/[id]/actions";
 import { sparaRaknasInteMed } from "@/app/export/deklaration-actions";
 import KostnadSida from "@/app/kostnad/[id]/page";
 import KvittolistaSida from "@/app/kostnad/page";
-import { RAKNA_INTE_MED, RAKNA_INTE_MED_HJALP, RAKNA_MED_DET_IGEN, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
+import { lasDesign, lydelseITabellrad } from "./_designtabell";
+import {
+  raknaInteMedFraga,
+  raknaInteMedHjalp,
+  raknaInteMedText,
+  RAKNA_INTE_MED,
+  RAKNA_INTE_MED_HJALP,
+  RAKNA_MED_DET_IGEN,
+  RAKNAS_INTE_MED,
+} from "@/lib/deklaration-text";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -232,6 +241,49 @@ describe("var kontrollen står", () => {
     expect(s.div.querySelector("[data-vad-gallde-kvittot]")).toBeNull();
     expect(atgarderna(s.div)[2]).toBe(RAKNA_MED_DET_IGEN);
     s.stang();
+  });
+
+  // docs/design.md, "Ett arbete som blir tomt tas bort" (Kristoffer 2027-01-01).
+  it("är kvittot det enda i arbetet frågar den först, och Avbryt ändrar ingenting", async () => {
+    const m = lasDesign().match(/Frågan: \*"(Räkna inte med kvittot\?[^"]+)"\* Delas bostaden står sist \*"([^"]+)"\*/);
+    if (!m) throw new Error("design.md saknar frågan innan Räkna inte med det");
+    const fraga = m[1].replace("Fasaden", "Måla sovrummet");
+    const s = await kvittosidan();
+    const tryck = async (text: RegExp) => {
+      const knapp = [...s.div.querySelectorAll("button")].find((b) => text.test(b.textContent ?? ""))!;
+      await act(async () => knapp.click());
+    };
+    const rutan = () => s.div.querySelector('[data-rakna-inte-med] [role="dialog"] p')?.textContent ?? null;
+    await tryck(/^Räkna inte med det/);
+    expect(rutan()).toBe(fraga);
+    expect(h.db.tabell("projekt").map((p) => p.id)).toContain(P);
+    await tryck(/^Avbryt$/);
+    expect(rutan()).toBeNull();
+    expect(kostnaden().raknas_inte_med ?? null).toBeNull();
+    await tryck(/^Räkna inte med det/);
+    await tryck(/^Räkna inte med det$/);
+    expect(kostnaden().raknas_inte_med).toBe(true);
+    expect(h.db.tabell("projekt").map((p) => p.id)).not.toContain(P);
+    s.stang();
+    expect(raknaInteMedFraga(["Måla sovrummet"], true)).toBe(`${fraga} ${m[2]}`);
+  });
+
+  it("har arbetet fler kvitton sparas valet direkt", async () => {
+    const k = h.db.lagg("kostnad", { bostad_id: X, leverantor: "Colorama", totalbelopp: 50_000, dokumentdatum: datum("2026-08-23") });
+    const r = h.db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Färg", belopp: 50_000 });
+    h.db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: P, andel: 1 });
+    const s = await kvittosidan();
+    await act(async () => kontrollen(s.div)[0].click());
+    expect(s.div.querySelector('[role="dialog"]')).toBeNull();
+    expect(kostnaden().raknas_inte_med).toBe(true);
+    s.stang();
+  });
+
+  it("valet och hjälptexten för flera kvitton på en gång, ur design.md", () => {
+    const cell = (rad: string) => lydelseITabellrad(lasDesign(), rad).slice(2, -2);
+    expect(raknaInteMedText(6)).toBe(cell("Valet, flera kvitton på en gång"));
+    expect(raknaInteMedHjalp(6)).toBe(cell("Hjälptexten, flera kvitton på en gång"));
+    expect([raknaInteMedText(1), raknaInteMedHjalp(1)]).toEqual([RAKNA_INTE_MED, RAKNA_INTE_MED_HJALP]);
   });
 
   // Beslutat av Kristoffer 2027-01-01 (docs/design.md, "Kvittots sida"): varje

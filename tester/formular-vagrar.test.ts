@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { lasDesign } from "./_designtabell";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DatumFalt } from "@/components/datum-falt";
@@ -60,6 +61,16 @@ describe("inmatningen – varje avvisning har en mening", () => {
       { falt: "dokumentdatum", fel: tomtDatumMening() },
       { falt: "leverantor", fel: "Fyll i leverantör." },
     ]);
+  });
+
+  // docs/design.md, "För stort belopp": gränsen är det största tal kolumnen rymmer.
+  it("ett belopp som inte ryms säger det, och det största som ryms går igenom", () => {
+    const fel = lasDesign().match(/Är beloppet större står \*"([^"]+)"\*/)?.[1];
+    if (!fel) throw new Error("design.md saknar beskedet för ett för stort belopp");
+    const beloppsfel = (totalbelopp: string) =>
+      felen(inmatning({ leverantor: "X", totalbelopp, dokumentdatum: "2026-01-01" })).map((f) => [f.falt, f.fel]);
+    expect(beloppsfel("21 474 836,47")).toEqual([]);
+    expect(beloppsfel("21 474 836,48")).toEqual([["totalbelopp", fel]]);
   });
 
   it("ett tomt datum ger en mening, vid det enda datumfältet", () => {

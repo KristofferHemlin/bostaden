@@ -35,7 +35,7 @@ import { formateraKronor, sparadDag } from "@/lib/format";
 import { aretISverige } from "@/lib/datum";
 import { redirect } from "next/navigation";
 import { bilagemarke, raknasMedIListan } from "@/lib/kvittolista";
-import { innehavsgranser, listradensTillstand, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
+import { foreLasarensEgetKop, innehavsgranser, listradensTillstand, raknasInteRad } from "@/lib/raknas-inte-i-underlaget";
 import { prisma } from "@/lib/prisma";
 import { Landningssida } from "@/app/landningssida";
 import {
@@ -450,8 +450,8 @@ export default async function Oversikt({
                 // eller efter forsaljningen raknas inte, och raden sager det.
                 // Svaret "Räkna inte med det" likasa (2026-12-17); det andrar
                 // inget tal, sa raknasAldrig foljer bara innehavet.
-                const granser = innehavsgranser(bostad);
-                const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null : false;
+                const granser = innehavsgranser(bostad, dekl.lasarenFran);
+                const raknasAldrig = domanKostnad ? raknasInteRad(domanKostnad, granser) !== null || foreLasarensEgetKop(domanKostnad, granser) : false;
                 const raknasInteText = domanKostnad
                   ? listradensTillstand(domanKostnad, granser)
                   : null;

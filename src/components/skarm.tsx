@@ -427,8 +427,8 @@ export function Falt({
    */
   fel?: string;
   /** Avlasningen kunde inte lasa faltet (docs/design.md, "När något inte kom
-   *  med"): meningen tar hjalptextens plats och faltet far en kant. Inget fel
-   *  annu – hon har inte forsokt spara. */
+   *  med"): faltet blir rott och meningen under sager varfor. Den tar
+   *  hjalptextens plats. */
   fattas?: string;
   /**
    * Liten markering vid etiketten for obligatoriska falt (docs/design.md,
@@ -439,7 +439,7 @@ export function Falt({
   obligatoriskt?: boolean;
 }) {
   const felId = useId();
-  const falt = bindFaltet(children, fel, felId);
+  const falt = bindFaltet(children, fel ?? fattas, felId);
   return (
     <label className="block">
       <span className="mb-1.5 block font-granssnitt text-sm text-text-sekundar">
@@ -458,7 +458,7 @@ export function Falt({
       {/* Etiketten foljer med till kontroller med egna namn – datumfaltets
           rutor (src/components/falt-etikett.tsx). */}
       <span
-        className={fattas && !fel ? "block [&_input]:border-accent [&_textarea]:border-accent" : "block"}
+        className={fattas && !fel ? "block [&_input]:border-accent [&_input]:bg-fel-yta" : "block"}
         {...(fattas && !fel ? { "data-fattas": "" } : {})}
       >
         <FaltEtikettGivare etikett={etikett}>{falt}</FaltEtikettGivare>
@@ -468,7 +468,9 @@ export function Falt({
           {fel}
         </span>
       ) : fattas ? (
-        <span className="mt-1 block font-granssnitt text-sm font-medium text-text-primar">{fattas}</span>
+        <span id={felId} role="alert" className={`mt-1 block ${FALTFEL_KLASS}`}>
+          {fattas}
+        </span>
       ) : hjalp ? (
         <span className={`mt-1 block ${HJALPTEXT_KLASS}`}>
           {hjalp}

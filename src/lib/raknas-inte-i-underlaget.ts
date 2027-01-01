@@ -22,6 +22,7 @@
 import { arBortvalt, arUtkast, bidragForKostnad, summeraInlagt } from "@/doman/berakningar";
 import { dateratForeTilltradet, efterForsaljningen } from "@/doman/atgardsberakning";
 import type { Kostnad } from "@/doman/typer";
+import { foreLasarensKop } from "@/lib/aterstar";
 import { RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { formateraKronor, sparadDag } from "@/lib/format";
 
@@ -44,11 +45,18 @@ export const DATERAT_EFTER_FORSALJNINGEN = "Daterat efter försäljningen";
 /** Ett kvitto utan datum, i varje lista: det raknas inte an. */
 export const SAKNAR_DATUM = "Saknar datum – räknas när datumet är ifyllt";
 
+/** Ett kvitto fran fore den dag lasaren kopte in sig: hennes del ar 0 %
+ *  (CLAUDE.md, "Delägare som fick sina andelar vid olika tillfällen"). */
+export const FORE_DITT_KOP = "Från före ditt köp, räknas\u00a0inte för\u00a0dig";
+
 /** Bostadens tva granser for vilka kvitton som var hennes. Forsaljnings-
  *  datumet ar null fore forsaljningen, och da finns ingen ovre grans. */
 export interface Innehavsgranser {
   inkopsdatum: string;
   forsaljningsdatum: string | null;
+  /** Dagen lasaren kopte in sig. Bara for raderna i listorna – inget tal
+   *  prover den. */
+  lasarenFran?: string;
 }
 
 /** "varav 43 807,50 kr räknas inte" – efter summan, i samma matt som den
@@ -100,8 +108,12 @@ export function utanforInnehavet(k: Kostnad, granser: Innehavsgranser): "fore_ti
 }
 
 /** Granserna ur en sparad bostadsrad. */
-export function innehavsgranser(bostad: { inkopsdatum: Date; forsaljningsdatum: Date | null }): Innehavsgranser {
+export function innehavsgranser(
+  bostad: { inkopsdatum: Date; forsaljningsdatum: Date | null },
+  lasarenFran?: string,
+): Innehavsgranser {
   return {
+    lasarenFran,
     inkopsdatum: sparadDag(bostad.inkopsdatum),
     forsaljningsdatum: bostad.forsaljningsdatum ? sparadDag(bostad.forsaljningsdatum) : null,
   };
@@ -126,7 +138,12 @@ export function listradensTillstand(
   const utanfor = raknasInteRad(k, granser);
   // Obesvarat om arbetet, men svarat om kvittot: det svaret sager mer.
   if (utanfor === DATERAT_EFTER_FORSALJNINGEN && arBortvalt(k)) return RAKNAS_INTE_MED;
-  return utanfor ?? (arBortvalt(k) ? RAKNAS_INTE_MED : null);
+  return utanfor ?? (arBortvalt(k) ? RAKNAS_INTE_MED : foreLasarensEgetKop(k, granser) ? FORE_DITT_KOP : null);
+}
+
+/** Kvittot ar fran fore lasarens eget kop, och raknas inte for henne. */
+export function foreLasarensEgetKop(k: Kostnad, granser: Innehavsgranser): boolean {
+  return !arUtkast(k) && foreLasarensKop(k.dokumentdatum, granser.lasarenFran);
 }
 
 /** Sant for ett kvitto som steg 3 nollar helt, betalt eller inte. */

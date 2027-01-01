@@ -25,6 +25,7 @@ import { forslagetsForstaSida, medTillbaka, underlagetsAdress } from "@/lib/till
 import * as T from "@/lib/underlag-text";
 import { byggUnderlaget, type Underlagskvitto, type Underlagsvy } from "@/lib/underlaget";
 import { INSTALLNINGARNA } from "../svarsvag";
+import { BorjaForslaget } from "../forslag/borja";
 import { AvslutaForslaget } from "../forslag/avsluta";
 import { LaddaNerUnderlaget } from "./ladda-ner";
 
@@ -272,9 +273,13 @@ function ForslagsKort({ vy, d, harKvitton }: { vy: Deklarationsvy; d: Deklaratio
                     ? T.FA_ETT_FORSLAG_RAD
                     : T.FA_ETT_FORSLAG_RAD_UTAN_KVITTON}
         </p>
-        <Link href={pagar ? forslagetsVag(d) : forslagetsForstaSida(d)} className={`${SEKUNDARKNAPP_KLASS} mt-4`}>
-          {redan ? T.ANDRA_SVARET : klart ? T.VISA_BELOPPEN : pagar || avslutat ? T.FORTSATT : T.KOM_IGANG}
-        </Link>
+        {avslutat ? (
+          <BorjaForslaget forsaljning={d.id} text={T.FORTSATT} knappKlass={`${SEKUNDARKNAPP_KLASS} mt-4`} />
+        ) : (
+          <Link href={pagar ? forslagetsVag(d) : forslagetsForstaSida(d)} className={`${SEKUNDARKNAPP_KLASS} mt-4`}>
+            {redan ? T.ANDRA_SVARET : klart ? T.VISA_BELOPPEN : pagar ? T.FORTSATT : T.KOM_IGANG}
+          </Link>
+        )}
         {pagar ? <AvslutaForslaget forsaljning={d.id} /> : null}
       </section>
     </Kort>

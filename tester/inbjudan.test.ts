@@ -88,6 +88,8 @@ import KvittoSida from "@/app/export/forsaljning/kvitton/page";
 import DeklarationSida from "@/app/export/page";
 import DelforsaljningSida from "@/app/export/delforsaljning/[id]/page";
 import KostnadSida from "@/app/kostnad/[id]/page";
+import KvittolistaSida from "@/app/kostnad/page";
+import { OLIKA_TILLFALLEN_TEXT } from "@/lib/agarperioder-text";
 import OversiktSida from "@/app/page";
 import RegistreraSida from "@/app/registrera/page";
 import InstallningarSida from "@/app/installningar/page";
@@ -1091,14 +1093,41 @@ describe("en delägare som köpte sin andel senare", () => {
       expect(html).toContain("ingår i priset du betalade för din andel");
     });
 
-    it("Doris: kortet döljer växeln och säger hennes inköpspris", async () => {
+    it("Doris: kortet döljer växeln och säger varför, utan att upprepa raderna ovanför", async () => {
       loggaIn(DORIS);
       const vy = await ExportSida();
       const [kort] = elementFor(vy, "Redovisningssatt");
       const html = renderToStaticMarkup(kort);
       expect(html).not.toContain("Gemensamma belopp");
-      expect(html).toContain("Ni fick era andelar vid olika tillfällen");
-      expect(html).toContain("Ditt inköpspris är 500 000 kr.");
+      expect(html).toContain(OLIKA_TILLFALLEN_TEXT);
+      expect(html).not.toContain("Ditt inköpspris");
+    });
+
+    // docs/design.md, "Ett kvitto från före ditt köp räknas inte för dig".
+    it("kvittot från 2020: Doris ser att det inte räknas för henne, Anna att det räknas", async () => {
+      const design = readFileSync(join(process.cwd(), "docs", "design.md"), "utf-8");
+      const mening = design.match(/kvittots sida säger det: \*"([^"]+)"\*/)?.[1];
+      if (!mening) throw new Error("design.md saknar raden för ett kvitto från före läsarens köp");
+      const normal = (s: string | null | undefined) => (s ?? "").replace(/\s/g, " ");
+      const text = (html: string) => normal(html.replace(/<[^>]+>/g, " ")).replace(/ +/g, " ");
+      const las = async () => {
+        const lista = renderToStaticMarkup(await KvittolistaSida({ searchParams: Promise.resolve({}) }));
+        const sida = renderToStaticMarkup(await KostnadSida({ params: Promise.resolve({ id: KOP_2020 }), searchParams: Promise.resolve({}) }));
+        const rad = lista.split("<a ").find((a) => a.includes(`href="/kostnad/${KOP_2020}"`));
+        const kort = sida.split('data-huvudkort=""')[1]?.split('data-atgarder=""')[0];
+        if (!rad || !kort) throw new Error("hittade inte kvittots rad eller kort");
+        return { rad: text(rad.split("</a>")[0]), kort: text(kort) };
+      };
+      loggaIn(DORIS);
+      const doris = await las();
+      expect(doris.rad).toContain(mening);
+      expect(doris.rad).not.toContain("räknas med");
+      expect(doris.kort).toContain(mening);
+      loggaIn(ANNA);
+      const anna = await las();
+      expect(anna.rad).toContain("10 000 kr räknas med");
+      expect(anna.rad).not.toContain(mening);
+      expect(anna.kort).not.toContain(mening);
     });
 
     // Testrundan 2026-12-21: Ali såg "Hela bostaden 190 000 kr · din andel 50 %"

@@ -21,7 +21,7 @@ import { hamtaDeklarationerna, samlatForeDelforsaljningen } from "@/lib/deklarat
 import { kravBostad } from "@/lib/session";
 import { Checklista } from "../../checklista";
 import { DelforsaljningKort } from "../../delforsaljning";
-import { svarsvagFor } from "../../svarsvag";
+import { forstaFragansAdress, svarsvagFor } from "../../svarsvag";
 import { fragelistansAdress, underlagetsAdress, utanForslag } from "@/lib/tillbaka";
 import { DEKLARATIONSFORSLAG, KONTROLLERA_BELOPPEN, UNDERLAG } from "@/lib/underlag-text";
 import { BetaMarke } from "@/components/beta-marke";
@@ -70,6 +70,7 @@ export default async function DelforsaljningSida({
           svar={(f) => kortSvar(f, d, vy)}
           ombildning={ombildningsSvar(vy)}
           beloppen={`/export/delforsaljning/${id}`}
+          forstaFragan={forstaFragansAdress(d, vy)}
         />
       ) : (
         <>

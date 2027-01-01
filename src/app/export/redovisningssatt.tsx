@@ -25,7 +25,7 @@ import type { Blankettnamn, RutaPaTvaSatt } from "@/doman/blankett";
 import { PRELIMINART } from "@/lib/aterstar";
 import { formateraKronor, formateraKronorEllerStreck } from "@/lib/format";
 import { formateraAndel } from "@/lib/samagande";
-import { DELFORS_FORLUST, DELFORS_VINST, olikaTillfallenText } from "@/lib/agarperioder-text";
+import { DELFORS_FORLUST, DELFORS_VINST, OLIKA_TILLFALLEN_TEXT } from "@/lib/agarperioder-text";
 import { ResultatetsDelKort } from "./resultatets-del";
 import {
   RESULTAT_FORLUST_BOSTADSRATT,
@@ -246,7 +246,7 @@ export function Redovisningssatt({
         {olikaTillfallen || andel !== null ? (
           <div className="mt-3">
             <Meddelanderuta>
-              {olikaTillfallen ? olikaTillfallenText(olikaTillfallen.inkopspris) : TIPS[satt]}
+              {olikaTillfallen ? OLIKA_TILLFALLEN_TEXT : TIPS[satt]}
             </Meddelanderuta>
           </div>
         ) : null}

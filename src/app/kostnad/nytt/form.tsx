@@ -104,8 +104,6 @@ import {
   INTE_SPARAD,
   KOM_INTE_FRAM_RAD,
   komInteFramRubrik,
-  saknasRad,
-  saknasRubrik,
   SAKNAS_VID_FALTET,
   type Avlastfalt,
 } from "@/lib/inmatningens-besked";
@@ -1407,18 +1405,9 @@ export function NyKostnadForm({
         </Varningsruta>
       ) : null}
 
-      {/* Fattas nagot efter avlasningen star det forst, och det grona
-          beskedet vantar tills allt ar ifyllt. */}
-      {saknade.size > 0 ? (
-        <Varningsruta
-          rubrik={saknasRubrik(saknade)}
-          rad={
-            beloppetOklart && saknade.size === 1
-              ? ROT_AVRAKNING_OKLAR_BESKED
-              : saknasRad(saknade.size, nagotAutoifyllt)
-          }
-        />
-      ) : avlasningKord === true && nagotAutoifyllt ? (
+      {/* Fattas nagot star det vid sitt falt, och det grona beskedet vantar
+          tills allt ar ifyllt (docs/design.md, "När något inte kom med"). */}
+      {saknade.size === 0 && avlasningKord === true && nagotAutoifyllt ? (
         <Bekraftelseruta>
           {olasta.size === 0
             ? "Belopp, datum och leverantör är ifyllda från kvittot – kontrollera att de stämmer innan du sparar."
@@ -1446,8 +1435,8 @@ export function NyKostnadForm({
         obligatoriskt
         markering={avlast.belopp ? AVLAST : undefined}
         fel={faltfel.totalbelopp}
-        fattas={saknade.has("belopp") && !beloppetOklart ? SAKNAS_VID_FALTET.belopp : undefined}
-        hjalp={beloppetOklart ? ROT_AVRAKNING_OKLAR_BESKED : totalbeloppHjalptext(rotUtnyttjat)}
+        fattas={beloppetOklart ? ROT_AVRAKNING_OKLAR_BESKED : saknade.has("belopp") ? SAKNAS_VID_FALTET.belopp : undefined}
+        hjalp={totalbeloppHjalptext(rotUtnyttjat)}
       >
         <BeloppFalt
           name="totalbelopp"

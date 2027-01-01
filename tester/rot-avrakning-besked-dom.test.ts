@@ -87,6 +87,8 @@ async function oppnaUtkast() {
   });
 }
 
+const cell = (rad: string) => lydelseITabellrad(lasDesign(), rad).slice(2, -2);
+
 /** Hjälptexten under Totalbelopp, som hela elementets text. */
 function beloppetsHjalp(): string {
   const falt = behallare.querySelector('input[name="totalbelopp"]');
@@ -94,7 +96,7 @@ function beloppetsHjalp(): string {
   const etikett = falt.closest("label");
   if (!etikett) throw new Error("totalbeloppsfältet ligger inte i en etikett");
   const texter = [...etikett.querySelectorAll("p, span")].map((e) => e.textContent ?? "");
-  const traff = texter.filter((t) => t === besked() || t === "Fyll i beloppet som står på kvittot.");
+  const traff = texter.filter((t) => t === besked() || t === cell("Vid beloppet"));
   return traff[0] ?? "";
 }
 
@@ -109,16 +111,20 @@ describe("beloppet tomt för att ROT-avräkningen inte gick att avgöra", () => 
   it("ett belopp som bara inte gick att läsa får det vanliga beskedet", async () => {
     h.falt = { ...LAST, rot_avrakning_oklar: false };
     await oppnaUtkast();
-    expect(beloppetsHjalp()).toBe("Fyll i beloppet som står på kvittot.");
+    expect(beloppetsHjalp()).toBe(cell("Vid beloppet"));
   });
 
-  it("det som fattas står överst och det gröna beskedet väntar tills det är ifyllt", async () => {
+  it("det som fattas står vid sitt fält, en gång, och det gröna beskedet väntar tills det är ifyllt", async () => {
     h.falt = { ...LAST, rot_avrakning_oklar: false };
     await oppnaUtkast();
-    const rutan = () => [...behallare.querySelectorAll("[data-varningsruta] p")].map((p) => p.textContent);
     const gron = () => behallare.querySelector(".bg-bg-klart")?.textContent ?? null;
-    const cell = (rad: string) => lydelseITabellrad(lasDesign(), rad).slice(2, -2);
-    expect(rutan()).toEqual([cell("Rubriken, ett fält").replace("Datumet", "Beloppet"), cell("Raden, ett fält")]);
+    expect(behallare.querySelector("[data-varningsruta]")).toBeNull();
+    const faltet = behallare.querySelector<HTMLInputElement>('input[name="totalbelopp"]')!;
+    expect(faltet.getAttribute("aria-invalid")).toBe("true");
+    const mening = behallare.querySelector(`[id="${faltet.getAttribute("aria-describedby")}"]`);
+    expect(mening?.textContent).toBe(cell("Vid beloppet"));
+    expect(mening?.getAttribute("role")).toBe("alert");
+    expect((behallare.textContent ?? "").split(cell("Vid beloppet")).length - 1).toBe(1);
     expect(gron()).toBeNull();
     expect(behallare.querySelectorAll("[data-fattas]")).toHaveLength(1);
 
@@ -127,7 +133,7 @@ describe("beloppet tomt för att ROT-avräkningen inte gick att avgöra", () => 
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(falt, "500");
       falt.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    expect(rutan()).toEqual([]);
+    expect(faltet.getAttribute("aria-invalid")).toBeNull();
     expect(gron()).toMatch(/^Fälten som kunde läsas är ifyllda/);
   });
 });

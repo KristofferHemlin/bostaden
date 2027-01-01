@@ -18,7 +18,7 @@ import {
   DELFORS_FORLUST,
   DELFORS_FORSALJNINGSPRIS,
   DELFORS_INKOPSPRIS,
-  DELFORS_SKICK_FRAGA,
+  delforsSkickFraga,
   delforsSkickHjalp,
   DELFORS_SAKNAS,
   DELFORS_VINST,
@@ -31,7 +31,7 @@ import {
   INFO_HUR,
   INFO_NYCKLAR,
   kvarRad,
-  olikaTillfallenText,
+  OLIKA_TILLFALLEN_TEXT,
 } from "@/lib/agarperioder-text";
 import { deklarationensRubrik } from "@/lib/deklaration-text";
 import { lasDesign } from "./_designtabell";
@@ -88,7 +88,7 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
     ["Delförsäljningens resultat, förlust", DELFORS_FORLUST],
     ["Ett belopp som saknas", DELFORS_SAKNAS],
     ["Delförsäljningens rad om försäljningsutgifter", DELFORS_UTGIFTER],
-    ["Frågan om skicket när andelen såldes", DELFORS_SKICK_FRAGA],
+    ["Frågan om skicket när andelen såldes", delforsSkickFraga(2024)],
   ])("%s", (var_, kod) => {
     expect(kod).toBe(lydelse(var_));
   });
@@ -103,7 +103,7 @@ describe("lydelserna står i design.md och koden säger samma sak", () => {
   });
 
   it("tipset i kortet Det här förs till, Ali", () => {
-    expect(normal(olikaTillfallenText(50_000_000))).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
+    expect(OLIKA_TILLFALLEN_TEXT).toBe(lydelse("Tipset i kortet Det här förs till, Ali"));
   });
 
   it("den sålda andelens rubrik och rad om blanketten", () => {

@@ -98,6 +98,17 @@ export async function lasarensKop(
   return forsta?.forvarvssatt === "kop" ? { id: forsta.id } : null;
 }
 
+/** Dagen lasaren kopte in sig, eller undefined for den som var med fran
+ *  borjan. Kvitton fran fore den raknas inte for henne. */
+export async function lasarenFran(bostadId: string, anvandareId: string, db: Klient = prisma): Promise<string | undefined> {
+  const forsta = await db.agarperiod.findFirst({
+    where: { bostad_id: bostadId, anvandare_id: anvandareId },
+    orderBy: { fran: "asc" },
+    select: { fran: true, forvarvssatt: true },
+  });
+  return forsta?.forvarvssatt === "kop" ? sparadDag(forsta.fran) : undefined;
+}
+
 /** E-posten till den som salde andelen i kopet, eller null nar den inte gar
  *  att veta – inbjudan saknas, eller den som bjod in har raderat sitt konto. */
 export async function saljarenAvKopet(periodId: string, db: Klient = prisma): Promise<string | null> {

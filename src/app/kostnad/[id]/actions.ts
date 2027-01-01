@@ -35,7 +35,7 @@ import { tolkaHogflodetsRetur } from "@/lib/hogar";
 import { redirect } from "next/navigation";
 import { bostadensAndel, bostadensBelopp } from "@/doman/berakningar";
 import { tillDomanKostnad } from "@/lib/doman-fran-db";
-import { avdragensFel } from "@/lib/kostnadsformular";
+import { avdragensFel, totalbeloppetsFel } from "@/lib/kostnadsformular";
 import {
   taBortAllaBilagorForKostnad,
   taBortBilaga,
@@ -211,12 +211,8 @@ export async function redigeraKostnad(
   const totalbelopp = formData.has("totalbelopp")
     ? oreFranKronor(String(formData.get("totalbelopp") ?? ""))
     : kostnad.totalbelopp;
-  if (totalbelopp === null || totalbelopp <= 0) {
-    return {
-      fel: "Fyll i ett belopp större än noll, t.ex. 1 020,95.",
-      falt: "totalbelopp",
-    };
-  }
+  const beloppsfel = totalbeloppetsFel(totalbelopp);
+  if (totalbelopp === null || beloppsfel) return { fel: beloppsfel ?? undefined, falt: "totalbelopp" };
   // Projektkopplingen: "– inget arbete –" skickar en tom strang och kopplar
   // loss med avsikt. Saknas faltet helt har granssnittet inte visat det, och
   // da ligger den befintliga kopplingen kvar – annars kopplas kvittot tyst

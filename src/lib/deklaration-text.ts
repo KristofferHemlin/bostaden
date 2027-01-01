@@ -252,6 +252,25 @@ export const ETT_NYTT_PROJEKT = "Ett nytt arbete";
 export const RAKNA_INTE_MED = "Räkna inte med det";
 export const RAKNA_INTE_MED_HJALP =
   "Det hörde inte till bostaden, eller du vill inte dra av det. Kvittot ligger kvar och svaret går att ändra.";
+/** Valet nar det galler flera kvitton pa en gang (docs/design.md, "Räkna inte
+ *  med flera kvitton på en gång"). */
+export function raknaInteMedText(antal: number): string {
+  return antal > 1 ? `Räkna inte med de ${antal} kvittona` : RAKNA_INTE_MED;
+}
+export function raknaInteMedHjalp(antal: number): string {
+  return antal > 1
+    ? "De hörde inte till bostaden, eller du vill inte dra av dem. Kvittona ligger kvar och svaret går att ändra."
+    : RAKNA_INTE_MED_HJALP;
+}
+/** Fragan innan, nar kvittot ar det sista i ett arbete (docs/design.md, "Ett
+ *  arbete som blir tomt tas bort"). */
+export function raknaInteMedFraga(arbeten: readonly string[], delas: boolean): string {
+  const ett = arbeten.length === 1;
+  const vad = ett
+    ? `Det är det enda i arbetet ${arbeten[0]}, så arbetet tas också bort med dina svar.`
+    : `Det är det enda i arbetena ${arbeten.slice(0, -1).join(", ")} och ${arbeten[arbeten.length - 1]}, så arbetena tas också bort med dina svar.`;
+  return `Räkna inte med kvittot? ${vad} Räknar du med kvittot igen får du svara på nytt.${delas ? " Det gäller för er alla." : ""}`;
+}
 export const RAKNAS_INTE_MED = "Räknas inte med";
 
 /** Den hopfallda raden under Återstår med kvittona hon valt bort, och dess

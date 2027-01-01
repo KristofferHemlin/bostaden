@@ -117,6 +117,7 @@ export function Checklista({
   svarsvag,
   svar,
   beloppen,
+  forstaFragan = forslagetsVag(d),
   ombildning = null,
   sammaDag = false,
 }: {
@@ -131,6 +132,8 @@ export function Checklista({
   svar: (f: Deklarationsfraga) => string | null;
   /** Den klara deklarationens adress, dit knappen leder nar allt ar besvarat. */
   beloppen: string;
+  /** Dit "Svara på frågorna" leder (src/app/export/svarsvag.ts). */
+  forstaFragan?: string;
   /** Ombildningens svar, pa en egen rad efter forsta agaren
    *  (src/app/export/kortsvar.ts, ombildningsSvar). */
   ombildning?: string | null;
@@ -188,7 +191,7 @@ export function Checklista({
               </li>
             ))}
           </ul>
-          <Link href={forslagetsVag(d)} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
+          <Link href={forstaFragan} className={`${PRIMARKNAPP_KLASS} mt-3`} data-svara-pa-fragorna="">
             {svaraPaFragornaText(obesvarade.length)}
           </Link>
         </section>

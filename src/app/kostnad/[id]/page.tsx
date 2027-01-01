@@ -31,7 +31,8 @@ import { bostadHeader } from "@/lib/bostad-header";
 import { medForsakring, tillDomanKostnad } from "@/lib/doman-fran-db";
 import { bidragAvgarRad, forsakringAvgarRad, raknasMedRad } from "@/lib/kvittolista";
 import { arBortvalt, avrunda, erhalletBidragForKostnad, forsakringForKostnad, privatBelopp } from "@/doman/berakningar";
-import { innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
+import { lasarenFran } from "@/lib/agarperioder";
+import { foreLasarensEgetKop, innehavsgranser, raknasInteIUnderlaget } from "@/lib/raknas-inte-i-underlaget";
 import { listaKostnadsbilagor } from "@/lib/lagring/bilagor";
 import { enkelPrivatUppdelning } from "@/lib/kostnadsuppdelning";
 import {
@@ -92,7 +93,7 @@ export default async function KostnadSida({
   if (!arGiltigtId(id)) notFound();
   const { bostadId, anvandareId } = await kravBostad();
 
-  const [kostnad, bostad, projektRader, medlemmar, sorteringsurval] = await Promise.all([
+  const [kostnad, bostad, projektRader, medlemmar, sorteringsurval, kopteFran] = await Promise.all([
     prisma.kostnad.findFirst({
       where: { id, bostad_id: bostadId },
       include: {
@@ -111,6 +112,7 @@ export default async function KostnadSida({
     // bara medan lasaren har ett deklarationsforslag pa gang (docs/design.md,
     // "Deklarationsförslaget").
     hamtaSorteringsurval(bostadId, anvandareId),
+    lasarenFran(bostadId, anvandareId),
   ]);
   if (!kostnad) notFound();
   const dag = kostnad.dokumentdatum ?? kostnad.betaldatum;
@@ -211,6 +213,10 @@ export default async function KostnadSida({
           kvittodatumNotisText,
           grupperingar: sorteras ? grupperingar : [],
           forsvinnerMed,
+          delas: medlemmar > 1,
+          foreDittKop:
+            !raknasInteIUnderlaget(domanKostnad, innehavsgranser(bostad)) &&
+            foreLasarensEgetKop(domanKostnad, innehavsgranser(bostad, kopteFran)),
           // Kvittots hela privata del, hur den an delats – samma tal som
           // listorna visar (src/doman/berakningar.ts, privatBelopp). Inte
           // privatfaltets enkla form: ett kvitto delat fran /dela pa flera

@@ -35,6 +35,7 @@ import {
 } from "./actions";
 import { RaknaInteMed } from "./rakna-inte-med";
 import { VadGalldeKvittot } from "./vad-gallde-kvittot";
+import { FORE_DITT_KOP } from "@/lib/raknas-inte-i-underlaget";
 import { HOR_INTE_TILL_NAGOT_PROJEKT, RAKNAS_INTE_MED } from "@/lib/deklaration-text";
 import { Bilagerad, Bilagor } from "./bilagor";
 import { BeloppFalt } from "@/components/belopp-falt";
@@ -94,6 +95,10 @@ interface LasVarden {
   grupperingar: { id: string; namn: string }[];
   /** Arbeten dar kvittot ar det enda, som tas bort med det. */
   forsvinnerMed?: string[];
+  /** Fler an lasaren ager bostaden. */
+  delas?: boolean;
+  /** Daterat fore lasarens eget kop: raden star i stallet for raknasMed. */
+  foreDittKop?: boolean;
   /** "varav försäkringen … kr, avgår", eller null utan ersattning
    *  (docs/design.md, "Försäkringsärendet"). */
   forsakring: string | null;
@@ -255,6 +260,10 @@ function LasVy({
             <p className="font-granssnitt text-sm text-text-sekundar" data-utan-projekt="">
               {raknasInte ? RAKNAS_INTE_MED : HOR_INTE_TILL_NAGOT_PROJEKT}
             </p>
+          ) : varden.foreDittKop ? (
+            <p className="font-granssnitt text-sm text-text-sekundar" data-fore-ditt-kop="">
+              {FORE_DITT_KOP}
+            </p>
           ) : varden.raknasMed ? (
             <p className="font-granssnitt text-sm text-text-klart" data-raknas-med="">
               {varden.raknasMed}
@@ -330,7 +339,13 @@ function LasVy({
         <Link href={`/kostnad/${kostnadId}/dela`} className={ATGARD_KLASS}>
           Dela upp kvittot
         </Link>
-        <RaknaInteMed kostnadId={kostnadId} raknasInte={raknasInte} knappKlass={ATGARD_KLASS} />
+        <RaknaInteMed
+          kostnadId={kostnadId}
+          raknasInte={raknasInte}
+          forsvinnerMed={varden.forsvinnerMed}
+          delas={varden.delas}
+          knappKlass={ATGARD_KLASS}
+        />
         {bekraftaRadera ? (
           <div className="p-4">
             <RaderaKvittoFraga

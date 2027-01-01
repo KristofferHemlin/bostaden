@@ -73,11 +73,8 @@ export function andelPaRaden(a: { agd: number; nu: number; raknad: number }): st
 export const FORE_DIN_TID_RUBRIK = "Före din tid";
 export const FORE_DIN_TID_TEXT = "ingår i priset du betalade för din andel";
 
-export function olikaTillfallenText(inkopspris: number | null): string {
-  const bas =
-    "Ni fick era andelar vid olika tillfällen, så var och en fyller i egna belopp. Försäljningspris, försäljningsutgifter och inköpspris ska också vara din del.";
-  return inkopspris === null ? bas : `${bas} Ditt inköpspris är ${formateraKronor(inkopspris)}.`;
-}
+/** Meningen i kortet Det här förs till, for den som far egna belopp. */
+export const OLIKA_TILLFALLEN_TEXT = "Ni fick era andelar vid olika tillfällen, så här står dina egna belopp.";
 
 // Delforsaljningen – kortet i underlaget for den som salt en andel
 // (src/app/export/delforsaljning.tsx, src/doman/delforsaljning.ts).
@@ -90,7 +87,10 @@ export const DELFORS_INKOPSPRIS = "Inköpspris";
 export const DELFORS_VINST = "Vinst";
 export const DELFORS_FORLUST = "Förlust";
 export const DELFORS_UTGIFTER = "Försäljningsutgifter";
-export const DELFORS_SKICK_FRAGA = "Hur var skicket på det du bytt ut eller renoverat när du sålde andelen?";
+export function delforsSkickFraga(ar: number): string {
+  return `Hur var skicket när du sålde andelen ${ar}?`;
+}
+export const NAR_DU_KOPTE = "När du köpte:";
 
 /** Hjalpen till skicket nar andelen saldes. Skickfaktorn raknas fran skicket
  *  nar saljaren kopte (CLAUDE.md, "Delförsäljningen", 2026-12-29): bostaden,

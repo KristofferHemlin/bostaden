@@ -146,9 +146,15 @@ export function Fraga({
   hjalpAlltid = false,
   stor = false,
   sidrubrik = false,
+  over,
+  under,
   children,
 }: {
   rubrik: string;
+  /** Det fragan galler, i liten text ovanfor den. */
+  over?: string;
+  /** En rad mellan fragan och hjalpen. */
+  under?: ReactNode;
   /** Konkret exempel pa vad svaret betyder – Skatteverkets egen stil. En
    *  strang blir ett stycke; en ruta med flera delar skickar sina egna. */
   hjalp: ReactNode;
@@ -179,8 +185,11 @@ export function Fraga({
             : "mb-1.5 font-granssnitt text-sm text-text-sekundar"
         }
       >
+        {/* I legenden: webblasaren lagger den forst i gruppen. */}
+        {over ? <span className="mb-1 block font-granssnitt text-sm text-text-sekundar">{over}</span> : null}
         {sidrubrik ? <h1>{rubrik}</h1> : rubrik}
       </legend>
+      {under}
       {hjalpAlltid ? (
         <div data-hjalpruta="" className="mb-3 mt-1 rounded-lg bg-sand px-3 py-2 font-granssnitt text-sm text-text-primar">
           {hjalpInnehall}

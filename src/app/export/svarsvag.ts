@@ -7,12 +7,46 @@ import { bidragsHjalp } from "@/lib/bidrag-text";
 import { UPPGIFTENS_SOKVAG } from "@/lib/bostadsuppgifter";
 import { kopkostnadernasHjalp, UTGIFTER_HJALP, UTGIFTER_HJALP_DELAD } from "@/lib/deklaration-text";
 import type { Deklarationsvy } from "@/lib/deklarationer";
-import { deklarationensAdress, medTillbaka } from "@/lib/tillbaka";
-import type { Svarsvag } from "./checklista";
+import { antalAttSortera, forslagetsVag } from "@/lib/forslagets-vag";
+import { deklarationensAdress, medTillbaka, svaraAdress } from "@/lib/tillbaka";
+import { ordnadeFragor, type Svarsvag } from "./checklista";
 import { FRAN_ATERSTAR } from "@/app/projekt/[id]/redigera/fran";
 import { sorteringAvKvittot } from "@/lib/hogar";
 
 export const INSTALLNINGARNA = "/installningar?fran=deklaration";
+
+/** Fragorna vars egen sida oppnas direkt i stallet for via knappen Svara. */
+const OPPNAS_DIREKT: ReadonlySet<string> = new Set(["andelar", "samma_del", "skick"]);
+
+/** Den egna sida som fragan `f` oppnar direkt, eller null nar den besvaras i
+ *  en fraga i taget. Ett kvitto utan hog leder till sorteringen av just det
+ *  kvittot nar bostaden inte har nagot arbete att lagga det i (docs/design.md,
+ *  Kristoffer 2026-12-23; fynd 2, testrundan 2026-12-27). */
+export function direktAdress(d: Deklaration, vy: Deklarationsvy, f: Deklarationsfraga, hit: string): string | null {
+  const vag = svarsvagFor(d, vy, hit)(f);
+  if (vag.slag !== "sida" || vag.href === INSTALLNINGARNA) return null;
+  return OPPNAS_DIREKT.has(f.nyckel) || f.kvittofraga?.skal === "utan_hog" ? vag.href : null;
+}
+
+/** Dit checklistans knapp leder: samma sida som en fraga i taget hade skickat
+ *  henne till. En omdirigering efter trycket gav en tom skarm medan nasta sida
+ *  hamtades (docs/design.md, "Ingen tom skärm mellan två frågor"). */
+export function forstaFragansAdress(d: Deklaration, vy: Deklarationsvy): string {
+  const f = d.fragor.length > 0 ? ordnadeFragor(d).find((x) => !x.besvarad) : undefined;
+  if (d.kvar === 0 || !f || antalAttSortera(d) > 0) return forslagetsVag(d);
+  const av = Math.min(99, d.kvar);
+  return direktAdress(d, vy, f, svaraAdress(d, av, av)) ?? forslagetsVag(d);
+}
+
+/** Som `forstaFragansAdress`, for knappen Nasta pa en fraga vars svar inte
+ *  andrar vilka fragor som foljer. */
+const ANDRAR_INGA_FRAGOR: ReadonlySet<string> = new Set(["datum_pris", "utgifter", "kopkostnader"]);
+export function nastaFragansAdress(d: Deklaration, vy: Deklarationsvy, f: Deklarationsfraga, av: number): string {
+  const efter = ordnadeFragor(d).filter((x) => !x.besvarad && x !== f)[0];
+  const hit = svaraAdress(d, av, Math.min(99, d.kvar));
+  if (!efter || !ANDRAR_INGA_FRAGOR.has(f.nyckel)) return hit;
+  return direktAdress(d, vy, efter, svaraAdress(d, av, Math.min(99, d.kvar - 1))) ?? hit;
+}
 
 export function svarsvagFor(
   d: Deklaration,
