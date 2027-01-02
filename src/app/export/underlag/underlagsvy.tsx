@@ -134,7 +134,7 @@ function Uppgift({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 py-3">
-      <dt className="font-granssnitt text-base text-text-primar">
+      <dt className="min-w-0 font-granssnitt text-base text-text-primar">
         {namn}
         <span className="mt-0.5 block text-sm tabular-nums text-text-sekundar">{under}</span>
         {extra ? <span className="mt-0.5 block break-words text-sm text-text-sekundar">{extra}</span> : null}

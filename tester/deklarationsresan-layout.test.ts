@@ -111,7 +111,7 @@ function seeda({ olika, sald }: { olika: boolean; sald: boolean }) {
   const { db } = h;
   db.nollstall();
   for (const r of REGELPARAMETRAR) db.lagg("regelparameter", { ...r, giltig_fran: datum(r.giltig_fran), giltig_till: null });
-  db.lagg("anvandare", { id: ANNA, epost: "anna.andersson-lindqvist@exempel.se" });
+  db.lagg("anvandare", { id: ANNA, epost: "annaanderssonlindqvist+bostaden@exempel.se" });
   db.lagg("bostad", {
     id: X, adress: "Långa Kvarnbacksvägen 114", upplatelseform: "fastighet", inkopsdatum: datum("2019-06-01"),
     kopeskilling: 412_345_678n, nybyggd_vid_forvarv: false, ombildning_fran_hyresratt: false,
@@ -152,7 +152,7 @@ function seeda({ olika, sald }: { olika: boolean; sald: boolean }) {
     const r = db.lagg("kostnadsrad", { kostnad_id: k.id, artikel: "Arbete", belopp });
     db.lagg("radfordelning", { kostnadsrad_id: r.id, projekt_id: projekt, andel: 1 });
   }
-  h.inloggad = { id: ANNA, email: "anna.andersson-lindqvist@exempel.se" };
+  h.inloggad = { id: ANNA, email: "annaanderssonlindqvist+bostaden@exempel.se" };
 }
 
 const html = async (el: unknown) => renderToStaticMarkup(el as Parameters<typeof renderToStaticMarkup>[0]);
@@ -176,6 +176,14 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
       return html(await UnderlagsSida({ params: Promise.resolve({ forsaljning: "forsaljning" }), searchParams: sok() }));
     },
     kanne: LADDA_NER,
+  },
+  // "Till {mejladress}" bredvid Ändra (hittat på kvittobo.com 2027-01-02).
+  "underlag-andelen-sald": {
+    bygg: async () => {
+      seeda({ olika: true, sald: true });
+      return html(await UnderlagsSida({ params: Promise.resolve({ forsaljning: SALDE }), searchParams: sok() }));
+    },
+    kanne: "Till dorisberggrenostlund+bostaden@exempel.se",
   },
   "underlag-nedladdat": {
     bygg: async () => {
@@ -293,12 +301,12 @@ const SIDOR: Record<string, { bygg: () => Promise<string>; kanne: string }> = {
   "inbjudan-mottagaren": {
     bygg: async () => {
       seeda({ olika: false, sald: false });
-      h.db.lagg("anvandare", { id: ERIK, epost: "erik.svensson-holmgren@exempel.se" });
+      h.db.lagg("anvandare", { id: ERIK, epost: "eriksvenssonholmgren+bostaden@exempel.se" });
       h.db.lagg("inbjudan", {
-        id: INBJUDAN_ERIK, bostad_id: X, epost: "erik.svensson-holmgren@exempel.se", inbjuden_av: ANNA, agarandel: 50,
+        id: INBJUDAN_ERIK, bostad_id: X, epost: "eriksvenssonholmgren+bostaden@exempel.se", inbjuden_av: ANNA, agarandel: 50,
         status: "utestaende",
       });
-      h.inloggad = { id: ERIK, email: "erik.svensson-holmgren@exempel.se" };
+      h.inloggad = { id: ERIK, email: "eriksvenssonholmgren+bostaden@exempel.se" };
       return html(await InbjudanSida({ params: Promise.resolve({ id: INBJUDAN_ERIK }) }));
     },
     kanne: "Anslut till bostaden",
