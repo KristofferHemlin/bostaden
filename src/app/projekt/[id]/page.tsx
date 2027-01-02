@@ -10,7 +10,7 @@
 // bestammer, och den andra ska kunna se vem det var.
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   Kort,
   PRIMARKNAPP_KLASS,
@@ -52,6 +52,7 @@ import { innehavsgranser, projektSummaSomRaknasInte, varavRaknasInteText } from 
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { arGiltigtId } from "@/lib/giltigt-id";
+import { efterSpara } from "@/lib/kvitto-ursprung";
 import { projektnamnKarta } from "@/doman/genomgang";
 import { hamtaProjektnamn } from "@/lib/projektnamn";
 import { hamtaValbaraKvitton } from "@/lib/valbara-kvitton";
@@ -104,13 +105,17 @@ export default async function ProjektSida({
       bostadsdelar: { select: { del: true, fritext: true } },
     },
   });
+  // Hon sparade ett kvitto harifran, men har bytt bostad i en annan flik: ett
+  // "Sidan finns inte" direkt efter Spara ser ut som att kvittot forsvann.
+  // Oversikten sager vilken bostad det sparades i.
+  if (!projekt && sparat && arGiltigtId(sparat)) redirect(efterSpara(null, sparat));
   if (!projekt) notFound();
 
   const bostad = await prisma.bostad.findUniqueOrThrow({
     where: { id: bostadId },
   });
   const { bostadsnamn } = bostadHeader(bostad);
-  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
+  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId, anvandareId);
   const flerAgare = (await antalMedlemmar(bostadId)) > 1;
   // Skicket vid hennes eget forvarv, och etiketten for hennes kop (CLAUDE.md,
   // "Skicket när var och en köpte"). Hon ser bara svaret for sitt kop.
@@ -483,13 +488,14 @@ export default async function ProjektSida({
             </div>
           )}
           {/* Knapparna bryts aldrig: tva rader text i en rund knapp ser ut
-              som tva knappar. Sidans luft minskas i stallet vid 390 px. */}
+              som tva knappar. Sidans luft minskas i stallet vid 390 px, och
+              ryms de inte bredvid varandra (320 px) star de under varandra. */}
           {/* Sist tva knappar bredvid varandra (docs/design.md,
               "Projektsidorna, ny form"). Välj bland dina bara nar det finns
               nagot att valja; annars tar Lägg till kvitto hela bredden. En
               orange knapp per skarm: utan svar ar rutans Svara på frågorna
               den orange, och Lägg till kvitto ar sandfargad. */}
-          <div className="flex gap-3 border-t border-linje p-4">
+          <div className="flex flex-wrap gap-3 border-t border-linje p-4">
             <Link
               href={`/kostnad/nytt?fran=/projekt/${id}`}
               className={`${oklassificerad ? SANDKNAPP_KLASS : PRIMARKNAPP_KLASS} flex-1 gap-2 whitespace-nowrap !px-3 sm:!px-5`}

@@ -119,10 +119,10 @@ function seeda({ olika, sald }: { olika: boolean; sald: boolean }) {
   });
   db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: X, agarandel: olika ? 50 : 100 });
   if (olika) {
-    db.lagg("anvandare", { id: DORIS, epost: "doris.berggren-ostlund@exempel.se" });
+    db.lagg("anvandare", { id: DORIS, epost: "dorisberggrenostlund+bostaden@exempel.se" });
     db.lagg("medlemskap", { anvandare_id: DORIS, bostad_id: X, agarandel: 50 });
     db.lagg("inbjudan", {
-      id: INBJUDAN, bostad_id: X, epost: "doris.berggren-ostlund@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
+      id: INBJUDAN, bostad_id: X, epost: "dorisberggrenostlund+bostaden@exempel.se", inbjuden_av: ANNA, agarandel: 50, status: "accepterad",
     });
     db.lagg("agarperiod", { bostad_id: X, anvandare_id: ANNA, fran: datum("2019-06-01"), andel: 100, forvarvssatt: "samma_dag" });
     db.lagg("agarperiod", {

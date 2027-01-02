@@ -117,6 +117,11 @@ beforeAll(async () => {
     })
   ).css;
   const sidor: Record<string, string> = {};
+  // Ett osorterat kvitto till: da har projektets sida bada knapparna.
+  const valbart = h.db.lagg("kostnad", {
+    bostad_id: X, leverantor: "Biltema", totalbelopp: 45_000, dokumentdatum: datum("2025-03-12"), betaldatum: datum("2025-03-12"), skapad_av: ANNA,
+  });
+  h.db.lagg("kostnadsrad", { kostnad_id: valbart.id, artikel: "Biltema", belopp: 45_000 });
   for (const [namn, vy] of [
     ["projekt", await ProjektSida({ params: Promise.resolve({ id: BLANDAREN }), searchParams: Promise.resolve({}) })],
     ["kvitton", await KvittolistaSida({ searchParams: Promise.resolve({}) })],
@@ -248,5 +253,43 @@ describe.each([375, 320])("vid %i px", (bredd) => {
     expect(rader(m.belopp)).toEqual(["10 000 kr"]);
     expect(m.belopp.at(-1)!.hoger).toBeLessThanOrEqual(bredd);
     expect(m.rullar).toBe(false);
+  }, 30_000);
+});
+
+// Hittat på kvittobo.com 2027-01-02: Välj bland dina klipptes till höger vid
+// 320 och 344 px. Knapparnas rektanglar jämförs med kortet de står i, och
+// texten med sin knapp (scrollWidth).
+describe.each([320, 344, 360, 390])("projektets två knappar vid %i px", (bredd) => {
+  it("ryms helt i kortet, utan bruten text", async () => {
+    await oppna("projekt", bredd);
+    const m = await w.utvardera<{ fonster: number; kort: { v: number; h: number }; knappar: { text: string; v: number; h: number; topp: number; rader: number; hojd: number }[] }>(`(async () => {
+      ${VANTA_PA_TYPSNITT}
+      const lankar = ['Lägg till kvitto', 'Välj bland dina kvitton'].map((t) => {
+        const a = [...document.querySelectorAll('a')].find((x) => x.textContent.trim() === t);
+        if (!a) throw new Error('knappen ' + t + ' finns inte');
+        return a;
+      });
+      const kort = lankar[0].parentElement.getBoundingClientRect();
+      return {
+        fonster: window.innerWidth,
+        kort: { v: kort.left, h: Math.min(kort.right, document.documentElement.clientWidth) },
+        knappar: lankar.map((a) => {
+          const r = a.getBoundingClientRect();
+          const o = document.createRange();
+          const text = [...a.childNodes].find((n) => n.nodeType === 3);
+          o.selectNodeContents(text);
+          return { text: text.textContent, v: r.left, h: r.right, topp: r.top, rader: o.getClientRects().length, hojd: r.height };
+        }),
+      };
+    })()`);
+    console.log(`knapparna ${bredd} px: ${m.knappar.map((k) => `${k.text} ${Math.round(k.v)}–${Math.round(k.h)} topp ${Math.round(k.topp)}`).join(" | ")}`);
+    expect(m.fonster).toBe(bredd);
+    for (const k of m.knappar) {
+      expect(k.v, `${k.text} vänster`).toBeGreaterThanOrEqual(m.kort.v + 15);
+      expect(k.h, `${k.text} höger`).toBeLessThanOrEqual(m.kort.h - 15);
+      expect(k.rader, `${k.text} på en rad`).toBe(1);
+      expect(k.hojd).toBeGreaterThanOrEqual(44);
+    }
+    if (bredd === 390) expect(m.knappar[0].topp, "bredvid varandra när de ryms").toBe(m.knappar[1].topp);
   }, 30_000);
 });

@@ -131,7 +131,7 @@ export default async function KvittolistaSida({
   ]);
   const { bostadsnamn } = bostadHeader(bostad);
   const granser = innehavsgranser(bostad, fran);
-  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId);
+  const sparatKvitto = await hamtaSparatKvitto(sparat, bostadId, anvandareId);
 
   // Varje kvitto bar sin del av projektens forsakringsersattning, sa att
   // "varav försäkringen" och "räknas med" stammer med projektsidan (CLAUDE.md,

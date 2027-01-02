@@ -192,7 +192,7 @@ export function Checklista({
             {obesvarade.map((f) => (
               <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel}>
                 <Ring />
-                <span className="flex-1 font-granssnitt text-base text-text-primar">
+                <span className="min-w-0 flex-1 font-granssnitt text-base text-text-primar">
                   {f === forstaAttSortera ? kvittonAttSortera(attSortera) : fragansRadtext(f, delad, galler)}
                 </span>
               </li>
@@ -220,7 +220,7 @@ export function Checklista({
                       f.nyckel === "forsta_agaren" && ombildning !== null ? (
                         <li key="ombildning" className="flex items-start gap-3 py-3" data-fraga="ombildning" data-besvarad="">
                           <Bock />
-                          <span className="flex-1 font-granssnitt text-base text-text-primar">
+                          <span className="min-w-0 flex-1 font-granssnitt text-base text-text-primar">
                             {OMBILDNING_RAD}
                             <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
                               {ombildning}
@@ -234,7 +234,7 @@ export function Checklista({
                     return [
                       <li key={fragansId(f)} className="flex items-start gap-3 py-3" data-fraga={f.nyckel} data-besvarad="">
                         <Bock />
-                        <span className="flex-1 font-granssnitt text-base text-text-primar">
+                        <span className="min-w-0 flex-1 font-granssnitt text-base text-text-primar">
                           {fragansRadtext(f, delad, galler)}
                           {s === null ? null : (
                             <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
@@ -257,7 +257,7 @@ export function Checklista({
           <Avdelningsrubrik>{UNDERLAGET_BYGGER_PA}</Avdelningsrubrik>
           <div className="mt-1 flex items-start gap-3 border-t border-linje py-3" data-fraga="kvitton">
             <KvittoIkon />
-            <span className="flex-1 font-granssnitt text-base text-text-primar">
+            <span className="min-w-0 flex-1 font-granssnitt text-base text-text-primar">
               {KVITTON_OCH_PROJEKT}
               <span className="mt-0.5 block text-sm text-text-sekundar" data-svaret="">
                 {antalKvitton === 0 ? ingaKvittonUnderRaden(INGA_KVITTON_RAD) : samlatAntal(antalProjekt, antalKvitton)}

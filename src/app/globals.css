@@ -62,6 +62,9 @@
 }
 
 body {
+  /* En lång mejladress eller ett långt ord bryts i stället för att rinna ut
+     ur raden på en smal telefon. Ord som ryms rörs inte. */
+  overflow-wrap: break-word;
   background: var(--yta-bas);
   color: var(--text-primar);
 }

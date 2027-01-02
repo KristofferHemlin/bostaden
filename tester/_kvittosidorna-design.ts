@@ -30,6 +30,8 @@ function citatEfter(fore: string, namn: string): string {
 
 /** Bekraftelseradens forsta mening. */
 export const kvittotArSparat = () => citatEfter("står en grön bekräftelserad:", "bekräftelseraden");
+/** Hon bytte bostad i en annan flik medan hon fyllde i kvittot. */
+export const kvittotArSparatI = (adress: string) => citatEfter("Raden börjar då med", "beskedet om den andra bostaden").replace("Provgatan 1", adress);
 /** Markeringen vid avlasta falt. */
 export const avlastMarkering = () => citatEfter("märks vid etiketten med", "Avläst-markeringen");
 /** Exemplet i leverantorsfaltet. */

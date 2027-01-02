@@ -133,7 +133,7 @@ export default async function Oversikt({
   // Efter ett sparat kvitto, nar hon kom harifran (docs/design.md,
   // "Kvittosidorna, ny form").
   const [sparatKvitto, mejlval] = await Promise.all([
-    hamtaSparatKvitto(sok?.sparat, bostadId),
+    hamtaSparatKvitto(sok?.sparat, bostadId, anvandareId),
     lasMejlval(anvandareId),
   ]);
   // Registreringens sista steg, for den som maste bekrafta sin adress innan hon

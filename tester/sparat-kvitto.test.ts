@@ -105,7 +105,8 @@ function seeda() {
 
 import { renderToStaticMarkup } from "react-dom/server";
 import KvittolistaSida from "@/app/kostnad/page";
-import { kvittotArSparat } from "./_kvittosidorna-design";
+import ProjektSida from "@/app/projekt/[id]/page";
+import { kvittotArSparat, kvittotArSparatI } from "./_kvittosidorna-design";
 import { formateraKronor } from "@/lib/format";
 import { REGELPARAMETRAR } from "./_hjalp";
 
@@ -148,6 +149,28 @@ describe("bekräftelseraden efter Spara", () => {
     const html = await listan(FRAMMANDE);
     expect(raden(html)).toBeNull();
     expect(html).not.toContain("Hemlig AB");
+  });
+
+  it("bytte hon bostad i en annan flik säger raden vilken bostad kvittot ligger i, utan länk", async () => {
+    seeda();
+    h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, agarandel: 100 });
+    h.db.tabell("anvandare")[0].aktiv_bostad_id = X;
+    const rad = raden(await listan(FRAMMANDE));
+    if (!rad) throw new Error("ingen bekraftelserad for kvittot i den andra bostaden");
+    expect(rad.querySelector("p")?.textContent).toBe(`${kvittotArSparatI("Lillgatan 2")} Hemlig AB · ${formateraKronor(100_000)}.`);
+    expect(rad.querySelector("a")).toBeNull();
+  });
+
+  it("kom hon från ett projekt i den andra bostaden leder sparandet till översikten", async () => {
+    seeda();
+    h.db.lagg("medlemskap", { anvandare_id: ANNA, bostad_id: Y, agarandel: 100 });
+    h.db.tabell("anvandare")[0].aktiv_bostad_id = X;
+    const PROJEKT_Y = "c0000000-0000-4000-8000-0000000000b1";
+    h.db.lagg("projekt", { id: PROJEKT_Y, bostad_id: Y, namn: "Altan", ar: 2025 });
+    const sidan = (sparat?: string) =>
+      ProjektSida({ params: Promise.resolve({ id: PROJEKT_Y }), searchParams: Promise.resolve(sparat ? { sparat } : {}) });
+    await expect(sidan(FRAMMANDE)).rejects.toThrow(`NEXT_REDIRECT /?sparat=${FRAMMANDE}`);
+    await expect(sidan()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
   it("ett id som inte är ett id ger ingen rad", async () => {

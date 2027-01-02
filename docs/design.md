@@ -2472,7 +2472,9 @@ Kolumnen har samma bredd som resten av appen, 680 px på dator – regeln om en 
 
 **Efter Spara kommer hon tillbaka till den sida hon kom ifrån**: översikten, kvittolistan eller projektets sida. Okänt ursprung ger översikten. Ursprunget följer med i adressen och godtas bara om det är en av de tre, eftersom det styr en omdirigering. Avbryt i inmatningen leder också dit, och ett utkast vars bilaga redan sparats ligger kvar.
 
-På sidan hon kommer till står en grön bekräftelserad: **"Kvittot är sparat."**, följt av vad kvittot gällde och beloppet, en länk *Visa kvittot* och ett kryss som stänger raden. Raden visas bara för ett kvitto i hennes egen bostad.
+På sidan hon kommer till står en grön bekräftelserad: **"Kvittot är sparat."**, följt av vad kvittot gällde och beloppet, en länk *Visa kvittot* och ett kryss som stänger raden. Raden visas bara för ett kvitto i en bostad hon är med i.
+
+**Har hon bytt bostad i en annan flik medan hon fyllde i kvittot säger raden vilken bostad det sparades i** – tillagt 2027-01-02. Kvittot sparas i den bostad formuläret visades för, men hon kommer till den som är öppen nu, och där finns det inte. Raden börjar då med *"Kvittot är sparat i Provgatan 1."*, med den bostadens adress, och har ingen länk, eftersom kvittot bara går att öppna när bostaden är öppen. Kom hon från ett projekts sida leder sparandet till översikten, eftersom projektet inte finns i den öppna bostaden.
 
 Kvittots tillbakalänk leder dit hon kom ifrån – *Översikt*, *Projektet* eller *Kvitton*. Från Dela upp leder den till *Kvitton*.
 
